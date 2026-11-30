@@ -1,3 +1,5 @@
+/* tooth buttons are the anchor of their small marks (was in the oc2 style file) */
+.chart .t{position:relative}
 /* arc8: discount per treatment line */
 .a8ds{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:6px}
 .a8r{display:grid;grid-template-columns:minmax(110px,auto) auto minmax(0,160px) minmax(0,1fr);gap:8px;align-items:center}
@@ -23,17 +25,4 @@
 .pl9owe{display:block;margin:4px 0}
 .pl9pt .pl9dr{margin:4px 0 6px}.pl9pt .pl9dr .chip{font-size:.85rem}
 
-/* oc3: three tabs per patient in «سایر کلینیک‌ها»; the plan-form cards without their own price fields */
-.oc3-tabs{margin:8px 0 12px}.oc3-tabs button{min-height:44px;font-weight:700}
-.oc3f{display:grid;gap:12px}.oc3f .card{margin:0}
-.oc3f label.f:not(.oc3-pf):has(> input.price),.oc3f .grp:has(.brands),.oc3f .calc,.oc3f .pz,.oc3f p.note:has(+ .calc){display:none!important}
-.oc3f .tag{display:none}
-.oc3-line{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
-.oc3-line .oc3-sn{font-weight:700}.oc3-line label.f{margin:0;min-width:160px}.oc3-line label.f input{max-width:190px}
-.oc3-line b.pl9m{font-size:1rem}.oc3-line i.oc-warn{font-size:.8rem}
-.oc3-plan .oc3-line{display:none}
-.oc3-plan-sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0 10px}
-.oc3-plan-sum i{font-style:normal;color:var(--muted)}
-select.oc3-sec{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--surface);color:var(--ink);max-width:220px}
-@media (max-width:640px){select.oc3-sec{flex-basis:100%}}
 

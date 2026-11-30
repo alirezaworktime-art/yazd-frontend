@@ -20,7 +20,7 @@ const swShow=()=>{const b=swBtn();if(b)b.hidden=!(ROLE&&Array.isArray(API.roles)
 {const _lo=logout;logout=function(){API.as='';API.roles=null;const s=$('m42Ch');if(s)s.hidden=true;M.cb=null;const r=_lo.apply(this,arguments);try{swShow()}catch(e){}return r}}
 const _login=login;
 login=async function(){const m=$('lgMsg'),pw=$('lg_pw').value;API.as='';API.roles=null;
-  if(LROLE==='lf'||LROLE==='oclin'||!CF_ON||FS_ON||IN_GAS)return _login.apply(this,arguments);
+  if(!CF_ON||FS_ON||IN_GAS)return _login.apply(this,arguments);
   let h=null;try{h=await sha(pw)}catch(e){}
   if(h&&AUTHC()[LROLE]===h&&!MULTI()[h]){API.as=LROLE;const r=_login.apply(this,arguments);   // known on this device: straight in, roles learnt in the background
     api('ping').then(j=>{if(Array.isArray(j.roles)){API.roles=j.roles;saveApi();if(j.roles.length>1){mark(h,true);try{const c=AUTHC();delete c[LROLE];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}swShow()}}).catch(()=>{});return r}

@@ -149,19 +149,13 @@
    "file": "app/styles/core/workbench.css"
   },
   {
-   "file": "app/styles/other-clinics/oc2-treatment-per-patient.css"
-  },
-  {
-   "file": "app/styles/other-clinics/arc8-discount-per-treatment-line.css"
+   "file": "app/styles/archive/arc8-discount-per-treatment-line.css"
   },
   {
    "file": "app/styles/consultant/id1-cheque-numbers.css"
   },
   {
    "file": "app/styles/archive/arc10.css"
-  },
-  {
-   "file": "app/styles/lab/lf1.css"
   },
   {
    "file": "app/styles/archive/arc11-re-implant-box-uncover.css"
@@ -171,9 +165,6 @@
   },
   {
    "file": "app/styles/archive/arc14.css"
-  },
-  {
-   "file": "app/styles/prosthesis/lf2-abutment-pontic-teeth.css"
   },
   {
    "file": "app/styles/ui/lf3-no-double-tap-zoom.css"
@@ -201,9 +192,6 @@
   },
   {
    "file": "app/styles/plan/pk6.css"
-  },
-  {
-   "file": "app/styles/plan/pk7-lf-list-rows-iphone.css"
   },
   {
    "file": "app/styles/core/q1-quadrant-buttons-left-right.css"
@@ -548,7 +536,7 @@
    "file": "app/scripts/appointments/appointments-calendar.js"
   },
   {
-   "file": "app/scripts/surgery/appointment-sheet.js"
+   "file": "app/scripts/appointments/appointment-sheet.js"
   },
   {
    "file": "app/scripts/prosthesis/prosthesis-board.js"
@@ -785,9 +773,6 @@
    "file": "app/scripts/ui/ux5-usability-round.js"
   },
   {
-   "file": "app/scripts/finance/oc1-surgeon-s-work-other.js"
-  },
-  {
    "file": "app/scripts/archive/arc3-forgotten-paper-file-entered.js"
   },
   {
@@ -816,9 +801,6 @@
   },
   {
    "file": "app/scripts/lab/lab8-lab-cartable-centers-doctors.js"
-  },
-  {
-   "file": "app/scripts/other-clinics/oc2-treatment-per-patient-like.js"
   },
   {
    "file": "app/scripts/core/boot.js"
@@ -869,13 +851,7 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/other-clinics/oc3-per-patient-three-tabs.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/other-clinics/id1-patient-identity-cheques.js"
+   "file": "app/scripts/consultant/id1-patient-identity-cheques.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -894,12 +870,6 @@
   },
   {
    "file": "app/scripts/finance/pf1-speed-poll-says-unchanged.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/other-clinics/oc4.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -947,12 +917,6 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/lab/lf1-lab-feedback-ir-project.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/archive/arc11-paper-files-next-stage.js"
   },
   {
@@ -972,12 +936,6 @@
   },
   {
    "file": "app/scripts/prosthesis/arc14-now-new-teeth-abutment.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/lf2-doctor-tap-tooth-once.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1026,12 +984,6 @@
   },
   {
    "file": "app/scripts/plan/pk5-phone-layout-css-only.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/pk6-after-login-first-tile.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1212,18 +1164,6 @@
   },
   {
    "file": "app/scripts/reception/label-reception-s-task-cards.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/pdf/form-guide-card-notes.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/tiles.js"
   },
   {
    "raw": "</script>\n<script>"
