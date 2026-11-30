@@ -20,7 +20,7 @@ function q8Table(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.length+1
   if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}}
 /* receipts: the payments recorded in the file (archive PDF) or the deposit taken at the consultation */
-function q8Receipts(r){try{if(typeof OC3!=='undefined'&&OC3&&OC3.pdf)return null;const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&Number(p.amount)>0);const L=[];
+function q8Receipts(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&Number(p.amount)>0);const L=[];
   if(P.length){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
     if(dep)L.push('بیعانه: '+fa(dep)+' تومان');if(cash)L.push('نقد / کارتخوان / واریز: '+fa(cash)+' تومان');if(ok)L.push('چک‌های وصول‌شده: '+fa(ok)+' تومان');if(wait)L.push('چک‌های در جریان: '+fa(wait)+' تومان'+(()=>{const d=P.filter(p=>p.kind==='chq'&&p.st==='wait'&&p.due).map(p=>jDay(p.due));return d.length?' (سررسید: '+d.join('، ')+')':''})());if(bn)L.push('چک برگشتی: '+fa(bn)+' تومان');
     L.push('جمع دریافتی: '+fa(dep+cash+ok)+' تومان'+(wait?' + '+fa(wait)+' چک در جریان':''))}

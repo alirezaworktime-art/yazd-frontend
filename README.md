@@ -16,7 +16,7 @@ Plain HTML/CSS/JavaScript, no framework. Persian, right-to-left, Jalali dates.
 | `docs/STRUCTURE.md` | Every folder and file in run order (generated) |
 | `history/page-layers/` | The page parts of the old patches m17 … m61a (history only, not built) |
 
-Features: `appointments`, `archive`, `consultant`, `core`, `finance`, `inventory`, `lab`, `manager`, `other-clinics`, `pdf`,
+Features: `appointments`, `archive`, `consultant`, `core`, `finance`, `inventory`, `lab`, `manager`, `pdf`,
 `plan`, `prosthesis`, `reception`, `surgery`, `ui` — the same names under `scripts/` and `styles/`.
 
 ## Change something

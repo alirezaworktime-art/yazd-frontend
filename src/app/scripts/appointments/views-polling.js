@@ -1,6 +1,5 @@
 /* ---------- views + polling ---------- */
 let VTIMER=null;
-/* showExtra: base + oc1 (viewOc) + lf1 (viewLf; that section is created by lf1, so before it loads $('viewLf') is null) */
 function showExtra(v){['cal','pros','lab','dash','pday','users','wb','acc','rx','fin'].forEach(k=>{const el=$('view'+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=v!==k});
   [['tabCal','cal'],['tabPros','pros'],['tabLab','lab'],['tabDash','dash'],['tabPday','pday'],['tabUsers','users'],['tabWb','wb'],['tabAcc','acc'],['tabRx','rx'],['tabFin','fin']].forEach(([t,k])=>$(t).setAttribute('aria-current',v===k));
   clearInterval(VTIMER);VTIMER=null;
@@ -13,9 +12,7 @@ function showExtra(v){['cal','pros','lab','dash','pday','users','wb','acc','rx',
   if(v==='rx')loadRx();
   if(v==='fin')loadFin();
   if(v==='lab'){pollLab(true);VTIMER=setInterval(()=>pollLab(false),8000)}
-  if(v==='dash'){loadDash();try{mrApply()}catch(e){}}
-  const elOc=$('viewOc');if(elOc)elOc.hidden=v!=='oc';
-  const elLf=$('viewLf');if(elLf)elLf.hidden=v!=='lf'}
+  if(v==='dash'){loadDash();try{mrApply()}catch(e){}}}
 let RTAB=(()=>{try{return localStorage.getItem('implantRTab')||'ex'}catch(e){return 'ex'}})(),RAD='t',RAF={sg:'all',pr:'all'},CKM='',CKD='t',CKF='all';
 const raDayISO=x=>x==='f'?dAdd(tDay(),1):tDay();
 const apSort=(a,b)=>(a.time||'99').localeCompare(b.time||'99');

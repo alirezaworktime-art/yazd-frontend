@@ -1,6 +1,6 @@
 /* ---------- id1: patient identity + cheques (owner, 2026-11-05)
    reception: mobile required unless «موبایل ندارد»; a same-name / same-mobile patient asks «همان بیمار قبلی؟» before a new file;
-   other clinics: optional phone, same name asks same / new; cheques: number + bank required (consultant sheet, file payment, instalments, settlement) ---------- */
+   cheques: number + bank required (consultant sheet, file payment, instalments, settlement) ---------- */
 const ID1_PH = /^09\d{9}$/;
 /* id1Hit: id1 base (same national id / mobile / name), replaced whole by pl10 (1) (consultant/pl10-duplicate-alarm-national-id.js): duplicate patient = same national id only */
 function id1Hit() { try { const nid = toEn(($('rc_nid') || {}).value || '').replace(/\D/g, ''); if (!nid) return null;
