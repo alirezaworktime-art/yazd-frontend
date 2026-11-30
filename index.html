@@ -13039,6 +13039,8 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];
 const m35K = k => 'lv_' + k.replace(/[23]$/, d => d === '2' ? 'b' : 'c'); /* the server keeps price keys of letters only */
 try { M35_TP.forEach(([k]) => { const c = A6C[k]; if (!c || c.__m35) return; const p0 = c.p; c.p = function (l) { const v = A6P(m35K(k)); return v || p0.apply(this, arguments) }; c.__m35 = 1 }) } catch (e) {}
+/* fa1 E: the one-time record of the paper-file doctor shares, named in the change log */
+try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { fa1eBack: 'ثبت سهم پزشک پرونده‌های کاغذی' }) } catch (e) { }
 </script>
 <script>
 /* ---------- m36 (owner, 2026-11-16): lab cartable by referral. New workbench of our own design: counter tiles + one card per order with the path of its steps
