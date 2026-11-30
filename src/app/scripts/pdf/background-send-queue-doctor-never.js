@@ -41,7 +41,8 @@ function sendToConsult(t){
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
 /* finalize — one definition of the old layers, run in this order:
-   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction),
+   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
+   fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
@@ -49,7 +50,7 @@ async function finalize(t){
     if(ed){const g=await api('get',{id:F.id},{timeout:10000});const prev=num(((g&&g.data&&g.data.pay)||{}).rcv),now=num(F.pay.rcv);
       if(prev!==now){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        const q=await api('depEdit',{id:F.id,amount:now,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        const q=await api('depEdit',{id:F.id,amount:now,prev,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
         if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}}}
