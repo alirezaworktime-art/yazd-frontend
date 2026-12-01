@@ -33,7 +33,7 @@
 .m33logh{margin:14px 0 6px;font-weight:700;font-size:.9rem}
 .m33log{display:flex;flex-direction:column;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .m33lg{padding:8px 12px;font-size:.82rem;line-height:1.8;border-bottom:1px solid var(--line)}.m33lg:last-child{border-bottom:0}
-.m33lw{color:var(--danger,#b42318);font-weight:600}
+.m33lw{color:var(--bad);font-weight:600}
 /* m35 */
 .drbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-top:10px}
 .drbar .drdoc{min-width:220px;margin:0}
