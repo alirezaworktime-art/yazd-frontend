@@ -185,9 +185,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='aeAdd'){const m=$('aeMsg'),day=parseJ($('ae_day').value.trim());if(!day){m.className='msg err';m.textContent='تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).';return}
     t.disabled=true;try{const j=await api('expAdd',{sendId:uuid(),e:{day,cat:$('ae_cat').value,amount:mnum($('ae_amt').value),pay:$('ae_pay').value,note:$('ae_note').value}});m.className='msg ok';m.textContent='هزینه ثبت شد.'+(j&&j.carry?' '+cashCarryMsg(j.carry):'');$('ae_amt').value='';$('ae_note').value='';loadCash();loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.expdel){if(!arm2(t))return;t.disabled=true;try{const j=await api('expDel',{eid:t.dataset.expdel});if(j&&j.carry)toast(cashCarryMsg(j.carry),j.carry.diff<0);loadCash();loadAccRep()}catch(err){toast(err.message,1)}return}});
-document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=mnum(t.value);t.value=n?fa(n):''}
-  /* fa1 K: the entered opening of a first close moves the expected cash on screen (the server computes the same) */
-  if(t&&t.id==='ac_open'&&ACC.cash&&!ACC.cash.closed){const j=ACC.cash,o=mnum(t.value)||0,x=j.expected-j.opening+o,sg=v=>v<0?'− '+money(-v):money(v);if($('acOpenV'))$('acOpenV').textContent=sg(o);if($('acExpV'))$('acExpV').textContent=sg(x)}});
+document.addEventListener('input',e=>{const t=e.target;
+  /* rev4: the opening is digits only; a minus, a decimal point or a letter is said, not silently dropped */
+  if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(m&&bad){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰).'}}
+  if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=mnum(t.value);t.value=n?fa(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?fa(0):''} /* rev4: a typed 0 stays (an empty box at the start of the day, a count of 0) */
+  /* fa1 K: the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
+  if(t&&t.id==='ac_open'){const k=acOpenCalc(),sg=v=>v<0?'− '+money(-v):money(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});
+/* rev4: the opening / expected the close will use: the typed opening, or (empty) the one the server keeps (an entered one, else 0) */
+function acOpenCalc(){const j=ACC.cash,op=$('ac_open');if(!j||!op)return null;const s=op.value.trim(),o=s?mnum(s):j.opening;return {o,x:j.expected-j.opening+o,typed:!!s}}
 /* fa1 K: a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */
 function cashCarryMsg(k){return 'موجودی اول روز '+jDay(k.day)+' (روز بسته‌شده‌ی بعدی) هم به‌روز شد؛ اختلاف آن روز: '+(k.diff===0?'بدون اختلاف':money(Math.abs(k.diff))+(k.diff>0?' بیشتر':' کمتر'))+'.'}
 
