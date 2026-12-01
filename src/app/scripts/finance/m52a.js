@@ -6,7 +6,7 @@
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 /* (1) */
 { const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { if (PC && snap && PC.id === snap.id) PC.m52r = snap } catch (e) { } return r } }
-async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !((j.surg || {}).sessions || []).length) return;
+async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !m50Surged(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
   const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (ROLE === 'staff' || ROLE === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!PC || PC.id !== id) return }

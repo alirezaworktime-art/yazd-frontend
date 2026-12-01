@@ -2200,7 +2200,7 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 .m50cq .btn{min-height:42px}
 /* ---------- m50b ---------- */
 .m50pm{margin:8px 0 10px;padding:10px 12px;border:1.5px solid #b45309;border-radius:12px;background:#fffbeb}
-.m50pm>span{display:block;font-weight:800;margin-bottom:6px}
+.m50pm>span{display:block;font-weight:800;margin-bottom:6px;color:#451a03} /* fa1 M: readable on the light box in the dark theme too */
 .m50pm small{display:block;margin-top:6px;color:#7c2d12;font-weight:600}
 /* ---------- m50c ---------- */
 #sgPick2 .chip.m50cpf{border-style:dashed}
@@ -14207,11 +14207,17 @@ const M50_K = ['cs', 'cp', 'cash', 'n1', 'n3', 'disc', 'opt', 'mode'];
 const m50Cash = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(num(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
 const m50Clone = (r, pay) => Object.assign({}, r, { pay });
 const m50Nums = r => { const T = totals(PV(r, 1)), b = effBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
+/* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then m52 «نقد جراحی با تخفیف»). The same rule as the server:
+   any surgery session, except — on a paper file with a new confirmed plan (data.fx4c) — the paper course's sessions (s.arc). null = not known yet. */
+function m50Surged(id) { const j = PL10_GET[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
+const M50_SG = 'بعد از روز جراحی تخفیف نقدی فقط روی پارت جراحی است.';
+function m50PmSync() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = PC && PC.m50r; if (!b || !r || r.pay.m50o || !m50Surged(PC.id)) return; b.disabled = true; const n = $('m50PmN'); if (n) n.textContent = M50_SG }
 function m50PmMount(snap) { if (ROLE !== 'staff' || !PC || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
-  PC.m50r = snap; const cashOn = !!snap.pay.m50o, own = !cashOn && (() => { try { return discOn(snap) } catch (e) { return false } })();
-  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(discPct(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
-  h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own ? ' disabled' : ''}>نقدی کامل با ۵٪ تخفیف</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
+  PC.m50r = snap; const cashOn = !!snap.pay.m50o, sg = !cashOn && !!m50Surged(PC.id), own = !cashOn && !sg && (() => { try { return discOn(snap) } catch (e) { return false } })();
+  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(discPct(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (sg) note = M50_SG; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
+  h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own || sg ? ' disabled' : ''}>نقدی کامل با ۵٪ تخفیف</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
 { const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { m50PmMount(snap) } catch (e) { console.error('m50b', e) } return r } }
+{ const _l = pcPrevLoad; pcPrevLoad = async function () { const r = await _l.apply(this, arguments); try { m50PmSync() } catch (e) { console.error('m50b', e) } return r } } /* the file read later (no PL10_GET at mount) */
 window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m50pm]'); if (!t || !PC || !PC.m50r) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled) return;
   const r = PC.m50r, id = PC.id, mode = t.dataset.m50pm, cashOn = !!r.pay.m50o; if ((mode === 'cash') === cashOn) return;
   let r2; if (mode === 'cash') r2 = m50Clone(r, m50Cash(r)); else { const p = Object.assign({}, r.pay), k0 = r.pay.m50o || {}; M50_K.forEach(k => { if (k0[k] !== undefined) p[k] = k0[k]; else delete p[k] }); delete p.m50o; r2 = m50Clone(r, p) }
@@ -14273,7 +14279,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !t.matc
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 /* (1) */
 { const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { if (PC && snap && PC.id === snap.id) PC.m52r = snap } catch (e) { } return r } }
-async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !((j.surg || {}).sessions || []).length) return;
+async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !m50Surged(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
   const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (ROLE === 'staff' || ROLE === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!PC || PC.id !== id) return }
