@@ -187,7 +187,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.expdel){if(!arm2(t))return;t.disabled=true;try{const j=await api('expDel',{eid:t.dataset.expdel});if(j&&j.carry)toast(cashCarryMsg(j.carry),j.carry.diff<0);loadCash();loadAccRep()}catch(err){toast(err.message,1)}return}});
 document.addEventListener('input',e=>{const t=e.target;
   /* rev4: the opening is digits only; a minus, a decimal point or a letter is said, not silently dropped */
-  if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(m&&bad){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰).'}}
+  if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(bad){t.value='';if(m){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰). خانه خالی شد؛ دوباره بنویسید.'}}}
   if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=mnum(t.value);t.value=n?fa(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?fa(0):''} /* rev4: a typed 0 stays (an empty box at the start of the day, a count of 0) */
   /* fa1 K: the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
   if(t&&t.id==='ac_open'){const k=acOpenCalc(),sg=v=>v<0?'− '+money(-v):money(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});
