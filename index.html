@@ -5037,12 +5037,14 @@ const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image()
 /* ---------- manager dashboard ---------- */
 const DASH={data:null,per:'m1'};
 async function loadDash(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-const jKey=iso=>{if(!iso)return '';const s=toEn(jalali(new Date(iso.length===10?iso+'T12:00:00Z':iso)).slash);return s.slice(0,7)};
+/* fa1 (night clock): a stored time (UTC ISO) is on its Tehran day, as the server's reports (tehranDay) — not the UTC date of the first 10 characters */
+const dDay=iso=>{if(!iso)return '';const s=String(iso);if(s.length===10)return s;const t=new Date(s);return isNaN(t)?s.slice(0,10):tDay(t)};
+const jKey=iso=>{if(!iso)return '';const s=toEn(jalali(new Date(dDay(iso)+'T12:00:00Z')).slash);return s.slice(0,7)};
 function perStart(per){const td=tDay(),k=toEn(jDay(td)).split('/').map(Number);if(per==='all')return '';let y=k[0],m=k[1]-(per==='m1'?0:per==='m3'?2:11);while(m<1){m+=12;y--}return parseJ(`${y}/${m}/1`)}
-function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||String(iso).slice(0,10)>=from),P=D.plans;
+function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||dDay(iso)>=from),P=D.plans;
   const appr=P.filter(p=>(p.st==='confirmed'||p.st==='modified')&&inP(p.d||p.c)),created=P.filter(p=>inP(p.c));
   const val=appr.reduce((a,p)=>a+p.t,0),imp=P.filter(p=>inP(p.s1)).reduce((a,p)=>a+p.imp,0);
-  const okPay=D.pays.filter(p=>p.st==='ok'),payDay=p=>p.kind==='chq'?p.due:String(p.at).slice(0,10);
+  const okPay=D.pays.filter(p=>p.st==='ok'),payDay=p=>p.kind==='chq'?p.due:dDay(p.at);
   const recv=okPay.filter(p=>inP(payDay(p))).reduce((a,p)=>a+(+p.amount||0),0);
   const allConf=P.filter(p=>p.st==='confirmed'||p.st==='modified');
   const chqWait=D.pays.filter(p=>p.kind==='chq'&&p.st==='wait'),chqLate=chqWait.filter(p=>p.due<td);
