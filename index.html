@@ -9099,7 +9099,7 @@ function fx3Ack(short,step,msg){return new Promise(res=>{const s=fxSheet('fx3Ack
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('fx3AckGo').onclick=()=>{const v=$('fx3AckR').value.trim();if(v.length<3){$('fx3AckM').className='msg err';$('fx3AckM').textContent='دلیل را بنویسید.';return}done(v)};$('fx3AckNo').onclick=()=>done('');setTimeout(()=>{try{$('fx3AckR').focus()}catch(e){}},60)})}
 {const _api=api;api=async function(action,payload={},opt={}){
-  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=fx6bParts(r,S0,P0,T)}catch(e){}}
+  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=fx6bParts(r,S0,P0,T);try{const q=q7Tot(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}
   try{return await _api(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     const reason=await fx3Ack(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
     return await _api(action,Object.assign({},payload,{payAck:reason}),opt)}}}
@@ -11812,6 +11812,11 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);
+/* fa1 J: «ارجاع به پذیرش» with full plans — the total of every plan (per brand the patient may get) goes with the confirmation (api, finance/fx3);
+   at reception the server accepts only these amounts for the plan the patient picks */
+function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
+  const bs=r.brand&&r.brand!=='ref'?[r.brand]:BRANDS.map(b=>b.k);
+  return [r.s].concat(r.sx).map(s=>{const t={};bs.forEach(k=>{t[k]=planTotal(Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''},brand:k}))});return {t}})}
 /* (3) reception: plan sheet before the brand sheet */
 function q7PlanSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((s,i)=>({no:i+2,s})));
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=totals(PV(r2,1));const mn=Math.min(...BRANDS.map(b=>T.surg[b.k])),mx=Math.max(...BRANDS.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+fa(planTotal(r2)):'جراحی '+(mn===mx?fa(mn):fa(mn)+' تا '+fa(mx))+(T.pros?' · پروتز '+fa(T.pros):''))}}catch(e){return {txt:''}}};

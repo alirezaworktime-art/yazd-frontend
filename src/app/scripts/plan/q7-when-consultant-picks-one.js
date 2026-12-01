@@ -22,6 +22,11 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);
+/* fa1 J: «ارجاع به پذیرش» with full plans — the total of every plan (per brand the patient may get) goes with the confirmation (api, finance/fx3);
+   at reception the server accepts only these amounts for the plan the patient picks */
+function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
+  const bs=r.brand&&r.brand!=='ref'?[r.brand]:BRANDS.map(b=>b.k);
+  return [r.s].concat(r.sx).map(s=>{const t={};bs.forEach(k=>{t[k]=planTotal(Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''},brand:k}))});return {t}})}
 /* (3) reception: plan sheet before the brand sheet */
 function q7PlanSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((s,i)=>({no:i+2,s})));
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=totals(PV(r2,1));const mn=Math.min(...BRANDS.map(b=>T.surg[b.k])),mx=Math.max(...BRANDS.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+fa(planTotal(r2)):'جراحی '+(mn===mx?fa(mn):fa(mn)+' تا '+fa(mx))+(T.pros?' · پروتز '+fa(T.pros):''))}}catch(e){return {txt:''}}};
