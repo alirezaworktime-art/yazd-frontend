@@ -2326,18 +2326,33 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m61nm{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
 /* sig1: full-screen signing (#sgnFS) and the fingerprint box (#fpBox) of the consent sheet */
 /* the sheet fits the screen on open, as before sig1: only the consent text (which scrolls by itself) gives up height, down to a few lines;
-   the full-screen button sits on the pad and, on wide screens, the fingerprint box sits beside the pad (review rev-sig1-screen) */
+   on wide screens the fingerprint box sits beside the pad (review rev-sig1-screen) */
 #sgnSheet .in>*{flex-shrink:0}
-#sgnSheet .in>.consent{flex-shrink:1;min-height:calc(7.4rem / var(--zm,1))}
-/* when the sheet still has to scroll (short screens), the sticky bar reaches the bottom edge: nothing shows under it */
-#sgnSheet .in{padding-bottom:0}
+#sgnSheet .in>.sg1ct{flex-shrink:1;min-height:calc(7.4rem / var(--zm,1));display:flex;flex-direction:column;position:relative}
+#sgnSheet .in>.sg1ct>.consent{flex:1 1 auto;min-height:0}
+/* a consent text longer than its box fades out at the bottom edge (no line looks cut in half); gone once scrolled to the end (sig1 fix) */
+.sg1ct::after{content:"";position:absolute;inset-inline:1px;bottom:1px;height:calc(.88rem * 3.4);border-radius:0 0 calc(var(--r) - 1px) calc(var(--r) - 1px);background:linear-gradient(to bottom,transparent,var(--sunk) 62%);pointer-events:none;opacity:0;transition:opacity .15s}
+.sg1ct.sg1more::after{opacity:1}
+/* when the sheet still has to scroll (short screens, the guardian fields), the sticky bar reaches the bottom edge: nothing shows under it; a
+   control scrolled into view (Tab, focus, scrollIntoView) stops above that bar (--sg1bar = its height, kept by the page) (sig1 fix) */
+#sgnSheet .in{padding-bottom:0;scroll-padding-top:8px;scroll-padding-bottom:calc(var(--sg1bar,96px) + 8px)}
 #sgnSheet .in>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
-.sg1row{display:flex;flex-direction:column;gap:12px;margin-top:10px;min-width:0}
-.sg1row>.sigpad{margin-top:0;min-width:0}
+.sg1row{display:flex;flex-direction:column;gap:12px;margin-top:0;min-width:0}
+/* the empty message line takes no room (with its gap) until there is a message: the button row above the pad fits on phones (sig1 fix) */
+#sgnSheet .in>#sgnMsg:empty{display:none}
+.sg1pc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sg1pc>.sigpad{margin-top:0;min-width:0}
+/* «امضا در صفحه‌ی کامل» in its own row above the pad: no control is ever over the drawing area, no stroke is swallowed (sig1 fix) */
+.sg1pb{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
+.sg1pb .sg1fsb{min-height:44px;padding:0 16px;gap:8px;max-width:100%;white-space:nowrap;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.sg1pb .sg1fsb:hover{filter:brightness(1.04)}
+.sg1pb .sg1fsb svg{flex:none}
+.sg1fsl{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.sg1pb .sg1fsb{flex:1 1 auto}}
 @media (min-width:1000px){
   #sgnSheet .in{max-width:940px}
   .sg1row{flex-direction:row;align-items:flex-start}
-  .sg1row>.sigpad{flex:1 1 0}
+  .sg1row>.sg1pc{flex:1 1 0}
   .sg1row>.sg1fp{flex:0 0 300px;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 12px;align-self:stretch}
   .sg1row>.sg1fp>.sg1fpi{grid-row:1/3}
   .sg1row>.sg1fp>.sg1fpc{display:contents}
@@ -2348,16 +2363,7 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
   .sg1row>.sg1fp .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap}
 }
 .sg1nw{white-space:nowrap;unicode-bidi:isolate}
-/* «امضا در صفحه‌ی کامل» on the pad: big in the middle while the pad is empty; once there is a signature a round icon in the top corner,
-   beside the ink (sgfToPad keeps the ink out of that strip) */
-.sigpad .sg1fsb{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;max-width:calc(100% - 20px);min-height:52px;padding:0 22px;border-radius:999px;font-size:1rem;white-space:nowrap;background:var(--accent);color:var(--accent-ink);border:0;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
-.sigpad .sg1fsb:hover{filter:brightness(1.07)}
-.sigpad .sg1fsb svg{flex:none}
-.sg1fsl{font-style:normal}
-.sigpad.sg1has .sg1fsb{top:8px;left:auto;transform:none;inset-inline-end:8px;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;justify-content:center;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
-.sigpad.sg1has .sg1fsl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sigpad.sg1has>span{display:none}
-@media (max-width:420px){.sigpad .sg1fsb{min-height:46px;padding:0 16px;font-size:.92rem}}
 .sigpad canvas#sgnPad{cursor:pointer}
 .sg1fp{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px;min-width:0}
 .sg1fpi{flex:none;width:76px;height:100px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9aa4ab}
@@ -2384,7 +2390,7 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
   .sg1fpa{flex-wrap:nowrap}
   .sg1fpa select{flex:1 1 0;min-width:0}
   .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-inline:8px}
-  #sgnSheet .in>.consent{min-height:calc(6.2rem / var(--zm,1))}
+  #sgnSheet .in>.sg1ct{min-height:calc(6.2rem / var(--zm,1))}
 }
 /* the full-screen signing view: white paper between two bars, in both themes (the ink is dark, as in the PDF) */
 .sgf{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
@@ -2395,7 +2401,9 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .sgfArea{position:relative;flex:1;min-height:0;background:#fff;overflow:hidden}
 .sgfArea canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 .sgfLine{position:absolute;inset-inline:6%;top:68%;border-top:2px solid #9aa7b4;pointer-events:none}
-.sgfName{position:absolute;inset-inline:6%;top:calc(68% + 10px);text-align:center;font-size:.95rem;font-weight:700;color:#5b6872;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the signer under the baseline: the full name and relation, wrapped, never cut with an ellipsis (phones too) (sig1 fix) */
+.sgfName{position:absolute;inset-inline:6%;top:calc(68% + 10px);text-align:center;font-size:.95rem;line-height:1.6;font-weight:700;color:#5b6872;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+@media (max-width:420px){.sgfName{inset-inline:4%;font-size:.88rem}}
 .sgfBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
 .sgfBar .msg:empty{display:none}
 .sgfBar .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
@@ -2862,8 +2870,8 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 <div class="sheet" id="sgnSheet" hidden>
   <div class="in">
     <h3>رضایت‌نامه و امضای بیمار</h3>
-    <div class="consent" id="sgnTxt"></div><div class="seg ex1sg" role="group" aria-label="امضاکننده"><button type="button" data-ex1g="0" aria-pressed="true">خود بیمار امضا می‌کند</button><button type="button" data-ex1g="1" aria-pressed="false">ولی / قیم امضا می‌کند</button></div><div class="fields" id="ex1GW" hidden><label class="f">نام ولی / قیم<input id="ex1_gname" maxlength="80"></label><label class="f">نسبت با بیمار<input id="ex1_grel" maxlength="40" placeholder="پدر، مادر، همسر…"></label></div>
-    <div class="sg1row"><div class="sigpad" id="sgnPadW"><canvas id="sgnPad" width="900" height="300" aria-label="محل امضای بیمار"></canvas><span>بیمار اینجا امضا کند</span><button class="btn sg1fsb" id="sgnFullBtn" type="button" title="امضا در صفحه‌ی کامل"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em class="sg1fsl">امضا در صفحه‌ی کامل</em></button></div>
+    <div class="sg1ct" id="sgnTxtW"><div class="consent" id="sgnTxt"></div></div><div class="seg ex1sg" role="group" aria-label="امضاکننده"><button type="button" data-ex1g="0" aria-pressed="true">خود بیمار امضا می‌کند</button><button type="button" data-ex1g="1" aria-pressed="false">ولی / قیم امضا می‌کند</button></div><div class="fields" id="ex1GW" hidden><label class="f">نام ولی / قیم<input id="ex1_gname" maxlength="80"></label><label class="f">نسبت با بیمار<input id="ex1_grel" maxlength="40" placeholder="پدر، مادر، همسر…"></label></div>
+    <div class="sg1row"><div class="sg1pc"><div class="sg1pb"><button class="btn ghost sg1fsb" id="sgnFullBtn" type="button" title="امضا در صفحه‌ی کامل"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em class="sg1fsl">امضا در صفحه‌ی کامل</em></button></div><div class="sigpad" id="sgnPadW"><canvas id="sgnPad" width="900" height="300" aria-label="محل امضای بیمار"></canvas><span>بیمار اینجا امضا کند</span></div></div>
     <div class="sg1fp" id="fpBox" role="group" aria-label="اثر انگشت"><div class="sg1fpi" id="fpPrev"><img id="fpImg" alt="اثر انگشت بیمار" hidden><svg id="fpPh" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v2M12 3a8 8 0 0 1 8 8v3M8 11a4 4 0 0 1 8 0v4a8 8 0 0 1-1.5 4.5M12 11v4a6 6 0 0 1-2 4.5M8 14.5a10 10 0 0 1-1.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="sg1fpc"><div class="sg1fpt"><b>اثر انگشت</b><span>اختیاری</span></div><div class="sg1fps" id="fpStat" role="status" aria-live="polite"></div><div class="sg1fpa"><select id="fpFinger" aria-label="کدام انگشت"><option>شست راست</option><option>اشاره راست</option><option>شست چپ</option><option>اشاره چپ</option><option>انگشت دیگر</option></select><button class="btn ghost sm" id="fpGo" type="button">گرفتن اثر انگشت</button></div></div></div></div>
     <div class="msg" id="sgnMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" id="sgnOk" type="button">ثبت امضا و ثبت نهایی</button><button class="btn ghost" id="sgnClear" type="button">پاک کردن امضا</button><button class="btn ghost" id="sgnSkip" type="button">ثبت نهایی بدون امضا</button><button class="btn ghost" id="sgnClose" type="button">انصراف</button></div>
@@ -3823,9 +3831,9 @@ async function finalize(t){
   busy=true;const old=t.textContent;t.disabled=true;t.textContent='در حال ساخت PDF…';
   try{const j=jalali(new Date()),fname=`${safeName(F.h.name||'بیمار')} - ${j.dash}.pdf`;
     const wasConfirmed=F.status==='confirmed'||F.status==='modified';
-    if(CF_ON&&F.id&&wasConfirmed&&!F.surg){try{const g=await api('get',{id:F.id},{timeout:8000});if(g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg}catch(e){}}
+    let sv=null;if(CF_ON&&F.id&&wasConfirmed&&(!F.surg||!F.sign||!F.fprint)){try{const g=await api('get',{id:F.id},{timeout:8000});if(!F.surg&&g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg;sv=g}catch(e){}} /* sig1: and the saved signature / fingerprint for the PDF */
     F.status='confirmed';F.jalali=j.slash;F.pdfName=fname;if(wasConfirmed)F.edits=(F.edits||0)+1;
-    const pdf=await buildPDF(F,{jalali:j.slash});downloadBlob(pdf.blob,fname);
+    const pdf=await sg1WithSaved(F,sv,()=>buildPDF(F,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
     enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
     const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
@@ -5121,7 +5129,7 @@ const SG={drawn:false,btn:null,full:null};
 /* openSign = base + the ex1 (h) layer (finance/ex1.js: guardian chips of the consent sheet), which also runs when the sheet is skipped and the
    plan goes straight to finalize; ex1GuardBind lives in finance/ex1.js and its errors are swallowed as before */
 function openSign(t){if(!(F.h.name||'').trim()||(F.brand==='ref'&&needBrand(F)&&!(F.pay&&F.pay.blater))){finalize(t)}else{SG.btn=t;SG.drawn=false;$('sgnTxt').textContent=consentText(F);$('sgnMsg').textContent='';
-  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false;try{sgfReset();fpOpen()}catch(e){console.error(e)}}
+  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false;try{sgfReset();fpOpen();sg1Lay()}catch(e){console.error(e)}}
   /* ex1 (h) */
   try { ex1GuardBind(); const g = F && F.h && F.h.guard; document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ex1g === '1') === !!g))); const w = $('ex1GW'); if (w) { w.hidden = !g; $('ex1_gname').value = g ? g.name || '' : ''; $('ex1_grel').value = g ? g.rel || '' : '' } } catch (e) { } }
 (function(){const c=$('sgnPad');if(!c)return;const cx=c.getContext('2d');let on=false,last=null;
@@ -5158,7 +5166,7 @@ function sgfSize(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!SGF.open)retu
   SGF.W=w;SGF.H=h;SGF.dpr=d;const bw=Math.round(w*d),bh=Math.round(h*d);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}sgfRedraw()}
 function sgfPt(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*SGF.W,(e.clientY-r.top)/(r.height||1)*SGF.H]}
 function sgfW(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return sgfBase()*(.35+1.3*Math.min(1,p))}return sgfBase()}
-/* the pad shows the big «امضا در صفحه‌ی کامل» while empty and a small one in the corner once signed */
+/* sg1has: the pad has a signature (its hint text is hidden); «امضا در صفحه‌ی کامل» is in its own row above the pad, never over the ink */
 function sg1PadMark(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!SG.drawn)}
 function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null;sg1PadMark()}
 function sgfOpen(){const o=$('sgnFS');if(!o||SGF.open||$('sgnSheet').hidden)return;const s=sgfSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;
@@ -5175,8 +5183,8 @@ function sgfExport(){const S=SGF.strokes.filter(s=>s.pts.length);if(!S.length)re
   const pad=mw/2+14;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=x1-x0,bh=y1-y0;let k=Math.min(SG1_MAXW/bw,SG1_MAXH/bh,3);
   for(let i=0;;i++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));const x=o.getContext('2d');x.setTransform(k,0,0,k,-x0*k,-y0*k);sgfPaint(x,S);
     const u=o.toDataURL('image/png');if(u.length<=SG1_MAXLEN||i>=8)return {url:u,cv:o,w:o.width,h:o.height};k*=.8}}
-/* the ink in the small pad, centred, with 16% free on both sides: the round «صفحه‌ی کامل» icon of the signed pad sits in that strip, never on the ink */
-function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,mx=Math.round(c.width*.16),k=Math.min((c.width-2*mx)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
+/* the ink in the small pad, centred, with a small margin (no control sits on the pad) */
+function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,k=Math.min((c.width-2*m)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
 function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg err';m.textContent='هنوز امضا نشده.';return}
   sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;sg1PadMark();SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
 (function(){const c=$('sgnFull'),o=$('sgnFS');if(!c||!o)return;
@@ -5217,6 +5225,12 @@ function sg1PadInk(){const c=$('sgnPad');if(!c||!c.width)return null;const W=c.w
 /* ---------- fingerprint ---------- */
 const FP={cur:null,busy:false,gen:0,st:null};
 const FP_NOAPP=['برنامه‌ی اسکنر روی این رایانه باز نیست؛ ',['start-fp-helper'],' را اجرا کنید.'];
+/* a device that never used the scanner (tablets, PCs without one) never contacts the helper on its own: Chrome / Edge would ask every such device
+   for «Local Network Access». The helper is asked only when «گرفتن اثر انگشت» is pressed, or on open on a device that already reached it once
+   (localStorage fpUsed; sig1 fix) */
+const FP_ASK='اگر اسکنر دارید «گرفتن اثر انگشت» را بزنید؛ بار اول Chrome یک بار «اجازه» می‌خواهد.';
+const fpUsed=()=>{try{return localStorage.getItem('fpUsed')==='1'}catch(e){return false}};
+const fpMark=()=>{try{localStorage.setItem('fpUsed','1')}catch(e){}};
 /* a helper in test mode (-Mock, model "mock") gives a synthetic print: only a test page on this PC may use it, never a patient on the clinic site */
 const FP_MOCK='برنامه‌ی اسکنر در حالت آزمایشی (Mock) باز است و برای بیمار اثر انگشت نمی‌گیرد. آن را ببندید و بدون Mock دوباره باز کنید.';
 const fpLocalPage=()=>{try{return location.protocol==='http:'&&/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname)}catch(e){return false}};
@@ -5228,7 +5242,7 @@ function fpSay(t,k,spin){const s=$('fpStat');if(!s)return;s.className='sg1fps'+(
 function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p.setAttribute('hidden','')}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
 function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
 async function fpCheck(){const j=await fpFetch('/status',{method:'GET'},2500);
-  if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};
+  if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};fpMark();
   if(fpMockHere(j))return {app:true,dev:false,mock:true,msg:FP_MOCK,k:'err'};
   if(!j.device)return {app:true,dev:false,msg:String(j.error||'اسکنر اثر انگشت وصل نیست.'),k:'err'};
   return {app:true,dev:true,msg:'اسکنر آماده است.',k:'ok'}}
@@ -5246,11 +5260,29 @@ async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=
     const im=await fpImage(j.png);if(g!==FP.gen)return;if(!im){fpSay('تصویر اثر انگشت خوانده نشد. دوباره امتحان کنید.','err');return}
     FP.cur=im.url;fpShow(im.url);const low=j.q!=null&&j.q!==''&&Number(j.q)<25;fpSay(low?'اثر انگشت گرفته شد ولی واضح نیست؛ بهتر است «دوباره» را بزنید.':'اثر انگشت گرفته شد.',low?'warn':'ok')}
   finally{if(g===FP.gen){FP.busy=false;if(b)b.disabled=false;fpBtn()}}}
-function fpOpen(){FP.gen++;FP.cur=null;FP.busy=false;const b=$('fpGo');if(b)b.disabled=false;const f=$('fpFinger');if(f){const v=(F&&F.fprintF)||'شست راست';f.value=[...f.options].some(o=>o.value===v)?v:'شست راست'}
-  fpShow(F&&F.fprint||'');fpBtn();fpSay('در حال بررسی اسکنر…','',true);fpStatus()}
+/* a capture still running when the sheet is closed or opened again: the helper stops it (POST /cancel, answered with code "cancel") */
+function fpCancel(){try{fpFetch('/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},3000)}catch(e){}}
+function fpStop(){if(FP.busy)fpCancel();FP.gen++;FP.busy=false;const b=$('fpGo');if(b)b.disabled=false}
+function fpOpen(){fpStop();FP.cur=null;const f=$('fpFinger');if(f){const v=(F&&F.fprintF)||'شست راست';f.value=[...f.options].some(o=>o.value===v)?v:'شست راست'}
+  fpShow(F&&F.fprint||'');fpBtn();
+  if(fpUsed()){fpSay('در حال بررسی اسکنر…','',true);fpStatus()}else if(F&&F.fprint)fpSay('اثر انگشت قبلی ثبت شده است؛ برای گرفتن دوباره «دوباره» را بزنید.','ok');else fpSay(FP_ASK,'')}
 /* on «ثبت امضا…» / «ثبت نهایی بدون امضا»: a new fingerprint replaces the old one; without a new one the old one stays (like «ادامه با امضای قبلی») */
-function fpCommit(){if(!F)return;const f=(($('fpFinger')||{}).value||'').slice(0,30);if(FP.cur){F.fprint=FP.cur;F.fprintF=f}else if(F.fprint&&f)F.fprintF=f;FP.gen++;FP.cur=null}
-(function(){const b=$('fpGo');if(b)b.addEventListener('click',()=>fpCapture());document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sgnClose'))FP.gen++},true)})();
+function fpCommit(){if(!F)return;const f=(($('fpFinger')||{}).value||'').slice(0,30);if(FP.cur){F.fprint=FP.cur;F.fprintF=f}else if(F.fprint&&f)F.fprintF=f;fpStop();FP.cur=null}
+(function(){const b=$('fpGo');if(b)b.addEventListener('click',()=>fpCapture());document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sgnClose'))fpStop()},true);
+  /* every way the sheet closes («انصراف», Esc, ثبت) ends a running capture */
+  const sh=$('sgnSheet');if(sh&&typeof MutationObserver==='function')new MutationObserver(()=>{if(sh.hidden)fpStop()}).observe(sh,{attributes:true,attributeFilter:['hidden']})})();
+
+/* ---------- the sheet's layout helpers (sig1 fix) ---------- */
+/* --sg1bar: the sticky button bar's height, so a control scrolled into view stops above it; sg1more: the consent text continues below (fade) */
+function sg1Lay(){try{const I=document.querySelector('#sgnSheet>.in'),b=I&&I.querySelector(':scope>.btns:last-child');if(I&&b)I.style.setProperty('--sg1bar',Math.ceil(b.getBoundingClientRect().height)+'px');
+  const t=$('sgnTxt'),w=$('sgnTxtW');if(t&&w)w.classList.toggle('sg1more',t.scrollHeight-t.scrollTop-t.clientHeight>1)}catch(e){}}
+(function(){const t=$('sgnTxt'),I=document.querySelector('#sgnSheet>.in');if(!t||!I)return;t.addEventListener('scroll',sg1Lay,{passive:true});window.addEventListener('resize',sg1Lay);
+  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>sg1Lay());ro.observe(t);ro.observe(I);const b=I.querySelector(':scope>.btns:last-child');if(b)ro.observe(b)}})();
+/* the patient PDF of a re-finalize: the signature and fingerprint already saved for the plan (a record opened from the queue carries neither) are
+   drawn into the PDF; they are only lent to buildPDF and never sent back with the confirm (the server keeps them anyway) */
+function sg1WithSaved(r,g,fn){const K=['sign','fprint','fprintF'],old={};K.forEach(k=>{old[k]=Object.prototype.hasOwnProperty.call(r,k)?{v:r[k]}:null});
+  if(g&&g.ok!==false){if(!r.sign&&g.sign)r.sign=g.sign;if(!r.fprint&&g.fprint){r.fprint=g.fprint;r.fprintF=g.fprintF||''}}
+  return Promise.resolve().then(fn).finally(()=>K.forEach(k=>{if(old[k])r[k]=old[k].v;else delete r[k]}))}
 /* ---------- manager dashboard ---------- */
 const DASH={data:null,per:'m1'};
 async function loadDash(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
