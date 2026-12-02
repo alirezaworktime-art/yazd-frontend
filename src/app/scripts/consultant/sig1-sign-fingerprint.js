@@ -99,7 +99,10 @@ async function fpFetch(path,opt,ms){const ac=typeof AbortController==='function'
 function fpSay(t,k,spin){const s=$('fpStat');if(!s)return;s.className='sg1fps'+(k?' '+k:'');s.textContent='';if(spin){const i=document.createElement('i');i.className='sg1spin';i.setAttribute('aria-hidden','true');s.appendChild(i)}(Array.isArray(t)?t:[t]).forEach(x=>{if(Array.isArray(x)){const b=document.createElement('bdi');b.className='sg1nw';b.textContent=x.join('');s.appendChild(b)}else s.appendChild(document.createTextNode(String(x)))})}
 function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p.setAttribute('hidden','')}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
 function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
-async function fpCheck(){const j=await fpFetch('/status',{method:'GET'},2500);
+/* a press may be the first contact with the helper: Chrome / Edge hold that request until the clerk answers the one-time «اجازه» (Local Network
+   Access) prompt, so a press waits up to a minute for /status (with a line about the prompt after a moment); the check on open keeps 2.5 s (sig1 fix) */
+const FP_PRESS_MS=60000,FP_LNA='در حال بررسی اسکنر… اگر Chrome «اجازه» خواست، «اجازه» (Allow) را بزنید.';
+async function fpCheck(ms){const j=await fpFetch('/status',{method:'GET'},ms||2500);
   if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};fpMark();
   if(fpMockHere(j))return {app:true,dev:false,mock:true,msg:FP_MOCK,k:'err'};
   if(!j.device)return {app:true,dev:false,msg:String(j.error||'اسکنر اثر انگشت وصل نیست.'),k:'err'};
@@ -111,7 +114,8 @@ function fpImage(src){return new Promise(ok=>{if(!/^data:image\/(png|jpeg);base6
   im.onload=()=>{try{let k=Math.min(1,512/Math.max(im.width,im.height));for(let i=0;;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
     const j=c.toDataURL('image/jpeg',.9),p=k===1?src:c.toDataURL('image/png'),u=p.length<j.length?p:j;if(u.length<=SG1_MAXLEN||i>=6)return ok({url:u,w:c.width,h:c.height});k*=.8}}catch(e){ok(null)}};im.src=src})}
 async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=true;if(b)b.disabled=true;
-  try{fpSay('در حال بررسی اسکنر…','',true);const s=await fpCheck();if(g!==FP.gen)return;FP.st=s;if(!s.dev){fpSay(s.msg,s.k);return}
+  try{fpSay('در حال بررسی اسکنر…','',true);let w=true;const tl=setTimeout(()=>{if(w&&g===FP.gen)fpSay(FP_LNA,'',true)},1500);
+    let s;try{s=await fpCheck(FP_PRESS_MS)}finally{w=false;clearTimeout(tl)}if(g!==FP.gen)return;FP.st=s;if(!s.dev){fpSay(s.msg,s.k);return}
     fpSay('انگشت را روی دستگاه بگذارید.','',true);const j=await fpFetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({timeout:15000})},25000);if(g!==FP.gen)return;
     if(!j){fpSay(FP_NOAPP,'warn');return}
     if(!j.ok){fpSay(String(j.error||'اثر انگشت گرفته نشد. دوباره امتحان کنید.'),'err');return}
