@@ -136,6 +136,13 @@ function sg1Lay(){try{const I=document.querySelector('#sgnSheet>.in'),b=I&&I.que
   const t=$('sgnTxt'),w=$('sgnTxtW');if(t&&w)w.classList.toggle('sg1more',t.scrollHeight-t.scrollTop-t.clientHeight>1)}catch(e){}}
 (function(){const t=$('sgnTxt'),I=document.querySelector('#sgnSheet>.in');if(!t||!I)return;t.addEventListener('scroll',sg1Lay,{passive:true});window.addEventListener('resize',sg1Lay);
   if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>sg1Lay());ro.observe(t);ro.observe(I);const b=I.querySelector(':scope>.btns:last-child');if(b)ro.observe(b)}})();
+/* a message of the sheet («بیمار هنوز امضا نکرده.», the guardian name, …) is scrolled into view above the sticky button bar whenever it gets text:
+   the empty line takes no room, so a message can make the sheet scroll, or appear below the part in view (sig1 fix) */
+function sg1MsgShow(){try{const sh=$('sgnSheet'),m=$('sgnMsg'),I=sh&&sh.querySelector(':scope>.in'),b=I&&I.querySelector(':scope>.btns:last-child');
+  if(!m||!I||!b||sh.hidden||!(m.textContent||'').trim())return;const r=m.getBoundingClientRect();if(!r.height)return;const ir=I.getBoundingClientRect(),bt=b.getBoundingClientRect().top;
+  if(r.bottom>bt-8)I.scrollTop+=Math.ceil(r.bottom-(bt-8));else if(r.top<ir.top+8)I.scrollTop-=Math.ceil(ir.top+8-r.top)}catch(e){}}
+(function(){const m=$('sgnMsg');if(!m||typeof MutationObserver!=='function')return;
+  new MutationObserver(()=>{sg1MsgShow();requestAnimationFrame(sg1MsgShow)}).observe(m,{childList:true,characterData:true,subtree:true})})();
 /* the patient PDF of a re-finalize: the signature and fingerprint already saved for the plan (a record opened from the queue carries neither) are
    drawn into the PDF; they are only lent to buildPDF and never sent back with the confirm (the server keeps them anyway) */
 function sg1WithSaved(r,g,fn){const K=['sign','fprint','fprintF'],old={};K.forEach(k=>{old[k]=Object.prototype.hasOwnProperty.call(r,k)?{v:r[k]}:null});
