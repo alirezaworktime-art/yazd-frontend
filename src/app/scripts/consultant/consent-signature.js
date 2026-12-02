@@ -18,6 +18,6 @@ function openSign(t){if(!(F.h.name||'').trim()||(F.brand==='ref'&&needBrand(F)&&
   c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
   c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);cx.strokeStyle='#0b1f4a';cx.lineWidth=4.2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;SG.drawn=true;SG.full=null;e.preventDefault()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,()=>{on=false}))})();
-function signData(){if(SG.full)return SG.full;const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
+function signData(){if(SG.full)return SG.full;try{const u=sg1PadInk();if(u)return u}catch(e){}const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
 const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 

@@ -24,7 +24,9 @@ function sgfSize(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!SGF.open)retu
   SGF.W=w;SGF.H=h;SGF.dpr=d;const bw=Math.round(w*d),bh=Math.round(h*d);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}sgfRedraw()}
 function sgfPt(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*SGF.W,(e.clientY-r.top)/(r.height||1)*SGF.H]}
 function sgfW(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return sgfBase()*(.35+1.3*Math.min(1,p))}return sgfBase()}
-function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null}
+/* the pad shows the big «امضا در صفحه‌ی کامل» while empty and a small one in the corner once signed */
+function sg1PadMark(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!SG.drawn)}
+function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null;sg1PadMark()}
 function sgfOpen(){const o=$('sgnFS');if(!o||SGF.open||$('sgnSheet').hidden)return;const s=sgfSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;
   const m=$('sgfMsg');m.className='msg';m.textContent='';SGF.open=true;SGF.pen=false;SGF.cur=null;SGF.closing=false;SGF.snap=SGF.strokes.slice();o.hidden=false;
   SGF.fs=false;try{if(o.requestFullscreen&&!document.fullscreenElement){const p=o.requestFullscreen({navigationUI:'hide'});SGF.fs=true;if(p&&p.catch)p.catch(()=>{SGF.fs=false})}}catch(e){SGF.fs=false}
@@ -39,9 +41,10 @@ function sgfExport(){const S=SGF.strokes.filter(s=>s.pts.length);if(!S.length)re
   const pad=mw/2+14;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=x1-x0,bh=y1-y0;let k=Math.min(SG1_MAXW/bw,SG1_MAXH/bh,3);
   for(let i=0;;i++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));const x=o.getContext('2d');x.setTransform(k,0,0,k,-x0*k,-y0*k);sgfPaint(x,S);
     const u=o.toDataURL('image/png');if(u.length<=SG1_MAXLEN||i>=8)return {url:u,cv:o,w:o.width,h:o.height};k*=.8}}
-function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,k=Math.min((c.width-2*m)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
+/* the ink in the small pad, centred, with 16% free on both sides: the round «صفحه‌ی کامل» icon of the signed pad sits in that strip, never on the ink */
+function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,mx=Math.round(c.width*.16),k=Math.min((c.width-2*mx)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
 function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg err';m.textContent='هنوز امضا نشده.';return}
-  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
+  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;sg1PadMark();SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
 (function(){const c=$('sgnFull'),o=$('sgnFS');if(!c||!o)return;
   const end=e=>{const s=SGF.cur;if(s&&e.pointerId===s.id){s.end=Date.now();SGF.cur=null}};
   c.addEventListener('pointerdown',e=>{if(!SGF.open)return;e.preventDefault();if(e.pointerType==='mouse'&&e.button>0)return;
@@ -69,11 +72,21 @@ function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg
   sp.addEventListener('pointerdown',e=>{let im=null;try{im=sp.getContext('2d').getImageData(0,0,sp.width,sp.height)}catch(x){}d={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),mv:0,im,drawn:SG.drawn,full:SG.full}});
   sp.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id)d.mv=Math.max(d.mv,Math.hypot(e.clientX-d.x,e.clientY-d.y))});
   sp.addEventListener('pointerup',e=>{const q=d;d=null;if(!q||e.pointerId!==q.id||!e.isTrusted||q.mv>=6||Date.now()-q.t>700)return;
-    try{if(q.im)sp.getContext('2d').putImageData(q.im,0,0)}catch(x){}SG.drawn=q.drawn;SG.full=q.full;setTimeout(sgfOpen,0)})})();
+    try{if(q.im)sp.getContext('2d').putImageData(q.im,0,0)}catch(x){}SG.drawn=q.drawn;SG.full=q.full;setTimeout(sgfOpen,0)});
+  ['pointerup','pointercancel'].forEach(t=>sp.addEventListener(t,()=>setTimeout(sg1PadMark,0)))})();
+/* a signature drawn on the small pad itself: the ink cropped at the pad's own resolution (up to 900 x 300), not shrunk to 600 x 200 */
+function sg1PadInk(){const c=$('sgnPad');if(!c||!c.width)return null;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;const m=14;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W-1,x1+m);y1=Math.min(H-1,y1+m);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;
+  o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
 
 /* ---------- fingerprint ---------- */
 const FP={cur:null,busy:false,gen:0,st:null};
-const FP_NOAPP=['برنامه‌ی اسکنر روی این رایانه باز نیست. ',['start-fp-helper'],' را اجرا کنید و دوباره «گرفتن اثر انگشت» را بزنید.'];
+const FP_NOAPP=['برنامه‌ی اسکنر روی این رایانه باز نیست؛ ',['start-fp-helper'],' را اجرا کنید.'];
+/* a helper in test mode (-Mock, model "mock") gives a synthetic print: only a test page on this PC may use it, never a patient on the clinic site */
+const FP_MOCK='برنامه‌ی اسکنر در حالت آزمایشی (Mock) باز است و برای بیمار اثر انگشت نمی‌گیرد. آن را ببندید و بدون Mock دوباره باز کنید.';
+const fpLocalPage=()=>{try{return location.protocol==='http:'&&/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname)}catch(e){return false}};
+const fpMockHere=j=>!!j&&String(j.model||'').trim().toLowerCase()==='mock'&&!fpLocalPage();
 const fpBase=()=>{try{const v=localStorage.getItem('fpUrl');if(v&&/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(v))return v}catch(e){}return 'http://127.0.0.1:17917'};
 async function fpFetch(path,opt,ms){const ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},ms);
   try{const r=await fetch(fpBase()+path,Object.assign({mode:'cors',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined},opt||{}));try{return await r.json()}catch(e){return null}}catch(e){return null}finally{clearTimeout(tm)}}
@@ -82,6 +95,7 @@ function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p
 function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
 async function fpCheck(){const j=await fpFetch('/status',{method:'GET'},2500);
   if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};
+  if(fpMockHere(j))return {app:true,dev:false,mock:true,msg:FP_MOCK,k:'err'};
   if(!j.device)return {app:true,dev:false,msg:String(j.error||'اسکنر اثر انگشت وصل نیست.'),k:'err'};
   return {app:true,dev:true,msg:'اسکنر آماده است.',k:'ok'}}
 async function fpStatus(){const g=FP.gen,s=await fpCheck();if(g!==FP.gen||FP.busy)return s;FP.st=s;

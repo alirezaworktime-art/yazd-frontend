@@ -1,9 +1,37 @@
 /* sig1: full-screen signing (#sgnFS) and the fingerprint box (#fpBox) of the consent sheet */
-#sgnSheet .in>*{flex-shrink:0} /* the sheet scrolls; the consent text is never squashed */
+/* the sheet fits the screen on open, as before sig1: only the consent text (which scrolls by itself) gives up height, down to a few lines;
+   the full-screen button sits on the pad and, on wide screens, the fingerprint box sits beside the pad (review rev-sig1-screen) */
+#sgnSheet .in>*{flex-shrink:0}
+#sgnSheet .in>.consent{flex-shrink:1;min-height:calc(7.4rem / var(--zm,1))}
+/* when the sheet still has to scroll (short screens), the sticky bar reaches the bottom edge: nothing shows under it */
+#sgnSheet .in{padding-bottom:0}
+#sgnSheet .in>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+.sg1row{display:flex;flex-direction:column;gap:12px;margin-top:10px;min-width:0}
+.sg1row>.sigpad{margin-top:0;min-width:0}
+@media (min-width:1000px){
+  #sgnSheet .in{max-width:940px}
+  .sg1row{flex-direction:row;align-items:flex-start}
+  .sg1row>.sigpad{flex:1 1 0}
+  .sg1row>.sg1fp{flex:0 0 300px;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 12px;align-self:stretch}
+  .sg1row>.sg1fp>.sg1fpi{grid-row:1/3}
+  .sg1row>.sg1fp>.sg1fpc{display:contents}
+  .sg1row>.sg1fp .sg1fpt{grid-column:2;grid-row:1}
+  .sg1row>.sg1fp .sg1fps{grid-column:2;grid-row:2}
+  .sg1row>.sg1fp .sg1fpa{grid-column:1/3;grid-row:3;flex-wrap:nowrap;margin-top:2px}
+  .sg1row>.sg1fp .sg1fpa select{flex:1 1 0;min-width:0}
+  .sg1row>.sg1fp .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap}
+}
 .sg1nw{white-space:nowrap;unicode-bidi:isolate}
-.sg1fsb{width:100%;min-height:52px;font-size:1rem;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent)}
-.sg1fsb:hover{background:var(--accent);color:var(--accent-ink)}
-.sg1fsb svg{flex:none}
+/* «امضا در صفحه‌ی کامل» on the pad: big in the middle while the pad is empty; once there is a signature a round icon in the top corner,
+   beside the ink (sgfToPad keeps the ink out of that strip) */
+.sigpad .sg1fsb{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;max-width:calc(100% - 20px);min-height:52px;padding:0 22px;border-radius:999px;font-size:1rem;white-space:nowrap;background:var(--accent);color:var(--accent-ink);border:0;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+.sigpad .sg1fsb:hover{filter:brightness(1.07)}
+.sigpad .sg1fsb svg{flex:none}
+.sg1fsl{font-style:normal}
+.sigpad.sg1has .sg1fsb{top:8px;left:auto;transform:none;inset-inline-end:8px;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;justify-content:center;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.sigpad.sg1has .sg1fsl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sigpad.sg1has>span{display:none}
+@media (max-width:420px){.sigpad .sg1fsb{min-height:46px;padding:0 16px;font-size:.92rem}}
 .sigpad canvas#sgnPad{cursor:pointer}
 .sg1fp{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px;min-width:0}
 .sg1fpi{flex:none;width:76px;height:100px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9aa4ab}
@@ -22,6 +50,16 @@
 .sg1fpa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
 .sg1fpa select{width:auto;flex:1 1 120px;min-height:38px;padding:5px 10px;font-size:.85rem}
 .sg1fpa .btn{flex:1 1 130px;min-height:38px}
+/* phones: a lower fingerprint box (smaller thumbnail, finger and button on one row) so the sheet still fits the screen */
+@media (max-width:520px){
+  .sg1fp{gap:10px;padding:8px 10px}
+  .sg1fpi{width:60px;height:80px}
+  .sg1fpc{gap:4px}
+  .sg1fpa{flex-wrap:nowrap}
+  .sg1fpa select{flex:1 1 0;min-width:0}
+  .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-inline:8px}
+  #sgnSheet .in>.consent{min-height:calc(6.2rem / var(--zm,1))}
+}
 /* the full-screen signing view: white paper between two bars, in both themes (the ink is dark, as in the PDF) */
 .sgf{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 .sgf[hidden]{display:none}
