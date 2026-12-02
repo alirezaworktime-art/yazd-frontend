@@ -11,6 +11,8 @@
 # One capture at a time (a second one answers "busy"). No other endpoints, no files written except the optional log (no images).
 # Usage: fp-helper.ps1 [-Mock] [-Port n] [-Config path] [-DllPath path] [-MockDelayMs n] [-Log]
 #   -Mock: no device / DLL needed: /status says device true, model "mock"; /capture returns a synthetic fingerprint after ~300 ms.
+#     Only for a page on http://localhost:* / http://127.0.0.1:* (or no Origin): any other allowed site (the live clinic site) gets
+#     /status device false + error, and /capture {"ok":false,"code":"error"} at once, so a synthetic print never reaches a real patient.
 # A 32-bit ftrScanAPI.dll needs 32-bit PowerShell: start-fp-helper-32.cmd. This file must stay pure ASCII (Windows PowerShell
 # reads files without a BOM in the ANSI code page): the Persian messages below are \u escapes inside the C# source.
 param([switch]$Mock, [int]$Port = 0, [string]$Config = '', [string]$DllPath = '', [int]$MockDelayMs = -1, [switch]$Log)
@@ -69,6 +71,7 @@ public static class Msg {
   public const string BadRequest = "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a.";
   public const string NotFound = "\u0622\u062f\u0631\u0633 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a.";
   public const string BadMethod = "\u0631\u0648\u0634 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a.";
+  public const string MockLocal = "\u0628\u0631\u0646\u0627\u0645\u0647\u200c\u06cc \u0627\u0633\u06a9\u0646\u0631 \u062f\u0631 \u062d\u0627\u0644\u062a \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc (Mock) \u0628\u0627\u0632 \u0627\u0633\u062a \u0648 \u0628\u0631\u0627\u06cc \u0628\u06cc\u0645\u0627\u0631 \u0627\u062b\u0631 \u0627\u0646\u06af\u0634\u062a \u0646\u0645\u06cc\u200c\u06af\u06cc\u0631\u062f. \u0622\u0646 \u0631\u0627 \u0628\u0628\u0646\u062f\u06cc\u062f \u0648 \u0628\u062f\u0648\u0646 Mock \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u0627\u0632 \u06a9\u0646\u06cc\u062f.";
   public const string TooBig = "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062e\u06cc\u0644\u06cc \u0628\u0632\u0631\u06af \u0627\u0633\u062a.";
 }
 
@@ -257,7 +260,7 @@ public class Server {
     try { l.Start(64); } catch (SocketException e) {
       Console.Error.WriteLine("impyar-fp: port " + port + " is in use (is the helper already running?): " + e.Message); return 2;
     }
-    Console.WriteLine("impyar-fp listening on http://127.0.0.1:" + port + (mock ? " (mock)" : "") + " bits " + (IntPtr.Size * 8));
+    Console.WriteLine("impyar-fp listening on http://127.0.0.1:" + port + (mock ? " (mock: only for http://localhost / http://127.0.0.1 test pages)" : "") + " bits " + (IntPtr.Size * 8));
     Console.Out.Flush();
     while (true) {
       TcpClient c;
@@ -267,6 +270,11 @@ public class Server {
   }
 
   // ---- origins ----
+  // -Mock answers only a local test page (or a request without Origin); never the clinic sites
+  public static bool LocalOrigin(string origin) {
+    if (String.IsNullOrEmpty(origin)) return false;
+    return Regex.IsMatch(origin.Trim().ToLowerInvariant(), "^http://(localhost|127[.]0[.]0[.]1)(:[0-9]{1,5})?$");
+  }
   public bool Allowed(string origin) {
     if (String.IsNullOrEmpty(origin)) return false;
     string o = origin.Trim().ToLowerInvariant();
@@ -385,6 +393,7 @@ public class Server {
         if (host != "127.0.0.1:" + port && host != "localhost:" + port) { Send(s, 403, null, Fail("error", Msg.Forbidden)); Log(q, 403, "host"); return; }
         if (q.HasOrigin && !Allowed(q.Origin)) { Send(s, 403, null, Fail("error", Msg.Forbidden)); Log(q, 403, "origin"); return; }
         string cors = q.HasOrigin ? "Access-Control-Allow-Origin: " + q.Origin.Trim() + "\r\nVary: Origin\r\n" : null;
+        bool local = !q.HasOrigin || LocalOrigin(q.Origin);
         bool known = q.Path == "/status" || q.Path == "/capture";
         if (!known) { Send(s, 404, cors, Fail("error", Msg.NotFound)); Log(q, 404, ""); return; }
         if (q.Method == "OPTIONS") {
@@ -393,7 +402,7 @@ public class Server {
         }
         if (q.Path == "/status") {
           if (q.Method != "GET") { Send(s, 405, (cors ?? "") + "Allow: GET, OPTIONS\r\n", Fail("error", Msg.BadMethod)); Log(q, 405, ""); return; }
-          string st = Status(); Send(s, 200, cors, st); Log(q, 200, st.IndexOf("\"device\":true") >= 0 ? "device" : "nodevice"); return;
+          string st = Status(local); Send(s, 200, cors, st); Log(q, 200, st.IndexOf("\"device\":true") >= 0 ? "device" : "nodevice"); return;
         }
         if (q.Method != "POST") { Send(s, 405, (cors ?? "") + "Allow: POST, OPTIONS\r\n", Fail("error", Msg.BadMethod)); Log(q, 405, ""); return; }
         int timeout = 15000;
@@ -406,7 +415,7 @@ public class Server {
             timeout = Math.Max(1000, Math.Min(120000, Int32.Parse(m.Groups[1].Value)));
           }
         }
-        string res = Capture(timeout);
+        string res = Capture(timeout, local);
         Send(s, 200, cors, res);
         Match cm = Regex.Match(res, "\"code\":\"([a-z]+)\""); Log(q, 200, cm.Success ? cm.Groups[1].Value : "captured");
       }
@@ -414,7 +423,8 @@ public class Server {
   }
 
   // ---- device ----
-  string Status() {
+  string Status(bool local) {
+    if (mock && !local) return StatusJson(false, "mock", Msg.MockLocal);
     if (mock) return "{\"ok\":true,\"app\":\"impyar-fp\",\"v\":1,\"device\":true,\"model\":\"mock\"}";
     if (Thread.VolatileRead(ref busy) == 1) return StatusJson(true, model, null);
     lock (dev) {
@@ -429,7 +439,8 @@ public class Server {
     return "{\"ok\":true,\"app\":\"impyar-fp\",\"v\":1,\"device\":" + (device ? "true" : "false") + ",\"model\":" + J(model ?? "") + (device ? "" : ",\"error\":" + J(error ?? Msg.NoDevice)) + "}";
   }
 
-  string Capture(int timeout) {
+  string Capture(int timeout, bool local) {
+    if (mock && !local) return Fail("error", Msg.MockLocal);
     if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return Fail("busy", Msg.Busy);
     try {
       Result r;

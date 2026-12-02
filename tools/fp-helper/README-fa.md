@@ -16,7 +16,7 @@
 - اجرای دستی: دوبار کلیک روی `start-fp-helper.cmd` (پنجره‌ای نمی‌ماند).
 - اگر `ftrScanAPI.dll` نسخه‌ی ۳۲ بیتی است: `start-fp-helper-32.cmd` (نصب خودکار این را خودش تشخیص می‌دهد).
 - حذف از شروع ویندوز و توقف: راست‌کلیک روی `uninstall-startup.ps1` ← Run with PowerShell.
-- آزمایش بدون دستگاه: `start-fp-helper.cmd -Mock` (اثر انگشت ساختگی؛ فقط برای آزمایش).
+- آزمایش بدون دستگاه (فقط برنامه‌نویس): `start-fp-helper.cmd -Mock` اثر انگشت ساختگی می‌دهد، ولی **فقط** به صفحه‌ی آزمایشی روی همین رایانه (`http://localhost` یا `http://127.0.0.1`). سایت کلینیک در این حالت پیام «برنامه‌ی اسکنر در حالت آزمایشی (Mock) باز است…» می‌گیرد و هیچ اثر انگشتی ثبت نمی‌شود. برای کار با بیمار برنامه را ببندید و بدون `-Mock` باز کنید (در `config.json` هم `"mock": false`).
 
 ## تنظیمات (`config.json`)
 - `allowedOrigins`: سایت‌هایی که اجازه دارند. سایت دیگر جواب ۴۰۳ می‌گیرد و چیزی گرفته نمی‌شود.
@@ -35,6 +35,7 @@
 | انگشت روی اسکنر گذاشته نشد. | در ۱۵ ثانیه انگشتی گذاشته نشد | دوباره بزنید و انگشت را صاف روی شیشه بگذارید |
 | اسکنر مشغول گرفتن اثر انگشت دیگری است. | یک گرفتن دیگر در جریان است | چند ثانیه صبر کنید |
 | این سایت اجازه‌ی استفاده از اسکنر را ندارد. | سایت در `allowedOrigins` نیست | نشانی سایت را به `config.json` اضافه کنید |
+| برنامه‌ی اسکنر در حالت آزمایشی (Mock) باز است و برای بیمار اثر انگشت نمی‌گیرد. | برنامه با `-Mock` یا `"mock": true` باز شده | برنامه را ببندید (Task Manager ← powershell) و `start-fp-helper.cmd` را بدون `-Mock` اجرا کنید؛ در `config.json` مقدار `mock` را `false` کنید |
 | `http://127.0.0.1:17917/status` باز نمی‌شود | برنامه اجرا نیست | `start-fp-helper.cmd` را اجرا کنید |
 
 ## برای برنامه‌نویس (قرارداد ثابت)
@@ -42,4 +43,5 @@
 - `POST /capture` با `{"timeout":15000}` (۱۰۰۰ تا ۱۲۰۰۰۰؛ پیش‌فرض ۱۵۰۰۰) ← HTTP 200 با `{"ok":true,"png":"data:image/png;base64,...","w":..,"h":..,"q":0-100|null}` یا `{"ok":false,"code":"nodevice|nodll|timeout|busy|error","error":"..."}`.
 - CORS: `Access-Control-Allow-Origin` فقط برای Origin مجاز (همان Origin) با `Vary: Origin`؛ OPTIONS ← 204 با `Access-Control-Allow-Methods: GET, POST, OPTIONS`، `Access-Control-Allow-Headers: Content-Type`، `Access-Control-Allow-Private-Network: true`. Origin دیگر ← 403. درخواست بدون Origin (باز کردن مستقیم در مرورگر) مجاز است.
 - Host فقط `127.0.0.1:<port>` یا `localhost:<port>`؛ وگرنه 403. خطاهای درخواست: 400، 404، 405، 413 (بیش از ۶۴ کیلوبایت)، همه `{"ok":false,"code":"error","error":"..."}`.
+- `-Mock` (یا `"mock": true`): فقط Origin محلی (`http://localhost[:port]`، `http://127.0.0.1[:port]`) یا بدون Origin اثر ساختگی می‌گیرد؛ سایت‌های مجاز دیگر `/status` با `"device":false,"model":"mock"` و پیام «حالت آزمایشی» و `/capture` با `{"ok":false,"code":"error"}` می‌گیرند. صفحه هم `model` برابر `mock` را بیرون از localhost رد می‌کند.
 - تست: `impyar-backend/tests/devices/sig1-fp-helper/t-sig1h.mjs`؛ شبیه‌ساز برای تست صفحه روی هر سیستم‌عامل: `impyar-backend/tests/harness/fp-fake.mjs`.
