@@ -1,0 +1,2 @@
+# sig1: cmd.exe needs CRLF line ends in .cmd files (the repo default is LF)
+*.cmd text eol=crlf

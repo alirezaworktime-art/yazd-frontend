@@ -1,0 +1,13 @@
+{
+  "port": 17917,
+  "allowedOrigins": [
+    "https://alavi.itpelc.ir",
+    "https://alavi-stage.itpelc.ir",
+    "https://roshantalab.impyar.ir",
+    "http://localhost:*",
+    "http://127.0.0.1:*"
+  ],
+  "dllPath": "",
+  "mock": false,
+  "log": false
+}
