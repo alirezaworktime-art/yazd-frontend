@@ -2324,6 +2324,45 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m61in{font:inherit;border:1px solid var(--line);background:var(--sunk);border-radius:99px;padding:4px 12px;min-height:36px;width:190px}
 #m61Sheet textarea{font:inherit;width:100%;border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:8px 10px;min-height:52px;resize:vertical;color:var(--ink)}
 .m61nm{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+/* sig1: full-screen signing (#sgnFS) and the fingerprint box (#fpBox) of the consent sheet */
+#sgnSheet .in>*{flex-shrink:0} /* the sheet scrolls; the consent text is never squashed */
+.sg1nw{white-space:nowrap;unicode-bidi:isolate}
+.sg1fsb{width:100%;min-height:52px;font-size:1rem;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent)}
+.sg1fsb:hover{background:var(--accent);color:var(--accent-ink)}
+.sg1fsb svg{flex:none}
+.sigpad canvas#sgnPad{cursor:pointer}
+.sg1fp{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px;min-width:0}
+.sg1fpi{flex:none;width:76px;height:100px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9aa4ab}
+.sg1fpi img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.sg1fpi img[hidden],.sg1fpi svg[hidden]{display:none}
+.sg1fpc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sg1fpt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sg1fpt b{font-size:.92rem}
+.sg1fpt span{font-size:.74rem;color:var(--muted)}
+.sg1fps{font-size:.8rem;line-height:1.7;color:var(--muted);overflow-wrap:anywhere;min-height:1.7em}
+.sg1fps.ok{color:var(--ok)}
+.sg1fps.err{color:var(--bad)}
+.sg1fps.warn{color:var(--ink)}
+.sg1fps .sg1spin{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sg1spin .8s linear infinite}
+@keyframes sg1spin{to{transform:rotate(360deg)}}
+.sg1fpa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.sg1fpa select{width:auto;flex:1 1 120px;min-height:38px;padding:5px 10px;font-size:.85rem}
+.sg1fpa .btn{flex:1 1 130px;min-height:38px}
+/* the full-screen signing view: white paper between two bars, in both themes (the ink is dark, as in the PDF) */
+.sgf{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+.sgf[hidden]{display:none}
+.sgfTop{flex:none;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line)}
+.sgfTop b{font-size:1rem;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.sgfTop span{font-size:.8rem;color:var(--muted)}
+.sgfArea{position:relative;flex:1;min-height:0;background:#fff;overflow:hidden}
+.sgfArea canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.sgfLine{position:absolute;inset-inline:6%;top:68%;border-top:2px solid #9aa7b4;pointer-events:none}
+.sgfName{position:absolute;inset-inline:6%;top:calc(68% + 10px);text-align:center;font-size:.95rem;font-weight:700;color:#5b6872;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgfBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+.sgfBar .msg:empty{display:none}
+.sgfBar .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
+.sgfBar .btn{min-width:120px;min-height:48px;font-size:.95rem}
+@media (max-width:420px){.sgfBar .btn{flex:1 1 0;min-width:0;padding-inline:8px}}
 </style>
 </head>
 <body>
@@ -2787,9 +2826,16 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
     <h3>رضایت‌نامه و امضای بیمار</h3>
     <div class="consent" id="sgnTxt"></div><div class="seg ex1sg" role="group" aria-label="امضاکننده"><button type="button" data-ex1g="0" aria-pressed="true">خود بیمار امضا می‌کند</button><button type="button" data-ex1g="1" aria-pressed="false">ولی / قیم امضا می‌کند</button></div><div class="fields" id="ex1GW" hidden><label class="f">نام ولی / قیم<input id="ex1_gname" maxlength="80"></label><label class="f">نسبت با بیمار<input id="ex1_grel" maxlength="40" placeholder="پدر، مادر، همسر…"></label></div>
     <div class="sigpad"><canvas id="sgnPad" width="900" height="300" aria-label="محل امضای بیمار"></canvas><span>بیمار اینجا امضا کند</span></div>
+    <button class="btn sg1fsb" id="sgnFullBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>امضا در صفحه‌ی کامل</button>
+    <div class="sg1fp" id="fpBox" role="group" aria-label="اثر انگشت"><div class="sg1fpi" id="fpPrev"><img id="fpImg" alt="اثر انگشت بیمار" hidden><svg id="fpPh" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v2M12 3a8 8 0 0 1 8 8v3M8 11a4 4 0 0 1 8 0v4a8 8 0 0 1-1.5 4.5M12 11v4a6 6 0 0 1-2 4.5M8 14.5a10 10 0 0 1-1.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="sg1fpc"><div class="sg1fpt"><b>اثر انگشت</b><span>اختیاری</span></div><div class="sg1fps" id="fpStat" role="status" aria-live="polite"></div><div class="sg1fpa"><select id="fpFinger" aria-label="کدام انگشت"><option>شست راست</option><option>اشاره راست</option><option>شست چپ</option><option>اشاره چپ</option><option>انگشت دیگر</option></select><button class="btn ghost sm" id="fpGo" type="button">گرفتن اثر انگشت</button></div></div></div>
     <div class="msg" id="sgnMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" id="sgnOk" type="button">ثبت امضا و ثبت نهایی</button><button class="btn ghost" id="sgnClear" type="button">پاک کردن امضا</button><button class="btn ghost" id="sgnSkip" type="button">ثبت نهایی بدون امضا</button><button class="btn ghost" id="sgnClose" type="button">انصراف</button></div>
   </div>
+</div>
+<div class="sgf" id="sgnFS" role="dialog" aria-modal="true" aria-label="امضا در صفحه‌ی کامل" hidden>
+  <div class="sgfTop"><b id="sgfWho">امضای بیمار</b><span>با قلم، انگشت یا ماوس امضا کنید.</span></div>
+  <div class="sgfArea" id="sgfArea"><div class="sgfLine" aria-hidden="true"></div><div class="sgfName" id="sgfName"></div><canvas id="sgnFull" aria-label="محل امضا در صفحه‌ی کامل"></canvas></div>
+  <div class="sgfBar"><div class="msg" id="sgfMsg"></div><div class="btns"><button class="btn" id="sgfOk" type="button">تأیید امضا</button><button class="btn ghost" id="sgfClear" type="button">پاک کردن</button><button class="btn ghost" id="sgfCancel" type="button">انصراف</button></div></div>
 </div>
 <!-- patient link -->
 <div class="sheet" id="plSheet" hidden>
@@ -3431,8 +3477,19 @@ function bigTitle(t){return {h:70,draw(cx,top){box(cx,C.L,top+10,C.R-C.L,50,'#e9
 
 function textBlock(title,lines,o={}){const c=mctx(),ws=[];lines.forEach(l=>wrap(c,l,C.R-C.L-20,{s:19}).forEach(x=>ws.push(x)));const h=(title?40:8)+ws.length*30+10;
   return {h,draw(cx,top){let y=top;if(title){T(cx,title,C.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>T(cx,l,C.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||INK}))}}}
-function signBlock(sig){return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
-function consentSign(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
+function consentSign(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+/* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
+function fpFit(im,mh,mw){let h=mh,w=h*im.width/im.height;if(w>mw){w=mw;h=w*im.height/im.width}return {w,h}}
+function signBlockFp(sig,fp){const bh=170;return {h:210,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr])=>{box(cx,xr-w,top+20,w,bh,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'})});
+  const xl=C.R-w,im=fp.img,z=fpFit(im,110,150),lb='اثر انگشت',cw=Math.max(z.w,Wd(cx,lb,{s:16}),fp.f?Wd(cx,fp.f,{s:14}):0)+20,sx=xl+cw+8,mx=xl+4+cw/2;
+  cx.strokeStyle='#cfcfcf';cx.lineWidth=1;cx.beginPath();cx.moveTo(sx,top+30);cx.lineTo(sx,top+20+bh-10);cx.stroke();
+  T(cx,lb,mx,top+42,{s:16,c:'#555',a:'center'});cx.drawImage(im,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h);box(cx,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h,null,'#d6d6d6',1);
+  if(fp.f)T(cx,fp.f,mx,top+178,{s:14,c:'#777',a:'center'});
+  if(sig){const ih=110,iw=Math.min((C.R-14)-(sx+14),ih*sig.width/sig.height);cx.drawImage(sig,sx+14,top+56,iw,iw*sig.height/sig.width)}}}}
+function consentSignFp(o,fp){return {h:o.h,draw(cx,top){o.draw(cx,top);const im=fp.img,z=fpFit(im,88,140),lb='اثر انگشت'+(fp.f?' ('+fp.f+')':''),bw=Math.max(z.w,Wd(cx,lb,{s:16}))+28,xr=C.R-420-16;
+  box(cx,xr-bw,top+56,bw,130,null,'#999',1.2);T(cx,lb,xr-14,top+78,{s:16,c:'#555'});const x=xr-bw/2-z.w/2,y=top+92+(88-z.h)/2;cx.drawImage(im,x,y,z.w,z.h);box(cx,x,y,z.w,z.h,null,'#d6d6d6',1)}}}
 
 /* ---------- built-in PDF writer (A4 pages, one JPEG image per page; no external library) ---------- */
 function dataUrlBytes(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -3459,7 +3516,7 @@ async function buildPDF(r,meta){
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb48=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const SIGIMG=r.sign?await loadImg(r.sign):null;
+  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(r.fprint):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
@@ -3470,8 +3527,8 @@ async function buildPDF(r,meta){
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
     blocks.push({h:20,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
-  {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG));
-  if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta))}
+  {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
   const pages=[];let pg,y;const bottom=PH-M-36;
@@ -3733,7 +3790,7 @@ async function finalize(t){
     F.status='confirmed';F.jalali=j.slash;F.pdfName=fname;if(wasConfirmed)F.edits=(F.edits||0)+1;
     const pdf=await buildPDF(F,{jalali:j.slash});downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
-    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',next:F._next||''}});
+    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
     const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{busy=false;t.disabled=false;t.textContent=old}}finally{if(F)delete F._sgd}}
@@ -3785,7 +3842,7 @@ function renderList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$
 async function loadList(){try{const j=await api('list');ARCHIVE=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
 /* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, read with a second «get» as before) */
-async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;
+async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
   ['status','jalali','emailStatus','emailError','pdfName','edits'].forEach(k=>{if(j[k]!==undefined&&j[k]!=='')r[k]=j[k]});
   try{const j=await api('get',{id});if(j&&Array.isArray(j.pays))r.pays=j.pays}catch(e){}return r}
 
@@ -5023,21 +5080,126 @@ const DEFAULT_CONSENT=`اینجانب {name} با آگاهی کامل و با ر
 ۴. متعهد می‌شوم دستورات بهداشتی و دارویی پزشک را رعایت کنم، در نوبت‌های کنترل حاضر شوم و از استعمال دخانیات در دوره‌ی درمان پرهیز کنم.
 ۵. هزینه‌ها و شرایط پرداخت که در این طرح درمان نوشته شده است را مطالعه کرده و می‌پذیرم. قیمت‌ها تقریبی است و تغییر طرح درمان می‌تواند هزینه را تغییر دهد.`;
 const consentText=r=>(SET.consent||DEFAULT_CONSENT).replace(/\{name\}/g,(r.h.name||'').trim()||'……………').replace(/\{clinic\}/g,SET.clinic||'کلینیک')+cons2Text(r);
-const SG={drawn:false,btn:null};
+const SG={drawn:false,btn:null,full:null};
 /* openSign = base + the ex1 (h) layer (finance/ex1.js: guardian chips of the consent sheet), which also runs when the sheet is skipped and the
    plan goes straight to finalize; ex1GuardBind lives in finance/ex1.js and its errors are swallowed as before */
 function openSign(t){if(!(F.h.name||'').trim()||(F.brand==='ref'&&needBrand(F)&&!(F.pay&&F.pay.blater))){finalize(t)}else{SG.btn=t;SG.drawn=false;$('sgnTxt').textContent=consentText(F);$('sgnMsg').textContent='';
-  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false}
+  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false;try{sgfReset();fpOpen()}catch(e){console.error(e)}}
   /* ex1 (h) */
   try { ex1GuardBind(); const g = F && F.h && F.h.guard; document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ex1g === '1') === !!g))); const w = $('ex1GW'); if (w) { w.hidden = !g; $('ex1_gname').value = g ? g.name || '' : ''; $('ex1_grel').value = g ? g.rel || '' : '' } } catch (e) { } }
 (function(){const c=$('sgnPad');if(!c)return;const cx=c.getContext('2d');let on=false,last=null;
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
   c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
-  c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);cx.strokeStyle='#0b1f4a';cx.lineWidth=4.2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;SG.drawn=true;e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);cx.strokeStyle='#0b1f4a';cx.lineWidth=4.2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;SG.drawn=true;SG.full=null;e.preventDefault()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,()=>{on=false}))})();
-function signData(){const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
+function signData(){if(SG.full)return SG.full;const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
 const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 
+/* ---------- sig1 (owner, 2026-12-02): the consent signature had too little room, and the clinic bought a fingerprint scanner.
+   (1) Full-screen signing: «امضا در صفحه‌ی کامل» (or a tap on the small pad) turns the whole screen into the signing area (Fullscreen API when
+   the browser allows it, a fixed layer otherwise), canvas at device-pixel resolution, a baseline with the signer's name (patient, or the guardian
+   of ex1), pen pressure when the pen gives it; while a pen is in use the palm / hand is ignored (M21 of core/palm-while-pen-use.js plus: once a pen
+   was seen in this view every touch is ignored, and touch ink of the last second is dropped when the pen lands). Mouse and finger work without a pen.
+   «تأیید امضا» shows the ink in the small pad and keeps a PNG cropped to the ink (up to 1200 x 480, transparent like the small pad, under
+   SG1_MAXLEN characters) that signData() returns. Esc / «انصراف» = cancel (the strokes before opening come back).
+   (2) Fingerprint (optional): the helper on this PC (impyar-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
+   The image is kept as F.fprint (data URL, at most 512 px on the long side, JPEG or PNG, whichever is smaller) with the finger F.fprintF; both go
+   with the confirm like the signature. Without it everything works as before. ---------- */
+const SGF={strokes:[],cur:null,pen:false,open:false,fs:false,closing:false,snap:null,W:0,H:0,dpr:1};
+const SG1_MAXW=1200,SG1_MAXH=480,SG1_MAXLEN=280000,SG1_INK='#0b1f4a';
+function sgfSigner(){const pn=((F&&F.h&&F.h.name)||'').trim();let g=null;
+  try{const b=document.querySelector('#sgnSheet [data-ex1g="1"]');if(b&&b.getAttribute('aria-pressed')==='true')g={name:(($('ex1_gname')||{}).value||'').trim(),rel:(($('ex1_grel')||{}).value||'').trim()}}catch(e){}
+  if(g)return {who:'امضای ولی / قیم بیمار'+(pn?' — '+pn:''),name:(g.name||'نام ولی / قیم')+(g.rel?' ('+g.rel+')':'')};
+  return {who:'امضای بیمار',name:pn}}
+const sgfBase=()=>Math.max(2.4,Math.min(5,SGF.H/170));
+function sgfCtx(){const c=$('sgnFull'),x=c.getContext('2d');x.setTransform(SGF.dpr,0,0,SGF.dpr,0,0);return x}
+function sgfPaint(x,S){x.strokeStyle=SG1_INK;x.fillStyle=SG1_INK;x.lineCap='round';x.lineJoin='round';
+  S.forEach(s=>{const P=s.pts;if(!P.length)return;if(P.length===1){x.beginPath();x.arc(P[0][0],P[0][1],P[0][2]/2,0,7);x.fill();return}
+    for(let i=1;i<P.length;i++){x.lineWidth=(P[i-1][2]+P[i][2])/2;x.beginPath();x.moveTo(P[i-1][0],P[i-1][1]);x.lineTo(P[i][0],P[i][1]);x.stroke()}})}
+function sgfRedraw(){const c=$('sgnFull');if(!c||!c.width)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);sgfPaint(sgfCtx(),SGF.strokes)}
+function sgfSize(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!SGF.open)return;const r=a.getBoundingClientRect(),w=r.width,h=r.height,d=window.devicePixelRatio||1;if(!w||!h)return;
+  SGF.W=w;SGF.H=h;SGF.dpr=d;const bw=Math.round(w*d),bh=Math.round(h*d);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}sgfRedraw()}
+function sgfPt(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*SGF.W,(e.clientY-r.top)/(r.height||1)*SGF.H]}
+function sgfW(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return sgfBase()*(.35+1.3*Math.min(1,p))}return sgfBase()}
+function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null}
+function sgfOpen(){const o=$('sgnFS');if(!o||SGF.open||$('sgnSheet').hidden)return;const s=sgfSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;
+  const m=$('sgfMsg');m.className='msg';m.textContent='';SGF.open=true;SGF.pen=false;SGF.cur=null;SGF.closing=false;SGF.snap=SGF.strokes.slice();o.hidden=false;
+  SGF.fs=false;try{if(o.requestFullscreen&&!document.fullscreenElement){const p=o.requestFullscreen({navigationUI:'hide'});SGF.fs=true;if(p&&p.catch)p.catch(()=>{SGF.fs=false})}}catch(e){SGF.fs=false}
+  sgfSize();requestAnimationFrame(sgfSize);setTimeout(sgfSize,300);try{$('sgfOk').focus({preventScroll:true})}catch(e){}}
+function sgfClose(){const o=$('sgnFS');SGF.open=false;SGF.cur=null;if(o)o.hidden=true;
+  try{if(document.fullscreenElement&&document.fullscreenElement===o){SGF.closing=true;const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}SGF.fs=false;
+  try{$('sgnFullBtn').focus({preventScroll:true})}catch(e){}}
+function sgfCancel(){if(!SGF.open)return;SGF.strokes=SGF.snap||[];SGF.snap=null;sgfClose()}
+/* the saved image: the ink only, with padding, at up to SG1_MAXW x SG1_MAXH (never more than 3x the screen size); smaller if the PNG is too long */
+function sgfExport(){const S=SGF.strokes.filter(s=>s.pts.length);if(!S.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,mw=0;
+  S.forEach(s=>s.pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[1]<y0)y0=p[1];if(p[0]>x1)x1=p[0];if(p[1]>y1)y1=p[1];if(p[2]>mw)mw=p[2]}));
+  const pad=mw/2+14;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=x1-x0,bh=y1-y0;let k=Math.min(SG1_MAXW/bw,SG1_MAXH/bh,3);
+  for(let i=0;;i++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));const x=o.getContext('2d');x.setTransform(k,0,0,k,-x0*k,-y0*k);sgfPaint(x,S);
+    const u=o.toDataURL('image/png');if(u.length<=SG1_MAXLEN||i>=8)return {url:u,cv:o,w:o.width,h:o.height};k*=.8}}
+function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,k=Math.min((c.width-2*m)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
+function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg err';m.textContent='هنوز امضا نشده.';return}
+  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
+(function(){const c=$('sgnFull'),o=$('sgnFS');if(!c||!o)return;
+  const end=e=>{const s=SGF.cur;if(s&&e.pointerId===s.id){s.end=Date.now();SGF.cur=null}};
+  c.addEventListener('pointerdown',e=>{if(!SGF.open)return;e.preventDefault();if(e.pointerType==='mouse'&&e.button>0)return;
+    if(e.pointerType==='pen')SGF.pen=true;
+    if(e.pointerType==='touch'&&SGF.pen)return; /* the palm or another finger while a pen is used */
+    const a=SGF.cur;if(a&&a.id!==e.pointerId){if(!(e.pointerType==='pen'&&a.t!=='pen'))return;a.end=Date.now()} /* one pointer at a time; the pen takes over from a touch */
+    if(e.pointerType==='pen'){const now=Date.now();SGF.strokes=SGF.strokes.filter(s=>!(s.t==='touch'&&now-(s.end||now)<1000))} /* the hand landed just before the pen */
+    try{c.setPointerCapture(e.pointerId)}catch(x){}
+    const s={t:e.pointerType,id:e.pointerId,at:Date.now(),end:0,pp:null,pts:[]};const p=sgfPt(e);s.pts.push([p[0],p[1],sgfW(e,s)]);SGF.cur=s;SGF.strokes.push(s);sgfRedraw()});
+  c.addEventListener('pointermove',e=>{if(!SGF.open)return;if(e.pointerType==='pen')SGF.pen=true;const s=SGF.cur;if(!s||e.pointerId!==s.id)return;e.preventDefault();
+    let L=[];try{L=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(x){}if(!L||!L.length)L=[e];const x=sgfCtx();x.strokeStyle=SG1_INK;x.lineCap='round';x.lineJoin='round';
+    L.forEach(v=>{const p=sgfPt(v),q=s.pts[s.pts.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])<.6)return;const n=[p[0],p[1],sgfW(v,s)];s.pts.push(n);x.lineWidth=(q[2]+n[2])/2;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(n[0],n[1]);x.stroke()})});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>c.addEventListener(t,end));
+  o.addEventListener('pointermove',e=>{if(SGF.open&&e.pointerType==='pen')SGF.pen=true},true); /* a hovering pen counts too */
+  o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='sgfOk')sgfOk();else if(b.id==='sgfClear'){SGF.strokes=[];SGF.cur=null;sgfRedraw();const m=$('sgfMsg');m.className='msg';m.textContent=''}else if(b.id==='sgfCancel')sgfCancel()});
+  ['selectstart','contextmenu','dragstart'].forEach(t=>o.addEventListener(t,e=>e.preventDefault()));
+  window.addEventListener('keydown',e=>{if(SGF.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();sgfCancel()}},true);
+  window.addEventListener('resize',()=>{if(SGF.open)sgfSize()});
+  /* leaving full screen (Esc in full screen, a swipe): cancel when nothing was drawn, otherwise keep signing in the fixed layer */
+  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)return;const was=SGF.fs;SGF.fs=false;if(SGF.closing){SGF.closing=false;return}
+    if(SGF.open&&was){const same=SGF.snap&&SGF.strokes.length===SGF.snap.length&&SGF.strokes.every((s,i)=>s===SGF.snap[i]);if(same)sgfCancel();else sgfSize()}});
+  $('sgnFullBtn').addEventListener('click',()=>sgfOpen());
+  /* a tap on the small pad (no movement) opens the full-screen view; drawing on the small pad still works as before */
+  const sp=$('sgnPad');let d=null;
+  sp.addEventListener('pointerdown',e=>{let im=null;try{im=sp.getContext('2d').getImageData(0,0,sp.width,sp.height)}catch(x){}d={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),mv:0,im,drawn:SG.drawn,full:SG.full}});
+  sp.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id)d.mv=Math.max(d.mv,Math.hypot(e.clientX-d.x,e.clientY-d.y))});
+  sp.addEventListener('pointerup',e=>{const q=d;d=null;if(!q||e.pointerId!==q.id||!e.isTrusted||q.mv>=6||Date.now()-q.t>700)return;
+    try{if(q.im)sp.getContext('2d').putImageData(q.im,0,0)}catch(x){}SG.drawn=q.drawn;SG.full=q.full;setTimeout(sgfOpen,0)})})();
+
+/* ---------- fingerprint ---------- */
+const FP={cur:null,busy:false,gen:0,st:null};
+const FP_NOAPP=['برنامه‌ی اسکنر روی این رایانه باز نیست. ',['start-fp-helper'],' را اجرا کنید و دوباره «گرفتن اثر انگشت» را بزنید.'];
+const fpBase=()=>{try{const v=localStorage.getItem('fpUrl');if(v&&/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(v))return v}catch(e){}return 'http://127.0.0.1:17917'};
+async function fpFetch(path,opt,ms){const ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},ms);
+  try{const r=await fetch(fpBase()+path,Object.assign({mode:'cors',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined},opt||{}));try{return await r.json()}catch(e){return null}}catch(e){return null}finally{clearTimeout(tm)}}
+function fpSay(t,k,spin){const s=$('fpStat');if(!s)return;s.className='sg1fps'+(k?' '+k:'');s.textContent='';if(spin){const i=document.createElement('i');i.className='sg1spin';i.setAttribute('aria-hidden','true');s.appendChild(i)}(Array.isArray(t)?t:[t]).forEach(x=>{if(Array.isArray(x)){const b=document.createElement('bdi');b.className='sg1nw';b.textContent=x.join('');s.appendChild(b)}else s.appendChild(document.createTextNode(String(x)))})}
+function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p.setAttribute('hidden','')}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
+function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
+async function fpCheck(){const j=await fpFetch('/status',{method:'GET'},2500);
+  if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};
+  if(!j.device)return {app:true,dev:false,msg:String(j.error||'اسکنر اثر انگشت وصل نیست.'),k:'err'};
+  return {app:true,dev:true,msg:'اسکنر آماده است.',k:'ok'}}
+async function fpStatus(){const g=FP.gen,s=await fpCheck();if(g!==FP.gen||FP.busy)return s;FP.st=s;
+  if(s.dev&&(FP.cur||(F&&F.fprint)))fpSay(FP.cur?'اثر انگشت گرفته شد.':'اثر انگشت قبلی ثبت شده است؛ برای گرفتن دوباره «دوباره» را بزنید.','ok');else fpSay(s.msg,s.k);return s}
+/* the helper's PNG → at most 512 px on the long side, JPEG (0.9, white background) or PNG, whichever is shorter */
+function fpImage(src){return new Promise(ok=>{if(!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(src||'')))return ok(null);const im=new Image();im.onerror=()=>ok(null);
+  im.onload=()=>{try{let k=Math.min(1,512/Math.max(im.width,im.height));for(let i=0;;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const j=c.toDataURL('image/jpeg',.9),p=k===1?src:c.toDataURL('image/png'),u=p.length<j.length?p:j;if(u.length<=SG1_MAXLEN||i>=6)return ok({url:u,w:c.width,h:c.height});k*=.8}}catch(e){ok(null)}};im.src=src})}
+async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=true;if(b)b.disabled=true;
+  try{fpSay('در حال بررسی اسکنر…','',true);const s=await fpCheck();if(g!==FP.gen)return;FP.st=s;if(!s.dev){fpSay(s.msg,s.k);return}
+    fpSay('انگشت را روی دستگاه بگذارید.','',true);const j=await fpFetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({timeout:15000})},25000);if(g!==FP.gen)return;
+    if(!j){fpSay(FP_NOAPP,'warn');return}
+    if(!j.ok){fpSay(String(j.error||'اثر انگشت گرفته نشد. دوباره امتحان کنید.'),'err');return}
+    const im=await fpImage(j.png);if(g!==FP.gen)return;if(!im){fpSay('تصویر اثر انگشت خوانده نشد. دوباره امتحان کنید.','err');return}
+    FP.cur=im.url;fpShow(im.url);const low=j.q!=null&&j.q!==''&&Number(j.q)<25;fpSay(low?'اثر انگشت گرفته شد ولی واضح نیست؛ بهتر است «دوباره» را بزنید.':'اثر انگشت گرفته شد.',low?'warn':'ok')}
+  finally{if(g===FP.gen){FP.busy=false;if(b)b.disabled=false;fpBtn()}}}
+function fpOpen(){FP.gen++;FP.cur=null;FP.busy=false;const b=$('fpGo');if(b)b.disabled=false;const f=$('fpFinger');if(f){const v=(F&&F.fprintF)||'شست راست';f.value=[...f.options].some(o=>o.value===v)?v:'شست راست'}
+  fpShow(F&&F.fprint||'');fpBtn();fpSay('در حال بررسی اسکنر…','',true);fpStatus()}
+/* on «ثبت امضا…» / «ثبت نهایی بدون امضا»: a new fingerprint replaces the old one; without a new one the old one stays (like «ادامه با امضای قبلی») */
+function fpCommit(){if(!F)return;const f=(($('fpFinger')||{}).value||'').slice(0,30);if(FP.cur){F.fprint=FP.cur;F.fprintF=f}else if(F.fprint&&f)F.fprintF=f;FP.gen++;FP.cur=null}
+(function(){const b=$('fpGo');if(b)b.addEventListener('click',()=>fpCapture());document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sgnClose'))FP.gen++},true)})();
 /* ---------- manager dashboard ---------- */
 const DASH={data:null,per:'m1'};
 async function loadDash(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
@@ -6045,9 +6207,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.undto){if(t.dataset.undto==='lost'&&!t.dataset.armed){t.dataset.armed='1';t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف قطعی'}},4000);return}
     t.disabled=true;try{const ur=await api('undecidedSet',{id:t.dataset.uid,to:t.dataset.undto});toast(t.dataset.undto==='back'?(ur&&ur.to==='consult'?'طرح به کارتابل مشاور برگشت تا تأیید و امضا شود.':'بیمار به صف نوبت‌دهی جراحی رفت.'):'انصراف بیمار ثبت شد.');pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
   /* signature */
-  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;return}
+  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;try{sgfReset()}catch(e){}return}
   if(t.id==='sgnClose'){$('sgnSheet').hidden=true;delete F._next;if(PK.undo){const u=PK.undo;dirty=!!u._dirty;delete u._dirty;Object.assign(F,u);PK.undo=null;CUR=1;renderForm()}return}
-  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;
+  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;try{fpCommit()}catch(e){console.error(e)}
     $('sgnSheet').hidden=true;PK.undo=null;const b=SG.btn||$('confirmBtn');b.dataset.signed='1';try{await finalize(b)}finally{delete b.dataset.signed}return}
 });
 function pyRead(){const g=id=>($(id)||{}).value;['amount','note','due','no','bank','repl'].forEach(k=>{const v=g('py_'+k);if(v!==undefined)PYF[k]=v})}
@@ -12536,7 +12698,7 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
 { document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } }) }
 </script>
 <script>/* ---------- m21 (owner, 2026-11-13): writing with a pen on tablets (pen notes «توضیح با قلم», the lab-order handwriting page, the signature pad). Before: the palm resting on the screen scrolled the page or the window, text got selected, and when the palm was lifted (or touched the pad) the pen stroke was cut or jumped. Now, for the three pads: (1) one pointer draws at a time; while a pen is near (seen in the last 10 s) finger/palm touches on the pad are ignored, and a pen takes over from a touch; lifting any other finger no longer ends the stroke; leaving the pad edge no longer ends it; (2) while a pad is open and a pen is in use, touches do not scroll the page; (3) while a pad is open nothing but input boxes can be selected, no long-press menu, no drag. Client only. ---------- */
-const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad'], act: null, pen: 0 };
+const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad', 'sgnFull'], act: null, pen: 0 };
 const m21Pad = t => t && t.id && M21.ids.includes(t.id) ? t : null;
 const m21Open = () => M21.ids.some(id => { const c = document.getElementById(id); return c && c.isConnected && c.getClientRects().length > 0 });
 const m21PenNear = () => Date.now() - M21.pen < 10000;

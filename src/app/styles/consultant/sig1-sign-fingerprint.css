@@ -1,0 +1,39 @@
+/* sig1: full-screen signing (#sgnFS) and the fingerprint box (#fpBox) of the consent sheet */
+#sgnSheet .in>*{flex-shrink:0} /* the sheet scrolls; the consent text is never squashed */
+.sg1nw{white-space:nowrap;unicode-bidi:isolate}
+.sg1fsb{width:100%;min-height:52px;font-size:1rem;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent)}
+.sg1fsb:hover{background:var(--accent);color:var(--accent-ink)}
+.sg1fsb svg{flex:none}
+.sigpad canvas#sgnPad{cursor:pointer}
+.sg1fp{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px;min-width:0}
+.sg1fpi{flex:none;width:76px;height:100px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9aa4ab}
+.sg1fpi img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.sg1fpi img[hidden],.sg1fpi svg[hidden]{display:none}
+.sg1fpc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sg1fpt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sg1fpt b{font-size:.92rem}
+.sg1fpt span{font-size:.74rem;color:var(--muted)}
+.sg1fps{font-size:.8rem;line-height:1.7;color:var(--muted);overflow-wrap:anywhere;min-height:1.7em}
+.sg1fps.ok{color:var(--ok)}
+.sg1fps.err{color:var(--bad)}
+.sg1fps.warn{color:var(--ink)}
+.sg1fps .sg1spin{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sg1spin .8s linear infinite}
+@keyframes sg1spin{to{transform:rotate(360deg)}}
+.sg1fpa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.sg1fpa select{width:auto;flex:1 1 120px;min-height:38px;padding:5px 10px;font-size:.85rem}
+.sg1fpa .btn{flex:1 1 130px;min-height:38px}
+/* the full-screen signing view: white paper between two bars, in both themes (the ink is dark, as in the PDF) */
+.sgf{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+.sgf[hidden]{display:none}
+.sgfTop{flex:none;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line)}
+.sgfTop b{font-size:1rem;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.sgfTop span{font-size:.8rem;color:var(--muted)}
+.sgfArea{position:relative;flex:1;min-height:0;background:#fff;overflow:hidden}
+.sgfArea canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.sgfLine{position:absolute;inset-inline:6%;top:68%;border-top:2px solid #9aa7b4;pointer-events:none}
+.sgfName{position:absolute;inset-inline:6%;top:calc(68% + 10px);text-align:center;font-size:.95rem;font-weight:700;color:#5b6872;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgfBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+.sgfBar .msg:empty{display:none}
+.sgfBar .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
+.sgfBar .btn{min-width:120px;min-height:48px;font-size:.95rem}
+@media (max-width:420px){.sgfBar .btn{flex:1 1 0;min-width:0;padding-inline:8px}}

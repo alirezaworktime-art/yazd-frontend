@@ -1,5 +1,5 @@
 /* ---------- m21 (owner, 2026-11-13): writing with a pen on tablets (pen notes «توضیح با قلم», the lab-order handwriting page, the signature pad). Before: the palm resting on the screen scrolled the page or the window, text got selected, and when the palm was lifted (or touched the pad) the pen stroke was cut or jumped. Now, for the three pads: (1) one pointer draws at a time; while a pen is near (seen in the last 10 s) finger/palm touches on the pad are ignored, and a pen takes over from a touch; lifting any other finger no longer ends the stroke; leaving the pad edge no longer ends it; (2) while a pad is open and a pen is in use, touches do not scroll the page; (3) while a pad is open nothing but input boxes can be selected, no long-press menu, no drag. Client only. ---------- */
-const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad'], act: null, pen: 0 };
+const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad', 'sgnFull'], act: null, pen: 0 };
 const m21Pad = t => t && t.id && M21.ids.includes(t.id) ? t : null;
 const m21Open = () => M21.ids.some(id => { const c = document.getElementById(id); return c && c.isConnected && c.getClientRects().length > 0 });
 const m21PenNear = () => Date.now() - M21.pen < 10000;

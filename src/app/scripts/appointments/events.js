@@ -67,9 +67,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.undto){if(t.dataset.undto==='lost'&&!t.dataset.armed){t.dataset.armed='1';t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف قطعی'}},4000);return}
     t.disabled=true;try{const ur=await api('undecidedSet',{id:t.dataset.uid,to:t.dataset.undto});toast(t.dataset.undto==='back'?(ur&&ur.to==='consult'?'طرح به کارتابل مشاور برگشت تا تأیید و امضا شود.':'بیمار به صف نوبت‌دهی جراحی رفت.'):'انصراف بیمار ثبت شد.');pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
   /* signature */
-  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;return}
+  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;try{sgfReset()}catch(e){}return}
   if(t.id==='sgnClose'){$('sgnSheet').hidden=true;delete F._next;if(PK.undo){const u=PK.undo;dirty=!!u._dirty;delete u._dirty;Object.assign(F,u);PK.undo=null;CUR=1;renderForm()}return}
-  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;
+  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;try{fpCommit()}catch(e){console.error(e)}
     $('sgnSheet').hidden=true;PK.undo=null;const b=SG.btn||$('confirmBtn');b.dataset.signed='1';try{await finalize(b)}finally{delete b.dataset.signed}return}
 });
 function pyRead(){const g=id=>($(id)||{}).value;['amount','note','due','no','bank','repl'].forEach(k=>{const v=g('py_'+k);if(v!==undefined)PYF[k]=v})}
