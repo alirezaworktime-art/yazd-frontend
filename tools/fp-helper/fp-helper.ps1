@@ -3,19 +3,27 @@
 # Listens ONLY on 127.0.0.1 (default port 17917, config.json next to this file). Contract (fixed, the page follows it):
 #   GET  /status  -> 200 {"ok":true,"app":"impyar-fp","v":1,"device":true|false,"model":"...","error":"... (only when device false)"}
 #   POST /capture {"timeout":15000} -> 200 {"ok":true,"png":"data:image/png;base64,...","w":W,"h":H,"q":0-100|null}
-#                                    or 200 {"ok":false,"code":"nodevice|nodll|timeout|busy|error","error":"..."}
+#                                    or 200 {"ok":false,"code":"nodevice|nodll|timeout|busy|cancel|error","error":"..."}
+#   POST /cancel  {}                -> 200 {"ok":true,"cancelled":true|false}; a running capture ends at once with code "cancel"
+#                                      (the page calls it when the consent sheet is closed or opened again during a capture)
+#   Body of /capture and /cancel: empty, or a JSON object (strict JSON) whose optional "timeout" is a number >= 0; anything
+#   else (not JSON, an array, trailing data, "timeout" not a number) -> 400.
 #   CORS: Access-Control-Allow-Origin echoes Origin only when it is in allowedOrigins; OPTIONS preflight -> 204 with
-#   Allow-Methods "GET, POST, OPTIONS", Allow-Headers "Content-Type", Allow-Private-Network "true". Any other Origin -> 403,
-#   nothing captured. Host must be 127.0.0.1:<port> or localhost:<port> (DNS rebinding guard) -> else 403.
+#   Allow-Methods "GET, POST, OPTIONS", Allow-Headers "Content-Type", Allow-Private-Network "true". Any other Origin, or more
+#   than one Origin header -> 403, nothing captured. Host must be 127.0.0.1:<port> or localhost:<port> (DNS rebinding guard) -> else 403.
 #   Protocol errors: 400 bad request, 404 unknown path, 405 wrong method, 413 body over 64 KB; all {"ok":false,"code":"error",...}.
+#   Slow or garbage local connections cannot starve the helper: each connection has its own thread, the whole request (headers
+#   and body) must arrive within 5 s (then the connection is closed), and at most 24 connections may be reading at once (a new
+#   one closes the oldest one still reading), so /status and /capture keep answering.
 # One capture at a time (a second one answers "busy"). No other endpoints, no files written except the optional log (no images).
-# Usage: fp-helper.ps1 [-Mock] [-Port n] [-Config path] [-DllPath path] [-MockDelayMs n] [-Log]
+# Usage: fp-helper.ps1 [-Mock] [-Port n] [-Config path] [-DllPath path] [-MockDelayMs n] [-Log] [-SelfTest]
+#   -SelfTest: runs the scanner loop against scripted fake ftrScanAPI answers (no device, no port) and prints the results as JSON.
 #   -Mock: no device / DLL needed: /status says device true, model "mock"; /capture returns a synthetic fingerprint after ~300 ms.
 #     Only for a page on http://localhost:* / http://127.0.0.1:* (or no Origin): any other allowed site (the live clinic site) gets
 #     /status device false + error, and /capture {"ok":false,"code":"error"} at once, so a synthetic print never reaches a real patient.
 # A 32-bit ftrScanAPI.dll needs 32-bit PowerShell: start-fp-helper-32.cmd. This file must stay pure ASCII (Windows PowerShell
 # reads files without a BOM in the ANSI code page): the Persian messages below are \u escapes inside the C# source.
-param([switch]$Mock, [int]$Port = 0, [string]$Config = '', [string]$DllPath = '', [int]$MockDelayMs = -1, [switch]$Log)
+param([switch]$Mock, [int]$Port = 0, [string]$Config = '', [string]$DllPath = '', [int]$MockDelayMs = -1, [switch]$Log, [switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Config) { $Config = Join-Path $here 'config.json' }
@@ -45,6 +53,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -73,6 +82,74 @@ public static class Msg {
   public const string BadMethod = "\u0631\u0648\u0634 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a.";
   public const string MockLocal = "\u0628\u0631\u0646\u0627\u0645\u0647\u200c\u06cc \u0627\u0633\u06a9\u0646\u0631 \u062f\u0631 \u062d\u0627\u0644\u062a \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc (Mock) \u0628\u0627\u0632 \u0627\u0633\u062a \u0648 \u0628\u0631\u0627\u06cc \u0628\u06cc\u0645\u0627\u0631 \u0627\u062b\u0631 \u0627\u0646\u06af\u0634\u062a \u0646\u0645\u06cc\u200c\u06af\u06cc\u0631\u062f. \u0622\u0646 \u0631\u0627 \u0628\u0628\u0646\u062f\u06cc\u062f \u0648 \u0628\u062f\u0648\u0646 Mock \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u0627\u0632 \u06a9\u0646\u06cc\u062f.";
   public const string TooBig = "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u062e\u06cc\u0644\u06cc \u0628\u0632\u0631\u06af \u0627\u0633\u062a.";
+  public const string Cancel = "\u06af\u0631\u0641\u062a\u0646 \u0627\u062b\u0631 \u0627\u0646\u06af\u0634\u062a \u0644\u063a\u0648 \u0634\u062f.";
+  public const string Incompat = "\u0627\u06cc\u0646 \u0627\u0633\u06a9\u0646\u0631 \u0628\u0627 \u062f\u0631\u0627\u06cc\u0648\u0631 \u0646\u0635\u0628\u200c\u0634\u062f\u0647 \u0633\u0627\u0632\u06af\u0627\u0631 \u0646\u06cc\u0633\u062a\u061b \u062f\u0631\u0627\u06cc\u0648\u0631 Futronic \u0631\u0627 \u0628\u0647\u200c\u0631\u0648\u0632 \u06a9\u0646\u06cc\u062f.";
+}
+
+// strict JSON (RFC 8259, like JSON.parse) for the small request bodies: false on any syntax error; objects -> Dictionary, arrays -> List,
+// numbers -> double, depth at most 32
+public static class Js {
+  static readonly Regex NumRe = new Regex("\\G-?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?");
+  public static bool TryParse(string s, out object v) {
+    v = null; int i = 0;
+    try { if (!Val(s, ref i, out v, 0)) return false; Ws(s, ref i); return i == s.Length; } catch { v = null; return false; }
+  }
+  static void Ws(string s, ref int i) { while (i < s.Length && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r')) i++; }
+  static bool Lit(string s, ref int i, string w) { if (String.CompareOrdinal(s, i, w, 0, w.Length) == 0 && i + w.Length <= s.Length) { i += w.Length; return true; } return false; }
+  static bool Str(string s, ref int i, out string v) {
+    v = null; if (i >= s.Length || s[i] != '"') return false; i++; StringBuilder b = new StringBuilder();
+    while (i < s.Length) {
+      char c = s[i++];
+      if (c == '"') { v = b.ToString(); return true; }
+      if (c < 0x20) return false;
+      if (c != '\\') { b.Append(c); continue; }
+      if (i >= s.Length) return false; char e = s[i++];
+      switch (e) {
+        case '"': b.Append('"'); break; case '\\': b.Append('\\'); break; case '/': b.Append('/'); break;
+        case 'b': b.Append('\b'); break; case 'f': b.Append('\f'); break; case 'n': b.Append('\n'); break; case 'r': b.Append('\r'); break; case 't': b.Append('\t'); break;
+        case 'u': { if (i + 4 > s.Length) return false; int u; if (!Int32.TryParse(s.Substring(i, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out u)) return false;
+          for (int k = 0; k < 4; k++) if (Uri.IsHexDigit(s[i + k]) == false) return false; b.Append((char)u); i += 4; break; }
+        default: return false;
+      }
+    }
+    return false;
+  }
+  static bool Val(string s, ref int i, out object v, int d) {
+    v = null; if (d > 32) return false; Ws(s, ref i); if (i >= s.Length) return false; char c = s[i];
+    if (c == '{') {
+      i++; Dictionary<string, object> o = new Dictionary<string, object>(); Ws(s, ref i);
+      if (i < s.Length && s[i] == '}') { i++; v = o; return true; }
+      while (true) {
+        Ws(s, ref i); string k; if (!Str(s, ref i, out k)) return false; Ws(s, ref i);
+        if (i >= s.Length || s[i] != ':') return false; i++;
+        object x; if (!Val(s, ref i, out x, d + 1)) return false; o[k] = x; Ws(s, ref i);
+        if (i >= s.Length) return false; if (s[i] == ',') { i++; continue; } if (s[i] == '}') { i++; v = o; return true; } return false;
+      }
+    }
+    if (c == '[') {
+      i++; List<object> a = new List<object>(); Ws(s, ref i);
+      if (i < s.Length && s[i] == ']') { i++; v = a; return true; }
+      while (true) {
+        object x; if (!Val(s, ref i, out x, d + 1)) return false; a.Add(x); Ws(s, ref i);
+        if (i >= s.Length) return false; if (s[i] == ',') { i++; continue; } if (s[i] == ']') { i++; v = a; return true; } return false;
+      }
+    }
+    if (c == '"') { string t; if (!Str(s, ref i, out t)) return false; v = t; return true; }
+    if (Lit(s, ref i, "true")) { v = true; return true; }
+    if (Lit(s, ref i, "false")) { v = false; return true; }
+    if (Lit(s, ref i, "null")) { v = null; return true; }
+    Match m = NumRe.Match(s, i); if (!m.Success || m.Length == 0) return false; i += m.Length;
+    double dv; if (!Double.TryParse(m.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) return false; v = dv; return true;
+  }
+  // the body of /capture and /cancel: empty, or an object whose optional "timeout" is a finite number >= 0. timeout: -1 when not given.
+  public static bool Body(string body, out double timeout) {
+    timeout = -1; string b = (body ?? "").Trim(); if (b.Length == 0) return true;
+    object v; if (!TryParse(b, out v)) return false;
+    Dictionary<string, object> o = v as Dictionary<string, object>; if (o == null) return false;
+    object t; if (!o.TryGetValue("timeout", out t)) return true;
+    if (!(t is double)) return false; double d = (double)t; if (Double.IsNaN(d) || Double.IsInfinity(d) || d < 0) return false;
+    timeout = d; return true;
+  }
 }
 
 public class Result {
@@ -91,10 +168,40 @@ public class Ftr {
   [UnmanagedFunctionPointer(CallingConvention.StdCall, SetLastError = true)] public delegate int ImageFn(IntPtr h, int dose, IntPtr buf);
   [UnmanagedFunctionPointer(CallingConvention.StdCall, SetLastError = true)] public delegate int DiodesFn(IntPtr h, byte green, byte red);
   [UnmanagedFunctionPointer(CallingConvention.StdCall, SetLastError = true)] public delegate uint LastErrFn();
-  const uint ERROR_EMPTY = 4306, MOVABLE_FINGER = 0x20000001, NO_FRAME = 0x20000002;
+  [DllImport("kernel32")] static extern void SetLastError(uint code);
+
+  // Futronic ftrScanAPI.h error codes (the thread's last error after a call that returned FALSE), as the loop treats them:
+  //   0                                  FALSE without a code (no finger yet)              -> keep waiting
+  //   FTR_ERROR_EMPTY_FRAME           4306 (= ERROR_EMPTY): no finger on the glass        -> keep waiting
+  //   FTR_ERROR_MOVABLE_FINGER  0x20000001: the finger moved during the frame             -> keep waiting
+  //   FTR_ERROR_NO_FRAME        0x20000002: no frame yet / live-finger check not passed   -> keep waiting
+  //   FTR_ERROR_USER_CANCELED   0x20000003: (the helper's own /cancel is used instead)    -> cancel
+  //   FTR_ERROR_HARDWARE_INCOMPATIBLE 0x20000004, FTR_ERROR_FIRMWARE_INCOMPATIBLE 0x20000005: this scanner does not work with the
+  //                                      installed ftrScanAPI.dll                         -> error, Msg.Incompat
+  //   ERROR_INVALID_HANDLE 6, ERROR_NOT_READY 21, ERROR_GEN_FAILURE 31, ERROR_DEVICE_NOT_CONNECTED 1167: unplugged / gone -> nodevice
+  //   anything else                                                                        -> error, Msg.ScanError with the code
+  // The last error is cleared before every call and read right after it (Marshal.GetLastWin32Error), so an old code never counts.
+  public const uint ERROR_EMPTY = 4306, MOVABLE_FINGER = 0x20000001, NO_FRAME = 0x20000002, USER_CANCELED = 0x20000003, HW_INCOMPATIBLE = 0x20000004, FW_INCOMPATIBLE = 0x20000005;
+  public static string Classify(uint e) {
+    if (e == 0 || e == ERROR_EMPTY || e == MOVABLE_FINGER || e == NO_FRAME) return "wait";
+    if (e == USER_CANCELED) return "cancel";
+    if (e == HW_INCOMPATIBLE || e == FW_INCOMPATIBLE) return "incompat";
+    if (e == 6 || e == 21 || e == 31 || e == 1167) return "nodevice";
+    return "error";
+  }
+  public static string Code(uint e) { return e > 0xffff ? "0x" + e.ToString("X8") : e.ToString(CultureInfo.InvariantCulture); }
 
   public string Path;
-  OpenFn open; CloseFn close; HPFn getSize, present; FrameFn getFrame; ImageFn getImage; DiodesFn diodes; LastErrFn lastErr;
+  public OpenFn open; public CloseFn close; public HPFn getSize, present; public FrameFn getFrame; public ImageFn getImage; public DiodesFn diodes; public LastErrFn lastErr;
+  // test hooks (-SelfTest): where the last error comes from and how it is cleared
+  public Func<uint> errOf; public Action clearErr;
+  void Clear() { if (clearErr != null) { clearErr(); return; } try { SetLastError(0); } catch { } }
+  uint Err() {
+    if (errOf != null) return errOf();
+    uint e = (uint)Marshal.GetLastWin32Error();
+    if (e == 0 && lastErr != null) { try { e = lastErr(); } catch { } }
+    return e;
+  }
 
   static T Bind<T>(IntPtr lib, string name) where T : class {
     IntPtr f = GetProcAddress(lib, name);
@@ -188,8 +295,6 @@ public class Ftr {
     code = "nodll"; error = firstErr ?? Msg.NoDll; return null;
   }
 
-  uint LastError() { if (lastErr != null) { try { return lastErr(); } catch { } } return (uint)Marshal.GetLastWin32Error(); }
-
   // open and close the device; model "Futronic WxH" when it answers
   public bool Probe(out string model) {
     model = "";
@@ -204,36 +309,44 @@ public class Ftr {
     } finally { Marshal.FreeHGlobal(sz); try { close(h); } catch { } }
   }
 
-  public Result Capture(int timeoutMs) {
+  // the capture loop: wait for a finger until timeoutMs; cancel (POST /cancel) ends it at once
+  public Result Capture(int timeoutMs, WaitHandle cancel) {
     IntPtr h = open();
     if (h == IntPtr.Zero) return Result.Fail("nodevice", Msg.NoDevice);
     IntPtr sz = Marshal.AllocHGlobal(64), par = Marshal.AllocHGlobal(256), buf = IntPtr.Zero;
     try {
       for (int i = 0; i < 64; i++) Marshal.WriteByte(sz, i, 0);
-      if (getSize(h, sz) == 0) return Result.Fail("error", String.Format(Msg.ScanError, LastError()));
+      Clear();
+      if (getSize(h, sz) == 0) { uint e0 = Err(); string k0 = Classify(e0); return k0 == "nodevice" ? Result.Fail("nodevice", Msg.NoDevice) : k0 == "incompat" ? Result.Fail("error", Msg.Incompat) : Result.Fail("error", String.Format(Msg.ScanError, Code(e0))); }
       int w = Marshal.ReadInt32(sz, 0), hh = Marshal.ReadInt32(sz, 4), n = Marshal.ReadInt32(sz, 8);
       if (w <= 0 || hh <= 0 || w > 4096 || hh > 4096) return Result.Fail("error", String.Format(Msg.ScanError, "size"));
       if (n < w * hh) n = w * hh;
       buf = Marshal.AllocHGlobal(n);
       if (diodes != null) { try { diodes(h, 255, 0); } catch { } }
       DateTime end = DateTime.UtcNow.AddMilliseconds(timeoutMs);
-      while (DateTime.UtcNow < end) {
+      while (true) {
+        if (cancel != null && cancel.WaitOne(0)) return Result.Fail("cancel", Msg.Cancel);
+        if (DateTime.UtcNow >= end) return Result.Fail("timeout", Msg.Timeout);
         for (int i = 0; i < 256; i++) Marshal.WriteByte(par, i, 0);
-        if (present(h, par) != 0) {
+        Clear();
+        int pr = present(h, par);
+        uint e = Err();
+        if (pr != 0) {
+          Clear();
           int ok = getFrame != null ? getFrame(h, buf, par) : getImage(h, 4, buf);
+          e = Err();
           if (ok != 0) {
             Result r = new Result(); r.Ok = true; r.W = w; r.H = hh; r.Gray = new byte[w * hh];
             Marshal.Copy(buf, r.Gray, 0, w * hh); return r;
           }
         }
-        uint e = LastError();
-        if (e != 0 && e != ERROR_EMPTY && e != MOVABLE_FINGER && e != NO_FRAME) {
-          if (e == 21 || e == 31 || e == 1167 || e == 6) return Result.Fail("nodevice", Msg.NoDevice);
-          return Result.Fail("error", String.Format(Msg.ScanError, e));
-        }
-        Thread.Sleep(60);
+        string k = Classify(e);
+        if (k == "nodevice") return Result.Fail("nodevice", Msg.NoDevice);
+        if (k == "incompat") return Result.Fail("error", Msg.Incompat);
+        if (k == "cancel") return Result.Fail("cancel", Msg.Cancel);
+        if (k == "error") return Result.Fail("error", String.Format(Msg.ScanError, Code(e)));
+        if (cancel != null) { if (cancel.WaitOne(60)) return Result.Fail("cancel", Msg.Cancel); } else Thread.Sleep(60);
       }
-      return Result.Fail("timeout", Msg.Timeout);
     } finally {
       if (diodes != null) { try { diodes(h, 0, 0); } catch { } }
       if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
@@ -243,12 +356,18 @@ public class Ftr {
   }
 }
 
-public class Req { public string Method, Path, Origin, Host; public bool HasOrigin; public string Body = ""; public int Bad; }
+public class Req { public string Method, Path, Origin, Host; public bool HasOrigin; public int Origins; public string Body = ""; public int Bad; }
 
 public class Server {
   readonly int port; readonly string[] origins; readonly string dllPath, helperDir, logPath; readonly bool mock; readonly int mockDelay;
   readonly object dev = new object(), logLock = new object();
   int busy; Ftr ftr; string model = "";
+  // a running capture ends when this is set (POST /cancel); reset when a capture starts
+  readonly ManualResetEvent cancelEv = new ManualResetEvent(false);
+  // connections still reading their request (oldest first): at most MaxReaders; each request must be complete within ReadDeadlineMs
+  public const int MaxReaders = 24, MaxConnections = 96, ReadDeadlineMs = 5000;
+  readonly LinkedList<TcpClient> reading = new LinkedList<TcpClient>();
+  int conns;
 
   public Server(int port, string[] origins, string dllPath, string helperDir, bool mock, int mockDelay, string logPath) {
     this.port = port; this.origins = origins ?? new string[0]; this.dllPath = dllPath ?? ""; this.helperDir = helperDir;
@@ -265,7 +384,17 @@ public class Server {
     while (true) {
       TcpClient c;
       try { c = l.AcceptTcpClient(); } catch { Thread.Sleep(50); continue; }
-      ThreadPool.QueueUserWorkItem(delegate(object o) { Handle((TcpClient)o); }, c);
+      // every connection on its own thread (not the ThreadPool, which slow clients could starve); too many still reading -> the oldest
+      // reader is closed; far too many connections at all -> the new one is closed at once
+      if (Interlocked.Increment(ref conns) > MaxConnections) { Interlocked.Decrement(ref conns); try { c.Close(); } catch { } continue; }
+      LinkedListNode<TcpClient> node;
+      lock (reading) {
+        while (reading.Count >= MaxReaders) { TcpClient old = reading.First.Value; reading.RemoveFirst(); try { old.Close(); } catch { } }
+        node = reading.AddLast(c);
+      }
+      TcpClient cc = c; LinkedListNode<TcpClient> nn = node;
+      try { Thread t = new Thread(delegate() { try { Handle(cc, nn); } finally { Interlocked.Decrement(ref conns); } }); t.IsBackground = true; t.Start(); }
+      catch { Interlocked.Decrement(ref conns); Done(nn); try { c.Close(); } catch { } }
     }
   }
 
@@ -339,7 +468,7 @@ public class Server {
       string ln = lines[i]; if (ln.Length == 0) continue;
       int c = ln.IndexOf(':'); if (c <= 0) { q.Bad = 400; return q; }
       string name = ln.Substring(0, c).Trim().ToLowerInvariant(), val = ln.Substring(c + 1).Trim();
-      if (name == "origin") { q.Origin = val; q.HasOrigin = true; }
+      if (name == "origin") { q.Origin = val; q.HasOrigin = true; q.Origins++; }
       else if (name == "host") q.Host = val;
       else if (name == "transfer-encoding") { q.Bad = 400; return q; }
       else if (name == "content-length") {
@@ -380,21 +509,29 @@ public class Server {
     try { lock (logLock) File.AppendAllText(logPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + (q == null ? "-" : q.Method + " " + q.Path + " origin=" + (q.Origin ?? "-")) + " " + code + " " + what + "\r\n", Encoding.UTF8); } catch { }
   }
 
-  void Handle(TcpClient c) {
+  void Done(LinkedListNode<TcpClient> node) { lock (reading) { if (node.List != null) reading.Remove(node); } }
+
+  void Handle(TcpClient c, LinkedListNode<TcpClient> node) {
     Req q = null;
     try {
       using (c) {
-        c.ReceiveTimeout = 5000; c.SendTimeout = 10000; c.NoDelay = true;
+        c.ReceiveTimeout = ReadDeadlineMs; c.SendTimeout = 10000; c.NoDelay = true;
         NetworkStream s = c.GetStream();
-        try { q = Read(s); } catch { return; }
-        if (q == null) return;
+        // the whole request (not each read) within ReadDeadlineMs: a client dripping one byte at a time is closed as well
+        using (Timer dl = new Timer(delegate(object o) { try { c.Close(); } catch { } }, null, ReadDeadlineMs, Timeout.Infinite)) {
+          try { q = Read(s); } catch { q = null; }
+          dl.Change(Timeout.Infinite, Timeout.Infinite);
+        }
+        Done(node);
+        if (q == null || !c.Connected) return;
         if (q.Bad != 0) { Send(s, q.Bad, null, Fail("error", q.Bad == 413 ? Msg.TooBig : Msg.BadRequest)); Log(q, q.Bad, "bad"); return; }
         string host = (q.Host ?? "").ToLowerInvariant();
         if (host != "127.0.0.1:" + port && host != "localhost:" + port) { Send(s, 403, null, Fail("error", Msg.Forbidden)); Log(q, 403, "host"); return; }
+        if (q.Origins > 1) { Send(s, 403, null, Fail("error", Msg.Forbidden)); Log(q, 403, "origins"); return; }
         if (q.HasOrigin && !Allowed(q.Origin)) { Send(s, 403, null, Fail("error", Msg.Forbidden)); Log(q, 403, "origin"); return; }
         string cors = q.HasOrigin ? "Access-Control-Allow-Origin: " + q.Origin.Trim() + "\r\nVary: Origin\r\n" : null;
         bool local = !q.HasOrigin || LocalOrigin(q.Origin);
-        bool known = q.Path == "/status" || q.Path == "/capture";
+        bool known = q.Path == "/status" || q.Path == "/capture" || q.Path == "/cancel";
         if (!known) { Send(s, 404, cors, Fail("error", Msg.NotFound)); Log(q, 404, ""); return; }
         if (q.Method == "OPTIONS") {
           Send(s, 204, (cors ?? "") + "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Max-Age: 600\r\n", null);
@@ -405,16 +542,13 @@ public class Server {
           string st = Status(local); Send(s, 200, cors, st); Log(q, 200, st.IndexOf("\"device\":true") >= 0 ? "device" : "nodevice"); return;
         }
         if (q.Method != "POST") { Send(s, 405, (cors ?? "") + "Allow: POST, OPTIONS\r\n", Fail("error", Msg.BadMethod)); Log(q, 405, ""); return; }
-        int timeout = 15000;
-        string b = q.Body.Trim();
-        if (b.Length > 0) {
-          if (!b.StartsWith("{") || !b.EndsWith("}")) { Send(s, 400, cors, Fail("error", Msg.BadRequest)); Log(q, 400, "body"); return; }
-          if (b.IndexOf("\"timeout\"") >= 0) {
-            Match m = Regex.Match(b, "\"timeout\"\\s*:\\s*([0-9]{1,9})(\\.[0-9]+)?\\s*[,}]");
-            if (!m.Success) { Send(s, 400, cors, Fail("error", Msg.BadRequest)); Log(q, 400, "timeout"); return; }
-            timeout = Math.Max(1000, Math.Min(120000, Int32.Parse(m.Groups[1].Value)));
-          }
+        double tv;
+        if (!Js.Body(q.Body, out tv)) { Send(s, 400, cors, Fail("error", Msg.BadRequest)); Log(q, 400, "body"); return; }
+        if (q.Path == "/cancel") {
+          bool running = Thread.VolatileRead(ref busy) == 1; if (running) cancelEv.Set();
+          Send(s, 200, cors, "{\"ok\":true,\"cancelled\":" + (running ? "true" : "false") + "}"); Log(q, 200, running ? "cancelled" : "idle"); return;
         }
+        int timeout = tv < 0 ? 15000 : (int)Math.Max(1000, Math.Min(120000, Math.Floor(tv)));
         string res = Capture(timeout, local);
         Send(s, 200, cors, res);
         Match cm = Regex.Match(res, "\"code\":\"([a-z]+)\""); Log(q, 200, cm.Success ? cm.Groups[1].Value : "captured");
@@ -443,13 +577,14 @@ public class Server {
     if (mock && !local) return Fail("error", Msg.MockLocal);
     if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return Fail("busy", Msg.Busy);
     try {
+      cancelEv.Reset();
       Result r;
-      if (mock) { Thread.Sleep(mockDelay); r = Synth(); }
+      if (mock) { r = cancelEv.WaitOne(mockDelay) ? Result.Fail("cancel", Msg.Cancel) : Synth(); }
       else lock (dev) {
         string code, err;
         if (ftr == null) ftr = Ftr.Load(dllPath, helperDir, out code, out err); else { code = null; err = null; }
         if (ftr == null) return Fail(code, err);
-        try { r = ftr.Capture(timeout); } catch (Exception e) { r = Result.Fail("error", Msg.Error); Console.Error.WriteLine("impyar-fp: " + e.Message); }
+        try { r = ftr.Capture(timeout, cancelEv); } catch (Exception e) { r = Result.Fail("error", Msg.Error); Console.Error.WriteLine("impyar-fp: " + e.Message); }
       }
       if (!r.Ok) return Fail(r.Code, r.Error);
       object q = Quality(r.Gray, r.W, r.H);
@@ -499,9 +634,49 @@ public class Server {
     Result res = new Result(); res.Ok = true; res.W = w; res.H = h; res.Gray = g; return res;
   }
 }
+
+// -SelfTest: the real capture loop (Ftr.Capture) against scripted fake ftrScanAPI answers; one JSON object per scenario.
+// A step is {IsFingerPresent result, last error after it, GetFrame result, last error after it}; the last step repeats.
+public static class SelfTest {
+  static string One(string name, uint[][] steps, int timeoutMs, int cancelAfterMs, bool openFails) {
+    int i = 0; uint cur = 0; int calls = 0;
+    Ftr f = new Ftr(); f.Path = "selftest";
+    f.open = delegate() { return openFails ? IntPtr.Zero : new IntPtr(1); };
+    f.close = delegate(IntPtr h) { };
+    f.getSize = delegate(IntPtr h, IntPtr p) { Marshal.WriteInt32(p, 0, 8); Marshal.WriteInt32(p, 4, 4); Marshal.WriteInt32(p, 8, 32); cur = 0; return 1; };
+    f.present = delegate(IntPtr h, IntPtr p) { uint[] st = steps[Math.Min(i, steps.Length - 1)]; calls++; cur = st[1]; if (st[0] == 0) i++; return (int)st[0]; };
+    f.getFrame = delegate(IntPtr h, IntPtr b, IntPtr p) { uint[] st = steps[Math.Min(i, steps.Length - 1)]; i++; cur = st[3]; if (st[2] != 0) for (int k = 0; k < 32; k++) Marshal.WriteByte(b, k, (byte)(k * 7)); return (int)st[2]; };
+    f.errOf = delegate() { return cur; }; f.clearErr = delegate() { cur = 0; };
+    ManualResetEvent ev = new ManualResetEvent(false); Timer t = null;
+    if (cancelAfterMs >= 0) t = new Timer(delegate(object o) { ev.Set(); }, null, cancelAfterMs, Timeout.Infinite);
+    DateTime t0 = DateTime.UtcNow; Result r = f.Capture(timeoutMs, ev); int ms = (int)(DateTime.UtcNow - t0).TotalMilliseconds;
+    if (t != null) t.Dispose();
+    return "{\"name\":" + Server.J(name) + ",\"ok\":" + (r.Ok ? "true" : "false") + ",\"code\":" + Server.J(r.Code) + ",\"error\":" + Server.J(r.Error) + ",\"w\":" + r.W + ",\"h\":" + r.H + ",\"calls\":" + calls + ",\"ms\":" + ms + "}";
+  }
+  static uint[] S(uint p, uint pe, uint fr, uint fe) { return new uint[] { p, pe, fr, fe }; }
+  public static string Run() {
+    List<string> o = new List<string>();
+    // no finger, a moving finger, no frame, FALSE without a code, then a finger whose first frame moved, then a good frame -> captured
+    o.Add(One("wait", new uint[][] { S(0, Ftr.ERROR_EMPTY, 0, 0), S(0, Ftr.MOVABLE_FINGER, 0, 0), S(0, Ftr.NO_FRAME, 0, 0), S(0, 0, 0, 0), S(1, 0, 0, Ftr.MOVABLE_FINGER), S(1, 0, 0, Ftr.ERROR_EMPTY), S(1, 0, 1, 0) }, 5000, -1, false));
+    o.Add(One("timeout", new uint[][] { S(0, Ftr.ERROR_EMPTY, 0, 0) }, 400, -1, false));
+    o.Add(One("cancel", new uint[][] { S(0, Ftr.ERROR_EMPTY, 0, 0) }, 10000, 300, false));
+    o.Add(One("unplugged", new uint[][] { S(0, Ftr.ERROR_EMPTY, 0, 0), S(0, 1167, 0, 0) }, 5000, -1, false));
+    o.Add(One("notready", new uint[][] { S(0, 21, 0, 0) }, 5000, -1, false));
+    o.Add(One("hardware", new uint[][] { S(0, Ftr.ERROR_EMPTY, 0, 0), S(0, Ftr.HW_INCOMPATIBLE, 0, 0) }, 5000, -1, false));
+    o.Add(One("firmware", new uint[][] { S(0, Ftr.FW_INCOMPATIBLE, 0, 0) }, 5000, -1, false));
+    o.Add(One("frameerror", new uint[][] { S(1, 0, 0, 87) }, 5000, -1, false));
+    o.Add(One("other", new uint[][] { S(0, 0x20000009, 0, 0) }, 5000, -1, false));
+    o.Add(One("noopen", new uint[][] { S(0, 0, 0, 0) }, 5000, -1, true));
+    // pure ASCII (u-escapes): the console code page would turn Persian into question marks
+    StringBuilder b = new StringBuilder();
+    foreach (char c in "[" + String.Join(",", o.ToArray()) + "]") { if (c > 127) b.Append("\\u").Append(((int)c).ToString("x4")); else b.Append(c); }
+    return b.ToString();
+  }
+}
 }
 '@
 
 if (-not ('ImpyarFp.Server' -as [type])) { Add-Type -TypeDefinition $src -ReferencedAssemblies System.Drawing }
+if ($SelfTest) { [Console]::Out.WriteLine([ImpyarFp.SelfTest]::Run()); exit 0 }
 $srv = New-Object ImpyarFp.Server($p, [string[]]$origins, $dll, $here, $mockOn, $delay, $logPath)
 exit $srv.Run()

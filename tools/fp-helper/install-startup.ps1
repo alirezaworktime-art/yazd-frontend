@@ -1,8 +1,23 @@
 # impyar-fp: start the fingerprint helper with Windows (per-user Startup shortcut, no admin) and start it now.
-# Right-click -> "Run with PowerShell". Picks 32- or 64-bit PowerShell from the bitness of ftrScanAPI.dll (or -Bits 32/64).
+# Right-click -> "Run with PowerShell" (the window waits for Enter at the end). Picks 32- or 64-bit PowerShell from the bitness of ftrScanAPI.dll (or -Bits 32/64).
 # Then opens http://127.0.0.1:<port>/status in the browser. Undo: uninstall-startup.ps1. Pure ASCII (Windows PowerShell 5.1).
-param([ValidateSet(0, 32, 64)][int]$Bits = 0, [switch]$NoStart, [switch]$NoBrowser)
+param([ValidateSet(0, 32, 64)][int]$Bits = 0, [switch]$NoStart, [switch]$NoBrowser, [switch]$NoPause)
 $ErrorActionPreference = 'Stop'
+# "Run with PowerShell" closes the window when the script ends: the window stays open (the Persian line "press Enter to close", then Read-Host) at the end
+# and on any error, so the clerk can read the messages. -NoPause (or a redirected input, as in tests) skips the wait.
+function Get-Fa([string]$s) { return [regex]::Unescape($s) }
+$msgClose = Get-Fa '\u0628\u0631\u0627\u06cc \u0628\u0633\u062a\u0646 Enter \u0631\u0627 \u0628\u0632\u0646\u06cc\u062f'
+$msgError = Get-Fa '\u062e\u0637\u0627: '
+function Wait-Close {
+  if ($NoPause) { return }
+  try { if ([Console]::IsInputRedirected) { return } } catch { }
+  Write-Host ''
+  Write-Host ($msgClose + " (Press Enter to close)")
+  try { [void](Read-Host) } catch { }
+}
+$msgOk = Get-Fa '\u0628\u0631\u0646\u0627\u0645\u0647\u200c\u06cc \u0627\u0633\u06a9\u0646\u0631 \u0646\u0635\u0628 \u0634\u062f \u0648 \u0627\u062c\u0631\u0627 \u0627\u0633\u062a.'
+$msgNoAnswer = Get-Fa '\u0628\u0631\u0646\u0627\u0645\u0647\u200c\u06cc \u0627\u0633\u06a9\u0646\u0631 \u062c\u0648\u0627\u0628 \u0646\u062f\u0627\u062f\u061b start-fp-helper.cmd \u0631\u0627 \u0627\u062c\u0631\u0627 \u06a9\u0646\u06cc\u062f.'
+try {
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $helper = Join-Path $here 'fp-helper.ps1'
 $cfg = $null
@@ -43,6 +58,12 @@ if (-not $NoStart) {
   Start-Process -FilePath $ps -ArgumentList $args1 -WorkingDirectory $here -WindowStyle Hidden
   $ok = $false
   for ($i = 0; $i -lt 40 -and -not $ok; $i++) { Start-Sleep -Milliseconds 500; try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "http://127.0.0.1:$port/status"; $ok = $r.StatusCode -eq 200 } catch { } }
-  if ($ok) { Write-Host "Helper running: http://127.0.0.1:$port/status" } else { Write-Host 'Helper did not answer. Run start-fp-helper.cmd and check http://127.0.0.1:17917/status' }
+  if ($ok) { Write-Host "Helper running: http://127.0.0.1:$port/status"; Write-Host $msgOk -ForegroundColor Green } else { Write-Host 'Helper did not answer. Run start-fp-helper.cmd and check http://127.0.0.1:17917/status'; Write-Host $msgNoAnswer -ForegroundColor Yellow }
   if ($ok -and -not $NoBrowser) { Start-Process "http://127.0.0.1:$port/status" }
 }
+} catch {
+  Write-Host ($msgError + $_.Exception.Message) -ForegroundColor Red
+  Wait-Close
+  exit 1
+}
+Wait-Close
