@@ -1,4 +1,4 @@
-// The site files served by the server (ASSETS of the worker bundle), made from this repo. impyar-backend's build calls
+// The site files served by the server (ASSETS of the worker bundle), made from this repo. yazd-backend's build calls
 // this, so all page knowledge lives here: which files, their routes and types, and the build-time values put into the
 // pages (phone numbers, Apps Script id, e-mail). The values themselves come from the caller (never stored here).
 //   import { siteAssets } from '<frontend>/tools/assets.mjs'
@@ -26,7 +26,7 @@ export function siteAssets({ values = {}, tag = '', apk = null } = {}) {
     '/icon-192.png': bin(P, T('public/icons/icon-192.png')), '/icon-512.png': bin(P, T('public/icons/icon-512.png')),
     '/icon-maskable-512.png': bin(P, T('public/icons/icon-maskable-512.png')), '/apple-touch-icon.png': bin(P, T('public/icons/apple-touch-icon.png')),
   };
-  if (apk) A['/implant-plan.apk'] = apk;                    /* the tablet app comes from impyar-tablet (given by the caller) */
+  if (apk) A['/implant-plan.apk'] = apk;                    /* the tablet app comes from yazd-tablet (given by the caller) */
   Object.assign(A, {
     '/index.html': txt(H, index),
     '/f': { t: H, d: gas(T('f.html', 'utf8')) },
