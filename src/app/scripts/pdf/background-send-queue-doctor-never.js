@@ -41,7 +41,8 @@ function sendToConsult(t){
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
 /* finalize — one definition of the old layers, run in this order:
-   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction),
+   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
+   fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
@@ -49,7 +50,7 @@ async function finalize(t){
     if(ed){const g=await api('get',{id:F.id},{timeout:10000});const prev=num(((g&&g.data&&g.data.pay)||{}).rcv),now=num(F.pay.rcv);
       if(prev!==now){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        const q=await api('depEdit',{id:F.id,amount:now,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        const q=await api('depEdit',{id:F.id,amount:now,prev,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
         if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}}}
@@ -61,11 +62,11 @@ async function finalize(t){
   busy=true;const old=t.textContent;t.disabled=true;t.textContent='در حال ساخت PDF…';
   try{const j=jalali(new Date()),fname=`${safeName(F.h.name||'بیمار')} - ${j.dash}.pdf`;
     const wasConfirmed=F.status==='confirmed'||F.status==='modified';
-    if(CF_ON&&F.id&&wasConfirmed&&!F.surg){try{const g=await api('get',{id:F.id},{timeout:8000});if(g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg}catch(e){}}
+    let sv=null;if(CF_ON&&F.id&&wasConfirmed&&(!F.surg||!F.sign||!F.fprint)){try{const g=await api('get',{id:F.id},{timeout:8000});if(!F.surg&&g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg;sv=g}catch(e){}} /* sig1: and the saved signature / fingerprint for the PDF */
     F.status='confirmed';F.jalali=j.slash;F.pdfName=fname;if(wasConfirmed)F.edits=(F.edits||0)+1;
-    const pdf=await buildPDF(F,{jalali:j.slash});downloadBlob(pdf.blob,fname);
+    const pdf=await sg1WithSaved(F,sv,()=>buildPDF(F,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
-    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',next:F._next||''}});
+    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
     const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{busy=false;t.disabled=false;t.textContent=old}}finally{if(F)delete F._sgd}}

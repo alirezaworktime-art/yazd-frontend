@@ -374,6 +374,9 @@
    "file": "app/styles/core/m57a.css"
   },
   {
+   "file": "app/styles/consultant/sig1-sign-fingerprint.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -555,6 +558,9 @@
   },
   {
    "file": "app/scripts/consultant/consent-signature.js"
+  },
+  {
+   "file": "app/scripts/consultant/sig1-sign-fingerprint.js"
   },
   {
    "file": "app/scripts/finance/manager-dashboard.js"

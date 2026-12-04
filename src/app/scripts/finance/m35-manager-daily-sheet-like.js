@@ -66,7 +66,7 @@ function drRender() { const el = $('drRoot'); if (!el || $('viewDr').hidden) ret
   el.innerHTML = drHead() + body.replace('<div class="card drw0"></div>', '') }
 async function drMapOpen() { let j; try { j = await api('m1Rep', { op: 'drMap' }) } catch (e) { toast(e.message, 1); return } DR.map = j;
   const lbl = k => (A6C[k] && (A6C[k].l || A6C[k].t)) || k;
-  const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند.</p>
+  const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند. تغییر این جدول فقط روی کارهایی اثر دارد که از این به بعد ثبت یا ویرایش می‌شوند؛ سهم ثبت‌شده‌ی کارهای قبلی عوض نمی‌شود.</p>
     <div class="drmap">${j.keys.map(k => `<label class="f">${esc(lbl(k))}<select data-drmk="${esc(k)}">${j.svcs.map(n => `<option${n === j.map[k] ? ' selected' : ''}>${esc(n)}</option>`).join('')}${j.svcs.includes(j.map[k]) ? '' : `<option selected>${esc(j.map[k])}</option>`}</select><small class="note">پیش‌فرض: ${esc(j.def[k] || '')}</small></label>`).join('')}</div>
     <div class="msg" id="drMapMsg"></div><div class="btns"><button type="button" class="btn" id="drMapOk">ذخیره</button><button type="button" class="btn ghost" data-drmapx="1">بستن</button></div>`); s.hidden = false }
 document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
@@ -99,3 +99,5 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];
 const m35K = k => 'lv_' + k.replace(/[23]$/, d => d === '2' ? 'b' : 'c'); /* the server keeps price keys of letters only */
 try { M35_TP.forEach(([k]) => { const c = A6C[k]; if (!c || c.__m35) return; const p0 = c.p; c.p = function (l) { const v = A6P(m35K(k)); return v || p0.apply(this, arguments) }; c.__m35 = 1 }) } catch (e) {}
+/* fa1 E: the one-time record of the paper-file doctor shares, named in the change log */
+try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { fa1eBack: 'ثبت سهم پزشک پرونده‌های کاغذی' }) } catch (e) { }

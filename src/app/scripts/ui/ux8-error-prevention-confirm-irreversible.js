@@ -1,7 +1,7 @@
 /* ux8: (owner, 2026-11-05) error prevention — confirm irreversible one-tap actions, safer undo toast, money / date accuracy,
    stable ids on retry (no duplicates), warning before typed data is lost. Client only. */
 var UX8={ok:new WeakSet(),dirty:false,sid:{},cashDay:''};
-const ux8Who=t=>{try{if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
+const ux8Who=t=>{try{if(t.id==='acClose')return '';/* rev4: the cash box has no patient (the first <b> of its card is a KPI amount) */if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
 /* (1) confirmations: runs before every other click handler (window, capture); after «بله» the same click is replayed */
 const UX8_ASK=[
   {s:'button[data-ast="cancel"]',t:'لغو نوبت',m:'نوبت این بیمار لغو شود؟',ok:'بله، لغو شود'},
@@ -40,18 +40,22 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJ(v):tDay();
   if(v&&!d){m.className='msg err';m.textContent='تاریخ صندوق درست نیست (مثل ۱۴۰۵/۰۸/۱۵).';t._ux8block=1;return true}
   if(UX8.cashDay&&d!==UX8.cashDay){m.className='msg err';m.textContent='تاریخ عوض شده؛ اول «نمایش» را بزنید تا جمع همان روز دیده شود، بعد ببندید.';t._ux8block=1;return true}
-  t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(mnum($('ac_cnt').value))+'. بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
+  /* rev4: with an entered opening the question shows it and the expected cash, and says when that opening makes a shortage (an opening far above the box) */
+  const n=mnum($('ac_cnt').value),k=typeof acOpenCalc==='function'?acOpenCalc():null,sh=k&&k.typed?k.x-n:0;
+  t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(n)+'.'+(k&&k.typed?' موجودی اول روز: '+money(k.o)+'؛ نقد مورد انتظار: '+money(k.x)+'.'+(sh>0?' با این موجودی اول روز صندوق '+money(sh)+' کسری نشان می‌دهد؛ اگر موجودی اول روز را درست نشمرده‌اید، «نه، برگرد» را بزنید.':''):'')+' بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
 /* api guard: dates typed but not understood, tiny payments, past appointments / lab dates; stable ids for a retry after an error */
 const UX8_RAW={rcv:'mv_day',buy:'by_day',xfer:'xf_day'};
 const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};
 const ux8Fp=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
+/* short key of a text: the installment-cheque id has to fit the server's 60 characters */
+const ux8Key=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 const UX8_WR=/Add|Save|Set|New|Move|Close|Recv|Count|Del|Ref|confirm|toConsult|discharge|surg|queue|undecided|settle|refund|fx|lab|pros|appt|pay|file|book|rx|inv|fin|cash|exp|intake|user/;
 const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGet|finGet|finInvList|cashDay|accReport|mgrReport|invReport|refundList|posList|rxGet|fileGet|pdfFull|patLink|arc6Meta|lab5|undecided)$/;
 {const _a=api;api=async function(action,payload,opt){payload=payload||{};
   if(action==='finMove'&&payload.m){const m=payload.m,id=UX8_RAW[m.t],raw=id?(($(id)||{}).value||'').trim():m.t==='voucher'?String((typeof FIN!=='undefined'&&FIN.vday)||'').trim():'';if(raw&&!m.day)throw ux8Bad('تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۱۵).')}
   if(action==='finPayrollSave'){const raw=(($('pr_day')||{}).value||'').trim();if(raw&&!payload.day)throw ux8Bad('تاریخ سند حقوق را درست بنویسید.')}
   if(action==='payAdd'&&payload.pay&&!payload._ux8){const n=Number(payload.pay.amount)||0;if(n>0&&n<100000){const ok=await uxAsk({title:'مبلغ کم است',msg:'مبلغ '+money(n)+' است. مبلغ‌ها به تومان‌اند (نه میلیون). درست است؟',ok:'بله، همین مبلغ',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ مبلغ را اصلاح کنید.')}}
-  if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+payload.id+'-'+payload.pay.due+'-'+payload.pay.amount).slice(0,60);
+  if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+ux8Key([payload.id,payload.pay.due,payload.pay.amount,payload.pay.part||'',toEn(String(payload.pay.no||'')).trim()].join('|'))+'-'+payload.id).slice(0,60); /* number and part are in the id: two cheques with the same date and amount are two rows, a resend of one cheque is still one */
   if(action==='apptSave'&&payload.appt&&!payload.aid&&!payload._ux8){const d=payload.appt.day;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ گذشته',msg:'تاریخ این نوبت ('+jDay(d)+') گذشته است. نوبت با همین تاریخ ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ را اصلاح کنید.')}}
   if((action==='labNew'||action==='lab4New')&&payload.order&&!payload._ux8){const d=payload.order.due;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ تحویل گذشته',msg:'تاریخ تحویل لابراتوار ('+jDay(d)+') گذشته است. همین ثبت شود؟',ok:'بله',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ تحویل را اصلاح کنید.')}}
   let fp='';if(['finMove','expAdd','invMove'].includes(action)&&payload.sendId){fp=ux8Fp(action,payload);const old=UX8.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else UX8.sid[fp]={id:payload.sendId,t:Date.now()}}

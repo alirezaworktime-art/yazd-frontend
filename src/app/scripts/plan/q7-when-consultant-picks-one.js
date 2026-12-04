@@ -22,12 +22,24 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);
+/* fa1 J: «ارجاع به پذیرش» with full plans — the total of every plan (per brand the patient may get) goes with the confirmation (api, finance/fx3);
+   at reception the server accepts only these amounts for the plan the patient picks; p = the plan has a prosthesis part (the cash discount of the
+   consultant's terms may depend on it, discOn) */
+function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
+  const bs=r.brand&&r.brand!=='ref'?[r.brand]:BRANDS.map(b=>b.k);
+  return [r.s].concat(r.sx).map(s=>{const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}})}
+/* L-old-plan-choice (owner, 2026-12-01: «the amount must follow the final treatment plan»): a plan confirmed before fa1 J has no stored amounts
+   (data.q7t); reception's page computes them from the stored plans with the same q7Tot, under the consultant's terms (pay.m50o while «نقدی کامل»),
+   and sends them with the choice — the server takes them only for such a row */
+function q7Old(r){if(!r||!r.pay)return null;const p=Object.assign({},r.pay),k0=r.pay.m50o;if(k0&&typeof k0==='object'){M50_K.forEach(k=>{if(k0[k]!==undefined)p[k]=k0[k];else delete p[k]});delete p.m50o}
+  return q7Tot(Object.assign({},r,{pay:p,sx:(r.sx&&r.sx.length)?r.sx:(r.s2?[r.s2]:[])}))}
 /* (3) reception: plan sheet before the brand sheet */
 function q7PlanSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((s,i)=>({no:i+2,s})));
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=totals(PV(r2,1));const mn=Math.min(...BRANDS.map(b=>T.surg[b.k])),mx=Math.max(...BRANDS.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+fa(planTotal(r2)):'جراحی '+(mn===mx?fa(mn):fa(mn)+' تا '+fa(mx))+(T.pros?' · پروتز '+fa(T.pros):''))}}catch(e){return {txt:''}}};
   const s=mkSheet('q7PlSh',`<h3>طرح درمان بیمار · ${esc((snap.h||{}).name||'')}</h3><p class="note">مشاور «ارجاع به پذیرش» زده است. طرحی را که بیمار انتخاب کرده بزنید؛ بعد برند ایمپلنت پرسیده می‌شود.</p><div class="brand-totals q7pl">${all.map(p=>`<button type="button" class="tot" data-q7pick="${p.no}"><small>طرح</small><b>طرح ${fa(p.no)}</b><small>${esc(sum(p).txt)}</small></button>`).join('')}</div>${snap.alt&&snap.alt.text?`<p class="note">توضیح پزشک: ${esc(snap.alt.text)}</p>`:''}<div class="msg" id="q7PlMsg"></div><div class="btns"><button class="btn ghost" type="button" id="q7PlX">بعداً</button></div>`);s.hidden=false;
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='q7PlX'){s.hidden=true;return}const n=Number(b.dataset.q7pick);if(!n)return;const m=$('q7PlMsg');b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
     try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=totals(PV(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};if(typeof pl10O3==='function'&&pl10O3(r2))body.cash=pl10Cash(r2,T2.surg[snap.brand]||0,T2.pros||0)}
+      if(n>=2){try{const q=q7Old(snap);if(q)body.q7t=q}catch(e){}}
       await api('q7Plan',body);s.hidden=true;toast('طرح '+fa(n)+' ثبت شد.');const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}
   /* m46b: under the plan buttons, the content of every plan (q7PlanSheet: base q7 + m46b) */
   try{const s=$('q7PlSh');if(s&&snap&&!s.querySelector('.m46bw')){

@@ -116,6 +116,17 @@ function bigTitle(t){return {h:70,draw(cx,top){box(cx,C.L,top+10,C.R-C.L,50,'#e9
 
 function textBlock(title,lines,o={}){const c=mctx(),ws=[];lines.forEach(l=>wrap(c,l,C.R-C.L-20,{s:19}).forEach(x=>ws.push(x)));const h=(title?40:8)+ws.length*30+10;
   return {h,draw(cx,top){let y=top;if(title){T(cx,title,C.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>T(cx,l,C.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||INK}))}}}
-function signBlock(sig){return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
-function consentSign(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
+function consentSign(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+/* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
+function fpFit(im,mh,mw){let h=mh,w=h*im.width/im.height;if(w>mw){w=mw;h=w*im.height/im.width}return {w,h}}
+function signBlockFp(sig,fp){const bh=170;return {h:210,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr])=>{box(cx,xr-w,top+20,w,bh,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'})});
+  const xl=C.R-w,im=fp.img,z=fpFit(im,110,150),lb='اثر انگشت',cw=Math.max(z.w,Wd(cx,lb,{s:16}),fp.f?Wd(cx,fp.f,{s:14}):0)+20,sx=xl+cw+8,mx=xl+4+cw/2;
+  cx.strokeStyle='#cfcfcf';cx.lineWidth=1;cx.beginPath();cx.moveTo(sx,top+30);cx.lineTo(sx,top+20+bh-10);cx.stroke();
+  T(cx,lb,mx,top+42,{s:16,c:'#555',a:'center'});cx.drawImage(im,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h);box(cx,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h,null,'#d6d6d6',1);
+  if(fp.f)T(cx,fp.f,mx,top+178,{s:14,c:'#777',a:'center'});
+  if(sig){const ih=110,iw=Math.min((C.R-14)-(sx+14),ih*sig.width/sig.height);cx.drawImage(sig,sx+14,top+56,iw,iw*sig.height/sig.width)}}}}
+function consentSignFp(o,fp){return {h:o.h,draw(cx,top){o.draw(cx,top);const im=fp.img,z=fpFit(im,88,140),lb='اثر انگشت'+(fp.f?' ('+fp.f+')':''),bw=Math.max(z.w,Wd(cx,lb,{s:16}))+28,xr=C.R-420-16;
+  box(cx,xr-bw,top+56,bw,130,null,'#999',1.2);T(cx,lb,xr-14,top+78,{s:16,c:'#555'});const x=xr-bw/2-z.w/2,y=top+92+(88-z.h)/2;cx.drawImage(im,x,y,z.w,z.h);box(cx,x,y,z.w,z.h,null,'#d6d6d6',1)}}}
 

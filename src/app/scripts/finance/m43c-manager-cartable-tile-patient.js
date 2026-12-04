@@ -1,6 +1,6 @@
 /* ---------- m43c (owner, 2026-11-17): manager cartable — tile «تعرفه و سهم پزشکان»: (1) patient tariff of every accounting service, (2) doctor share of
    every service for all doctors as «مبلغ» or «درصد», (3) exceptions for one doctor; implant surgery has a row per brand. First week: a change is also
-   applied to the earlier automatic invoices. ---------- */
+   applied to today's automatic invoices; recorded amounts of earlier days stay fixed (owner). ---------- */
 (function(){
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
@@ -33,12 +33,12 @@ function draw(){const b=$('m43Body');if(!b)return;if(!M.d){b.innerHTML='<h3>تع
       (payee?`<div class="m43tw"><table><thead><tr><th>خدمت</th><th>تعرفه‌ی بیمار</th><th>نوع سهم</th><th>مقدار</th><th>سهم هر واحد (تومان)</th></tr></thead><tbody>${G.map(([t,L])=>`<tr class="m43cat"><td colspan="5">${esc(t)}</td></tr>`+L.map(s=>rowShare(s,payee)).join('')).join('')}</tbody></table></div>`:'<div class="empty">یک پزشک را انتخاب کنید.</div>')}
   const wk=Number(M.d.weekLeft)||0;
   b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${body}<div class="msg" id="m43Msg" role="alert"></div>
-    <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${fa(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار قبلی هم اعمال می‌شود (${fa(M.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند. برای اعمال روی صورتحساب‌های خودکار قبلی دکمه‌ی زیر را بزنید.'}</p>
-    <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار قبلی</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
+    <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${fa(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار امروز هم اعمال می‌شود (${fa(M.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند؛ مبلغ‌های ثبت‌شده‌ی روزهای قبل ثابت می‌ماند. برای اعمال روی صورتحساب‌های خودکار امروز دکمه‌ی زیر را بزنید.'}</p>
+    <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار امروز</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
 const msg=(t,k)=>{const m=$('m43Msg');if(m){m.className='msg '+(k||'');m.textContent=t}};
 async function load(){const s=sheet();s.hidden=false;M.d=null;draw();try{M.d=await api('m43Get',{});draw()}catch(e){const b=$('m43Body');if(b)b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3><p class="msg err">${esc(e.message)}</p><div class="btns"><button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}}
 function live(tr){try{const s=svcs().find(x=>x.id===tr.dataset.m43row),m=tr.querySelector('[data-m43m]').value,v=Number(toEn(tr.querySelector('[data-m43v]').value).replace(/[^\d.]/g,''))||0,o=tr.querySelector('[data-m43o]');const hn=tr.querySelector('[data-m43h]');if(hn)hn.hidden=!!m;if(s&&o&&m)o.textContent=fa(amtOf({mode:m,val:v},s.price))}catch(e){}}
-async function apply(){let after='',done=0,skip=0;for(let i=0;i<400;i++){msg(`در حال اعمال روی صورتحساب‌های قبلی… ${fa(done)} انجام شد`,'');const r=await api('m43Apply',{after},{timeout:60000});done+=r.done||0;skip+=r.skip||0;if(!r.next)break;after=r.next}return {done,skip}}
+async function apply(){let after='',done=0,skip=0;for(let i=0;i<400;i++){msg(`در حال اعمال روی صورتحساب‌های امروز… ${fa(done)} انجام شد`,'');const r=await api('m43Apply',{after},{timeout:60000});done+=r.done||0;skip+=r.skip||0;if(!r.next)break;after=r.next}return {done,skip}}
 async function save(){if(M.busy)return;M.busy=true;const bt=$('m43Save');if(bt)bt.disabled=true;try{let n=0,ch=false;
   if(M.tab==='price'){for(const i of document.querySelectorAll('#m43Body [data-m43p]')){const s=M.d.svc.find(x=>x.id===i.dataset.m43p),v=num(i.value);if(s&&v!==(Number(s.price)||0)){await api('m14Save',{t:'svc',x:Object.assign({},s,{price:v,active:s.active!==0})});n++;ch=true}}if(n)M.d=await api('m43Get',{})}
   else{const payee=M.tab==='exc'?M.who:'*',rows=[];if(!payee){msg('یک پزشک را انتخاب کنید.','err');return}
@@ -48,7 +48,7 @@ async function save(){if(M.busy)return;M.busy=true;const bt=$('m43Save');if(bt)b
       if(!r||r.mode!==m||Number(r.val)!==v)rows.push({svc,payee,mode:m,val:v})}
     if(rows.length){M.d=await api('m43Save',{rows});n=rows.length;ch=true}}
   draw();if(!ch){msg('تغییری نبود.','ok');return}
-  if(Number(M.d.weekLeft)>0&&Number(M.d.autoInv)>0){const r=await apply();M.d=await api('m43Get',{});draw();msg(`${fa(n)} مورد ذخیره شد و روی ${fa(r.done)} صورتحساب خودکار قبلی اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد: روز بسته یا صورتحساب دستی)':''}.`,'ok')}
+  if(Number(M.d.weekLeft)>0&&Number(M.d.autoInv)>0){const r=await apply();M.d=await api('m43Get',{});draw();msg(`${fa(n)} مورد ذخیره شد و روی ${fa(r.done)} صورتحساب خودکار امروز اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد: روز بسته یا صورتحساب دستی)':''}.`,'ok')}
   else msg(`${fa(n)} مورد ذخیره شد؛ حسابداری و گزارش سهم پزشکان از همین استفاده می‌کنند.`,'ok')}
   catch(e){msg(e.message,'err')}finally{M.busy=false;const b2=$('m43Save');if(b2)b2.disabled=false}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
@@ -58,9 +58,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.m43who!==undefined){M.who=t.dataset.m43who;draw();return}
   if(t.id==='m43Close'){$('m43Sh').hidden=true;return}
   if(t.id==='m43Save'){save();return}
-  if(t.id==='m43Apply'){if(M.busy)return;const y=await uxAsk({title:'اعمال روی صورتحساب‌های قبلی',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی و روزهای بسته‌شده دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
+  if(t.id==='m43Apply'){if(M.busy)return;const y=await uxAsk({title:'اعمال روی صورتحساب‌های امروز',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار امروز با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی، روزهای بسته‌شده و روزهای قبل دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
 document.addEventListener('input',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});
 document.addEventListener('change',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});
-try{if(typeof ACT_L==='object')Object.assign(ACT_L,{m43Save:'تعرفه و سهم پزشکان'})}catch(e){}
+try{if(typeof ACT_L==='object')Object.assign(ACT_L,{m43Save:'تعرفه و سهم پزشکان',m43Apply:'اعمال تعرفه روی صورتحساب‌های امروز'})}catch(e){}
 window.m43c={load,state:()=>M};
 })();

@@ -24,6 +24,7 @@ textarea{resize:vertical;min-height:84px}
 .price,.ltr{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .note{font-size:.8rem;color:var(--muted);margin:0;line-height:1.7}
 .msg{font-size:.86rem;min-height:1.2em}
+.sheet .in>.msg{flex-shrink:0}
 .msg.err{color:var(--bad);font-weight:600}.msg.ok{color:var(--ok);font-weight:600}
 .grp{display:flex;flex-direction:column;gap:6px}
 .grp>span{font-size:.8rem;color:var(--muted);font-weight:500}

@@ -10,5 +10,5 @@ function pf1Dash(j) {
   if (j.wait) pays.push({ plan: '', kind: 'chq', amount: j.wait, due: '9999-12-31', st: 'wait', at: '' });
   (j.okd || []).forEach(([c, d, sum]) => pays.push(c ? { plan: '', kind: 'chq', amount: sum, due: d, st: 'ok', at: '' } : { plan: '', kind: 'cash', amount: sum, due: '', st: 'ok', at: d }));
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
-  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [] } }
+  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN } } /* fa1 G: «طلب از بیماران» = the server's debtors list */
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); return action === 'stats' ? Promise.resolve(p).then(pf1Dash) : p } }

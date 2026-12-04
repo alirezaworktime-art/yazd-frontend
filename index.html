@@ -104,6 +104,7 @@ textarea{resize:vertical;min-height:84px}
 .price,.ltr{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .note{font-size:.8rem;color:var(--muted);margin:0;line-height:1.7}
 .msg{font-size:.86rem;min-height:1.2em}
+.sheet .in>.msg{flex-shrink:0}
 .msg.err{color:var(--bad);font-weight:600}.msg.ok{color:var(--ok);font-weight:600}
 .grp{display:flex;flex-direction:column;gap:6px}
 .grp>span{font-size:.8rem;color:var(--muted);font-weight:500}
@@ -370,6 +371,9 @@ button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--line2)}
 .ubar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ubar i{display:block;height:10px;border-radius:6px;background:var(--accent);min-width:4px}
 .ubar b{font-variant-numeric:tabular-nums;text-align:left}
+.i2chart .usage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) max-content;gap:8px 10px;align-items:center}
+.i2chart .ubar{display:contents}
+.i2chart .ubar b{white-space:nowrap}
 .stepper{display:flex;align-items:center;gap:10px;justify-content:center}
 .stepper button{font:inherit;font-size:1.5rem;font-weight:800;width:56px;height:56px;border-radius:16px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
 .stepper input{width:110px;text-align:center;font-size:1.6rem;font-weight:800;height:56px;font-variant-numeric:tabular-nums}
@@ -1979,6 +1983,10 @@ select.l8ssn{top:0!important;right:0!important;left:auto!important;clip-path:ins
 .m33list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
 .m33row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .m33row small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.m33logh{margin:14px 0 6px;font-weight:700;font-size:.9rem}
+.m33log{display:flex;flex-direction:column;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.m33lg{padding:8px 12px;font-size:.82rem;line-height:1.8;border-bottom:1px solid var(--line)}.m33lg:last-child{border-bottom:0}
+.m33lw{color:var(--bad);font-weight:600}
 /* m35 */
 .drbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-top:10px}
 .drbar .drdoc{min-width:220px;margin:0}
@@ -2196,7 +2204,7 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 .m50cq .btn{min-height:42px}
 /* ---------- m50b ---------- */
 .m50pm{margin:8px 0 10px;padding:10px 12px;border:1.5px solid #b45309;border-radius:12px;background:#fffbeb}
-.m50pm>span{display:block;font-weight:800;margin-bottom:6px}
+.m50pm>span{display:block;font-weight:800;margin-bottom:6px;color:#451a03} /* fa1 M: readable on the light box in the dark theme too */
 .m50pm small{display:block;margin-top:6px;color:#7c2d12;font-weight:600}
 /* ---------- m50c ---------- */
 #sgPick2 .chip.m50cpf{border-style:dashed}
@@ -2316,6 +2324,91 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m61in{font:inherit;border:1px solid var(--line);background:var(--sunk);border-radius:99px;padding:4px 12px;min-height:36px;width:190px}
 #m61Sheet textarea{font:inherit;width:100%;border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:8px 10px;min-height:52px;resize:vertical;color:var(--ink)}
 .m61nm{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+/* sig1: full-screen signing (#sgnFS) and the fingerprint box (#fpBox) of the consent sheet */
+/* the sheet fits the screen on open, as before sig1: only the consent text (which scrolls by itself) gives up height, down to a few lines;
+   on wide screens the fingerprint box sits beside the pad (review rev-sig1-screen) */
+#sgnSheet .in>*{flex-shrink:0}
+#sgnSheet .in>.sg1ct{flex-shrink:1;min-height:calc(7.4rem / var(--zm,1));display:flex;flex-direction:column;position:relative}
+#sgnSheet .in>.sg1ct>.consent{flex:1 1 auto;min-height:0}
+/* a consent text longer than its box fades out at the bottom edge (no line looks cut in half); gone once scrolled to the end (sig1 fix) */
+.sg1ct::after{content:"";position:absolute;inset-inline:1px;bottom:1px;height:calc(.88rem * 3.4);border-radius:0 0 calc(var(--r) - 1px) calc(var(--r) - 1px);background:linear-gradient(to bottom,transparent,var(--sunk) 62%);pointer-events:none;opacity:0;transition:opacity .15s}
+.sg1ct.sg1more::after{opacity:1}
+/* when the sheet still has to scroll (short screens, the guardian fields), the sticky bar reaches the bottom edge: nothing shows under it; a
+   control scrolled into view (Tab, focus, scrollIntoView) stops above that bar (--sg1bar = its height, kept by the page) (sig1 fix) */
+#sgnSheet .in{padding-bottom:0;scroll-padding-top:8px;scroll-padding-bottom:calc(var(--sg1bar,96px) + 8px)}
+#sgnSheet .in>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+.sg1row{display:flex;flex-direction:column;gap:12px;margin-top:0;min-width:0}
+/* the empty message line takes no room (with its gap) until there is a message: the button row above the pad fits on phones (sig1 fix) */
+#sgnSheet .in>#sgnMsg:empty{display:none}
+.sg1pc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sg1pc>.sigpad{margin-top:0;min-width:0}
+/* «امضا در صفحه‌ی کامل» in its own row above the pad: no control is ever over the drawing area, no stroke is swallowed (sig1 fix) */
+.sg1pb{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
+.sg1pb .sg1fsb{min-height:44px;padding:0 16px;gap:8px;max-width:100%;white-space:nowrap;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.sg1pb .sg1fsb:hover{filter:brightness(1.04)}
+.sg1pb .sg1fsb svg{flex:none}
+.sg1fsl{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.sg1pb .sg1fsb{flex:1 1 auto}}
+@media (min-width:1000px){
+  #sgnSheet .in{max-width:940px}
+  .sg1row{flex-direction:row;align-items:flex-start}
+  .sg1row>.sg1pc{flex:1 1 0}
+  .sg1row>.sg1fp{flex:0 0 300px;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 12px;align-self:stretch}
+  .sg1row>.sg1fp>.sg1fpi{grid-row:1/3}
+  .sg1row>.sg1fp>.sg1fpc{display:contents}
+  .sg1row>.sg1fp .sg1fpt{grid-column:2;grid-row:1}
+  .sg1row>.sg1fp .sg1fps{grid-column:2;grid-row:2}
+  .sg1row>.sg1fp .sg1fpa{grid-column:1/3;grid-row:3;flex-wrap:nowrap;margin-top:2px}
+  .sg1row>.sg1fp .sg1fpa select{flex:1 1 0;min-width:0}
+  .sg1row>.sg1fp .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap}
+}
+.sg1nw{white-space:nowrap;unicode-bidi:isolate}
+.sigpad.sg1has>span{display:none}
+.sigpad canvas#sgnPad{cursor:pointer}
+.sg1fp{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px;min-width:0}
+.sg1fpi{flex:none;width:76px;height:100px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9aa4ab}
+.sg1fpi img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.sg1fpi img[hidden],.sg1fpi svg[hidden]{display:none}
+.sg1fpc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sg1fpt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sg1fpt b{font-size:.92rem}
+.sg1fpt span{font-size:.74rem;color:var(--muted)}
+.sg1fps{font-size:.8rem;line-height:1.7;color:var(--muted);overflow-wrap:anywhere;min-height:1.7em}
+.sg1fps.ok{color:var(--ok)}
+.sg1fps.err{color:var(--bad)}
+.sg1fps.warn{color:var(--ink)}
+.sg1fps .sg1spin{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sg1spin .8s linear infinite}
+@keyframes sg1spin{to{transform:rotate(360deg)}}
+.sg1fpa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.sg1fpa select{width:auto;flex:1 1 120px;min-height:38px;padding:5px 10px;font-size:.85rem}
+.sg1fpa .btn{flex:1 1 130px;min-height:38px}
+/* phones: a lower fingerprint box (smaller thumbnail, finger and button on one row) so the sheet still fits the screen */
+@media (max-width:520px){
+  .sg1fp{gap:10px;padding:8px 10px}
+  .sg1fpi{width:60px;height:80px}
+  .sg1fpc{gap:4px}
+  .sg1fpa{flex-wrap:nowrap}
+  .sg1fpa select{flex:1 1 0;min-width:0}
+  .sg1fpa .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-inline:8px}
+  #sgnSheet .in>.sg1ct{min-height:calc(6.2rem / var(--zm,1))}
+}
+/* the full-screen signing view: white paper between two bars, in both themes (the ink is dark, as in the PDF) */
+.sgf{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+.sgf[hidden]{display:none}
+.sgfTop{flex:none;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line)}
+.sgfTop b{font-size:1rem;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.sgfTop span{font-size:.8rem;color:var(--muted)}
+.sgfArea{position:relative;flex:1;min-height:0;background:#fff;overflow:hidden}
+.sgfArea canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.sgfLine{position:absolute;inset-inline:6%;top:68%;border-top:2px solid #9aa7b4;pointer-events:none}
+/* the signer under the baseline: the full name and relation, wrapped, never cut with an ellipsis (phones too) (sig1 fix) */
+.sgfName{position:absolute;inset-inline:6%;top:calc(68% + 10px);text-align:center;font-size:.95rem;line-height:1.6;font-weight:700;color:#5b6872;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+@media (max-width:420px){.sgfName{inset-inline:4%;font-size:.88rem}}
+.sgfBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+.sgfBar .msg:empty{display:none}
+.sgfBar .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
+.sgfBar .btn{min-width:120px;min-height:48px;font-size:.95rem}
+@media (max-width:420px){.sgfBar .btn{flex:1 1 0;min-width:0;padding-inline:8px}}
 </style>
 </head>
 <body>
@@ -2777,11 +2870,17 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 <div class="sheet" id="sgnSheet" hidden>
   <div class="in">
     <h3>رضایت‌نامه و امضای بیمار</h3>
-    <div class="consent" id="sgnTxt"></div><div class="seg ex1sg" role="group" aria-label="امضاکننده"><button type="button" data-ex1g="0" aria-pressed="true">خود بیمار امضا می‌کند</button><button type="button" data-ex1g="1" aria-pressed="false">ولی / قیم امضا می‌کند</button></div><div class="fields" id="ex1GW" hidden><label class="f">نام ولی / قیم<input id="ex1_gname" maxlength="80"></label><label class="f">نسبت با بیمار<input id="ex1_grel" maxlength="40" placeholder="پدر، مادر، همسر…"></label></div>
-    <div class="sigpad"><canvas id="sgnPad" width="900" height="300" aria-label="محل امضای بیمار"></canvas><span>بیمار اینجا امضا کند</span></div>
+    <div class="sg1ct" id="sgnTxtW"><div class="consent" id="sgnTxt"></div></div><div class="seg ex1sg" role="group" aria-label="امضاکننده"><button type="button" data-ex1g="0" aria-pressed="true">خود بیمار امضا می‌کند</button><button type="button" data-ex1g="1" aria-pressed="false">ولی / قیم امضا می‌کند</button></div><div class="fields" id="ex1GW" hidden><label class="f">نام ولی / قیم<input id="ex1_gname" maxlength="80"></label><label class="f">نسبت با بیمار<input id="ex1_grel" maxlength="40" placeholder="پدر، مادر، همسر…"></label></div>
+    <div class="sg1row"><div class="sg1pc"><div class="sg1pb"><button class="btn ghost sg1fsb" id="sgnFullBtn" type="button" title="امضا در صفحه‌ی کامل"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em class="sg1fsl">امضا در صفحه‌ی کامل</em></button></div><div class="sigpad" id="sgnPadW"><canvas id="sgnPad" width="900" height="300" aria-label="محل امضای بیمار"></canvas><span>بیمار اینجا امضا کند</span></div></div>
+    <div class="sg1fp" id="fpBox" role="group" aria-label="اثر انگشت"><div class="sg1fpi" id="fpPrev"><img id="fpImg" alt="اثر انگشت بیمار" hidden><svg id="fpPh" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v2M12 3a8 8 0 0 1 8 8v3M8 11a4 4 0 0 1 8 0v4a8 8 0 0 1-1.5 4.5M12 11v4a6 6 0 0 1-2 4.5M8 14.5a10 10 0 0 1-1.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="sg1fpc"><div class="sg1fpt"><b>اثر انگشت</b><span>اختیاری</span></div><div class="sg1fps" id="fpStat" role="status" aria-live="polite"></div><div class="sg1fpa"><select id="fpFinger" aria-label="کدام انگشت"><option>شست راست</option><option>اشاره راست</option><option>شست چپ</option><option>اشاره چپ</option><option>انگشت دیگر</option></select><button class="btn ghost sm" id="fpGo" type="button">گرفتن اثر انگشت</button></div></div></div></div>
     <div class="msg" id="sgnMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" id="sgnOk" type="button">ثبت امضا و ثبت نهایی</button><button class="btn ghost" id="sgnClear" type="button">پاک کردن امضا</button><button class="btn ghost" id="sgnSkip" type="button">ثبت نهایی بدون امضا</button><button class="btn ghost" id="sgnClose" type="button">انصراف</button></div>
   </div>
+</div>
+<div class="sgf" id="sgnFS" role="dialog" aria-modal="true" aria-label="امضا در صفحه‌ی کامل" hidden>
+  <div class="sgfTop"><b id="sgfWho">امضای بیمار</b><span>با قلم، انگشت یا ماوس امضا کنید.</span></div>
+  <div class="sgfArea" id="sgfArea"><div class="sgfLine" aria-hidden="true"></div><div class="sgfName" id="sgfName"></div><canvas id="sgnFull" aria-label="محل امضا در صفحه‌ی کامل"></canvas></div>
+  <div class="sgfBar"><div class="msg" id="sgfMsg"></div><div class="btns"><button class="btn" id="sgfOk" type="button">تأیید امضا</button><button class="btn ghost" id="sgfClear" type="button">پاک کردن</button><button class="btn ghost" id="sgfCancel" type="button">انصراف</button></div></div>
 </div>
 <!-- patient link -->
 <div class="sheet" id="plSheet" hidden>
@@ -3423,8 +3522,19 @@ function bigTitle(t){return {h:70,draw(cx,top){box(cx,C.L,top+10,C.R-C.L,50,'#e9
 
 function textBlock(title,lines,o={}){const c=mctx(),ws=[];lines.forEach(l=>wrap(c,l,C.R-C.L-20,{s:19}).forEach(x=>ws.push(x)));const h=(title?40:8)+ws.length*30+10;
   return {h,draw(cx,top){let y=top;if(title){T(cx,title,C.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>T(cx,l,C.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||INK}))}}}
-function signBlock(sig){return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
-function consentSign(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
+function consentSign(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
+/* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
+function fpFit(im,mh,mw){let h=mh,w=h*im.width/im.height;if(w>mw){w=mw;h=w*im.height/im.width}return {w,h}}
+function signBlockFp(sig,fp){const bh=170;return {h:210,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr])=>{box(cx,xr-w,top+20,w,bh,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'})});
+  const xl=C.R-w,im=fp.img,z=fpFit(im,110,150),lb='اثر انگشت',cw=Math.max(z.w,Wd(cx,lb,{s:16}),fp.f?Wd(cx,fp.f,{s:14}):0)+20,sx=xl+cw+8,mx=xl+4+cw/2;
+  cx.strokeStyle='#cfcfcf';cx.lineWidth=1;cx.beginPath();cx.moveTo(sx,top+30);cx.lineTo(sx,top+20+bh-10);cx.stroke();
+  T(cx,lb,mx,top+42,{s:16,c:'#555',a:'center'});cx.drawImage(im,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h);box(cx,mx-z.w/2,top+54+(110-z.h)/2,z.w,z.h,null,'#d6d6d6',1);
+  if(fp.f)T(cx,fp.f,mx,top+178,{s:14,c:'#777',a:'center'});
+  if(sig){const ih=110,iw=Math.min((C.R-14)-(sx+14),ih*sig.width/sig.height);cx.drawImage(sig,sx+14,top+56,iw,iw*sig.height/sig.width)}}}}
+function consentSignFp(o,fp){return {h:o.h,draw(cx,top){o.draw(cx,top);const im=fp.img,z=fpFit(im,88,140),lb='اثر انگشت'+(fp.f?' ('+fp.f+')':''),bw=Math.max(z.w,Wd(cx,lb,{s:16}))+28,xr=C.R-420-16;
+  box(cx,xr-bw,top+56,bw,130,null,'#999',1.2);T(cx,lb,xr-14,top+78,{s:16,c:'#555'});const x=xr-bw/2-z.w/2,y=top+92+(88-z.h)/2;cx.drawImage(im,x,y,z.w,z.h);box(cx,x,y,z.w,z.h,null,'#d6d6d6',1)}}}
 
 /* ---------- built-in PDF writer (A4 pages, one JPEG image per page; no external library) ---------- */
 function dataUrlBytes(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -3451,7 +3561,7 @@ async function buildPDF(r,meta){
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb48=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const SIGIMG=r.sign?await loadImg(r.sign):null;
+  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(r.fprint):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
@@ -3462,8 +3572,8 @@ async function buildPDF(r,meta){
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
     blocks.push({h:20,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
-  {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG));
-  if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta))}
+  {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
   const pages=[];let pg,y;const bottom=PH-M-36;
@@ -3700,7 +3810,8 @@ function sendToConsult(t){
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
 /* finalize — one definition of the old layers, run in this order:
-   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction),
+   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
+   fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
@@ -3708,7 +3819,7 @@ async function finalize(t){
     if(ed){const g=await api('get',{id:F.id},{timeout:10000});const prev=num(((g&&g.data&&g.data.pay)||{}).rcv),now=num(F.pay.rcv);
       if(prev!==now){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        const q=await api('depEdit',{id:F.id,amount:now,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        const q=await api('depEdit',{id:F.id,amount:now,prev,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
         if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}}}
@@ -3720,11 +3831,11 @@ async function finalize(t){
   busy=true;const old=t.textContent;t.disabled=true;t.textContent='در حال ساخت PDF…';
   try{const j=jalali(new Date()),fname=`${safeName(F.h.name||'بیمار')} - ${j.dash}.pdf`;
     const wasConfirmed=F.status==='confirmed'||F.status==='modified';
-    if(CF_ON&&F.id&&wasConfirmed&&!F.surg){try{const g=await api('get',{id:F.id},{timeout:8000});if(g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg}catch(e){}}
+    let sv=null;if(CF_ON&&F.id&&wasConfirmed&&(!F.surg||!F.sign||!F.fprint)){try{const g=await api('get',{id:F.id},{timeout:8000});if(!F.surg&&g.surg&&(g.surg.sessions||[]).length)F.surg=g.surg;sv=g}catch(e){}} /* sig1: and the saved signature / fingerprint for the PDF */
     F.status='confirmed';F.jalali=j.slash;F.pdfName=fname;if(wasConfirmed)F.edits=(F.edits||0)+1;
-    const pdf=await buildPDF(F,{jalali:j.slash});downloadBlob(pdf.blob,fname);
+    const pdf=await sg1WithSaved(F,sv,()=>buildPDF(F,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
-    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',next:F._next||''}});
+    enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
     const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{busy=false;t.disabled=false;t.textContent=old}}finally{if(F)delete F._sgd}}
@@ -3776,7 +3887,7 @@ function renderList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$
 async function loadList(){try{const j=await api('list');ARCHIVE=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
 /* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, read with a second «get» as before) */
-async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;
+async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
   ['status','jalali','emailStatus','emailError','pdfName','edits'].forEach(k=>{if(j[k]!==undefined&&j[k]!=='')r[k]=j[k]});
   try{const j=await api('get',{id});if(j&&Array.isArray(j.pays))r.pays=j.pays}catch(e){}return r}
 
@@ -4211,19 +4322,19 @@ function sessionStart(planS,sessions){const R=remainingS(planS,sessions),need={}
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
    base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
    ex1 (finance/ex1.js) — minus the re-implant adjustment ex1Adj, never below 0 (on an error: the base amount); PK1.off is on during base + ex1;
-   pk1 (plan/pk1-consultant-form-clinic-doctor.js) — + surgical guide, − the general discount of the surgery part, rounded, never below 0;
+   pk1 (plan/pk1-consultant-form-clinic-doctor.js) — + surgical guide, − the general discount (surgery part; prosthesis part in proportion to the prosthesis counted in the sessions, whole when all of the plan's is counted), rounded, never below 0;
    m31 (surgery/m31-before-surgery-part-goes.js) — + «سایر درمان‌ها» of every session;
    m55a (plan/m55a-implant-row-plan-form.js) — a tooth marked زایگوما / نازال / تریگوئید in the plan is priced with that tariff */
-function surgActual(rec,sessions){let t;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
+function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=P[x.id].price;S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
-    const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;
+    const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const g=(im[k]&&im[k].g)||b;imp+=num(P.imp.bp[g]||P.imp.bp[b])});
     ['U','L'].forEach(j=>imp+=num(S.imp.jc[j])*num(P.imp.bp[b]));
     tot+=t-impRow+imp});
   t0=tot}finally{PL11_IOG = false}
   try { t = Math.max(0, t0 - ex1Adj(rec, sessions)) } catch (e) { t = t0 }}finally{PK1.off=false}
-  try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);if(T.gd)t-=T.gd.dS}catch(e){}t=Math.max(0,Math.round(t));
+  try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
   try { const P = rec && rec.s && rec.s.imp; if (P && P.ip && P.ip.m43) {
   const b = effBrand(rec), T = {}; (P.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || T[r.k] !== undefined) return; const ty = m55Ty(r.b); if (!ty) return; T[r.k] = (ty === 'z' || ty === 'n' || ty === 't') ? ty : '' });
@@ -4894,12 +5005,12 @@ function icPrev(P){if(!P.rows.length)return `<div class="empty">${P.rest<=0&&num
   IC.nos = IC.nos || {}; return h.replace(/<div><span>([۰-۹]+)<\/span>/g, (m0, n) => { const i = Number(toEn(n)) - 1; return `<div><span>${n} <input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(IC.nos[i] || '')}" aria-label="شماره چک ${n}"></span>` })}
 function icRead(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','ic_first'],['bank','ic_bank']].forEach(([k,id])=>{const e=$(id);if(e)IC[k]=e.value})}
 function icRefresh(){icRead();const P=icPlan();$('icPrev').innerHTML=icPrev(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${fa(P.rows.length||0)} چک`}
-/* icGo: id1 version (replaced the base): every cheque needs a number and the bank is required */
+/* icGo: id1 version (replaced the base): every cheque needs a number and the bank is required; a cheque counts as recorded only when the server wrote it */
 async function icGo(t) { icRead(); const P = icPlan(), m = $('icMsg'); if (!P.rows.length) return; const miss = P.rows.map((r, i) => (IC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; return } if (!String(IC.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return }
-  t.disabled = true; let ok = 0; const nos = Object.assign({}, IC.nos);
-  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(ok + 1)} از ${fa(P.rows.length)}…`; await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[ok] || '', bank: IC.bank || '', note: `قسط ${fa(ok + 1)} از ${fa(P.rows.length)}` }, sendId: uuid() }); ok++ }
-    toast(`${fa(ok)} چک ثبت شد.`); IC = { open: false, total: '', pre: '', n: '6', gap: 1, first: '', bank: '', part: IC.part }; refreshFile(); pollQ(true) }
-  catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${fa(ok)} چک ثبت شد؛ ` : '') + e.message; t.disabled = false; if (ok) refreshFile() } }
+  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, IC.nos), N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(fa).join('، ')} از قبل در پرونده بود` : '';
+  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[i] || '', bank: IC.bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
+    toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); IC = { open: false, total: '', pre: '', n: '6', gap: 1, first: '', bank: '', part: IC.part }; refreshFile(); pollQ(true) }
+  catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${fa(ok)} چک ثبت شد؛ ` : '') + (old.length ? was() + '؛ ' : '') + `چک ${fa(i + 1)}${i + 1 < N ? ' تا ' + fa(N) : ''} ثبت نشد: ` + e.message; t.disabled = false; if (ok) refreshFile() } }
 document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);icRefresh()});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('instc'))IC.open=e.target.open},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.dataset.icg){IC.gap=+t.dataset.icg;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));icRefresh();return}
@@ -5014,38 +5125,194 @@ const DEFAULT_CONSENT=`اینجانب {name} با آگاهی کامل و با ر
 ۴. متعهد می‌شوم دستورات بهداشتی و دارویی پزشک را رعایت کنم، در نوبت‌های کنترل حاضر شوم و از استعمال دخانیات در دوره‌ی درمان پرهیز کنم.
 ۵. هزینه‌ها و شرایط پرداخت که در این طرح درمان نوشته شده است را مطالعه کرده و می‌پذیرم. قیمت‌ها تقریبی است و تغییر طرح درمان می‌تواند هزینه را تغییر دهد.`;
 const consentText=r=>(SET.consent||DEFAULT_CONSENT).replace(/\{name\}/g,(r.h.name||'').trim()||'……………').replace(/\{clinic\}/g,SET.clinic||'کلینیک')+cons2Text(r);
-const SG={drawn:false,btn:null};
+const SG={drawn:false,btn:null,full:null};
 /* openSign = base + the ex1 (h) layer (finance/ex1.js: guardian chips of the consent sheet), which also runs when the sheet is skipped and the
    plan goes straight to finalize; ex1GuardBind lives in finance/ex1.js and its errors are swallowed as before */
 function openSign(t){if(!(F.h.name||'').trim()||(F.brand==='ref'&&needBrand(F)&&!(F.pay&&F.pay.blater))){finalize(t)}else{SG.btn=t;SG.drawn=false;$('sgnTxt').textContent=consentText(F);$('sgnMsg').textContent='';
-  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false}
+  const c=$('sgnPad'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);$('sgnSkip').textContent=F.sign?'ادامه با امضای قبلی':'ثبت نهایی بدون امضا';$('sgnSheet').hidden=false;try{sgfReset();fpOpen();sg1Lay()}catch(e){console.error(e)}}
   /* ex1 (h) */
   try { ex1GuardBind(); const g = F && F.h && F.h.guard; document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ex1g === '1') === !!g))); const w = $('ex1GW'); if (w) { w.hidden = !g; $('ex1_gname').value = g ? g.name || '' : ''; $('ex1_grel').value = g ? g.rel || '' : '' } } catch (e) { } }
 (function(){const c=$('sgnPad');if(!c)return;const cx=c.getContext('2d');let on=false,last=null;
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
   c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
-  c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);cx.strokeStyle='#0b1f4a';cx.lineWidth=4.2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;SG.drawn=true;e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);cx.strokeStyle='#0b1f4a';cx.lineWidth=4.2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;SG.drawn=true;SG.full=null;e.preventDefault()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,()=>{on=false}))})();
-function signData(){const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
+function signData(){if(SG.full)return SG.full;try{const u=sg1PadInk();if(u)return u}catch(e){}const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
 const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 
+/* ---------- sig1 (owner, 2026-12-02): the consent signature had too little room, and the clinic bought a fingerprint scanner.
+   (1) Full-screen signing: «امضا در صفحه‌ی کامل» (or a tap on the small pad) turns the whole screen into the signing area (Fullscreen API when
+   the browser allows it, a fixed layer otherwise), canvas at device-pixel resolution, a baseline with the signer's name (patient, or the guardian
+   of ex1), pen pressure when the pen gives it; while a pen is in use the palm / hand is ignored (M21 of core/palm-while-pen-use.js plus: once a pen
+   was seen in this view every touch is ignored, and touch ink of the last second is dropped when the pen lands). Mouse and finger work without a pen.
+   «تأیید امضا» shows the ink in the small pad and keeps a PNG cropped to the ink (up to 1200 x 480, transparent like the small pad, under
+   SG1_MAXLEN characters) that signData() returns. Esc / «انصراف» = cancel (the strokes before opening come back).
+   (2) Fingerprint (optional): the helper on this PC (impyar-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
+   The image is kept as F.fprint (data URL, at most 512 px on the long side, JPEG or PNG, whichever is smaller) with the finger F.fprintF; both go
+   with the confirm like the signature. Without it everything works as before. ---------- */
+const SGF={strokes:[],cur:null,pen:false,open:false,fs:false,closing:false,snap:null,W:0,H:0,dpr:1};
+const SG1_MAXW=1200,SG1_MAXH=480,SG1_MAXLEN=280000,SG1_INK='#0b1f4a';
+function sgfSigner(){const pn=((F&&F.h&&F.h.name)||'').trim();let g=null;
+  try{const b=document.querySelector('#sgnSheet [data-ex1g="1"]');if(b&&b.getAttribute('aria-pressed')==='true')g={name:(($('ex1_gname')||{}).value||'').trim(),rel:(($('ex1_grel')||{}).value||'').trim()}}catch(e){}
+  if(g)return {who:'امضای ولی / قیم بیمار'+(pn?' — '+pn:''),name:(g.name||'نام ولی / قیم')+(g.rel?' ('+g.rel+')':'')};
+  return {who:'امضای بیمار',name:pn}}
+const sgfBase=()=>Math.max(2.4,Math.min(5,SGF.H/170));
+function sgfCtx(){const c=$('sgnFull'),x=c.getContext('2d');x.setTransform(SGF.dpr,0,0,SGF.dpr,0,0);return x}
+function sgfPaint(x,S){x.strokeStyle=SG1_INK;x.fillStyle=SG1_INK;x.lineCap='round';x.lineJoin='round';
+  S.forEach(s=>{const P=s.pts;if(!P.length)return;if(P.length===1){x.beginPath();x.arc(P[0][0],P[0][1],P[0][2]/2,0,7);x.fill();return}
+    for(let i=1;i<P.length;i++){x.lineWidth=(P[i-1][2]+P[i][2])/2;x.beginPath();x.moveTo(P[i-1][0],P[i-1][1]);x.lineTo(P[i][0],P[i][1]);x.stroke()}})}
+function sgfRedraw(){const c=$('sgnFull');if(!c||!c.width)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);sgfPaint(sgfCtx(),SGF.strokes)}
+function sgfSize(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!SGF.open)return;const r=a.getBoundingClientRect(),w=r.width,h=r.height,d=window.devicePixelRatio||1;if(!w||!h)return;
+  SGF.W=w;SGF.H=h;SGF.dpr=d;const bw=Math.round(w*d),bh=Math.round(h*d);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}sgfRedraw()}
+function sgfPt(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*SGF.W,(e.clientY-r.top)/(r.height||1)*SGF.H]}
+function sgfW(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return sgfBase()*(.35+1.3*Math.min(1,p))}return sgfBase()}
+/* sg1has: the pad has a signature (its hint text is hidden); «امضا در صفحه‌ی کامل» is in its own row above the pad, never over the ink */
+function sg1PadMark(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!SG.drawn)}
+function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null;sg1PadMark()}
+function sgfOpen(){const o=$('sgnFS');if(!o||SGF.open||$('sgnSheet').hidden)return;const s=sgfSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;
+  const m=$('sgfMsg');m.className='msg';m.textContent='';SGF.open=true;SGF.pen=false;SGF.cur=null;SGF.closing=false;SGF.snap=SGF.strokes.slice();o.hidden=false;
+  SGF.fs=false;try{if(o.requestFullscreen&&!document.fullscreenElement){const p=o.requestFullscreen({navigationUI:'hide'});SGF.fs=true;if(p&&p.catch)p.catch(()=>{SGF.fs=false})}}catch(e){SGF.fs=false}
+  sgfSize();requestAnimationFrame(sgfSize);setTimeout(sgfSize,300);try{$('sgfOk').focus({preventScroll:true})}catch(e){}}
+function sgfClose(){const o=$('sgnFS');SGF.open=false;SGF.cur=null;if(o)o.hidden=true;
+  try{if(document.fullscreenElement&&document.fullscreenElement===o){SGF.closing=true;const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}SGF.fs=false;
+  try{$('sgnFullBtn').focus({preventScroll:true})}catch(e){}}
+function sgfCancel(){if(!SGF.open)return;SGF.strokes=SGF.snap||[];SGF.snap=null;sgfClose()}
+/* the saved image: the ink only, with padding, at up to SG1_MAXW x SG1_MAXH (never more than 3x the screen size); smaller if the PNG is too long */
+function sgfExport(){const S=SGF.strokes.filter(s=>s.pts.length);if(!S.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,mw=0;
+  S.forEach(s=>s.pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[1]<y0)y0=p[1];if(p[0]>x1)x1=p[0];if(p[1]>y1)y1=p[1];if(p[2]>mw)mw=p[2]}));
+  const pad=mw/2+14;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=x1-x0,bh=y1-y0;let k=Math.min(SG1_MAXW/bw,SG1_MAXH/bh,3);
+  for(let i=0;;i++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));const x=o.getContext('2d');x.setTransform(k,0,0,k,-x0*k,-y0*k);sgfPaint(x,S);
+    const u=o.toDataURL('image/png');if(u.length<=SG1_MAXLEN||i>=8)return {url:u,cv:o,w:o.width,h:o.height};k*=.8}}
+/* the ink in the small pad, centred, with a small margin (no control sits on the pad) */
+function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,k=Math.min((c.width-2*m)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
+function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg err';m.textContent='هنوز امضا نشده.';return}
+  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;sg1PadMark();SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
+(function(){const c=$('sgnFull'),o=$('sgnFS');if(!c||!o)return;
+  const end=e=>{const s=SGF.cur;if(s&&e.pointerId===s.id){s.end=Date.now();SGF.cur=null}};
+  c.addEventListener('pointerdown',e=>{if(!SGF.open)return;e.preventDefault();if(e.pointerType==='mouse'&&e.button>0)return;
+    if(e.pointerType==='pen')SGF.pen=true;
+    if(e.pointerType==='touch'&&SGF.pen)return; /* the palm or another finger while a pen is used */
+    const a=SGF.cur;if(a&&a.id!==e.pointerId){if(!(e.pointerType==='pen'&&a.t!=='pen'))return;a.end=Date.now()} /* one pointer at a time; the pen takes over from a touch */
+    if(e.pointerType==='pen'){const now=Date.now();SGF.strokes=SGF.strokes.filter(s=>!(s.t==='touch'&&now-(s.end||now)<1000))} /* the hand landed just before the pen */
+    try{c.setPointerCapture(e.pointerId)}catch(x){}
+    const s={t:e.pointerType,id:e.pointerId,at:Date.now(),end:0,pp:null,pts:[]};const p=sgfPt(e);s.pts.push([p[0],p[1],sgfW(e,s)]);SGF.cur=s;SGF.strokes.push(s);sgfRedraw()});
+  c.addEventListener('pointermove',e=>{if(!SGF.open)return;if(e.pointerType==='pen')SGF.pen=true;const s=SGF.cur;if(!s||e.pointerId!==s.id)return;e.preventDefault();
+    let L=[];try{L=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(x){}if(!L||!L.length)L=[e];const x=sgfCtx();x.strokeStyle=SG1_INK;x.lineCap='round';x.lineJoin='round';
+    L.forEach(v=>{const p=sgfPt(v),q=s.pts[s.pts.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])<.6)return;const n=[p[0],p[1],sgfW(v,s)];s.pts.push(n);x.lineWidth=(q[2]+n[2])/2;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(n[0],n[1]);x.stroke()})});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>c.addEventListener(t,end));
+  o.addEventListener('pointermove',e=>{if(SGF.open&&e.pointerType==='pen')SGF.pen=true},true); /* a hovering pen counts too */
+  o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='sgfOk')sgfOk();else if(b.id==='sgfClear'){SGF.strokes=[];SGF.cur=null;sgfRedraw();const m=$('sgfMsg');m.className='msg';m.textContent=''}else if(b.id==='sgfCancel')sgfCancel()});
+  ['selectstart','contextmenu','dragstart'].forEach(t=>o.addEventListener(t,e=>e.preventDefault()));
+  window.addEventListener('keydown',e=>{if(SGF.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();sgfCancel()}},true);
+  window.addEventListener('resize',()=>{if(SGF.open)sgfSize()});
+  /* leaving full screen (Esc in full screen, a swipe): cancel when nothing was drawn, otherwise keep signing in the fixed layer */
+  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)return;const was=SGF.fs;SGF.fs=false;if(SGF.closing){SGF.closing=false;return}
+    if(SGF.open&&was){const same=SGF.snap&&SGF.strokes.length===SGF.snap.length&&SGF.strokes.every((s,i)=>s===SGF.snap[i]);if(same)sgfCancel();else sgfSize()}});
+  $('sgnFullBtn').addEventListener('click',()=>sgfOpen());
+  /* a tap on the small pad (no movement) opens the full-screen view; drawing on the small pad still works as before */
+  const sp=$('sgnPad');let d=null;
+  sp.addEventListener('pointerdown',e=>{let im=null;try{im=sp.getContext('2d').getImageData(0,0,sp.width,sp.height)}catch(x){}d={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),mv:0,im,drawn:SG.drawn,full:SG.full}});
+  sp.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id)d.mv=Math.max(d.mv,Math.hypot(e.clientX-d.x,e.clientY-d.y))});
+  sp.addEventListener('pointerup',e=>{const q=d;d=null;if(!q||e.pointerId!==q.id||!e.isTrusted||q.mv>=6||Date.now()-q.t>700)return;
+    try{if(q.im)sp.getContext('2d').putImageData(q.im,0,0)}catch(x){}SG.drawn=q.drawn;SG.full=q.full;setTimeout(sgfOpen,0)});
+  ['pointerup','pointercancel'].forEach(t=>sp.addEventListener(t,()=>setTimeout(sg1PadMark,0)))})();
+/* a signature drawn on the small pad itself: the ink cropped at the pad's own resolution (up to 900 x 300), not shrunk to 600 x 200 */
+function sg1PadInk(){const c=$('sgnPad');if(!c||!c.width)return null;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;const m=14;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W-1,x1+m);y1=Math.min(H-1,y1+m);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;
+  o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+/* ---------- fingerprint ---------- */
+const FP={cur:null,busy:false,gen:0,st:null};
+const FP_NOAPP=['برنامه‌ی اسکنر روی این رایانه باز نیست؛ ',['start-fp-helper'],' را اجرا کنید.'];
+/* a device that never used the scanner (tablets, PCs without one) never contacts the helper on its own: Chrome / Edge would ask every such device
+   for «Local Network Access». The helper is asked only when «گرفتن اثر انگشت» is pressed, or on open on a device that already reached it once
+   (localStorage fpUsed; sig1 fix) */
+const FP_ASK='اگر اسکنر دارید «گرفتن اثر انگشت» را بزنید؛ بار اول Chrome یک بار «اجازه» می‌خواهد.';
+const fpUsed=()=>{try{return localStorage.getItem('fpUsed')==='1'}catch(e){return false}};
+const fpMark=()=>{try{localStorage.setItem('fpUsed','1')}catch(e){}};
+/* a helper in test mode (-Mock, model "mock") gives a synthetic print: only a test page on this PC may use it, never a patient on the clinic site */
+const FP_MOCK='برنامه‌ی اسکنر در حالت آزمایشی (Mock) باز است و برای بیمار اثر انگشت نمی‌گیرد. آن را ببندید و بدون Mock دوباره باز کنید.';
+const fpLocalPage=()=>{try{return location.protocol==='http:'&&/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname)}catch(e){return false}};
+const fpMockHere=j=>!!j&&String(j.model||'').trim().toLowerCase()==='mock'&&!fpLocalPage();
+const fpBase=()=>{try{const v=localStorage.getItem('fpUrl');if(v&&/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(v))return v}catch(e){}return 'http://127.0.0.1:17917'};
+async function fpFetch(path,opt,ms){const ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},ms);
+  try{const r=await fetch(fpBase()+path,Object.assign({mode:'cors',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined},opt||{}));try{return await r.json()}catch(e){return null}}catch(e){return null}finally{clearTimeout(tm)}}
+function fpSay(t,k,spin){const s=$('fpStat');if(!s)return;s.className='sg1fps'+(k?' '+k:'');s.textContent='';if(spin){const i=document.createElement('i');i.className='sg1spin';i.setAttribute('aria-hidden','true');s.appendChild(i)}(Array.isArray(t)?t:[t]).forEach(x=>{if(Array.isArray(x)){const b=document.createElement('bdi');b.className='sg1nw';b.textContent=x.join('');s.appendChild(b)}else s.appendChild(document.createTextNode(String(x)))})}
+function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p.setAttribute('hidden','')}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
+function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
+/* a press may be the first contact with the helper: Chrome / Edge hold that request until the clerk answers the one-time «اجازه» (Local Network
+   Access) prompt, so a press waits up to a minute for /status (with a line about the prompt after a moment); the check on open keeps 2.5 s (sig1 fix) */
+const FP_PRESS_MS=60000,FP_LNA='در حال بررسی اسکنر… اگر Chrome «اجازه» خواست، «اجازه» (Allow) را بزنید.';
+async function fpCheck(ms){const j=await fpFetch('/status',{method:'GET'},ms||2500);
+  if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FP_NOAPP,k:'warn'};fpMark();
+  if(fpMockHere(j))return {app:true,dev:false,mock:true,msg:FP_MOCK,k:'err'};
+  if(!j.device)return {app:true,dev:false,msg:String(j.error||'اسکنر اثر انگشت وصل نیست.'),k:'err'};
+  return {app:true,dev:true,msg:'اسکنر آماده است.',k:'ok'}}
+async function fpStatus(){const g=FP.gen,s=await fpCheck();if(g!==FP.gen||FP.busy)return s;FP.st=s;
+  if(s.dev&&(FP.cur||(F&&F.fprint)))fpSay(FP.cur?'اثر انگشت گرفته شد.':'اثر انگشت قبلی ثبت شده است؛ برای گرفتن دوباره «دوباره» را بزنید.','ok');else fpSay(s.msg,s.k);return s}
+/* the helper's PNG → at most 512 px on the long side, JPEG (0.9, white background) or PNG, whichever is shorter */
+function fpImage(src){return new Promise(ok=>{if(!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(src||'')))return ok(null);const im=new Image();im.onerror=()=>ok(null);
+  im.onload=()=>{try{let k=Math.min(1,512/Math.max(im.width,im.height));for(let i=0;;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const j=c.toDataURL('image/jpeg',.9),p=k===1?src:c.toDataURL('image/png'),u=p.length<j.length?p:j;if(u.length<=SG1_MAXLEN||i>=6)return ok({url:u,w:c.width,h:c.height});k*=.8}}catch(e){ok(null)}};im.src=src})}
+async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=true;if(b)b.disabled=true;
+  try{fpSay('در حال بررسی اسکنر…','',true);let w=true;const tl=setTimeout(()=>{if(w&&g===FP.gen)fpSay(FP_LNA,'',true)},1500);
+    let s;try{s=await fpCheck(FP_PRESS_MS)}finally{w=false;clearTimeout(tl)}if(g!==FP.gen)return;FP.st=s;if(!s.dev){fpSay(s.msg,s.k);return}
+    fpSay('انگشت را روی دستگاه بگذارید.','',true);const j=await fpFetch('/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({timeout:15000})},25000);if(g!==FP.gen)return;
+    if(!j){fpSay(FP_NOAPP,'warn');return}
+    if(!j.ok){fpSay(String(j.error||'اثر انگشت گرفته نشد. دوباره امتحان کنید.'),'err');return}
+    const im=await fpImage(j.png);if(g!==FP.gen)return;if(!im){fpSay('تصویر اثر انگشت خوانده نشد. دوباره امتحان کنید.','err');return}
+    FP.cur=im.url;fpShow(im.url);const low=j.q!=null&&j.q!==''&&Number(j.q)<25;fpSay(low?'اثر انگشت گرفته شد ولی واضح نیست؛ بهتر است «دوباره» را بزنید.':'اثر انگشت گرفته شد.',low?'warn':'ok')}
+  finally{if(g===FP.gen){FP.busy=false;if(b)b.disabled=false;fpBtn()}}}
+/* a capture still running when the sheet is closed or opened again: the helper stops it (POST /cancel, answered with code "cancel") */
+function fpCancel(){try{fpFetch('/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},3000)}catch(e){}}
+function fpStop(){if(FP.busy)fpCancel();FP.gen++;FP.busy=false;const b=$('fpGo');if(b)b.disabled=false}
+function fpOpen(){fpStop();FP.cur=null;const f=$('fpFinger');if(f){const v=(F&&F.fprintF)||'شست راست';f.value=[...f.options].some(o=>o.value===v)?v:'شست راست'}
+  fpShow(F&&F.fprint||'');fpBtn();
+  if(fpUsed()){fpSay('در حال بررسی اسکنر…','',true);fpStatus()}else if(F&&F.fprint)fpSay('اثر انگشت قبلی ثبت شده است؛ برای گرفتن دوباره «دوباره» را بزنید.','ok');else fpSay(FP_ASK,'')}
+/* on «ثبت امضا…» / «ثبت نهایی بدون امضا»: a new fingerprint replaces the old one; without a new one the old one stays (like «ادامه با امضای قبلی») */
+function fpCommit(){if(!F)return;const f=(($('fpFinger')||{}).value||'').slice(0,30);if(FP.cur){F.fprint=FP.cur;F.fprintF=f}else if(F.fprint&&f)F.fprintF=f;fpStop();FP.cur=null}
+(function(){const b=$('fpGo');if(b)b.addEventListener('click',()=>fpCapture());document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sgnClose'))fpStop()},true);
+  /* every way the sheet closes («انصراف», Esc, ثبت) ends a running capture */
+  const sh=$('sgnSheet');if(sh&&typeof MutationObserver==='function')new MutationObserver(()=>{if(sh.hidden)fpStop()}).observe(sh,{attributes:true,attributeFilter:['hidden']})})();
+
+/* ---------- the sheet's layout helpers (sig1 fix) ---------- */
+/* --sg1bar: the sticky button bar's height, so a control scrolled into view stops above it; sg1more: the consent text continues below (fade) */
+function sg1Lay(){try{const I=document.querySelector('#sgnSheet>.in'),b=I&&I.querySelector(':scope>.btns:last-child');if(I&&b)I.style.setProperty('--sg1bar',Math.ceil(b.getBoundingClientRect().height)+'px');
+  const t=$('sgnTxt'),w=$('sgnTxtW');if(t&&w)w.classList.toggle('sg1more',t.scrollHeight-t.scrollTop-t.clientHeight>1)}catch(e){}}
+(function(){const t=$('sgnTxt'),I=document.querySelector('#sgnSheet>.in');if(!t||!I)return;t.addEventListener('scroll',sg1Lay,{passive:true});window.addEventListener('resize',sg1Lay);
+  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>sg1Lay());ro.observe(t);ro.observe(I);const b=I.querySelector(':scope>.btns:last-child');if(b)ro.observe(b)}})();
+/* a message of the sheet («بیمار هنوز امضا نکرده.», the guardian name, …) is scrolled into view above the sticky button bar whenever it gets text:
+   the empty line takes no room, so a message can make the sheet scroll, or appear below the part in view (sig1 fix) */
+function sg1MsgShow(){try{const sh=$('sgnSheet'),m=$('sgnMsg'),I=sh&&sh.querySelector(':scope>.in'),b=I&&I.querySelector(':scope>.btns:last-child');
+  if(!m||!I||!b||sh.hidden||!(m.textContent||'').trim())return;const r=m.getBoundingClientRect();if(!r.height)return;const ir=I.getBoundingClientRect(),bt=b.getBoundingClientRect().top;
+  if(r.bottom>bt-8)I.scrollTop+=Math.ceil(r.bottom-(bt-8));else if(r.top<ir.top+8)I.scrollTop-=Math.ceil(ir.top+8-r.top)}catch(e){}}
+(function(){const m=$('sgnMsg');if(!m||typeof MutationObserver!=='function')return;
+  new MutationObserver(()=>{sg1MsgShow();requestAnimationFrame(sg1MsgShow)}).observe(m,{childList:true,characterData:true,subtree:true})})();
+/* the patient PDF of a re-finalize: the signature and fingerprint already saved for the plan (a record opened from the queue carries neither) are
+   drawn into the PDF; they are only lent to buildPDF and never sent back with the confirm (the server keeps them anyway) */
+function sg1WithSaved(r,g,fn){const K=['sign','fprint','fprintF'],old={};K.forEach(k=>{old[k]=Object.prototype.hasOwnProperty.call(r,k)?{v:r[k]}:null});
+  if(g&&g.ok!==false){if(!r.sign&&g.sign)r.sign=g.sign;if(!r.fprint&&g.fprint){r.fprint=g.fprint;r.fprintF=g.fprintF||''}}
+  return Promise.resolve().then(fn).finally(()=>K.forEach(k=>{if(old[k])r[k]=old[k].v;else delete r[k]}))}
 /* ---------- manager dashboard ---------- */
 const DASH={data:null,per:'m1'};
 async function loadDash(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-const jKey=iso=>{if(!iso)return '';const s=toEn(jalali(new Date(iso.length===10?iso+'T12:00:00Z':iso)).slash);return s.slice(0,7)};
+/* fa1 (night clock): a stored time (UTC ISO) is on its Tehran day, as the server's reports (tehranDay) — not the UTC date of the first 10 characters */
+const dDay=iso=>{if(!iso)return '';const s=String(iso);if(s.length===10)return s;const t=new Date(s);return isNaN(t)?s.slice(0,10):tDay(t)};
+const jKey=iso=>{if(!iso)return '';const s=toEn(jalali(new Date(dDay(iso)+'T12:00:00Z')).slash);return s.slice(0,7)};
 function perStart(per){const td=tDay(),k=toEn(jDay(td)).split('/').map(Number);if(per==='all')return '';let y=k[0],m=k[1]-(per==='m1'?0:per==='m3'?2:11);while(m<1){m+=12;y--}return parseJ(`${y}/${m}/1`)}
-function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||String(iso).slice(0,10)>=from),P=D.plans;
+function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||dDay(iso)>=from),P=D.plans;
   const appr=P.filter(p=>(p.st==='confirmed'||p.st==='modified')&&inP(p.d||p.c)),created=P.filter(p=>inP(p.c));
   const val=appr.reduce((a,p)=>a+p.t,0),imp=P.filter(p=>inP(p.s1)).reduce((a,p)=>a+p.imp,0);
-  const okPay=D.pays.filter(p=>p.st==='ok'),payDay=p=>p.kind==='chq'?p.due:String(p.at).slice(0,10);
+  const okPay=D.pays.filter(p=>p.st==='ok'),payDay=p=>p.kind==='chq'?p.due:dDay(p.at);
   const recv=okPay.filter(p=>inP(payDay(p))).reduce((a,p)=>a+(+p.amount||0),0);
-  const allConf=P.filter(p=>p.st==='confirmed'||p.st==='modified'),owed=allConf.reduce((a,p)=>a+p.t+(p.diff||0),0),gotAll=okPay.reduce((a,p)=>a+(+p.amount||0),0);
-  const chqWait=D.pays.filter(p=>p.kind==='chq'&&p.st==='wait'),chqLate=chqWait.filter(p=>p.due<td),chqWaitSum=chqWait.reduce((a,p)=>a+(+p.amount||0),0);
+  const allConf=P.filter(p=>p.st==='confirmed'||p.st==='modified');
+  const chqWait=D.pays.filter(p=>p.kind==='chq'&&p.st==='wait'),chqLate=chqWait.filter(p=>p.due<td);
   const labOpen=D.labs.filter(l=>!['done','cancel'].includes(l.st)),labLate=labOpen.filter(l=>l.due&&l.due<td&&l.st!=='ready');
   const conv=created.length?Math.round(100*created.filter(p=>p.st==='confirmed'||p.st==='modified').length/created.length):0;
   const K=(l,v,s,c)=>`<div class="kpi big${c?' '+c:''}"><b>${v}</b><span>${l}</span>${s?`<span class="sub">${s}</span>`:''}</div>`;
   let h=`<div class="dgrid">${K('بیمار پذیرش‌شده',fa(created.length))}${K('طرح تأییدشده',fa(appr.length),'نرخ تأیید '+fa(conv)+'٪ از پذیرش‌شده‌ها')}${K('ارزش طرح‌های تأییدشده',fa(val),'تومان')}${K('ایمپلنت کارگذاشته',fa(imp))}
-    ${K('دریافتی (نقد، کارت، چک وصول‌شده)',fa(recv),'تومان')}${K('طلب از بیماران',fa(Math.max(0,owed-gotAll-chqWaitSum)),'به‌جز '+fa(chqWaitSum)+' چک در جریان')}${K('چک سررسیدگذشته',fa(chqLate.length),fa(chqLate.reduce((a,p)=>a+(+p.amount||0),0))+' تومان',chqLate.length?'bad':'')}${K('سفارش باز لابراتوار',fa(labOpen.length),labLate.length?fa(labLate.length)+' مورد دیرکرد':'بدون دیرکرد',labLate.length?'warn':'')}</div>`;
+    ${K('دریافتی (نقد، کارت، چک وصول‌شده)',fa(recv),'تومان')}${K('طلب از بیماران',fa(D.debt||0),fa(D.debtN||0)+' بیمار بدهکار · به‌جز چک در جریان')}${K('چک سررسیدگذشته',fa(chqLate.length),fa(chqLate.reduce((a,p)=>a+(+p.amount||0),0))+' تومان',chqLate.length?'bad':'')}${K('سفارش باز لابراتوار',fa(labOpen.length),labLate.length?fa(labLate.length)+' مورد دیرکرد':'بدون دیرکرد',labLate.length?'warn':'')}</div>`;
   // monthly bars (approved value vs received), last 6 or 12 Jalali months
   const narrow=innerWidth<600,nM=(DASH.per==='m12'||DASH.per==='all')&&!narrow?12:6,cur=toEn(jDay(td)).split('/').map(Number),months=[];let y=cur[0],m=cur[1];for(let i=0;i<nM;i++){months.unshift(`${y}/${String(m).padStart(2,'0')}`);m--;if(m<1){m=12;y--}}
   const mv=months.map(k=>({k,a:allConf.filter(p=>jKey(p.d||p.c)===k).reduce((s,p)=>s+p.t,0),r:okPay.filter(p=>jKey(payDay(p))===k).reduce((s,p)=>s+(+p.amount||0),0)}));
@@ -5443,21 +5710,32 @@ const EXPC=[['salary','حقوق و دستمزد'],['rent','اجاره'],['supply
 const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک'};
 const ACC={day:'',from:'',to:''};
 function accInit(){if(!$('ac_day').value)$('ac_day').value=todayJ();if(!$('ae_day').value)$('ae_day').value=todayJ();$('ae_cat').innerHTML=EXPC.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');loadCash();loadAccRep()}
+/* fa1 K: the cash box carries over — opening (the last close's count + days not closed), in, out, transfers, expected, counted, difference; a closed day shows what
+   was stored by its close (a day closed before fa1 K has no stored opening / transfers: only its own rows) */
+function cashSumHTML(j){const c=j.closed,S=c&&c.expected!=null?c:null,L=S||j,sg=v=>v<0?'− '+money(-v):money(v),am=(v,k)=>`<td style="white-space:nowrap">${k&&v?k+' ':''}${money(v||0)}</td>`;
+  const R=(l,v,k,n)=>`<tr><td>${l}${n?`<br><small class="note">${n}</small>`:''}</td>${am(v,k)}</tr>`;
+  let rows='';
+  if(c&&!S)rows=R('دریافت نقدی',c.cashIn,'+')+R('هزینه و استرداد نقدی',c.cashOut,'−')+`<tr><td><b>نقد مورد انتظار در صندوق</b><br><small class="note">این روز پیش از حساب موجودی منتقل‌شده بسته شده است.</small></td><td style="white-space:nowrap"><b>${sg((c.counted||0)-(c.diff||0))}</b></td></tr>`;
+  else{const on=S?'طبق بستن صندوق این روز':j.openDay?`شمرده‌شده‌ی ${esc(jDay(j.openDay))}: ${money(j.openCounted)}${j.gap?` · روزهای بسته‌نشده‌ی ${esc(jDay(j.gap.from))}${j.gap.to!==j.gap.from?' تا '+esc(jDay(j.gap.to)):''}: ${sg(j.gap.net)}`:''}`:'صندوق قبلاً بسته نشده است؛ اگر از روزهای قبل پول در صندوق بود، آن را در «موجودی اول روز» پایین بنویسید (خالی = صفر)، یا اول آن روز را با شمارش همان روز ببندید.';
+    rows=`<tr><td>موجودی اول روز<br><small class="note">${on}</small></td><td style="white-space:nowrap" id="acOpenV">${sg(L.opening)}</td></tr>`+R('دریافت نقدی',L.cashIn,'+')+R('هزینه و استرداد نقدی',L.cashOut,'−')+R('انتقال از صندوق به بانک یا حساب دیگر',L.xOut,'−')+R('انتقال به صندوق',L.xIn,'+')
+      +(L.accIn?R('سایر سندهای حسابداری: دریافت',L.accIn,'+'):'')+(L.accOut?R('سایر سندهای حسابداری: پرداخت',L.accOut,'−'):'')+`<tr><td><b>نقد مورد انتظار در صندوق</b></td><td style="white-space:nowrap"><b id="acExpV">${sg(L.expected)}</b></td></tr>`}
+  if(c)rows+=R('نقد شمرده‌شده',c.counted)+`<tr><td>اختلاف</td><td style="white-space:nowrap">${c.diff===0?'<b>بدون اختلاف</b>':c.diff>0?'<b>'+money(c.diff)+' بیشتر</b>':'<b class="late">'+money(-c.diff)+' کمتر</b>'}</td></tr>`;
+  return `<div class="diffbox" style="margin-top:10px"><table class="tbl"><tbody>${rows}</tbody></table>${c?`<div class="note" style="margin-top:6px">صندوق بسته شد: ${esc(c.by||'')} ${esc(jt(c.at))}${c.note?' · «'+esc(c.note)+'»':''}</div>`:''}${S&&S.expected!==j.expected?'<div class="note" style="margin-top:4px">ثبت‌ها بعد از بستن صندوق تغییر کرده است؛ این اعداد مال همان بستن است. برای به‌روز شدن، حسابدار صندوق را دوباره ببندد.</div>':''}</div>`}
 /* loadCash — p5 base + ui/ux8 (UX8.cashDay = the day whose totals are on screen; the cash close checks it; ux8 is a later script, so any error here is ignored) */
 async function loadCash(){try{const v=$('ac_day').value.trim();UX8.cashDay=v?parseJ(v):tDay()}catch(e){}
   const day=parseJ($('ac_day').value.trim())||tDay();
   try{await ensurePos();const j=await api('cashDay',{day}),c=j.closed;ACC.cash=j;
     $('acBox').innerHTML=`<div class="kpis"><div class="kpi"><b>${fa(j.cashIn)}</b><span>دریافت نقدی</span></div><div class="kpi"><b>${fa(j.cardIn)}</b><span>کارتخوان</span></div><div class="kpi"><b>${fa(j.chqSum)}</b><span>${fa(j.chqN)} چک دریافتی</span></div><div class="kpi"><b>${fa(j.cashOut)}</b><span>هزینه‌ی نقدی</span></div></div>
-      ${posBreak(j.pays)}<div class="diffbox" style="margin-top:10px">نقد مورد انتظار در صندوق: <b>${money(j.expected)}</b>${c?`<br>صندوق بسته شد: شمرده‌شده <b>${money(c.counted)}</b> · ${c.diff===0?'<b>بدون اختلاف</b>':c.diff>0?'<b>'+money(c.diff)+' بیشتر</b>':'<b class="late">'+money(-c.diff)+' کمتر</b>'} · ${esc(c.by||'')} ${esc(jt(c.at))}${c.note?' · «'+esc(c.note)+'»':''}`:''}</div>
-      <div class="fields" style="margin-top:8px"><label class="f">نقد شمرده‌شده‌ی صندوق (تومان)<input id="ac_cnt" inputmode="numeric" value="${c?fa(c.counted):''}"></label><label class="f">توضیح<input id="ac_note" value="${c?esc(c.note||''):''}"></label></div>
+      ${posBreak(j.pays)}${cashSumHTML(j)}
+      <div class="fields" style="margin-top:8px">${j.first&&(!c||ROLE==='accountant')&&ROLE!=='manager'?`<label class="f">موجودی اول روز (تومان)<input id="ac_open" inputmode="numeric" value="${c&&c.opening!=null&&j.openSet?fa(c.opening):''}"></label>`:''}<label class="f">نقد شمرده‌شده‌ی صندوق (تومان)<input id="ac_cnt" inputmode="numeric" value="${c?fa(c.counted):''}"></label><label class="f">توضیح<input id="ac_note" value="${c?esc(c.note||''):''}"></label></div>${j.first&&(!c||ROLE==='accountant')&&ROLE!=='manager'?'<p class="note" id="acOpenNote">اولین بستن صندوق: «موجودی اول روز» نقدی است که در شروع این روز در صندوق بود (خالی = صفر). اگر پول روزهای قبل در صندوق بود (مثلاً امروز به بانک برده شد)، نوشتن آن لازم است.</p>':''}
       ${ROLE==='manager'?'':c&&ROLE!=='accountant'?'<p class="note">صندوق این روز بسته شده است؛ بستن دوباره فقط با ورود حسابدار ممکن است.</p>':`<div class="btns"><button class="btn" type="button" id="acClose">${c?'بستن دوباره‌ی صندوق':'بستن صندوق این روز'}</button></div>`}<div class="msg" id="acMsg"></div>
       <h3 class="pf-h">دریافت‌های این روز <small class="note">${fa(j.pays.length)}</small></h3><div class="list">${j.pays.map(p=>`<div class="item"><div class="row1"><span><b>${esc(p.name||'')}</b> · ${esc(PAYM[p.kind]||p.kind)}${p.pos?' · '+esc(posName(p.pos)||'؟'):''}${p.st==='del'?' <span class="pill bad">حذف‌شده</span>':''}</span><span>${money(p.amount)} <small class="note">${esc(tmF(p.at))}${p.by?' · '+esc(p.by):''}</small></span></div></div>`).join('')||'<div class="empty">دریافتی ثبت نشده.</div>'}</div>
-      <h3 class="pf-h">هزینه‌های این روز</h3><div class="list">${j.exps.map(x=>`<div class="item"><div class="row1"><span><b>${esc(EXPCL[x.cat]||x.cat)}</b> · ${esc(PAYM[x.pay]||x.pay)}${x.note?' · '+esc(x.note):''}<br><small class="note">${esc(x.by||'')}</small></span><span>${money(x.amount)} <button class="btn sm ghost" type="button" data-expdel="${esc(x.id)}">حذف</button></span></div></div>`).join('')||'<div class="empty">هزینه‌ای ثبت نشده.</div>'}</div>`}
+      <h3 class="pf-h">هزینه‌های این روز</h3><div class="list">${j.exps.map(x=>`<div class="item"><div class="row1"><span><b>${esc(EXPCL[x.cat]||x.cat)}</b> · ${esc(PAYM[x.pay]||x.pay)}${x.note?' · '+esc(x.note):''}<br><small class="note">${esc(x.by||'')}</small></span><span>${money(x.amount)} <button class="btn sm ghost" type="button" data-expdel="${esc(x.id)}">حذف</button></span></div></div>`).join('')||'<div class="empty">هزینه‌ای ثبت نشده.</div>'}</div>${(j.accs||[]).length?`<h3 class="pf-h">سندهای حسابداری روی صندوق <small class="note">${fa(j.accs.length)}</small></h3><div class="list">${j.accs.map(x=>`<div class="item"><div class="row1"><span><b>سند ${fa(x.no)}</b> · ${x.x===1?'انتقال از صندوق':x.x===2?'انتقال به صندوق':x.dr>x.cr?'دریافت':'پرداخت'}${x.desc&&x.desc!==(x.dr>x.cr?'دریافت':'پرداخت')&&!(x.x&&x.desc==='انتقال بین حساب‌ها')?' · '+esc(x.desc):''}</span><span style="white-space:nowrap">${money(Math.abs(x.dr-x.cr))}</span></div></div>`).join('')}</div>`:''}`}
   catch(e){$('acBox').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function loadAccRep(){const p={},f=parseJ($('ar_from').value.trim()),to=parseJ($('ar_to').value.trim());if(f)p.from=f;if(to)p.to=to;
-  try{await ensurePos();const j=await api('accReport',p),I=j.inc,ex=Object.values(j.exp).reduce((a,b)=>a+b,0),got=I.cash+I.card+I.chq;
+  try{await ensurePos();const j=await api('accReport',p),I=j.inc,ex=Object.values(j.exp).reduce((a,b)=>a+b,0),got=I.cash+I.card+I.chq+(I.arc||0);
     $('arBox').innerHTML=`<p class="note">از ${esc(jDay(j.from))} تا ${esc(jDay(j.to))}</p><div class="kpis"><div class="kpi"><b>${fa(got)}</b><span>درآمد وصول‌شده</span></div><div class="kpi"><b>${fa(ex)}</b><span>هزینه‌ها</span></div><div class="kpi"><b class="${got-ex<0?'late':''}">${fa(got-ex)}</b><span>مانده (درآمد − هزینه)</span></div><div class="kpi"><b>${fa(I.chqWait)}</b><span>چک‌های سررسید این بازه، وصول‌نشده</span></div></div>
-      <table class="tbl" style="margin-top:10px"><tbody><tr><td>نقد</td><td>${money(I.cash)}</td></tr><tr><td>کارتخوان</td><td>${money(I.card)}</td></tr>${(j.byPos||[]).map(b=>`<tr><td>&nbsp;&nbsp;↳ ${esc(b.id?(posName(b.id)||'؟'):'کارت‌به‌کارت / بدون کارتخوان')} <small class="note">${fa(b.n)} دریافت</small></td><td>${money(b.s)}</td></tr>`).join('')}<tr><td>چک وصول‌شده</td><td>${money(I.chq)}</td></tr>${I.chqBounce?`<tr><td><b class="late">چک برگشتی</b></td><td>${money(I.chqBounce)}</td></tr>`:''}
+      <table class="tbl" style="margin-top:10px"><tbody><tr><td>نقد</td><td>${money(I.cash)}</td></tr><tr><td>کارتخوان</td><td>${money(I.card)}</td></tr>${(j.byPos||[]).map(b=>`<tr><td>&nbsp;&nbsp;↳ ${esc(b.id?(posName(b.id)||'؟'):'کارت‌به‌کارت / بدون کارتخوان')} <small class="note">${fa(b.n)} دریافت</small></td><td>${money(b.s)}</td></tr>`).join('')}<tr><td>چک وصول‌شده</td><td>${money(I.chq)}</td></tr>${I.arc?`<tr><td>پرداخت‌های پرونده‌ی کاغذی</td><td>${money(I.arc)}</td></tr>`:''}${I.chqBounce?`<tr><td><b class="late">چک برگشتی</b></td><td>${money(I.chqBounce)}</td></tr>`:''}
       ${EXPC.filter(([k])=>j.exp[k]).map(([k,l])=>`<tr><td>هزینه: ${l}</td><td>${money(j.exp[k])}</td></tr>`).join('')}${j.exp.refund?`<tr><td>استرداد به بیماران</td><td>${money(j.exp.refund)}</td></tr>`:''}</tbody></table>
       <h3 class="pf-h">بدهکاران (پرداخت را شروع کرده‌اند و مانده دارند) <small class="note">جمع ${money(j.debtSum)}</small></h3>
       <div class="list">${j.debt.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">کل ${money(d.total)} · پرداخت ${money(d.paid)}${d.wait?' · چک در راه '+money(d.wait):''}${d.phone?' · '+esc(faD(d.phone)):''}</div></div><div class="acts"><b>${money(d.rest)}</b><button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بدهکاری نیست.</div>'}</div>`+fx4CredHTML(j)+posMgrHTML()}
@@ -5467,11 +5745,20 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='acGo'){loadCash();return}
   if(t.id==='arGo'){loadAccRep();return}
   if(t.id==='acClose'){const m=$('acMsg'),day=parseJ($('ac_day').value.trim())||tDay();if(!$('ac_cnt').value.trim()){m.className='msg err';m.textContent='نقد شمرده‌شده را بنویسید (اگر صفر است، ۰).';return}
-    t.disabled=true;try{const j=await api('cashClose',{day,counted:mnum($('ac_cnt').value),note:$('ac_note').value});toast(j.diff===0?'صندوق بدون اختلاف بسته شد.':'صندوق بسته شد؛ اختلاف '+money(Math.abs(j.diff))+(j.diff>0?' بیشتر':' کمتر'),j.diff<0);loadCash()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
+    t.disabled=true;try{const op=$('ac_open'),q={day,counted:mnum($('ac_cnt').value),note:$('ac_note').value};if(op&&op.value.trim())q.opening=mnum(op.value);const j=await api('cashClose',q);toast((j.diff===0?'صندوق بدون اختلاف بسته شد.':'صندوق بسته شد؛ اختلاف '+money(Math.abs(j.diff))+(j.diff>0?' بیشتر':' کمتر'))+(j.next?' '+cashCarryMsg(j.next):''),j.diff<0||(j.next&&j.next.diff<0));loadCash()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false;if(/موجودی اول روز/.test(err.message)&&$('ac_open'))$('ac_open').focus()}return}
   if(t.id==='aeAdd'){const m=$('aeMsg'),day=parseJ($('ae_day').value.trim());if(!day){m.className='msg err';m.textContent='تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).';return}
-    t.disabled=true;try{await api('expAdd',{sendId:uuid(),e:{day,cat:$('ae_cat').value,amount:mnum($('ae_amt').value),pay:$('ae_pay').value,note:$('ae_note').value}});m.className='msg ok';m.textContent='هزینه ثبت شد.';$('ae_amt').value='';$('ae_note').value='';loadCash();loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
-  if(t.dataset.expdel){if(!arm2(t))return;t.disabled=true;try{await api('expDel',{eid:t.dataset.expdel});loadCash();loadAccRep()}catch(err){toast(err.message,1)}return}});
-document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='ae_amt'||t.id==='ac_cnt')){const n=mnum(t.value);t.value=n?fa(n):''}});
+    t.disabled=true;try{const j=await api('expAdd',{sendId:uuid(),e:{day,cat:$('ae_cat').value,amount:mnum($('ae_amt').value),pay:$('ae_pay').value,note:$('ae_note').value}});m.className='msg ok';m.textContent='هزینه ثبت شد.'+(j&&j.carry?' '+cashCarryMsg(j.carry):'');$('ae_amt').value='';$('ae_note').value='';loadCash();loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
+  if(t.dataset.expdel){if(!arm2(t))return;t.disabled=true;try{const j=await api('expDel',{eid:t.dataset.expdel});if(j&&j.carry)toast(cashCarryMsg(j.carry),j.carry.diff<0);loadCash();loadAccRep()}catch(err){toast(err.message,1)}return}});
+document.addEventListener('input',e=>{const t=e.target;
+  /* rev4: the opening is digits only; a minus, a decimal point or a letter is said, not silently dropped */
+  if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(bad){t.value='';if(m){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰). خانه خالی شد؛ دوباره بنویسید.'}}}
+  if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=mnum(t.value);t.value=n?fa(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?fa(0):''} /* rev4: a typed 0 stays (an empty box at the start of the day, a count of 0) */
+  /* fa1 K: the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
+  if(t&&t.id==='ac_open'){const k=acOpenCalc(),sg=v=>v<0?'− '+money(-v):money(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});
+/* rev4: the opening / expected the close will use: the typed opening, or (empty) the one the server keeps (an entered one, else 0) */
+function acOpenCalc(){const j=ACC.cash,op=$('ac_open');if(!j||!op)return null;const s=op.value.trim(),o=s?mnum(s):j.opening;return {o,x:j.expected-j.opening+o,typed:!!s}}
+/* fa1 K: a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */
+function cashCarryMsg(k){return 'موجودی اول روز '+jDay(k.day)+' (روز بسته‌شده‌ی بعدی) هم به‌روز شد؛ اختلاف آن روز: '+(k.diff===0?'بدون اختلاف':money(Math.abs(k.diff))+(k.diff>0?' بیشتر':' کمتر'))+'.'}
 
 /* ---------- p6: accounting panel (accountant role) ---------- */
 /* xlsx export without libraries: a stored zip of SpreadsheetML */
@@ -6014,9 +6301,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.undto){if(t.dataset.undto==='lost'&&!t.dataset.armed){t.dataset.armed='1';t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف قطعی'}},4000);return}
     t.disabled=true;try{const ur=await api('undecidedSet',{id:t.dataset.uid,to:t.dataset.undto});toast(t.dataset.undto==='back'?(ur&&ur.to==='consult'?'طرح به کارتابل مشاور برگشت تا تأیید و امضا شود.':'بیمار به صف نوبت‌دهی جراحی رفت.'):'انصراف بیمار ثبت شد.');pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
   /* signature */
-  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;return}
+  if(t.id==='sgnClear'){const c=$('sgnPad');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.drawn=false;try{sgfReset()}catch(e){}return}
   if(t.id==='sgnClose'){$('sgnSheet').hidden=true;delete F._next;if(PK.undo){const u=PK.undo;dirty=!!u._dirty;delete u._dirty;Object.assign(F,u);PK.undo=null;CUR=1;renderForm()}return}
-  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;
+  if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;try{fpCommit()}catch(e){console.error(e)}
     $('sgnSheet').hidden=true;PK.undo=null;const b=SG.btn||$('confirmBtn');b.dataset.signed='1';try{await finalize(b)}finally{delete b.dataset.signed}return}
 });
 function pyRead(){const g=id=>($(id)||{}).value;['amount','note','due','no','bank','repl'].forEach(k=>{const v=g('py_'+k);if(v!==undefined)PYF[k]=v})}
@@ -7314,9 +7601,9 @@ MRV.times=(j,T)=>{const dc=(k,l)=>({k,l,v:r=>mrDy(r[k])});
 MRV.monthly=(j,T)=>{const F=['recv','conf','val','first','ses','imp','pdone','got'],M=mrByMon(j.rows,j.from,j.to,F);MRS.chart={title:'ارزش طرح‌های تأییدشده در هر ماه (تومان)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.val}))};
   return T('monthly','روند ماهانه',[cMon(),cN('recv','پذیرش'),cN('conf','تأیید'),cM('val','ارزش تأییدشده'),cN('first','بیمار جراحی جدید'),cN('ses','جلسه‌ی جراحی'),cN('imp','ایمپلنت'),cN('pdone','تحویل پروتز'),cM('got','دریافتی')],M,{sum:F,land:true})};
 MRV.svc=(j,T)=>T('svc','خدمات در '+fa(j.plans)+' طرح تأییدشده',[cS('l','خدمت'),cN('plans','تعداد طرح'),{k:'sh',l:'سهم از طرح‌ها',t:'p',v:r=>mrPct(r.plans,j.plans)},cN('teeth','تعداد دندان / واحد')],j.rows.sort((a,b)=>b.plans-a.plans),{});
-MRV.rev=(j,T)=>{const F=['conf','val','cash','card','chq','ref','chqw','bounce'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{got:m.cash+m.card+m.chq,net:m.cash+m.card+m.chq-m.ref}));
+MRV.rev=(j,T)=>{const F=['conf','val','cash','card','chq','arc','ref','chqw','bounce'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{got:m.cash+m.card+m.chq+m.arc,net:m.cash+m.card+m.chq+m.arc-m.ref}));
   MRS.chart={title:'دریافتی خالص ماهانه (تومان)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.net}))};
-  return T('rev','درآمد و دریافتی ماهانه',[cMon(),cN('conf','طرح تأییدشده'),cM('val','ارزش تأییدشده'),cM('cash','نقد'),cM('card','کارت'),cM('chq','چک وصول‌شده'),cM('got','جمع دریافتی'),cM('ref','برگشت وجه'),cM('net','خالص'),cM('chqw','چک در جریان'),cM('bounce','چک برگشتی')],M,{sum:F.concat(['got','net']),land:true,sub:'چک بر اساس تاریخ سررسید'})};
+  return T('rev','درآمد و دریافتی ماهانه',[cMon(),cN('conf','طرح تأییدشده'),cM('val','ارزش تأییدشده'),cM('cash','نقد'),cM('card','کارت'),cM('chq','چک وصول‌شده'),cM('arc','پرونده‌ی کاغذی'),cM('got','جمع دریافتی'),cM('ref','برگشت وجه'),cM('net','خالص'),cM('chqw','چک در جریان'),cM('bounce','چک برگشتی')],M,{sum:F.concat(['got','net']),land:true,sub:'چک بر اساس تاریخ سررسید'})};
 MRV.paym=(j,T)=>{const sh=L=>{const t=L.reduce((a,x)=>a+x.sum,0);return L.map(x=>Object.assign({},x,{sh:mrPct(x.sum,t)})).sort((a,b)=>b.sum-a.sum)};
   return T('paym','روش پرداخت (وصول‌شده)',[cS('k','روش',r=>MRPK[r.k]||r.k),cN('n','تعداد'),cM('sum','مبلغ'),cP('sh','سهم')],sh(j.kinds),{sum:['n','sum']})+
     T('paymp','پرداخت کارتی به تفکیک کارتخوان',[cS('k','کارتخوان'),cN('n','تعداد'),cM('sum','مبلغ'),cP('sh','سهم')],sh(j.pos),{sum:['n','sum']})+
@@ -9094,7 +9381,7 @@ function fx3Ack(short,step,msg){return new Promise(res=>{const s=fxSheet('fx3Ack
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('fx3AckGo').onclick=()=>{const v=$('fx3AckR').value.trim();if(v.length<3){$('fx3AckM').className='msg err';$('fx3AckM').textContent='دلیل را بنویسید.';return}done(v)};$('fx3AckNo').onclick=()=>done('');setTimeout(()=>{try{$('fx3AckR').focus()}catch(e){}},60)})}
 {const _api=api;api=async function(action,payload={},opt={}){
-  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=fx6bParts(r,S0,P0,T)}catch(e){}}
+  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=fx6bParts(r,S0,P0,T);try{const q=q7Tot(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}
   try{return await _api(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     const reason=await fx3Ack(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
     return await _api(action,Object.assign({},payload,{payAck:reason}),opt)}}}
@@ -10648,7 +10935,7 @@ window.UX7_SUT=S=>`<div class="grp a6sutf"><span>بخیه (برای کل پرو�
 <script>/* ux8: (owner, 2026-11-05) error prevention — confirm irreversible one-tap actions, safer undo toast, money / date accuracy,
    stable ids on retry (no duplicates), warning before typed data is lost. Client only. */
 var UX8={ok:new WeakSet(),dirty:false,sid:{},cashDay:''};
-const ux8Who=t=>{try{if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
+const ux8Who=t=>{try{if(t.id==='acClose')return '';/* rev4: the cash box has no patient (the first <b> of its card is a KPI amount) */if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
 /* (1) confirmations: runs before every other click handler (window, capture); after «بله» the same click is replayed */
 const UX8_ASK=[
   {s:'button[data-ast="cancel"]',t:'لغو نوبت',m:'نوبت این بیمار لغو شود؟',ok:'بله، لغو شود'},
@@ -10687,18 +10974,22 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJ(v):tDay();
   if(v&&!d){m.className='msg err';m.textContent='تاریخ صندوق درست نیست (مثل ۱۴۰۵/۰۸/۱۵).';t._ux8block=1;return true}
   if(UX8.cashDay&&d!==UX8.cashDay){m.className='msg err';m.textContent='تاریخ عوض شده؛ اول «نمایش» را بزنید تا جمع همان روز دیده شود، بعد ببندید.';t._ux8block=1;return true}
-  t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(mnum($('ac_cnt').value))+'. بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
+  /* rev4: with an entered opening the question shows it and the expected cash, and says when that opening makes a shortage (an opening far above the box) */
+  const n=mnum($('ac_cnt').value),k=typeof acOpenCalc==='function'?acOpenCalc():null,sh=k&&k.typed?k.x-n:0;
+  t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(n)+'.'+(k&&k.typed?' موجودی اول روز: '+money(k.o)+'؛ نقد مورد انتظار: '+money(k.x)+'.'+(sh>0?' با این موجودی اول روز صندوق '+money(sh)+' کسری نشان می‌دهد؛ اگر موجودی اول روز را درست نشمرده‌اید، «نه، برگرد» را بزنید.':''):'')+' بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
 /* api guard: dates typed but not understood, tiny payments, past appointments / lab dates; stable ids for a retry after an error */
 const UX8_RAW={rcv:'mv_day',buy:'by_day',xfer:'xf_day'};
 const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};
 const ux8Fp=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
+/* short key of a text: the installment-cheque id has to fit the server's 60 characters */
+const ux8Key=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 const UX8_WR=/Add|Save|Set|New|Move|Close|Recv|Count|Del|Ref|confirm|toConsult|discharge|surg|queue|undecided|settle|refund|fx|lab|pros|appt|pay|file|book|rx|inv|fin|cash|exp|intake|user/;
 const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGet|finGet|finInvList|cashDay|accReport|mgrReport|invReport|refundList|posList|rxGet|fileGet|pdfFull|patLink|arc6Meta|lab5|undecided)$/;
 {const _a=api;api=async function(action,payload,opt){payload=payload||{};
   if(action==='finMove'&&payload.m){const m=payload.m,id=UX8_RAW[m.t],raw=id?(($(id)||{}).value||'').trim():m.t==='voucher'?String((typeof FIN!=='undefined'&&FIN.vday)||'').trim():'';if(raw&&!m.day)throw ux8Bad('تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۱۵).')}
   if(action==='finPayrollSave'){const raw=(($('pr_day')||{}).value||'').trim();if(raw&&!payload.day)throw ux8Bad('تاریخ سند حقوق را درست بنویسید.')}
   if(action==='payAdd'&&payload.pay&&!payload._ux8){const n=Number(payload.pay.amount)||0;if(n>0&&n<100000){const ok=await uxAsk({title:'مبلغ کم است',msg:'مبلغ '+money(n)+' است. مبلغ‌ها به تومان‌اند (نه میلیون). درست است؟',ok:'بله، همین مبلغ',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ مبلغ را اصلاح کنید.')}}
-  if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+payload.id+'-'+payload.pay.due+'-'+payload.pay.amount).slice(0,60);
+  if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+ux8Key([payload.id,payload.pay.due,payload.pay.amount,payload.pay.part||'',toEn(String(payload.pay.no||'')).trim()].join('|'))+'-'+payload.id).slice(0,60); /* number and part are in the id: two cheques with the same date and amount are two rows, a resend of one cheque is still one */
   if(action==='apptSave'&&payload.appt&&!payload.aid&&!payload._ux8){const d=payload.appt.day;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ گذشته',msg:'تاریخ این نوبت ('+jDay(d)+') گذشته است. نوبت با همین تاریخ ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ را اصلاح کنید.')}}
   if((action==='labNew'||action==='lab4New')&&payload.order&&!payload._ux8){const d=payload.order.due;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ تحویل گذشته',msg:'تاریخ تحویل لابراتوار ('+jDay(d)+') گذشته است. همین ثبت شود؟',ok:'بله',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ تحویل را اصلاح کنید.')}}
   let fp='';if(['finMove','expAdd','invMove'].includes(action)&&payload.sendId){fp=ux8Fp(action,payload);const old=UX8.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else UX8.sid[fp]={id:payload.sendId,t:Date.now()}}
@@ -11124,7 +11415,7 @@ function pf1Dash(j) {
   if (j.wait) pays.push({ plan: '', kind: 'chq', amount: j.wait, due: '9999-12-31', st: 'wait', at: '' });
   (j.okd || []).forEach(([c, d, sum]) => pays.push(c ? { plan: '', kind: 'chq', amount: sum, due: d, st: 'ok', at: '' } : { plan: '', kind: 'cash', amount: sum, due: '', st: 'ok', at: d }));
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
-  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [] } }
+  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN } } /* fa1 G: «طلب از بیماران» = the server's debtors list */
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); return action === 'stats' ? Promise.resolve(p).then(pf1Dash) : p } }
 </script>
 <script>/* ---------- ex1: استثناهای روند (تصمیم‌های مالک ۱۶ آبان) — فقط افزوده؛ محاسبه‌ها و ذخیره‌ی قبلی دست نخورده ----------
@@ -11805,12 +12096,24 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);
+/* fa1 J: «ارجاع به پذیرش» with full plans — the total of every plan (per brand the patient may get) goes with the confirmation (api, finance/fx3);
+   at reception the server accepts only these amounts for the plan the patient picks; p = the plan has a prosthesis part (the cash discount of the
+   consultant's terms may depend on it, discOn) */
+function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
+  const bs=r.brand&&r.brand!=='ref'?[r.brand]:BRANDS.map(b=>b.k);
+  return [r.s].concat(r.sx).map(s=>{const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}})}
+/* L-old-plan-choice (owner, 2026-12-01: «the amount must follow the final treatment plan»): a plan confirmed before fa1 J has no stored amounts
+   (data.q7t); reception's page computes them from the stored plans with the same q7Tot, under the consultant's terms (pay.m50o while «نقدی کامل»),
+   and sends them with the choice — the server takes them only for such a row */
+function q7Old(r){if(!r||!r.pay)return null;const p=Object.assign({},r.pay),k0=r.pay.m50o;if(k0&&typeof k0==='object'){M50_K.forEach(k=>{if(k0[k]!==undefined)p[k]=k0[k];else delete p[k]});delete p.m50o}
+  return q7Tot(Object.assign({},r,{pay:p,sx:(r.sx&&r.sx.length)?r.sx:(r.s2?[r.s2]:[])}))}
 /* (3) reception: plan sheet before the brand sheet */
 function q7PlanSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((s,i)=>({no:i+2,s})));
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=totals(PV(r2,1));const mn=Math.min(...BRANDS.map(b=>T.surg[b.k])),mx=Math.max(...BRANDS.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+fa(planTotal(r2)):'جراحی '+(mn===mx?fa(mn):fa(mn)+' تا '+fa(mx))+(T.pros?' · پروتز '+fa(T.pros):''))}}catch(e){return {txt:''}}};
   const s=mkSheet('q7PlSh',`<h3>طرح درمان بیمار · ${esc((snap.h||{}).name||'')}</h3><p class="note">مشاور «ارجاع به پذیرش» زده است. طرحی را که بیمار انتخاب کرده بزنید؛ بعد برند ایمپلنت پرسیده می‌شود.</p><div class="brand-totals q7pl">${all.map(p=>`<button type="button" class="tot" data-q7pick="${p.no}"><small>طرح</small><b>طرح ${fa(p.no)}</b><small>${esc(sum(p).txt)}</small></button>`).join('')}</div>${snap.alt&&snap.alt.text?`<p class="note">توضیح پزشک: ${esc(snap.alt.text)}</p>`:''}<div class="msg" id="q7PlMsg"></div><div class="btns"><button class="btn ghost" type="button" id="q7PlX">بعداً</button></div>`);s.hidden=false;
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='q7PlX'){s.hidden=true;return}const n=Number(b.dataset.q7pick);if(!n)return;const m=$('q7PlMsg');b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
     try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=totals(PV(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};if(typeof pl10O3==='function'&&pl10O3(r2))body.cash=pl10Cash(r2,T2.surg[snap.brand]||0,T2.pros||0)}
+      if(n>=2){try{const q=q7Old(snap);if(q)body.q7t=q}catch(e){}}
       await api('q7Plan',body);s.hidden=true;toast('طرح '+fa(n)+' ثبت شد.');const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}
   /* m46b: under the plan buttons, the content of every plan (q7PlanSheet: base q7 + m46b) */
   try{const s=$('q7PlSh');if(s&&snap&&!s.querySelector('.m46bw')){
@@ -12489,7 +12792,7 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
 { document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } }) }
 </script>
 <script>/* ---------- m21 (owner, 2026-11-13): writing with a pen on tablets (pen notes «توضیح با قلم», the lab-order handwriting page, the signature pad). Before: the palm resting on the screen scrolled the page or the window, text got selected, and when the palm was lifted (or touched the pad) the pen stroke was cut or jumped. Now, for the three pads: (1) one pointer draws at a time; while a pen is near (seen in the last 10 s) finger/palm touches on the pad are ignored, and a pen takes over from a touch; lifting any other finger no longer ends the stroke; leaving the pad edge no longer ends it; (2) while a pad is open and a pen is in use, touches do not scroll the page; (3) while a pad is open nothing but input boxes can be selected, no long-press menu, no drag. Client only. ---------- */
-const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad'], act: null, pen: 0 };
+const M21 = { ids: ['fxNtCv', 'h9C', 'sgnPad', 'sgnFull'], act: null, pen: 0 };
 const m21Pad = t => t && t.id && M21.ids.includes(t.id) ? t : null;
 const m21Open = () => M21.ids.some(id => { const c = document.getElementById(id); return c && c.isConnected && c.getClientRects().length > 0 });
 const m21PenNear = () => Date.now() - M21.pen < 10000;
@@ -12653,14 +12956,20 @@ function m27Deco(){try{const V=$('viewLab');if(!V)return;V.querySelectorAll('[da
 {const _r=renderLab;renderLab=function(){const r=_r.apply(this,arguments);try{Promise.resolve(r).then(()=>{setTimeout(m27Deco,40);setTimeout(m27Deco,600)})}catch(e){}return r}}
 /* the list */
 const M27L={st:'out',from:'',to:'',items:null,err:''};
-async function m27Outs(L){if(!L)return;const draw=()=>{const I=M27L.items||[];L.innerHTML=`<div id="m27box"><div class="fields m25f"><label class="f">وضعیت<select id="m27st">${[['out','نزد شرکت بیرونی'],['back','برگشته'],['','همه']].map(([v,l])=>`<option value="${v}"${M27L.st===v?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">از تاریخ<input id="m27f" inputmode="numeric" placeholder="${esc(l5JDate(tDay()))}" value="${esc(l5JDate(M27L.from))}"></label><label class="f">تا تاریخ<input id="m27t" inputmode="numeric" value="${esc(l5JDate(M27L.to))}"></label><div class="acts m25a"><button type="button" class="btn sm" data-m27go="1">فیلتر</button></div></div>`+
+async function m27Outs(L){if(!L)return;const draw=()=>{const I=M27L.items||[];
+  /* fa1 Q: the list is drawn again by every lab poll (8 s, after any change); a filter chosen or a date typed but not yet sent with «فیلتر» is kept, with the focus */
+  const P={};['m27st','m27f','m27t'].forEach(k=>{const e=L.querySelector('#'+k);if(e)P[k]=e.value});const fo=document.activeElement,fid=fo&&L.contains(fo)&&/^m27(st|f|t)$/.test(fo.id)?fo.id:'',ss=fid&&fo.selectionStart!=null?[fo.selectionStart,fo.selectionEnd]:null;
+  const st='m27st' in P?P.m27st:M27L.st,fv='m27f' in P?P.m27f:l5JDate(M27L.from),tv='m27t' in P?P.m27t:l5JDate(M27L.to);
+  L.innerHTML=`<div id="m27box"><div class="fields m25f"><label class="f">وضعیت<select id="m27st">${[['out','نزد شرکت بیرونی'],['back','برگشته'],['','همه']].map(([v,l])=>`<option value="${v}"${st===v?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">از تاریخ<input id="m27f" inputmode="numeric" placeholder="${esc(l5JDate(tDay()))}" value="${esc(fv)}"></label><label class="f">تا تاریخ<input id="m27t" inputmode="numeric" value="${esc(tv)}"></label><div class="acts m25a"><button type="button" class="btn sm" data-m27go="1">فیلتر</button></div></div>`+
   (M27L.err?`<div class="empty">${esc(M27L.err)}</div>`:M27L.items===null?'<div class="empty">در حال بارگذاری…</div>':!I.length?'<div class="empty">موردی نیست. برون‌سپاری از «میز کار»، دکمه‌ی ☰ هر ردیف ثبت می‌شود.</div>':
-  `<div class="l5tw"><table class="tbl l5t m25t m27t"><thead><tr><th>ردیف</th><th>نام شرکت</th><th>تاریخ ثبت</th><th>دپارتمان</th><th>سفارش</th><th>بیمار</th><th>ثبت‌کننده</th><th>وضعیت</th><th>توضیح</th><th></th></tr></thead><tbody>${I.map((o,i)=>`<tr><td data-l="ردیف">${fa(i+1)}</td><td data-l="نام شرکت"><b>${esc(o.co)}</b></td><td data-l="تاریخ ثبت">${esc(jd(o.at))}</td><td data-l="دپارتمان">${esc(o.dname)}</td><td data-l="سفارش" class="tnum">#${l2No(o.no)}</td><td data-l="بیمار">${esc(o.name)}<div class="meta">${esc(o.acct||o.doc||'')}</div></td><td data-l="ثبت‌کننده">${esc(o.by)}</td><td data-l="وضعیت">${o.st==='out'?'<span class="pill wait">نزد شرکت بیرونی</span>':`<span class="pill ok">برگشته</span><div class="meta">${esc(jd(o.back_at))}${o.back_by?' · '+esc(o.back_by):''}</div>`}</td><td data-l="توضیح">${esc(o.note||'—')}</td><td><div class="acts">${o.st==='out'?`<button type="button" class="btn sm ghost" data-m27lb="${esc(o.lid)}" data-sid="${esc(o.sid)}">برگشت</button>`:''}<button type="button" class="btn sm ghost" data-l4open="${esc(o.lid)}">مشاهده</button></div></td></tr>`).join('')}</tbody></table></div>`)+'</div>'};
+  `<div class="l5tw"><table class="tbl l5t m25t m27t"><thead><tr><th>ردیف</th><th>نام شرکت</th><th>تاریخ ثبت</th><th>دپارتمان</th><th>سفارش</th><th>بیمار</th><th>ثبت‌کننده</th><th>وضعیت</th><th>توضیح</th><th></th></tr></thead><tbody>${I.map((o,i)=>`<tr><td data-l="ردیف">${fa(i+1)}</td><td data-l="نام شرکت"><b>${esc(o.co)}</b></td><td data-l="تاریخ ثبت">${esc(jd(o.at))}</td><td data-l="دپارتمان">${esc(o.dname)}</td><td data-l="سفارش" class="tnum">#${l2No(o.no)}</td><td data-l="بیمار">${esc(o.name)}<div class="meta">${esc(o.acct||o.doc||'')}</div></td><td data-l="ثبت‌کننده">${esc(o.by)}</td><td data-l="وضعیت">${o.st==='out'?'<span class="pill wait">نزد شرکت بیرونی</span>':`<span class="pill ok">برگشته</span><div class="meta">${esc(jd(o.back_at))}${o.back_by?' · '+esc(o.back_by):''}</div>`}</td><td data-l="توضیح">${esc(o.note||'—')}</td><td><div class="acts">${o.st==='out'?`<button type="button" class="btn sm ghost" data-m27lb="${esc(o.lid)}" data-sid="${esc(o.sid)}">برگشت</button>`:''}<button type="button" class="btn sm ghost" data-l4open="${esc(o.lid)}">مشاهده</button></div></td></tr>`).join('')}</tbody></table></div>`)+'</div>';
+  if(fid){const e=L.querySelector('#'+fid);if(e){e.focus();if(ss)try{e.setSelectionRange(ss[0],ss[1])}catch(x){}}}};
   draw();try{const j=await api('lab5',{op:'outs',st:M27L.st,from:M27L.from,to:M27L.to});M27L.items=j.items||[];M27L.err=''}catch(e){M27L.items=[];M27L.err=e.message}if(L5.sec==='o/outs')draw()}
 {const _o=typeof l5Orders==='function'?l5Orders:null;if(_o)l5Orders=function(L,view){if(view==='outs')return m27Outs(L);return _o.apply(this,arguments)}}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m27],[data-m27go],[data-m27lb]');if(!t)return;
   if(t.dataset.m27==='out')return m27Out(t.dataset.lid,t.dataset.sid);if(t.dataset.m27==='back')return m27Back(t.dataset.lid,t.dataset.sid);
-  if(t.dataset.m27lb)return m27Back(t.dataset.m27lb,t.dataset.sid,()=>{toast('برگشت ثبت شد.');M27L.items=null;renderLab()});
+  /* fa1 Q: after «برگشت» from the list the orders are read again at once (pollLab), so the workbench card no longer shows the old «برون‌سپاری: …» badge until the next poll */
+  if(t.dataset.m27lb)return m27Back(t.dataset.m27lb,t.dataset.sid,()=>{toast('برگشت ثبت شد.');M27L.items=null;renderLab();try{Promise.resolve(pollLab(true)).catch(()=>{})}catch(e){}});
   if(t.dataset.m27go){M27L.st=$('m27st').value;const f=toEn($('m27f').value.trim()),u=toEn($('m27t').value.trim());M27L.from=f?parseJ(f)||'':'';M27L.to=u?parseJ(u)||'':'';if((f&&!M27L.from)||(u&&!M27L.to)){toast('تاریخ را مثل ۱۴۰۵/۰۸/۲۲ بنویسید.',1);return}M27L.items=null;renderLab()}});
 </script>
 <script>
@@ -12858,7 +13167,12 @@ window.addEventListener('popstate', () => { if (M32) m32Close(false) });
 /* ---------- m33 (owner, 2026-11-16): (1) paper files: clearer «بیمار مشابه» question (who was found, file no., last digits of mobile, what matched);
    (2) manager archive: «حذف کامل پرونده» (30-day trash, «پرونده‌های حذف‌شده» with «بازگردانی»). ---------- */
 
-let M33T = null;
+let M33T = null, M33L = [];
+/* fa1 I: one plain line of the permanent delete record — when, file number and initials, who, the money rows that went with it (received payments apart from cheques that never became money; a record built later from the trash does not know the kind of login) */
+const m33LogLine = x => { const I = x.info || {}, t = new Date(Date.parse(x.at) + 3.5 * 36e5).toISOString(), m = [], rw = (lb, o) => { if (o && o.n) m.push(lb + ' ' + fa(o.n) + ' (' + fa(o.sum || 0) + ' تومان)') };
+  rw('پرداخت', I.pays); const P = I.pays || {}; rw('چک وصول‌نشده', { n: P.wait, sum: P.waitSum }); rw('چک برگشتی', { n: P.bounce, sum: P.bounceSum }); rw('پرداخت بدون وضعیت', { n: P.other, sum: P.otherSum }); rw('بازپرداخت', I.refunds); if (I.refunds && I.refunds.open) m.push('بازپرداخت پرداخت‌نشده ' + fa(I.refunds.open) + ' (' + fa(I.refunds.openSum || 0) + ' تومان)'); rw('صورتحساب', I.inv); rw('سند حسابداری', I.docs);
+  const w = []; if (I.closed) w.push(fa(I.closed) + ' ردیف در روز صندوق بسته‌شده'); if (I.locked) w.push(fa(I.locked) + ' ردیف در دوره‌ی بسته‌شده‌ی حسابداری');
+  return `<div class="m33lg"><b>${esc(jDay(t.slice(0, 10)))} ساعت ${esc(faD(t.slice(11, 16)))}</b> · ${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}${x.ini ? ' (' + esc(x.ini) + ')' : ''} · حذف با ${esc(x.by || 'مدیر')}${x.user || I.late ? '' : ' (ورود مشترک)'} · ${m.length ? esc(m.join('، ')) : 'بدون ردیف مالی'}${w.length ? ' · <span class="m33lw">' + esc(w.join('، ')) + '</span>' : ''}</div>` };
 const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e) { return '' } };
 { const _r = renderFile; renderFile = function () { const r = _r.apply(this, arguments);
   try { if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } } catch (e) {}
@@ -12876,12 +13190,14 @@ async function m33Del(id, btn) {
     try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} m33Bar(true) }
   catch (e) { toast(e.message || 'حذف انجام نشد.', true) } finally { if (btn && btn.isConnected) btn.disabled = false } }
 async function m33Bar(force) { if (ROLE !== 'manager') return; const bar = $('fxArcBar'); if (!bar) return;
-  try { if (force || !M33T) { const j = await api('m1Rep', { op: 'ptTrash' }); M33T = j.items || [] } } catch (e) { return }
+  try { if (force || !M33T) { const j = await api('m1Rep', { op: 'ptTrash' }); M33T = j.items || []; M33L = j.log || [] } } catch (e) { return }
   let el = $('m33Bar'); if (!el) { el = document.createElement('div'); el.id = 'm33Bar'; el.className = 'm33bar'; bar.insertAdjacentElement('afterend', el) }
-  el.hidden = !M33T.length; el.innerHTML = M33T.length ? `<button type="button" class="btn sm ghost" data-m33trash="1">پرونده‌های حذف‌شده (${fa(M33T.length)})</button>` : '' }
+  /* fa1 I: after the 30 days the trash is empty but the permanent record must stay reachable */
+  el.hidden = !M33T.length && !M33L.length; el.innerHTML = M33T.length ? `<button type="button" class="btn sm ghost" data-m33trash="1">پرونده‌های حذف‌شده (${fa(M33T.length)})</button>` : M33L.length ? '<button type="button" class="btn sm ghost" data-m33trash="1">سابقه‌ی حذف پرونده‌ها</button>' : '' }
 function m33Trash() { const L = M33T || [];
   const s = mkSheet('m33Sh', `<h3>پرونده‌های حذف‌شده</h3><p class="note">هر پرونده ${fa(30)} روز بعد از حذف برای همیشه پاک می‌شود.</p>
-    <div class="m33list">${L.length ? L.map(x => `<div class="m33row"><div><b>${esc(x.name || 'بی‌نام')}</b>${x.file ? ' · پرونده ' + esc(faD(x.file)) : ''}<small>حذف ${esc(m33Day(x.at))} · ${esc(x.by || '')}${(x.info && x.info.txt || []).length ? ' · ' + esc(x.info.txt.map(t => faD(t)).join('، ')) : ''}</small></div><button type="button" class="btn sm" data-m33rest="${esc(x.id)}">بازگردانی</button></div>`).join('') : '<p class="empty">پرونده‌ی حذف‌شده‌ای نیست.</p>'}</div>
+    <div class="m33list">${L.length ? L.map(x => `<div class="m33row"><div><b>${esc(x.name || 'بی‌نام')}</b>${x.file ? ' · پرونده ' + esc(faD(x.file)) : ''}<small>حذف ${esc(m33Day(x.at))} · ${esc(x.by || '')}${(x.info && x.info.txt || []).length ? ' · ' + esc(x.info.txt.map(t => faD(t)).join('، ')) : ''}</small></div><button type="button" class="btn sm" data-m33rest="${esc(x.id)}">بازگردانی</button></div>`).join('') : '<p class="empty">' + (M33L.length ? 'پرونده‌ای برای بازگردانی نیست.' : 'پرونده‌ی حذف‌شده‌ای نیست.') + '</p>'}</div>
+    ${M33L.length ? `<div class="m33logh">سابقه‌ی حذف کامل (همیشه می‌ماند)</div><div class="m33log">${M33L.map(m33LogLine).join('')}</div>` : ''}
     <div class="msg" id="m33Msg"></div><div class="btns"><button type="button" class="btn ghost" data-m33x="1">بستن</button></div>`);
   s.hidden = false }
 async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
@@ -13003,7 +13319,7 @@ function drRender() { const el = $('drRoot'); if (!el || $('viewDr').hidden) ret
   el.innerHTML = drHead() + body.replace('<div class="card drw0"></div>', '') }
 async function drMapOpen() { let j; try { j = await api('m1Rep', { op: 'drMap' }) } catch (e) { toast(e.message, 1); return } DR.map = j;
   const lbl = k => (A6C[k] && (A6C[k].l || A6C[k].t)) || k;
-  const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند.</p>
+  const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند. تغییر این جدول فقط روی کارهایی اثر دارد که از این به بعد ثبت یا ویرایش می‌شوند؛ سهم ثبت‌شده‌ی کارهای قبلی عوض نمی‌شود.</p>
     <div class="drmap">${j.keys.map(k => `<label class="f">${esc(lbl(k))}<select data-drmk="${esc(k)}">${j.svcs.map(n => `<option${n === j.map[k] ? ' selected' : ''}>${esc(n)}</option>`).join('')}${j.svcs.includes(j.map[k]) ? '' : `<option selected>${esc(j.map[k])}</option>`}</select><small class="note">پیش‌فرض: ${esc(j.def[k] || '')}</small></label>`).join('')}</div>
     <div class="msg" id="drMapMsg"></div><div class="btns"><button type="button" class="btn" id="drMapOk">ذخیره</button><button type="button" class="btn ghost" data-drmapx="1">بستن</button></div>`); s.hidden = false }
 document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
@@ -13036,6 +13352,8 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];
 const m35K = k => 'lv_' + k.replace(/[23]$/, d => d === '2' ? 'b' : 'c'); /* the server keeps price keys of letters only */
 try { M35_TP.forEach(([k]) => { const c = A6C[k]; if (!c || c.__m35) return; const p0 = c.p; c.p = function (l) { const v = A6P(m35K(k)); return v || p0.apply(this, arguments) }; c.__m35 = 1 }) } catch (e) {}
+/* fa1 E: the one-time record of the paper-file doctor shares, named in the change log */
+try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { fa1eBack: 'ثبت سهم پزشک پرونده‌های کاغذی' }) } catch (e) { }
 </script>
 <script>
 /* ---------- m36 (owner, 2026-11-16): lab cartable by referral. New workbench of our own design: counter tiles + one card per order with the path of its steps
@@ -13606,7 +13924,7 @@ window.m43b={pick,state:()=>MM};
 </script>
 <script>/* ---------- m43c (owner, 2026-11-17): manager cartable — tile «تعرفه و سهم پزشکان»: (1) patient tariff of every accounting service, (2) doctor share of
    every service for all doctors as «مبلغ» or «درصد», (3) exceptions for one doctor; implant surgery has a row per brand. First week: a change is also
-   applied to the earlier automatic invoices. ---------- */
+   applied to today's automatic invoices; recorded amounts of earlier days stay fixed (owner). ---------- */
 (function(){
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
@@ -13639,12 +13957,12 @@ function draw(){const b=$('m43Body');if(!b)return;if(!M.d){b.innerHTML='<h3>تع
       (payee?`<div class="m43tw"><table><thead><tr><th>خدمت</th><th>تعرفه‌ی بیمار</th><th>نوع سهم</th><th>مقدار</th><th>سهم هر واحد (تومان)</th></tr></thead><tbody>${G.map(([t,L])=>`<tr class="m43cat"><td colspan="5">${esc(t)}</td></tr>`+L.map(s=>rowShare(s,payee)).join('')).join('')}</tbody></table></div>`:'<div class="empty">یک پزشک را انتخاب کنید.</div>')}
   const wk=Number(M.d.weekLeft)||0;
   b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${body}<div class="msg" id="m43Msg" role="alert"></div>
-    <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${fa(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار قبلی هم اعمال می‌شود (${fa(M.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند. برای اعمال روی صورتحساب‌های خودکار قبلی دکمه‌ی زیر را بزنید.'}</p>
-    <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار قبلی</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
+    <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${fa(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار امروز هم اعمال می‌شود (${fa(M.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند؛ مبلغ‌های ثبت‌شده‌ی روزهای قبل ثابت می‌ماند. برای اعمال روی صورتحساب‌های خودکار امروز دکمه‌ی زیر را بزنید.'}</p>
+    <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار امروز</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
 const msg=(t,k)=>{const m=$('m43Msg');if(m){m.className='msg '+(k||'');m.textContent=t}};
 async function load(){const s=sheet();s.hidden=false;M.d=null;draw();try{M.d=await api('m43Get',{});draw()}catch(e){const b=$('m43Body');if(b)b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3><p class="msg err">${esc(e.message)}</p><div class="btns"><button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}}
 function live(tr){try{const s=svcs().find(x=>x.id===tr.dataset.m43row),m=tr.querySelector('[data-m43m]').value,v=Number(toEn(tr.querySelector('[data-m43v]').value).replace(/[^\d.]/g,''))||0,o=tr.querySelector('[data-m43o]');const hn=tr.querySelector('[data-m43h]');if(hn)hn.hidden=!!m;if(s&&o&&m)o.textContent=fa(amtOf({mode:m,val:v},s.price))}catch(e){}}
-async function apply(){let after='',done=0,skip=0;for(let i=0;i<400;i++){msg(`در حال اعمال روی صورتحساب‌های قبلی… ${fa(done)} انجام شد`,'');const r=await api('m43Apply',{after},{timeout:60000});done+=r.done||0;skip+=r.skip||0;if(!r.next)break;after=r.next}return {done,skip}}
+async function apply(){let after='',done=0,skip=0;for(let i=0;i<400;i++){msg(`در حال اعمال روی صورتحساب‌های امروز… ${fa(done)} انجام شد`,'');const r=await api('m43Apply',{after},{timeout:60000});done+=r.done||0;skip+=r.skip||0;if(!r.next)break;after=r.next}return {done,skip}}
 async function save(){if(M.busy)return;M.busy=true;const bt=$('m43Save');if(bt)bt.disabled=true;try{let n=0,ch=false;
   if(M.tab==='price'){for(const i of document.querySelectorAll('#m43Body [data-m43p]')){const s=M.d.svc.find(x=>x.id===i.dataset.m43p),v=num(i.value);if(s&&v!==(Number(s.price)||0)){await api('m14Save',{t:'svc',x:Object.assign({},s,{price:v,active:s.active!==0})});n++;ch=true}}if(n)M.d=await api('m43Get',{})}
   else{const payee=M.tab==='exc'?M.who:'*',rows=[];if(!payee){msg('یک پزشک را انتخاب کنید.','err');return}
@@ -13654,7 +13972,7 @@ async function save(){if(M.busy)return;M.busy=true;const bt=$('m43Save');if(bt)b
       if(!r||r.mode!==m||Number(r.val)!==v)rows.push({svc,payee,mode:m,val:v})}
     if(rows.length){M.d=await api('m43Save',{rows});n=rows.length;ch=true}}
   draw();if(!ch){msg('تغییری نبود.','ok');return}
-  if(Number(M.d.weekLeft)>0&&Number(M.d.autoInv)>0){const r=await apply();M.d=await api('m43Get',{});draw();msg(`${fa(n)} مورد ذخیره شد و روی ${fa(r.done)} صورتحساب خودکار قبلی اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد: روز بسته یا صورتحساب دستی)':''}.`,'ok')}
+  if(Number(M.d.weekLeft)>0&&Number(M.d.autoInv)>0){const r=await apply();M.d=await api('m43Get',{});draw();msg(`${fa(n)} مورد ذخیره شد و روی ${fa(r.done)} صورتحساب خودکار امروز اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد: روز بسته یا صورتحساب دستی)':''}.`,'ok')}
   else msg(`${fa(n)} مورد ذخیره شد؛ حسابداری و گزارش سهم پزشکان از همین استفاده می‌کنند.`,'ok')}
   catch(e){msg(e.message,'err')}finally{M.busy=false;const b2=$('m43Save');if(b2)b2.disabled=false}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
@@ -13664,10 +13982,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.m43who!==undefined){M.who=t.dataset.m43who;draw();return}
   if(t.id==='m43Close'){$('m43Sh').hidden=true;return}
   if(t.id==='m43Save'){save();return}
-  if(t.id==='m43Apply'){if(M.busy)return;const y=await uxAsk({title:'اعمال روی صورتحساب‌های قبلی',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی و روزهای بسته‌شده دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
+  if(t.id==='m43Apply'){if(M.busy)return;const y=await uxAsk({title:'اعمال روی صورتحساب‌های امروز',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار امروز با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی، روزهای بسته‌شده و روزهای قبل دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
 document.addEventListener('input',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});
 document.addEventListener('change',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});
-try{if(typeof ACT_L==='object')Object.assign(ACT_L,{m43Save:'تعرفه و سهم پزشکان'})}catch(e){}
+try{if(typeof ACT_L==='object')Object.assign(ACT_L,{m43Save:'تعرفه و سهم پزشکان',m43Apply:'اعمال تعرفه روی صورتحساب‌های امروز'})}catch(e){}
 window.m43c={load,state:()=>M};
 })();
 </script>
@@ -14177,11 +14495,17 @@ const M50_K = ['cs', 'cp', 'cash', 'n1', 'n3', 'disc', 'opt', 'mode'];
 const m50Cash = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(num(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
 const m50Clone = (r, pay) => Object.assign({}, r, { pay });
 const m50Nums = r => { const T = totals(PV(r, 1)), b = effBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
+/* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then m52 «نقد جراحی با تخفیف»). The same rule as the server:
+   any surgery session, except — on a paper file with a new confirmed plan (data.fx4c) — the paper course's sessions (s.arc). null = not known yet. */
+function m50Surged(id) { const j = PL10_GET[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
+const M50_SG = 'بعد از روز جراحی تخفیف نقدی فقط روی پارت جراحی است.';
+function m50PmSync() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = PC && PC.m50r; if (!b || !r || r.pay.m50o || !m50Surged(PC.id)) return; b.disabled = true; const n = $('m50PmN'); if (n) n.textContent = M50_SG }
 function m50PmMount(snap) { if (ROLE !== 'staff' || !PC || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
-  PC.m50r = snap; const cashOn = !!snap.pay.m50o, own = !cashOn && (() => { try { return discOn(snap) } catch (e) { return false } })();
-  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(discPct(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
-  h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own ? ' disabled' : ''}>نقدی کامل با ۵٪ تخفیف</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
+  PC.m50r = snap; const cashOn = !!snap.pay.m50o, sg = !cashOn && !!m50Surged(PC.id), own = !cashOn && !sg && (() => { try { return discOn(snap) } catch (e) { return false } })();
+  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(discPct(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (sg) note = M50_SG; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
+  h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own || sg ? ' disabled' : ''}>نقدی کامل با ۵٪ تخفیف</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
 { const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { m50PmMount(snap) } catch (e) { console.error('m50b', e) } return r } }
+{ const _l = pcPrevLoad; pcPrevLoad = async function () { const r = await _l.apply(this, arguments); try { m50PmSync() } catch (e) { console.error('m50b', e) } return r } } /* the file read later (no PL10_GET at mount) */
 window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m50pm]'); if (!t || !PC || !PC.m50r) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled) return;
   const r = PC.m50r, id = PC.id, mode = t.dataset.m50pm, cashOn = !!r.pay.m50o; if ((mode === 'cash') === cashOn) return;
   let r2; if (mode === 'cash') r2 = m50Clone(r, m50Cash(r)); else { const p = Object.assign({}, r.pay), k0 = r.pay.m50o || {}; M50_K.forEach(k => { if (k0[k] !== undefined) p[k] = k0[k]; else delete p[k] }); delete p.m50o; r2 = m50Clone(r, p) }
@@ -14243,7 +14567,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !t.matc
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 /* (1) */
 { const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { if (PC && snap && PC.id === snap.id) PC.m52r = snap } catch (e) { } return r } }
-async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !((j.surg || {}).sessions || []).length) return;
+async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !m50Surged(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
   const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (ROLE === 'staff' || ROLE === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!PC || PC.id !== id) return }
