@@ -53,4 +53,4 @@
 - CORS: `Access-Control-Allow-Origin` فقط برای Origin مجاز (همان Origin) با `Vary: Origin`؛ OPTIONS ← 204 با `Access-Control-Allow-Methods: GET, POST, OPTIONS`، `Access-Control-Allow-Headers: Content-Type`، `Access-Control-Allow-Private-Network: true`. Origin دیگر ← 403. درخواست بدون Origin (باز کردن مستقیم در مرورگر) مجاز است.
 - Host فقط `127.0.0.1:<port>` یا `localhost:<port>`؛ وگرنه 403. خطاهای درخواست: 400، 404، 405، 413 (بیش از ۶۴ کیلوبایت)، همه `{"ok":false,"code":"error","error":"..."}`.
 - `-Mock` (یا `"mock": true`): فقط Origin محلی (`http://localhost[:port]`، `http://127.0.0.1[:port]`) یا بدون Origin اثر ساختگی می‌گیرد؛ سایت‌های مجاز دیگر `/status` با `"device":false,"model":"mock"` و پیام «حالت آزمایشی» و `/capture` با `{"ok":false,"code":"error"}` می‌گیرند. صفحه هم `model` برابر `mock` را بیرون از localhost رد می‌کند.
-- تست: `impyar-backend/tests/devices/sig1-fp-helper/t-sig1h.mjs`؛ شبیه‌ساز برای تست صفحه روی هر سیستم‌عامل: `impyar-backend/tests/harness/fp-fake.mjs`.
+- تست: `yazd-backend/tests/devices/sig1-fp-helper/t-sig1h.mjs`؛ شبیه‌ساز برای تست صفحه روی هر سیستم‌عامل: `yazd-backend/tests/harness/fp-fake.mjs`.

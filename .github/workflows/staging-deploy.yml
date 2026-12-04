@@ -1,5 +1,5 @@
-# Every push to 'staging' here runs the full staging deploy (https://alavi-stage.itpelc.ir), defined once in impyar-backend.
-# Uses the workflow from impyar-backend 'staging' (same version as the deploy scripts). The server builds from the 'staging' branches of all three repos. Needs secret STAGING_SSH_KEY and the STAGING_* variables here.
+# Every push to 'staging' here runs the full staging deploy (https://alavi-stage.itpelc.ir), defined once in yazd-backend.
+# Uses the workflow from yazd-backend 'staging' (same version as the deploy scripts). The server builds from the 'staging' branches of all three repos. Needs secret STAGING_SSH_KEY and the STAGING_* variables here.
 name: Deploy staging
 on:
   push:
@@ -7,5 +7,5 @@ on:
   workflow_dispatch:
 jobs:
   deploy:
-    uses: alirezaworktime-art/impyar-backend/.github/workflows/staging-deploy.yml@staging
+    uses: alirezaworktime-art/yazd-backend/.github/workflows/staging-deploy.yml@staging
     secrets: inherit

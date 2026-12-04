@@ -5147,7 +5147,7 @@ const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image()
    was seen in this view every touch is ignored, and touch ink of the last second is dropped when the pen lands). Mouse and finger work without a pen.
    «تأیید امضا» shows the ink in the small pad and keeps a PNG cropped to the ink (up to 1200 x 480, transparent like the small pad, under
    SG1_MAXLEN characters) that signData() returns. Esc / «انصراف» = cancel (the strokes before opening come back).
-   (2) Fingerprint (optional): the helper on this PC (impyar-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
+   (2) Fingerprint (optional): the helper on this PC (yazd-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
    The image is kept as F.fprint (data URL, at most 512 px on the long side, JPEG or PNG, whichever is smaller) with the finger F.fprintF; both go
    with the confirm like the signature. Without it everything works as before. ---------- */
 const SGF={strokes:[],cur:null,pen:false,open:false,fs:false,closing:false,snap:null,W:0,H:0,dpr:1};

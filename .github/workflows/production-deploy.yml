@@ -1,5 +1,5 @@
 # Every push to 'production' here (= a merge of 'staging' into 'production') runs the full production deploy, defined once
-# in impyar-backend (workflow from its 'production' branch, same version as the deploy scripts). The Yazd server builds
+# in yazd-backend (workflow from its 'production' branch, same version as the deploy scripts). The Yazd server builds
 # from the 'production' branches of all three repos. Needs, in this repo's Environment 'production': secrets PROD_SSH_KEY, CF_API_TOKEN and the PROD_* variables.
 name: Deploy production
 on:
@@ -9,5 +9,5 @@ on:
 jobs:
   deploy:
     if: ${{ github.ref_name == 'production' && !(github.event_name == 'push' && github.event.created) }}
-    uses: alirezaworktime-art/impyar-backend/.github/workflows/production-deploy.yml@production
+    uses: alirezaworktime-art/yazd-backend/.github/workflows/production-deploy.yml@production
     secrets: inherit
