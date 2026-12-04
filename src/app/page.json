@@ -377,6 +377,9 @@
    "file": "app/styles/consultant/sig1-sign-fingerprint.css"
   },
   {
+   "file": "app/styles/ui/stt1-voice-to-text.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -561,6 +564,9 @@
   },
   {
    "file": "app/scripts/consultant/sig1-sign-fingerprint.js"
+  },
+  {
+   "file": "app/scripts/ui/stt1-voice-to-text.js"
   },
   {
    "file": "app/scripts/finance/manager-dashboard.js"
