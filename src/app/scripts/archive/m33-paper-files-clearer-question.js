@@ -38,7 +38,8 @@ function m33Trash() { const L = M33T || [];
 async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
   const y = await uxAsk({ title: 'بازگردانی پرونده', ok: 'بازگردانی', cancel: 'انصراف', msg: `پرونده‌ی «${x.name || ''}» با همه‌ی اطلاعاتش به بایگانی و کارتابل‌ها برمی‌گردد${x.info && x.info.stock ? ' و ' + fa(x.info.stock) + ' فیکسچر دوباره از انبار کم می‌شود' : ''}.` });
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
-  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.');
+  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); { const RN = { labs: 'کار لابراتوار', fin_inv: 'صورتحساب', fin_doc: 'سند حسابداری', lab_inv: 'ردیف معین لابراتوار' }, rn = (r.renum || []).map(x => (RN[x.t] || x.t) + ' ' + faD(String(x.old)) + ' شد ' + faD(String(x.no)));
+    toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); } /* audit2 #13 */
     await m33Bar(true); m33Trash(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;

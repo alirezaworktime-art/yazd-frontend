@@ -3697,7 +3697,7 @@ async function fsApi(action,p={}){await fbReady();const {F,db}=FB;
       if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل ویرایش نیست.');const d=ds.exists()?parseD(ds.data().data):{},now=isoNow();
       d.h=Object.assign(d.h||{},{name:pt.name,nid:pt.nid,date:pt.date,phone:pt.phone,age:pt.age,asst:pt.asst});d.note=pt.note;d.med=pt.med;d.updatedAt=now;
       tx.update(pRef(p.id),Object.assign({name:pt.name,nid:pt.nid,updatedAt:now,dUpd:now},fsHeadFields(d)));tx.set(dRef(p.id),{data:JSON.stringify(d)});return {ok:true}})}
-  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');
+  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');if((ms.data().status||'')!=='queued')return fsErr('پرونده طرح درمان دارد؛ «بیمار رفت» را بزنید');
       tx.delete(pRef(p.id));tx.delete(dRef(p.id));return {ok:true}});
   case 'queueOpen':{const role=ROLE;const from=role==='consultant'?'consult':'waiting',to=role==='consultant'?'consulting':'reviewing';
     return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id)),ds=await tx.get(dRef(p.id));if(!ms.exists())return fsErr('این بیمار پیدا نشد.');const m=ms.data();
@@ -4071,7 +4071,7 @@ function renderQ(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();
     const QV=RQF==='all'?OWN:OWN.filter(x=>((x.queue==='reviewing'?'waiting':x.queue)||'none')===RQF.slice(2));
     $('rList').innerHTML=QV.length?QV.map((x,i)=>`<div class="item"><div class="row1"><div><span class="qn">${fa(i+1)}</span><span class="nm">${esc(x.name)}</span>${pdfIco(x.id,x.name)}
       <div class="meta">${qMeta(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${qPill(x)}</div>
-      ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button><button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}}
+      ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button>${x.status==='queued'&&!x.back?`<button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}}
   try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgAppts2();tileEmpty()}catch(e){console.error(e)}
   try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}}
 let RQF='all';
@@ -13552,7 +13552,8 @@ function m33Trash() { const L = M33T || [];
 async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
   const y = await uxAsk({ title: 'بازگردانی پرونده', ok: 'بازگردانی', cancel: 'انصراف', msg: `پرونده‌ی «${x.name || ''}» با همه‌ی اطلاعاتش به بایگانی و کارتابل‌ها برمی‌گردد${x.info && x.info.stock ? ' و ' + fa(x.info.stock) + ' فیکسچر دوباره از انبار کم می‌شود' : ''}.` });
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
-  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.');
+  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); { const RN = { labs: 'کار لابراتوار', fin_inv: 'صورتحساب', fin_doc: 'سند حسابداری', lab_inv: 'ردیف معین لابراتوار' }, rn = (r.renum || []).map(x => (RN[x.t] || x.t) + ' ' + faD(String(x.old)) + ' شد ' + faD(String(x.no)));
+    toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); } /* audit2 #13 */
     await m33Bar(true); m33Trash(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
