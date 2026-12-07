@@ -10,3 +10,7 @@
 .m54imp input{min-width:0}
 @media (max-width:640px){.m54imp{grid-template-columns:60px 1fr 1fr}}
 .m54sgw{margin-top:6px;color:#991b1b;font-weight:800}
+.m54w{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--sunk,#f5f7f9);color:var(--muted,#5d6a77);font-size:.92rem;line-height:1.7}
+.m54w.on{background:var(--warn-soft,#fbf0de);color:var(--ink,#17212b);border-inline-start:4px solid var(--warn,#8f5408)}
+.m54w.ok{color:var(--ok,#25744a);font-weight:600}
+.m54w ul{margin:4px 0;padding-inline-start:20px}
