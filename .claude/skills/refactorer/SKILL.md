@@ -1,6 +1,6 @@
 ---
 name: refactorer
-description: Refactor the impyar frontend (impyar-frontend/src) without changing behaviour — merge the old patch layers (functions re-assigned to wrap earlier ones), remove dead or duplicate code, keep the folder-per-feature layout — proven against a golden build with screenshots, request traces, caught exceptions and the 90 regression tests. Use for any cleanup, restructuring or "remove patches" work in the frontend.
+description: Refactor the impyar frontend (yazd-frontend/src) without changing behaviour — merge the old patch layers (functions re-assigned to wrap earlier ones), remove dead or duplicate code, keep the folder-per-feature layout — proven against a golden build with screenshots, request traces, caught exceptions and the 90 regression tests. Use for any cleanup, restructuring or "remove patches" work in the frontend.
 ---
 
 # Refactorer — frontend (impyar)
@@ -25,9 +25,9 @@ effects, same error handling). Money amounts must never change. Any doubt about 
 - **Same file, two declarations** in one script: the later one wins at hoisting; the first is dead.
 - Money chains (chqFor, cashFor, payText, paySugs, rowTotals, discounts, shares): reproduce every layer in the old order.
 
-## Safety net (impyar-backend `scripts/fe-safety/`)
+## Safety net (yazd-backend `scripts/fe-safety/`)
 1. Golden = build of the commit before the refactor:
-   `node scripts/build-bundle.mjs ../impyar-frontend ../impyar-tablet <fe-safety>/golden.mjs`;
+   `node scripts/build-bundle.mjs ../yazd-frontend ../yazd-tablet <fe-safety>/golden.mjs`;
    seed once: `WORKER=<golden.mjs> node scripts/fe-safety/snap.mjs seed <fe-safety>/seed.db`.
 2. `node scripts/fe-safety/snap.mjs shoot <bundle> <seed.db> <dir>` → 152 screens (8 roles × desktop/phone, every tile, patient
    file + every tab), page→server requests, page errors and **caught exceptions** (CDP), fixed clock.

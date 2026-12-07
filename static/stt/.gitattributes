@@ -1,0 +1,5 @@
+# stt1: third-party files kept byte-exact (their sha256 is checked on the server by MANIFEST)
+* -text -diff
+MANIFEST text eol=lf
+README.md text eol=lf
+.gitattributes text eol=lf

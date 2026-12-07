@@ -1,4 +1,4 @@
-# impyar-frontend
+# yazd-frontend
 
 Web front end of the Yazd implant clinic treatment-plan system (طرح درمان ایمپلنت یزد).
 Plain HTML/CSS/JavaScript, no framework. Persian, right-to-left, Jalali dates.
@@ -33,11 +33,11 @@ Rules that keep the app exactly as it is:
 - `.editorconfig` / `.vscode/settings.json` keep whitespace and line endings untouched on save. Do not reformat files.
 
 ## Run locally
-With **impyar-backend** next to this folder: `cd ../impyar-backend && npm install && npm run dev`, then open http://127.0.0.1:8787/.
+With **yazd-backend** next to this folder: `cd ../yazd-backend && npm install && npm run dev`, then open http://127.0.0.1:8787/.
 After a change here: `node tools/build.mjs`, restart `npm run dev`, reload.
 
 ## How it is served
-The pages are not served from this repo. impyar-backend's build calls `tools/assets.mjs`, which returns the site files
+The pages are not served from this repo. yazd-backend's build calls `tools/assets.mjs`, which returns the site files
 (routes, types, and the build-time values put into the pages: phone numbers, Apps Script id, e-mail — the values come
 from the server's local secrets, never from this repo). The same server answers the API, so the page talks to its own origin.
 
