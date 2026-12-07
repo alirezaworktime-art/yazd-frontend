@@ -73,7 +73,7 @@ function ffProsBlocks(j,td){const pr=j.pros,labs=j.labs||[],AP=(j.appts||[]).fil
   if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>jt(g.at)+' · '+(PSTN[g.k]||g.k)+': '+String(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
   /* m61a */
   try{const pr=j.pros||{},L=[];
-  if(pr.ts&&Object.keys(pr.ts).length)L.push('مرحله‌ی دندان‌ها: '+Object.keys(pr.ts).map(k=>toothTxt([k])+' '+(PSTN[pr.ts[k]]||pr.ts[k])).join('، '));
+  if(pr.ts&&Object.keys(pr.ts).length)L.push('مرحله‌ی دندان‌ها: '+Object.keys(pr.ts).map(k=>{const v=typeof m61TsOf==='function'?m61TsOf(pr,k):pr.ts[k];return toothTxt([k])+' '+(PSTN[v]||v)}).join('، '));
   if(pr.hold)L.push('منتظر معاینه‌ی جراح — '+toothTxt(pr.hold.teeth||[]));
   (pr.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(pr.nxt)L.push('مرحله‌ی بعد: '+(M61N[pr.nxt.st]||pr.nxt.st)+' — '+jd(pr.nxt.day+'T12:00:00Z'));
