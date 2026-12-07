@@ -17,6 +17,7 @@
   var btn=null, tip=null, ta=null, raf=0, state='idle', sess=null, modelP=null, libP=null, tipT=0, tipK='', idleT=0;
   var liveM=null, clipFor=null, clips=[], lastKey='', lastTop=null, fc=0;
   var BS=36, TITLE='تبدیل صدا به متن (روی همین دستگاه؛ Alt+M)';
+  var T2=window.STT2&&window.STT2.merge?window.STT2:null; /* stt2: dental terms (ui/stt2-dental-terms.js) */
 
   /* the button shows only where this copy of the site really serves the files (not on a copy without /stt/) */
   var ready=false; try{ready=localStorage.getItem(OKK)==='1'}catch(e){}
@@ -161,7 +162,7 @@
   }
   function model(){
     if(modelP)return modelP;
-    var p=modelP=lib().then(prefetch).then(function(){sayL('آماده‌سازی تبدیل صدا…'); return engine()})
+    var p=modelP=lib().then(prefetch).then(function(){sayL('آماده‌سازی تبدیل صدا…'); return Promise.all([engine(),T2&&T2.load()]).then(function(v){return v[0]})})
       .then(function(m){try{localStorage.setItem(KEY,'1')}catch(e){} return m});
     p.then(settled,function(){if(modelP===p)modelP=null; settled()});
     return p;
@@ -187,7 +188,20 @@
   /* the words heard last are still a guess (no pause yet): when the box is left, put that guess in at once, so a Save pressed right
      away saves it; the engine's final form of the same words then replaces it (if the guess is still there, untouched) */
   function flush(S){
-    if(!S||!S.part||S.fl||!S.t)return; S.fl=put(S.t,S.part)||null; S.part='';
+    if(!S)return; pump(S,true);
+    if(!S.part||S.fl||!S.t)return; S.fl=put(S.t,S.part)||null; S.part='';
+  }
+  /* stt2: put the waiting sentences in, in order, each with the dental terms heard at its time; force: do not wait any more */
+  function pump(S,force){
+    while(S.q.length){
+      var it=S.q[0];
+      if(!force&&S.tr&&S.tres<it.at&&S.tgot<it.at+8)return;
+      S.q.shift();
+      var s=it.s;
+      try{s=it.w&&it.w.length?T2.merge(it.w,S.hits,S.G):T2.fix(it.s,S.G); if(!s)s=it.s}catch(e){s=it.s}
+      var last=it.w&&it.w.length?+it.w[it.w.length-1].end:0; if(last)S.hits=S.hits.filter(function(h){return h.e>last-0.05});
+      final(S,s);
+    }
   }
   function final(S,s){
     var f=S.fl; if(!f){put(S.t,s);return} S.fl=null;
@@ -203,7 +217,7 @@
   function start(){
     var t=ta; if(!ok(t))return;
     clearTimeout(idleT);
-    var S={t:t,stream:null,ac:null,node:null,src:null,rec:null,live:false,done:false,sent:0,got:0,want:-1,fin:null,to:0,part:'',fl:null};
+    var S={t:t,stream:null,ac:null,node:null,src:null,rec:null,live:false,done:false,sent:0,got:0,want:-1,fin:null,to:0,part:'',fl:null,tr:null,G:null,tgot:0,tres:0,hits:[],q:[]};
     sess=S; look('load'); say('در حال آماده‌سازی…','l');
     var mic=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     Promise.all([mic,model()]).then(function(v){
@@ -211,14 +225,23 @@
       if(sess!==S||S.done){end(S);return}
       var m=v[1]; S.ac=new AC();
       S.rec=new m.KaldiRecognizer(S.ac.sampleRate);
+      /* stt2: a second recognizer on the same sound listens only for the dental terms; a sentence waits (at most 8 pieces, ~0.7 s)
+         until that recognizer has heard the same sound, then gets its terms. Any trouble with it: the sentence goes in as heard. */
+      if(T2)try{var G=T2.grammar(); S.rec.setWords(true); S.tr=new m.KaldiRecognizer(S.ac.sampleRate,JSON.stringify(G.phrases)); S.tr.setWords(true); S.G=G}catch(e){S.tr=null}
+      var tback=function(){S.tgot++; pump(S); if(S.fin&&S.got>=S.want&&(!S.tr||S.tgot>=S.want))S.fin()};
+      if(S.tr){
+        S.tr.on('result',function(x){var r=x&&x.result; try{if(r&&r.result)S.hits=S.hits.concat(T2.hits(r.result,S.G))}catch(e){} S.tres=S.tgot+1; tback()});
+        S.tr.on('partialresult',function(){tback()});
+        S.tr.on('error',function(){try{S.tr.remove()}catch(e){} S.tr=null; pump(S,true); if(S.fin&&S.want>=0&&S.got>=S.want)S.fin()});
+      }
       /* every audio piece gets exactly one answer, in order; the answer after the last piece is the last sentence */
-      var back=function(){S.got++; if(S.fin){if(S.want>=0&&S.got>=S.want)S.fin(); else wait(S)}};
-      S.rec.on('result',function(x){var s=x&&x.result&&x.result.text; S.part=''; if(s)final(S,s); else S.fl=null; if(!S.done)say(LISTEN,'q'); back()});
+      var back=function(){S.got++; if(S.fin){if(S.want>=0&&S.got>=S.want&&(!S.tr||S.tgot>=S.want))S.fin(); else wait(S)}};
+      S.rec.on('result',function(x){var r=x&&x.result, s=r&&r.text; S.part=''; if(s){if(S.tr){S.q.push({s:s,w:r.result||[],at:S.got+1}); pump(S)} else {var f2=s; if(T2)try{f2=T2.fix(s,S.G)||s}catch(e){} final(S,f2)}} else if(!S.q.length)S.fl=null; if(!S.done)say(LISTEN,'q'); back()});
       S.rec.on('partialresult',function(x){var p=x&&x.result&&x.result.partial; if(!S.fl)S.part=p||''; if(!S.done){if(p)say(heard(p),'p'); else if(tipK==='p')say(LISTEN,'q')} back()});
-      S.rec.on('error',function(){if(S.done){back();return} end(S); try{S.rec.remove()}catch(e){} drop(); if(sess===S){sess=null;look('idle');err('تبدیل صدا متوقف شد؛ دوباره بزنید.');rest()}});
+      S.rec.on('error',function(){if(S.done){back();return} end(S); pump(S,true); try{S.rec.remove()}catch(e){} try{S.tr&&S.tr.remove()}catch(e){} S.tr=null; drop(); if(sess===S){sess=null;look('idle');err('تبدیل صدا متوقف شد؛ دوباره بزنید.');rest()}});
       S.src=S.ac.createMediaStreamSource(S.stream);
       S.node=S.ac.createScriptProcessor(4096,1,1);
-      S.node.onaudioprocess=function(e){if(S.live)try{S.rec.acceptWaveform(e.inputBuffer);S.sent++}catch(x){}};
+      S.node.onaudioprocess=function(e){if(S.live)try{S.rec.acceptWaveform(e.inputBuffer);S.sent++; if(S.tr)try{S.tr.acceptWaveform(e.inputBuffer)}catch(y){try{S.tr.remove()}catch(z){} S.tr=null; pump(S,true)}}catch(x){}};
       var g=S.ac.createGain(); g.gain.value=0; S.src.connect(S.node); S.node.connect(g); g.connect(S.ac.destination);
       if(S.ac.state==='suspended')S.ac.resume();
       S.live=true; look('listen'); say(LISTEN);
@@ -243,9 +266,10 @@
     var S=sess; if(!S)return; sess=null;
     if(!S.rec||!S.live){end(S);look('idle');say('');rest();return}
     end(S); flush(S); look('stop'); say('');
-    S.fin=function(){if(!S.fin)return; S.fin=null; clearTimeout(S.to); try{S.rec.remove()}catch(e){} look('idle'); rest(); if(!ok(ta)||doc.activeElement!==ta)hide(); else loop()};
-    if(!keep){S.t=null; S.fin(); return}
+    S.fin=function(){if(!S.fin)return; S.fin=null; clearTimeout(S.to); pump(S,true); try{S.rec.remove()}catch(e){} try{S.tr&&S.tr.remove()}catch(e){} S.tr=null; look('idle'); rest(); if(!ok(ta)||doc.activeElement!==ta)hide(); else loop()};
+    if(!keep){S.t=null; S.q=[]; S.fin(); return}
     S.want=S.sent+1; wait(S);
+    try{S.tr&&S.tr.retrieveFinalResult()}catch(e){try{S.tr.remove()}catch(x){} S.tr=null}
     try{S.rec.retrieveFinalResult()}catch(e){S.fin()}
   }
   /* a slow device answers late: keep waiting while answers come; 4 s with none = the rest is lost (said, and the engine renewed) */

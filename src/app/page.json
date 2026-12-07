@@ -566,6 +566,9 @@
    "file": "app/scripts/consultant/sig1-sign-fingerprint.js"
   },
   {
+   "file": "app/scripts/ui/stt2-dental-terms.js"
+  },
+  {
    "file": "app/scripts/ui/stt1-voice-to-text.js"
   },
   {

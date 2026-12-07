@@ -34,6 +34,12 @@
     <p class="note">به‌جای {name} نام بیمار و به‌جای {clinic} نام کلینیک نوشته می‌شود. این متن یک پیش‌نویس عمومی است؛ آن را با مشاور حقوقی یا نظام پزشکی بازبینی کنید.</p>
     <label class="f">برندها و سایزهای ایمپلنت (هر سطر یک سیستم؛ برای روز جراحی و جدول انبار)<textarea id="set_cat" rows="6" class="ltr" style="direction:rtl" placeholder="کره‌ای | Dentium | SuperLine | 3.6, 4.0, 4.5, 5.0 | 8, 10, 12, 14 | 4.5×3, 4.5×4"></textarea></label>
     <p class="note">ترتیب هر سطر: گروه قیمتی (ایرانی / کره‌ای / ایتالیایی / سوئیسی / Root) | برند | سیستم | قطرها | طول‌ها | سایزهای کاور و هیلینگ (اختیاری). عددها را با کاما جدا کنید.</p>
+    <div id="set_stt2" hidden>
+    <h3 style="margin-top:6px">تبدیل صدا به متن</h3>
+    <p class="note">اصطلاح‌های دندانپزشکی، پروتز، جراحی و لابراتوار از پیش در برنامه هستند. هر کلمه‌ای که درست نوشته نمی‌شود این‌جا اضافه کنید؛ روی هر دستگاه از دفعه‌ی بعدِ باز کردن سایت اعمال می‌شود.</p>
+    <label class="f">جدول اصلاح (هر سطر: آنچه اشتباه نوشته می‌شود = درستش)<textarea id="set_stt2f" rows="4" placeholder="اک پاژن آب = اکلوژن آف"></textarea></label>
+    <label class="f">اصطلاح‌های بیشتر (هر سطر یک اصطلاح؛ اختیاری: اصطلاح | تکه‌هایی که شبیهش شنیده می‌شود)<textarea id="set_stt2t" rows="3" placeholder="ساب جینجیوال&#10;پونتیک | پون تیک"></textarea></label>
+    </div>
     <div class="msg" id="sMsg"></div>
     <div class="btns"><button class="btn" id="sSave" type="button">ذخیره تنظیمات</button><button class="btn ghost" id="sClose" type="button">بستن</button><button class="btn ghost" id="sOut" type="button">خروج از این لپ‌تاپ</button></div>
   </div>
