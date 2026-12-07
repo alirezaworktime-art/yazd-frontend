@@ -7,7 +7,7 @@ const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','
     if(typeof ST!=='undefined'&&ST&&ST.k==='waive'){const a=parseInt(toEn(($('fx4_wv')||{}).value||'').replace(/[^\d]/g,''),10)||0,n=(($('fx4_wvn')||{}).value||'').trim();
       if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
-    if(payload.actual===undefined&&ROLE==='consultant'){try{const j=await _a4('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
+    if(payload.actual===undefined&&(ROLE==='consultant'||ROLE==='staff')/* audit2 #1: reception's settlement counts again from the full record too */){try{const j=await _a4('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
       if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=(typeof discOn==='function'&&discOn(r))?a0-discAmt(r,a0):a0}}}catch(e){}}}
   return _a4(action,payload,opt)}}
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
