@@ -54,11 +54,13 @@ async function m61Open(id,name){let s=$('m61Sheet');if(!s){s=document.createElem
     s.innerHTML='<div class="in"><h3>ادامه درمان</h3><div id="m61Body"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="m61Msg"></div><div class="btns"><button class="btn" type="button" id="m61Save" style="flex:1">ثبت ادامه درمان</button><button class="btn ghost" type="button" data-m61x>بستن</button></div></div>';document.body.append(s)}
   $('m61Body').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('m61Msg').textContent='';s.hidden=false;M61=null;
   try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-/* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error */
+/* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
+   audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
+const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  const done=[],sid=k=>S.sid[k]||(S.sid[k]=uuid()),step=async(k,f,lbl)=>{if(S.did[k]){if(lbl)done.push(lbl);return S.did[k].r}const r=await f(sid(k));S.did[k]={r:r||{}};if(lbl)done.push(lbl);return r};
+  const done=[],sid=k=>S.sid[k]||(S.sid[k]=uuid()),step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» با انتخاب‌های قبلی ثبت شده است؛ برای تغییر آن، برگه را ببندید و دوباره باز کنید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
   try{
-    if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec',s=>api('m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by,sendId:s}),'نظر جراح ثبت شد')}
+    if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec','m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by},'نظر جراح ثبت شد')}
     else{
       const teeth=S.wt.filter(k=>!S.ft.includes(k)),asst=S.asst?'دستیار: '+S.asst:'';
       const note=[teeth.length&&S.work?'دندان '+toothTxt(teeth):'',S.ev==='prob'&&S.prob?'مشکل: '+S.prob:'',S.note,asst].filter(Boolean).join(' — ');
@@ -66,18 +68,19 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
         const pt={};Object.keys(pr.map||{}).forEach(k=>{if(pr.map[k]==='p')pt[k]='p'});(teeth.length?teeth:S.live).forEach(k=>pt[k]='a');
-        const r=await step('sess',s=>api('prosSess',{id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by,sendId:s}),'جلسه در پرونده ثبت شد');
+        const r=await step('sess','prosSess',{id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by},'جلسه در پرونده ثبت شد');
         if(r&&r.stage)stage=r.stage;if(r&&r.ts)rts=r.ts}
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
-        if(S.fo==='surg')await step('fail',s=>api('m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by,sendId:s}));
-        else if(S.fo==='stop')await step('fail',s=>api('prosAct',Object.assign({op:'fail',sendId:s},fb)));
-        else{await step('fail',s=>api('prosAct',Object.assign({op:'fail',cont:1,sendId:s},fb)));if(S.fo==='pon')await step('pon',s=>api('m61',{op:'pon',id:S.id,teeth:S.ft,by,sendId:s}))}
+        if(S.fo==='surg')await step('fail','m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by});
+        else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
+        else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+M61F[S.fo][0])}
       else if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
-      /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the others keep theirs; the doctor's own changes win */
-      const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];ts[k]=v});
-      if(Object.keys(ts).length)await step('ts',s=>api('m61',{op:'ts',id:S.id,ts,by,sendId:s}));
-      if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next',s=>api('m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by,sendId:s}),'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
+      /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
+         teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
+      const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];if(v!==S.ts0[k])ts[k]=v});
+      if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */
+      if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
     }
     $('m61Sheet').hidden=true;toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
