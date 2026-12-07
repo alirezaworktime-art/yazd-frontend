@@ -1,5 +1,7 @@
 /* ---------- consultant: undecided plans, cheques due ---------- */
 let UN={why:''},UND_ALL=false;
+/* audit2 #33 (G1 review): the label of the consultant task «reconf» in the file history, the file PDF and the archive calendar */
+try{TLBL.reconf=['تأیید دوباره‌ی طرح (تغییر بعد از جراحی)','طرح بعد از جراحی تغییر کرد؛ مشاور باید دوباره تأیید کند و امضا بگیرد.'];TGRP.reconf='fl'}catch(e){}
 function renderConx(){const w=$('conxW');w.hidden=ROLE!=='consultant'||!CF_ON;if(w.hidden)return;const td=tDay();
   /* audit2 #33: a plan changed after surgery waits for the re-confirmation (task «reconf», closed by the confirm) */
   {const R=TASKS.filter(t=>!t.done&&t.kind==='reconf');$('rcfW').hidden=!R.length;$('rcfList').innerHTML=R.map(t=>`<div class="item"><div class="row1"><div><span class="nm">${esc(t.name||'')}</span><div class="meta"><b class="late">طرح بعد از جراحی تغییر کرد؛ تأیید دوباره و امضای بیمار لازم است.</b></div><div class="meta">تا این تأیید، جلسه‌ی بعد جراحی و تحویل پروتز انجام نمی‌شود.</div></div><span class="pill ${dDiff(t.due,td)<0?'settle':'wait'}">${dueLbl(t.due)}</span></div>
