@@ -53,9 +53,10 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   const miss = !p.mt ? 'روش دریافت بیعانه را انتخاب کنید (اسکناس، کارتخوان یا کارت‌به‌کارت).' : p.mt === 'pos' && !p.pos ? 'کارتخوانی را که بیعانه با آن کشیده شد انتخاب کنید.' : p.mt === 'xfer' && !p.acct ? 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.' : '';
   if (miss) { e.preventDefault(); e.stopImmediatePropagation(); try { $('outSheet').hidden = true } catch (x) { } toast(miss, 1); const r = $('pl9Rcv'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, true);
 let PL10_P4 = 0; window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-p4rest]')) PL10_P4 = Date.now() }, true);
-async function pl10Dep(snap) { try { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (!snap || !snap.id || !(a > 0)) return; const via = p.mt === 'cash' ? 'cash' : p.mt === 'xfer' ? 'xfer' : (p.pos || '');
-  const q = await api('payAdd', { id: snap.id, pid: 'dep-' + snap.id.slice(0, 36) + '-f', pay: { kind: posKind(via), pos: posId(via), acct: via === 'xfer' ? p.acct || '' : '', part: 's', amount: a, by: ROLE_LBL[ROLE], note: 'بیعانه' } });
-  toast(q && q.dup ? 'بیعانه قبلاً ثبت شده بود.' : 'بیعانه‌ی ' + fa(a) + ' تومان در پرونده ثبت شد؛ مانده‌ی نقد و چک‌ها با منشی.') } catch (e) { toast('ثبت بیعانه: ' + e.message, 1) } }
+/* audit2 #5 (M2): the deposit goes into the background send queue (behind the confirm of the same plan, kept on the device) and is sent again until the
+   server records it (same id 'dep-<id36>-f' and sendId: never twice); a refusal (closed cash day …) stays as a red bar and as a warning in the patient file */
+function pl10Dep(snap) { try { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (!snap || !snap.id || !(a > 0)) return; const via = p.mt === 'cash' ? 'cash' : p.mt === 'xfer' ? 'xfer' : (p.pos || '');
+  enqueue({ kind: 'dep', id: snap.id, name: String((snap.h || {}).name || '').trim(), payload: { id: snap.id, pid: 'dep-' + snap.id.slice(0, 36) + '-f', _ux8: 1, pay: { kind: posKind(via), pos: posId(via), acct: via === 'xfer' ? p.acct || '' : '', part: 's', amount: a, by: ROLE_LBL[ROLE], note: 'بیعانه' } } }) } catch (e) { toast('ثبت بیعانه: ' + e.message, 1) } }
 /* reception: a «brand later» plan first asks the brand; then the same collection sheet with that brand's amounts */
 /* pl10BrandSheet: base + m11 (8) (All on X: Iranian/Swiss chips off) + m57a (1) (title) */
 function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = snap.id;

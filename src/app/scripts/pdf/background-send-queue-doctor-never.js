@@ -1,11 +1,21 @@
 /* ---------- background send queue: the doctor never waits for upload/email ---------- */
 let OUTBOX=[],OB_RUN=false,OB_TIMER=null;const SENDING=new Set();
 try{OUTBOX=JSON.parse(localStorage.getItem('implantOutbox')||'[]')||[]}catch(e){OUTBOX=[]}
-OUTBOX.forEach(o=>o.id&&SENDING.add(o.id));
+OUTBOX.forEach(o=>o.id&&o.kind!=='dep'&&SENDING.add(o.id));
 function saveOutbox(){try{localStorage.setItem('implantOutbox',JSON.stringify(OUTBOX))}catch(e){}}
-function obBar(){const el=$('obBar'),n=OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf').length;if(!n){el.hidden=true;return}
-  const err=OUTBOX.find(o=>o.err&&o.kind!=='pdf'&&(o.role||'doctor')===ROLE);el.hidden=false;el.className='obbar'+(err?' err':'');
-  el.textContent=err?`ارسال ${fa(n)} طرح درمان انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${fa(n)} طرح درمان در پس‌زمینه…`}
+/* audit2 #5 (M2): a consultation deposit (kind 'dep', pl10Dep) waits in the same queue, behind its confirm, until the server records it.
+   A refused deposit stays on this bar (red, lasting) until the patient file is opened from it; the patient file keeps its own warning (pfDepWarn). */
+let OB_DEPERR=[];try{OB_DEPERR=JSON.parse(localStorage.getItem('implantDepErr')||'[]')||[]}catch(e){OB_DEPERR=[]}
+function obDepErr(){return OB_DEPERR.filter(x=>x&&x.role===ROLE)}
+function obBar(){const el=$('obBar'),M=OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf'),n=M.filter(o=>o.kind!=='dep').length,nd=M.length-n,DE=obDepErr();
+  if(DE.length&&!M.some(o=>o.err)){const x=DE[DE.length-1];el.hidden=false;el.className='obbar err dep';el.dataset.dep=x.id;el.dataset.depn=x.name||'';el.setAttribute('role','alert');
+    el.textContent=`بیعانه‌ی ${fa(x.amt)} تومان ${x.name} در پرونده ثبت نشد: ${x.err}`+(DE.length>1?` (و ${fa(DE.length-1)} بیعانه‌ی دیگر)`:'')+' — برای دیدن پرونده بزنید';return}
+  el.removeAttribute('role');delete el.dataset.dep;if(!M.length){el.hidden=true;return}
+  const err=M.find(o=>o.err);el.hidden=false;el.className='obbar'+(err?' err':'');
+  const w=n?`${fa(n)} طرح درمان`+(nd?` و ${fa(nd)} بیعانه`:''):`${fa(nd)} بیعانه`;
+  el.textContent=err?`ارسال ${w} انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${w} در پس‌زمینه…`}
+/* a server refusal of a deposit (closed cash day, …) is final: it is not retried; network errors are */
+const obNet=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|aborted|هنوز در حال انجام است)/.test(String(m||''));
 /* toast — base + ux8 (while a live «برگرداندن» undo button shows, a plain message goes to a second line and keeps the button).
    lab/m23 still wraps it (it reads M23_E0, a let of a later script). */
 function toast(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
@@ -14,11 +24,14 @@ function toast(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date
 async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf');
   if(OB_RUN||!ROLE||!mine().length)return obBar();OB_RUN=true;clearTimeout(OB_TIMER);
   try{while(mine().length){const o=mine()[0];obBar();
-      try{if(!o.sid)o.sid=uuid();o.payload.sendId=o.sid;const j=await api(o.kind==='consult'?'toConsult':'confirm',CF_ON&&o.kind==='confirm'?Object.assign({},o.payload,{pdf:undefined}):o.payload,{prio:'bg',timeout:o.kind==='confirm'&&!CF_ON?30000:10000,tries:2});OUTBOX=OUTBOX.filter(v=>v!==o);if((FS_ON||CF_ON)&&o.kind==='confirm'&&o.payload.pdf){OUTBOX.push({kind:'pdf',pid:o.id||j.id,role:o.role,name:o.name,at:Date.now(),payload:Object.assign({},o.payload,{record:Object.assign({},o.payload.record,{id:o.id||j.id})})});processPdf()}saveOutbox();if(o.id){SENDING.delete(o.id);const l=ldGet(o.id);if(!l||(l.updatedAt||'')<=((o.payload.record||{}).data||{}).updatedAt)ldDel(o.id)}
+      try{if(!o.sid)o.sid=uuid();o.payload.sendId=o.sid;const j=await api(o.kind==='consult'?'toConsult':o.kind==='dep'?'payAdd':'confirm',CF_ON&&o.kind==='confirm'?Object.assign({},o.payload,{pdf:undefined}):o.payload,{prio:'bg',timeout:o.kind==='confirm'&&!CF_ON?30000:10000,tries:2});OUTBOX=OUTBOX.filter(v=>v!==o);if((FS_ON||CF_ON)&&o.kind==='confirm'&&o.payload.pdf){OUTBOX.push({kind:'pdf',pid:o.id||j.id,role:o.role,name:o.name,at:Date.now(),payload:Object.assign({},o.payload,{record:Object.assign({},o.payload.record,{id:o.id||j.id})})});processPdf()}saveOutbox();if(o.kind==='dep'){toast(j&&j.dup?`بیعانه‌ی ${o.name} قبلاً ثبت شده بود.`:`بیعانه‌ی ${fa(num(o.payload.pay.amount))} تومان ${o.name} در پرونده ثبت شد؛ مانده‌ی نقد و چک‌ها با منشی.`);try{if(PF&&PF.id===o.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}continue}if(o.id){SENDING.delete(o.id);const l=ldGet(o.id);if(!l||(l.updatedAt||'')<=((o.payload.record||{}).data||{}).updatedAt)ldDel(o.id)}
         if(o.kind==='consult')toast(`${o.name} به کارتابل مشاور رسید.`);
         else if(!j.emailStatus)toast(FS_ON||CF_ON?`طرح درمان ${o.name} ثبت شد.`:`طرح درمان ${o.name} ثبت و در Drive ذخیره شد.`);else if(j.emailStatus==='sent')toast(`طرح درمان ${o.name} ثبت و ایمیل شد.`);else toast(`طرح درمان ${o.name} ثبت شد ولی ایمیل نرفت: ${j.emailError||''} (از بایگانی دوباره بفرستید)`,true);
         if(!$('viewList').hidden)loadList();pollQ(true)}
-      catch(e){if(!API.pw)break;o.err=e.message||'خطا';o.tries=(o.tries||0)+1;saveOutbox();obBar();OB_TIMER=setTimeout(processOutbox,15000);break}}}
+      catch(e){if(!API.pw)break;
+        if(o.kind==='dep'&&!obNet(e.message)){OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===o.id&&x.role===ROLE)).concat([{id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:e.message||'خطا',role:ROLE,at:Date.now()}]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}
+          toast(`بیعانه‌ی ${fa(num(o.payload.pay.amount))} تومان ${o.name} در پرونده ثبت نشد: ${e.message||'خطا'}`,1);try{if(PF&&PF.id===o.id&&!$('pfSheet').hidden)renderFile()}catch(x){}continue}
+        o.err=e.message||'خطا';o.tries=(o.tries||0)+1;saveOutbox();obBar();OB_TIMER=setTimeout(processOutbox,15000);break}}}
   finally{OB_RUN=false;obBar()}}
 /* PDF copy to Google Drive (slow, Apps Script): its own runner so it never delays anything else */
 let PDF_RUN=false,PDF_TIMER=null;
@@ -28,7 +41,9 @@ async function processPdf(){if(PDF_RUN||!ROLE)return;const mine=()=>OUTBOX.filte
       OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();if(CF_ON&&j&&o.pid){api('setFile',{id:o.pid,fileId:String(j.fileUrl||''),emailStatus:j.emailStatus||'',emailError:j.emailError||''},{prio:'bg'}).catch(()=>{})}else if(j&&j.id&&o.pid&&FS_ON){fbReady().then(({F})=>F.updateDoc(pRef(o.pid),{fileId:String(j.fileUrl||'')})).catch(()=>{})}}
     catch(e){if(!API.pw)break;o.err=e.message;o.tries=(o.tries||0)+1;saveOutbox();PDF_TIMER=setTimeout(processPdf,30000);break}}}
   finally{PDF_RUN=false}}
-function enqueue(job){if(job.id)OUTBOX=OUTBOX.filter(o=>!(o.id===job.id&&o.kind===job.kind));OUTBOX.push(Object.assign({role:ROLE,at:Date.now()},job));if(job.id)SENDING.add(job.id);saveOutbox();processOutbox()}
+/* the red deposit bar opens that patient's file (where the warning says what to do) and is dismissed */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#obBar.dep');if(!b||!b.dataset.dep)return;const id=b.dataset.dep,n=b.dataset.depn||'';OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===id&&x.role===ROLE));try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}obBar();try{openFile(id,n,'pay')}catch(x){}});
+function enqueue(job){if(job.id)OUTBOX=OUTBOX.filter(o=>!(o.id===job.id&&o.kind===job.kind));OUTBOX.push(Object.assign({role:ROLE,at:Date.now()},job));if(job.id&&job.kind!=='dep')SENDING.add(job.id);saveOutbox();processOutbox()}
 /* leaveForm — base + m48a (removes the «درمان‌های انتخاب‌نشده» bar button) + m57a (closes the patient's tab in the consultant's open-patients bar) */
 function leaveForm(msg){const id=F&&F.id;try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}
   toast(msg);if(F.id)ldDel(F.id);dirty=false;F=blankForm();CUR=1;renderForm();show('queue');renderQ();
@@ -39,10 +54,15 @@ function sendToConsult(t){
   const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
   enqueue({kind:'consult',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)}}});
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
+/* audit2 #5 (M2): is the consultation deposit of this plan in the file? any 'dep-<id36>-' row (also a voided one: the chain was handled) or a live «بیعانه» row */
+function depKnown(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';return (pays||[]).some(p=>p&&(String(p.id||'').startsWith(pre)||(p.st!=='del'&&p.kind!=='chq'&&String(p.note||'').includes('بیعانه'))))}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
 /* finalize — one definition of the old layers, run in this order:
    dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
    fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
+   audit2 #5 (M2): the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
+   device's send queue) records it now (depEdit fill); the consultant's first confirm with a deposit stops here, the form still open, when today's cash
+   day is closed (depDay) — the deposit could not be recorded,
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
@@ -53,7 +73,16 @@ async function finalize(t){
         const q=await api('depEdit',{id:F.id,amount:now,prev,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
-        if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}}}
+        if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}
+      else if(now>0&&g&&Array.isArray(g.pays)&&!depKnown(F.id,g.pays)&&!OUTBOX.some(o=>o.kind==='dep'&&o.id===F.id)){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
+        if(!via){alertMsg('بیعانه‌ی '+fa(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
+        const q=await api('depEdit',{id:F.id,amount:now,prev,fill:1,pay:{kind:posKind(via),pos:posId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
+        try{OB_DEPERR=OB_DEPERR.filter(x=>x.id!==F.id);localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR));obBar()}catch(e){}
+        try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
+        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود در پرونده ثبت شد.')}}
+    else if(CF_ON&&F&&ROLE==='consultant'&&F.status!=='confirmed'&&F.status!=='modified'&&F.pay&&num(F.pay.rcv)>0&&Date.now()-PL10_P4>20000){let c=null;try{c=await api('depDay',{},{timeout:8000})}catch(e){}
+      if(c&&c.closed){alertMsg('صندوق امروز بسته شده است؛ بیعانه‌ی '+fa(num(F.pay.rcv))+' تومان را فقط حسابدار می‌تواند ثبت کند و طرح تأیید نشد. از حسابدار بخواهید صندوق امروز را باز کند و دوباره تأیید کنید، یا مبلغ بیعانه را پاک کنید و حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.');try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}
   try{if(F&&F.pay&&pk1GdRaw(F.pay)&&!String(F.pay.gdwhy||'').trim()){alertMsg('برای تخفیف کلی، «دلیل تخفیف» را بنویسید.');const i=$('p_gdwhy');if(i){i.focus();i.scrollIntoView({behavior:'smooth',block:'center'})}return}}catch(e){}
   if(busy)return;if(!(await fx6bSgAsk()))return;

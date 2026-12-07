@@ -21,8 +21,10 @@ function m61Chart(){const S=M61,map=(S.pr.map||{}),T=k=>{const im=S.imp.includes
     return `<button type="button" class="m61t${im&&!g?' im':''}${po&&(!im||g)?' po':''}${g&&!po?' fl':''}${f&&!g?' fx':''}${S.sel===k?' sel':''}" ${im&&!g?`data-m61t="${k}"`:''} title="${esc(toothTxt([k]))}">${fa(Number(k[2]))}</button>`};
   const row=j=>{let r='';for(let i=8;i>=1;i--)r+=T(j+'R'+i);r+='<span class="m61md"></span>';for(let i=1;i<=8;i++)r+=T(j+'L'+i);return `<div class="m61jw">${r}</div>`};
   return `<div class="m61ch">${row('U')}${row('L')}</div><div class="m61lg"><i class="im"></i>ایمپلنت<i class="po"></i>پونتیک<i class="fx"></i>فیل (امروز)<i class="fl"></i>از پروتز خارج</div>`}
+/* audit2 #6 (M2): every live implant failed — «پونتیک» / «بدون این دندان» cannot work (the server refuses them), only «ارجاع به جراح» or «توقف» */
+const m61FtAll=()=>{const S=M61;return !!S&&S.live.length>0&&S.live.every(k=>S.ft.includes(k))};
 function m61FailBox(){const S=M61;return `<div class="m61red"><b>فیل ایمپلنت — ${esc(toothTxt(S.ft))}</b>
-  <div class="m61op">${Object.keys(M61F).map(k=>`<button type="button" data-m61g="fo" data-v="${k}" aria-pressed="${S.fo===k}"><b>${M61F[k][0]}</b><small>${M61F[k][1]}</small></button>`).join('')}</div>
+  <div class="m61op">${Object.keys(M61F).filter(k=>!(m61FtAll()&&(k==='pon'||k==='wo'))).map(k=>`<button type="button" data-m61g="fo" data-v="${k}" aria-pressed="${S.fo===k}"><b>${M61F[k][0]}</b><small>${M61F[k][1]}</small></button>`).join('')}</div>
   ${S.fo&&S.fo!=='surg'?`<div><b class="m61s">ایمپلنت امروز برداشته شد؟</b><div class="chips">${m61Ch({y:'بله',n:'نه، هنوز در دهان است'},S.rem,'rem')}</div></div>${S.rem==='y'&&S.fo!=='wo'?`<div><span class="note">کاشت دوباره چند ماه بعد؟</span><div class="chips">${m61Ch({2:'۲ ماه',3:'۳ ماه',4:'۴ ماه',6:'۶ ماه'},S.mon,'mon')}</div></div>`:''}`:''}
   ${S.fo==='surg'?'<p class="note">منشی نوبت معاینه می‌دهد؛ جراح «مشکلی ندارد»، توقف، پونتیک یا بدون دندان را می‌زند و بیمار به پروتز برمی‌گردد.</p>':''}</div>`}
 function m61Next(){const S=M61;if(S.ft.length&&(S.fo==='surg'||S.fo==='stop'))return `<span class="pill wait">${S.fo==='surg'?'منتظر معاینه‌ی جراح':'منتظر کاشت دوباره'} — مرحله‌ی بعد بعداً</span>`;
@@ -64,6 +66,9 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
     else{
       const teeth=S.wt.filter(k=>!S.ft.includes(k)),asst=S.asst?'دستیار: '+S.asst:'';
       const note=[teeth.length&&S.work?'دندان '+toothTxt(teeth):'',S.ev==='prob'&&S.prob?'مشکل: '+S.prob:'',S.note,asst].filter(Boolean).join(' — ');
+      /* audit2 #6 (M2): the failure choice is checked before anything is recorded (it was checked after the session, so a second save recorded it again) */
+      if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
+      if(S.ft.length&&(S.fo==='pon'||S.fo==='wo')&&m61FtAll())throw new Error('همه‌ی ایمپلنت‌ها فیل شده‌اند؛ «'+M61F[S.fo][0]+'» ممکن نیست. «ارجاع به جراح» یا «توقف پروتز تا کاشت دوباره» را بزنید.');
       let stage=pr.stage,rts=null;
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
@@ -75,7 +80,6 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
         else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
         else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+M61F[S.fo][0])}
-      else if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
       /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
          teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
       const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];if(v!==S.ts0[k])ts[k]=v});
