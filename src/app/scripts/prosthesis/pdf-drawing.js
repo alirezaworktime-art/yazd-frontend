@@ -21,6 +21,11 @@ function drawChipLines(draws,lines,mh){lines.forEach((ln,li)=>{const yy=mh+li*36
     else if(it.note){T(cx,it.note,cur,y,{s:19,w:700});cur-=it.w}
     else{checkbox(cx,cur,y,it.on);T(cx,it.text,cur-28,y,{s:20,w:it.on?800:400,c:it.on?INK:'#777'});cur-=it.w}})})});
   return lines.length*36}
+/* pdf2: a price line wider than the price column (e.g. «آنکاوری (پارت جراحی): …», «… (روکش در ایمپلنت حساب شد)») ran past the page edge:
+   it is made smaller (down to 15px), and if still too wide, wrapped; lines that fit are drawn exactly as before */
+function priceFit(L){const c=mctx(),mw=C.priceW-28,out=[];L.forEach(p=>{const o={s:p.s||20,w:p.b?800:400};if(Wd(c,p.t,o)<=mw){out.push(p);return}
+  for(let fs=o.s-1;fs>=15;fs--)if(Wd(c,p.t,{s:fs,w:o.w})<=mw){out.push(Object.assign({},p,{s:fs}));return}
+  wrap(c,p.t,mw,{s:15,w:o.w}).forEach(t=>out.push(Object.assign({},p,{t,s:15})))});return out}
 function priceLines(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   if(x.price==='unit'){const u=num(s.price);if(q&&u){L.push({t:`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}}
   else if(x.price==='flat'){const v=rowTotals(r,x).flat;if(v)L.push({t:fa(v),b:1})}
@@ -72,7 +77,7 @@ function sectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];le
     wrap(c,t,maxW,{s:19,w:700}).forEach(ln=>{const yy=mh;draws.push((cx,top)=>T(cx,ln,C.midR-pad,top+pad+yy+15,{s:19,w:700}));mh+=30})})}
   if(x.text&&s.text){const lines=wrap(c,`${x.text}: ${s.text}`,maxW,{s:20,w:500});lines.forEach((ln,i)=>{const yy=mh+i*30;draws.push((cx,top)=>T(cx,ln,C.midR-pad,top+pad+yy+15,{s:20,w:500}))});mh+=lines.length*30}
   else if(x.kind==='none'){draws.push((cx,top)=>T(cx,'—',C.midR-pad,top+pad+15,{s:20,c:GREY}));mh+=30}
-  const pl=priceLines(r,x),ph=pl.length*28;
+  const pl=priceFit(priceLines(r,x)),ph=pl.length*28;
   const lab=wrap(c,x.t,C.labW-2*pad,{s:21,w:800}),lh=lab.length*30+(x.pros?24:0);
   const h=Math.max(52,mh+2*pad,ph+2*pad,lh+2*pad);
   return {h,table:true,draw(cx,top){
