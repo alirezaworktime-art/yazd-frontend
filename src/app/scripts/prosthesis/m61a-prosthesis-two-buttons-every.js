@@ -55,12 +55,20 @@ function m61Read(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.v
 async function m61Open(id,name){let s=$('m61Sheet');if(!s){s=document.createElement('div');s.className='sheet';s.id='m61Sheet';s.hidden=true;
     s.innerHTML='<div class="in"><h3>ادامه درمان</h3><div id="m61Body"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="m61Msg"></div><div class="btns"><button class="btn" type="button" id="m61Save" style="flex:1">ثبت ادامه درمان</button><button class="btn ghost" type="button" data-m61x>بستن</button></div></div>';document.body.append(s)}
   $('m61Body').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('m61Msg').textContent='';s.hidden=false;M61=null;
-  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);
+    const k0=m61DidGet(id);if(k0){M61.sid=k0.sid||{};M61.did=k0.did||{};const L=Object.keys(M61.did).map(k=>M61SN[k]).filter(Boolean);if(L.length){const m=$('m61Msg');m.className='msg';m.textContent='از ثبت قبلی امروز روی این دستگاه ثبت شده و دوباره ثبت نمی‌شود: '+L.join('، ')+'.'}}
+    m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+/* audit2 M2 review: the per-step sendIds and done steps of a save are kept on the device for the patient and the Tehran day (localStorage
+   'm61Did:'+id), so closing the sheet or reloading the page after a partial save never records the session (and its invoice line) twice;
+   cleared after a full save */
+const m61DidK=id=>'m61Did:'+id;
+function m61DidGet(id){try{const x=JSON.parse(localStorage.getItem(m61DidK(id))||'null');if(x&&x.day===tDay()&&x.role===ROLE&&x.u===(USERNAME||''))return x;if(x)localStorage.removeItem(m61DidK(id))}catch(e){}return null}
+function m61DidPut(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).length)localStorage.setItem(m61DidK(S.id),JSON.stringify({day:tDay(),role:ROLE,u:USERNAME||'',sid:S.sid,did:S.did}));else localStorage.removeItem(m61DidK(S.id))}catch(e){}}
 /* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
    audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
 const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  const done=[],sid=k=>S.sid[k]||(S.sid[k]=uuid()),step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» با انتخاب‌های قبلی ثبت شده است؛ برای تغییر آن، برگه را ببندید و دوباره باز کنید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
+  const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};m61DidPut(S);if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
   try{
     if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec','m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by},'نظر جراح ثبت شد')}
     else{
@@ -86,7 +94,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
       if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */
       if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
     }
-    $('m61Sheet').hidden=true;toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
+    $('m61Sheet').hidden=true;try{localStorage.removeItem(m61DidK(S.id))}catch(e){}toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
   }catch(e){m.className='msg err';m.textContent=(done.length?'ثبت شد: '+done.join(' · ')+' — ':'')+e.message}finally{S.busy=false;btn.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m61],[data-m61g],[data-m61t],[data-m61st],[data-m61x],#m61Save,[data-m61hold]');if(!t)return;const d=t.dataset;

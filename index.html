@@ -3814,8 +3814,11 @@ function obBar(){const el=$('obBar'),M=OUTBOX.filter(o=>(o.role||'doctor')===ROL
   const err=M.find(o=>o.err);el.hidden=false;el.className='obbar'+(err?' err':'');
   const w=n?`${fa(n)} طرح درمان`+(nd?` و ${fa(nd)} بیعانه`:''):`${fa(nd)} بیعانه`;
   el.textContent=err?`ارسال ${w} انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${w} در پس‌زمینه…`}
-/* a server refusal of a deposit (closed cash day, …) is final: it is not retried; network errors are */
+/* a server refusal of a deposit (closed cash day, …) is final: it is not retried; network errors are.
+   audit2 M2 review: only a known refusal is final; any other error (a temporary server error, …) is retried like the network, at most 20 times */
 const obNet=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|aborted|هنوز در حال انجام است)/.test(String(m||''));
+const obDepFinal=(m,n)=>!obNet(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|این کار با|اجازه|دسترسی/.test(String(m||'')));
+function obDepErrAdd(x){OB_DEPERR=OB_DEPERR.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(e){}}
 /* toast — base + ux8 (while a live «برگرداندن» undo button shows, a plain message goes to a second line and keeps the button).
    lab/m23 still wraps it (it reads M23_E0, a let of a later script). */
 function toast(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
@@ -3829,7 +3832,7 @@ async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.r
         else if(!j.emailStatus)toast(FS_ON||CF_ON?`طرح درمان ${o.name} ثبت شد.`:`طرح درمان ${o.name} ثبت و در Drive ذخیره شد.`);else if(j.emailStatus==='sent')toast(`طرح درمان ${o.name} ثبت و ایمیل شد.`);else toast(`طرح درمان ${o.name} ثبت شد ولی ایمیل نرفت: ${j.emailError||''} (از بایگانی دوباره بفرستید)`,true);
         if(!$('viewList').hidden)loadList();pollQ(true)}
       catch(e){if(!API.pw)break;
-        if(o.kind==='dep'&&!obNet(e.message)){OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===o.id&&x.role===ROLE)).concat([{id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:e.message||'خطا',role:ROLE,at:Date.now()}]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}
+        if(o.kind==='dep'&&obDepFinal(e.message,(o.tries||0)+1)){OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:e.message||'خطا',role:ROLE,at:Date.now()});
           toast(`بیعانه‌ی ${fa(num(o.payload.pay.amount))} تومان ${o.name} در پرونده ثبت نشد: ${e.message||'خطا'}`,1);try{if(PF&&PF.id===o.id&&!$('pfSheet').hidden)renderFile()}catch(x){}continue}
         o.err=e.message||'خطا';o.tries=(o.tries||0)+1;saveOutbox();obBar();OB_TIMER=setTimeout(processOutbox,15000);break}}}
   finally{OB_RUN=false;obBar()}}
@@ -3854,6 +3857,8 @@ function sendToConsult(t){
   const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
   enqueue({kind:'consult',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)}}});
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
+/* audit2 M2 review: the plan's live non-cheque payments (the same sum as pfDepWarn) */
+function depPaid(pays){return (pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='chq').reduce((s,p)=>s+(Number(p.amount)||0),0)}
 /* audit2 #5 (M2): is the consultation deposit of this plan in the file? any 'dep-<id36>-' row (also a voided one: the chain was handled) or a live «بیعانه» row */
 function depKnown(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';return (pays||[]).some(p=>p&&(String(p.id||'').startsWith(pre)||(p.st!=='del'&&p.kind!=='chq'&&String(p.note||'').includes('بیعانه'))))}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
@@ -3862,11 +3867,14 @@ function depKnown(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';retur
    fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    audit2 #5 (M2): the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
    device's send queue) records it now (depEdit fill); the consultant's first confirm with a deposit stops here, the form still open, when today's cash
-   day is closed (depDay) — the deposit could not be recorded,
+   day is closed (depDay) — the deposit could not be recorded; audit2 M2 review: the fill only for the consultant, only while the plan's live payments
+   are less than the deposit, and only after the consultant says yes (never silently); no correction while this plan's confirm or deposit still waits
+   in this device's send queue (the server copy would be old),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
   try{const ed=CF_ON&&F&&F.id&&(F.status==='confirmed'||F.status==='modified')&&['consultant','manager','staff'].includes(ROLE)&&F.pay&&String(F.pay.rcv==null?'':F.pay.rcv).trim()!=='';
+    if(ed&&OUTBOX.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
     if(ed){const g=await api('get',{id:F.id},{timeout:10000});const prev=num(((g&&g.data&&g.data.pay)||{}).rcv),now=num(F.pay.rcv);
       if(prev!==now){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
@@ -3874,13 +3882,15 @@ async function finalize(t){
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
         if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}
-      else if(now>0&&g&&Array.isArray(g.pays)&&!depKnown(F.id,g.pays)&&!OUTBOX.some(o=>o.kind==='dep'&&o.id===F.id)){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
+      else if(ROLE==='consultant'&&now>0&&g&&Array.isArray(g.pays)&&!depKnown(F.id,g.pays)&&depPaid(g.pays)<now&&!OUTBOX.some(o=>o.kind==='dep'&&o.id===F.id)){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(!via){alertMsg('بیعانه‌ی '+fa(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
+        const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
+        if(await uxAsk({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+fa(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است. اگر این پول را گرفته‌اید و جای دیگری ثبت نشده، همین حالا با تاریخ امروز ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، فقط طرح تأیید شود'})){
         const q=await api('depEdit',{id:F.id,amount:now,prev,fill:1,pay:{kind:posKind(via),pos:posId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{OB_DEPERR=OB_DEPERR.filter(x=>x.id!==F.id);localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR));obBar()}catch(e){}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
-        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود در پرونده ثبت شد.')}}
+        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود در پرونده ثبت شد.')}}}
     else if(CF_ON&&F&&ROLE==='consultant'&&F.status!=='confirmed'&&F.status!=='modified'&&F.pay&&num(F.pay.rcv)>0&&Date.now()-PL10_P4>20000){let c=null;try{c=await api('depDay',{},{timeout:8000})}catch(e){}
       if(c&&c.closed){alertMsg('صندوق امروز بسته شده است؛ بیعانه‌ی '+fa(num(F.pay.rcv))+' تومان را فقط حسابدار می‌تواند ثبت کند و طرح تأیید نشد. از حسابدار بخواهید صندوق امروز را باز کند و دوباره تأیید کنید، یا مبلغ بیعانه را پاک کنید و حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.');try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}
@@ -3896,7 +3906,7 @@ async function finalize(t){
     const pdf=await sg1WithSaved(F,sv,()=>buildPDF(F,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
     enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
-    const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
+    const nx=F._next,snapF=wasConfirmed?null:Object.assign({},F,{_dep1st:1});delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{busy=false;t.disabled=false;t.textContent=old}}finally{if(F)delete F._sgd}}
 /* doConfirm — base + fix6b A3 (when not busy and a PDF is ready: first the earlier-surgery-difference question; cancel stops here) */
@@ -3909,7 +3919,7 @@ async function doConfirm(){if(busy||!lastPDF)return;if(!(await fx6bSgAsk()))retu
     OUTBOX.push({id:F.id,name:F.h.name.trim(),payload,at:Date.now()});
     if(F.id)SENDING.add(F.id);
     saveOutbox();dirty=false;lastPDF=null;$('cSheet').hidden=true;
-    toast(`طرح درمان ${F.h.name.trim()} در صف ارسال قرار گرفت.`);const snap=F;
+    toast(`طرح درمان ${F.h.name.trim()} در صف ارسال قرار گرفت.`);const snap=wasConfirmed?F:Object.assign({},F,{_dep1st:1});
     F=blankForm();CUR=1;renderForm();
     if(ROLE==='doctor'){show('queue');renderQ()}else show('list');
     processOutbox();if(ROLE==='consultant'&&CF_ON)setTimeout(()=>{try{openPostConfirm(snap)}catch(e){console.error(e)}},300)}
@@ -7339,6 +7349,8 @@ function pfHist(j){const E=(PF&&PF.ev)||null;if(!E)return '<div class="empty">د
     return hd+`<div class="evrow${e.undone?' undone':''}"><span class="evt">${esc(tmF(e.at))}</span><div class="evb"><div class="evtitle">${evFa(e.title)}${e.undone?' <span class="pill settle">برگردانده شد</span>':''}</div>${e.detail?`<div class="evdet">${evFa(e.detail)}</div>`:''}<div class="evwho">${esc(e.who||'')}</div></div>${e.canUndo?`<button class="btn sm ghost" type="button" data-evundo="${esc(e.id)}">برگرداندن</button>`:''}</div>`}).join('');
   return `<div class="chips evchips">${chips}</div><div class="evlist">${rows||'<div class="empty">هنوز رویدادی ثبت نشده.</div>'}</div>`}
 function pfHistLoad(){if(!PF)return;const id=PF.id;api('events',{id}).then(j=>{if(PF&&PF.id===id){PF.ev=j.items||[];if(PF.tab==='hist'){renderFile();return}const n=$('pfEvN');if(n)n.textContent=fa(PF.ev.length);
+  /* audit2 M2 review: a refused consultation deposit (event depmiss) shows its warning once the history is here */
+  try{const tb0=document.querySelector('#pfBody .pftabs');if(tb0&&!$('pfDepW')&&PF.j){const w=pfDepWarn(id,PF.j);if(w)(document.querySelector('#pfBody .evlast')||tb0).insertAdjacentHTML('beforebegin',w)}}catch(x){}
   const e0=PF.ev[0],tb=document.querySelector('#pfBody .pftabs');if(e0&&tb&&!document.querySelector('#pfBody .evlast')){const d=document.createElement('div');d.className='evlast';d.textContent=`آخرین تغییر: ${String(e0.title).replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return jDay(m)||m}catch(x){return m}})} · ${jt(e0.at)}${e0.who?' · '+e0.who:''}`;tb.before(d)}}}).catch(()=>{if(PF&&PF.id===id){PF.ev=[];if(PF.tab==='hist')renderFile()}})}
 document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){EVF=c.dataset.evf;renderFile();return}
   const t=e.target.closest&&e.target.closest('button[data-evundo]');if(!t)return;if(!arm2(t,'برگردانده شود؟ دوباره بزنید'))return;t.disabled=true;
@@ -10127,7 +10139,9 @@ function fx6bParts(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-discAmt(r,
 /* A4: the version the form was opened with travels with every save / confirm */
 function fx6bKeep(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(FX6_SK+rec.id,JSON.stringify({role:ROLE,at:Date.now(),d}));ldDel(rec.id);
-  if(ob){try{if(PC&&PC.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;PC=null}}catch(e){}const n=OUTBOX.length;OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
+  if(ob){try{if(PC&&PC.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;PC=null}}catch(e){}const n=OUTBOX.length;/* audit2 M2 review: a dropped deposit stays as the lasting red bar until the kept plan is confirmed again (which queues it again) */
+    OUTBOX.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||ROLE,at:Date.now()})}catch(e){}});
+    OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
 function fx6bStaleGet(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)||'null');return x&&x.role===ROLE&&x.d?x:null}catch(e){return null}}
 {const _a=api;api=async function(action,payload={},opt={}){try{return await _a(action,payload,opt)}catch(e){
   if(e&&e.message===FX6_STALE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){fx6bKeep(payload.record,true);
@@ -11701,7 +11715,8 @@ function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = sna
   try { const S = PV(snap, 1).s; if (m11Aox(S)) { const sh = $('pl10BrSh'); if (sh) M11_NB.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { m57Tit($('pl10BrSh')) } catch (e) { } }
 { const _o = openPostConfirm; openPostConfirm = function (snap) {
-  if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { pl10Dep(snap); return }
+  /* audit2 M2 review: only the first confirm queues the deposit (snap._dep1st); a later reopen (m50b, m52a, q7, brand) never sends it again */
+  if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { if (snap && snap._dep1st) pl10Dep(snap); return }
   if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { pl10BrandSheet(snap); return }
   return _o.apply(this, arguments) } }
 /* (10) reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
@@ -15352,12 +15367,20 @@ function m61Read(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.v
 async function m61Open(id,name){let s=$('m61Sheet');if(!s){s=document.createElement('div');s.className='sheet';s.id='m61Sheet';s.hidden=true;
     s.innerHTML='<div class="in"><h3>ادامه درمان</h3><div id="m61Body"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="m61Msg"></div><div class="btns"><button class="btn" type="button" id="m61Save" style="flex:1">ثبت ادامه درمان</button><button class="btn ghost" type="button" data-m61x>بستن</button></div></div>';document.body.append(s)}
   $('m61Body').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('m61Msg').textContent='';s.hidden=false;M61=null;
-  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);
+    const k0=m61DidGet(id);if(k0){M61.sid=k0.sid||{};M61.did=k0.did||{};const L=Object.keys(M61.did).map(k=>M61SN[k]).filter(Boolean);if(L.length){const m=$('m61Msg');m.className='msg';m.textContent='از ثبت قبلی امروز روی این دستگاه ثبت شده و دوباره ثبت نمی‌شود: '+L.join('، ')+'.'}}
+    m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+/* audit2 M2 review: the per-step sendIds and done steps of a save are kept on the device for the patient and the Tehran day (localStorage
+   'm61Did:'+id), so closing the sheet or reloading the page after a partial save never records the session (and its invoice line) twice;
+   cleared after a full save */
+const m61DidK=id=>'m61Did:'+id;
+function m61DidGet(id){try{const x=JSON.parse(localStorage.getItem(m61DidK(id))||'null');if(x&&x.day===tDay()&&x.role===ROLE&&x.u===(USERNAME||''))return x;if(x)localStorage.removeItem(m61DidK(id))}catch(e){}return null}
+function m61DidPut(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).length)localStorage.setItem(m61DidK(S.id),JSON.stringify({day:tDay(),role:ROLE,u:USERNAME||'',sid:S.sid,did:S.did}));else localStorage.removeItem(m61DidK(S.id))}catch(e){}}
 /* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
    audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
 const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  const done=[],sid=k=>S.sid[k]||(S.sid[k]=uuid()),step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» با انتخاب‌های قبلی ثبت شده است؛ برای تغییر آن، برگه را ببندید و دوباره باز کنید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
+  const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};m61DidPut(S);if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
   try{
     if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec','m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by},'نظر جراح ثبت شد')}
     else{
@@ -15383,7 +15406,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
       if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */
       if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
     }
-    $('m61Sheet').hidden=true;toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
+    $('m61Sheet').hidden=true;try{localStorage.removeItem(m61DidK(S.id))}catch(e){}toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
   }catch(e){m.className='msg err';m.textContent=(done.length?'ثبت شد: '+done.join(' · ')+' — ':'')+e.message}finally{S.busy=false;btn.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m61],[data-m61g],[data-m61t],[data-m61st],[data-m61x],#m61Save,[data-m61hold]');if(!t)return;const d=t.dataset;
@@ -15418,12 +15441,15 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 <script>/* ---------- dep1 (owner, 2026-11-26): editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
 /* finalize: the deposit correction is now the first part of the single definition in pdf/background-send-queue-doctor-never.js */
 /* audit2 #5 (M2): a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» (no deposit row and the live
-   payments are less than it); it says whether it still waits on this device's send queue or how to record it (depKnown: pdf/background-send-queue) */
+   payments are less than it); it says whether it still waits on this device's send queue or how to record it (depKnown: pdf/background-send-queue).
+   audit2 M2 review: a refusal the server kept in the history (event depmiss) keeps the warning even when other payments reached the amount; the
+   accountant is told to check with the consultant first (the deposit may still wait on the consultant's device) and to note it «بیعانه» */
 function pfDepWarn(id,j){try{if(!['consultant','staff','manager','accountant'].includes(ROLE)||!j||!(j.status==='confirmed'||j.status==='modified'))return '';
   const a=num(((j.data||{}).pay||{}).rcv);if(!(a>0)||depKnown(id,j.pays))return '';
-  const paid=(j.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='chq').reduce((s,p)=>s+(Number(p.amount)||0),0);if(paid>=a)return '';
+  const ms=((PF&&PF.id===id&&PF.ev)||[]).filter(e=>e&&e.kind==='depmiss'),paid=depPaid(j.pays);if(paid>=a&&!ms.length)return '';
   const q=OUTBOX.some(o=>o.kind==='dep'&&o.id===id);
-  return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${fa(a)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نشده است${q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':'. مشاور: طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید تا ثبت شود؛ یا حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.'}</div>`}catch(e){return ''}}
+  const how=q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':ROLE==='consultant'&&paid<a?'. طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید تا ثبت شود.':ROLE==='consultant'?'. پرداخت‌های دیگر پرونده به این مبلغ رسیده‌اند؛ با حسابدار بررسی کنید.':'. پیش از ثبت دستی با مشاور هماهنگ کنید (شاید هنوز روی دستگاه مشاور در صف ارسال باشد)؛ اگر ثبت نشده، دریافتی را در «پرداخت‌ها» با توضیح «بیعانه» ثبت کنید.';
+  return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${fa(a)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نشده است${how}${ms.length&&!q?'<br><small>'+esc(String(ms[0].detail||''))+'</small>':''}</div>`}catch(e){return ''}}
 </script>
 <script>/* ---------- o3s (owner, 2026-11-27): option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part + prosthesis) has no cheque and is paid any time, any amount, until the impression day ---------- */
 const o3sCash=(r,S)=>Math.round((Number(S)||0)*pl10Pct(r)/100/1e5)*1e5;
