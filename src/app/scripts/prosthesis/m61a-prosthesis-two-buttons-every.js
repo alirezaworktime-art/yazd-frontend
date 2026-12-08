@@ -66,9 +66,12 @@ function m61DidGet(id){try{const x=JSON.parse(localStorage.getItem(m61DidK(id))|
 function m61DidPut(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).length)localStorage.setItem(m61DidK(S.id),JSON.stringify({day:tDay(),role:ROLE,u:USERNAME||'',sid:S.sid,did:S.did}));else localStorage.removeItem(m61DidK(S.id))}catch(e){}}
 /* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
    audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
+/* audit2 money R3 (#4): the session's own key — patient + Tehran day + what was done (work, teeth, result, note; not who saved it). The server records a
+   session with a key it already holds today once (from another device or login too) and answers dup1; a different session that day has another key */
+function m61Dk(id,b){const pt=Object.keys(b.pt||{}).sort().map(k=>k+':'+b.pt[k]).join(','),t=[id,tDay(),b.work||'',b.ty||'',b.result||'',pt,String(b.note||'').trim()].join('|');let h1=0x811c9dc5,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'm61|'+tDay()+'|'+h1.toString(36)+h2.toString(36)+t.length.toString(36)}
 const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};m61DidPut(S);if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
+  const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};m61DidPut(S);if(lbl)done.push(r&&r.dup1?'جلسه‌ی امروز با همین کار قبلاً ثبت شده بود و دوباره ثبت نشد':lbl);if(r&&r.warn)done.push(r.warn);return r};
   try{
     if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec','m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by},'نظر جراح ثبت شد')}
     else{
@@ -81,7 +84,8 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
         const pt={};Object.keys(pr.map||{}).forEach(k=>{if(pr.map[k]==='p')pt[k]='p'});(teeth.length?teeth:S.live).forEach(k=>pt[k]='a');
-        const r=await step('sess','prosSess',{id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by},'جلسه در پرونده ثبت شد');
+        const sb={id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by};sb.dk=m61Dk(S.id,sb);
+        const r=await step('sess','prosSess',sb,'جلسه در پرونده ثبت شد');
         if(r&&r.stage)stage=r.stage;if(r&&r.ts)rts=r.ts}
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
         if(S.fo==='surg')await step('fail','m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by});
