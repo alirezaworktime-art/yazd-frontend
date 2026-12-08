@@ -14,7 +14,8 @@ input.fx7bad{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in
 /* (1) email / Apps Script leftovers, empty headings, duplicate logout */
 [data-resend]{display:none!important}
 #sSheet label:has(#set_to),#sSheet .ux6x,#sOut{display:none!important}
-body[data-role="consultant"] #sSheet label:has(#set_mgrpw),body[data-role="consultant"] #set_mgrpwN{display:none!important}
+/* stgpw: the consultant sees «رمز ورود مدیر» only while no manager can log in (first setup, e.g. a new staging) */
+body[data-role="consultant"] #sSheet[data-mgr="1"] label:has(#set_mgrpw),body[data-role="consultant"] #sSheet[data-mgr="1"] #set_mgrpwN{display:none!important}
 /* (2) attendance only with a personal account (manager keeps it: clinic internet setup) */
 html body.ux6nouser #attBtn{display:none!important}
 /* (3) reception: «کارهای الان» only in «صف من» */
