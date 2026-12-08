@@ -37,6 +37,9 @@ document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dat
 /* patient file: the other services of every session */
 {const _f=renderFile;renderFile=function(){const out=_f.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(ROLE);
     (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46o">${LBL}: ${O.map((o,i)=>{const tx=xTxt((ss.othx||[])[i]);return esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+fa(o.amt)+' تومان':'')}).join('؛ ')}</p>`)})}}}catch(e){}return out}}
+      /* pdf2: each other service on its own line, after the works of the session */
+      const li=O.map((o,i)=>{const tx=xTxt((ss.othx||[])[i]);return `<li>${LBL} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+fa(o.amt)+' تومان':'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
+      if(ul){ul.classList.add('m46o');const last=[...ul.children].reverse().find(x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent));let at=last;while(at&&at.previousElementSibling&&/^(توضیحات|جراح|دستیار): /.test(at.previousElementSibling.textContent))at=at.previousElementSibling;if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
+      else el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`)})}}}catch(e){}return out}}
 window.m46c={rows,xTxt};
 })();
