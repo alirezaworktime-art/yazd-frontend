@@ -23,7 +23,7 @@ async function buildPDF(r,meta){
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb48=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(r.fprint):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
+  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await fpNorm(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));

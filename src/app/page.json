@@ -275,6 +275,9 @@
    "file": "app/styles/lab/m40-cartable-plain-lab-employee.css"
   },
   {
+   "file": "app/styles/lab/lb1-lab-back-any-stage.css"
+  },
+  {
    "file": "app/styles/core/m41-save-close-buttons-always.css"
   },
   {
@@ -1290,6 +1293,12 @@
   },
   {
    "file": "app/scripts/lab/m40-plain-lab-employee-not.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lb1-lab-back-any-stage.js"
   },
   {
    "raw": "</script>\n<script>"

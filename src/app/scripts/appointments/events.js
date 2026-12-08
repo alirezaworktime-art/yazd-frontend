@@ -92,5 +92,6 @@ document.addEventListener('change',e=>{if(['ap_time','ap_dur','ap_doc'].includes
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.id!=='tabSet')return;
   $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
   $('set_labpwN').textContent=SET.labPwSet?'رمز لابراتوار تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای لابراتوار تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).';
+  $('sSheet').dataset.mgr=(SET.mgrAny||SET.mgrPwSet)?'1':''; /* stgpw: fix7a.css */
   $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});
 

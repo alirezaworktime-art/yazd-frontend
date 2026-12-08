@@ -1,0 +1,5 @@
+/* lb1: «برگشت به مراحل قبلی» — what the chosen stage does to the path */
+.lb1fx{font-size:.88rem;line-height:1.8;color:var(--ink);border-radius:10px;padding:10px 14px}
+.lb1fx-back{background:var(--bad-soft);border-inline-start:4px solid var(--bad)}
+.lb1fx-fwd{background:var(--warn-soft);border-inline-start:4px solid var(--warn)}
+#lb1Sh select:disabled{opacity:.6}
