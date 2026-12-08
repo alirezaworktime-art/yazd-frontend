@@ -92,7 +92,7 @@ function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و پیگیری‌ها'),ffTbl(rows,FF_COLS)]}
 /* the consent with the patient's signature and fingerprint (not sent to the surgery login, like everywhere else) */
-async function ffConsentBlocks(j,r){if(!j.jalali)return [];const SIG=j.sign?await loadImg(j.sign):null,FPI=j.fprint?await loadImg(j.fprint):null,FP1=FPI?{img:FPI,f:j.fprintF||''}:null;
+async function ffConsentBlocks(j,r){if(!j.jalali)return [];const SIG=j.sign?await loadImg(j.sign):null,FPI=j.fprint?await loadImg(await fpNorm(j.fprint)):null,FP1=FPI?{img:FPI,f:j.fprintF||''}:null;
   const B=[{h:0,pageBreak:true,hard:true,draw(){}},ffTitle('رضایت‌نامه'),textBlock('',consentText(r).split(/\n/)),ffGap(20),consentSign(r,SIG,{jalali:j.jalali},FP1)];
   if(!SIG)B.push(textBlock('',[ROLE==='surgery'?'امضا و اثر انگشت بیمار برای این ورود نمایش داده نمی‌شود.':'امضای بیمار در سایت ثبت نشده است.'],{c:'#555'}));return B}
 /* fullFilePDF: base + arc6 (card readers loaded first; a paper file (arc.v6) gets its own PDF, a6Pdf) + pdf2 (the owner's order) */

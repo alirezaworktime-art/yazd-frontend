@@ -3598,7 +3598,7 @@ async function buildPDF(r,meta){
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb48=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(r.fprint):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
+  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await fpNorm(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
@@ -5207,6 +5207,14 @@ function openSign(t){if(!(F.h.name||'').trim()||(F.brand==='ref'&&needBrand(F)&&
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,()=>{on=false}))})();
 function signData(){if(SG.full)return SG.full;try{const u=sg1PadInk();if(u)return u}catch(e){}const c=$('sgnPad'),o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');x.drawImage(c,0,0,600,200);return o.toDataURL('image/png')}
 const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
+/* fingerprint polarity: the scanner gives white ridges on a black box; the page always saves and shows black ridges on white.
+   Only a clear border decides: mean < 100 → dark (colours inverted), > 156 → light (left as it is). In between (a finger
+   covering the whole frame) → unsure: a new capture follows this device's last clear capture (localStorage fpPol), a saved
+   print is shown as it is. Stored data is never rewritten. */
+function fpIsDark(p,w,h){const b=Math.max(1,Math.round(Math.min(w,h)*.04));let s=0,n=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(y>=b&&y<h-b&&x>=b&&x<w-b)continue;const i=(y*w+x)*4;s+=(p[i]*299+p[i+1]*587+p[i+2]*114)/1000;n++}if(!n)return null;const m=s/n;return m<100?true:m>156?false:null}
+function fpToBlack(c,cap){try{const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data;let k=fpIsDark(p,c.width,c.height);
+  if(cap){try{if(k!==null)localStorage.setItem('fpPol',k?'dark':'light');else k=localStorage.getItem('fpPol')==='dark'}catch(e){}}if(!k)return false;for(let i=0;i<p.length;i+=4){p[i]=255-p[i];p[i+1]=255-p[i+1];p[i+2]=255-p[i+2]}x.putImageData(d,0,0);return true}catch(e){return false}}
+function fpNorm(src){return new Promise(ok=>{if(!/^data:image\/(png|jpeg|webp);base64,/.test(String(src||'')))return ok(src||'');const im=new Image();im.onerror=()=>ok(src);im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);ok(fpToBlack(c)?c.toDataURL('image/png'):src)}catch(e){ok(src)}};im.src=src})}
 
 /* ---------- sig1 (owner, 2026-12-02): the consent signature had too little room, and the clinic bought a fingerprint scanner.
    (1) Full-screen signing: «امضا در صفحه‌ی کامل» (or a tap on the small pad) turns the whole screen into the signing area (Fullscreen API when
@@ -5307,7 +5315,11 @@ const fpBase=()=>{try{const v=localStorage.getItem('fpUrl');if(v&&/^http:\/\/(12
 async function fpFetch(path,opt,ms){const ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},ms);
   try{const r=await fetch(fpBase()+path,Object.assign({mode:'cors',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined},opt||{}));try{return await r.json()}catch(e){return null}}catch(e){return null}finally{clearTimeout(tm)}}
 function fpSay(t,k,spin){const s=$('fpStat');if(!s)return;s.className='sg1fps'+(k?' '+k:'');s.textContent='';if(spin){const i=document.createElement('i');i.className='sg1spin';i.setAttribute('aria-hidden','true');s.appendChild(i)}(Array.isArray(t)?t:[t]).forEach(x=>{if(Array.isArray(x)){const b=document.createElement('bdi');b.className='sg1nw';b.textContent=x.join('');s.appendChild(b)}else s.appendChild(document.createTextNode(String(x)))})}
-function fpShow(u){const i=$('fpImg'),p=$('fpPh');if(u){i.src=u;i.hidden=false;p.setAttribute('hidden','')}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
+let FP_SHOW=0;
+/* ready = a fresh capture, already black on white: shown at once. A saved print: the old thumbnail is cleared at once (never another
+   patient's print on this sheet), then the print is shown black on white (fpNorm) */
+function fpShow(u,ready){const i=$('fpImg'),p=$('fpPh'),t=++FP_SHOW,on=v=>{i.src=v;i.hidden=false;p.setAttribute('hidden','')};
+  if(u&&ready)on(u);else if(u){i.removeAttribute('src');i.hidden=true;fpNorm(u).then(v=>{if(t===FP_SHOW)on(v)})}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
 function fpBtn(){const b=$('fpGo');if(b)b.textContent=FP.cur||(F&&F.fprint)?'دوباره':'گرفتن اثر انگشت'}
 /* a press may be the first contact with the helper: Chrome / Edge hold that request until the clerk answers the one-time «اجازه» (Local Network
    Access) prompt, so a press waits up to a minute for /status (with a line about the prompt after a moment); the check on open keeps 2.5 s (sig1 fix) */
@@ -5321,8 +5333,8 @@ async function fpStatus(){const g=FP.gen,s=await fpCheck();if(g!==FP.gen||FP.bus
   if(s.dev&&(FP.cur||(F&&F.fprint)))fpSay(FP.cur?'اثر انگشت گرفته شد.':'اثر انگشت قبلی ثبت شده است؛ برای گرفتن دوباره «دوباره» را بزنید.','ok');else fpSay(s.msg,s.k);return s}
 /* the helper's PNG → at most 512 px on the long side, JPEG (0.9, white background) or PNG, whichever is shorter */
 function fpImage(src){return new Promise(ok=>{if(!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(src||'')))return ok(null);const im=new Image();im.onerror=()=>ok(null);
-  im.onload=()=>{try{let k=Math.min(1,512/Math.max(im.width,im.height));for(let i=0;;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-    const j=c.toDataURL('image/jpeg',.9),p=k===1?src:c.toDataURL('image/png'),u=p.length<j.length?p:j;if(u.length<=SG1_MAXLEN||i>=6)return ok({url:u,w:c.width,h:c.height});k*=.8}}catch(e){ok(null)}};im.src=src})}
+  im.onload=()=>{try{let k=Math.min(1,512/Math.max(im.width,im.height));for(let i=0;;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const inv=fpToBlack(c,true);
+    const j=c.toDataURL('image/jpeg',.9),p=k===1&&!inv?src:c.toDataURL('image/png'),u=p.length<j.length?p:j;if(u.length<=SG1_MAXLEN||i>=6)return ok({url:u,w:c.width,h:c.height});k*=.8}}catch(e){ok(null)}};im.src=src})}
 async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=true;if(b)b.disabled=true;
   try{fpSay('در حال بررسی اسکنر…','',true);let w=true;const tl=setTimeout(()=>{if(w&&g===FP.gen)fpSay(FP_LNA,'',true)},1500);
     let s;try{s=await fpCheck(FP_PRESS_MS)}finally{w=false;clearTimeout(tl)}if(g!==FP.gen)return;FP.st=s;if(!s.dev){fpSay(s.msg,s.k);return}
@@ -5330,7 +5342,7 @@ async function fpCapture(){if(FP.busy)return;const g=FP.gen,b=$('fpGo');FP.busy=
     if(!j){fpSay(FP_NOAPP,'warn');return}
     if(!j.ok){fpSay(String(j.error||'اثر انگشت گرفته نشد. دوباره امتحان کنید.'),'err');return}
     const im=await fpImage(j.png);if(g!==FP.gen)return;if(!im){fpSay('تصویر اثر انگشت خوانده نشد. دوباره امتحان کنید.','err');return}
-    FP.cur=im.url;fpShow(im.url);const low=j.q!=null&&j.q!==''&&Number(j.q)<25;fpSay(low?'اثر انگشت گرفته شد ولی واضح نیست؛ بهتر است «دوباره» را بزنید.':'اثر انگشت گرفته شد.',low?'warn':'ok')}
+    FP.cur=im.url;fpShow(im.url,true);const low=j.q!=null&&j.q!==''&&Number(j.q)<25;fpSay(low?'اثر انگشت گرفته شد ولی واضح نیست؛ بهتر است «دوباره» را بزنید.':'اثر انگشت گرفته شد.',low?'warn':'ok')}
   finally{if(g===FP.gen){FP.busy=false;if(b)b.disabled=false;fpBtn()}}}
 /* a capture still running when the sheet is closed or opened again: the helper stops it (POST /cancel, answered with code "cancel") */
 function fpCancel(){try{fpFetch('/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},3000)}catch(e){}}
@@ -7101,7 +7113,7 @@ function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و پیگیری‌ها'),ffTbl(rows,FF_COLS)]}
 /* the consent with the patient's signature and fingerprint (not sent to the surgery login, like everywhere else) */
-async function ffConsentBlocks(j,r){if(!j.jalali)return [];const SIG=j.sign?await loadImg(j.sign):null,FPI=j.fprint?await loadImg(j.fprint):null,FP1=FPI?{img:FPI,f:j.fprintF||''}:null;
+async function ffConsentBlocks(j,r){if(!j.jalali)return [];const SIG=j.sign?await loadImg(j.sign):null,FPI=j.fprint?await loadImg(await fpNorm(j.fprint)):null,FP1=FPI?{img:FPI,f:j.fprintF||''}:null;
   const B=[{h:0,pageBreak:true,hard:true,draw(){}},ffTitle('رضایت‌نامه'),textBlock('',consentText(r).split(/\n/)),ffGap(20),consentSign(r,SIG,{jalali:j.jalali},FP1)];
   if(!SIG)B.push(textBlock('',[ROLE==='surgery'?'امضا و اثر انگشت بیمار برای این ورود نمایش داده نمی‌شود.':'امضای بیمار در سایت ثبت نشده است.'],{c:'#555'}));return B}
 /* fullFilePDF: base + arc6 (card readers loaded first; a paper file (arc.v6) gets its own PDF, a6Pdf) + pdf2 (the owner's order) */
