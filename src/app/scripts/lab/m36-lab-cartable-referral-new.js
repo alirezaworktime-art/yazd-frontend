@@ -48,6 +48,7 @@ function m36Card(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l
     if (sup && !mP && !mA && s.asg && s.st === 'pend') B.push(`<button type="button" class="btn ghost" data-m36="accfor" ${a}>شروع به نام ${l6Esc(s.asg_name || '')}</button>`);
     if (sup && !mA && s.st === 'acc') B.push(`<button type="button" class="btn ghost" data-m36="done" ${a}>ثبت پایان${sfx(s)}</button>`);
     if (rec && s.asg && !mP && !mA) B.push(`<button type="button" class="btn ghost" data-m36="ref" ${a}>تغییر انجام‌دهنده${sfx(s)}</button>`) });
+  try { if (lb1Can(x)) B.push(`<button type="button" class="btn ghost m36b-bad" data-lb1="${id}">برگشت به مراحل قبلی</button>`) } catch (e) { }
   B.push(`<button type="button" class="btn ghost" data-l4open="${id}">برگه و فایل‌ها</button>`);
   if (rec) B.push(`<button type="button" class="btn ghost m36more" data-l6b="more" data-lid="${id}" data-sid="${l6Esc((r.cur[0] || {}).id || '')}" aria-label="کارهای بیشتر">بیشتر</button>`);
   const T = d.teeth || [], who = [d.acctName || d.clinic || '', x.doc || d.doc || ''].filter(Boolean).join(' · '), mineL = r.mine.length ? `<div class="m36mine">مرحله‌ی شما: <b>${r.mine.map(s => l6Esc(s.dname) + (pl(s) ? ' (' + l6Esc(pl(s)) + ')' : '')).join('، ')}</b>${r.mine.some(s => (l2Dept(s.dept).flags || {}).upload) ? ' · فایل لازم است' : ''}</div>` : '';
