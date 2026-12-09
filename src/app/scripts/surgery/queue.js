@@ -43,7 +43,7 @@ function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery',
   if(ROLE==='staff'){const td=tDay();
   TASKS.filter(t=>!t.done&&t.kind==='book'&&t.info==='reimp'&&dDiff(t.due,td)>0&&dDiff(t.due,td)<=7).forEach(t=>R.push({pid:t.plan,c:'surg',name:t.name,why:`کاشت دوباره‌ی ایمپلنت ${esc(jDay(t.due))} (${fa(dDiff(t.due,td))} روز دیگر)؛ تماس بگیرید و نوبت جراحی بدهید${t.note?' · '+esc(t.note):''}`,w:60,act:`<button class="btn sm main" type="button" data-tbook="${esc(t.id)}">تعیین نوبت</button>`,extra:tel(t.phone)+fileBtn(t.plan,t.name,'pros')}));}
   /* perf1: capped list while renderMyQ draws */
-  if(!MQ_ON)return R;MQ_TOT=R.length;return R.slice(0,MQCAP)}
+  if(!MQ_ON)return R;MQ_TOT=R.length;return R.slice(0,rsqOn()?1e9:MQCAP)}
 function mqLater(){const td=tDay(),now=tehNow();return QAPPT.filter(a=>a.day===td&&a.st==='set'&&a.time&&(+a.time.slice(0,2)*60+ +a.time.slice(3))>now-15).sort((a,b)=>a.time<b.time?-1:1).slice(0,12)}
 /* renderMyQ: base + reception/patch-ux.js (count notice, sound button, quick hint: also when the base draws nothing) + surgery/appt2-asks-what-each-purpose.js
    (perf1: capped list, MQ_ON while drawing, «show more» button in finally) */
@@ -56,7 +56,7 @@ function renderMyQ(){MQ_ON=true;MQ_TOT=0;try{const el=$('myq');if(el&&MQ_HOME[RO
   const n=MQ_TOT||el.querySelectorAll('.mqi').length;mqNotify(n);
   const h=el.querySelector('.mqh');if(h&&!h.querySelector('#sndBtn')){const b=document.createElement('button');b.type='button';b.id='sndBtn';b.className='sndb';b.textContent=SND()?'🔔':'🔕';b.title=SND()?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';h.appendChild(b)}
   const hi=hintHTML();if(hi&&!el.querySelector('.hintc'))el.insertAdjacentHTML('afterbegin',hi)}}
-  finally{MQ_ON=false;const el=$('myq');if(el&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
+  finally{MQ_ON=false;const el=$('myq');if(el&&!rsqOn()&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mql[data-file]');if(t&&t.dataset.file&&!e.target.closest('button,a')){openFile(t.dataset.file,t.dataset.fname)}
   const g=e.target.closest&&e.target.closest('[data-gotile]');if(g){goTile(g.dataset.gotile)}});
 /* manager board */

@@ -383,6 +383,9 @@
    "file": "app/styles/ui/stt1-voice-to-text.css"
   },
   {
+   "file": "app/styles/reception/rsq1-section-search.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -609,6 +612,9 @@
   },
   {
    "file": "app/scripts/appointments/views-polling.js"
+  },
+  {
+   "file": "app/scripts/reception/rsq1-section-search.js"
   },
   {
    "file": "app/scripts/appointments/events.js"
