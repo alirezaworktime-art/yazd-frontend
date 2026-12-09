@@ -16,7 +16,7 @@ const keep=()=>{try{if(typeof m31Keep==='function')m31Keep()}catch(e){}stash()};
 {const _c=m31Cards;m31Cards=function(){const r=_c.apply(this,arguments);rename();extras();return r}}
 {const _h=m31Chips;m31Chips=function(){const r=_h.apply(this,arguments);rename();return r}}
 /* extras typed today come back when the same session is opened again on this tablet (draft, same-day edit) */
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK(SURG.id))||'null');if(d&&d.d===jalali(new Date()).slash&&d.m)SURG.oth.forEach(o=>{const k=String(o.t||'').trim();const e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(k&&d.m[k]&&e0)o.x={teeth:(d.m[k].teeth||[]).slice(),n:d.m[k].n||'',doc:d.m[k].doc||''}});try{m31Cards()}catch(e){}}}catch(e){}return r}}
+{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK(SURG.id))||'null');if(d&&d.m)SURG.oth.forEach(o=>{const k=String(o.t||'').trim();const e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(k&&d.m[k]&&e0)o.x={teeth:(d.m[k].teeth||[]).slice(),n:d.m[k].n||'',doc:d.m[k].doc||''}});try{m31Cards()}catch(e){}}}catch(e){}return r}}
 /* tooth chart */
 let TI=-1;
 function chart(){const o=SURG.oth[TI];if(!o)return;const x=X(o),tb=(k,n)=>`<button type="button" class="t" data-m46k="${k}" aria-pressed="${x.teeth.includes(k)}">${n}</button>`,half=(q,rev)=>(rev?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8]).map(n=>tb(q+n,n)).join('');

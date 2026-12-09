@@ -1,6 +1,9 @@
 /* ---------- m57a ---------- */
 .m57bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d6d3d1)}
 .m57bar[hidden]{display:none}
+/* sgo1: the bar is its own full-width row of the (sticky) header, also on a phone where the header row does not wrap; there it scrolls sideways in one line */
+.appbar-in>.m57bar{flex:1 0 100%;order:9;border-bottom:0;padding:4px 0 0;background:transparent}
+@media (max-width:620px){.appbar-in:has(>.m57bar:not([hidden])){flex-wrap:wrap;row-gap:4px}.appbar-in>.m57bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}.appbar-in>.m57bar>*{flex:none}.m57t{max-width:60vw}}
 .m57t{display:inline-flex;align-items:stretch;border:1px solid var(--line,#d6d3d1);border-radius:999px;overflow:hidden;max-width:46vw}
 .m57t button{border:0;background:transparent;padding:6px 10px;font:inherit;cursor:pointer;min-height:34px}
 .m57t>button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
