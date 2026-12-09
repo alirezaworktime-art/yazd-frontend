@@ -6577,12 +6577,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 function renderCk(){const g=CKM,day=raDayISO(CKD),A=QAPPT.filter(a=>a.st!=='cancel'&&a.day===day&&AGRP[g].includes(a.kind)).sort(apSort);
   $('ckTitle').textContent=(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')+' — '+(CKD==='t'?'امروز':'فردا');document.querySelectorAll('[data-ckd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ckd===CKD));
   apFilterSec(A,AGRP[g],CKF,'ckF','ckList',(CKD==='t'?'امروز':'فردا')+' چکاپی ثبت نشده.');$('ckNew').textContent='＋ ثبت نوبت '+(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')}
-function rSearch(){const box=$('rSRes'),q=toEn($('rS').value||'').trim().toLowerCase();rsqSet(q);if(!q){box.innerHTML='';return}
+function rSearch(){const box=$('rSRes'),q=toEn($('rS').value||'').trim().toLowerCase();rsqSet(q);if(!q){box.innerHTML='';return}if(rsqOn()){box.innerHTML=rsqHead();return}
   const seen=new Set(),pool=[...QITEMS.map(x=>{const m29=ARCHIVE.find(d=>d.id===x.id)||{};return {id:x.id,name:x.name,nid:x.nid,phone:x.phone,q:x.queue,fno:m29.fno,arc:m29.arc}}),...ARCHIVE.map(d=>({id:d.id,name:d.name,nid:d.nid,phone:d.phone||'',st:d.status,fno:d.fno,arc:d.arc}))].filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id));
   const hits=pool.filter(x=>String(x.name||'').toLowerCase().includes(q)||toEn(x.nid||'').includes(q)||toEn(x.phone||'').includes(q)||(x.fno!=null&&x.fno!==''&&toEn(String(x.fno)).toLowerCase().includes(q))).slice(0,8);
   const ap=QAPPT.filter(a=>!a.plan&&(String(a.name||'').toLowerCase().includes(q)||toEn(a.phone||'').includes(q))).slice(0,4);
-  box.innerHTML=rsqHead(hits.length+ap.length)+(hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QLBL[x.q]?'امروز: '+QLBL[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(faD(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(faD(x.nid)):''}${x.phone?' · '+esc(faD(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(ROLE)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
-    ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(AKL[a.kind]||'')} ${esc(jDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('')||(rsqOn()?'':'<div class="empty">بیماری پیدا نشد.</div>'))}
+  box.innerHTML=hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QLBL[x.q]?'امروز: '+QLBL[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(faD(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(faD(x.nid)):''}${x.phone?' · '+esc(faD(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(ROLE)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
+    ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(AKL[a.kind]||'')} ${esc(jDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('')||'<div class="empty">بیماری پیدا نشد.</div>'}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')rSearch()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||ROLE!=='staff')return;
   if(t.dataset.rtab){goTile({ex:'plan',ap:'surg',bk:'surg',fl:'fol'}[t.dataset.rtab]||'plan');return}
@@ -6605,10 +6605,10 @@ function renderSurgAppts(){const el=$('qAppt');if(!el)return;if(ROLE!=='surgery'
 /* ---------- rsq1 (owner, 2026-12-09): reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
    While the box #rS has text and a reception section tile is open, the section's own cards are filtered in place: the row caps and
    «نمایش بیشتر» limits are lifted (renderTasks, renderSd, mqItems, bkdRender read rsqOn()), cards of other patients, empty groups and
-   empty sections are hidden. The usual quick-search rows stay under the box (every patient found, as before), headed by how many cards this section shows.
+   empty sections are hidden. Inside a section no patient-wide list is shown (rsq2); «صف من» and the archive keep it.
    Nothing is sent to the server and no card is drawn differently: the cards are the section's own. */
 var RSQ='',RSQ_ST=false,RSQ_N=0;
-const RSQ_IT='.item,.mqi,.mql',RSQ_SKIP=['arch','wb'];
+const RSQ_IT='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* rsq2: «صف من» keeps the patient-wide list (as the archive) */
 /* search mode: reception, a section tile open, text in the box (RSQ first, so nothing else is read before the first search) */
 function rsqOn(){return !!RSQ&&ROLE==='staff'&&!!TILE&&!RSQ_SKIP.includes(TILE)&&!!$('viewRecep')&&!$('viewRecep').hidden}
 function rsqScope(){const a=$('rAll');if(!a)return [];if(TILE==='q'){const m=$('myq');return m?[m]:[]}
@@ -6635,8 +6635,8 @@ function rsqApply(){RSQ_N=0;document.querySelectorAll('.rsqx').forEach(e=>e.clas
 /* lifted caps need a fresh draw when search mode starts or ends */
 function rsqRerender(){try{renderQ()}catch(e){}try{renderTasks()}catch(e){}try{renderSd()}catch(e){}try{renderMyQ()}catch(e){}try{bkdRender()}catch(e){}}
 function rsqSet(q){RSQ=q||'';const now=rsqOn();if(now!==RSQ_ST){RSQ_ST=now;rsqRerender()}rsqApply()}
-/* the line above the usual quick-search rows (they stay as before: file, referral, appointment, call, PDF, «ادامه‌ی درمان») */
-function rsqHead(n){if(!rsqOn())return '';if(!RSQ_N)return `<div class="rsqh">در این بخش پیدا نشد${n?'؛ همه‌ی نتایج:':'.'}</div>`;return `<div class="rsqh">${fa(RSQ_N)} کارت در همین بخش، پایین‌تر${n?' · همه‌ی نتایج:':''}</div>`}
+/* rsq2 (owner, 2026-12-09): inside a section only that section's cards — no patient-wide list under the box (that list stays in «صف من» and the archive) */
+function rsqHead(){return RSQ_N?'':'<div class="rsqh">در این بخش بیماری با این مشخصات نیست.</div>'}
 /* any redraw of the reception lists (poll, a button, a tile change) filters again and refreshes the list under the box */
 let RSQ_OBS=null,RSQ_RAF=0;
 function rsqWatch(){const a=$('rAll');if(!a||RSQ_OBS)return;RSQ_OBS=new MutationObserver(()=>{if(!RSQ&&!RSQ_ST)return;if(RSQ_RAF)return;RSQ_RAF=requestAnimationFrame(()=>{RSQ_RAF=0;try{rSearch()}catch(e){}})});RSQ_OBS.observe(a,{childList:true,subtree:true})}

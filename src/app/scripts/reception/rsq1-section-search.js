@@ -1,10 +1,10 @@
 /* ---------- rsq1 (owner, 2026-12-09): reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
    While the box #rS has text and a reception section tile is open, the section's own cards are filtered in place: the row caps and
    «نمایش بیشتر» limits are lifted (renderTasks, renderSd, mqItems, bkdRender read rsqOn()), cards of other patients, empty groups and
-   empty sections are hidden. The usual quick-search rows stay under the box (every patient found, as before), headed by how many cards this section shows.
+   empty sections are hidden. Inside a section no patient-wide list is shown (rsq2); «صف من» and the archive keep it.
    Nothing is sent to the server and no card is drawn differently: the cards are the section's own. */
 var RSQ='',RSQ_ST=false,RSQ_N=0;
-const RSQ_IT='.item,.mqi,.mql',RSQ_SKIP=['arch','wb'];
+const RSQ_IT='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* rsq2: «صف من» keeps the patient-wide list (as the archive) */
 /* search mode: reception, a section tile open, text in the box (RSQ first, so nothing else is read before the first search) */
 function rsqOn(){return !!RSQ&&ROLE==='staff'&&!!TILE&&!RSQ_SKIP.includes(TILE)&&!!$('viewRecep')&&!$('viewRecep').hidden}
 function rsqScope(){const a=$('rAll');if(!a)return [];if(TILE==='q'){const m=$('myq');return m?[m]:[]}
@@ -31,8 +31,8 @@ function rsqApply(){RSQ_N=0;document.querySelectorAll('.rsqx').forEach(e=>e.clas
 /* lifted caps need a fresh draw when search mode starts or ends */
 function rsqRerender(){try{renderQ()}catch(e){}try{renderTasks()}catch(e){}try{renderSd()}catch(e){}try{renderMyQ()}catch(e){}try{bkdRender()}catch(e){}}
 function rsqSet(q){RSQ=q||'';const now=rsqOn();if(now!==RSQ_ST){RSQ_ST=now;rsqRerender()}rsqApply()}
-/* the line above the usual quick-search rows (they stay as before: file, referral, appointment, call, PDF, «ادامه‌ی درمان») */
-function rsqHead(n){if(!rsqOn())return '';if(!RSQ_N)return `<div class="rsqh">در این بخش پیدا نشد${n?'؛ همه‌ی نتایج:':'.'}</div>`;return `<div class="rsqh">${fa(RSQ_N)} کارت در همین بخش، پایین‌تر${n?' · همه‌ی نتایج:':''}</div>`}
+/* rsq2 (owner, 2026-12-09): inside a section only that section's cards — no patient-wide list under the box (that list stays in «صف من» and the archive) */
+function rsqHead(){return RSQ_N?'':'<div class="rsqh">در این بخش بیماری با این مشخصات نیست.</div>'}
 /* any redraw of the reception lists (poll, a button, a tile change) filters again and refreshes the list under the box */
 let RSQ_OBS=null,RSQ_RAF=0;
 function rsqWatch(){const a=$('rAll');if(!a||RSQ_OBS)return;RSQ_OBS=new MutationObserver(()=>{if(!RSQ&&!RSQ_ST)return;if(RSQ_RAF)return;RSQ_RAF=requestAnimationFrame(()=>{RSQ_RAF=0;try{rSearch()}catch(e){}})});RSQ_OBS.observe(a,{childList:true,subtree:true})}
