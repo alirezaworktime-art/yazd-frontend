@@ -69,7 +69,8 @@ function depKnown(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';retur
    audit2 #5 (M2): the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
    device's send queue) records it now (depEdit fill); the consultant's first confirm with a deposit stops here, the form still open, when today's cash
    day is closed (depDay) — the deposit could not be recorded; audit2 M2 review: the fill only for the consultant, only while the plan's live payments
-   are less than the deposit, and only after the consultant says yes (never silently); no correction while this plan's confirm or deposit still waits
+   are less than the deposit, and only after the consultant says yes (never silently); audit2 money R2-B: the dialog asks the day the money was
+   received (today by default; the server takes it only from the plan's first save to today, with that day's cash-day guards); no correction while this plan's confirm or deposit still waits
    in this device's send queue (the server copy would be old),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
@@ -86,12 +87,13 @@ async function finalize(t){
       else if(ROLE==='consultant'&&now>0&&g&&Array.isArray(g.pays)&&!depKnown(F.id,g.pays)&&depPaid(g.pays)<now&&!OUTBOX.some(o=>o.kind==='dep'&&o.id===F.id)){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(!via){alertMsg('بیعانه‌ی '+fa(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
         const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
-        if(await uxAsk({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+fa(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است. اگر این پول را گرفته‌اید و جای دیگری ثبت نشده، همین حالا با تاریخ امروز ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، فقط طرح تأیید شود'})){
-        const q=await api('depEdit',{id:F.id,amount:now,prev,fill:1,pay:{kind:posKind(via),pos:posId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        const ans=await uxAsk({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+fa(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است. اگر این پول را گرفته‌اید و جای دیگری ثبت نشده، با تاریخ روزی که پول را گرفته‌اید ثبت شود؟',fields:[{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:jDay(tDay()),req:1,full:1}],ok:'بله، ثبت شود',cancel:'نه، فقط طرح تأیید شود'});
+        if(ans){const rd=parseJ(ans.day);if(!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+jDay(tDay())+')؛ بیعانه ثبت نشد.');return}if(rd>tDay()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return}
+        const q=await api('depEdit',{id:F.id,amount:now,prev,fill:1,rcvDay:rd,pay:{kind:posKind(via),pos:posId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{OB_DEPERR=OB_DEPERR.filter(x=>x.id!==F.id);localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR));obBar()}catch(e){}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
-        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود در پرونده ثبت شد.')}}}
+        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود با تاریخ '+jDay(rd)+' در پرونده ثبت شد.')}}}
     else if(CF_ON&&F&&ROLE==='consultant'&&F.status!=='confirmed'&&F.status!=='modified'&&F.pay&&num(F.pay.rcv)>0&&Date.now()-PL10_P4>20000){let c=null;try{c=await api('depDay',{},{timeout:8000})}catch(e){}
       if(c&&c.closed){alertMsg('صندوق امروز بسته شده است؛ بیعانه‌ی '+fa(num(F.pay.rcv))+' تومان را فقط حسابدار می‌تواند ثبت کند و طرح تأیید نشد. از حسابدار بخواهید صندوق امروز را باز کند و دوباره تأیید کنید، یا مبلغ بیعانه را پاک کنید و حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.');try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}
