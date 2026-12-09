@@ -69,7 +69,9 @@ function m61DidPut(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).lengt
 /* audit2 money R3 (#4) + R2-B (round 2): the session's own key — patient + Tehran day + work + type + teeth + result (not the free-text note, not the
    assistant, not who saved it). The server keys the session the same way; a session it already holds today (from another device or login too, or the
    form filled in again) answers dup1, and the doctor is asked whether to record it again: only «بله» sends force:true (a second session) */
-function m61Dk(id,b){const pt=Object.keys(b.pt||{}).sort().map(k=>k+':'+b.pt[k]).join(','),t=[id,tDay(),b.work||'',b.ty||'',b.result||'',pt].join('|');let h1=0x811c9dc5,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'm61|'+tDay()+'|'+h1.toString(36)+h2.toString(36)+t.length.toString(36)}
+/* audit2 money R3-B (round 3): the key's teeth are only the teeth the doctor picked (dkt; none picked = empty), never the plan's pontic teeth or the
+   live-teeth fallback of pt, which a failure → pontic recorded the same visit changes; the server keys on dkt the same way */
+function m61Dk(id,b){const pt=(b.dkt||[]).slice().sort().join(','),t=[id,tDay(),b.work||'',b.ty||'',b.result||'',pt].join('|');let h1=0x811c9dc5,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'm61|'+tDay()+'|'+h1.toString(36)+h2.toString(36)+t.length.toString(36)}
 const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}let r=await api(act,Object.assign({},body,{sendId:sid(k)}));
@@ -88,7 +90,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
         const pt={};Object.keys(pr.map||{}).forEach(k=>{if(pr.map[k]==='p')pt[k]='p'});(teeth.length?teeth:S.live).forEach(k=>pt[k]='a');
-        const sb={id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by};sb.dk=m61Dk(S.id,sb);
+        const sb={id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by,dkt:teeth.slice()};sb.dk=m61Dk(S.id,sb);
         const r=await step('sess','prosSess',sb,'جلسه در پرونده ثبت شد');
         if(r&&r.stage)stage=r.stage;if(r&&r.ts)rts=r.ts}
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
