@@ -64,7 +64,7 @@ function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = 
     L.forEach(k => { const ty = T[k]; if (!ty) return; const p = num(P.ip['sp' + ty]); if (!p) return; const g = (im[k] && im[k].g) || b; t += p - num(P.bp[g] || P.bp[b]) }) }) } } catch (e) { console.error('m55a surg', e) }
   return t}
 
-function openSurg(x){const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
+function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
   F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false};
   try{const a=JSON.parse(localStorage.getItem('implantAsst')||'{}');if(a.d===jalali(new Date()).slash&&ASSTS().includes(a.n))SURG.asst=a.n}catch(e){}
@@ -77,20 +77,32 @@ function openSurg(x){const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name
   const nd=Object.keys(SURG.need);
   $('sgPrev').innerHTML=nd.length?`<p class="note">این موارد در طرح با «تعداد کل» آمده‌اند؛ امروز شماره‌ی دندان‌ها را بزنید: ${nd.map(id=>esc(SEC[id].t)+' ('+['U','L'].filter(j=>SURG.need[id][j]).map(j=>(j==='U'?'بالا ':'پایین ')+fa(SURG.need[id][j])).concat(SURG.need[id].B?['مجموع دو فک '+fa(SURG.need[id].B)]:[]).join('، ')+')').join('؛ ')}</p>`:'';
   $('dlSgDoc').innerHTML=(SET.docs||[]).map(d=>`<option value="${esc(d)}">`).join('');$('sg_fin').checked=false;if($('sg_tmp'))$('sg_tmp').checked=false;$('sgMsg').textContent='';$('sg_by').value=SURGEON();renderAsst();$('sg_unc').checked=false;$('sgUncM').hidden=true;document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unc==='3'));
-  sgDraftLoad();$('sections').innerHTML='';renderSurg();show('surg');if(CF_ON)pollInv(true);SURG&&(SURG.open=true)}
-/* surgery-day draft: kept in this browser until the session is saved, restored on reopen the same day */
+  sgDraftLoad();$('sections').innerHTML='';renderSurg();show('surg');if(CF_ON)pollInv(true);SURG&&(SURG.open=true);
+  /* sgo1: the state right after opening (all layers done), so a draft is kept only when something really changed */
+  if(SURG&&!SURG.dirty){const S0=SURG;setTimeout(()=>{if(SURG===S0&&!S0.b0)S0.b0=sgSig()},0)}}
+/* surgery-day draft (sgo1, owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
+   on leaving the sheet, switching patient, hiding / closing / reloading the page, and every 3 seconds; restored whenever the patient is opened again (any day),
+   unless a session was recorded for the patient in between. The side drafts of the same session (m31 «سایر خدمات» M31K, m45a suture, m46c extras) live and die with it. */
 const SGDK=id=>'implantSurgDraft:'+id;
-function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;try{localStorage.setItem(SGDK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,unc:SURG.unc,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('[data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value}))}catch(e){}}
+const SGSIDE=id=>['implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>p+id);
+function sgDraftDrop(id){if(!id)return;[SGDK(id)].concat(SGSIDE(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+/* what the sheet holds now (without the date): equal to the state right after opening = nothing to keep */
+function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,pl9st:SURG.pl9st||null,pl9b:SURG.pl9b||null,m9pen:SURG.m9pen||'',unc:SURG.unc,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('#viewSurg [data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value,fin:$('sg_fin').checked,tmp:!!($('sg_tmp')&&$('sg_tmp').checked),os:[...(SURG.openSecs||[])],pf:!!SURG.m31pf,lc:SURG.lastCat==null?null:SURG.lastCat}}
+const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||''])}catch(e){return ''}};
+function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
+  try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
-  if(!dr)return;if(dr.d!==jalali(new Date()).slash||dr.n!==SURG.prev.length){try{localStorage.removeItem(SGDK(SURG.id))}catch(e){}return}
+  if(!dr||dr.n!==SURG.prev.length){sgDraftDrop(SURG.id);return}
   SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.dirty=true;
+  if(dr.pl9st)SURG.pl9st=dr.pl9st;if(dr.pl9b)SURG.pl9b=dr.pl9b;if(dr.m9pen)SURG.m9pen=dr.m9pen;if(Array.isArray(dr.os))SURG.openSecs=new Set(dr.os.filter(id=>SEC[id]));if(dr.pf)SURG.m31pf=true;if(dr.lc!=null)SURG.lastCat=dr.lc;
+  if(dr.fin!==undefined){$('sg_fin').checked=!!dr.fin;SURG.dfin=true}if(dr.tmp!==undefined&&$('sg_tmp'))$('sg_tmp').checked=!!dr.tmp;
   if(SURG.uncT){$('sg_unc').checked=!!dr.uc;$('sgUncM').hidden=!dr.uc}document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.unc)===SURG.unc));
   document.querySelectorAll('[data-fu]').forEach(c=>c.checked=c.disabled||!(dr.off||[]).includes(c.dataset.fu));if(dr.by)$('sg_by').value=dr.by;renderAsst();
-  toast('کارهای علامت‌خورده‌ی قبلی این جلسه (ذخیره‌نشده) بازیابی شد.')}
-setInterval(sgDraftSave,3000);
+  toast('کارهای ثبت‌نشده‌ی قبلی این جلسه'+(dr.d&&dr.d!==jalali(new Date()).slash?' (از '+dr.d+')':'')+' روی همین دستگاه بازیابی شد.')}
+setInterval(sgDraftSave,3000);addEventListener('pagehide',()=>{try{sgDraftSave()}catch(e){}});document.addEventListener('visibilitychange',()=>{try{sgDraftSave()}catch(e){}});
 try{new IntersectionObserver(es=>{$('sgGo').hidden=es[0].isIntersecting}).observe($('sgSave'))}catch(e){}
-document.addEventListener('click',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true);
-document.addEventListener('change',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true);
+document.addEventListener('click',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet')&&!e.target.closest('#sgBack'))SURG.dirty=true},true);
+['change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true));
 const SURG_SECS=()=>SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='cons'&&!(x.id==='crw'&&SURG&&!SURG.arc));
 function renderSurg(){if(!SURG)return;SURG.openSecs=SURG.openSecs||new Set();renderPick();
   $('surgSecs').innerHTML=SURG_SECS().filter(x=>SURG.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
@@ -181,7 +193,7 @@ async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses
   const a0=surgActual(SURG.rec,all),actual=(typeof discOn==='function'&&discOn(SURG.rec))?a0-discAmt(SURG.rec,a0):a0,planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
-    try{localStorage.removeItem(SGDK(SURG.id))}catch(e){}SURG.dirty=false;
+    sgDraftDrop(SURG.id);try{m57Drop(SURG.id)}catch(e){}SURG.dirty=false;
     const RXID=SURG.id,rec=SURG.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};SGP=null;$('sgRev').hidden=true;
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     show('queue');pollQ(true);if(fin){openDone(rec,sg,false);SD.pid=RXID}}

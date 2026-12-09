@@ -10,7 +10,8 @@ function m4ShDirty(sh) { try { if (!M4T.has(sh)) return false; const s = BD.snap
 function m4Dirty() {
   try { if (typeof dirty !== 'undefined' && dirty && m4Vis('viewForm') && F) return { who: (F.h && F.h.name) || F.name || '', what: 'فرم طرح درمان', save: async () => { if (F.status === 'new') F.status = 'draft'; await saveRecord(F); dirty = false; return true }, drop: () => { try { if (F.id) ldDel(F.id) } catch (e) {} dirty = false } } } catch (e) {}
   try { if (A6 && A6.dirty && m4Vis('viewArc6')) return { who: A6.name || '', what: 'پرونده‌ی جا مانده', save: async () => { const b = $('a6Save'); await a6Save(b); for (let i = 0; i < 40; i++) { if (!A6 || !m4Vis('viewArc6')) return true; if ($('a6Msg') && /err/.test($('a6Msg').className) && $('a6Msg').textContent.trim()) return false; await new Promise(r => setTimeout(r, 200)) } return !A6 }, drop: () => { m4A6Del(A6); A6.dirty = false } } } catch (e) {}
-  try { if (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) return { who: SURG.name || '', what: 'روز جراحی', keep: 1, save: async () => { SURG.dirty = true; sgDraftSave(); SURG.dirty = false; toast('اطلاعات این جلسه روی همین دستگاه نگه داشته شد و با باز کردن دوباره‌ی بیمار برمی‌گردد.'); return true }, drop: () => { try { localStorage.removeItem(SGDK(SURG.id)) } catch (e) {} SURG.dirty = false } } } catch (e) {}
+  /* surgery day (sgo1): never asks and never drops — the device draft is kept silently and comes back with the patient (open-patients bar) */
+  try { if (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) sgDraftSave() } catch (e) {}
   return null }
 /* m4Ask: the m4 dialog («پاک شود یا ذخیره شود؟») was replaced by m13 (archive/m13-every-leave-without-saving.js): just «تغییرات ذخیره شوند؟» بله / نه, Escape = back */
 function m4Ask(d) { return new Promise(res => { let s = $('m4Sh'); if (!s) { s = document.createElement('div'); s.className = 'sheet'; s.id = 'm4Sh'; document.body.appendChild(s) }
@@ -57,4 +58,4 @@ function m4A6Save() { try { if (!A6 || !A6.dirty || !m4Vis('viewArc6')) return; 
 setInterval(m4A6Save, 3000); addEventListener('pagehide', m4A6Save); document.addEventListener('visibilitychange', m4A6Save);
 { const _s = a6Save; a6Save = async function () { const S = A6; const r = await _s.apply(this, arguments); try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) m4A6Del(S) } catch (e) {} return r } }
 /* a closed tab or reload: the browser's own warning when something is unsaved */
-window.addEventListener('beforeunload', e => { try { m4A6Save(); if ((A6 && A6.dirty && m4Vis('viewArc6')) || (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) || m4Sheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });
+window.addEventListener('beforeunload', e => { try { m4A6Save(); try { sgDraftSave() } catch (x) {} if ((A6 && A6.dirty && m4Vis('viewArc6')) || m4Sheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });
