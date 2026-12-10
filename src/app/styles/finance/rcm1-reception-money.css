@@ -1,0 +1,75 @@
+/* rcm1: reception money (badges, «تعیین تکلیف مالی» top box, difference, re-implant, history, joint sheet) */
+.rcmb{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:middle}
+.rcmb.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
+.rcmb.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
+.rsec.rcmoff{display:none!important}
+.rcmtop{margin:8px 0 12px;display:flex;flex-direction:column;gap:10px}
+.rcmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);min-width:0}
+.rcmsum span{font-size:12px;color:var(--muted,#666)}
+.rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
+.rcmsum>div.d b{color:#a3261b}.rcmsum>div.c b{color:#1d6b38}
+.rcmjb{margin:0}
+.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
+.rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
+.rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
+.rcmwhy,.rcmses{margin:4px 0;padding-inline-start:20px}
+.rcmwhy li,.rcmses li{margin:2px 0;line-height:1.8}
+.rcmwarn{margin-top:6px}
+.rcmredo{padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ddd);display:flex;flex-direction:column;gap:8px}
+.rcmrr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.rcmrr .rcmrt{flex:1 1 100%}
+.rcmrr .f{flex:1 1 140px;margin:0}
+.rcmrr .seg{display:inline-flex;border:1px solid var(--line,#ccc);border-radius:8px;overflow:hidden}
+.rcmrr .seg button{border:0;background:transparent;padding:6px 12px;font:inherit;cursor:pointer;min-height:36px}
+.rcmrr .seg button[aria-pressed="true"]{background:var(--accent,#1f6feb);color:#fff}
+.rcmrr .seg button:disabled{opacity:.55;cursor:not-allowed}
+.rcmh{border:1px solid var(--line,#ddd);border-radius:10px;padding:6px 10px}
+.rcmh summary{cursor:pointer;font-weight:700;padding:4px 0}
+.rcmh .tblw,.rcmJ .tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rcmht,.rcmjt{width:100%;border-collapse:collapse;font-size:13px}
+.rcmht th,.rcmht td,.rcmjt th,.rcmjt td{padding:5px 6px;border-bottom:1px solid var(--line,#eee);text-align:start;vertical-align:top}
+.rcmht td.tnum,.rcmjt td.tnum{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rcmht tr.bad td{color:#a3261b}.rcmht tr.rf td{color:#6a4c00}
+.rcmht td.rcmnt{font-size:12px;color:var(--muted,#666);max-width:220px;overflow-wrap:anywhere}
+.rcmjt td.d{color:#a3261b}.rcmjt td.c{color:#1d6b38}.rcmjt tr.tot td{font-weight:700}
+.rcmg{font-size:11px;padding:0 6px;border-radius:999px;background:#eef2ff;color:#2c3e91;white-space:nowrap}
+.rcmhs{display:block;margin-top:8px}
+.rcmcq{margin-top:10px}
+.rcmcq .grp{font-weight:700;margin-bottom:4px}
+.rcmcts{min-width:0}
+#rcmJSheet .rjrow{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
+#rcmJSheet .rjh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#rcmJSheet .rjsh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#ddd)}
+#rcmJSheet .rjsh .f{flex:1 1 160px;margin:0}
+#rcmJSheet .rjshb{flex:1 1 160px;padding-bottom:8px}
+#rcmJSheet .rjfound{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+#rcmJSheet .rjpick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;cursor:pointer}
+@media (max-width:480px){.rcmsum{grid-template-columns:1fr 1fr}.rcmsum b{font-size:14px}.rcmht{font-size:12px}}
+/* the cheque table of «تعیین تکلیف مالی» never runs out of the sheet: narrower cells on desktop, one card per cheque on a phone */
+#pcSheet #pcList{max-width:100%}
+#pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
+#pcSheet #pcList table.cqt td input.id1no{width:110px}
+#pcSheet #pcList table.cqt td input.price{width:115px}
+#pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
+#pcSheet .rcmcts{min-width:0;width:88px}
+.rcmcq .grp{font-size:15px}
+@media (max-width:640px){
+  #pcSheet #pcList table.cqt,#pcSheet #pcList table.cqt tbody{display:block;width:100%}
+  #pcSheet #pcList table.cqt thead{display:none}
+  #pcSheet #pcList table.cqt tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}
+  #pcSheet #pcList table.cqt td{display:block;border:0;padding:0;text-align:start;min-width:0}
+  #pcSheet #pcList table.cqt td:nth-child(1){grid-column:1/2;font-weight:700}
+  #pcSheet #pcList table.cqt td:nth-child(1)::before{content:"چک "}
+  #pcSheet #pcList table.cqt td:nth-child(2){grid-column:2/3;text-align:end;color:var(--muted,#666)}
+  #pcSheet #pcList table.cqt td input,#pcSheet #pcList table.cqt td select,#pcSheet #pcList table.cqt td input.id1no,#pcSheet #pcList table.cqt td input.price,#pcSheet #pcList table.cqt td:nth-child(4) input,#pcSheet .rcmcts{width:100%}
+  #pcSheet #pcList table.cqt td:nth-child(3)::before{content:"مبلغ (تومان)"}
+  #pcSheet #pcList table.cqt td:nth-child(4)::before{content:"سررسید"}
+  #pcSheet #pcList table.cqt td:nth-child(5)::before{content:"شماره چک *"}
+  #pcSheet #pcList table.cqt td.rcmctd::before{content:"نوع چک *"}
+  #pcSheet #pcList table.cqt td:nth-child(n+3)::before{display:block;font-size:12px;color:var(--muted,#666);margin-bottom:2px}
+  #pcSheet #pcList table.cqt td:last-child:not(.rcmctd){grid-column:1/-1;text-align:start}
+  #pcSheet #pcList table.cqt td:last-child:not(.rcmctd)::before{content:none}
+}
+@media (max-width:480px){.rcmsum>div:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:560px){.rcmht{table-layout:fixed}.rcmht th,.rcmht td{overflow-wrap:anywhere;padding:4px 3px}.rcmht th:nth-child(1),.rcmht td:nth-child(1){width:22%}.rcmht th:nth-child(3),.rcmht td:nth-child(3){width:14%}.rcmht th:nth-child(4),.rcmht td:nth-child(4){width:24%;white-space:normal}.rcmht td.rcmnt{max-width:none}}
