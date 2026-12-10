@@ -17,14 +17,14 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   if(j.lost&&j.lost.at)add(j.lost.at,'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
   if(j.lost&&j.lost.closed)add(j.lost.closed,'انصراف قطعی','',j.lost.cr);
   const sg=j.surg||{};
-  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=ss.asst||ss.by;add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
+  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
   add(sg.settledAt||sg.finishedAt,'تسویه‌ی جراحی','',sg.settleNote,true);
-  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),g.by,g.note));
-  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),a.by,a.note)});
-  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),t.by,t.note)});
-  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,l.by||dd.by,dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,g.by,g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
-  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',p.by,p.note,true)});
-  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',x.by,x.note,true));
+  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),wrB(g.by,g.wrec),g.note));
+  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),wrB(a.by,a.wrec),a.note)});
+  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),wrB(t.by,t.wrec),t.note)});
+  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,wrB(l.by||dd.by,l.wrec),dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,wrB(g.by,g.wrec),g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
+  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',wrB(p.by,p.wrec),p.note,true)});
+  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',wrB(x.by,x.wrec),x.note,true));
   const fin=FIN(),L=out.filter(x=>fin||!x.fin);L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L}
 function cmHTML(j){const L=cmList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+

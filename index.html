@@ -5116,9 +5116,9 @@ function pfPays(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),e
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
   h+=P.length?P.map(p=>{const s=PAY_ST[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
     return `<div class="prow"><div><span class="amt">${fa(p.amount)}</span> <span class="note">${PAY_K[p.kind]||p.kind}${p.part?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
-      <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(jDay(p.due))}</span>${p.no?' · شماره '+esc(faD(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(jd(p.at))+(p.pos?' · کارتخوان '+esc(posName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}</div></div>
+      <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(jDay(p.due))}</span>${p.no?' · شماره '+esc(faD(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(jd(p.at))+(p.pos?' · کارتخوان '+esc(posName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}${wrN(p.wrec)?' · ثبت: '+esc(wrN(p.wrec)):''}</div></div>
       <div class="acts"><span class="pill ${s[0]}">${s[1]}${late?' (گذشته)':''}</span>${ed&&p.kind==='chq'&&p.st!=='ok'?`<button class="btn sm" type="button" data-pyst="ok" data-pid="${esc(p.id)}">وصول شد</button>`:''}${ed&&p.kind==='chq'&&p.st==='wait'?`<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="${esc(p.id)}">برگشت خورد</button>`:''}${ed&&p.kind==='chq'?`<button class="btn sm ghost" type="button" data-chqp="${esc(p.id)}">🖨 چاپ چک</button>`:''}${ed?`<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">حذف</button>`:''}</div></div>`}).join(''):'<div class="empty">هنوز پرداختی ثبت نشده.</div>';
-  (j.refunds||[]).forEach(x=>{h+=`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">استرداد به بیمار</span><div class="meta">${x.st==='paid'?'پرداخت شد '+esc(jt(x.paidAt))+' · '+(RF_M[x.method]||'')+(x.paidBy?' · '+esc(x.paidBy):''):'ثبت '+esc(jt(x.at))+(x.by?' · '+esc(x.by):'')}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${x.st==='paid'?'<span class="pill done">پرداخت شد</span>':(ROLE==='consultant'||ROLE==='accountant')?rfBtns(x.id):'<span class="pill wait">در انتظار پرداخت</span>'}</div></div>`});
+  (j.refunds||[]).forEach(x=>{h+=`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">استرداد به بیمار</span><div class="meta">${x.st==='paid'?'پرداخت شد '+esc(jt(x.paidAt))+' · '+(RF_M[x.method]||'')+(x.paidBy?' · '+esc(x.paidBy):''):'ثبت '+esc(jt(x.at))+(wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):'')}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${x.st==='paid'?'<span class="pill done">پرداخت شد</span>':(ROLE==='consultant'||ROLE==='accountant')?rfBtns(x.id):'<span class="pill wait">در انتظار پرداخت</span>'}</div></div>`});
   if(ed&&P.some(p=>p.kind==='chq'))h+=`<div class="btns"><button class="btn sm ghost" type="button" data-chqr>🖨 چاپ رسید چک‌های بیمار</button><button class="btn sm ghost" type="button" data-chqp="">🖨 چاپ چک تازه</button></div>`;
   if((ROLE==='consultant'||ROLE==='staff')&&(r.status==='confirmed'||r.status==='modified')&&N.rest>0)h+=`<div class="btns"><button class="btn sm main" type="button" data-p4rest="${esc(j.id||r.id||'')}">${ROLE==='staff'?'تعیین تکلیف مالی':'دریافت مانده‌ی نقد و چک‌ها'}</button></div>`;
   h+=`<div class="btns"><button class="btn sm" type="button" data-chqplan="1">🖨 چک‌های این بیمار (مبلغ و تاریخ خودکار)</button></div>`;
@@ -5996,7 +5996,7 @@ function renderUsers(){const U=UA.users,e=UA.edit||{};
   const us=[...new Set(U.map(u=>u.name))];$('ua_fuser').innerHTML='<option value="">همه</option>'+us.map(n=>`<option${UA.f.user===n?' selected':''}>${esc(n)}</option>`).join('');
   $('ua_fact').innerHTML='<option value="">همه‌ی کارها</option>'+Object.keys(ACT_L).map(k=>`<option value="${k}"${UA.f.act===k?' selected':''}>${esc(ACT_L[k])}</option>`).join('');
   $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(ACT_L[r.action]||r.action)}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
-    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.user||'رمز مشترک')}</b> · ${esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
+    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.who||r.user||'رمز مشترک')}</b>${r.wk==='r'?'':' · '+esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabUsers'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('users');return}
   if(t.dataset.uedit){UA.edit=UA.users.find(u=>u.id===t.dataset.uedit)||null;renderUsers();$('ua_name').focus();return}
@@ -7197,7 +7197,7 @@ function ffFinBlocks(j,r,sg){const B=[ffTitle('مالی')];const N=payNums(j),P=
     B.push(textBlock('تسویه‌ی جراحی',L))}
   B.push(Object.assign(textBlock('دریافت‌ها و چک‌ها',[]),{keep:true}));
   const rows=P.slice().sort((a,b)=>String(a.kind==='chq'?a.due:a.at).localeCompare(String(b.kind==='chq'?b.due:b.at))).map(p=>{const s=(PAY_ST[p.st]||['',p.st])[1];
-    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40)]});
+    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',(c=>{const wr=[wrN(p.wrec)?'ثبت: '+wrN(p.wrec):'',wrN(p.wupd)&&wrN(p.wupd)!==wrN(p.wrec)?'وضعیت: '+wrN(p.wupd):''].filter(Boolean).join(' · ');return wr?(c||'—')+'\n'+wr:c})(ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40))]});
   (j.refunds||[]).forEach(x=>rows.push([x.st==='paid'?jd(x.paidAt):jd(x.at),'استرداد به بیمار','—',fa(x.amount||0),x.st==='paid'?'پرداخت شد'+(x.method?' ('+({cash:'نقد',card:'کارت',bank:'بانک'}[x.method]||x.method)+')':''):'در انتظار پرداخت',ffCut(x.note,40)]));
   B.push(ffTbl(rows,[['تاریخ / سررسید',0.15],['نوع',0.13],['پارت',0.11],['مبلغ (تومان)',0.17],['وضعیت',0.17],['شماره · بانک · توضیح',0.27]]));
   return B}
@@ -7209,14 +7209,14 @@ const FF_FAILN=/^(شکست ایمپلنت|ایمپلنت برداشته شد)/;
 function ffSub(t){return {h:58,keep:true,draw(cx,top){T(cx,t,C.R,top+30,{s:23,w:800});cx.fillStyle='#bbb';cx.fillRect(C.L,top+50,C.R-C.L,1.5)}}}
 /* sorted items → blocks: rows next to each other share one table; a surgery session gets its own sub-title, works table and implants */
 function ffFlow(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B.push(ffTbl(rows,FF_COLS));B.push(ffGap(14));rows=[]}};
-  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}`);
+  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}${wrN(x.ses.wrec)?' · ثبت: '+wrN(x.ses.wrec):''}${wrN(x.ses.we)&&wrN(x.ses.we)!==wrN(x.ses.wrec)?' · ویرایش: '+wrN(x.ses.we):''}`);
     sb.forEach((b,i)=>{if(i&&b.h<=60&&sb[i+1])b.keep=true;B.push(b)});B.push(ffGap(14))}else rows.push(x.row)});flush();return B} /* a short label («کارهای انجام‌شده», «ایمپلنت‌ها») stays with its table */
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:ffKey(ss.at||ss.savedAt),ses:ss}));
-  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',g.by||'—','—',ffCut(g.note,40)]}));
+  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
-  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',sg.dis.by||'—',sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
+  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
   if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'چاپ نسخه و دستورات بعد از جراحی','—','—','']});
   if(!I.length)return [];return [ffBreak(),ffTitle('کارهای جراحی')].concat(ffFlow(I))}
 /* ffProsBlocks: prosthesis works — the state, every recorded step (repeats too) and lab order by date; m58a (full long notes of the steps) +
@@ -7233,8 +7233,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   (p.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(p.nxt)L.push('مرحله‌ی بعد: '+(M61N[p.nxt.st]||p.nxt.st)+' — '+jd(p.nxt.day+'T12:00:00Z'));
   if(L.length)B.push(textBlock('ادامه درمان',L))}catch(e){}
-  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),g.by||'—','ثبت شد',ffCut(g.note,40)]}));
-  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),'—',LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
+  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(g.note,40)]}));
+  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),wrBy2('',l.wrec),LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));ffFlow(I).forEach(b=>B.push(b))}
   /* m58a */
   try{const lg=((j.pros||{}).log||[]).filter(g=>String(g.note||'').replace(/\s+/g,' ').trim().length>40);
@@ -7242,8 +7242,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   return B}
 /* every appointment (done, no-show, cancelled, future) and every follow-up not made into an appointment, in date order */
 function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter(Boolean));
-  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),a.doc||'—',a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
-  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],'—',t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
+  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),wrBy2(a.doc,a.wrec),a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
+  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],wrBy2('',t.done&&t.wupd?t.wupd:t.wrec),t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و پیگیری‌ها'),ffTbl(rows,FF_COLS)]}
 /* the consent with the patient's signature and fingerprint (not sent to the surgery login, like everywhere else) */
@@ -7321,7 +7321,7 @@ function stRefund(){if(!ST||!(ST.d<0)||!$('stForm'))return null;const m=$('sdMsg
 const RF_M={cash:'نقد',card:'کارت',bank:'واریز بانکی'};
 const rfBtns=id=>Object.keys(RF_M).map(k=>`<button class="btn sm${k==='cash'?' main':' ghost'}" type="button" data-rfpay="${esc(id)}" data-rfm="${k}">پرداخت ${RF_M[k]}</button>`).join('')+(['consultant','accountant'].includes(ROLE)?`<button class="btn sm ghost" type="button" data-fx4rfc="${esc(id)}">لغو استرداد</button>`:'');
 function rfdHTML(items){const open=items.filter(x=>x.st==='open'),paid=items.filter(x=>x.st==='paid');
-  return `<h3>بدهی کلینیک به بیماران (استرداد)</h3>${open.length?open.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">ثبت ${esc(jt(x.at))}${x.by?' · '+esc(x.by):''}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${ROLE==='manager'?'<span class="pill wait">در انتظار پرداخت</span>':rfBtns(x.id)}</div></div>`).join(''):'<p class="note">موردی در انتظار پرداخت نیست.</p>'}${paid.length?`<details><summary class="note">پرداخت‌شده‌های اخیر (${fa(paid.length)})</summary>${paid.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">پرداخت ${esc(jt(x.paidAt))} · ${RF_M[x.method]||x.method||''}${x.paidBy?' · '+esc(x.paidBy):''}</div></div></div>`).join('')}</details>`:''}`}
+  return `<h3>بدهی کلینیک به بیماران (استرداد)</h3>${open.length?open.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">ثبت ${esc(jt(x.at))}${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${ROLE==='manager'?'<span class="pill wait">در انتظار پرداخت</span>':rfBtns(x.id)}</div></div>`).join(''):'<p class="note">موردی در انتظار پرداخت نیست.</p>'}${paid.length?`<details><summary class="note">پرداخت‌شده‌های اخیر (${fa(paid.length)})</summary>${paid.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">پرداخت ${esc(jt(x.paidAt))} · ${RF_M[x.method]||x.method||''}${x.paidBy?' · '+esc(x.paidBy):''}</div></div></div>`).join('')}</details>`:''}`}
 let QRFD=[];
 async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxConfirm('پرداخت '+(RF_M[m]||m)+' به بیمار ثبت شود؟','ثبت پرداخت به بیمار',false,'استرداد به بیمار'))return;t.disabled=true;
   try{await api('refundPay',{rid:id,method:m,by:ROLE_LBL[ROLE]});toast('پرداخت به بیمار ثبت شد.');QRFD=QRFD.filter(x=>x.id!==id);try{renderMyQ()}catch(e){}
@@ -8850,7 +8850,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L
 function l5RenderStaff(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='l5Sec';b.innerHTML='<h3 class="rsh k-pr">جلسه‌های پروتز امروز</h3><div class="list" id="l5List"></div>';sec.parentNode.insertBefore(b,sec)}
   const L=$('l5List');b.hidden=!QPSESS.length;L.innerHTML=QPSESS.map(x=>{const lab=x.lid?(x.lno?`سفارش لابراتوار #${faD(x.lno)} رفت`:'سفارش لابراتوار رفت'):x.work==='impr'?'<b class="late">سفارش لابراتوار ثبت نشد</b>':'';
-    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${x.by?' · '+esc(x.by):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
+    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
       <div class="acts"><button class="btn sm${x.next?' ghost':' main'}" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و نوبت بعدی</button></div></div>`}).join('')}
 /* (l5RenderStaff is called from renderPi in reception/patch-walk.js) */
 
@@ -14335,14 +14335,14 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   if(j.lost&&j.lost.at)add(j.lost.at,'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
   if(j.lost&&j.lost.closed)add(j.lost.closed,'انصراف قطعی','',j.lost.cr);
   const sg=j.surg||{};
-  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=ss.asst||ss.by;add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
+  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
   add(sg.settledAt||sg.finishedAt,'تسویه‌ی جراحی','',sg.settleNote,true);
-  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),g.by,g.note));
-  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),a.by,a.note)});
-  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),t.by,t.note)});
-  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,l.by||dd.by,dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,g.by,g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
-  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',p.by,p.note,true)});
-  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',x.by,x.note,true));
+  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),wrB(g.by,g.wrec),g.note));
+  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),wrB(a.by,a.wrec),a.note)});
+  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),wrB(t.by,t.wrec),t.note)});
+  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,wrB(l.by||dd.by,l.wrec),dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,wrB(g.by,g.wrec),g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
+  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',wrB(p.by,p.wrec),p.note,true)});
+  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',wrB(x.by,x.wrec),x.note,true));
   const fin=FIN(),L=out.filter(x=>fin||!x.fin);L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L}
 function cmHTML(j){const L=cmList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+
@@ -15838,6 +15838,30 @@ async function rcmJSave(btn) { const m = $('rjMsg'), bad = x => { m.className = 
   catch (err) { bad(err.message); btn.disabled = false } }
 /* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });
+</script>
+<script>/* who1 (2026-12-10): the recorder of a row, as the server stamps it ({n,u,r,k,c?}: k 'u' = personal account, k 'r' = shared role password,
+   c = the name the page claimed with a shared password, shown only as «اعلام‌شده»). Old rows have none: every helper then returns '' and the
+   caller shows exactly what it showed before. */
+function wrP(w){if(!w)return null;if(typeof w==='string'){try{w=JSON.parse(w)}catch(e){return null}}return w&&typeof w==='object'&&w.n?w:null}
+function wrN(w){w=wrP(w);if(!w)return '';return w.k==='r'?String(w.n)+' (رمز مشترک)':String(w.n)}
+function wrT(w){w=wrP(w);if(!w)return '';return wrN(w)+(w.k==='r'&&w.c?' · اعلام‌شده: '+String(w.c):'')}
+/* performer + recorder in one short cell: the same person once; otherwise «performer · ثبت: recorder» */
+function wrBy(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+' · ثبت: '+n}
+/* the same for cards and lists that showed nothing when nobody was written (old rows: exactly the old text) */
+function wrB(by,w){return wrN(w)?wrBy(by,w):(by||'')}
+/* PDF tables: a cell may carry a second line («\n»: the recorder under the performer / note). A table with no such cell is the old impTable,
+   untouched; otherwise the same drawing, each line of a two-line cell at a smaller size, fitted to its column. */
+function wrBy2(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+'\nثبت: '+n}
+{const _it=impTable;impTable=function(rows,cols0){const o=_it.apply(this,arguments);
+  if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
+  const rh=44,cols=cols0,W=C.R-C.L;
+  o.draw=function(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
+    cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
+    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1],L=String(v).split('\n').slice(0,2);
+      if(L.length<2){let fs=19;while(Wd(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
+      else L.forEach((s,k)=>{let fs=k?13:15;while(Wd(cx,s,{s:fs})>w-20&&fs>9)fs--;while(Wd(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
+      xx-=w})})};
+  return o}}
 </script>
 </body>
 </html>

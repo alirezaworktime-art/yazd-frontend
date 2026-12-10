@@ -1586,6 +1586,12 @@
    "file": "app/scripts/finance/rcm1-reception-money.js"
   },
   {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/who1-recorder.js"
+  },
+  {
    "raw": "</script>\n</body>\n</html>\n"
   }
  ]

@@ -42,7 +42,7 @@ function ffFinBlocks(j,r,sg){const B=[ffTitle('مالی')];const N=payNums(j),P=
     B.push(textBlock('تسویه‌ی جراحی',L))}
   B.push(Object.assign(textBlock('دریافت‌ها و چک‌ها',[]),{keep:true}));
   const rows=P.slice().sort((a,b)=>String(a.kind==='chq'?a.due:a.at).localeCompare(String(b.kind==='chq'?b.due:b.at))).map(p=>{const s=(PAY_ST[p.st]||['',p.st])[1];
-    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40)]});
+    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',(c=>{const wr=[wrN(p.wrec)?'ثبت: '+wrN(p.wrec):'',wrN(p.wupd)&&wrN(p.wupd)!==wrN(p.wrec)?'وضعیت: '+wrN(p.wupd):''].filter(Boolean).join(' · ');return wr?(c||'—')+'\n'+wr:c})(ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40))]});
   (j.refunds||[]).forEach(x=>rows.push([x.st==='paid'?jd(x.paidAt):jd(x.at),'استرداد به بیمار','—',fa(x.amount||0),x.st==='paid'?'پرداخت شد'+(x.method?' ('+({cash:'نقد',card:'کارت',bank:'بانک'}[x.method]||x.method)+')':''):'در انتظار پرداخت',ffCut(x.note,40)]));
   B.push(ffTbl(rows,[['تاریخ / سررسید',0.15],['نوع',0.13],['پارت',0.11],['مبلغ (تومان)',0.17],['وضعیت',0.17],['شماره · بانک · توضیح',0.27]]));
   return B}
@@ -54,14 +54,14 @@ const FF_FAILN=/^(شکست ایمپلنت|ایمپلنت برداشته شد)/;
 function ffSub(t){return {h:58,keep:true,draw(cx,top){T(cx,t,C.R,top+30,{s:23,w:800});cx.fillStyle='#bbb';cx.fillRect(C.L,top+50,C.R-C.L,1.5)}}}
 /* sorted items → blocks: rows next to each other share one table; a surgery session gets its own sub-title, works table and implants */
 function ffFlow(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B.push(ffTbl(rows,FF_COLS));B.push(ffGap(14));rows=[]}};
-  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}`);
+  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}${wrN(x.ses.wrec)?' · ثبت: '+wrN(x.ses.wrec):''}${wrN(x.ses.we)&&wrN(x.ses.we)!==wrN(x.ses.wrec)?' · ویرایش: '+wrN(x.ses.we):''}`);
     sb.forEach((b,i)=>{if(i&&b.h<=60&&sb[i+1])b.keep=true;B.push(b)});B.push(ffGap(14))}else rows.push(x.row)});flush();return B} /* a short label («کارهای انجام‌شده», «ایمپلنت‌ها») stays with its table */
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:ffKey(ss.at||ss.savedAt),ses:ss}));
-  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',g.by||'—','—',ffCut(g.note,40)]}));
+  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
-  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',sg.dis.by||'—',sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
+  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
   if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'چاپ نسخه و دستورات بعد از جراحی','—','—','']});
   if(!I.length)return [];return [ffBreak(),ffTitle('کارهای جراحی')].concat(ffFlow(I))}
 /* ffProsBlocks: prosthesis works — the state, every recorded step (repeats too) and lab order by date; m58a (full long notes of the steps) +
@@ -78,8 +78,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   (p.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(p.nxt)L.push('مرحله‌ی بعد: '+(M61N[p.nxt.st]||p.nxt.st)+' — '+jd(p.nxt.day+'T12:00:00Z'));
   if(L.length)B.push(textBlock('ادامه درمان',L))}catch(e){}
-  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),g.by||'—','ثبت شد',ffCut(g.note,40)]}));
-  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),'—',LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
+  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(g.note,40)]}));
+  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),wrBy2('',l.wrec),LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));ffFlow(I).forEach(b=>B.push(b))}
   /* m58a */
   try{const lg=((j.pros||{}).log||[]).filter(g=>String(g.note||'').replace(/\s+/g,' ').trim().length>40);
@@ -87,8 +87,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   return B}
 /* every appointment (done, no-show, cancelled, future) and every follow-up not made into an appointment, in date order */
 function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter(Boolean));
-  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),a.doc||'—',a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
-  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],'—',t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
+  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),wrBy2(a.doc,a.wrec),a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
+  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],wrBy2('',t.done&&t.wupd?t.wupd:t.wrec),t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و پیگیری‌ها'),ffTbl(rows,FF_COLS)]}
 /* the consent with the patient's signature and fingerprint (not sent to the surgery login, like everywhere else) */
