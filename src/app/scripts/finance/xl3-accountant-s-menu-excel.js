@@ -29,7 +29,7 @@ function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.
   const fee=(s,p)=>((C.fees||[]).find(f=>f.svc===s&&f.payee===p)||{}).amount||0;
   v.lines.forEach((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},price=l.price!==undefined&&l.price!==''?l.price:s.price,q=Number(l.qty)||0,ua=fiUA(l,i,Number(s.price)||0,fee),un=fiNil(l.price)&&fiNil(l.amtFix);l._amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q);l._fee=l.fee0?0:ua?ua.f:fee(l.svc,l.payee)*q;/* audit2 money W9: recorded units at their recorded amount and share (fiUA) */
     /* audit2 #4: reception / consultant do not type the amount of a recorded line or of a service with a tariff — it is shown as the server records it */
-    l._lk=lite&&(!!l._rec||Number(s.price)>0);if(l._lk)l._amt=l._rec?(q===Number(l._rq)?Number(l._ra)||0:Math.round((Number(l.price)||0)*q)):ua?ua.a:Math.round((Number(s.price)||0)*q)});
+    l._lk=lite&&(!!l._rec||Number(s.price)>0);if(l._lk)l._amt=l._rec?(q===Number(l._rq)?Number(l._ra)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q)):ua?ua.a:Math.round((Number(s.price)||0)*q)});
   const amtIn=(l,i)=>l._lk?`<span class="num">${nf(l._amt)}</span>`:`<input class="mny" data-fil="amt" data-i="${i}" inputmode="numeric" value="${l._amt?fa(l._amt):''}" style="width:110px">`;
   const sel=(k,i,val,opts,ph)=>`<select data-fil="${k}" data-i="${i}"><option value="">${ph}</option>${opts.map(p=>`<option value="${esc(p.id)}"${p.id===val?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
   // implant lines (one per fixture) — the Excel's J table

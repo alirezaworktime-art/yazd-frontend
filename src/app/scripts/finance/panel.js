@@ -62,15 +62,21 @@ async function fiSuggest(quiet,only){const v=FIN.inv;if(!v.plan){if(!quiet)finIM
 const fiL=t=>String(t??'').replace(/\d+/g,(m,o,x)=>/[A-Za-z]$/.test(x.slice(0,o))?m:faD(m));/* Persian digits; a tooth code (UR6) stays as the chart writes it */
 const fiJ=(s,d)=>{try{const x=typeof s==='string'?JSON.parse(s):s;return x||d}catch(e){return d}};
 const fiW=k=>((FIN.inv&&FIN.inv.works)||[]).find(w=>w.wk===k);
-/* audit2 money W9 (fa1-d): a line linked to a work takes units of it — the forms hold a work's first units in their order (no; a new form after the
-   others), each line in turn. A unit the ledger recorded (w.wku; same payee and service / work code) is shown with its recorded amount and share, the
-   others with today's tariff and share — exactly what the server (wkuForm) saves for a line without a typed price; null: nothing recorded applies */
+/* audit2 money W9 (fa1-d) + W10: a line linked to a work takes units of it — the units the server hands this form (finance/044 wkuAssign): every
+   live form keeps the units it bills (w.wku[].h), then the forms in their order (no; a new form after the others) and their free marks take the units
+   nobody keeps, lowest number first, then new units; this form's lines of the work take its units in turn. A unit the ledger recorded (same payee and
+   service / work code) is shown with its recorded amount and share, the others with today's tariff and share — exactly what the server (wkuForm)
+   saves for a line without a typed price; null: nothing recorded applies */
 const fiNil=x=>x===undefined||x===null||x==='';
+const fiAsg=(U,H)=>{const N=Object.keys(U).map(Number).filter(n=>n>=1).sort((a,b)=>a-b),A={},us=new Set();H.forEach(x=>{A[x.h]=A[x.h]||[];if(!x.keep)return;for(const n of N){if(A[x.h].length>=x.d)break;if(!us.has(n)&&String(U[n].h||'')===x.h){A[x.h].push(n);us.add(n)}}});
+  const pool=N.filter(n=>!us.has(n));H.forEach(x=>{while(A[x.h].length<x.d&&pool.length)A[x.h].push(pool.shift())});let nx=N.reduce((m,n)=>Math.max(m,n),0)+1;H.forEach(x=>{while(A[x.h].length<x.d)A[x.h].push(nx++);A[x.h].sort((a,b)=>a-b)});return A};
 const fiUA=(l,i,tar,fee)=>{const v=FIN.inv,w=l&&l.wk?fiW(l.wk):null,q=Math.round(Number(l&&l.qty)||0);if(!w||!Array.isArray(w.wku)||!w.wku.length||!l.svc||/^svpk/.test(l.svc)||q<=0)return null;
-  const me=Number(v.no)||Infinity;let o=(v.wkHeld||[]).filter(z=>z.wk===l.wk&&z.inv!==v.id&&!z.fr&&!z.cov&&(Number(z.no)||0)<me).reduce((a,z)=>a+Math.round(Number(z.qty)||0),0);
-  v.lines.forEach((x,j)=>{if(j<i&&x&&x.wk===l.wk&&x.svc&&Number(x.qty)>0)o+=Math.round(Number(x.qty)||0)});
-  const U={};w.wku.forEach(u=>{U[u.n]=u});const ft=fee(l.svc,l.payee),P=[];let m=0,a=0,f=0;
-  for(let n=o+1;n<=o+q;n++){const u=U[n];if(u&&u.p===l.payee&&(u.s===l.svc||(w.wkc&&u.c===w.wkc&&(l.svc===w.svc||l.svc===w.wkns)))){m++;a+=Number(u.a)||0;f+=u.z?ft:Number(u.f)||0;P.push(Number(u.a)||0)}else{a+=tar;f+=ft;P.push(tar)}}
+  const k=l.wk,me=v.id||'\u0001new',rq=x=>Math.round(Number(x)||0),Fm={},Rm={},No={};(v.wkHeld||[]).forEach(z=>{if(z.wk!==k||z.inv===v.id||z.cov)return;const t=z.fr?Rm:Fm;t[z.inv]=(t[z.inv]||0)+rq(z.qty);No[z.inv]=Number(z.no)||0});
+  let o=0;const dm=v.lines.reduce((a,x,j)=>{const n=x&&x.wk===k&&x.svc&&Number(x.qty)>0?rq(x.qty):0;if(j<i)o+=n;return a+n},0),fm=(v.fr||[]).filter(z=>z.wk===k).reduce((a,z)=>a+rq(z.qty),0);
+  const L=Object.keys(Fm).map(h=>({h,d:Fm[h],keep:1,no:No[h]}));L.push({h:me,d:dm,keep:1,no:v.id?Number(v.no)||0:Infinity});L.sort((a,b)=>a.no-b.no);
+  const H=L.filter(x=>x.d>0).concat(Object.keys(Rm).map(h=>({h:'f:'+h,d:Rm[h],keep:1,no:No[h]})).sort((a,b)=>a.no-b.no),fm?[{h:'f:'+me,d:fm,keep:1}]:[]);
+  const U={};w.wku.forEach(u=>{U[u.n]=u});const ns=(fiAsg(U,H)[me]||[]).slice(o,o+q),ft=fee(l.svc,l.payee),P=[];let m=0,a=0,f=0;
+  ns.forEach(n=>{const u=U[n];if(u&&u.p===l.payee&&(u.s===l.svc||(w.wkc&&u.c===w.wkc&&(l.svc===w.svc||l.svc===w.wkns)))){m++;a+=Number(u.a)||0;f+=u.z?ft:Number(u.f)||0;P.push(Number(u.a)||0)}else{a+=tar;f+=ft;P.push(tar)}});
   return m?{a,f,p:P.every(x=>x===P[0])?P[0]:Math.round(a/q)}:null};
 const fiFree=(k,skip)=>{const v=FIN.inv,w=fiW(k);if(!w)return 0;const o=(v.wkHeld||[]).filter(z=>z.wk===k&&z.inv!==v.id).reduce((a,z)=>a+(Number(z.qty)||0),0),m=v.lines.reduce((a,l,i)=>a+(i!==skip&&l.wk===k?Number(l.qty)||0:0),0)+(v.fr||[]).filter(z=>z.wk===k).reduce((a,z)=>a+(Number(z.qty)||0),0);return Math.max(0,(Number(w.qty)||0)-o-m)};
 function fiWkSel(l,i){const v=FIN.inv;if(!v||!v.wkOn)return '';const cur=l.wk?fiW(l.wk):null,gone=!!l.wk&&!cur,f=cur?fiFree(l.wk,i):0,over=cur&&(Number(l.qty)||0)>f;
@@ -108,7 +114,9 @@ async function fiSave(t){fiRead();const v=FIN.inv;for(const p of v.pays){if(p.ki
   catch(e){finIMsg(e.message,1)}finally{t.disabled=false}}
 document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset)return;const i=+t.dataset.i;
   if(t.dataset.fil==='wk'){fiRead();const l=FIN.inv.lines[i];if(!l)return;const w=fiW(t.value);if(!t.value){delete l.wk;delete l.wkn}else if(w){l.wk=w.wk;l.wkn=w.wkn;l.why=w.why;if(!l.svc){Object.assign(l,{svc:w.svc,payee:w.payee,init:w.init,fee0:w.fee0,price:w.price,amtFix:w.amtFix,qty:Math.max(1,Math.min(Number(w.qty)||1,fiFree(w.wk,i)||1))})}}fiDraw();return}
-  if(t.dataset.fil){fiRead();const l=FIN.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){l.svc=t.value;l.price=undefined;delete l.amtFix}else if(t.dataset.fil==='qty'){l.qty=Number(toEn(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=mvv(t.value);else if(t.dataset.fil==='price'){l.price=mvv(t.value);delete l.amtFix}else l[t.dataset.fil]=t.value;fiDraw();return}
+  if(t.dataset.fil){fiRead();const l=FIN.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){l.svc=t.value;l.price=undefined;delete l.amtFix}else if(t.dataset.fil==='qty'){const C=FIN.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=(a,b)=>((C.fees||[]).find(z=>z.svc===a&&z.payee===b)||{}).amount||0,ua=l.wk&&!fiNil(l.amtFix)&&!fiNil(l.price)?fiUA(l,i,Number(s.price)||0,fee):null;
+    if(ua&&ua.a===Number(l.amtFix))l.price=undefined;/* audit2 money W10: the stored unit price of a line that was exactly its recorded units is no typed price — a new quantity takes its units' recorded amounts (as the server does) */
+    l.qty=Number(toEn(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=mvv(t.value);else if(t.dataset.fil==='price'){l.price=mvv(t.value);delete l.amtFix}else l[t.dataset.fil]=t.value;fiDraw();return}
   if(t.dataset.fip){fiRead();const p=FIN.inv.pays[i];if(!p)return;const k=t.dataset.fip;if(k==='amount')p.amount=mvv(t.value);else if(k==='due')p.dueJ=t.value.trim();else p[k]=t.value;if(k==='kind')fiDraw();else fiDraw();return}
   if(t.id==='fi_day'&&FIN.inv.plan&&FIN.inv.wkOn!==undefined){const v=FIN.inv,d0=v.day;fiRead();if(v.day!==d0){fiSuggest(true,true).then(()=>{if(FIN.inv===v&&v.id&&(v.lines.some(l=>l.wk)||(v.fr||[]).length))finIMsg('تاریخ صورتحسابی که ردیف‌هایش به کارهای یک روز وصل‌اند عوض نمی‌شود؛ برای روز دیگر صورتحساب تازه ثبت کنید، یا اول همه‌ی ردیف‌ها را «بدون کار (خدمت اضافه)» کنید و علامت‌های رایگان را بردارید.',1)})}return}/* audit2 money W1: the works of the new day */
   if(t.id==='fi_pn'||t.id==='fi_dc'||t.id==='fi_dd'||t.id==='fi_pt'){fiRead();fiDraw()}});
