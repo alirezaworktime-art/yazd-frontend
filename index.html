@@ -1859,7 +1859,7 @@ body[data-role="manager"] #viewInv [data-iseg]:not([data-iseg="rep"]):not([data-
 .m5bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.m5bar .f{min-width:220px}
 tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
 .m5one{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
-.m1k{grid-template-columns:repeat(5,1fr)}@media (max-width:900px){.m1k{grid-template-columns:repeat(2,1fr)}}
+.m1k{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.m1k{grid-template-columns:repeat(2,minmax(0,1fr))}}.m1k .kpi{min-width:0}.m1k .kpi b{overflow-wrap:anywhere} /* audit2 money W8: a long amount (a profit in billions) wraps inside its tile — never a side scroll on a phone */
 /* ---------- m6: ---------- */
 .fx2dpy button[data-dpc]{color:var(--danger,#b42318)}
 /* ---------- m7: ---------- */
