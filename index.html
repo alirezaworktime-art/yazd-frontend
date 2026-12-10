@@ -2522,6 +2522,15 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 }
 @media (max-width:480px){.rcmsum>div:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:560px){.rcmht{table-layout:fixed}.rcmht th,.rcmht td{overflow-wrap:anywhere;padding:4px 3px}.rcmht th:nth-child(1),.rcmht td:nth-child(1){width:22%}.rcmht th:nth-child(3),.rcmht td:nth-child(3){width:14%}.rcmht th:nth-child(4),.rcmht td:nth-child(4){width:24%;white-space:normal}.rcmht td.rcmnt{max-width:none}}
+/* nt3: notes in every cartable */
+.nt3b{white-space:nowrap}.nt3b.has{border-color:var(--accent,#1d7c73);color:var(--accent,#1d7c73);font-weight:600}
+.nt3r{display:inline-block;padding:0 7px;border-radius:999px;background:var(--line,#eef2f7);color:var(--muted,#556);font-size:.74rem;line-height:1.6;white-space:nowrap}
+input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
+.nt3res{display:flex;flex-direction:column;gap:6px}
+.nt3row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line,#dfe5ef);border-radius:12px;background:var(--card,#fff);font:inherit;cursor:pointer;min-width:0}
+.nt3row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nt3row small{color:var(--muted,#667);white-space:nowrap}
+.nt3row:hover{border-color:var(--accent,#1d7c73)}
+#nt3Sheet .pk3n{margin:0}
 </style>
 </head>
 <body>
@@ -7073,7 +7082,7 @@ const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
 const mqLate=a=>{if(!a.time)return 0;const n=tehNow(),t=+a.time.slice(0,2)*60+ +a.time.slice(3);return n-t};
 const tel=p=>p?`<a class="btn sm ghost" href="tel:${esc(toEn(p))}">تماس</a>`:'<span class="pill settle">بدون شماره</span>';
-const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost" type="button" data-ntadd="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیح برای این بیمار (تایپی یا با قلم)" aria-label="توضیح برای ${esc(name||'بیمار')}">📝</button>`:''}`:'';
+const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name||'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>`:''}`:'';
 /* one row of the queue: {c:color key, name, why, w (sort weight, higher first), act (html of the main button), extra (html)} */
 /* mqItems: base + pa5 (re-implant within a week) + perf1 (cap) */
 function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery','surgdone','surgpart','waiting','reviewing','consult','consulting'].includes(x.queue)).map(x=>x.id));
@@ -9656,8 +9665,8 @@ async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
   btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:fxBy()});fxClose('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
 /* ntItem — finance/nt2 (writer and recipients) replaced the first archive/fx1 version */
-function ntItem(n) { const can = FXW[ROLE]; let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
-  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
+function ntItem(n) { const can = FXW[ROLE] && (ROLE === 'manager' || !n.role || n.role === ROLE); let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
+  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${n.role && ROLE_LBL[n.role] && (n.author || n.by) ? ' <span class="nt3r">' + esc(nt3Cart(n.role)) + '</span>' : ''}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
 function ntSection(id,j){const N=(j.notes||[]).slice().reverse(),all=PF&&PF.ntAll,show=all?N:N.slice(0,3);
   return `<section class="fxnotes" aria-label="توضیحات"><div class="fxn-top"><h3 class="pf-h">توضیحات${N.length?' <small>('+fa(N.length)+')</small>':''}</h3>${FXW[ROLE]?`<button class="btn sm" type="button" data-ntadd="${esc(id)}">+ توضیح</button>`:''}</div>
    ${N.length?show.map(ntItem).join(''):'<p class="note">هنوز توضیحی ثبت نشده.'+(FXW[ROLE]?' برای هر مرحله (روی نام مرحله در نوار بالا بزنید) می‌توانید تایپی یا با قلم توضیح بنویسید.':'')+'</p>'}
@@ -15838,6 +15847,57 @@ async function rcmJSave(btn) { const m = $('rjMsg'), bad = x => { m.className = 
   catch (err) { bad(err.message); btn.disabled = false } }
 /* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });
+</script>
+<script>/* ---------- nt3 (owner, 2026-12-10): «بخش توضیحات در تمام کارتابل‌ها برای تمام نقش‌ها»
+   (1) every role writes notes (FXW): manager, storekeeper and lab too; each note shows its writer, time and the cartable it came from (nt3Cart);
+       «ویرایش» only on the notes of this cartable (the manager: all) — the server checks the same.
+   (2) personal account: the writer box holds that account's name and is locked (the server sets it anyway); shared role password: typed, as before.
+   (3) every patient card with a «پرونده» button gets «📝 توضیحات (n)» (fileBtn in surgery/queue.js, plus any card .acts holding a [data-file] button):
+       it opens the notes sheet of that patient — the list (writer, time, cartable) and «+ توضیح» (the note sheet; its text box has the stt1 microphone).
+   (4) the storekeeper: a «توضیحات بیمار» tile — patient search (name or file number), then the same notes sheet.
+   The lab keeps its own notes panel on the order (pk3); the server sends the lab only lab notes, a plain employee only for his own orders. ---------- */
+FXW.manager = 1; FXW.inventory = 1; FXW.lab = 1;
+const NT3_CART = { staff: 'پذیرش', doctor: 'طرح درمان', consultant: 'مشاور', surgery: 'جراحی و پروتز', lab: 'لابراتوار', inventory: 'انبار', manager: 'مدیر', accountant: 'حسابدار' };
+function nt3Cart(r) { return 'کارتابل ' + (NT3_CART[r] || ROLE_LBL[r] || r) }
+var NT3 = { n: {}, at: {}, busy: false, again: false };
+/* (2) the writer box */
+{ const _o = ntOpen; ntOpen = async function (plan, o) { const r = await _o.apply(this, arguments);
+  try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
+  try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
+  return r } }
+/* (3) the card button and its count */
+function nt3Btn(id, name) { return `<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name || '')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name || 'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>` }
+function nt3Paint(b) { const n = NT3.n[b.dataset.nt3], c = b.querySelector('.nt3c'); const v = n ? ' (' + fa(n) + ')' : ''; if (c && c.textContent !== v) c.textContent = v; b.classList.toggle('has', !!n) }
+async function nt3Load() { if (!ROLE || ROLE === 'lab') return; if (NT3.busy) { NT3.again = true; return }
+  const now = Date.now(), ids = [...new Set([...document.querySelectorAll('[data-nt3]')].map(b => b.dataset.nt3).filter(id => id && !(NT3.at[id] > now - 60000)))].slice(0, 400);
+  document.querySelectorAll('[data-nt3]').forEach(nt3Paint); if (!ids.length) return;
+  NT3.busy = true; try { const r = await api('nt3', { op: 'counts', ids }, { prio: 'bg', timeout: 15000 }); ids.forEach(id => { NT3.n[id] = (r.n || {})[id] || 0; NT3.at[id] = Date.now() }); document.querySelectorAll('[data-nt3]').forEach(nt3Paint) }
+  catch (e) { } finally { NT3.busy = false; if (NT3.again) { NT3.again = false; setTimeout(nt3Load, 300) } } }
+function nt3Scan() { if (!ROLE || !FXW[ROLE]) return;
+  document.querySelectorAll('.acts [data-file]').forEach(f => { const a = f.closest('.acts'); if (!a || a.closest('.sheet,button,#pfSheet') || a.querySelector('[data-nt3]')) return; const id = f.dataset.file; if (!id) return; a.insertAdjacentHTML('beforeend', nt3Btn(id, f.dataset.fname || '')) });
+  nt3Load() }
+{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(nt3Scan, 250) }).observe(document.body, { childList: true, subtree: true }) }
+/* the notes sheet */
+function nt3Open(plan, name) { if (!plan) return;
+  fxSheet('nt3Sheet', `<h3>توضیحات${name ? ' · ' + esc(name) : ''}</h3><p class="note">هر توضیح با نام نویسنده، زمان و کارتابلی که از آن نوشته شده. برای نوشتن «+ توضیح» را بزنید؛ کنار کادر متن، میکروفون برای گفتن هست.</p>
+    ${pk3Panel(plan, PK3_STAGE[ROLE] || '', { name: name || '' })}<div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Sheet" style="flex:1">بستن</button></div>`);
+  const sh = $('nt3Sheet'); if (sh && sh.nextElementSibling) document.body.appendChild(sh);
+  const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; pk3Fill(sec, true) } }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Open(t.dataset.nt3, t.dataset.ntn || '') }, true);
+/* the count follows a saved / edited / deleted note */
+{ const _a = api; api = function (action, payload) { const r = _a.apply(this, arguments);
+  try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; nt3Load() }).catch(() => { }) } catch (e) { } return r } }
+/* (4) the storekeeper */
+try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
+{ const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }
+function nt3Find() { fxSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
+  <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
+{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
+  t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
+    try { const r = await api('nt3', { op: 'find', q }); if (my !== seq) return; const L = r.items || [];
+      box.innerHTML = L.length ? L.map(x => `<button type="button" class="nt3row" data-nt3="${esc(x.id)}" data-ntn="${esc(x.name)}"><b>${esc(x.name || '—')}</b><small>${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}</small></button>`).join('') : '<p class="note">بیماری با این مشخصات پیدا نشد.</p>' }
+    catch (err) { if (my === seq) box.innerHTML = `<p class="msg err">${esc(err.message)}</p>` } }, 300) }) }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.htile[data-tile="nt3"]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Find() }, true);
 </script>
 </body>
 </html>
