@@ -80,7 +80,15 @@ const fiUA=(l,i,tar,fee)=>{const v=FIN.inv,w=l&&l.wk?fiW(l.wk):null,q=Math.round
   const H=L.filter(x=>x.d>0).concat(Object.keys(Rm).map(h=>({h:'f:'+h,d:Rm[h],keep:1,no:No[h]})).sort((a,b)=>a.no-b.no),fm?[{h:'f:'+me,d:fm,keep:1}]:[]);
   /* audit2 money W17 (D1): a unit THIS form held on a tooth its work no longer does follows that tooth to this work once the form releases it (its line
      relinked here, or its free mark taken off) — at its recorded amount and the share it will take (wkf), exactly as the server saves it */
-  const WF=v.id?(Array.isArray(w.wkf)?w.wkf:[]).filter(u=>u&&u.inv===v.id&&(/^f:/.test(String(u.h))?!(v.fr||[]).some(z=>z&&z.wk===u.k&&Number(z.qty)>0):!v.lines.some((x,j)=>x&&x.wk===u.k&&x.svc&&Number(x.qty)>0&&hl(x,j)===u.h))):[];
+  /* audit2 money W18 (verifier round 17, Q1): released also when the line keeps FEWER units than it held — a holder keeps its own units lowest number
+     first up to its quantity (the server's wkPlace): a held unit on a gone tooth beyond that goes itself (its own amount); a kept one swaps teeth with a
+     released unit (the holder's latest first), which then follows the tooth with ITS recorded amount and share (wkf hu) — exactly as the server saves it */
+  const dOf=u=>/^f:/.test(String(u.h))?(v.fr||[]).reduce((a,z)=>a+(z&&z.wk===u.k?rq(z.qty):0),0):v.lines.reduce((a,x,j)=>a+(x&&x.wk===u.k&&x.svc&&Number(x.qty)>0&&hl(x,j)===u.h?rq(x.qty):0),0);
+  const AW=(v.works||[]).reduce((a,x)=>a.concat(Array.isArray(x.wkf)?x.wkf:[]),[]);
+  const fol=u=>{const d=dOf(u),HU=Array.isArray(u.hu)?u.hu:null,i=HU?HU.findIndex(x=>x.n===u.n):-1;if(!HU||i<0)return d<=0?u:null;if(i>=d)return u;
+    const O=AW.filter(x=>x&&x.inv===u.inv&&x.h===u.h&&x.k===u.k),on=new Set(O.map(x=>x.n)),KO=O.filter(x=>{const p=HU.findIndex(y=>y.n===x.n);return p>=0&&p<d}).map(x=>x.n).sort((p,q)=>p-q),r=KO.indexOf(u.n);
+    const RN=HU.slice(d).filter(x=>!on.has(x.n)).sort((p,q)=>q.n-p.n),x=r>=0?RN[r]:null;return x?Object.assign({},u,{a:x.a,f:x.f,g:x.g,z:x.z,s:x.s,c:x.c}):null};
+  const WF=v.id?(Array.isArray(w.wkf)?w.wkf:[]).filter(u=>u&&u.inv===v.id).map(fol).filter(Boolean):[];
   if(!WU.length&&!WF.length)return null;
   const U={};WU.forEach(u=>{U[u.n]=u});let mx=WU.reduce((a,u)=>Math.max(a,Number(u.n)||0),0);WF.forEach(u=>{mx++;U[mx]=Object.assign({},u,{n:mx,h:'a'})});const ns=(fiAsg(U,H)[mh]||[]).slice(o,o+q),ft=fee(l.svc,l.payee),P=[];let m=0,a=0,f=0;
   /* W17 (wkuOn): a recorded unit keeps its amount whoever the line pays; the share is its recorded one for that person (g), else today's */
