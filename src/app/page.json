@@ -386,6 +386,15 @@
    "file": "app/styles/reception/rsq1-section-search.css"
   },
   {
+   "file": "app/styles/reception/rcp1-reception-save-close.css"
+  },
+  {
+   "file": "app/styles/finance/rcm1-reception-money.css"
+  },
+  {
+   "file": "app/styles/archive/nt3-notes-every-role.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -1575,6 +1584,30 @@
   },
   {
    "file": "app/scripts/finance/o3s-option-agreed-default-surgery.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/rcp1-reception-save-close-plan-view.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/finance/rcm1-reception-money.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/archive/nt3-notes-every-role.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/who1-recorder.js"
   },
   {
    "raw": "</script>\n</body>\n</html>\n"

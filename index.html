@@ -2447,6 +2447,103 @@ html.stt1on textarea:not([readonly]):not([disabled]){padding-left:48px!important
 body.rsqon #rAll .rsqx,body.rsqon #rAll .tileEmpty{display:none!important}
 body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 .rsearch .qres .rsqh{font-size:.8rem;color:var(--muted);padding:4px 6px 2px}
+/* rcp1: «ثبت شد» over a saved sheet before it closes; the read-only plan pages; the duplicate national id / mobile question */
+.sheet>.rcpok{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:var(--surface);border-radius:18px;padding:18px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:rcpIn .16s ease-out}
+.sheet>.rcpok i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:800;line-height:1}
+.sheet>.rcpok b{font-size:1.06rem;font-weight:800}
+.sheet.rcpbusy>.in{pointer-events:none}
+@keyframes rcpIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.rcppl{display:flex;flex-direction:column;gap:12px;min-height:120px}
+.rcppl img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:zoom-in}
+.rcppl.zm{overflow-x:auto}.rcppl.zm img{width:200%;max-width:none;cursor:zoom-out}
+.rcp1box{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rcp1q{margin:0;font-size:1rem;line-height:1.9}
+.rcp1more{margin:0;padding-inline-start:22px}
+.rcp1old{align-self:flex-start;margin-top:6px}
+/* rcm1: reception money (badges, «تعیین تکلیف مالی» top box, difference, re-implant, history, joint sheet) */
+.rcmb{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:middle}
+.rcmb.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
+.rcmb.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
+.rsec.rcmoff{display:none!important}
+.rcmtop{margin:8px 0 12px;display:flex;flex-direction:column;gap:10px}
+.rcmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);min-width:0}
+.rcmsum span{font-size:12px;color:var(--muted,#666)}
+.rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
+.rcmsum>div.d b{color:#a3261b}.rcmsum>div.c b{color:#1d6b38}
+.rcmjb{margin:0}
+.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
+.rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
+.rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
+.rcmwhy,.rcmses{margin:4px 0;padding-inline-start:20px}
+.rcmwhy li,.rcmses li{margin:2px 0;line-height:1.8}
+.rcmwarn{margin-top:6px}
+.rcmredo{padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ddd);display:flex;flex-direction:column;gap:8px}
+.rcmrr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.rcmrr .rcmrt{flex:1 1 100%}
+.rcmrr .f{flex:1 1 140px;margin:0}
+.rcmrr .seg{display:inline-flex;border:1px solid var(--line,#ccc);border-radius:8px;overflow:hidden}
+.rcmrr .seg button{border:0;background:transparent;padding:6px 12px;font:inherit;cursor:pointer;min-height:36px}
+.rcmrr .seg button[aria-pressed="true"]{background:var(--accent,#1f6feb);color:#fff}
+.rcmrr .seg button:disabled{opacity:.55;cursor:not-allowed}
+.rcmh{border:1px solid var(--line,#ddd);border-radius:10px;padding:6px 10px}
+.rcmh summary{cursor:pointer;font-weight:700;padding:4px 0}
+.rcmh .tblw,.rcmJ .tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rcmht,.rcmjt{width:100%;border-collapse:collapse;font-size:13px}
+.rcmht th,.rcmht td,.rcmjt th,.rcmjt td{padding:5px 6px;border-bottom:1px solid var(--line,#eee);text-align:start;vertical-align:top}
+.rcmht td.tnum,.rcmjt td.tnum{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rcmht tr.bad td{color:#a3261b}.rcmht tr.rf td{color:#6a4c00}
+.rcmht td.rcmnt{font-size:12px;color:var(--muted,#666);max-width:220px;overflow-wrap:anywhere}
+.rcmjt td.d{color:#a3261b}.rcmjt td.c{color:#1d6b38}.rcmjt tr.tot td{font-weight:700}
+.rcmg{font-size:11px;padding:0 6px;border-radius:999px;background:#eef2ff;color:#2c3e91;white-space:nowrap}
+.rcmhs{display:block;margin-top:8px}
+.rcmcq{margin-top:10px}
+.rcmcq .grp{font-weight:700;margin-bottom:4px}
+.rcmcts{min-width:0}
+#rcmJSheet .rjrow{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
+#rcmJSheet .rjh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#rcmJSheet .rjsh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#ddd)}
+#rcmJSheet .rjsh .f{flex:1 1 160px;margin:0}
+#rcmJSheet .rjshb{flex:1 1 160px;padding-bottom:8px}
+#rcmJSheet .rjfound{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+#rcmJSheet .rjpick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;cursor:pointer}
+@media (max-width:480px){.rcmsum{grid-template-columns:1fr 1fr}.rcmsum b{font-size:14px}.rcmht{font-size:12px}}
+/* the cheque table of «تعیین تکلیف مالی» never runs out of the sheet: narrower cells on desktop, one card per cheque on a phone */
+#pcSheet #pcList{max-width:100%}
+#pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
+#pcSheet #pcList table.cqt td input.id1no{width:110px}
+#pcSheet #pcList table.cqt td input.price{width:115px}
+#pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
+#pcSheet .rcmcts{min-width:0;width:88px}
+.rcmcq .grp{font-size:15px}
+@media (max-width:640px){
+  #pcSheet #pcList table.cqt,#pcSheet #pcList table.cqt tbody{display:block;width:100%}
+  #pcSheet #pcList table.cqt thead{display:none}
+  #pcSheet #pcList table.cqt tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}
+  #pcSheet #pcList table.cqt td{display:block;border:0;padding:0;text-align:start;min-width:0}
+  #pcSheet #pcList table.cqt td:nth-child(1){grid-column:1/2;font-weight:700}
+  #pcSheet #pcList table.cqt td:nth-child(1)::before{content:"چک "}
+  #pcSheet #pcList table.cqt td:nth-child(2){grid-column:2/3;text-align:end;color:var(--muted,#666)}
+  #pcSheet #pcList table.cqt td input,#pcSheet #pcList table.cqt td select,#pcSheet #pcList table.cqt td input.id1no,#pcSheet #pcList table.cqt td input.price,#pcSheet #pcList table.cqt td:nth-child(4) input,#pcSheet .rcmcts{width:100%}
+  #pcSheet #pcList table.cqt td:nth-child(3)::before{content:"مبلغ (تومان)"}
+  #pcSheet #pcList table.cqt td:nth-child(4)::before{content:"سررسید"}
+  #pcSheet #pcList table.cqt td:nth-child(5)::before{content:"شماره چک *"}
+  #pcSheet #pcList table.cqt td.rcmctd::before{content:"نوع چک *"}
+  #pcSheet #pcList table.cqt td:nth-child(n+3)::before{display:block;font-size:12px;color:var(--muted,#666);margin-bottom:2px}
+  #pcSheet #pcList table.cqt td:last-child:not(.rcmctd){grid-column:1/-1;text-align:start}
+  #pcSheet #pcList table.cqt td:last-child:not(.rcmctd)::before{content:none}
+}
+@media (max-width:480px){.rcmsum>div:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:560px){.rcmht{table-layout:fixed}.rcmht th,.rcmht td{overflow-wrap:anywhere;padding:4px 3px}.rcmht th:nth-child(1),.rcmht td:nth-child(1){width:22%}.rcmht th:nth-child(3),.rcmht td:nth-child(3){width:14%}.rcmht th:nth-child(4),.rcmht td:nth-child(4){width:24%;white-space:normal}.rcmht td.rcmnt{max-width:none}}
+/* nt3: notes in every cartable */
+.nt3b{white-space:nowrap}.nt3b.has{border-color:var(--accent,#1d7c73);color:var(--accent,#1d7c73);font-weight:600}
+.nt3r{display:inline-block;padding:0 7px;border-radius:999px;background:var(--line,#eef2f7);color:var(--muted,#556);font-size:.74rem;line-height:1.6;white-space:nowrap}
+input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
+.nt3res{display:flex;flex-direction:column;gap:6px}
+.nt3row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line,#dfe5ef);border-radius:12px;background:var(--card,#fff);font:inherit;cursor:pointer;min-width:0}
+.nt3row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nt3row small{color:var(--muted,#667);white-space:nowrap}
+.nt3row:hover{border-color:var(--accent,#1d7c73)}
+#nt3Sheet .pk3n{margin:0}
 </style>
 </head>
 <body>
@@ -3239,7 +3336,9 @@ function enforceLocks(){if(SURG)return;const c=AS().crw;if(!c)return;let ch=[];[
 function jawBlocked(id,j){const xb=xBlock(id,j);if(xb)return xb;if(!EXG.includes(id))return '';const Ss=SURG?[SURG.s,SURG.plan]:[AS()];if(Ss.some(S=>jawUseOne(S,id,j)))return '';for(const o of EXG){if(o!==id&&Ss.some(S=>jawUseOne(S,o,j)))return SEC[o].t}return ''}
 /* exRefresh: base + pl9 (consultant/pl9-implant-pontic-never-same.js: implant / pontic redraw each other; also on surgery day) */
 function exRefresh(sid){if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec(sid);if(EXG.includes(sid))EXG.forEach(o=>{if(o!==sid)reSec(o)});if(!SURG){const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(SEC[o])reSec(o)})}}
-  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { }}
+  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { }
+  /* gbr1: surgery day — a tapped GBR tooth redraws the section, so «تعداد GBR استفاده‌شده روی هر دندان» (pl9) shows for it; a tooth taken off drops its count */
+  try { if (SURG && !SURG.arc && sid === 'gbr') { const s = SURG.s.gbr; if (s && s.icnt) Object.keys(s.icnt).forEach(k => { if (k.startsWith('gn:') && !(s.sel || {})[k.slice(3)]) delete s.icnt[k] }); reSec('gbr') } } catch (e) { }}
 function toothBtn(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
   /* + pl9 (consultant/pl9-implant-pontic-never-same.js): a tooth is either an implant or a pontic (the disabled button above never changes) */
   try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h}
@@ -4102,16 +4201,16 @@ function rcEdit(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN
 async function rcSend(t){{
   const m = $('rcMsg'), ph = toEn(($('rc_phone') || {}).value || '').replace(/\D/g, ''), np = $('rc_nophone') && $('rc_nophone').checked;
   if (!np && !ID1_PH.test(ph)) { m.className = 'msg err'; m.textContent = 'شماره موبایل بیمار را وارد کنید (۰۹ و ۹ رقم)؛ اگر موبایل ندارد، «موبایل ندارد» را بزنید.'; try { $('rc_phone').focus() } catch (e) { } return }
-  if (!RC_EDIT && !RC_REOPEN) { const h = id1Hit(); if (h) { const same = await uxAsk({ title: 'کد ملی تکراری', msg: `«${h.name}»${h.phone ? ' · ' + faD(h.phone) : ''}${h.jalali ? ' · تأیید ' + h.jalali : ''} قبلاً پرونده دارد. همان بیمار است؟`, ok: 'بله، همان بیمار (پرونده‌ی قبلی)', cancel: 'نه، بیمار جدید' });
-    if (same) { const nm = $('rc_name').value.trim(), p2 = $('rc_phone').value; await sendToDoctor(h.id, h.name || nm, h.phone || p2); const mm = $('rcMsg'); if (mm) { mm.className = 'msg'; mm.textContent = (mm.textContent ? mm.textContent + ' ' : '') + 'پرونده‌ی قبلی باز شد؛ دوباره «ارسال» را بزنید.' } return } } } }
+  /* rcp1 (owner 2026-12-10): a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes */
+  t._rcpDup = 0; if (!RC_REOPEN && !RC_PREV) { if (t.disabled) return; t.disabled = true; let h; try { h = await rcp1Hit() } finally { t.disabled = false } if (h) { const a = await rcp1Ask(h, !RC_EDIT); if (a === 'old') { await rcp1Old(h); return } if (!a) return; t._rcpDup = 1 } } }
   try{if(t&&!t._uxOk){const nm=($('rc_name')&&$('rc_name').value||'').trim(),ph=toEn(($('rc_phone')&&$('rc_phone').value)||'').replace(/[\s\-()]/g,'');
   if(!nm&&!ph){const ok=await uxConfirm('نام و شماره‌ی موبایل خالی است. بیمار بدون نام و بدون شماره به کارتابل پزشک فرستاده شود؟','ارسال بدون نام',false,'بیمار بدون نام');if(!ok){$('rc_name').focus();return}}
   else if(ph&&!/^(\+98|0098|98)?0?9\d{9}$/.test(ph)){const ok=await uxConfirm('شماره‌ی موبایل «'+faD(ph)+'» درست به نظر نمی‌رسد (باید ۱۱ رقم و با ۰۹ شروع شود). با همین شماره ثبت شود؟','ثبت با همین شماره',false,'شماره‌ی موبایل');if(!ok){$('rc_phone').focus();return}}}}catch(e){}
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||''});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
-    m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();$('rcSheet').hidden=true;RTAB='ex';renderRecepBar();pollQ(true)}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+    m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
   if(ROLE==='surgery'&&x){/* sgo1: the patient stays in the open-patients bar (consultant/m57a.js) */const tab=()=>{try{if(SURG&&SURG.id===id){m57Add(id,(SURG.rec&&SURG.rec.h&&SURG.rec.h.name)||x.name);m57Bar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
@@ -4983,7 +5082,7 @@ async function apSave(t){const m=$('apMsg');if(AP.free){AP.name=($('ap_name').va
   const a={plan:AP.plan,name:AP.name,phone:AP.phone,day:AP.day,time:$('ap_time').value,dur:$('ap_dur').value,kind:AP.kind,doc:$('ap_doc').value,note:$('ap_note').value.trim(),by:($('rc_asst')||{}).value||'',onl:AGRP.sg.includes(AP.kind)?($('ap_onl').checked?'1':'0'):''};
   if(!a.name&&a.plan){try{const nm=await fx7aAskName(a.plan);if(nm)a.name=AP.name=nm}catch(e){m.className='msg err';m.textContent=e.message;return}if(!a.name){m.className='msg err';m.textContent='برای گرفتن نوبت، نام بیمار لازم است؛ نام را در همین پنجره بنویسید.';return}}if(!a.name){m.className='msg err';m.textContent='بیمار را انتخاب کنید.';return}if(!a.day){m.className='msg err';m.textContent='تاریخ را درست وارد کنید.';return}if(!a.time){m.className='msg err';m.textContent='ساعت را انتخاب کنید.';return}
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';if(!t.dataset.sid)t.dataset.sid=uuid();
-  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;$('apSheet').hidden=true;
+  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;rcpDone('apSheet');
     toast(`نوبت ${AKL[a.kind]} ${a.name}: ${wDay(a.day)} ${jDay(a.day)} ساعت ${faD(a.time)}`);CAL.sel=a.day;CAL.start=weekStart(a.day);if(!$('viewCal').hidden)loadCal();pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
@@ -5041,9 +5140,9 @@ function pfPays(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),e
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
   h+=P.length?P.map(p=>{const s=PAY_ST[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
     return `<div class="prow"><div><span class="amt">${fa(p.amount)}</span> <span class="note">${PAY_K[p.kind]||p.kind}${p.part?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
-      <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(jDay(p.due))}</span>${p.no?' · شماره '+esc(faD(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(jd(p.at))+(p.pos?' · کارتخوان '+esc(posName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}</div></div>
+      <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(jDay(p.due))}</span>${p.no?' · شماره '+esc(faD(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(jd(p.at))+(p.pos?' · کارتخوان '+esc(posName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}${wrN(p.wrec)?' · ثبت: '+esc(wrN(p.wrec)):''}</div></div>
       <div class="acts"><span class="pill ${s[0]}">${s[1]}${late?' (گذشته)':''}</span>${ed&&p.kind==='chq'&&p.st!=='ok'?`<button class="btn sm" type="button" data-pyst="ok" data-pid="${esc(p.id)}">وصول شد</button>`:''}${ed&&p.kind==='chq'&&p.st==='wait'?`<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="${esc(p.id)}">برگشت خورد</button>`:''}${ed&&p.kind==='chq'?`<button class="btn sm ghost" type="button" data-chqp="${esc(p.id)}">🖨 چاپ چک</button>`:''}${ed?`<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">حذف</button>`:''}</div></div>`}).join(''):'<div class="empty">هنوز پرداختی ثبت نشده.</div>';
-  (j.refunds||[]).forEach(x=>{h+=`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">استرداد به بیمار</span><div class="meta">${x.st==='paid'?'پرداخت شد '+esc(jt(x.paidAt))+' · '+(RF_M[x.method]||'')+(x.paidBy?' · '+esc(x.paidBy):''):'ثبت '+esc(jt(x.at))+(x.by?' · '+esc(x.by):'')}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${x.st==='paid'?'<span class="pill done">پرداخت شد</span>':(ROLE==='consultant'||ROLE==='accountant')?rfBtns(x.id):'<span class="pill wait">در انتظار پرداخت</span>'}</div></div>`});
+  (j.refunds||[]).forEach(x=>{h+=`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">استرداد به بیمار</span><div class="meta">${x.st==='paid'?'پرداخت شد '+esc(jt(x.paidAt))+' · '+(RF_M[x.method]||'')+(x.paidBy?' · '+esc(x.paidBy):''):'ثبت '+esc(jt(x.at))+(wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):'')}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${x.st==='paid'?'<span class="pill done">پرداخت شد</span>':(ROLE==='consultant'||ROLE==='accountant')?rfBtns(x.id):'<span class="pill wait">در انتظار پرداخت</span>'}</div></div>`});
   if(ed&&P.some(p=>p.kind==='chq'))h+=`<div class="btns"><button class="btn sm ghost" type="button" data-chqr>🖨 چاپ رسید چک‌های بیمار</button><button class="btn sm ghost" type="button" data-chqp="">🖨 چاپ چک تازه</button></div>`;
   if((ROLE==='consultant'||ROLE==='staff')&&(r.status==='confirmed'||r.status==='modified')&&N.rest>0)h+=`<div class="btns"><button class="btn sm main" type="button" data-p4rest="${esc(j.id||r.id||'')}">${ROLE==='staff'?'تعیین تکلیف مالی':'دریافت مانده‌ی نقد و چک‌ها'}</button></div>`;
   h+=`<div class="btns"><button class="btn sm" type="button" data-chqplan="1">🖨 چک‌های این بیمار (مبلغ و تاریخ خودکار)</button></div>`;
@@ -5921,7 +6020,7 @@ function renderUsers(){const U=UA.users,e=UA.edit||{};
   const us=[...new Set(U.map(u=>u.name))];$('ua_fuser').innerHTML='<option value="">همه</option>'+us.map(n=>`<option${UA.f.user===n?' selected':''}>${esc(n)}</option>`).join('');
   $('ua_fact').innerHTML='<option value="">همه‌ی کارها</option>'+Object.keys(ACT_L).map(k=>`<option value="${k}"${UA.f.act===k?' selected':''}>${esc(ACT_L[k])}</option>`).join('');
   $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(ACT_L[r.action]||r.action)}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
-    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.user||'رمز مشترک')}</b> · ${esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
+    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.who||r.user||'رمز مشترک')}</b>${r.wk==='r'?'':' · '+esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabUsers'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('users');return}
   if(t.dataset.uedit){UA.edit=UA.users.find(u=>u.id===t.dataset.uedit)||null;renderUsers();$('ua_name').focus();return}
@@ -5981,8 +6080,8 @@ function rxDoc(name,items){const ph=SET.phone?esc(faD(SET.phone)):'',d=todayJ();
   ${items.map(x=>`<h2>${x.kind==='rx'?'℞ ':''}${esc(x.title)}</h2><${x.kind==='rx'?'ol class="rx"':'ul'}>${String(x.text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join('')}</${x.kind==='rx'?'ol':'ul'}>`).join('')}
   ${items.some(x=>x.kind==='rx')?'<div class="sg">مهر و امضای پزشک</div>':''}<div class="ft"><span>${ph?'تلفن کلینیک: '+ph:''}</span><span>در صورت خونریزی شدید، تب یا تورم رو به افزایش تماس بگیرید.</span></div></body></html>`}
 /* rxOpen — p5 base + archive/ui.js (reception: after printing from the discharge list, refresh so the row turns green) */
-async function rxOpen(pid,name){const s=mkSheet('rxSheet',`<h3>دستور بعد از جراحی و نسخه · ${esc(name||'')}</h3><div id="rxPick"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="rxMsg"></div>
-  <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="rxGo">ثبت در پرونده و چاپ</button><button class="btn ghost" type="button" id="rxClose">بستن</button></div>`);s.hidden=false;RX.give={pid,name};
+async function rxOpen(pid,name){const s=mkSheet('rxSheet',`<h3>${ROLE==='staff'?'تحویل دستور بعد از جراحی و نسخه':'دستور بعد از جراحی و نسخه'} · ${esc(name||'')}</h3><div id="rxPick"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="rxMsg"></div>
+  <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="rxGo">${ROLE==='staff'?'ثبت تحویل در پرونده':'ثبت در پرونده و چاپ'}</button><button class="btn ghost" type="button" id="rxClose">بستن</button></div>`);s.hidden=false;RX.give={pid,name};
   try{const j=await api('rxGet');RX.tpl=j.tpl;const T=j.tpl;
     $('rxPick').innerHTML=(T.approved?'':'<div class="msg err">پزشک هنوز قالب‌ها را تأیید نکرده؛ از پزشک بخواهید یک بار بخش «نسخه‌ها» را بازبینی و ذخیره کند.</div>')+
       (T.items||[]).map(x=>`<label class="agree rxp"><input type="checkbox" data-rxpick="${esc(x.id)}"${T.approved&&(x.kind==='rx'||/ایمپلنت/.test(x.title))?' checked':''}${T.approved?'':' disabled'}> <span><b>${esc(x.title)}</b> <small class="note">${esc(rxKL[x.kind])}</small></span></label>`).join('');
@@ -5997,7 +6096,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='sdRx'&&SD){rxOpen(SD.pid||SD.rec.id,SD.rec.h&&SD.rec.h.name);return}
   if(t.id==='rxClose'){$('rxSheet').hidden=true;return}
   if(t.id==='rxGo'&&RX.give){const m=$('rxMsg'),ids=[...document.querySelectorAll('[data-rxpick]:checked')].map(i=>i.dataset.rxpick);if(!ids.length){m.className='msg err';m.textContent='دست‌کم یک مورد را انتخاب کنید.';return}
-    t.disabled=true;try{const j=await api('rxGive',{id:RX.give.pid,ids});printHTML(rxDoc(RX.give.name||'',j.items));m.className='msg ok';m.textContent='در پرونده ثبت شد و به پرینتر رفت. بیمار در لینک پرونده‌اش هم آن را می‌بیند.'}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}});
+    t.disabled=true;try{const j=await api('rxGive',{id:RX.give.pid,ids});if(ROLE==='staff'){/* rcp1: reception records what was given, nothing is printed */m.className='msg ok';m.textContent='تحویل نسخه و دستورات در پرونده ثبت شد.';if(!(typeof RX_DIS!=='undefined'&&RX_DIS)){toast(m.textContent);rcpDone('rxSheet')}}else{printHTML(rxDoc(RX.give.name||'',j.items));m.className='msg ok';m.textContent='در پرونده ثبت شد و به پرینتر رفت. بیمار در لینک پرونده‌اش هم آن را می‌بیند.'}}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x)x[t.dataset.rxf]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf==='kind'&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x){x.kind=t.value;renderRx()}}});
 
@@ -6052,7 +6151,7 @@ async function attIpLoad(op,k){try{const j=await api('attIps',op?{op,k,label:op=
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='attBtn'){attOpen();return}
   if(t.id==='attClose'){$('attSheet').hidden=true;return}
-  if(t.dataset.attm){const m=$('attMsg');t.disabled=true;try{await api('attMark',{type:t.dataset.attm});m.className='msg ok';m.textContent=t.dataset.attm==='in'?'ورود ثبت شد.':'خروج ثبت شد.';attLoad()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
+  if(t.dataset.attm){const m=$('attMsg');t.disabled=true;try{await api('attMark',{type:t.dataset.attm});m.className='msg ok';m.textContent=t.dataset.attm==='in'?'ورود ثبت شد.':'خروج ثبت شد.';toast(m.textContent);attLoad();rcpDone('attSheet')}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
   if(t.id==='attIpAdd'){t.disabled=true;await attIpLoad('add');attLoad();return}
   if(t.dataset.attipdel){if(!arm2(t))return;await attIpLoad('del',t.dataset.attipdel);return}});
 
@@ -6875,7 +6974,7 @@ function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const ck=document.createElement('div');ck.className='rsec';ck.dataset.tile='chk';ck.innerHTML='<h3 class="rsh k-ck">نوبت‌های چکاپ و بخیه</h3><div class="rqf" id="raCkF"></div><div class="list" id="raCk"></div>';all.appendChild(ck);
   const un=document.createElement('div');un.className='rsec';un.dataset.tile='unc';un.innerHTML='<h3 class="rsh k-sg">نوبت‌های انکاوری</h3><div class="list" id="raUnc"></div>';all.appendChild(un);
   tag('raPr','pros');tag('raOt','chk');
-  const sd=document.createElement('div');sd.className='rsec';sd.dataset.tile='sdone';sd.innerHTML='<h3 class="rsh k-sg">ترخیص بیماران جراحی‌شده</h3><p class="note">برای هر بیمار نسخه و دستورات را چاپ کنید، تسویه و نوبت بعدی را بررسی کنید و «ترخیص» را بزنید.</p><div class="list" id="sdList"><div class="empty">موردی نیست.</div></div>';all.appendChild(sd);
+  const sd=document.createElement('div');sd.className='rsec';sd.dataset.tile='sdone';sd.innerHTML='<h3 class="rsh k-sg">ترخیص بیماران جراحی‌شده</h3><p class="note">برای هر بیمار تحویل نسخه و دستورات را ثبت کنید، تسویه و نوبت بعدی را بررسی کنید و «ترخیص» را بزنید.</p><div class="list" id="sdList"><div class="empty">موردی نیست.</div></div>';all.appendChild(sd);
   tag('setlList','sdone');tag('bkList','surg');tag('nbList','chk');
   const lr=document.createElement('div');lr.className='rsec';lr.dataset.tile='pros';lr.innerHTML='<h3 class="rsh k-pr">کار لابراتوار آماده است؛ نوبت تست یا تحویل</h3><div class="list" id="lrList"><div class="empty">موردی نیست.</div></div>';all.appendChild(lr);const pi=document.createElement('div');pi.className='rsec';pi.dataset.tile='pros';pi.innerHTML='<h3 class="rsh k-pr">پروتز بی‌نوبت و کار لابراتوار دیرکرده</h3><div class="list" id="piList"><div class="empty">موردی نیست.</div></div>';all.appendChild(pi);
   tag('ucList','unc');tag('bkOld','fol');tag('flList','fol');tag('fuList','fol');tag('fpList','fol');tag('fxColList','fol');
@@ -6889,14 +6988,14 @@ function renderSd(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=docum
     const row=(ok,tx,sub,act)=>`<div class="sdr${ok?' ok':''}"><span class="ck">${ok?'✓':''}</span><div class="tx">${tx}${sub?`<small>${sub}</small>`:''}</div>${act||''}</div>`;
     return `<div class="item sdone" data-sd="${esc(x.id)}"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${fa(x.surgN||0)} جلسه · ${cont?'<b class="late">جراحی ناتمام؛ جلسه‌ی بعد لازم است</b>':'پایان درمان جراحی'}</div>${x.fx4w?`<div class="meta">${fx4wB(x)}</div>`:''}</div><span class="pill ${cont?'cont':'done'}">${cont?'ادامه دارد':'جراحی انجام شد'}</span></div>
       <div class="sdc">
-      ${row(rx,'نسخه و دستورات بعد از جراحی چاپ و تحویل شد',rx?'':'از قالب پزشک، داروها را تیک بزنید و چاپ کنید.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'چاپ دوباره':'چاپ نسخه'}</button>`)}
+      ${row(rx,'نسخه و دستورات بعد از جراحی به بیمار داده شد',rx?'':'از قالب پزشک، داروها و دستورات داده‌شده را تیک بزنید و ثبت کنید؛ چاپ لازم نیست.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'ثبت دوباره':'ثبت تحویل نسخه'}</button>`)}
       ${row(care,'مراقبت‌ها شفاهی توضیح داده شد',`<label class="pwshow" style="margin:0"><input type="checkbox" data-sdcare="${esc(x.id)}"${care?' checked':''}> توضیح دادم</label>`)}
       ${row(!st,st?'تسویه‌ی اختلاف هزینه مانده است':'حساب جراحی تسویه است',st?'در روز جراحی کاری بیشتر یا کمتر از طرح انجام شده.':'',st?`<button class="btn sm" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>`:'')}
       ${row(nx||cont,cont?'جلسه‌ی بعدی جراحی: در «نوبت جراحی» نوبت بدهید':nx?'نوبت چکاپ و کشیدن بخیه ساخته شد':'نوبت چکاپ یا بخیه ثبت نشده',nx&&!cont?'ساعتش را از «چکاپ و بخیه» در روز موعد تعیین کنید.':'',!nx&&!cont?`<button class="btn sm" type="button" data-sdbk="${esc(x.id)}" data-sdn="${esc(x.name)}" data-sdp="${esc(x.phone||'')}">+ نوبت بخیه</button>`:'')}
       </div>
       ${fxSdRow(x)}
       <label class="f full">توضیحات ترخیص<input data-sdnote="${esc(x.id)}" value="${esc((SDC[x.id]||{}).note||'')}" placeholder="مثلاً: همراه دارد، داروها تحویل شد"></label>
-      <div class="acts">${rx?`<button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>`:`<button class="btn" type="button" data-sdall="${esc(x.id)}" data-sdn="${esc(x.name)}"${(care&&!st&&x.fno)?'':' disabled'}>چاپ نسخه و ترخیص</button>`}${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
+      <div class="acts">${rx?`<button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>`:`<button class="btn" type="button" data-sdall="${esc(x.id)}" data-sdn="${esc(x.name)}"${(care&&!st&&x.fno)?'':' disabled'}>ثبت تحویل نسخه و ترخیص</button>`}${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
   try{tidySecs()}catch(e){}}finally{const L=$('sdList');if(L&&!rsqOn()&&SD_TOT>SDCAP&&!L.querySelector('.capmore')){L.dataset.n=SD_TOT;L.insertAdjacentHTML('beforeend',capBtn('sd',SD_TOT,SDCAP))}}}
 const SDC={};
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdcare){SDC[t.dataset.sdcare]=Object.assign(SDC[t.dataset.sdcare]||{},{care:t.checked});renderSd()}});
@@ -6998,7 +7097,7 @@ const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
 const mqLate=a=>{if(!a.time)return 0;const n=tehNow(),t=+a.time.slice(0,2)*60+ +a.time.slice(3);return n-t};
 const tel=p=>p?`<a class="btn sm ghost" href="tel:${esc(toEn(p))}">تماس</a>`:'<span class="pill settle">بدون شماره</span>';
-const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost" type="button" data-ntadd="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیح برای این بیمار (تایپی یا با قلم)" aria-label="توضیح برای ${esc(name||'بیمار')}">📝</button>`:''}`:'';
+const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name||'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>`:''}`:'';
 /* one row of the queue: {c:color key, name, why, w (sort weight, higher first), act (html of the main button), extra (html)} */
 /* mqItems: base + pa5 (re-implant within a week) + perf1 (cap) */
 function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery','surgdone','surgpart','waiting','reviewing','consult','consulting'].includes(x.queue)).map(x=>x.id));
@@ -7122,7 +7221,7 @@ function ffFinBlocks(j,r,sg){const B=[ffTitle('مالی')];const N=payNums(j),P=
     B.push(textBlock('تسویه‌ی جراحی',L))}
   B.push(Object.assign(textBlock('دریافت‌ها و چک‌ها',[]),{keep:true}));
   const rows=P.slice().sort((a,b)=>String(a.kind==='chq'?a.due:a.at).localeCompare(String(b.kind==='chq'?b.due:b.at))).map(p=>{const s=(PAY_ST[p.st]||['',p.st])[1];
-    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40)]});
+    return [p.kind==='chq'?ffDay(p.due):jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),p.part==='s'?'جراحی':p.part==='p'?'پروتز':'—',fa(p.amount||0),s||'—',(c=>{const wr=[wrN(p.wrec)?'ثبت: '+wrN(p.wrec):'',wrN(p.wupd)&&wrN(p.wupd)!==wrN(p.wrec)?'وضعیت: '+wrN(p.wupd):''].filter(Boolean).join(' · ');return wr?(c||'—')+'\n'+wr:c})(ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.bank||'',p.note||''].filter(Boolean).join(' · '),40))]});
   (j.refunds||[]).forEach(x=>rows.push([x.st==='paid'?jd(x.paidAt):jd(x.at),'استرداد به بیمار','—',fa(x.amount||0),x.st==='paid'?'پرداخت شد'+(x.method?' ('+({cash:'نقد',card:'کارت',bank:'بانک'}[x.method]||x.method)+')':''):'در انتظار پرداخت',ffCut(x.note,40)]));
   B.push(ffTbl(rows,[['تاریخ / سررسید',0.15],['نوع',0.13],['پارت',0.11],['مبلغ (تومان)',0.17],['وضعیت',0.17],['شماره · بانک · توضیح',0.27]]));
   return B}
@@ -7134,15 +7233,15 @@ const FF_FAILN=/^(شکست ایمپلنت|ایمپلنت برداشته شد)/;
 function ffSub(t){return {h:58,keep:true,draw(cx,top){T(cx,t,C.R,top+30,{s:23,w:800});cx.fillStyle='#bbb';cx.fillRect(C.L,top+50,C.R-C.L,1.5)}}}
 /* sorted items → blocks: rows next to each other share one table; a surgery session gets its own sub-title, works table and implants */
 function ffFlow(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B.push(ffTbl(rows,FF_COLS));B.push(ffGap(14));rows=[]}};
-  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}`);
+  items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=ffSub(`جلسه‌ی ${fa(x.ses.n||0)} جراحی — ${x.ses.jalali||jd(x.ses.at||x.ses.savedAt)||''}${wrN(x.ses.wrec)?' · ثبت: '+wrN(x.ses.wrec):''}${wrN(x.ses.we)&&wrN(x.ses.we)!==wrN(x.ses.wrec)?' · ویرایش: '+wrN(x.ses.we):''}`);
     sb.forEach((b,i)=>{if(i&&b.h<=60&&sb[i+1])b.keep=true;B.push(b)});B.push(ffGap(14))}else rows.push(x.row)});flush();return B} /* a short label («کارهای انجام‌شده», «ایمپلنت‌ها») stays with its table */
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:ffKey(ss.at||ss.savedAt),ses:ss}));
-  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',g.by||'—','—',ffCut(g.note,40)]}));
+  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
-  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',sg.dis.by||'—',sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
-  if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'چاپ نسخه و دستورات بعد از جراحی','—','—','']});
+  if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
+  if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'تحویل نسخه و دستورات بعد از جراحی','—','—','']});
   if(!I.length)return [];return [ffBreak(),ffTitle('کارهای جراحی')].concat(ffFlow(I))}
 /* ffProsBlocks: prosthesis works — the state, every recorded step (repeats too) and lab order by date; m58a (full long notes of the steps) +
    m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
@@ -7158,8 +7257,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   (p.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(p.nxt)L.push('مرحله‌ی بعد: '+(M61N[p.nxt.st]||p.nxt.st)+' — '+jd(p.nxt.day+'T12:00:00Z'));
   if(L.length)B.push(textBlock('ادامه درمان',L))}catch(e){}
-  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),g.by||'—','ثبت شد',ffCut(g.note,40)]}));
-  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),'—',LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
+  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(g.note,40)]}));
+  labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),wrBy2('',l.wrec),LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));ffFlow(I).forEach(b=>B.push(b))}
   /* m58a */
   try{const lg=((j.pros||{}).log||[]).filter(g=>String(g.note||'').replace(/\s+/g,' ').trim().length>40);
@@ -7167,8 +7266,8 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   return B}
 /* every appointment (done, no-show, cancelled, future) and every follow-up not made into an appointment, in date order */
 function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter(Boolean));
-  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),a.doc||'—',a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
-  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],'—',t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
+  const AP=(j.appts||[]).map(a=>{const fut=a.st==='set'&&a.day>=td;return {d:a.day+' '+(a.time||'08:00'),row:[jDay(a.day)+(a.time?' '+faD(a.time):''),'نوبت '+(AKL[a.kind]||a.kind),wrBy2(a.doc,a.wrec),a.st==='cancel'?'لغو شد':fut?(a.sms?'آینده · یادآوری رفت':'آینده'):(FF_AST[a.st]||a.st||'—'),ffCut(a.note,40)]}});
+  const TK=(j.tasks||[]).filter(t=>!LK.has(t.id)).map(t=>({d:t.done?ffKey(t.doneAt)||t.due+' 08:00':t.due+' 08:00',row:[t.done?jd(t.doneAt)||ffDay(t.due):ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت':(TLBL[t.kind]||[t.kind])[0],wrBy2('',t.done&&t.wupd?t.wupd:t.wrec),t.done?'انجام شد':dDiff(t.due,td)<0?'عقب‌افتاده':'آینده',ffCut(t.note,40)]}));
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و پیگیری‌ها'),ffTbl(rows,FF_COLS)]}
 /* the consent with the patient's signature and fingerprint (not sent to the surgery login, like everywhere else) */
@@ -7246,7 +7345,7 @@ function stRefund(){if(!ST||!(ST.d<0)||!$('stForm'))return null;const m=$('sdMsg
 const RF_M={cash:'نقد',card:'کارت',bank:'واریز بانکی'};
 const rfBtns=id=>Object.keys(RF_M).map(k=>`<button class="btn sm${k==='cash'?' main':' ghost'}" type="button" data-rfpay="${esc(id)}" data-rfm="${k}">پرداخت ${RF_M[k]}</button>`).join('')+(['consultant','accountant'].includes(ROLE)?`<button class="btn sm ghost" type="button" data-fx4rfc="${esc(id)}">لغو استرداد</button>`:'');
 function rfdHTML(items){const open=items.filter(x=>x.st==='open'),paid=items.filter(x=>x.st==='paid');
-  return `<h3>بدهی کلینیک به بیماران (استرداد)</h3>${open.length?open.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">ثبت ${esc(jt(x.at))}${x.by?' · '+esc(x.by):''}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${ROLE==='manager'?'<span class="pill wait">در انتظار پرداخت</span>':rfBtns(x.id)}</div></div>`).join(''):'<p class="note">موردی در انتظار پرداخت نیست.</p>'}${paid.length?`<details><summary class="note">پرداخت‌شده‌های اخیر (${fa(paid.length)})</summary>${paid.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">پرداخت ${esc(jt(x.paidAt))} · ${RF_M[x.method]||x.method||''}${x.paidBy?' · '+esc(x.paidBy):''}</div></div></div>`).join('')}</details>`:''}`}
+  return `<h3>بدهی کلینیک به بیماران (استرداد)</h3>${open.length?open.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">ثبت ${esc(jt(x.at))}${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${ROLE==='manager'?'<span class="pill wait">در انتظار پرداخت</span>':rfBtns(x.id)}</div></div>`).join(''):'<p class="note">موردی در انتظار پرداخت نیست.</p>'}${paid.length?`<details><summary class="note">پرداخت‌شده‌های اخیر (${fa(paid.length)})</summary>${paid.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">پرداخت ${esc(jt(x.paidAt))} · ${RF_M[x.method]||x.method||''}${x.paidBy?' · '+esc(x.paidBy):''}</div></div></div>`).join('')}</details>`:''}`}
 let QRFD=[];
 async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxConfirm('پرداخت '+(RF_M[m]||m)+' به بیمار ثبت شود؟','ثبت پرداخت به بیمار',false,'استرداد به بیمار'))return;t.disabled=true;
   try{await api('refundPay',{rid:id,method:m,by:ROLE_LBL[ROLE]});toast('پرداخت به بیمار ثبت شد.');QRFD=QRFD.filter(x=>x.id!==id);try{renderMyQ()}catch(e){}
@@ -7327,7 +7426,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 let RX_DIS='';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;RX_DIS=t.dataset.sdall;rxOpen(t.dataset.sdall,t.dataset.sdn)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!RX_DIS||!RX.give||RX.give.pid!==RX_DIS)return;const pid=RX_DIS;
-  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});$('rxSheet').hidden=true;RX_DIS='';delete SDC[pid];toast('نسخه چاپ شد و بیمار ترخیص شد.');pollQ(true)}catch(err){toast(err.message,1)}return}
+  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});RX_DIS='';delete SDC[pid];toast('تحویل نسخه ثبت شد و بیمار ترخیص شد.');rcpDone('rxSheet');pollQ(true)}catch(err){RX_DIS='';const mm=$('rxMsg');if(mm){mm.className='msg err';mm.textContent='تحویل نسخه ثبت شد ولی ترخیص انجام نشد: '+err.message}else toast(err.message,1)}return}
     if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});
 /* 5. tomorrow's reminders on one sheet */
 function remSheet(){const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time).sort((a,b)=>a.time<b.time?-1:1);
@@ -7340,7 +7439,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.hasAttribute('data-remgo')){e.preventDefault();e.stopImmediatePropagation();remSheet();return}
   if(t.id==='remClose'){$('remSheet').hidden=true;return}
   if(t.id==='remCopy'){try{await navigator.clipboard.writeText($('remSheet').dataset.nums.split(',').join('\n'));toast('شماره‌ها کپی شد.')}catch(x){toast('کپی ممکن نشد.',1)}return}
-  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){}}toast('همه علامت خوردند.');pollQ(true);$('remSheet').hidden=true}},true);
+  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);let bad=0,er='';for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){bad++;er=x.message}}pollQ(true);if(bad){t.disabled=false;toast('علامت '+fa(bad)+' نوبت ثبت نشد: '+er,1);return}toast('همه علامت خوردند.');rcpDone('remSheet')}},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#remL a[data-asms]');if(a){const r=a.closest('.rmrow');if(r)r.classList.add('ok')}});
 /* 6. sound + browser notification when new work arrives */
 let MQ_N=-1;const SND=()=>{try{return localStorage.getItem('implantSnd')!=='0'}catch(e){return true}};
@@ -8775,7 +8874,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L
 function l5RenderStaff(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='l5Sec';b.innerHTML='<h3 class="rsh k-pr">جلسه‌های پروتز امروز</h3><div class="list" id="l5List"></div>';sec.parentNode.insertBefore(b,sec)}
   const L=$('l5List');b.hidden=!QPSESS.length;L.innerHTML=QPSESS.map(x=>{const lab=x.lid?(x.lno?`سفارش لابراتوار #${faD(x.lno)} رفت`:'سفارش لابراتوار رفت'):x.work==='impr'?'<b class="late">سفارش لابراتوار ثبت نشد</b>':'';
-    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${x.by?' · '+esc(x.by):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
+    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
       <div class="acts"><button class="btn sm${x.next?' ghost':' main'}" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و نوبت بعدی</button></div></div>`}).join('')}
 /* (l5RenderStaff is called from renderPi in reception/patch-walk.js) */
 
@@ -9489,7 +9588,7 @@ function sdOpen(pid,name,phone){SDR={pid:pid||'',name:name||'',phone:phone||''};
   const s=mkSheet('sdSheet',`<h3>ارجاع به پزشک${name?' · '+esc(name):''}</h3><p class="note">برای چه کاری؟ بیمار در همان بخشِ کارتابل پزشک می‌نشیند.</p><div class="sdp">${SD_P.map(([k,l,w])=>`<button type="button" class="sdpb kp-${k==='plan'?'plan':kGrp(k)}" data-sdp="${k}"${k==='surg'&&!pid?' disabled':''}><b>${esc(l)}</b><small>${esc(w)}</small></button>`).join('')}</div><div class="msg" id="sdMsg"></div><div class="btns"><button type="button" class="btn ghost" id="sdX">بستن</button></div>`);s.hidden=false}
 async function sdGo(k,b){if(!SDR)return;const m=$('sdMsg');if(k==='plan'){$('sdSheet').hidden=true;sendToDoctor(SDR.pid,SDR.name,SDR.phone);return}
   b.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  try{const j=await api('sendDoc',{id:SDR.pid,kind:k,name:SDR.name,phone:SDR.phone,by:USERNAME||ROLE_LBL[ROLE]});$('sdSheet').hidden=true;const L=SD_P.find(x=>x[0]===k)||[];toast((k==='surg'?'به جراح ارجاع شد.':'به پزشک ارجاع شد: '+L[1])+(j.made?' (نوبت امروز ساخته شد)':''));BKD.ver=null;await pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
+  try{const j=await api('sendDoc',{id:SDR.pid,kind:k,name:SDR.name,phone:SDR.phone,by:USERNAME||ROLE_LBL[ROLE]});rcpDone('sdSheet');const L=SD_P.find(x=>x[0]===k)||[];toast((k==='surg'?'به جراح ارجاع شد.':'به پزشک ارجاع شد: '+L[1])+(j.made?' (نوبت امروز ساخته شد)':''));BKD.ver=null;await pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message;b.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sdp],#sdX');if(!t)return;if(t.id==='sdX'){$('sdSheet').hidden=true;return}sdGo(t.dataset.sdp,t)},true);
 
@@ -9576,13 +9675,13 @@ function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
-  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});fxClose('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
+  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});rcpDone('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
   btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:fxBy()});fxClose('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
 /* ntItem — finance/nt2 (writer and recipients) replaced the first archive/fx1 version */
-function ntItem(n) { const can = FXW[ROLE]; let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
-  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
+function ntItem(n) { const can = FXW[ROLE] && (ROLE === 'manager' || !n.role || n.role === ROLE); let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
+  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc((typeof wrB === 'function' ? wrB(n.author || n.by || ROLE_LBL[n.role] || '', n.wrec) : '') || n.author || n.by || ROLE_LBL[n.role] || '')}${n.role && ROLE_LBL[n.role] && (n.author || n.by) ? ' <span class="nt3r">' + esc(nt3Cart(n.role)) + '</span>' : ''}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy || (typeof wrN === 'function' && wrN(n.wupd)) ? ' (' + esc(typeof wrB === 'function' && n.wupd ? wrB(n.updBy, n.wupd) : n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
 function ntSection(id,j){const N=(j.notes||[]).slice().reverse(),all=PF&&PF.ntAll,show=all?N:N.slice(0,3);
   return `<section class="fxnotes" aria-label="توضیحات"><div class="fxn-top"><h3 class="pf-h">توضیحات${N.length?' <small>('+fa(N.length)+')</small>':''}</h3>${FXW[ROLE]?`<button class="btn sm" type="button" data-ntadd="${esc(id)}">+ توضیح</button>`:''}</div>
    ${N.length?show.map(ntItem).join(''):'<p class="note">هنوز توضیحی ثبت نشده.'+(FXW[ROLE]?' برای هر مرحله (روی نام مرحله در نوار بالا بزنید) می‌توانید تایپی یا با قلم توضیح بنویسید.':'')+'</p>'}
@@ -9675,7 +9774,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   e.preventDefault();e.stopPropagation();const d=t.dataset;
   if(d.fxclose){fxClose(d.fxclose);return}
   if(d.fxfile!==undefined&&t.hasAttribute('data-fxfile')){fxFileOpen(d.fxfile,d.fxcur||'');return}
-  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)fxClose('fxFnSheet')});return}
+  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)rcpDone('fxFnSheet')});return}
   if(d.fxsdset){const i=document.querySelector('[data-fxsdin="'+CSS.escape(d.fxsdset)+'"]');fxFileSet(d.fxsdset,i?i.value:'',t);return}
   if(d.ntadd){ntOpen(d.ntadd,{name:d.ntn||''});return}
   if(d.fxnedit){const n=((PF&&PF.j&&PF.j.notes)||[]).find(x=>x.id===d.fxnedit);if(n)ntOpen(PF.id,{note:n});return}
@@ -10497,7 +10596,8 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(PC.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!PC.via)return bad(PC.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&PC.via==='xfer'&&!PC.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
-  if(!PC.dep&&PC.chq&&PC.chq.length&&(!PC.ctype||!PC.payee))return bad('نوع چک (صیادی / دیجیتال) و «در وجه» را انتخاب کنید.')},true);
+  /* rcm1: only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
+  if(!PC.dep){let R=[];try{R=pcRows()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((PC.cts&&PC.cts[i])||PC.ctype));if(k>=0)return bad('نوع چک '+fa(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!PC.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);
 /* «مالی بیماران» tile for reception and the consultant */
 ['staff','consultant'].forEach(r=>{const f=TILES[r];if(!f)return;TILES[r]=()=>{const L=f(),i=L.findIndex(x=>x.k==='arch'),T={k:'pay',c:'fin',l:'مالی بیماران',s:'پرداخت، کارتخوان، کارت‌به‌کارت، چک',n:0,tab:'tabList'};if(i<0)L.push(T);else L.splice(i,0,T);return L}});
 try{TILE_HD.staff.pay='مالی بیماران — نام بیمار را جستجو کنید و «پرونده» را بزنید تا پرداخت‌هایش باز شود';(TILE_HD.consultant=TILE_HD.consultant||{}).pay=TILE_HD.staff.pay}catch(e){}
@@ -13210,7 +13310,7 @@ function m18Sheet() { let s = $('m18Sheet'); if (s) return s; s = document.creat
     const by = ($('rc_asst') || {}).value || ROLE_LBL[ROLE] || '', body = t.dataset.m18d ? { id: tk.id, how: 'later', days: +t.dataset.m18d, by } : t.id === 'm18No' ? { id: tk.id, how: 'no', why: $('m18Why').value.trim(), by } : t.id === 'm18Did' ? { id: tk.id, how: 'did', by } : null; if (!body) return;
     if (body.how === 'no' && body.why.length < 3) { m.className = 'msg err'; m.textContent = 'دلیل را بنویسید.'; $('m18Why').focus(); return }
     t.disabled = true; try { const j = await api('taskDone', body); const x = TASKS.find(v => v.id === tk.id); if (x) { if (j.later) x.due = j.later; else { x.done = 1; if (body.how === 'no') x.note = 'بیمار نمی‌آید: ' + body.why } }
-      s.hidden = true; renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
+      rcpDone(s); renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } });
   return s }
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = TASKS.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !M18K.includes(tk.kind)) return;
@@ -14259,14 +14359,14 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   if(j.lost&&j.lost.at)add(j.lost.at,'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
   if(j.lost&&j.lost.closed)add(j.lost.closed,'انصراف قطعی','',j.lost.cr);
   const sg=j.surg||{};
-  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=ss.asst||ss.by;add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
+  (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
   add(sg.settledAt||sg.finishedAt,'تسویه‌ی جراحی','',sg.settleNote,true);
-  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),g.by,g.note));
-  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),a.by,a.note)});
-  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),t.by,t.note)});
-  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,l.by||dd.by,dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,g.by,g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
-  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',p.by,p.note,true)});
-  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',x.by,x.note,true));
+  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),wrB(g.by,g.wrec),g.note));
+  (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),wrB(a.by,a.wrec),a.note)});
+  (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),wrB(t.by,t.wrec),t.note)});
+  (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,wrB(l.by||dd.by,l.wrec),dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,wrB(g.by,g.wrec),g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T(g.note))))});
+  (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',wrB(p.by,p.wrec),p.note,true)});
+  (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',wrB(x.by,x.wrec),x.note,true));
   const fin=FIN(),L=out.filter(x=>fin||!x.fin);L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L}
 function cmHTML(j){const L=cmList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+
@@ -14919,7 +15019,7 @@ function m50Sd() { if (ROLE !== 'staff') return; document.querySelectorAll('#sdL
   const rs = Math.max(0, (o.cashS || 0) - (PC.paidS || 0)) + (cq.s ? 0 : sum('s')), rp = Math.max(0, (o.cashP || 0) - (PC.paidP || 0)) + (cq.p ? 0 : sum('p')); if (rs > 0) pl11Part(rp > 0 ? 'b' : 's') } } catch (e) { } return r } }
 /* (C) */
 let M50 = null;
-function m50Row(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${fa(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${fa(i + 1)}">×</button></div>` }
+function m50Row(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${fa(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><label class="f">نوع چک *<select data-m50ck="${i}"><option value=""${(c.ct || M50.ctype) ? '' : ' selected'}>انتخاب</option><option value="sayad"${(c.ct || M50.ctype) === 'sayad' ? ' selected' : ''}>صیادی</option><option value="digi"${(c.ct || M50.ctype) === 'digi' ? ' selected' : ''}>دیجیتال</option></select></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${fa(i + 1)}">×</button></div>` }
 function m50Draw() { const w = $('m50Chq'); if (!w || !M50) return; w.innerHTML = M50.chq.map(m50Row).join(''); const x = $('m50ChqX'); if (x) x.hidden = !M50.chq.length; m50Sum() }
 function m50Sum() { const s = $('m50Sum'); if (!s || !M50) return; const a = num(($('m50Cash') || {}).value), b = M50.chq.reduce((t, c) => t + (Number(c.amount) || 0), 0), tot = a + b, rest = M50.d - tot;
   s.className = tot > M50.d ? 'msg err' : 'note'; s.textContent = `نقد ${fa(a)} + چک ${fa(b)} = ${fa(tot)} تومان از ${fa(M50.d)} تومان اختلاف` + (tot > M50.d ? ' — از اختلاف بیشتر است.' : rest > 0 ? ` · ${fa(rest)} تومان به مانده‌ی پرونده اضافه می‌شود.` : ' · کامل.');
@@ -14937,7 +15037,7 @@ function m50Mount() { const f = $('stForm'); if (!f || !ST || !(ST.d > 0)) retur
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !M50 || !$('m50F')) return; const d = t.dataset;
   if (d.m50pos !== undefined) { M50.via = posPick(t, 'm50pos'); fin1Show('m50acct', M50.via === 'xfer'); return }
   if (d.m50acct !== undefined) { M50.acct = fin1Pick(t, 'm50acct'); return }
-  if (d.m50ct !== undefined) { M50.ctype = fin1Pick(t, 'm50ct'); return }
+  if (d.m50ct !== undefined) { M50.ctype = fin1Pick(t, 'm50ct'); M50.chq.forEach(c => { c.ct = M50.ctype }); document.querySelectorAll('[data-m50ck]').forEach(x => { x.value = M50.ctype }); return } /* rcm1: the chips set every cheque; each cheque can still be changed in its row */
   if (d.m50pe !== undefined) { M50.payee = fin1Pick(t, 'm50pe'); const w = $('m50PeW'); if (w) w.hidden = M50.payee !== '*'; return }
   if (t.id === 'm50AddC') { e.preventDefault(); const cash = num(($('m50Cash') || {}).value), used = M50.chq.reduce((a, c) => a + (Number(c.amount) || 0), 0); let amt = Math.max(0, M50.d - cash - used);
     if (!amt && !M50.chq.length && cash >= M50.d) { amt = M50.d; const ci = $('m50Cash'); if (ci) { ci.value = '0'; try { m48Hint(ci) } catch (x) { } } }
@@ -14954,9 +15054,9 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   const cash = num(($('m50Cash') || {}).value), pays = [], NT = 'تسویه‌ی اختلاف جراحی';
   if (cash > 0) { if (!M50.via) return bad('مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (M50.via === 'xfer' && !M50.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
     pays.push({ kind: posKind(M50.via), amount: cash, pos: posId(M50.via), acct: M50.via === 'xfer' ? M50.acct : '', note: NT }) }
-  if (M50.chq.length) { const pe = M50.payee === '*' ? (($('m50PeO') || {}).value || '').trim() : M50.payee; if (!M50.ctype || !pe) return bad('نوع چک (صیادی / دیجیتال) و «در وجه» را انتخاب کنید.'); if (!M50.bank) return bad('بانک چک را انتخاب کنید.');
+  if (M50.chq.length) { const pe = M50.payee === '*' ? (($('m50PeO') || {}).value || '').trim() : M50.payee; const nk = M50.chq.findIndex(c => !(c.ct || M50.ctype)); if (nk >= 0) return bad('نوع چک ' + fa(nk + 1) + ' (صیادی / دیجیتال) را انتخاب کنید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.'); if (!M50.bank) return bad('بانک چک را انتخاب کنید.');
     for (let i = 0; i < M50.chq.length; i++) { const c = M50.chq[i], due = parseJ(c.due || ''); if (!(Number(c.amount) > 0)) return bad('مبلغ چک ' + fa(i + 1) + ' را بنویسید.'); if (!due) return bad('سررسید چک ' + fa(i + 1) + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(c.no || '').trim()) return bad('شماره‌ی چک ' + fa(i + 1) + ' را بنویسید.');
-      pays.push({ kind: 'chq', amount: Number(c.amount), due, no: toEn(String(c.no)).trim(), bank: M50.bank, ctype: M50.ctype, payee: pe, note: NT }) } }
+      pays.push({ kind: 'chq', amount: Number(c.amount), due, no: toEn(String(c.no)).trim(), bank: M50.bank, ctype: c.ct || M50.ctype, payee: pe, note: NT }) } }
   if (pays.reduce((a, p) => a + p.amount, 0) > M50.d) return bad('جمع مبلغ‌ها از اختلاف بیشتر است.');
   t.disabled = true; try { await api('settleDone', { id: SD.rec.id, refund: null, note: ($('sd_note') || {}).value ? $('sd_note').value.trim() : '', pays, by: (($('rc_asst') || {}).value || ROLE_LBL[ROLE]) });
     $('sgDone').hidden = true; M50 = null; toast('تسویه ثبت شد' + (pays.length ? ' و پرداخت در پرونده نشست.' : '؛ مبلغ به مانده‌ی پرونده اضافه شد.')); if (PF && !$('pfSheet').hidden) refreshFile(); pollQ(true); if (!$('viewList').hidden) loadList() }
@@ -15548,6 +15648,351 @@ const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر
 /* patient PDF: cash column = pct% of the surgery part, nothing in the prosthesis column, no cheques (in q8Cash / q8Chq); the «other brands» line */
 {const _b=payBlock;payBlock=function(r){if(!(r&&pl10O3(r)))return _b.apply(this,arguments);const _tb=textBlock;textBlock=function(t,L){try{if(Array.isArray(L))L=L.map(l=>typeof l==='string'&&/^برای سایر برندها هم پیش‌پرداخت/.test(l)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:l)}catch(e){}return _tb.call(this,t,L)};try{return _b.apply(this,arguments)}finally{textBlock=_tb}}}
 /* reception: suggested payments (two rows for the rest: surgery part s, prosthesis part p) and no cheque plan — in paySugs and chqGen */
+</script>
+<script>/* ---------- rcp1 (owner, 2026-12-10): reception (منشی) — non-money requests ----------
+   1) a form that is saved shows «ثبت شد» for a moment and closes by itself; a failed save keeps it open with the error (rcpDone — general, any sheet may use it)
+   2) post-op prescription / instructions: reception only records that they were given (no printing) — reception/p5 rxGo, archive/ui renderSd, patch-ux
+   3) «طرح درمان» on the reception cards and in the file: the full plan, read only (the plan PDF pages; the prices reception already sees)
+   4) admission: a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes (rcSend) */
+/* rcpDone(sheet, text?, ms?): «✓ ثبت شد» over the sheet, then the sheet closes. Returns a promise. A sheet drawn again meanwhile (mkSheet) is left open. */
+function rcpDone(sheet,text,ms){const s=typeof sheet==='string'?$(sheet):sheet;if(text)toast(text);if(!s||s.hidden)return Promise.resolve();
+  const old=s.querySelector(':scope>.rcpok');if(old)old.remove();const ov=document.createElement('div');ov.className='rcpok';ov.setAttribute('role','status');ov.innerHTML='<i aria-hidden="true">✓</i><b>ثبت شد</b>';
+  const inn=s.firstElementChild;s.appendChild(ov);s.classList.add('rcpbusy');
+  /* centred on the panel itself (phone bottom sheets too); nothing in it can be pressed or typed meanwhile */
+  try{const b=(inn||s).getBoundingClientRect();ov.style.top=Math.round(b.top+Math.min(b.height,window.innerHeight-b.top)/2)+'px';ov.style.left=Math.round(b.left+b.width/2)+'px'}catch(e){}if(inn)inn.inert=true;
+  return new Promise(r=>setTimeout(()=>{const same=ov.isConnected&&s.firstElementChild===inn;ov.remove();s.classList.remove('rcpbusy');if(inn)inn.inert=false;if(same)s.hidden=true;r()},ms||700))}
+/* ---------- 4) duplicate national id / mobile ---------- */
+const rcp1Dg=v=>toEn(String(v||'')).replace(/\D/g,'');
+async function rcp1Hit(){const p={nid:($('rc_nid')||{}).value||'',phone:($('rc_phone')||{}).value||'',nophone:$('rc_nophone')&&$('rc_nophone').checked?1:0};
+  if(rcp1Dg(p.nid).length<5&&(p.nophone||rcp1Dg(p.phone).length<10))return null;
+  try{const j=await api('rcp1Dup',{patient:p,id:RC_EDIT||''},{timeout:12000});return (j.dup||[]).length?j.dup:null}
+  catch(e){/* offline: what this device has; the server still checks on save */
+    const nid=rcp1Dg(p.nid),ph=p.nophone?'':rcp1Dg(p.phone),L=[];
+    [...ARCHIVE.map(d=>({id:d.id,name:d.name,nid:d.nid,phone:d.phone})),...QITEMS.filter(x=>!ARCHIVE.some(a=>a.id===x.id)).map(x=>({id:x.id,name:x.name,nid:x.nid,phone:x.phone}))].forEach(x=>{if(x.id===RC_EDIT||L.length>=5)return;
+      const f=nid.length>=5&&rcp1Dg(x.nid)===nid?'nid':ph.length>=10&&rcp1Dg(x.phone)===ph?'phone':'';if(f)L.push({id:x.id,name:x.name||'',f})});return L.length?L:null}}
+/* the question: 'go' (ادامه), 'old' (open the earlier file), null (انصراف) */
+function rcp1Ask(L,allowOld){const x=L[0],w=x.f==='nid'?'این کد ملی':'این شماره موبایل',nm=x.name||'بیمار بدون نام';
+  const more=L.slice(1).map(y=>`<li>${esc(y.name||'بیمار بدون نام')} <small class="note">(${y.f==='nid'?'کد ملی':'موبایل'})</small></li>`).join('');
+  const html=`<div class="rcp1box"><p class="rcp1q">${w} برای <b>«${esc(nm)}»</b> ثبت شده. می‌خواهی ادامه بدهی؟</p>${more?`<p class="note">پرونده‌های دیگر با همین ${x.f==='nid'?'کد ملی':'شماره'}:</p><ul class="rcp1more">${more}</ul>`:''}`+
+    (allowOld?`<button class="btn sm ghost rcp1old" type="button" id="rcp1Old">همان بیمار است؛ پرونده‌ی قبلی را باز کن</button>`:'')+'</div>';
+  const p=uxAsk({title:x.f==='nid'?'کد ملی تکراری':'شماره موبایل تکراری',fields:[{type:'html',html}],ok:'ادامه',cancel:'انصراف'});
+  const b=$('rcp1Old');if(b)b.onclick=()=>{if(UXA)UXA.done('old')};
+  return p.then(v=>v==='old'?'old':v?'go':null)}
+async function rcp1Old(h){const x=h[0]||h,nm=($('rc_name').value||'').trim(),p2=$('rc_phone').value;
+  /* already in the doctor's or the consultant's cartable: nothing to send, the form closes */
+  const q=(QITEMS.find(v=>v.id===x.id)||{}).queue||'';if(['waiting','reviewing','consult','consulting'].includes(q)){toast((x.name||'این بیمار')+' همین الان در کارتابل است.');rcReset();$('rcMsg').textContent='';$('rcSheet').hidden=true;return}
+  $('rcMsg').textContent='';await sendToDoctor(x.id,x.name||nm,x.phone||p2);
+  const mm=$('rcMsg');if(mm&&!$('rcSheet').hidden){mm.className='msg';mm.textContent=(mm.textContent?mm.textContent+' ':'')+'پرونده‌ی قبلی باز شد؛ دوباره «ارسال» را بزنید.'}}
+/* ---------- 3) the full plan, read only ---------- */
+let RCP_PL=0;
+async function rcpPlan(id,name){const tok=++RCP_PL;const s=mkSheet('rcpPlSheet',`<h3>طرح درمان · ${esc(name||'')}</h3><p class="note">فقط برای دیدن؛ تغییر طرح با پزشک و مشاور است. برای بزرگ‌تر دیدن روی صفحه بزنید.</p><div class="rcppl" id="rcpPlBody"><div class="empty">در حال آماده کردن طرح…</div></div>
+  <div class="btns"><button class="btn ghost" type="button" id="rcpPlClose" style="flex:1">بستن</button></div>`);s.classList.add('wide');s.hidden=false;
+  const body=()=>tok===RCP_PL&&!s.hidden?$('rcpPlBody'):null;
+  try{const r=await fetchRecord(id);if(!body())return;
+    if(!r||r.status==='draft'||r.status==='queued'||r.status==='new'){body().innerHTML='<div class="empty">طرح درمان این بیمار هنوز نهایی نشده است.</div>';return}
+    const pdf=await buildPDF(r,{jalali:r.jalali});const b=body();if(!b)return;
+    b.innerHTML=(pdf.previews||[]).map((u,i)=>`<img src="${u}" alt="طرح درمان — صفحه‌ی ${fa(i+1)}" loading="lazy">`).join('')||'<div class="empty">طرحی ثبت نشده.</div>'}
+  catch(e){const b=body();if(b)b.innerHTML=`<div class="empty">${esc(e.message||'خطا')}</div>`}}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#rcpPlBody img');if(im){const b=$('rcpPlBody');b.classList.toggle('zm');if(b.classList.contains('zm'))im.scrollIntoView({block:'nearest',inline:'center'});return}
+  const t=e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.dataset.rcpplan){e.preventDefault();rcpPlan(t.dataset.rcpplan,t.dataset.rcpn||'');return}
+  if(t.id==='rcpPlClose'){RCP_PL++;$('rcpPlSheet').hidden=true}});
+/* the button sits next to «پرونده» on every reception card of a patient that has a plan (not «معاینه‌ی امروز» or the online forms), and in the file */
+const RCP_NOPL=new Set(['rList','ikList']);
+function rcpDeco(){if(ROLE!=='staff')return;const v=$('viewRecep');
+  if(v&&!v.hidden)v.querySelectorAll('button[data-file]').forEach(b=>{const L=b.closest('.list,#myq');if(!L||RCP_NOPL.has(L.id)||b.closest('.sheet'))return;const box=b.parentElement;if(!box||box.querySelector('[data-rcpplan]'))return;
+    const n=document.createElement('button');n.type='button';n.className='btn sm ghost';n.dataset.rcpplan=b.dataset.file;n.dataset.rcpn=b.dataset.fname||'';n.textContent='طرح درمان';b.insertAdjacentElement('afterend',n)});
+  const A=$('pfActs');if(A&&PF&&PF.j&&!A.querySelector('[data-rcpplan]')&&!['draft','queued'].includes(PF.j.status||'draft')){const n=document.createElement('button');n.type='button';n.className='btn sm';n.dataset.rcpplan=PF.id;n.dataset.rcpn=((PF.j.data||{}).h||{}).name||'';n.textContent='طرح درمان';A.insertBefore(n,A.firstChild)}}
+{let q=0;const run=()=>{q=0;try{rcpDeco()}catch(e){}};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true})}
+</script>
+<script>/* ---------- rcm1 (owner, 2026-12-10): reception money requests — «تعیین تکلیف مالی» and reception cards
+   1 joint settlement with another file (rcmJoint: every payment split between the two files, one cheque = two shares)
+   2 «بدهکار» / «بستانکار» badge on every reception card (server: queue rcmBal, >= 100,000 toman); discharge with a debt asks its reason as before
+   3 (server) the surgery sheet prices uncovery, guide and global discount like the plan — no false credit at discharge; old files: a warning here
+   4 the patient's money history and the extra work of every surgery session, inside «تعیین تکلیف مالی»
+   5 all cash: no cheque kind / «در وجه» / bank / first date asked (and not shown) while there is no cheque
+   6 the surgery-part total set at the consultation, at the top of the sheet
+   7 card readers right under «نقد دریافتی امروز»; «تاریخ اولین چک» and «بانک چک» beside the cheques
+   8 re-implant tariff per tooth (default free) changed by reception on the surgery day (rcmRedo)
+   9 «تسویه‌ی اختلاف هزینه» leaves the discharge card and comes inside «تعیین تکلیف مالی» with what it is for
+  10 صیادی / دیجیتال per cheque ---------- */
+const RCM = { j: null, id: '', bal: {}, seq: 0 };
+const rcmN = v => Math.max(0, Math.round(Number(toEn(String(v == null ? '' : v)).replace(/[^\d]/g, '')) || 0));
+const rcmTDay = iso => { const t = Date.parse(iso || ''); return isFinite(t) ? tDay(new Date(t)) : '' };
+const rcmWho = () => { try { return (typeof USERNAME !== 'undefined' && USERNAME) || ROLE_LBL[ROLE] || '' } catch (e) { return '' } };
+const RCM_CT = { sayad: 'صیادی', digi: 'دیجیتال' };
+const RCM_ST = { ok: 'وصول‌شده', wait: 'در انتظار', bounce: 'برگشتی', del: 'حذف‌شده' };
+
+/* ---- 2. badges on reception cards ---- */
+{ const _a = applyQueue; applyQueue = function (j) { try { if (j && !j.same && j.items && ROLE === 'staff') RCM.bal = j.rcmBal || {} } catch (e) { } const r = _a.apply(this, arguments); try { rcmBadgeSoon() } catch (e) { } return r } }
+let RCM_BT = 0;
+function rcmBadgeSoon() { if (ROLE !== 'staff') return; clearTimeout(RCM_BT); RCM_BT = setTimeout(rcmBadges, 120) }
+function rcmBadgeIdx() { const I = {}; Object.keys(RCM.bal || {}).forEach(id => I[id] = id);
+  try { (TASKS || []).forEach(t => { if (t && t.id && t.plan && RCM.bal[t.plan]) I[t.id] = t.plan }) } catch (e) { }
+  try { (QAPPT || []).forEach(a => { if (a && a.id && a.plan && RCM.bal[a.plan]) I[a.id] = a.plan }) } catch (e) { }
+  return I }
+function rcmBadges() { if (ROLE !== 'staff') return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = $('viewRecep') || document.body; if (!root) return;
+  root.querySelectorAll('.item').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
+    const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; const p = I[a.value]; if (p) { pid = p; return true } } return false };
+    if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
+    const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : 'c' + b.c) : '', old = it.querySelector('.rcmb');
+    if (old && old.dataset.k === key) return; if (old) old.remove(); if (!b) return;
+    nm.insertAdjacentHTML('afterend', `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${b.d ? 'مانده‌ی پرداخت بیمار' : 'بیمار بستانکار است'}">${b.d ? 'بدهکار' : 'بستانکار'} ${fa(b.d || b.c)}</span>`) }) }
+{ let mo = null; const on = () => { if (mo || typeof MutationObserver === 'undefined') return; const v = $('viewRecep'); if (!v) return; mo = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo.observe(v, { childList: true, subtree: true }) };
+  const _r = applyRole; applyRole = function () { const r = _r.apply(this, arguments); try { if (ROLE === 'staff') on() } catch (e) { } return r } }
+
+/* ---- 9 + 2. discharge card: no settlement row, discharge not held by an open difference (it is in the balance) ---- */
+{ const _r = renderSd; renderSd = function () { const r = _r.apply(this, arguments); try { if (ROLE === 'staff') rcmSd() } catch (e) { console.error('rcm1 sd', e) } return r } }
+function rcmSd() { document.querySelectorAll('#sdList .item.sdone').forEach(c => { const id = c.dataset.sd, x = (QITEMS || []).find(v => v.id === id); if (!x) return;
+    const sb = c.querySelector('.sdc [data-settle]'), row = sb && sb.closest('.sdr'); if (row) row.remove();
+    const care = !!((SDC[id] || {}).care); c.querySelectorAll('[data-sdgo],[data-sdall]').forEach(b => { b.disabled = !(care && x.fno) }) });
+  const L = $('setlList'), sec = L && L.closest('.rsec'); if (sec) sec.classList.add('rcmoff') }
+
+/* ---- the sheet: 5, 7, 10 layout ---- */
+function rcmLayout() { const s = $('pcSheet'); if (!s || s.hidden || !PC) return; const cash = $('pc_cash'); if (!cash) return; const fl = cash.closest('.fields'); if (!fl) return;
+  const pos = $('pcPos'), pw = pos && pos.closest('.f'); if (pw && fl.nextElementSibling !== pw) fl.after(pw);
+  const ac = s.querySelector('[data-fin1w="pcacct"]'); if (ac && pw && pw.nextElementSibling !== ac) pw.after(ac);
+  let R = []; try { R = pcRows() } catch (e) { } const has = R.length > 0 && !PC.dep, list = $('pcList'); if (!list) return;
+  let cq = $('rcmCq'); if (!cq) { cq = document.createElement('div'); cq.id = 'rcmCq'; cq.className = 'rcmcq'; cq.innerHTML = '<div class="grp"><span>چک‌ها</span></div><div class="fields rcmcqf"></div>' }
+  const fc = $('fin1PcChq'), at = fc || list; if (cq.nextElementSibling !== at) at.before(cq);
+  const f2 = cq.querySelector('.rcmcqf'); ['pc_first', 'pc_bank'].forEach(id => { const e = $(id), l = e && e.closest('label'); if (l) { if (l.parentNode !== f2) f2.appendChild(l); l.hidden = !has } });
+  const bl = $('pc_bank') && $('pc_bank').closest('label'); if (bl && !/بانک چک/.test(bl.firstChild && bl.firstChild.textContent || '')) { if (bl.firstChild && bl.firstChild.nodeType === 3) bl.firstChild.textContent = 'بانک چک' }
+  cq.hidden = !has; if (fc && ROLE !== 'consultant') fc.hidden = !has;
+  if (fc) { const ks = fc.querySelector('[data-pcct]'), sp = ks && ks.closest('.fin1w') && ks.closest('.fin1w').querySelector('span'); if (sp) sp.textContent = 'نوع همه‌ی چک‌ها (هر چک را در جدول هم می‌شود جدا انتخاب کرد)' }
+  /* 10: صیادی / دیجیتال per cheque */
+  const tb = list.querySelector('table.cqt'); if (tb) { PC.cts = PC.cts || {}; const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.rcmct')) { const th = document.createElement('th'); th.className = 'rcmct'; th.textContent = 'نوع چک *'; const ref = hr.children[4]; ref ? ref.after(th) : hr.appendChild(th) }
+    tb.querySelectorAll('tbody tr').forEach((tr, i) => { if (tr.querySelector('[data-rcmct]')) { const sel = tr.querySelector('[data-rcmct]'); const v = PC.cts[i] || PC.ctype || ''; if (sel.value !== v) sel.value = v; return }
+      const td = document.createElement('td'); td.className = 'rcmctd'; const v = PC.cts[i] || PC.ctype || ''; td.innerHTML = `<select class="rcmcts" data-rcmct="${i}" aria-label="نوع چک ${fa(i + 1)}"><option value=""${v ? '' : ' selected'}>انتخاب</option>${Object.keys(RCM_CT).map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${RCM_CT[k]}</option>`).join('')}</select>`;
+      const ref = tr.children[4]; ref ? ref.after(td) : tr.appendChild(td) }) } }
+const rcmCt = i => (PC && PC.cts && PC.cts[i]) || (PC && PC.ctype) || '';
+{ const _r = pcRender; pcRender = function () { const r = _r.apply(this, arguments); try { rcmLayout() } catch (e) { console.error('rcm1 layout', e) } return r } }
+{ const _p = pl11Part; pl11Part = function () { const r = _p.apply(this, arguments); try { rcmLayout() } catch (e) { } return r } }
+document.addEventListener('change', e => { const t = e.target; if (!t || !PC || !t.dataset || t.dataset.rcmct === undefined) return; PC.cts = PC.cts || {}; PC.cts[+t.dataset.rcmct] = t.value });
+/* the kind chips set every cheque; a cheque removed / added keeps the others' kinds */
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !PC) return;
+  if (t.dataset.pcct !== undefined) { PC.cts = {}; setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }
+  if (t.dataset.m12x !== undefined) { const k = +t.dataset.m12x, o = PC.cts || {}, n = {}; Object.keys(o).forEach(i => { const j = +i; if (j < k) n[j] = o[i]; else if (j > k) n[j - 1] = o[i] }); PC.cts = n }
+  if (t.dataset.pcpos !== undefined || t.dataset.m12add !== undefined) setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }, true);
+{ const _a = api; api = function (action, payload, opt) { try { if (action === 'payAdd' && PC && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && /^cq-/.test(payload.pid || '')) { const i = Number(String(payload.pid).replace(/^.*-[sp](\d+)$/, '$1')); if (Number.isFinite(i)) { const v = rcmCt(i); if (v) payload.pay.ctype = v } } } catch (e) { } return _a.apply(this, arguments) } }
+
+/* ---- the sheet: 6, 4, 9, 8 and the joint button (reception) ---- */
+{ const _o = openPostConfirm; openPostConfirm = function (snap) { const r = _o.apply(this, arguments); try { if (PC) { PC.cts = {}; rcmLayout(); if (ROLE === 'staff' && !PC.dep) rcmLoad(PC.id) } } catch (e) { console.error('rcm1 open', e) } return r } }
+async function rcmLoad(id) { const q = ++RCM.seq; let j = null; try { j = (typeof PL10_GET !== 'undefined' && PL10_GET[id]) || await api('get', { id }); if (!j.bal) j = await api('get', { id }) } catch (e) { return } if (q !== RCM.seq || !PC || PC.id !== id) return; RCM.j = j; RCM.id = id; rcmTop() }
+function rcmParts(j) { const T = Number(j.total) || 0, d = j.data || {}, pt = d.parts && typeof d.parts === 'object' ? d.parts : null; let S = T, P = 0;
+  if (pt && (Number(pt.S) || 0) + (Number(pt.P) || 0) > 0 && T) { S = Math.round((Number(pt.S) || 0) * T / ((Number(pt.S) || 0) + (Number(pt.P) || 0))); P = T - S }
+  else { try { const r = fromDoc(j.id, d); S = partS(r); P = partP(r) } catch (e) { } } return { T, S, P } }
+function rcmTop() { const s = $('pcSheet'), j = RCM.j; if (!s || !j || !PC || PC.id !== j.id) return; const old = $('rcmTop'); if (old) old.remove();
+  const h3 = s.querySelector('h3'); if (!h3) return; const b = j.bal || {}, p = rcmParts(j), sg = j.surg || null;
+  const debt = (b.rest || 0) > 0, cr = (b.credit || 0) > 0;
+  let h = `<div id="rcmTop" class="rcmtop"><div class="rcmsum">
+    <div><span>مبلغ کل پارت جراحی (تعیین‌شده در مشاوره)</span><b>${fa(p.S)}</b></div>
+    ${p.P ? `<div><span>پارت پروتز</span><b>${fa(p.P)}</b></div>` : ''}
+    <div><span>کل هزینه‌ی پرونده</span><b>${fa(b.total || 0)}</b></div>
+    <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${fa((b.paid || 0) + (b.wait || 0))}</b></div>
+    <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${fa(cr ? b.credit : Math.max(0, b.rest || 0))}</b></div></div>
+    <div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">تسویه‌ی هم‌زمان با پرونده‌ی دیگر (مثلاً همسر)</button></div>`;
+  h += rcmDiffHTML(j) + rcmRedoHTML(j) + rcmHistHTML(j) + '</div>';
+  const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h) }
+
+/* 9: the surgery-cost difference and what it is for */
+function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = P[x.id].price; S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) });
+    const o0 = rowTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } }) } catch (e) { } return out }
+function rcmDiffHTML(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return '';
+  const ses = sg.sessions || [], L = []; let rec = null; try { rec = fromDoc(j.id, j.data || {}) } catch (e) { }
+  if (rec) { const C = rcmSessCost(rec, ses); Object.keys(C).forEach(k => { const c = C[k], dd = c.done - c.plan; L.push(`<li>${esc(c.t)}: طبق طرح ${fa(c.plan)} · انجام‌شده ${fa(c.done)} <b>(${dd > 0 ? '+' : '−'}${fa(Math.abs(dd))})</b></li>`) }) }
+  ses.forEach(ss => { const day = ss.jalali || jDay(rcmTDay(ss.at || ss.savedAt)); (ss.oth || []).forEach(o => { if (o && (o.t || o.amt)) L.push(`<li>سایر درمان‌ها · ${esc(day)}: ${esc(o.t || '')} <b>+${fa(rcmN(o.amt))}</b></li>`) });
+    Object.keys(ss.imp || {}).forEach(k => { const m = ss.imp[k]; if (m && m.rs === 'redo') L.push(`<li>کاشت مجدد دندان ${esc(k)} · ${esc(day)}: فیکسچر رایگان${rcmN(m.rp) ? ` · تعرفه‌ی کاشت مجدد <b>+${fa(rcmN(m.rp))}</b>` : ''}</li>`) }) });
+  let warn = ''; if (rec && !sg.m43b) { try { const a0 = surgActual(rec, ses), a = (typeof discOn === 'function' && discOn(rec)) ? a0 - discAmt(rec, a0) : a0, rd = Math.round(a) - Math.round(Number(sg.actual) || 0);
+    if (Math.abs(rd) >= 1000) warn = `<p class="msg warn rcmwarn">⚠ مبلغ ثبت‌شده‌ی روز جراحی (${fa(Number(sg.actual) || 0)}) با محاسبه‌ی درست امروز (${fa(Math.round(a))}) ${fa(Math.abs(rd))} تومان فرق دارد؛ احتمالاً خطای قدیمی انکاوری / گاید / تخفیف کلی در برگه‌ی جراحی. پیش از برگرداندن یا دریافت پول با مدیر هماهنگ کنید (مدیر جلسه را اصلاح می‌کند).</p>` } catch (e) { } }
+  return `<div class="rcmdiff ${d > 0 ? 'd' : 'c'}"><b>اختلاف هزینه‌ی جراحی: ${d > 0 ? 'بیمار ' + fa(d) + ' تومان بیشتر بدهکار است' : fa(-d) + ' تومان کمتر از طرح (بیمار بستانکار)'}</b>
+    <p class="note">طبق طرح ${fa(Number(sg.planned) || 0)} · ثبت‌شده در روز جراحی ${fa(Number(sg.actual) || 0)}${Number(sg.settledDiff) ? ` · قبلاً تسویه‌شده ${fa(Number(sg.settledDiff))}` : ''}</p>
+    ${L.length ? `<span class="note">بابت:</span><ul class="rcmwhy">${L.join('')}</ul>` : ''}${warn}
+    <div class="btns"><button type="button" class="btn sm" data-settle="${esc(j.id)}" data-rcmset="1">${d > 0 ? 'تسویه‌ی اختلاف (دریافت نقد / چک یا بخشش)' : 'تسویه‌ی اختلاف (از مانده کم شود یا برگشت پول)'}</button></div></div>` }
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rcmset]'); if (!t) return; const s = $('pcSheet'); if (s) s.hidden = true; PC = null }, true);
+
+/* 8: re-implant tariff per tooth */
+function rcmRedoL(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const im = ss.imp || {}, sel = ((ss.s || {}).imp || {}).sel, has = k => Array.isArray(sel) ? sel.includes(k) : !!(sel && sel[k]);
+  Object.keys(im).forEach(k => { const m = im[k]; if (m && m.rs === 'redo' && has(k)) L.push({ n: Number(ss.n), k, rp: rcmN(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: rcmTDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
+function rcmRedoHTML(j) { const L = rcmRedoL(j); if (!L.length) return ''; const td = tDay();
+  return `<div class="rcmredo"><b>کاشت مجدد (فیکسچر جایگزین بعد از فیل — طبق قاعده‌ی کلینیک رایگان)</b>${L.map(x => { const ed = x.day === td;
+    return `<div class="rcmrr" data-rcmr="${x.n}|${esc(x.k)}"><span class="rcmrt">دندان <b>${esc(x.k)}</b> · ${x.ri === 2 ? 'کاشت مجدد دوم' : 'کاشت مجدد اول'} · ${esc(x.jal || jDay(x.day))}</span>
+      <div class="seg" role="group" aria-label="رایگان یا دریافت"><button type="button" data-rcmrf="0" aria-pressed="${!x.rp}"${ed ? '' : ' disabled'}>رایگان</button><button type="button" data-rcmrf="1" aria-pressed="${!!x.rp}"${ed ? '' : ' disabled'}>دریافت شود</button></div>
+      <label class="f">مبلغ (تومان)<input class="price" inputmode="numeric" data-rcmrp value="${x.rp ? fmtInput(String(x.rp)) : '0'}"${ed && x.rp ? '' : ' disabled'}></label>
+      ${ed ? '<button type="button" class="btn sm" data-rcmrs>ثبت مبلغ</button>' : '<small class="note">فقط همان روز جراحی؛ بعد از آن با مدیر.</small>'}</div>` }).join('')}<div class="msg" id="rcmRMsg"></div></div>` }
+window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const row = t.closest('[data-rcmr]'); if (!row) return;
+  if (t.dataset.rcmrf !== undefined) { e.preventDefault(); row.querySelectorAll('[data-rcmrf]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = row.querySelector('[data-rcmrp]'); if (i) { i.disabled = t.dataset.rcmrf === '0'; if (i.disabled) i.value = '0'; else { if (!rcmN(i.value)) i.value = ''; i.focus() } } return }
+  if (t.dataset.rcmrs !== undefined) { e.preventDefault(); const [n, k] = row.dataset.rcmr.split('|'), m = $('rcmRMsg'), free = row.querySelector('[data-rcmrf="0"]').getAttribute('aria-pressed') === 'true', rp = free ? 0 : rcmN(row.querySelector('[data-rcmrp]').value);
+    if (!free && !rp) { m.className = 'msg err'; m.textContent = 'مبلغ را بنویسید یا «رایگان» را بزنید.'; return }
+    const id = RCM.id, delta = rcmRedoDelta(Number(n), k, rp); if (delta === null) { m.className = 'msg err'; m.textContent = 'هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را دوباره باز کنید.'; return }
+    t.disabled = true; try { const r = await api('rcmRedo', { id, n: Number(n), k, rp, delta, by: rcmWho(), sendId: uuid() }); m.className = 'msg ok'; m.textContent = r.same ? 'مبلغ همان بود؛ تغییری نکرد.' : `مبلغ کاشت مجدد دندان ${k}: ${rp ? fa(rp) + ' تومان' : 'رایگان'} — در هزینه‌ی پرونده نشست.`; toast(m.textContent);
+      try { delete PL10_GET[id] } catch (x) { } pollQ(true); setTimeout(() => rcmReopen(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);
+/* the change of the surgery-day cost when one re-implant tariff changes: the same formula as the surgery day (surgActual, 5% cash discount) */
+function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1.find(s => Number(s.n) === n); if (!x || !x.imp || !x.imp[k]) return null; x.imp[k].rp = String(rp);
+  const c = S => { const a0 = surgActual(rec, S); return Math.round((typeof discOn === 'function' && discOn(rec)) ? a0 - discAmt(rec, a0) : a0) }; const d = c(S1) - c(S0); return Number.isFinite(d) ? d : null } catch (e) { return null } }
+function rcmReopen(id) { try { const s = $('pcSheet'); if (s) s.hidden = true; PC = null; const b = document.createElement('button'); b.type = 'button'; b.dataset.p4rest = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove() } catch (e) { } }
+
+/* 4: money history + the surgery sessions' extra work */
+function rcmPayL(p) { const k = p.kind === 'chq' ? 'چک' + (RCM_CT[p.ctype] ? ' ' + RCM_CT[p.ctype] : '') : p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' + (p.acct ? ' (' + p.acct + ')' : '') : 'کارتخوان' + (p.pos && posName(p.pos) ? ' ' + posName(p.pos) : '')) : p.kind === 'arc' ? 'پرداخت پرونده‌ی کاغذی' : 'نقد';
+  return k + (p.kind === 'chq' ? (p.no ? ' · ش ' + faD(String(p.no)) : '') + (p.due ? ' · سررسید ' + jDay(p.due) : '') + ' · ' + (RCM_ST[p.st] || p.st) : '') }
+function rcmHistHTML(j) { const P = (j.pays || []).filter(p => p.st !== 'del'), R = j.refunds || [], sg = j.surg || {}, ses = sg.sessions || [];
+  const rows = P.map(p => `<tr${p.st === 'bounce' ? ' class="bad"' : ''}><td>${esc(jDay(rcmTDay(p.at)))}</td><td>${esc(rcmPayL(p))}${p.grp ? ' <span class="rcmg">مشترک</span>' : ''}</td><td>${p.part === 'p' ? 'پروتز' : 'جراحی'}</td><td class="tnum">${fa(Number(p.amount) || 0)}</td><td class="rcmnt">${esc(p.note || '')}</td></tr>`)
+    .concat(R.map(r => `<tr class="rf"><td>${esc(jDay(rcmTDay(r.at)))}</td><td>برگشت پول ${r.st === 'paid' ? '(پرداخت‌شده)' : '(باز)'}</td><td>—</td><td class="tnum">−${fa(Number(r.amount) || 0)}</td><td class="rcmnt">${esc(r.note || r.why || '')}</td></tr>`));
+  const S = ses.map(ss => { const day = ss.jalali || jDay(rcmTDay(ss.at || ss.savedAt)), X = [];
+    (ss.oth || []).forEach(o => { if (o && (o.t || o.amt)) X.push(`${esc(o.t || 'سایر')}: <b>${fa(rcmN(o.amt))}</b>`) });
+    Object.keys(ss.imp || {}).forEach(k => { const m = ss.imp[k]; if (!m) return; if (m.rs === 'redo') X.push(`کاشت مجدد ${esc(k)}: ${rcmN(m.rp) ? '<b>' + fa(rcmN(m.rp)) + '</b>' : 'رایگان'}`); else if (m.rs === 'fail') X.push(`فیل ایمپلنت ${esc(k)}`) });
+    return `<li><b>جلسه‌ی ${fa(ss.n || 0)} · ${esc(day)}</b>${ss.by ? ' · ' + esc(ss.by) : ''}${X.length ? ' — ' + X.join(' · ') : ' — کار اضافه‌ای ثبت نشده'}</li>` });
+  return `<details class="rcmh"><summary>تاریخچه‌ی مالی و کارهای روز جراحی</summary>
+    ${rows.length ? `<div class="tblw"><table class="rcmht"><thead><tr><th>تاریخ</th><th>نوع</th><th>بخش</th><th>مبلغ</th><th>توضیح</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="note">هنوز پرداختی ثبت نشده.</p>'}
+    ${S.length ? `<b class="rcmhs">جلسه‌های جراحی</b><ul class="rcmses">${S.join('')}</ul>${Number.isFinite(Number(sg.actual)) ? `<p class="note">هزینه‌ی ثبت‌شده‌ی روز جراحی ${fa(Number(sg.actual) || 0)} · طبق طرح ${fa(Number(sg.planned) || 0)}</p>` : ''}` : ''}</details>` }
+
+/* ---- 1. joint settlement with another file ---- */
+let RJ = null;
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !RCM.j) return; e.preventDefault(); rcmJOpen(RCM.j) });
+function rcmJOpen(j) { RJ = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof CPS !== 'undefined' && CPS.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
+  const s = mkSheet('rcmJSheet', `<h3>تسویه‌ی هم‌زمان دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(RJ.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده یا موبایل پیدا کنید.</p>
+    <div class="fields"><label class="f">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
+    <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
+    <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
+  s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
+let RJ_T = 0;
+document.addEventListener('input', e => { const t = e.target; if (!t || !RJ) return;
+  if (t.id === 'rjQ') { clearTimeout(RJ_T); RJ_T = setTimeout(() => rcmJFind(t.value), 250); return }
+  const d = t.dataset || {};
+  if (d.rjam !== undefined) { const r = RJ.rows[+d.rjam]; if (r) { r.amount = rcmN(t.value); r.man = false; rcmJAuto(); rcmJShares() } return }
+  if (d.rjsa !== undefined) { const r = RJ.rows[+d.rjsa]; if (r) { r.sa = Math.min(r.amount, rcmN(t.value)); r.man = true; rcmJAuto(); rcmJShares() } return }
+  if (d.rjdue !== undefined) { const r = RJ.rows[+d.rjdue]; if (r) r.due = t.value; return }
+  if (d.rjno !== undefined) { const r = RJ.rows[+d.rjno]; if (r) r.no = t.value; return }
+  if (t.id === 'rjPeO') RJ.peo = t.value });
+document.addEventListener('change', e => { const t = e.target; if (!t || !RJ) return; const d = t.dataset || {};
+  if (d.rjct !== undefined) { const r = RJ.rows[+d.rjct]; if (r) r.ctype = t.value; return }
+  if (d.rjbk !== undefined) { const r = RJ.rows[+d.rjbk]; if (r) { r.bank = t.value; RJ.bank = t.value; try { CPS.set('bank', t.value) } catch (x) { } } return } });
+async function rcmJFind(q) { const box = $('rjFound'); if (!box || !RJ) return; q = String(q || '').trim(); if (q.length < 2) { box.innerHTML = ''; return }
+  let L = []; try { L = (await api('rcmJoint', { op: 'find', q, ids: [RJ.a.id, RJ.a.id] })).items || [] } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
+  box.innerHTML = L.length ? L.map(x => `<button type="button" class="item rjpick" data-rjpick="${esc(x.id)}" data-rjn="${esc(x.name)}"><span class="nm">${esc(x.name || '—')}</span><span class="meta">${x.file ? 'پرونده ' + esc(faD(x.file)) : ''}${x.phone ? ' · ' + esc(faD(x.phone)) : ''}</span></button>`).join('') : '<div class="empty">پرونده‌ی تأییدشده‌ای با این مشخصات نیست.</div>' }
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !RJ) return; const d = t.dataset;
+  if (t.id === 'rjClose') { $('rcmJSheet').hidden = true; RJ = null; return }
+  if (d.rjpick) { RJ.b = { id: d.rjpick, name: d.rjn || '' }; $('rjFound').innerHTML = ''; $('rjQ').value = RJ.b.name; await rcmJBal(); return }
+  if (d.rjpos !== undefined) { RJ.via = posPick(t, 'rjpos'); const w = document.querySelector('[data-fin1w="rjacct"]'); if (w) w.hidden = RJ.via !== 'xfer'; return }
+  if (d.rjacct !== undefined) { RJ.acct = fin1Pick(t, 'rjacct'); return }
+  if (d.rjpe !== undefined) { RJ.payee = fin1Pick(t, 'rjpe'); const w = $('rjPeW'); if (w) w.hidden = RJ.payee !== '*'; return }
+  if (d.rjadd !== undefined) { const last = RJ.rows.filter(r => r.kind === 'chq').pop(), iso = last && parseJ(last.due || ''); RJ.rows.push({ kind: 'chq', amount: 0, sa: 0, man: false, due: iso ? jDay(jAddM(iso, 1)) : '', no: '', bank: (last && last.bank) || RJ.bank || BANKS[0], ctype: (last && last.ctype) || '' }); rcmJDraw(); return }
+  if (d.rjx !== undefined) { RJ.rows.splice(+d.rjx, 1); rcmJAuto(); rcmJDraw(); return }
+  if (t.id === 'rjSave') { await rcmJSave(t); return } });
+async function rcmJBal() { const m = $('rjMsg'); try { const r = await api('rcmJoint', { op: 'bal', ids: [RJ.a.id, RJ.b.id] }); RJ.files = r.files; if (!RJ.rows.length) RJ.rows.push({ kind: 'cash', amount: 0, sa: 0, man: false }); rcmJDraw(); m.className = 'msg'; m.textContent = '' } catch (err) { m.className = 'msg err'; m.textContent = err.message } }
+const rcmJRest = f => Math.max(0, Number(f && f.rest) || 0);
+/* default shares: the first file's rest first, the rest to the second file; a share typed by hand stays */
+function rcmJAuto() { if (!RJ || !RJ.files) return; let left = rcmJRest(RJ.files[0]); RJ.rows.forEach(r => { if (!r.man) r.sa = Math.min(r.amount, left); r.sa = Math.max(0, Math.min(r.amount, r.sa)); left = Math.max(0, left - r.sa) }) }
+function rcmJSum() { const F = RJ.files || [], A = F[0] || {}, B = F[1] || {}, row = (f, nm) => `<tr><td>${esc(nm)}${f.file ? ` <small>پ ${esc(faD(f.file))}</small>` : ''}</td><td class="tnum">${fa(f.total || 0)}</td><td class="tnum">${fa((f.paid || 0) + (f.wait || 0))}</td><td class="tnum ${f.credit > 0 ? 'c' : f.rest > 0 ? 'd' : ''}">${f.credit > 0 ? 'بستانکار ' + fa(f.credit) : fa(Math.max(0, f.rest || 0))}</td></tr>`;
+  const sum = k => (A[k] || 0) + (B[k] || 0);
+  return `<div class="tblw"><table class="rcmjt"><thead><tr><th>پرونده</th><th>هزینه</th><th>دریافتی</th><th>مانده</th></tr></thead><tbody>${row(A, A.name || RJ.a.name)}${row(B, B.name || RJ.b.name)}<tr class="tot"><td>جمع دو پرونده</td><td class="tnum">${fa(sum('total'))}</td><td class="tnum">${fa(sum('paid') + sum('wait'))}</td><td class="tnum">${fa(Math.max(0, A.rest || 0) + Math.max(0, B.rest || 0))}</td></tr></tbody></table></div>` }
+function rcmJRowHTML(r, i) { const F = RJ.files || [], nA = (F[0] || {}).name || RJ.a.name, nB = (F[1] || {}).name || RJ.b.name, sb = Math.max(0, r.amount - r.sa);
+  const share = `<div class="rjsh"><label class="f">سهم ${esc(nA)}<input class="price" inputmode="numeric" data-rjsa="${i}" value="${fmtInput(String(r.sa))}"></label><span class="rjshb">سهم ${esc(nB)}: <b data-rjsb="${i}">${fa(sb)}</b></span></div>`;
+  if (r.kind === 'cash') return `<div class="rjrow" data-rji="${i}"><div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input class="price" inputmode="numeric" data-rjam="${i}" value="${r.amount ? fmtInput(String(r.amount)) : ''}"></label></div>
+      <div class="f"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="rjPos">${posChips('rjpos', RJ.via, { cash: 1 })}</div></div>${fin1AcctHTML('rjacct', RJ.via === 'xfer', RJ.acct)}${share}</div>`;
+  return `<div class="rjrow rjchq" data-rji="${i}"><div class="rjh"><b>چک ${fa(RJ.rows.slice(0, i + 1).filter(x => x.kind === 'chq').length)}</b><button type="button" class="btn sm ghost" data-rjx="${i}" aria-label="حذف این چک">✕</button></div><div class="fields">
+    <label class="f">مبلغ چک (تومان)<input class="price" inputmode="numeric" data-rjam="${i}" value="${r.amount ? fmtInput(String(r.amount)) : ''}"></label>
+    <label class="f">سررسید<input inputmode="numeric" data-rjdue="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(r.due || '')}"></label>
+    <label class="f">شماره چک *<input inputmode="numeric" data-rjno="${i}" value="${esc(r.no || '')}"></label>
+    <label class="f">بانک چک *<select data-rjbk="${i}">${BANKS.map(b => `<option${b === r.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
+    <label class="f">نوع چک *<select data-rjct="${i}"><option value=""${r.ctype ? '' : ' selected'}>انتخاب</option>${Object.keys(RCM_CT).map(k => `<option value="${k}"${r.ctype === k ? ' selected' : ''}>${RCM_CT[k]}</option>`).join('')}</select></label></div>${share}</div>` }
+function rcmJDraw() { const b = $('rjBody'); if (!b || !RJ || !RJ.files) return; rcmJAuto(); const hasC = RJ.rows.some(r => r.kind === 'chq');
+  b.innerHTML = rcmJSum() + `<p class="note">هر مبلغ اول مانده‌ی «${esc((RJ.files[0] || {}).name || RJ.a.name)}» را پر می‌کند و بقیه به پرونده‌ی دوم می‌رود؛ سهم هر ردیف را می‌شود عوض کرد. جمع دو سهم همیشه برابر مبلغ ردیف است.</p>`
+    + RJ.rows.map(rcmJRowHTML).join('') + `<div class="btns"><button type="button" class="btn sm ghost" data-rjadd="1">+ افزودن چک</button></div>`
+    + (hasC ? `<div class="f fin1w"><span>در وجه *</span>${fin1Chips('rjpe', FIN1_PAYEE, RJ.payee)}</div><label class="f" id="rjPeW"${RJ.payee === '*' ? '' : ' hidden'}>نام گیرنده‌ی چک *<input id="rjPeO" maxlength="60" value="${esc(RJ.peo || '')}"></label>` : '') + '<p class="note" id="rjTot"></p>';
+  $('rjSave').hidden = false; rcmJShares(); ensurePos().then(() => { const p = $('rjPos'); if (p && RJ) p.innerHTML = posChips('rjpos', RJ.via, { cash: 1 }) }).catch(() => { }) }
+function rcmJShares() { if (!RJ) return; RJ.rows.forEach((r, i) => { const a = document.querySelector(`[data-rjsa="${i}"]`), b = document.querySelector(`[data-rjsb="${i}"]`); if (a && document.activeElement !== a) a.value = fmtInput(String(r.sa)); if (b) b.textContent = fa(Math.max(0, r.amount - r.sa)) });
+  const t = $('rjTot'); if (!t) return; const tot = RJ.rows.reduce((s, r) => s + r.amount, 0), sa = RJ.rows.reduce((s, r) => s + r.sa, 0); t.textContent = `جمع امروز ${fa(tot)} تومان · سهم «${(RJ.files[0] || {}).name || ''}» ${fa(sa)} · سهم «${(RJ.files[1] || {}).name || ''}» ${fa(tot - sa)}` }
+async function rcmJSave(btn) { const m = $('rjMsg'), bad = x => { m.className = 'msg err'; m.textContent = x; try { m.scrollIntoView({ block: 'center' }) } catch (z) { } };
+  if (!RJ || !RJ.b || !RJ.files) return bad('پرونده‌ی دوم را انتخاب کنید.');
+  const rows = [], pe = RJ.payee === '*' ? String(RJ.peo || '').trim() : RJ.payee;
+  for (let i = 0; i < RJ.rows.length; i++) { const r = RJ.rows[i], n = fa(i + 1); if (!r.amount) { if (r.kind === 'cash') continue; return bad('مبلغ چک ردیف ' + n + ' را بنویسید.') }
+    if (r.sa > r.amount) return bad('سهم ردیف ' + n + ' از مبلغ آن بیشتر است.');
+    if (r.kind === 'cash') { if (!RJ.via) return bad('مشخص کنید نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (RJ.via === 'xfer' && !RJ.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
+      rows.push({ kind: posKind(RJ.via), pos: posId(RJ.via), acct: RJ.via === 'xfer' ? RJ.acct : '', amount: r.amount, sh: [r.sa, r.amount - r.sa] }); continue }
+    const due = parseJ(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید.'); if (!r.ctype) return bad('نوع چک ردیف ' + n + ' (صیادی / دیجیتال) را انتخاب کنید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');
+    rows.push({ kind: 'chq', amount: r.amount, due, no: toEn(String(r.no)).trim(), bank: r.bank, ctype: r.ctype, payee: pe, sh: [r.sa, r.amount - r.sa] }) }
+  if (!rows.length) return bad('هیچ مبلغی برای ثبت نیست.');
+  btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
+  try { const r = await api('rcmJoint', { op: 'pay', ids: [RJ.a.id, RJ.b.id], jid: RJ.jid, rows, by: rcmWho(), sendId: uuid() }); RJ.files = r.files || RJ.files;
+    const tx = `${fa(r.n || 0)} سهم در دو پرونده ثبت شد.` + (r.dup ? ` ${fa(r.dup)} سهم قبلاً ثبت شده بود و تکرار نشد.` : ''); toast(tx); const ida = RJ.a.id; $('rcmJSheet').hidden = true; RJ = null; try { delete PL10_GET[ida] } catch (x) { } pollQ(true); if (PC && PC.id === ida) rcmReopen(ida) }
+  catch (err) { bad(err.message); btn.disabled = false } }
+/* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });
+</script>
+<script>/* ---------- nt3 (owner, 2026-12-10): «بخش توضیحات در تمام کارتابل‌ها برای تمام نقش‌ها»
+   (1) every role writes notes (FXW): manager, storekeeper and lab too; each note shows its writer, time and the cartable it came from (nt3Cart);
+       «ویرایش» only on the notes of this cartable (the manager: all) — the server checks the same.
+   (2) personal account: the writer box holds that account's name and is locked (the server sets it anyway); shared role password: typed, as before.
+   (3) every patient card with a «پرونده» button gets «📝 توضیحات (n)» (fileBtn in surgery/queue.js, plus any card .acts holding a [data-file] button):
+       it opens the notes sheet of that patient — the list (writer, time, cartable) and «+ توضیح» (the note sheet; its text box has the stt1 microphone).
+   (4) the storekeeper: a «توضیحات بیمار» tile — patient search (name or file number), then the same notes sheet.
+   The lab keeps its own notes panel on the order (pk3); the server sends the lab only lab notes, a plain employee only for his own orders. ---------- */
+FXW.manager = 1; FXW.inventory = 1; FXW.lab = 1;
+const NT3_CART = { staff: 'پذیرش', doctor: 'طرح درمان', consultant: 'مشاور', surgery: 'جراحی و پروتز', lab: 'لابراتوار', inventory: 'انبار', manager: 'مدیر', accountant: 'حسابدار' };
+function nt3Cart(r) { return 'کارتابل ' + (NT3_CART[r] || ROLE_LBL[r] || r) }
+var NT3 = { n: {}, at: {}, busy: false, again: false };
+/* (2) the writer box */
+{ const _o = ntOpen; ntOpen = async function (plan, o) { const r = await _o.apply(this, arguments);
+  try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
+  try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
+  return r } }
+/* (3) the card button and its count */
+function nt3Btn(id, name) { return `<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name || '')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name || 'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>` }
+function nt3Paint(b) { const n = NT3.n[b.dataset.nt3], c = b.querySelector('.nt3c'); const v = n ? ' (' + fa(n) + ')' : ''; if (c && c.textContent !== v) c.textContent = v; b.classList.toggle('has', !!n) }
+async function nt3Load() { if (!ROLE || ROLE === 'lab') return; if (NT3.busy) { NT3.again = true; return }
+  const now = Date.now(), ids = [...new Set([...document.querySelectorAll('[data-nt3]')].map(b => b.dataset.nt3).filter(id => id && !(NT3.at[id] > now - 60000)))].slice(0, 400);
+  document.querySelectorAll('[data-nt3]').forEach(nt3Paint); if (!ids.length) return;
+  NT3.busy = true; try { const r = await api('nt3', { op: 'counts', ids }, { prio: 'bg', timeout: 15000 }); ids.forEach(id => { NT3.n[id] = (r.n || {})[id] || 0; NT3.at[id] = Date.now() }); document.querySelectorAll('[data-nt3]').forEach(nt3Paint) }
+  catch (e) { } finally { NT3.busy = false; if (NT3.again) { NT3.again = false; setTimeout(nt3Load, 300) } } }
+function nt3Scan() { if (!ROLE || !FXW[ROLE]) return;
+  document.querySelectorAll('.acts [data-file]').forEach(f => { const a = f.closest('.acts'); if (!a || a.closest('.sheet,button,#pfSheet') || a.querySelector('[data-nt3]')) return; const id = f.dataset.file; if (!id) return; a.insertAdjacentHTML('beforeend', nt3Btn(id, f.dataset.fname || '')) });
+  nt3Load() }
+{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(nt3Scan, 250) }).observe(document.body, { childList: true, subtree: true }) }
+/* the notes sheet */
+function nt3Open(plan, name) { if (!plan) return;
+  fxSheet('nt3Sheet', `<h3>توضیحات${name ? ' · ' + esc(name) : ''}</h3><p class="note">هر توضیح با نام نویسنده، زمان و کارتابلی که از آن نوشته شده. برای نوشتن «+ توضیح» را بزنید؛ کنار کادر متن، میکروفون برای گفتن هست.</p>
+    ${pk3Panel(plan, PK3_STAGE[ROLE] || '', { name: name || '' })}<div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Sheet" style="flex:1">بستن</button></div>`);
+  const sh = $('nt3Sheet'); if (sh && sh.nextElementSibling) document.body.appendChild(sh);
+  const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; pk3Fill(sec, true) } }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Open(t.dataset.nt3, t.dataset.ntn || '') }, true);
+/* the count follows a saved / edited / deleted note */
+{ const _a = api; api = function (action, payload) { const r = _a.apply(this, arguments);
+  try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; nt3Load() }).catch(() => { }) } catch (e) { } return r } }
+/* (4) the storekeeper */
+try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
+{ const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }
+function nt3Find() { fxSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
+  <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
+{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
+  t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
+    try { const r = await api('nt3', { op: 'find', q }); if (my !== seq) return; const L = r.items || [];
+      box.innerHTML = L.length ? L.map(x => `<button type="button" class="nt3row" data-nt3="${esc(x.id)}" data-ntn="${esc(x.name)}"><b>${esc(x.name || '—')}</b><small>${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}</small></button>`).join('') : '<p class="note">بیماری با این مشخصات پیدا نشد.</p>' }
+    catch (err) { if (my === seq) box.innerHTML = `<p class="msg err">${esc(err.message)}</p>` } }, 300) }) }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.htile[data-tile="nt3"]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Find() }, true);
+</script>
+<script>/* who1 (2026-12-10): the recorder of a row, as the server stamps it ({n,u,r,k,c?}: k 'u' = personal account, k 'r' = shared role password,
+   c = the name the page claimed with a shared password, shown only as «اعلام‌شده»). Old rows have none: every helper then returns '' and the
+   caller shows exactly what it showed before. */
+function wrP(w){if(!w)return null;if(typeof w==='string'){try{w=JSON.parse(w)}catch(e){return null}}return w&&typeof w==='object'&&w.n?w:null}
+function wrN(w){w=wrP(w);if(!w)return '';return w.k==='r'?String(w.n)+' (رمز مشترک)':String(w.n)}
+function wrT(w){w=wrP(w);if(!w)return '';return wrN(w)+(w.k==='r'&&w.c?' · اعلام‌شده: '+String(w.c):'')}
+/* performer + recorder in one short cell: the same person once; otherwise «performer · ثبت: recorder» */
+function wrBy(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+' · ثبت: '+n}
+/* the same for cards and lists that showed nothing when nobody was written (old rows: exactly the old text) */
+function wrB(by,w){return wrN(w)?wrBy(by,w):(by||'')}
+/* PDF tables: a cell may carry a second line («\n»: the recorder under the performer / note). A table with no such cell is the old impTable,
+   untouched; otherwise the same drawing, each line of a two-line cell at a smaller size, fitted to its column. */
+function wrBy2(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+'\nثبت: '+n}
+{const _it=impTable;impTable=function(rows,cols0){const o=_it.apply(this,arguments);
+  if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
+  const rh=44,cols=cols0,W=C.R-C.L;
+  o.draw=function(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
+    cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
+    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1],L=String(v).split('\n').slice(0,2);
+      if(L.length<2){let fs=19;while(Wd(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
+      else L.forEach((s,k)=>{let fs=k?13:15;while(Wd(cx,s,{s:fs})>w-20&&fs>9)fs--;while(Wd(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
+      xx-=w})})};
+  return o}}
 </script>
 </body>
 </html>
