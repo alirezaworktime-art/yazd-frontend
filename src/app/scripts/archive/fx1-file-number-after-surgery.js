@@ -55,7 +55,7 @@ function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
-  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});fxClose('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
+  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});rcpDone('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
   btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:fxBy()});fxClose('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
@@ -154,7 +154,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   e.preventDefault();e.stopPropagation();const d=t.dataset;
   if(d.fxclose){fxClose(d.fxclose);return}
   if(d.fxfile!==undefined&&t.hasAttribute('data-fxfile')){fxFileOpen(d.fxfile,d.fxcur||'');return}
-  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)fxClose('fxFnSheet')});return}
+  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)rcpDone('fxFnSheet')});return}
   if(d.fxsdset){const i=document.querySelector('[data-fxsdin="'+CSS.escape(d.fxsdset)+'"]');fxFileSet(d.fxsdset,i?i.value:'',t);return}
   if(d.ntadd){ntOpen(d.ntadd,{name:d.ntn||''});return}
   if(d.fxnedit){const n=((PF&&PF.j&&PF.j.notes)||[]).find(x=>x.id===d.fxnedit);if(n)ntOpen(PF.id,{note:n});return}
