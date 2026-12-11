@@ -51,7 +51,7 @@ function fiRead(){const v=FIN.inv;v.day=parseJ($('fi_day').value.trim())||v.day;
   if(!v.id&&!v.xl){const t=$('fi_pn').value.trim(),nm=t.split(' · ')[0],nid=t.split(' · ')[1]||'';const p=(FIN.pl||[]).find(x=>x.name===nm&&(!nid||x.nid===nid));if(p&&p.id!==v.plan){v.plan=p.id;v.pname=p.name;if(!v.nid)v.nid=p.nid;v.bal=null;fiSuggest(true)}else if(!p){if(v.plan&&nm!==v.pname)v.plan='';v.pname=nm}}}
 async function fiSuggest(quiet,only){const v=FIN.inv;if(!v.plan){if(!quiet)finIMsg('برای پیشنهاد، بیمار را از پرونده‌های سایت انتخاب کنید.',1);return}
   try{const j=await api('finSuggest',{id:v.plan,day:v.day});if(FIN.inv!==v)return;v.bal=j.balance;if(!v.phone)v.phone=j.patient.phone;if(!v.nid)v.nid=j.patient.nid;v.pname=j.patient.name;
-    v.wkOn=!!j.wkOn;v.works=v.wkOn?j.lines:[];v.wkHeld=j.wkHeld||[];v.wkMiss=v.wkOn?j.wkMiss||[]:[];if(only){fiDraw();return}
+    v.wkOn=!!j.wkOn;v.works=v.wkOn?j.lines:[];v.wkHeld=j.wkHeld||[];v.wkMiss=v.wkOn?j.wkMiss||[]:[];v.wkSvcW=v.wkOn?j.wkSvcW||[]:[];if(only){fiDraw();return}
     /* audit2 money W1: each suggested line is one work of the day and carries its link; only the part of a work no form holds yet is added */
     let n=0;if(v.wkOn){if(!v.lines.length||!quiet)j.lines.forEach(l=>{const f=fiFree(l.wk,-1);if(f>0){v.lines.push(Object.assign({},l,{qty:Math.min(Number(l.qty)||0,f)}));n++}})}
     else if(j.lines.length&&!v.lines.length){v.lines=j.lines;n=j.lines.length}else if(j.lines.length&&!quiet){j.lines.forEach(l=>{if(!v.lines.some(x=>x.svc===l.svc&&x.payee===l.payee&&(x.why||'')===(l.why||''))){v.lines.push(l);n++}})}
@@ -70,7 +70,7 @@ const fiW=k=>((FIN.inv&&FIN.inv.works)||[]).find(w=>w.wk===k);
    the page sends back on every save; a new line «@» + its row until the server gives it a key) — a line keeps its own units when another line of the
    same work is removed or marked free (wkHeld[].l: the holder of another form's line) */
 const fiNil=x=>x===undefined||x===null||x==='';
-const fiAsg=(U,H)=>{const N=Object.keys(U).map(Number).filter(n=>n>=1).sort((a,b)=>a-b),A={},us=new Set(),own=(x,h)=>{if(!x.keep||!h)return;for(const n of N){if(A[x.h].length>=x.d)break;if(!us.has(n)&&String(U[n].h||'')===h){A[x.h].push(n);us.add(n)}}};H.forEach(x=>{A[x.h]=A[x.h]||[];own(x,x.h)});H.forEach(x=>own(x,x.f));
+const fiAsg=(U,H)=>{const N=Object.keys(U).map(Number).filter(n=>n>=1).sort((a,b)=>(U[a].o?1:0)-(U[b].o?1:0)||a-b)/* W20: the units on a tooth the work still does first (wkuAssign) */,A={},us=new Set(),own=(x,h)=>{if(!x.keep||!h)return;for(const n of N){if(A[x.h].length>=x.d)break;if(!us.has(n)&&String(U[n].h||'')===h){A[x.h].push(n);us.add(n)}}};H.forEach(x=>{A[x.h]=A[x.h]||[];own(x,x.h)});H.forEach(x=>own(x,x.f));
   const pool=N.filter(n=>!us.has(n));H.forEach(x=>{while(A[x.h].length<x.d&&pool.length)A[x.h].push(pool.shift())});let nx=N.reduce((m,n)=>Math.max(m,n),0)+1;H.forEach(x=>{while(A[x.h].length<x.d)A[x.h].push(nx++);A[x.h].sort((a,b)=>a-b)});return A};
 const fiUA=(l,i,tar,fee)=>{const v=FIN.inv,w=l&&l.wk?fiW(l.wk):null,q=Math.round(Number(l&&l.qty)||0);if(!w||!l.svc||/^svpk/.test(l.svc)||q<=0)return null;const WU=Array.isArray(w.wku)?w.wku:[];
   const k=l.wk,me=v.id||'\u0001new',rq=x=>Math.round(Number(x)||0),Rm={},No={},Lm={},L=[],hl=(x,j)=>me+'#'+(x&&x.wkl?x.wkl:'@'+j),lk=x=>x&&x.wk===k&&x.svc&&Number(x.qty)>0,add=(h,f,d,no)=>{if(!Lm[h]){Lm[h]={h,f,d:0,keep:1,no};L.push(Lm[h])}Lm[h].d+=d};
@@ -80,14 +80,11 @@ const fiUA=(l,i,tar,fee)=>{const v=FIN.inv,w=l&&l.wk?fiW(l.wk):null,q=Math.round
   const H=L.filter(x=>x.d>0).concat(Object.keys(Rm).map(h=>({h:'f:'+h,d:Rm[h],keep:1,no:No[h]})).sort((a,b)=>a.no-b.no),fm?[{h:'f:'+me,d:fm,keep:1}]:[]);
   /* audit2 money W17 (D1): a unit THIS form held on a tooth its work no longer does follows that tooth to this work once the form releases it (its line
      relinked here, or its free mark taken off) — at its recorded amount and the share it will take (wkf), exactly as the server saves it */
-  /* audit2 money W18 (verifier round 17, Q1): released also when the line keeps FEWER units than it held — a holder keeps its own units lowest number
-     first up to its quantity (the server's wkPlace): a held unit on a gone tooth beyond that goes itself (its own amount); a kept one swaps teeth with a
-     released unit (the holder's latest first), which then follows the tooth with ITS recorded amount and share (wkf hu) — exactly as the server saves it */
+  /* audit2 money W18 (verifier round 17, Q1) / W20: released also when the line keeps FEWER units than it held — a holder keeps its own units up to its
+     quantity in the server's order (wkf hu: the units on a tooth its work still does first, then number order); a held unit on a gone tooth beyond that
+     goes itself and follows its tooth with its own recorded amount and share; a kept one stays with the form (W20: no swap) — exactly as the server saves it */
   const dOf=u=>/^f:/.test(String(u.h))?(v.fr||[]).reduce((a,z)=>a+(z&&z.wk===u.k?rq(z.qty):0),0):v.lines.reduce((a,x,j)=>a+(x&&x.wk===u.k&&x.svc&&Number(x.qty)>0&&hl(x,j)===u.h?rq(x.qty):0),0);
-  const AW=(v.works||[]).reduce((a,x)=>a.concat(Array.isArray(x.wkf)?x.wkf:[]),[]);
-  const fol=u=>{const d=dOf(u),HU=Array.isArray(u.hu)?u.hu:null,i=HU?HU.findIndex(x=>x.n===u.n):-1;if(!HU||i<0)return d<=0?u:null;if(i>=d)return u;
-    const O=AW.filter(x=>x&&x.inv===u.inv&&x.h===u.h&&x.k===u.k),on=new Set(O.map(x=>x.n)),KO=O.filter(x=>{const p=HU.findIndex(y=>y.n===x.n);return p>=0&&p<d}).map(x=>x.n).sort((p,q)=>p-q),r=KO.indexOf(u.n);
-    const RN=HU.slice(d).filter(x=>!on.has(x.n)).sort((p,q)=>q.n-p.n),x=r>=0?RN[r]:null;return x?Object.assign({},u,{a:x.a,f:x.f,g:x.g,z:x.z,s:x.s,c:x.c}):null};
+  const fol=u=>{const d=dOf(u),HU=Array.isArray(u.hu)?u.hu:null,i=HU?HU.findIndex(x=>x.n===u.n):-1;if(!HU||i<0)return d<=0?u:null;return i>=d?u:null};
   const WF=v.id?(Array.isArray(w.wkf)?w.wkf:[]).filter(u=>u&&u.inv===v.id).map(fol).filter(Boolean):[];
   if(!WU.length&&!WF.length)return null;
   const U={};WU.forEach(u=>{U[u.n]=u});let mx=WU.reduce((a,u)=>Math.max(a,Number(u.n)||0),0);WF.forEach(u=>{mx++;U[mx]=Object.assign({},u,{n:mx,h:'a'})});const ns=(fiAsg(U,H)[mh]||[]).slice(o,o+q),ft=fee(l.svc,l.payee),P=[];let m=0,a=0,f=0;
@@ -99,6 +96,8 @@ function fiWkSel(l,i){const v=FIN.inv;if(!v||!v.wkOn)return '';const cur=l.wk?fi
   return `<label class="fiwk${gone||over?' bad':''}"><span>کار</span><select data-fil="wk" data-i="${i}" aria-label="کار انجام‌شده‌ی این ردیف"><option value="">بدون کار (خدمت اضافه)</option>${gone?`<option value="${esc(l.wk)}" selected>دیگر نیست · ${esc(fiL(l.wkn||l.wk))}</option>`:''}${(v.works||[]).map(w=>{const g=fiFree(w.wk,i);return `<option value="${esc(w.wk)}"${w.wk===l.wk?' selected':''}${w.wk!==l.wk&&g<=0?' disabled':''}>آزاد ${fa(g)} · ${esc(fiL(w.wkn||w.name||''))}</option>`}).join('')}</select></label>${gone?'<small class="fiwkm">این کار دیگر در کارهای ثبت‌شده‌ی این روز نیست؛ کار درست را انتخاب کنید یا «بدون کار».</small>':''}${over?`<small class="fiwkm">تعداد این ردیف بیشتر از آزادِ این کار (${fa(f)}) است.</small>`:''}`}
 function fiWkTop(){const v=FIN.inv;if(!v||!v.wkOn)return '';const W=(v.wkw||[]).slice(),fg=(v.fr||[]).filter(z=>!fiW(z.wk));fg.forEach(z=>W.push('«'+(z.wkn||z.wk)+'» (رایگان) دیگر در کارهای ثبت‌شده‌ی این روز نیست'));
   /* audit2 money W7: a work of the day without a service row is on no invoice — always named here */
+  /* audit2 money W20 (P6): this form's line still bills a work's OLD service (the work's service / brand changed in the session) */
+  (v.wkSvcW||[]).forEach(z=>{if(v.id&&z.inv===v.id&&!W.includes(z.t))W.push(z.t)});
   (v.wkMiss||[]).forEach(m=>{const t='«'+(m.wkn||m.wk)+'»';if(!W.some(x=>String(x).includes(t)))W.push(t+': خدمتِ این کار در فهرست خدمات پیدا نشد؛ روی هیچ صورتحسابی نیامد — خدمت را در فهرست خدمات درست کنید یا کار را دستی ثبت کنید')});
   return (W.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری:</b><ul>${W.map(t=>`<li>${esc(fiL(t))}</li>`).join('')}</ul></div>`:'')+'<p class="note">هر ردیف به یکی از کارهای ثبت‌شده‌ی این روز وصل است (ستون «کار»)؛ ردیفی که به کاری وصل نیست خدمت اضافه است و کاری را از صورتحساب خودکار برنمی‌دارد.</p>'}
 function fiFrBox(){const v=FIN.inv;if(!v||!(v.fr||[]).length)return '';
