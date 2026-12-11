@@ -386,6 +386,9 @@
    "file": "app/styles/reception/rsq1-section-search.css"
   },
   {
+   "file": "app/styles/reception/rcp1-reception-save-close.css"
+  },
+  {
    "file": "app/styles/finance/rcm1-reception-money.css"
   },
   {
@@ -1578,6 +1581,12 @@
   },
   {
    "file": "app/scripts/finance/o3s-option-agreed-default-surgery.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/rcp1-reception-save-close-plan-view.js"
   },
   {
    "raw": "</script>\n<script>"
