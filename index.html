@@ -2447,6 +2447,19 @@ html.stt1on textarea:not([readonly]):not([disabled]){padding-left:48px!important
 body.rsqon #rAll .rsqx,body.rsqon #rAll .tileEmpty{display:none!important}
 body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 .rsearch .qres .rsqh{font-size:.8rem;color:var(--muted);padding:4px 6px 2px}
+/* rcp1: «ثبت شد» over a saved sheet before it closes; the read-only plan pages; the duplicate national id / mobile question */
+.sheet>.rcpok{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:var(--surface);border-radius:18px;padding:18px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:rcpIn .16s ease-out}
+.sheet>.rcpok i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:800;line-height:1}
+.sheet>.rcpok b{font-size:1.06rem;font-weight:800}
+.sheet.rcpbusy>.in{pointer-events:none}
+@keyframes rcpIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.rcppl{display:flex;flex-direction:column;gap:12px;min-height:120px}
+.rcppl img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:zoom-in}
+.rcppl.zm{overflow-x:auto}.rcppl.zm img{width:200%;max-width:none;cursor:zoom-out}
+.rcp1box{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rcp1q{margin:0;font-size:1rem;line-height:1.9}
+.rcp1more{margin:0;padding-inline-start:22px}
+.rcp1old{align-self:flex-start;margin-top:6px}
 /* rcm1: reception money (badges, «تعیین تکلیف مالی» top box, difference, re-implant, history, joint sheet) */
 .rcmb{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:middle}
 .rcmb.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
@@ -2522,6 +2535,15 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 }
 @media (max-width:480px){.rcmsum>div:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:560px){.rcmht{table-layout:fixed}.rcmht th,.rcmht td{overflow-wrap:anywhere;padding:4px 3px}.rcmht th:nth-child(1),.rcmht td:nth-child(1){width:22%}.rcmht th:nth-child(3),.rcmht td:nth-child(3){width:14%}.rcmht th:nth-child(4),.rcmht td:nth-child(4){width:24%;white-space:normal}.rcmht td.rcmnt{max-width:none}}
+/* nt3: notes in every cartable */
+.nt3b{white-space:nowrap}.nt3b.has{border-color:var(--accent,#1d7c73);color:var(--accent,#1d7c73);font-weight:600}
+.nt3r{display:inline-block;padding:0 7px;border-radius:999px;background:var(--line,#eef2f7);color:var(--muted,#556);font-size:.74rem;line-height:1.6;white-space:nowrap}
+input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
+.nt3res{display:flex;flex-direction:column;gap:6px}
+.nt3row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line,#dfe5ef);border-radius:12px;background:var(--card,#fff);font:inherit;cursor:pointer;min-width:0}
+.nt3row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nt3row small{color:var(--muted,#667);white-space:nowrap}
+.nt3row:hover{border-color:var(--accent,#1d7c73)}
+#nt3Sheet .pk3n{margin:0}
 </style>
 </head>
 <body>
@@ -3314,7 +3336,9 @@ function enforceLocks(){if(SURG)return;const c=AS().crw;if(!c)return;let ch=[];[
 function jawBlocked(id,j){const xb=xBlock(id,j);if(xb)return xb;if(!EXG.includes(id))return '';const Ss=SURG?[SURG.s,SURG.plan]:[AS()];if(Ss.some(S=>jawUseOne(S,id,j)))return '';for(const o of EXG){if(o!==id&&Ss.some(S=>jawUseOne(S,o,j)))return SEC[o].t}return ''}
 /* exRefresh: base + pl9 (consultant/pl9-implant-pontic-never-same.js: implant / pontic redraw each other; also on surgery day) */
 function exRefresh(sid){if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec(sid);if(EXG.includes(sid))EXG.forEach(o=>{if(o!==sid)reSec(o)});if(!SURG){const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(SEC[o])reSec(o)})}}
-  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { }}
+  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { }
+  /* gbr1: surgery day — a tapped GBR tooth redraws the section, so «تعداد GBR استفاده‌شده روی هر دندان» (pl9) shows for it; a tooth taken off drops its count */
+  try { if (SURG && !SURG.arc && sid === 'gbr') { const s = SURG.s.gbr; if (s && s.icnt) Object.keys(s.icnt).forEach(k => { if (k.startsWith('gn:') && !(s.sel || {})[k.slice(3)]) delete s.icnt[k] }); reSec('gbr') } } catch (e) { }}
 function toothBtn(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
   /* + pl9 (consultant/pl9-implant-pontic-never-same.js): a tooth is either an implant or a pontic (the disabled button above never changes) */
   try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h}
@@ -4177,16 +4201,16 @@ function rcEdit(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN
 async function rcSend(t){{
   const m = $('rcMsg'), ph = toEn(($('rc_phone') || {}).value || '').replace(/\D/g, ''), np = $('rc_nophone') && $('rc_nophone').checked;
   if (!np && !ID1_PH.test(ph)) { m.className = 'msg err'; m.textContent = 'شماره موبایل بیمار را وارد کنید (۰۹ و ۹ رقم)؛ اگر موبایل ندارد، «موبایل ندارد» را بزنید.'; try { $('rc_phone').focus() } catch (e) { } return }
-  if (!RC_EDIT && !RC_REOPEN) { const h = id1Hit(); if (h) { const same = await uxAsk({ title: 'کد ملی تکراری', msg: `«${h.name}»${h.phone ? ' · ' + faD(h.phone) : ''}${h.jalali ? ' · تأیید ' + h.jalali : ''} قبلاً پرونده دارد. همان بیمار است؟`, ok: 'بله، همان بیمار (پرونده‌ی قبلی)', cancel: 'نه، بیمار جدید' });
-    if (same) { const nm = $('rc_name').value.trim(), p2 = $('rc_phone').value; await sendToDoctor(h.id, h.name || nm, h.phone || p2); const mm = $('rcMsg'); if (mm) { mm.className = 'msg'; mm.textContent = (mm.textContent ? mm.textContent + ' ' : '') + 'پرونده‌ی قبلی باز شد؛ دوباره «ارسال» را بزنید.' } return } } } }
+  /* rcp1 (owner 2026-12-10): a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes */
+  t._rcpDup = 0; if (!RC_REOPEN && !RC_PREV) { if (t.disabled) return; t.disabled = true; let h; try { h = await rcp1Hit() } finally { t.disabled = false } if (h) { const a = await rcp1Ask(h, !RC_EDIT); if (a === 'old') { await rcp1Old(h); return } if (!a) return; t._rcpDup = 1 } } }
   try{if(t&&!t._uxOk){const nm=($('rc_name')&&$('rc_name').value||'').trim(),ph=toEn(($('rc_phone')&&$('rc_phone').value)||'').replace(/[\s\-()]/g,'');
   if(!nm&&!ph){const ok=await uxConfirm('نام و شماره‌ی موبایل خالی است. بیمار بدون نام و بدون شماره به کارتابل پزشک فرستاده شود؟','ارسال بدون نام',false,'بیمار بدون نام');if(!ok){$('rc_name').focus();return}}
   else if(ph&&!/^(\+98|0098|98)?0?9\d{9}$/.test(ph)){const ok=await uxConfirm('شماره‌ی موبایل «'+faD(ph)+'» درست به نظر نمی‌رسد (باید ۱۱ رقم و با ۰۹ شروع شود). با همین شماره ثبت شود؟','ثبت با همین شماره',false,'شماره‌ی موبایل');if(!ok){$('rc_phone').focus();return}}}}catch(e){}
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||''});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
-    m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();$('rcSheet').hidden=true;RTAB='ex';renderRecepBar();pollQ(true)}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+    m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
   if(ROLE==='surgery'&&x){/* sgo1: the patient stays in the open-patients bar (consultant/m57a.js) */const tab=()=>{try{if(SURG&&SURG.id===id){m57Add(id,(SURG.rec&&SURG.rec.h&&SURG.rec.h.name)||x.name);m57Bar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
@@ -5058,7 +5082,7 @@ async function apSave(t){const m=$('apMsg');if(AP.free){AP.name=($('ap_name').va
   const a={plan:AP.plan,name:AP.name,phone:AP.phone,day:AP.day,time:$('ap_time').value,dur:$('ap_dur').value,kind:AP.kind,doc:$('ap_doc').value,note:$('ap_note').value.trim(),by:($('rc_asst')||{}).value||'',onl:AGRP.sg.includes(AP.kind)?($('ap_onl').checked?'1':'0'):''};
   if(!a.name&&a.plan){try{const nm=await fx7aAskName(a.plan);if(nm)a.name=AP.name=nm}catch(e){m.className='msg err';m.textContent=e.message;return}if(!a.name){m.className='msg err';m.textContent='برای گرفتن نوبت، نام بیمار لازم است؛ نام را در همین پنجره بنویسید.';return}}if(!a.name){m.className='msg err';m.textContent='بیمار را انتخاب کنید.';return}if(!a.day){m.className='msg err';m.textContent='تاریخ را درست وارد کنید.';return}if(!a.time){m.className='msg err';m.textContent='ساعت را انتخاب کنید.';return}
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';if(!t.dataset.sid)t.dataset.sid=uuid();
-  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;$('apSheet').hidden=true;
+  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;rcpDone('apSheet');
     toast(`نوبت ${AKL[a.kind]} ${a.name}: ${wDay(a.day)} ${jDay(a.day)} ساعت ${faD(a.time)}`);CAL.sel=a.day;CAL.start=weekStart(a.day);if(!$('viewCal').hidden)loadCal();pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
@@ -6056,8 +6080,8 @@ function rxDoc(name,items){const ph=SET.phone?esc(faD(SET.phone)):'',d=todayJ();
   ${items.map(x=>`<h2>${x.kind==='rx'?'℞ ':''}${esc(x.title)}</h2><${x.kind==='rx'?'ol class="rx"':'ul'}>${String(x.text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join('')}</${x.kind==='rx'?'ol':'ul'}>`).join('')}
   ${items.some(x=>x.kind==='rx')?'<div class="sg">مهر و امضای پزشک</div>':''}<div class="ft"><span>${ph?'تلفن کلینیک: '+ph:''}</span><span>در صورت خونریزی شدید، تب یا تورم رو به افزایش تماس بگیرید.</span></div></body></html>`}
 /* rxOpen — p5 base + archive/ui.js (reception: after printing from the discharge list, refresh so the row turns green) */
-async function rxOpen(pid,name){const s=mkSheet('rxSheet',`<h3>دستور بعد از جراحی و نسخه · ${esc(name||'')}</h3><div id="rxPick"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="rxMsg"></div>
-  <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="rxGo">ثبت در پرونده و چاپ</button><button class="btn ghost" type="button" id="rxClose">بستن</button></div>`);s.hidden=false;RX.give={pid,name};
+async function rxOpen(pid,name){const s=mkSheet('rxSheet',`<h3>${ROLE==='staff'?'تحویل دستور بعد از جراحی و نسخه':'دستور بعد از جراحی و نسخه'} · ${esc(name||'')}</h3><div id="rxPick"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="rxMsg"></div>
+  <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="rxGo">${ROLE==='staff'?'ثبت تحویل در پرونده':'ثبت در پرونده و چاپ'}</button><button class="btn ghost" type="button" id="rxClose">بستن</button></div>`);s.hidden=false;RX.give={pid,name};
   try{const j=await api('rxGet');RX.tpl=j.tpl;const T=j.tpl;
     $('rxPick').innerHTML=(T.approved?'':'<div class="msg err">پزشک هنوز قالب‌ها را تأیید نکرده؛ از پزشک بخواهید یک بار بخش «نسخه‌ها» را بازبینی و ذخیره کند.</div>')+
       (T.items||[]).map(x=>`<label class="agree rxp"><input type="checkbox" data-rxpick="${esc(x.id)}"${T.approved&&(x.kind==='rx'||/ایمپلنت/.test(x.title))?' checked':''}${T.approved?'':' disabled'}> <span><b>${esc(x.title)}</b> <small class="note">${esc(rxKL[x.kind])}</small></span></label>`).join('');
@@ -6072,7 +6096,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='sdRx'&&SD){rxOpen(SD.pid||SD.rec.id,SD.rec.h&&SD.rec.h.name);return}
   if(t.id==='rxClose'){$('rxSheet').hidden=true;return}
   if(t.id==='rxGo'&&RX.give){const m=$('rxMsg'),ids=[...document.querySelectorAll('[data-rxpick]:checked')].map(i=>i.dataset.rxpick);if(!ids.length){m.className='msg err';m.textContent='دست‌کم یک مورد را انتخاب کنید.';return}
-    t.disabled=true;try{const j=await api('rxGive',{id:RX.give.pid,ids});printHTML(rxDoc(RX.give.name||'',j.items));m.className='msg ok';m.textContent='در پرونده ثبت شد و به پرینتر رفت. بیمار در لینک پرونده‌اش هم آن را می‌بیند.'}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}});
+    t.disabled=true;try{const j=await api('rxGive',{id:RX.give.pid,ids});if(ROLE==='staff'){/* rcp1: reception records what was given, nothing is printed */m.className='msg ok';m.textContent='تحویل نسخه و دستورات در پرونده ثبت شد.';if(!(typeof RX_DIS!=='undefined'&&RX_DIS)){toast(m.textContent);rcpDone('rxSheet')}}else{printHTML(rxDoc(RX.give.name||'',j.items));m.className='msg ok';m.textContent='در پرونده ثبت شد و به پرینتر رفت. بیمار در لینک پرونده‌اش هم آن را می‌بیند.'}}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x)x[t.dataset.rxf]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf==='kind'&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x){x.kind=t.value;renderRx()}}});
 
@@ -6127,7 +6151,7 @@ async function attIpLoad(op,k){try{const j=await api('attIps',op?{op,k,label:op=
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='attBtn'){attOpen();return}
   if(t.id==='attClose'){$('attSheet').hidden=true;return}
-  if(t.dataset.attm){const m=$('attMsg');t.disabled=true;try{await api('attMark',{type:t.dataset.attm});m.className='msg ok';m.textContent=t.dataset.attm==='in'?'ورود ثبت شد.':'خروج ثبت شد.';attLoad()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
+  if(t.dataset.attm){const m=$('attMsg');t.disabled=true;try{await api('attMark',{type:t.dataset.attm});m.className='msg ok';m.textContent=t.dataset.attm==='in'?'ورود ثبت شد.':'خروج ثبت شد.';toast(m.textContent);attLoad();rcpDone('attSheet')}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
   if(t.id==='attIpAdd'){t.disabled=true;await attIpLoad('add');attLoad();return}
   if(t.dataset.attipdel){if(!arm2(t))return;await attIpLoad('del',t.dataset.attipdel);return}});
 
@@ -6950,7 +6974,7 @@ function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const ck=document.createElement('div');ck.className='rsec';ck.dataset.tile='chk';ck.innerHTML='<h3 class="rsh k-ck">نوبت‌های چکاپ و بخیه</h3><div class="rqf" id="raCkF"></div><div class="list" id="raCk"></div>';all.appendChild(ck);
   const un=document.createElement('div');un.className='rsec';un.dataset.tile='unc';un.innerHTML='<h3 class="rsh k-sg">نوبت‌های انکاوری</h3><div class="list" id="raUnc"></div>';all.appendChild(un);
   tag('raPr','pros');tag('raOt','chk');
-  const sd=document.createElement('div');sd.className='rsec';sd.dataset.tile='sdone';sd.innerHTML='<h3 class="rsh k-sg">ترخیص بیماران جراحی‌شده</h3><p class="note">برای هر بیمار نسخه و دستورات را چاپ کنید، تسویه و نوبت بعدی را بررسی کنید و «ترخیص» را بزنید.</p><div class="list" id="sdList"><div class="empty">موردی نیست.</div></div>';all.appendChild(sd);
+  const sd=document.createElement('div');sd.className='rsec';sd.dataset.tile='sdone';sd.innerHTML='<h3 class="rsh k-sg">ترخیص بیماران جراحی‌شده</h3><p class="note">برای هر بیمار تحویل نسخه و دستورات را ثبت کنید، تسویه و نوبت بعدی را بررسی کنید و «ترخیص» را بزنید.</p><div class="list" id="sdList"><div class="empty">موردی نیست.</div></div>';all.appendChild(sd);
   tag('setlList','sdone');tag('bkList','surg');tag('nbList','chk');
   const lr=document.createElement('div');lr.className='rsec';lr.dataset.tile='pros';lr.innerHTML='<h3 class="rsh k-pr">کار لابراتوار آماده است؛ نوبت تست یا تحویل</h3><div class="list" id="lrList"><div class="empty">موردی نیست.</div></div>';all.appendChild(lr);const pi=document.createElement('div');pi.className='rsec';pi.dataset.tile='pros';pi.innerHTML='<h3 class="rsh k-pr">پروتز بی‌نوبت و کار لابراتوار دیرکرده</h3><div class="list" id="piList"><div class="empty">موردی نیست.</div></div>';all.appendChild(pi);
   tag('ucList','unc');tag('bkOld','fol');tag('flList','fol');tag('fuList','fol');tag('fpList','fol');tag('fxColList','fol');
@@ -6964,14 +6988,14 @@ function renderSd(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=docum
     const row=(ok,tx,sub,act)=>`<div class="sdr${ok?' ok':''}"><span class="ck">${ok?'✓':''}</span><div class="tx">${tx}${sub?`<small>${sub}</small>`:''}</div>${act||''}</div>`;
     return `<div class="item sdone" data-sd="${esc(x.id)}"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${fa(x.surgN||0)} جلسه · ${cont?'<b class="late">جراحی ناتمام؛ جلسه‌ی بعد لازم است</b>':'پایان درمان جراحی'}</div>${x.fx4w?`<div class="meta">${fx4wB(x)}</div>`:''}</div><span class="pill ${cont?'cont':'done'}">${cont?'ادامه دارد':'جراحی انجام شد'}</span></div>
       <div class="sdc">
-      ${row(rx,'نسخه و دستورات بعد از جراحی چاپ و تحویل شد',rx?'':'از قالب پزشک، داروها را تیک بزنید و چاپ کنید.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'چاپ دوباره':'چاپ نسخه'}</button>`)}
+      ${row(rx,'نسخه و دستورات بعد از جراحی به بیمار داده شد',rx?'':'از قالب پزشک، داروها و دستورات داده‌شده را تیک بزنید و ثبت کنید؛ چاپ لازم نیست.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'ثبت دوباره':'ثبت تحویل نسخه'}</button>`)}
       ${row(care,'مراقبت‌ها شفاهی توضیح داده شد',`<label class="pwshow" style="margin:0"><input type="checkbox" data-sdcare="${esc(x.id)}"${care?' checked':''}> توضیح دادم</label>`)}
       ${row(!st,st?'تسویه‌ی اختلاف هزینه مانده است':'حساب جراحی تسویه است',st?'در روز جراحی کاری بیشتر یا کمتر از طرح انجام شده.':'',st?`<button class="btn sm" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>`:'')}
       ${row(nx||cont,cont?'جلسه‌ی بعدی جراحی: در «نوبت جراحی» نوبت بدهید':nx?'نوبت چکاپ و کشیدن بخیه ساخته شد':'نوبت چکاپ یا بخیه ثبت نشده',nx&&!cont?'ساعتش را از «چکاپ و بخیه» در روز موعد تعیین کنید.':'',!nx&&!cont?`<button class="btn sm" type="button" data-sdbk="${esc(x.id)}" data-sdn="${esc(x.name)}" data-sdp="${esc(x.phone||'')}">+ نوبت بخیه</button>`:'')}
       </div>
       ${fxSdRow(x)}
       <label class="f full">توضیحات ترخیص<input data-sdnote="${esc(x.id)}" value="${esc((SDC[x.id]||{}).note||'')}" placeholder="مثلاً: همراه دارد، داروها تحویل شد"></label>
-      <div class="acts">${rx?`<button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>`:`<button class="btn" type="button" data-sdall="${esc(x.id)}" data-sdn="${esc(x.name)}"${(care&&!st&&x.fno)?'':' disabled'}>چاپ نسخه و ترخیص</button>`}${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
+      <div class="acts">${rx?`<button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>`:`<button class="btn" type="button" data-sdall="${esc(x.id)}" data-sdn="${esc(x.name)}"${(care&&!st&&x.fno)?'':' disabled'}>ثبت تحویل نسخه و ترخیص</button>`}${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
   try{tidySecs()}catch(e){}}finally{const L=$('sdList');if(L&&!rsqOn()&&SD_TOT>SDCAP&&!L.querySelector('.capmore')){L.dataset.n=SD_TOT;L.insertAdjacentHTML('beforeend',capBtn('sd',SD_TOT,SDCAP))}}}
 const SDC={};
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdcare){SDC[t.dataset.sdcare]=Object.assign(SDC[t.dataset.sdcare]||{},{care:t.checked});renderSd()}});
@@ -7073,7 +7097,7 @@ const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
 const mqLate=a=>{if(!a.time)return 0;const n=tehNow(),t=+a.time.slice(0,2)*60+ +a.time.slice(3);return n-t};
 const tel=p=>p?`<a class="btn sm ghost" href="tel:${esc(toEn(p))}">تماس</a>`:'<span class="pill settle">بدون شماره</span>';
-const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost" type="button" data-ntadd="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیح برای این بیمار (تایپی یا با قلم)" aria-label="توضیح برای ${esc(name||'بیمار')}">📝</button>`:''}`:'';
+const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name||'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>`:''}`:'';
 /* one row of the queue: {c:color key, name, why, w (sort weight, higher first), act (html of the main button), extra (html)} */
 /* mqItems: base + pa5 (re-implant within a week) + perf1 (cap) */
 function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery','surgdone','surgpart','waiting','reviewing','consult','consulting'].includes(x.queue)).map(x=>x.id));
@@ -7217,7 +7241,7 @@ function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
   if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
-  if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'چاپ نسخه و دستورات بعد از جراحی','—','—','']});
+  if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'تحویل نسخه و دستورات بعد از جراحی','—','—','']});
   if(!I.length)return [];return [ffBreak(),ffTitle('کارهای جراحی')].concat(ffFlow(I))}
 /* ffProsBlocks: prosthesis works — the state, every recorded step (repeats too) and lab order by date; m58a (full long notes of the steps) +
    m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
@@ -7402,7 +7426,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 let RX_DIS='';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;RX_DIS=t.dataset.sdall;rxOpen(t.dataset.sdall,t.dataset.sdn)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!RX_DIS||!RX.give||RX.give.pid!==RX_DIS)return;const pid=RX_DIS;
-  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});$('rxSheet').hidden=true;RX_DIS='';delete SDC[pid];toast('نسخه چاپ شد و بیمار ترخیص شد.');pollQ(true)}catch(err){toast(err.message,1)}return}
+  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});RX_DIS='';delete SDC[pid];toast('تحویل نسخه ثبت شد و بیمار ترخیص شد.');rcpDone('rxSheet');pollQ(true)}catch(err){RX_DIS='';const mm=$('rxMsg');if(mm){mm.className='msg err';mm.textContent='تحویل نسخه ثبت شد ولی ترخیص انجام نشد: '+err.message}else toast(err.message,1)}return}
     if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});
 /* 5. tomorrow's reminders on one sheet */
 function remSheet(){const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time).sort((a,b)=>a.time<b.time?-1:1);
@@ -7415,7 +7439,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.hasAttribute('data-remgo')){e.preventDefault();e.stopImmediatePropagation();remSheet();return}
   if(t.id==='remClose'){$('remSheet').hidden=true;return}
   if(t.id==='remCopy'){try{await navigator.clipboard.writeText($('remSheet').dataset.nums.split(',').join('\n'));toast('شماره‌ها کپی شد.')}catch(x){toast('کپی ممکن نشد.',1)}return}
-  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){}}toast('همه علامت خوردند.');pollQ(true);$('remSheet').hidden=true}},true);
+  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);let bad=0,er='';for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){bad++;er=x.message}}pollQ(true);if(bad){t.disabled=false;toast('علامت '+fa(bad)+' نوبت ثبت نشد: '+er,1);return}toast('همه علامت خوردند.');rcpDone('remSheet')}},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#remL a[data-asms]');if(a){const r=a.closest('.rmrow');if(r)r.classList.add('ok')}});
 /* 6. sound + browser notification when new work arrives */
 let MQ_N=-1;const SND=()=>{try{return localStorage.getItem('implantSnd')!=='0'}catch(e){return true}};
@@ -9564,7 +9588,7 @@ function sdOpen(pid,name,phone){SDR={pid:pid||'',name:name||'',phone:phone||''};
   const s=mkSheet('sdSheet',`<h3>ارجاع به پزشک${name?' · '+esc(name):''}</h3><p class="note">برای چه کاری؟ بیمار در همان بخشِ کارتابل پزشک می‌نشیند.</p><div class="sdp">${SD_P.map(([k,l,w])=>`<button type="button" class="sdpb kp-${k==='plan'?'plan':kGrp(k)}" data-sdp="${k}"${k==='surg'&&!pid?' disabled':''}><b>${esc(l)}</b><small>${esc(w)}</small></button>`).join('')}</div><div class="msg" id="sdMsg"></div><div class="btns"><button type="button" class="btn ghost" id="sdX">بستن</button></div>`);s.hidden=false}
 async function sdGo(k,b){if(!SDR)return;const m=$('sdMsg');if(k==='plan'){$('sdSheet').hidden=true;sendToDoctor(SDR.pid,SDR.name,SDR.phone);return}
   b.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  try{const j=await api('sendDoc',{id:SDR.pid,kind:k,name:SDR.name,phone:SDR.phone,by:USERNAME||ROLE_LBL[ROLE]});$('sdSheet').hidden=true;const L=SD_P.find(x=>x[0]===k)||[];toast((k==='surg'?'به جراح ارجاع شد.':'به پزشک ارجاع شد: '+L[1])+(j.made?' (نوبت امروز ساخته شد)':''));BKD.ver=null;await pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
+  try{const j=await api('sendDoc',{id:SDR.pid,kind:k,name:SDR.name,phone:SDR.phone,by:USERNAME||ROLE_LBL[ROLE]});rcpDone('sdSheet');const L=SD_P.find(x=>x[0]===k)||[];toast((k==='surg'?'به جراح ارجاع شد.':'به پزشک ارجاع شد: '+L[1])+(j.made?' (نوبت امروز ساخته شد)':''));BKD.ver=null;await pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message;b.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sdp],#sdX');if(!t)return;if(t.id==='sdX'){$('sdSheet').hidden=true;return}sdGo(t.dataset.sdp,t)},true);
 
@@ -9651,13 +9675,13 @@ function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
-  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});fxClose('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
+  btn.disabled=true;try{await api('fxNote',b,{timeout:20000});rcpDone('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
   btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:fxBy()});fxClose('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
 /* ntItem — finance/nt2 (writer and recipients) replaced the first archive/fx1 version */
-function ntItem(n) { const can = FXW[ROLE]; let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
-  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
+function ntItem(n) { const can = FXW[ROLE] && (ROLE === 'manager' || !n.role || n.role === ROLE); let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
+  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc((typeof wrB === 'function' ? wrB(n.author || n.by || ROLE_LBL[n.role] || '', n.wrec) : '') || n.author || n.by || ROLE_LBL[n.role] || '')}${n.role && ROLE_LBL[n.role] && (n.author || n.by) ? ' <span class="nt3r">' + esc(nt3Cart(n.role)) + '</span>' : ''}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy || (typeof wrN === 'function' && wrN(n.wupd)) ? ' (' + esc(typeof wrB === 'function' && n.wupd ? wrB(n.updBy, n.wupd) : n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
 function ntSection(id,j){const N=(j.notes||[]).slice().reverse(),all=PF&&PF.ntAll,show=all?N:N.slice(0,3);
   return `<section class="fxnotes" aria-label="توضیحات"><div class="fxn-top"><h3 class="pf-h">توضیحات${N.length?' <small>('+fa(N.length)+')</small>':''}</h3>${FXW[ROLE]?`<button class="btn sm" type="button" data-ntadd="${esc(id)}">+ توضیح</button>`:''}</div>
    ${N.length?show.map(ntItem).join(''):'<p class="note">هنوز توضیحی ثبت نشده.'+(FXW[ROLE]?' برای هر مرحله (روی نام مرحله در نوار بالا بزنید) می‌توانید تایپی یا با قلم توضیح بنویسید.':'')+'</p>'}
@@ -9750,7 +9774,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   e.preventDefault();e.stopPropagation();const d=t.dataset;
   if(d.fxclose){fxClose(d.fxclose);return}
   if(d.fxfile!==undefined&&t.hasAttribute('data-fxfile')){fxFileOpen(d.fxfile,d.fxcur||'');return}
-  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)fxClose('fxFnSheet')});return}
+  if(t.id==='fxFnGo'){fxFileSet(d.id,$('fxFnIn').value,t).then(ok=>{if(ok)rcpDone('fxFnSheet')});return}
   if(d.fxsdset){const i=document.querySelector('[data-fxsdin="'+CSS.escape(d.fxsdset)+'"]');fxFileSet(d.fxsdset,i?i.value:'',t);return}
   if(d.ntadd){ntOpen(d.ntadd,{name:d.ntn||''});return}
   if(d.fxnedit){const n=((PF&&PF.j&&PF.j.notes)||[]).find(x=>x.id===d.fxnedit);if(n)ntOpen(PF.id,{note:n});return}
@@ -13286,7 +13310,7 @@ function m18Sheet() { let s = $('m18Sheet'); if (s) return s; s = document.creat
     const by = ($('rc_asst') || {}).value || ROLE_LBL[ROLE] || '', body = t.dataset.m18d ? { id: tk.id, how: 'later', days: +t.dataset.m18d, by } : t.id === 'm18No' ? { id: tk.id, how: 'no', why: $('m18Why').value.trim(), by } : t.id === 'm18Did' ? { id: tk.id, how: 'did', by } : null; if (!body) return;
     if (body.how === 'no' && body.why.length < 3) { m.className = 'msg err'; m.textContent = 'دلیل را بنویسید.'; $('m18Why').focus(); return }
     t.disabled = true; try { const j = await api('taskDone', body); const x = TASKS.find(v => v.id === tk.id); if (x) { if (j.later) x.due = j.later; else { x.done = 1; if (body.how === 'no') x.note = 'بیمار نمی‌آید: ' + body.why } }
-      s.hidden = true; renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
+      rcpDone(s); renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } });
   return s }
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = TASKS.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !M18K.includes(tk.kind)) return;
@@ -15625,6 +15649,62 @@ const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر
 {const _b=payBlock;payBlock=function(r){if(!(r&&pl10O3(r)))return _b.apply(this,arguments);const _tb=textBlock;textBlock=function(t,L){try{if(Array.isArray(L))L=L.map(l=>typeof l==='string'&&/^برای سایر برندها هم پیش‌پرداخت/.test(l)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:l)}catch(e){}return _tb.call(this,t,L)};try{return _b.apply(this,arguments)}finally{textBlock=_tb}}}
 /* reception: suggested payments (two rows for the rest: surgery part s, prosthesis part p) and no cheque plan — in paySugs and chqGen */
 </script>
+<script>/* ---------- rcp1 (owner, 2026-12-10): reception (منشی) — non-money requests ----------
+   1) a form that is saved shows «ثبت شد» for a moment and closes by itself; a failed save keeps it open with the error (rcpDone — general, any sheet may use it)
+   2) post-op prescription / instructions: reception only records that they were given (no printing) — reception/p5 rxGo, archive/ui renderSd, patch-ux
+   3) «طرح درمان» on the reception cards and in the file: the full plan, read only (the plan PDF pages; the prices reception already sees)
+   4) admission: a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes (rcSend) */
+/* rcpDone(sheet, text?, ms?): «✓ ثبت شد» over the sheet, then the sheet closes. Returns a promise. A sheet drawn again meanwhile (mkSheet) is left open. */
+function rcpDone(sheet,text,ms){const s=typeof sheet==='string'?$(sheet):sheet;if(text)toast(text);if(!s||s.hidden)return Promise.resolve();
+  const old=s.querySelector(':scope>.rcpok');if(old)old.remove();const ov=document.createElement('div');ov.className='rcpok';ov.setAttribute('role','status');ov.innerHTML='<i aria-hidden="true">✓</i><b>ثبت شد</b>';
+  const inn=s.firstElementChild;s.appendChild(ov);s.classList.add('rcpbusy');
+  /* centred on the panel itself (phone bottom sheets too); nothing in it can be pressed or typed meanwhile */
+  try{const b=(inn||s).getBoundingClientRect();ov.style.top=Math.round(b.top+Math.min(b.height,window.innerHeight-b.top)/2)+'px';ov.style.left=Math.round(b.left+b.width/2)+'px'}catch(e){}if(inn)inn.inert=true;
+  return new Promise(r=>setTimeout(()=>{const same=ov.isConnected&&s.firstElementChild===inn;ov.remove();s.classList.remove('rcpbusy');if(inn)inn.inert=false;if(same)s.hidden=true;r()},ms||700))}
+/* ---------- 4) duplicate national id / mobile ---------- */
+const rcp1Dg=v=>toEn(String(v||'')).replace(/\D/g,'');
+async function rcp1Hit(){const p={nid:($('rc_nid')||{}).value||'',phone:($('rc_phone')||{}).value||'',nophone:$('rc_nophone')&&$('rc_nophone').checked?1:0};
+  if(rcp1Dg(p.nid).length<5&&(p.nophone||rcp1Dg(p.phone).length<10))return null;
+  try{const j=await api('rcp1Dup',{patient:p,id:RC_EDIT||''},{timeout:12000});return (j.dup||[]).length?j.dup:null}
+  catch(e){/* offline: what this device has; the server still checks on save */
+    const nid=rcp1Dg(p.nid),ph=p.nophone?'':rcp1Dg(p.phone),L=[];
+    [...ARCHIVE.map(d=>({id:d.id,name:d.name,nid:d.nid,phone:d.phone})),...QITEMS.filter(x=>!ARCHIVE.some(a=>a.id===x.id)).map(x=>({id:x.id,name:x.name,nid:x.nid,phone:x.phone}))].forEach(x=>{if(x.id===RC_EDIT||L.length>=5)return;
+      const f=nid.length>=5&&rcp1Dg(x.nid)===nid?'nid':ph.length>=10&&rcp1Dg(x.phone)===ph?'phone':'';if(f)L.push({id:x.id,name:x.name||'',f})});return L.length?L:null}}
+/* the question: 'go' (ادامه), 'old' (open the earlier file), null (انصراف) */
+function rcp1Ask(L,allowOld){const x=L[0],w=x.f==='nid'?'این کد ملی':'این شماره موبایل',nm=x.name||'بیمار بدون نام';
+  const more=L.slice(1).map(y=>`<li>${esc(y.name||'بیمار بدون نام')} <small class="note">(${y.f==='nid'?'کد ملی':'موبایل'})</small></li>`).join('');
+  const html=`<div class="rcp1box"><p class="rcp1q">${w} برای <b>«${esc(nm)}»</b> ثبت شده. می‌خواهی ادامه بدهی؟</p>${more?`<p class="note">پرونده‌های دیگر با همین ${x.f==='nid'?'کد ملی':'شماره'}:</p><ul class="rcp1more">${more}</ul>`:''}`+
+    (allowOld?`<button class="btn sm ghost rcp1old" type="button" id="rcp1Old">همان بیمار است؛ پرونده‌ی قبلی را باز کن</button>`:'')+'</div>';
+  const p=uxAsk({title:x.f==='nid'?'کد ملی تکراری':'شماره موبایل تکراری',fields:[{type:'html',html}],ok:'ادامه',cancel:'انصراف'});
+  const b=$('rcp1Old');if(b)b.onclick=()=>{if(UXA)UXA.done('old')};
+  return p.then(v=>v==='old'?'old':v?'go':null)}
+async function rcp1Old(h){const x=h[0]||h,nm=($('rc_name').value||'').trim(),p2=$('rc_phone').value;
+  /* already in the doctor's or the consultant's cartable: nothing to send, the form closes */
+  const q=(QITEMS.find(v=>v.id===x.id)||{}).queue||'';if(['waiting','reviewing','consult','consulting'].includes(q)){toast((x.name||'این بیمار')+' همین الان در کارتابل است.');rcReset();$('rcMsg').textContent='';$('rcSheet').hidden=true;return}
+  $('rcMsg').textContent='';await sendToDoctor(x.id,x.name||nm,x.phone||p2);
+  const mm=$('rcMsg');if(mm&&!$('rcSheet').hidden){mm.className='msg';mm.textContent=(mm.textContent?mm.textContent+' ':'')+'پرونده‌ی قبلی باز شد؛ دوباره «ارسال» را بزنید.'}}
+/* ---------- 3) the full plan, read only ---------- */
+let RCP_PL=0;
+async function rcpPlan(id,name){const tok=++RCP_PL;const s=mkSheet('rcpPlSheet',`<h3>طرح درمان · ${esc(name||'')}</h3><p class="note">فقط برای دیدن؛ تغییر طرح با پزشک و مشاور است. برای بزرگ‌تر دیدن روی صفحه بزنید.</p><div class="rcppl" id="rcpPlBody"><div class="empty">در حال آماده کردن طرح…</div></div>
+  <div class="btns"><button class="btn ghost" type="button" id="rcpPlClose" style="flex:1">بستن</button></div>`);s.classList.add('wide');s.hidden=false;
+  const body=()=>tok===RCP_PL&&!s.hidden?$('rcpPlBody'):null;
+  try{const r=await fetchRecord(id);if(!body())return;
+    if(!r||r.status==='draft'||r.status==='queued'||r.status==='new'){body().innerHTML='<div class="empty">طرح درمان این بیمار هنوز نهایی نشده است.</div>';return}
+    const pdf=await buildPDF(r,{jalali:r.jalali});const b=body();if(!b)return;
+    b.innerHTML=(pdf.previews||[]).map((u,i)=>`<img src="${u}" alt="طرح درمان — صفحه‌ی ${fa(i+1)}" loading="lazy">`).join('')||'<div class="empty">طرحی ثبت نشده.</div>'}
+  catch(e){const b=body();if(b)b.innerHTML=`<div class="empty">${esc(e.message||'خطا')}</div>`}}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#rcpPlBody img');if(im){const b=$('rcpPlBody');b.classList.toggle('zm');if(b.classList.contains('zm'))im.scrollIntoView({block:'nearest',inline:'center'});return}
+  const t=e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.dataset.rcpplan){e.preventDefault();rcpPlan(t.dataset.rcpplan,t.dataset.rcpn||'');return}
+  if(t.id==='rcpPlClose'){RCP_PL++;$('rcpPlSheet').hidden=true}});
+/* the button sits next to «پرونده» on every reception card of a patient that has a plan (not «معاینه‌ی امروز» or the online forms), and in the file */
+const RCP_NOPL=new Set(['rList','ikList']);
+function rcpDeco(){if(ROLE!=='staff')return;const v=$('viewRecep');
+  if(v&&!v.hidden)v.querySelectorAll('button[data-file]').forEach(b=>{const L=b.closest('.list,#myq');if(!L||RCP_NOPL.has(L.id)||b.closest('.sheet'))return;const box=b.parentElement;if(!box||box.querySelector('[data-rcpplan]'))return;
+    const n=document.createElement('button');n.type='button';n.className='btn sm ghost';n.dataset.rcpplan=b.dataset.file;n.dataset.rcpn=b.dataset.fname||'';n.textContent='طرح درمان';b.insertAdjacentElement('afterend',n)});
+  const A=$('pfActs');if(A&&PF&&PF.j&&!A.querySelector('[data-rcpplan]')&&!['draft','queued'].includes(PF.j.status||'draft')){const n=document.createElement('button');n.type='button';n.className='btn sm';n.dataset.rcpplan=PF.id;n.dataset.rcpn=((PF.j.data||{}).h||{}).name||'';n.textContent='طرح درمان';A.insertBefore(n,A.firstChild)}}
+{let q=0;const run=()=>{q=0;try{rcpDeco()}catch(e){}};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true})}
+</script>
 <script>/* ---------- rcm1 (owner, 2026-12-10): reception money requests — «تعیین تکلیف مالی» and reception cards
    1 joint settlement with another file (rcmJoint: every payment split between the two files, one cheque = two shares)
    2 «بدهکار» / «بستانکار» badge on every reception card (server: queue rcmBal, >= 100,000 toman); discharge with a debt asks its reason as before
@@ -15838,6 +15918,57 @@ async function rcmJSave(btn) { const m = $('rjMsg'), bad = x => { m.className = 
   catch (err) { bad(err.message); btn.disabled = false } }
 /* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });
+</script>
+<script>/* ---------- nt3 (owner, 2026-12-10): «بخش توضیحات در تمام کارتابل‌ها برای تمام نقش‌ها»
+   (1) every role writes notes (FXW): manager, storekeeper and lab too; each note shows its writer, time and the cartable it came from (nt3Cart);
+       «ویرایش» only on the notes of this cartable (the manager: all) — the server checks the same.
+   (2) personal account: the writer box holds that account's name and is locked (the server sets it anyway); shared role password: typed, as before.
+   (3) every patient card with a «پرونده» button gets «📝 توضیحات (n)» (fileBtn in surgery/queue.js, plus any card .acts holding a [data-file] button):
+       it opens the notes sheet of that patient — the list (writer, time, cartable) and «+ توضیح» (the note sheet; its text box has the stt1 microphone).
+   (4) the storekeeper: a «توضیحات بیمار» tile — patient search (name or file number), then the same notes sheet.
+   The lab keeps its own notes panel on the order (pk3); the server sends the lab only lab notes, a plain employee only for his own orders. ---------- */
+FXW.manager = 1; FXW.inventory = 1; FXW.lab = 1;
+const NT3_CART = { staff: 'پذیرش', doctor: 'طرح درمان', consultant: 'مشاور', surgery: 'جراحی و پروتز', lab: 'لابراتوار', inventory: 'انبار', manager: 'مدیر', accountant: 'حسابدار' };
+function nt3Cart(r) { return 'کارتابل ' + (NT3_CART[r] || ROLE_LBL[r] || r) }
+var NT3 = { n: {}, at: {}, busy: false, again: false };
+/* (2) the writer box */
+{ const _o = ntOpen; ntOpen = async function (plan, o) { const r = await _o.apply(this, arguments);
+  try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
+  try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
+  return r } }
+/* (3) the card button and its count */
+function nt3Btn(id, name) { return `<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name || '')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name || 'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>` }
+function nt3Paint(b) { const n = NT3.n[b.dataset.nt3], c = b.querySelector('.nt3c'); const v = n ? ' (' + fa(n) + ')' : ''; if (c && c.textContent !== v) c.textContent = v; b.classList.toggle('has', !!n) }
+async function nt3Load() { if (!ROLE || ROLE === 'lab') return; if (NT3.busy) { NT3.again = true; return }
+  const now = Date.now(), ids = [...new Set([...document.querySelectorAll('[data-nt3]')].map(b => b.dataset.nt3).filter(id => id && !(NT3.at[id] > now - 60000)))].slice(0, 400);
+  document.querySelectorAll('[data-nt3]').forEach(nt3Paint); if (!ids.length) return;
+  NT3.busy = true; try { const r = await api('nt3', { op: 'counts', ids }, { prio: 'bg', timeout: 15000 }); ids.forEach(id => { NT3.n[id] = (r.n || {})[id] || 0; NT3.at[id] = Date.now() }); document.querySelectorAll('[data-nt3]').forEach(nt3Paint) }
+  catch (e) { } finally { NT3.busy = false; if (NT3.again) { NT3.again = false; setTimeout(nt3Load, 300) } } }
+function nt3Scan() { if (!ROLE || !FXW[ROLE]) return;
+  document.querySelectorAll('.acts [data-file]').forEach(f => { const a = f.closest('.acts'); if (!a || a.closest('.sheet,button,#pfSheet') || a.querySelector('[data-nt3]')) return; const id = f.dataset.file; if (!id) return; a.insertAdjacentHTML('beforeend', nt3Btn(id, f.dataset.fname || '')) });
+  nt3Load() }
+{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(nt3Scan, 250) }).observe(document.body, { childList: true, subtree: true }) }
+/* the notes sheet */
+function nt3Open(plan, name) { if (!plan) return;
+  fxSheet('nt3Sheet', `<h3>توضیحات${name ? ' · ' + esc(name) : ''}</h3><p class="note">هر توضیح با نام نویسنده، زمان و کارتابلی که از آن نوشته شده. برای نوشتن «+ توضیح» را بزنید؛ کنار کادر متن، میکروفون برای گفتن هست.</p>
+    ${pk3Panel(plan, PK3_STAGE[ROLE] || '', { name: name || '' })}<div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Sheet" style="flex:1">بستن</button></div>`);
+  const sh = $('nt3Sheet'); if (sh && sh.nextElementSibling) document.body.appendChild(sh);
+  const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; pk3Fill(sec, true) } }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Open(t.dataset.nt3, t.dataset.ntn || '') }, true);
+/* the count follows a saved / edited / deleted note */
+{ const _a = api; api = function (action, payload) { const r = _a.apply(this, arguments);
+  try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; nt3Load() }).catch(() => { }) } catch (e) { } return r } }
+/* (4) the storekeeper */
+try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
+{ const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }
+function nt3Find() { fxSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
+  <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
+{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
+  t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
+    try { const r = await api('nt3', { op: 'find', q }); if (my !== seq) return; const L = r.items || [];
+      box.innerHTML = L.length ? L.map(x => `<button type="button" class="nt3row" data-nt3="${esc(x.id)}" data-ntn="${esc(x.name)}"><b>${esc(x.name || '—')}</b><small>${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}</small></button>`).join('') : '<p class="note">بیماری با این مشخصات پیدا نشد.</p>' }
+    catch (err) { if (my === seq) box.innerHTML = `<p class="msg err">${esc(err.message)}</p>` } }, 300) }) }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.htile[data-tile="nt3"]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Find() }, true);
 </script>
 <script>/* who1 (2026-12-10): the recorder of a row, as the server stamps it ({n,u,r,k,c?}: k 'u' = personal account, k 'r' = shared role password,
    c = the name the page claimed with a shared password, shown only as «اعلام‌شده»). Old rows have none: every helper then returns '' and the

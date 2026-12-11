@@ -1,0 +1,9 @@
+/* nt3: notes in every cartable */
+.nt3b{white-space:nowrap}.nt3b.has{border-color:var(--accent,#1d7c73);color:var(--accent,#1d7c73);font-weight:600}
+.nt3r{display:inline-block;padding:0 7px;border-radius:999px;background:var(--line,#eef2f7);color:var(--muted,#556);font-size:.74rem;line-height:1.6;white-space:nowrap}
+input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
+.nt3res{display:flex;flex-direction:column;gap:6px}
+.nt3row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line,#dfe5ef);border-radius:12px;background:var(--card,#fff);font:inherit;cursor:pointer;min-width:0}
+.nt3row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nt3row small{color:var(--muted,#667);white-space:nowrap}
+.nt3row:hover{border-color:var(--accent,#1d7c73)}
+#nt3Sheet .pk3n{margin:0}
