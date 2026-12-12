@@ -35,7 +35,7 @@ function ffPlanBlocks(r){const B=[];let plans=[PV(r,1)];
 function ffFinBlocks(j,r,sg){const B=[ffTitle('مالی')];const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del');
   const sum=[['مبلغ نهایی طرح',money(N.total)],['دریافت‌شده',money(N.got)],['چک در انتظار سررسید',money(N.wait)],['مانده',money(Math.max(0,N.rest))]];
   if(N.bounce)sum.push(['چک برگشتی',money(N.bounce)]);if(N.rest<0)sum.push(['بستانکاری بیمار',money(-N.rest)]);
-  try{if(discOn(r)){const pv=PV(r,1),T=totals(pv),S=T.surg[effBrand(r)]||0;sum.push(['تخفیف نقدی',fa(discPct(r))+'٪ · '+money(discAmt(r,S)+discAmt(r,T.pros||0))])}}catch(e){}
+  try{if(discOn(r)){const pv=PV(r,1),T=totals(pv),S=T.surg[effBrand(r)]||0;sum.push(['تخفیف نقدی (پارت جراحی)',fa(discPct(r))+'٪ · '+money(discAmt(r,S))])}}catch(e){}
   B.push(impTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
   if(sg.planned||sg.actual||sg.diff){const L=[];if(sg.planned)L.push('هزینه‌ی برآوردی طرح: '+money(sg.planned));if(sg.actual)L.push('هزینه‌ی واقعی جراحی: '+money(sg.actual));
     if(sg.diff)L.push('اختلاف هزینه: '+(sg.diff>0?'+':'−')+money(Math.abs(sg.diff))+(j.settle==='pending'?' · منتظر تسویه':j.settle==='done'?' · تسویه شد'+(sg.settledAt?' ('+jt(sg.settledAt)+')':'')+(sg.settleNote?' — '+sg.settleNote:''):''));

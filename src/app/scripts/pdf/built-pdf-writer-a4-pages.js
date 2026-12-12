@@ -26,6 +26,7 @@ async function buildPDF(r,meta){
   const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await fpNorm(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
+  try{const hl=cl15HealLine(Object.assign({},p1,{s:r.s}));if(hl)blocks.push(textBlock('',[hl],{c:'#111'}))}catch(e){}/* cl15 #14 */
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
   if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=PV(r,i+2),no=fa(i+2);
     blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی '+no));blocks.push(tableHead());
@@ -34,6 +35,7 @@ async function buildPDF(r,meta){
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
     blocks.push({h:20,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
+  try{if(cl15CallOn(r,meta))blocks.push(textBlock('',cl15CallLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
