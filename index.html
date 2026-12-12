@@ -2559,6 +2559,34 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 #cl15Heal{margin:8px 0}
 #cl15Heal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 #cl15Heal label.f{flex:1 1 140px;min-width:0}
+/* lab15 (owner, 2026-12-13): lab file boxes, search, pontic chart, teeth groups */
+.l15boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.l15drop{border:1.5px dashed var(--line,#c9ccd3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card,#fff);min-height:74px;transition:border-color .15s,background .15s}
+.l15drop:hover,.l15drop:focus-visible{border-color:var(--accent,#2f6fdf);outline:none}
+.l15drop.l15on{border-color:var(--accent,#2f6fdf);background:color-mix(in srgb,var(--accent,#2f6fdf) 8%,transparent)}
+.l15drop.l15need{border-color:var(--warn,#c98a00)}
+.l15drop small{color:var(--muted,#6b7280);font-size:.78em}
+.l15c{font-size:.85em;color:var(--muted,#6b7280)}
+.l15list{display:flex;flex-wrap:wrap;gap:4px}
+.l15list .pill{font-size:.78em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l15x{border:0;background:none;cursor:pointer;padding:0 2px;font:inherit;color:inherit}
+.l15g{margin:6px 0 0;flex:1 1 260px;max-width:420px}
+.l15g input{width:100%}
+.l15tfw{margin:6px 0}
+.l15tfw input{width:min(320px,100%)}
+.l15row{display:flex;gap:6px;align-items:center}
+.l15row select{flex:1;min-width:0}
+.l15chart{display:flex;flex-direction:column;gap:6px;margin:10px 0;overflow-x:auto}
+.l15tr{display:flex;gap:3px;align-items:center;justify-content:center}
+.l15mid{width:1px;align-self:stretch;background:var(--line,#c9ccd3);margin:0 4px}
+.l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}
+.l15t.l15a{background:var(--accent,#2f6fdf);border-color:var(--accent,#2f6fdf);color:#fff}
+.l15t.l15p{background:var(--warn,#c98a00);border-color:var(--warn,#c98a00);color:#fff}
+.l15sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.l15sg .l15t{padding:2px 8px;height:auto;min-height:32px}
+.l15sg .l15g1{border-color:#2f6fdf}.l15sg .l15g2{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}
+.l15sg .l15g3{border-color:#c98a00;background:color-mix(in srgb,#c98a00 12%,transparent)}.l15sg .l15g4{border-color:#b83280;background:color-mix(in srgb,#b83280 12%,transparent)}
+.l15sp{margin:6px 0;align-items:center}
 </style>
 </head>
 <body>
@@ -8365,7 +8393,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- lab2: lab workflow — departments, steps, workbench, files, returns, printing ---------- */
 const L2={me:null,defs:null,dv:'',all:false,dept:0,q:'',ord:null,ret:null,retF:{from:'',to:''},dseg:'dept',blobs:new Map()};
 const L2_STL={pend:'در نوبت',acc:'در دست',done:'انجام شد',skip:'رد شد'},L2_STC={pend:'',acc:'rev',done:'done',skip:'draft'};
-const L2_FKL={scan:'اسکن / قالب دیجیتال',design:'فایل طرح',photo:'عکس',other:'سایر'};
+const L2_FKL={scan:'اسکن / قالب دیجیتال',design:'فایل طرح',photo:'عکس',ophoto:'عکس دستورکار',pphoto:'عکس بیمار',other:'سایر'};
 const L2_RK={client_return:'برگشت از کلینیک (اصلاح)',refresh:'برگشت به مرحله در لابراتوار',renew:'شروع دوباره'};
 const l2Fdi=k=>{const q={UR:1,UL:2,LL:3,LR:4}[String(k).slice(0,2)];return q?q+String(k).slice(2):String(k)};
 const l2No=v=>faD(String(v||0));
@@ -8463,7 +8491,7 @@ function l2Render(){const J=L2.ord,o=J.order,d=o.data||{},me=L2.me||{},lab=ROLE=
     <div class="l2info">${info.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="meta">دندان‌ها (FDI): <b class="tnum">${esc(l2Teeth(d.teeth)||'—')}</b>${d.teeth&&d.teeth.length?' · '+esc(toothTxt(d.teeth)):''}</div>
     <div class="labcard"><div class="spec">${labSpecs(d)}</div></div>${d.note?`<div class="meta">${esc(d.note)}</div>`:''}${d.redoNote?`<div class="meta late">آخرین اصلاح: ${esc(d.redoNote)}</div>`:''}
-    <div class="acts" style="margin:8px 0">${lab&&L2_SEG.new(xo)&&rec?`<button class="btn sm main" type="button" data-l2start="${esc(o.id)}">${o.st==='redo'&&steps.length?'شروع اصلاح':'دریافت و شروع کار'}</button>`:''}${lab&&L2_SEG.send(xo)&&rec?`<button class="btn sm main" type="button" data-l2send="${esc(o.id)}">ارسال به کلینیک</button>`:''}<button class="btn sm ghost" type="button" data-l2prt="${esc(o.id)}">چاپ برگه‌ی سفارش</button><button class="btn sm ghost" type="button" data-l2lbl="${esc(o.id)}">چاپ برچسب</button></div>`;
+    <div class="acts" style="margin:8px 0">${lab&&L2_SEG.new(xo)&&(rec||!!me.nw)?`<button class="btn sm main" type="button" data-l2start="${esc(o.id)}">${o.st==='redo'&&steps.length?'شروع اصلاح':'دریافت و شروع کار'}</button>`:''}${lab&&L2_SEG.send(xo)&&rec?`<button class="btn sm main" type="button" data-l2send="${esc(o.id)}">ارسال به کلینیک</button>`:''}<button class="btn sm ghost" type="button" data-l2prt="${esc(o.id)}">چاپ برگه‌ی سفارش</button><button class="btn sm ghost" type="button" data-l2lbl="${esc(o.id)}">چاپ برچسب</button></div>`;
   h+=`<h3 class="pf-h">مراحل ساخت</h3>`+(steps.length?`<div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&l2Av(steps,s)&&o.st==='making',mine=lab&&l2Mine(s),f=l2Dept(s.dept).flags||{},late=o.st==='making'&&l2Late(xo,s);const B=[];
       if(mine&&av)B.push(`<button class="btn sm main" type="button" data-l2step="accept" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">${f.single?'پذیرش و تکمیل':'پذیرش'}</button>${f.single?'':`<button class="btn sm" type="button" data-l2step="quick" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">انجام شد</button>`}`);
       if(mine&&s.st==='acc'&&(s.acc_by===me.id||me.sup))B.push(`<button class="btn sm main" type="button" data-l2step="done" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">تکمیل</button>`);
@@ -8502,7 +8530,7 @@ function l2Render(){const J=L2.ord,o=J.order,d=o.data||{},me=L2.me||{},lab=ROLE=
 async function l2UpFiles(lid,files){const M=$('l2upM'),k=$('l2fk')?$('l2fk').value:'other';for(const f of files){try{await l2Upload(lid,f,k,p=>{if(M)M.textContent=f.name+' — '+fa(Math.round(p*100))+'٪'})}catch(e){alertMsg(e.message);toast(e.message,1);break}}if(M)M.textContent='';toast('فایل بارگذاری شد.');l2Load(lid,true);if(ROLE==='lab')pollLab(true)}
 const l2B64=u8=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('خواندن فایل ناموفق بود'));r.readAsDataURL(new Blob([u8]))});
 /* l2Upload: base + voice (voice notes go as «other») + lab8 (long names cut, progress rows, errors shown in the row) + up2 (a failed file is thrown when the caller follows the progress) + m36 (photo kind of the work order) */
-async function l2Upload(lid,file,kind,onp){try { if (M36.upk && kind === 'photo') kind = /^برگه-دستورکار-/.test(file.name || '') ? 'ophoto' : M36.upk } catch (e) { }
+async function l2Upload(lid,file,kind,onp){if(file&&file.l15k)kind=file.l15k;/* lab15 #8: the kind of the box it was dropped in */try { if (M36.upk && kind === 'photo') kind = /^برگه-دستورکار-/.test(file.name || '') ? 'ophoto' : M36.upk } catch (e) { }
   const n0 = (L8.up || []).length;if(file&&file.name&&file.name.length>120){const m=file.name.match(/(\.[A-Za-z0-9]{1,16})$/),ext=m?m[1]:'';file=new File([file],file.name.slice(0,119-ext.length).trim()+'…'+ext,{type:file.type})}
   const r=l8UpRow(file);r.retry=()=>l2Upload(lid,file,kind);
   try{const k=file&&V9EXT.test(file.name)?'other':kind,up=q=>{l8UpSet(r,q);if(onp)onp(q)};if(file.size>120*1024*1024)throw new Error('حجم «'+file.name+'» بیش از ۱۲۰ مگابایت است.');
@@ -8547,14 +8575,15 @@ async function l2StartOpen(lid){const x4=LB.items.find(i=>i.id===lid)||(L2.ord&&
   const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);if(!x)break part;const steps=x.steps||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.steps:[])||[];if(steps.length&&$('l2From'))break part;
   const D=await l2Defs(),d=x.data||{},T=(d.teeth||[]).filter(l6IsT),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
   const st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
+  if(Array.isArray(d.split)&&d.split.length>1){st.parts=d.split.map(g=>({label:g.label,teeth:(g.teeth||[]).filter(k=>T.includes(k)),wt:d.wtid||'',proc:''})).filter(p=>p.teeth.length);st.on=st.parts.length>1}/* lab15 #9: the groups chosen in the work order */
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active);
   const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${l6Esc(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
       <div class="chips">${T.map(k=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}">${l6Fdi(k)}</button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>
       <div class="fields"><label class="f">نوع کار<select data-pf="wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(p.wt)?' selected':''}>${l6Esc(w.name)}</option>`).join('')}</select></label>
       <label class="f">پروسه<select data-pf="proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(q=>`<option value="${q.id}"${String(q.id)===String(p.proc)?' selected':''}>${l6Esc(q.name)}</option>`).join('')}</select></label></div></div>`).join('')+`<button type="button" class="btn sm ghost" id="l6mpAdd">＋ بخش دیگر</button>`};
-  const box=document.createElement('div');box.className='grp l6mp';box.id='l6mp';box.innerHTML=`<label class="chk"><input type="checkbox" id="l6mpOn"> سفارش چندبخشی (فک بالا / فک پایین / گروه دندان — هر بخش پروسه‌ی خودش)</label><div id="l6mpB" hidden></div>`;
+  const box=document.createElement('div');box.className='grp l6mp';box.id='l6mp';box.innerHTML=`<label class="chk"><input type="checkbox" id="l6mpOn"> جدا کردن دندان‌ها (هر گروه نوع کار و مراحل خودش؛ همه هم‌زمان جلو می‌روند)</label><div id="l6mpB" hidden></div>`;
   const f=sh.querySelector('#l2StF');(f||sh.querySelector('.fields')).insertAdjacentElement('beforebegin',box);draw();
-  $('l6mpOn').onchange=e=>{st.on=e.target.checked;if(f)f.hidden=st.on;draw()};
+  $('l6mpOn').onchange=e=>{st.on=e.target.checked;if(f)f.hidden=st.on;draw()};if(st.on){$('l6mpOn').checked=true;if(f)f.hidden=true;draw()}
   box.addEventListener('click',e=>{const t=e.target.closest('[data-pt],[data-pdel],#l6mpAdd');if(!t)return;if(t.id==='l6mpAdd'){st.parts.push({label:'بخش '+fa(st.parts.length+1),teeth:[],wt:'',proc:''});draw();return}
     if(t.dataset.pdel){st.parts.splice(Number(t.dataset.pdel),1);draw();return}const i=Number(t.closest('[data-pi]').dataset.pi),k=t.dataset.pt;st.parts.forEach((p,j)=>{if(j!==i)p.teeth=p.teeth.filter(v=>v!==k)});const p=st.parts[i];p.teeth=p.teeth.includes(k)?p.teeth.filter(v=>v!==k):p.teeth.concat(k);draw()});
   box.addEventListener('input',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});box.addEventListener('change',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});
@@ -8721,15 +8750,15 @@ async function l2Img(fid){const f=l2File(fid);if(!f)return;try{const bl=await l2
 function l2UaBlock(){let b=$('uaLab');if(!b){const r=$('ua_role');if(!r)return null;b=document.createElement('div');b.id='uaLab';b.className='l2ua';r.closest('.fields').after(b);r.addEventListener('change',()=>{b.hidden=r.value!=='lab'})}return b}
 async function l2UaForm(e){const b=l2UaBlock();if(!b)return;b.hidden=$('ua_role').value!=='lab';let D=L2.defs;if(!D){try{D=await l2Defs()}catch(err){b.innerHTML='';return}}
   const L=e&&e.lab?(typeof e.lab==='string'?(()=>{try{return JSON.parse(e.lab)}catch(x){return {}}})():e.lab):{},dep=new Set((L.depts||[]).map(Number));
-  b.innerHTML=`<div class="grp"><span>نقش در لابراتوار</span><div class="chips"><label class="chk"><input type="checkbox" id="uaL_sup"${L.sup?' checked':''}> سرپرست (همه‌ی مراحل، ارجاع، برگشت، تعریف‌ها)</label><label class="chk"><input type="checkbox" id="uaL_rec"${L.recep?' checked':''}> پذیرش (شروع کار و ارسال)</label><label class="chk"><input type="checkbox" id="uaL_des"${L.designer?' checked':''}> طراح</label></div></div>
+  b.innerHTML=`<div class="grp"><span>نقش در لابراتوار</span><div class="chips"><label class="chk"><input type="checkbox" id="uaL_sup"${L.sup?' checked':''}> سرپرست (همه‌ی مراحل، ارجاع، برگشت، تعریف‌ها)</label><label class="chk"><input type="checkbox" id="uaL_rec"${L.recep?' checked':''}> پذیرش (شروع کار و ارسال)</label><label class="chk"><input type="checkbox" id="uaL_des"${L.designer?' checked':''}> طراح (فقط کارهای ارجاع‌شده به خودش)</label><label class="chk"><input type="checkbox" id="uaL_nw"${L.nw?' checked':''}> پذیرش کار تازه (کارهای تازه را می‌بیند و شروع می‌کند، بدون قیمت)</label></div></div>
     <div class="grp"><span>دپارتمان‌ها <small class="note" id="uaL_n">${fa(dep.size)} انتخاب</small></span><input type="search" id="uaL_q" placeholder="جست‌وجوی دپارتمان"><div class="l2deps" id="uaL_d">${D.depts.filter(d=>d.active||dep.has(d.id)).map(d=>`<label class="chk"><input type="checkbox" data-uald="${d.id}"${dep.has(d.id)?' checked':''}> ${esc(d.name)}</label>`).join('')}</div></div>
     <div class="acts"><button class="btn sm ghost" type="button" id="uaL_defs">تعریف‌های لابراتوار (دپارتمان، پروسه، نوع کار)</button></div>`;
   $('uaL_q').oninput=ev=>{const q=ev.target.value.trim();b.querySelectorAll('#uaL_d label').forEach(l=>l.hidden=!!q&&!l.textContent.includes(q))};
   b.onchange=()=>{$('uaL_n').textContent=fa(b.querySelectorAll('[data-uald]:checked').length)+' انتخاب'};
   $('uaL_defs').onclick=()=>{const s=mkSheet('l2DefSh','<div id="l2DefIn"></div><div class="btns"><button class="btn ghost" type="button" id="l2DefX">بستن</button></div>');s.classList.add('l2sheet');s.hidden=false;$('l2DefX').onclick=()=>s.hidden=true;l2DefsView($('l2DefIn'))}}
-function l2UaRead(){if(!$('ua_role')||$('ua_role').value!=='lab'||!$('uaLab'))return undefined;return {depts:[...document.querySelectorAll('[data-uald]:checked')].map(e=>Number(e.dataset.uald)),sup:$('uaL_sup').checked?1:0,recep:$('uaL_rec').checked?1:0,designer:$('uaL_des').checked?1:0}}
+function l2UaRead(){if(!$('ua_role')||$('ua_role').value!=='lab'||!$('uaLab'))return undefined;return {depts:[...document.querySelectorAll('[data-uald]:checked')].map(e=>Number(e.dataset.uald)),sup:$('uaL_sup').checked?1:0,recep:$('uaL_rec').checked?1:0,designer:$('uaL_des').checked?1:0,nw:$('uaL_nw').checked?1:0}}
 (function(){const _r=renderUsers;renderUsers=function(){const all=UA.users,lab=all.filter(u=>u.role==='lab');UA.users=all.filter(u=>u.role!=='lab');try{_r.apply(this,arguments)}finally{UA.users=all}
-  const box=$('uaUsers');if(box&&lab.length){const row=u=>{let L={};try{L=JSON.parse(u.lab||'{}')||{}}catch(e){}const tags=[L.sup&&'سرپرست',L.recep&&'پذیرش',L.designer&&'طراح',(L.depts||[]).length&&fa(L.depts.length)+' دپارتمان'].filter(Boolean).join(' · ');
+  const box=$('uaUsers');if(box&&lab.length){const row=u=>{let L={};try{L=JSON.parse(u.lab||'{}')||{}}catch(e){}const tags=[L.sup&&'سرپرست',L.recep&&'پذیرش',L.designer&&'طراح',L.nw&&'پذیرش کار تازه',(L.depts||[]).length&&fa(L.depts.length)+' دپارتمان'].filter(Boolean).join(' · ');
       return `<div class="item${u.active?'':' off'}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${tags||'—'}${u.active?'':u.hp?' · <b class="late">غیرفعال</b>':' · <b class="late">بدون رمز</b>'}</div></div><div class="acts"><button class="btn sm ghost" type="button" data-uedit="${esc(u.id)}">${u.hp?'ویرایش / رمز تازه':'رمز و دپارتمان'}</button>${u.hp?`<button class="btn sm ghost" type="button" data-uact="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button>`:''}</div></div></div>`};
     const act=lab.filter(u=>u.active),off=lab.filter(u=>!u.active);
     box.insertAdjacentHTML('beforeend',`<details class="l2ul"${act.length?' open':''}><summary>کارمندان لابراتوار — ${fa(act.length)} فعال${off.length?' · '+fa(off.length)+' بدون رمز یا غیرفعال':''}</summary>${act.map(row).join('')}${off.length?`<p class="note">این نام‌ها از سامانه‌ی لابراتوار آمده‌اند. برای هر نفر «رمز و دپارتمان» را بزنید، رمز بگذارید و ذخیره کنید تا بتواند وارد شود.</p>`+off.map(row).join(''):''}</details>`)}
@@ -8919,7 +8948,7 @@ function l5RenderStaff(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)re
 
 /* ---------- hani: the lab work-order sheet («لابراتوار تخصصی حانی») replaces the lab order form; drop zone for scans;
    «توضیحات» = full white page for the tablet pen; the filled sheet goes to the lab as an image with the order ---------- */
-const H9={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پترن','رزین پیچ شونده','pmma','essix'],
+const H9={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پترن','رزین پیچ شونده','pmma','essix','کار نهایی'],/* lab15 #6: «کار نهایی» */
   itype:['Implant (zirconia)','Implant (PFM)','سمان شونده','پیچ شونده','اسکروسمنت'],imat:['مونولیتیک','پرسلن']};
 const H9N=[8,7,6,5,4,3,2,1];
 function h9Brands(j){const imp=implantsOf(j);return [...new Set(Object.keys(imp).map(k=>imp[k].b).filter(Boolean))]}
@@ -9499,16 +9528,16 @@ function l5Refresh(){if(ROLE==='lab'&&!$('viewLab').hidden&&L5.sec!=='bench')ren
 /* definitions: staff */
 async function l5Staff(L){let D;try{D=await l2Defs(true)}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}const dn=id=>(D.depts.find(d=>d.id===Number(id))||{}).name||'؟';
   const S=D.staff.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name,'fa'));
-  L.innerHTML=`<div class="acts"><button type="button" class="btn sm main" data-l5st="">＋ کارمند تازه</button><input type="search" id="l5sq" placeholder="جست‌وجوی نام یا دپارتمان"></div><div class="list" id="l5sl">${S.map(s=>`<div class="item${s.active?'':' off'}" data-l5sn="${esc(s.name+' '+s.depts.map(dn).join(' '))}"><div class="row1"><div><b>${esc(s.name)}</b><div class="meta">${[s.sup&&'سرپرست',s.recep&&'پذیرش',s.designer&&'طراح'].filter(Boolean).join(' · ')||'کارمند'}${s.hp?'':' · <b class="late">بدون رمز</b>'}${s.active?'':' · غیرفعال'}</div><div class="meta">${s.depts.length?s.depts.map(dn).map(esc).join('، '):'بدون دپارتمان'}</div></div><button type="button" class="btn sm ghost" data-l5st="${esc(s.id)}">ویرایش</button></div></div>`).join('')}</div>`;
+  L.innerHTML=`<div class="acts"><button type="button" class="btn sm main" data-l5st="">＋ کارمند تازه</button><input type="search" id="l5sq" placeholder="جست‌وجوی نام یا دپارتمان"></div><div class="list" id="l5sl">${S.map(s=>`<div class="item${s.active?'':' off'}" data-l5sn="${esc(s.name+' '+s.depts.map(dn).join(' '))}"><div class="row1"><div><b>${esc(s.name)}</b><div class="meta">${[s.sup&&'سرپرست',s.recep&&'پذیرش',s.designer&&'طراح',s.nw&&'پذیرش کار تازه'].filter(Boolean).join(' · ')||'کارمند'}${s.hp?'':' · <b class="late">بدون رمز</b>'}${s.active?'':' · غیرفعال'}</div><div class="meta">${s.depts.length?s.depts.map(dn).map(esc).join('، '):'بدون دپارتمان'}</div></div><button type="button" class="btn sm ghost" data-l5st="${esc(s.id)}">ویرایش</button></div></div>`).join('')}</div>`;
   $('l5sq').oninput=e=>{const q=e.target.value.trim();L.querySelectorAll('[data-l5sn]').forEach(i=>i.hidden=!!q&&!i.dataset.l5sn.includes(q))}}
 async function l5StaffEdit(id){const D=await l2Defs(),s=D.staff.find(x=>x.id===id)||{depts:[],active:1};const dep=new Set(s.depts.map(Number));
   const sh=mkSheet('l5StSh',`<h3>${s.id?'ویرایش کارمند':'کارمند تازه'}</h3><div class="fields"><label class="f">نام<input id="l5sn" value="${esc(s.name||'')}"></label><label class="f">رمز ورود${s.id?' (خالی = بدون تغییر)':''}<input id="l5sp" type="password" autocomplete="new-password"></label>
     <label class="f">وضعیت<select id="l5sa"><option value="1"${s.active?' selected':''}>فعال</option><option value="0"${s.active?'':' selected'}>غیرفعال</option></select></label></div>
-    <div class="grp"><span>نقش</span><div class="chips"><label class="chk"><input type="checkbox" id="l5s_sup"${s.sup?' checked':''}> سرپرست</label><label class="chk"><input type="checkbox" id="l5s_rec"${s.recep?' checked':''}> پذیرش</label><label class="chk"><input type="checkbox" id="l5s_des"${s.designer?' checked':''}> طراح</label></div></div>
+    <div class="grp"><span>نقش</span><div class="chips"><label class="chk"><input type="checkbox" id="l5s_sup"${s.sup?' checked':''}> سرپرست</label><label class="chk"><input type="checkbox" id="l5s_rec"${s.recep?' checked':''}> پذیرش</label><label class="chk"><input type="checkbox" id="l5s_des"${s.designer?' checked':''}> طراح</label><label class="chk"><input type="checkbox" id="l5s_nw"${s.nw?' checked':''}> پذیرش کار تازه</label></div></div>
     <div class="grp"><span>دپارتمان‌های مجاز</span><div class="l5dps">${D.depts.filter(d=>d.active||dep.has(d.id)).map(d=>`<label class="chk"><input type="checkbox" data-l5sd="${d.id}"${dep.has(d.id)?' checked':''}> ${esc(d.name)}</label>`).join('')}</div></div>
     <p class="note">برای ورود کارمند رمز لازم است (دست‌کم ۸ حرف یا رقم). بدون رمز فقط غیرفعال ذخیره می‌شود.</p><div class="msg" id="l5sM"></div><div class="btns"><button type="button" class="btn" id="l5sOk">ذخیره</button><button type="button" class="btn ghost" id="l5sX">انصراف</button></div>`);
   sh.style.zIndex=66;sh.hidden=false;$('l5sX').onclick=()=>sh.hidden=true;
-  $('l5sOk').onclick=async()=>{const m=$('l5sM'),b=$('l5sOk');b.disabled=true;try{await api('lab5',{op:'staffSave',x:{id:s.id||'',name:$('l5sn').value,pw:$('l5sp').value,active:$('l5sa').value==='1'?1:0,sup:$('l5s_sup').checked,recep:$('l5s_rec').checked,designer:$('l5s_des').checked,depts:[...sh.querySelectorAll('[data-l5sd]:checked')].map(e=>Number(e.dataset.l5sd))}});sh.hidden=true;toast('ذخیره شد.');await l2Defs(true);renderLab()}catch(e){m.className='msg err';m.textContent=e.message}finally{b.disabled=false}}}
+  $('l5sOk').onclick=async()=>{const m=$('l5sM'),b=$('l5sOk');b.disabled=true;try{await api('lab5',{op:'staffSave',x:{id:s.id||'',name:$('l5sn').value,pw:$('l5sp').value,active:$('l5sa').value==='1'?1:0,sup:$('l5s_sup').checked,recep:$('l5s_rec').checked,designer:$('l5s_des').checked,nw:$('l5s_nw').checked,depts:[...sh.querySelectorAll('[data-l5sd]:checked')].map(e=>Number(e.dataset.l5sd))}});sh.hidden=true;toast('ذخیره شد.');await l2Defs(true);renderLab()}catch(e){m.className='msg err';m.textContent=e.message}finally{b.disabled=false}}}
 /* definitions: accounts */
 /* definitions: boxes */
 async function l5BoxEdit(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
@@ -11336,12 +11365,12 @@ function l8L4n(){const N=L4N,s=$('l5nac');if(!N||!s)return;const cur=N.acct||'';
   l8DocUI();if(!(LO.h9.doc||'').trim())l8DocAuto()}
 
 /* ===== work-order sheet: «ایمپلنت» (one) and «روکش ایمپلنت» Type + material are required ===== */
-(function(){const _h=h9HTML;h9HTML=function(){let h=_h.apply(this,arguments);const st='<b class="l8req" aria-hidden="true">*</b>';
+(function(){const _h=h9HTML;h9HTML=function(){let h=_h.apply(this,arguments);const st='';/* lab15 #6: no required marks */
   h=h.replace('<div class="h9box"><span class="h9bl">ایمپلنت :</span>',`<div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : ${st}<small class="l8rq">یک گزینه</small></span>`)
     .replace('<div class="h9box h9ic"><span class="h9bl">روکش ایمپلنت :</span>',`<div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : ${st}</span>`)
     .replace('<b dir="ltr">Type</b>',`<b dir="ltr">Type</b>${st}`).replace('<b dir="ltr">material</b>',`<b dir="ltr">material</b>${st}`);return h}})();
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
-function l8Miss(H){const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
+function l8Miss(H){return [];/* lab15 #6: nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
 function l8MissMsg(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
 function l8Mark(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function l8Check(msgId){try{if(typeof h9Read==='function')h9Read()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=l8Miss(H);if(!m.length)return true;l8Mark(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=l8MissMsg(m)}else alertMsg(l8MissMsg(m));return false}
@@ -11356,7 +11385,7 @@ function l8AddFiles(list){const bad=[],big=[];let n=0;for(const f of list){if(!L
   if(bad.length||big.length)alertMsg((bad.length?'این فایل‌ها پذیرفته نمی‌شوند (نوع فایل): '+bad.join('، ')+'. مجاز: STL، PLY، OBJ، ZIP، RAR، 7Z، DCM، عکس (JPG، JFIF، PNG، WEBP، HEIC، GIF، BMP، TIF)، PDF، ویدئو MP4/MOV، صدا. ':'')+(big.length?'حجم این فایل‌ها بیش از ۱۲۰ مگابایت است: '+big.join('، '):''));
   if(n)toast(fa(n)+' فایل برای ارسال انتخاب شد.');return n}
 window.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lo_files')return;e.stopImmediatePropagation();try{loRead()}catch(x){}l8AddFiles([...(t.files||[])]);t.value='';renderFile()},true);
-window.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();e.stopImmediatePropagation();const d=$('h9Drop');if(d)d.classList.remove('on');try{loRead()}catch(x){}l8AddFiles([...e.dataTransfer.files]);renderFile()},true);
+window.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('[data-l15drop]'))return;/* lab15 #8: a kind box takes its own files */const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();e.stopImmediatePropagation();const d=$('h9Drop');if(d)d.classList.remove('on');try{loRead()}catch(x){}l8AddFiles([...e.dataTransfer.files]);renderFile()},true);
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.h9drop');if(!d)return;const f=d.closest('.h9form'),i=f&&f.querySelector('#lo_files');if(i)i.click()});
 window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#l5Save');if(!t||t.dataset.l8ok)return;const n=(typeof LOF!=='undefined'?LOF:[]).filter(f=>!/^برگه-دستورکار-/.test(f.name)).length;if(!n)return;e.preventDefault();e.stopImmediatePropagation();
   if(await uxConfirm(`${fa(n)} فایل انتخاب کرده‌اید. با «ثبت جلسه بدون سفارش» سفارش لابراتوار ثبت نمی‌شود و این فایل‌ها فرستاده نمی‌شوند. برای فرستادن فایل‌ها «ثبت جلسه و ارجاع به لابراتوار» را بزنید.`,'ثبت بدون فایل',true,'فایل‌ها فرستاده نمی‌شوند')){t.dataset.l8ok='1';t.click();delete t.dataset.l8ok}},true);
@@ -13968,7 +13997,7 @@ function m36Step(r, s) { const cur = r.cur.includes(s), back = r.back && (r.x.da
   let out = ''; try { const o = typeof m27O === 'function' && !(s.st === 'done' || s.st === 'skip') ? m27O(r.x, s.id) : null; if (o) out = `<span class="pill wait m27o" title="${l6Esc(o.note || '')}">برون‌سپاری: ${l6Esc(o.co)}</span>` } catch (e) { }
   return `<div class="m36st m36st-${c}"><b>${fa(r.S.filter(t => (t.part || '') === (s.part || '')).indexOf(s) + 1)}. ${l6Esc(s.dname)}</b><span>${l6Esc(t)}</span>${out}</div>` }
 function m36Card(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), id = l6Esc(x.id), B = [], many = r.cur.length > 1, pl = s => { const q = s.part && (d.parts || []).find(v => v.p === s.part); return q ? q.label : '' }, sfx = s => many ? ' «' + l6Esc(s.dname) + (pl(s) ? ' · ' + l6Esc(pl(s)) : '') + '»' : '';
-  if (rec && (r.state === 'new' || r.state === 'redo')) B.push(`<button type="button" class="btn m36b-lapis" data-l2start="${id}">${r.state === 'redo' && r.S.length ? 'شروع اصلاح' : 'دریافت و شروع کار'}</button>`);
+  if ((rec || !!(L2.me || {}).nw) && (r.state === 'new' || r.state === 'redo')) B.push(`<button type="button" class="btn m36b-lapis" data-l2start="${id}">${r.state === 'redo' && r.S.length ? 'شروع اصلاح' : 'دریافت و شروع کار'}</button>`);
   if (rec && r.state === 'ready') B.push(`<button type="button" class="btn m36b-ok" data-l2send="${id}">خروج و ارسال به کلینیک</button>`, `<button type="button" class="btn ghost" data-l2lbl="${id}">چاپ برچسب</button>`);
   r.cur.forEach(s => { const a = `data-lid="${id}" data-sid="${l6Esc(s.id)}"`, mP = me.id && s.st === 'pend' && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
     if (mP) B.push(`<button type="button" class="btn m36b-lapis" data-m36="acc" ${a}>شروع کار${sfx(s)}</button>`);
@@ -14017,18 +14046,18 @@ async function m36Back(lid, sid) { const { x, s } = m36Find(lid, sid); if (!s) r
   if (!String(r.text || '').trim()) { alertMsg('دلیل برگشت را بنویسید.'); return }
   await api('labStep', { lid, sid, op: 'back', text: r.text }); l6Done('کار به پذیرش برگشت.') }
 async function m36Done(lid, sid) { const { x, S, s } = m36Find(lid, sid); if (!s) return; let D; try { D = await l2Defs() } catch (e) { D = { staff: [] } }
-  const f = l2Dept(s.dept).flags || {}, p = l6Pt(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
+  const dp0 = l2Dept(s.dept) || {}, f = dp0.flags || {}, fk = l15DeptKind(dp0) || 'other', p = l6Pt(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
   const nx = S.find(t => t.idx > s.idx && (t.part || '') === (s.part || '') && t.st === 'pend' && !m36Fin(t) && !(t.grp && t.grp === s.grp));
   let nxH = '<p class="note">این آخرین مرحله‌ی ساخت است؛ سفارش به «آماده‌ی خروج» پذیرش می‌رود.</p>';
   if (nx && nx.asg) nxH = `<p class="note">مرحله‌ی بعد «${esc(nx.dname)}» از قبل به <b>${esc(nx.asg_name || '')}</b> ارجاع شده است.</p>`;
   else if (nx) { const o = m36StaffOpts(D, nx.dept); nxH = `<label class="f full">مرحله‌ی بعد «${esc(nx.dname)}» پیش چه کسی برود؟<select id="m36nx">${o.A.length === 1 ? '' : '<option value="">پذیرش تعیین کند</option>'}${o.opts.map(([v, l]) => `<option value="${esc(v)}"${o.A.length === 1 && o.A[0].id === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}${o.A.length === 1 ? '<option value="">پذیرش تعیین کند</option>' : ''}</select><small class="note">اگر دپارتمان بعدی فقط یک نفر دارد، خودکار انتخاب می‌شود.</small></label>` }
   const sh = mkSheet('m36DoneSh', `<h3>پایان «${esc(s.dname)}» — #${l2No(x.no)} ${esc(x.name)}</h3><div class="fields">
-    <label class="f full">۱. فایل این مرحله ${f.upload ? '<b class="late">(لازم است)</b>' : '(اختیاری)'}<input type="file" id="m36file" accept=".stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov,.html,.htm"></label>
+    <div class="f full">۱. فایل این مرحله ${f.upload ? '' : '(اختیاری)'}${(l15Reset('m36f'), l15Box('m36f', fk, 'فایل «' + (L15_KL[fk] || 'این بخش') + '»', 0, !!f.upload && !(L2.me || {}).sup))}</div>
     <div class="full">۲. ${nxH}</div><label class="f full">۳. یادداشت برای نفر بعد (اختیاری)<input id="m36note"></label></div>
     <div class="msg" id="m36DoneM"></div><div class="btns"><button class="btn m36b-ok" type="button" id="m36DoneOk">ثبت پایان و ارسال</button><button class="btn ghost" type="button" id="m36DoneNo">انصراف</button></div>`);
   sh.style.zIndex = 66; sh.hidden = false; $('m36DoneNo').onclick = () => sh.hidden = true;
-  $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = $('m36file').files[0]; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { if (fl) await l2Upload(lid, fl, 'design', q => { m.textContent = 'بارگذاری فایل — ' + fa(Math.round(q * 100)) + '٪' });
+  $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = null; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
+    try { await l15UploadAll(sh, lid, (n, q) => { m.textContent = 'بارگذاری «' + n + '» — ' + fa(Math.round(q * 100)) + '٪' });
       const j = await api('lab5', { op: 'perf', lid, sid, n: Math.max(1, tot - dc), day: '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
       sh.hidden = true; l6Done(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
@@ -14210,23 +14239,24 @@ window.m39={tick};
 (function(){
 const M40={tile:'',done:null,days:30,busy:false,ver:''};
 const plain=()=>{try{const me=(typeof L2!=='undefined'&&L2&&L2.me)||null;return typeof ROLE!=='undefined'&&ROLE==='lab'&&!!me&&!!me.id&&me.id!=='shared'&&!me.sup&&!me.recep}catch(e){return false}};
-const T={m_new:['برای من آمده','هنوز شروع نکرده‌اید','lapis'],m_do:['نیمه‌تمام','شروع کرده‌اید و تمام نشده','accent'],m_done:['تمام‌کرده‌ام','','ok']};
+/* lab15 #2: «پذیرش کار تازه» adds the tile of the new works of the whole lab (they start them) */
+const T={n_new:['کار تازه','دریافت و شروع کار','lapis'],m_new:['برای من آمده','هنوز شروع نکرده‌اید','lapis'],m_do:['نیمه‌تمام','شروع کرده‌اید و تمام نشده','accent'],m_done:['تمام‌کرده‌ام','','ok']};
 async function load(days){if(M40.busy)return;M40.busy=true;try{const j=await api('lab5',{op:'m40mine',days});M40.done=j.items||[];M40.days=days;M40.err=''}catch(e){M40.err=(e&&e.message)||'خطا';if(!M40.done)M40.done=[]}finally{M40.busy=false;try{if(L5.sec==='bench')renderLab()}catch(e){}}}
 function doneCard(x){const id=l6Esc(x.lid);let cross='';try{cross=x.teeth&&x.teeth.length?l6Cross(x.teeth):''}catch(e){}
   return `<article class="m40d"><b class="m36no tnum">#${l2No(x.no)}</b><div class="m40m"><b>${l6Esc(x.name||'')}</b><span class="meta">${l6Esc(x.dname||'')}${x.part?' ('+l6Esc(x.part)+')':''} · پایان: ${l6Esc(jDay(String(x.at||'').slice(0,10))||'—')}${x.wt?' · '+l6Esc(x.wt):''}</span></div>${cross}<span class="pill ${x.st==='done'?'ok':x.st==='cancel'||x.del?'bad':'wait'}">${x.del?'حذف‌شده':x.st==='done'?'تحویل شده':x.st==='cancel'?'لغو شده':x.st==='ready'?'آماده‌ی خروج':'در لابراتوار'}</span><button type="button" class="btn ghost" data-l4open="${id}">برگه و فایل‌ها</button></article>`}
 const _b=l6BenchHTML;
 l6BenchHTML=function(){if(!plain())return _b.apply(this,arguments);
-  const R=m36Rows().filter(M36_F.mine),me=L2.me||{},n={m_new:R.filter(M36_F.m_new).length,m_do:R.filter(M36_F.m_do).length,m_done:M40.done?M40.done.length:null};
+  const R=m36Rows().filter(M36_F.mine),me=L2.me||{},A=m36Rows().filter(M36_F.new),nw=!!me.nw,n={n_new:A.length,m_new:R.filter(M36_F.m_new).length,m_do:R.filter(M36_F.m_do).length,m_done:M40.done?M40.done.length:null};
   if(M40.done===null&&!M40.busy)setTimeout(()=>load(30),0);
-  const tile=T[M40.tile]?M40.tile:(n.m_new?'m_new':n.m_do?'m_do':'m_new');
+  const tile=T[M40.tile]&&(nw||M40.tile!=='n_new')?M40.tile:(nw&&n.n_new?'n_new':n.m_new?'m_new':n.m_do?'m_do':'m_new');
   const q=toEn(String(M36.q||'').trim()).toLowerCase(),hit=(no,name)=>toEn([l2No(no),no,name].join(' ')).toLowerCase().includes(q);
-  const tiles=Object.keys(T).map(k=>{const[l,s,c]=T[k],on=tile===k,sub=k==='m_done'?(M40.days?fa(M40.days)+' روز اخیر':'همه'):s;return `<button type="button" class="m36tile m36c-${c}${on?' on':''}" data-m40tile="${k}" aria-pressed="${on}"><span class="m36n">${n[k]===null?'…':fa(n[k])}</span><span class="m36l">${l}</span><span class="m36s">${sub}</span></button>`}).join('');
+  const tiles=Object.keys(T).filter(k=>nw||k!=='n_new').map(k=>{const[l,s,c]=T[k],on=tile===k,sub=k==='m_done'?(M40.days?fa(M40.days)+' روز اخیر':'همه'):s;return `<button type="button" class="m36tile m36c-${c}${on?' on':''}" data-m40tile="${k}" aria-pressed="${on}"><span class="m36n">${n[k]===null?'…':fa(n[k])}</span><span class="m36l">${l}</span><span class="m36s">${sub}</span></button>`}).join('');
   let body='',cnt=0;
   if(tile==='m_done'){const D=(M40.done||[]).filter(x=>!q||hit(x.no,x.name));cnt=D.length;
     body=(M40.err?`<div class="qwarn">${l6Esc(M40.err)}</div>`:'')+(D.slice(0,400).map(doneCard).join('')||`<div class="empty m36empty">${M40.done===null||M40.busy?'در حال خواندن…':'در این بازه کاری را تمام نکرده‌اید.'}</div>`)+(M40.days?`<div class="m40more"><button type="button" class="btn ghost" data-m40old="1"${M40.busy?' disabled':''}>نمایش قدیمی‌ترها</button></div>`:'')}
-  else{const P=R.filter(M36_F[tile]).filter(r=>!q||hit(r.x.no,r.x.name));cnt=P.length;body=P.slice(0,200).map(m36Card).join('')||`<div class="empty m36empty">${tile==='m_new'?'کار تازه‌ای به شما ارجاع نشده است.':'کار نیمه‌تمامی ندارید.'}</div>`}
+  else{const P=(tile==='n_new'?A:R.filter(M36_F[tile])).filter(r=>!q||hit(r.x.no,r.x.name));cnt=P.length;body=P.slice(0,200).map(m36Card).join('')||`<div class="empty m36empty">${tile==='n_new'?'کار تازه‌ای نیامده است.':tile==='m_new'?'کار تازه‌ای به شما ارجاع نشده است.':'کار نیمه‌تمامی ندارید.'}</div>`}
   const late=R.filter(M36_F.m_late).length;
-  return `<div class="m36"><div class="m36top"><div><h2 class="m36h">کارهای من</h2><div class="meta">${l6Esc(me.name||'')} · فقط کارهایی که به شما ارجاع شده${late?` · <b style="color:var(--bad)">${fa(late)} کار از مهلت گذشته</b>`:''}</div></div>
+  return `<div class="m36"><div class="m36top"><div><h2 class="m36h">کارهای من</h2><div class="meta">${l6Esc(me.name||'')} · ${nw?'کارهای تازه و ':'فقط '}کارهایی که به شما ارجاع شده${late?` · <b style="color:var(--bad)">${fa(late)} کار از مهلت گذشته</b>`:''}</div></div>
     <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q||'')}" placeholder="جست‌وجو در کارهای من: شماره یا نام بیمار" aria-label="جست‌وجو در کارهای من"></div></div>
     <div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(q?'نتیجه‌ی جست‌وجو در «'+T[tile][0]+'»':T[tile][0])} <span class="meta">— ${fa(cnt)} کار</span></h3>${body}</div>`};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m40tile],[data-m40old]');if(!t)return;
@@ -16246,6 +16276,142 @@ MRV.cl15impr = (j, T) => `<div class="kpis">${KP('بیمار منتظر قالب
 MRV.cl15crown = (j, T) => { const st = k => { try { return (PST.find(x => x[0] === k) || [0, k || '—'])[1] } catch (e) { return k || '—' } };
   return `<div class="kpis">${KP('بیمار', fa(j.rows.length))}${KP('بیش از (روز)', fa(j.n || 20))}</div>` +
     T('cl15crown', 'بیش از ' + fa(j.n || 20) + ' روز از اولین قالب‌گیری، روکش نهایی تحویل نشده', cl15RWho().concat([cl15D('impr'), { k: 'days', l: 'روز گذشته', v: r => mrDy(r.days) }, cS('stage', 'مرحله‌ی فعلی', r => st(r.stage)), cS('pdoc', 'پزشک پروتز', r => r.pdoc || '—'), { k: 'lab', l: 'لابراتوار', v: r => r.lab ? 'سفارش ' + jDay(r.lab) : 'سفارش ندارد' }]), j.rows, {}) };
+</script>
+<script>/* ---------- lab15 (owner, 2026-12-13): lab cartable requests.
+   #8 one drop box per file kind (عکس دستورکار، عکس بیمار، اسکن، طراحی، سایر): drag and drop or click, with the count of each kind.
+   #3 the department's own kind (اسکن → scan, طراحی → design; flags.fk overrides) is the file «پایان کار بخش» needs. ---------- */
+const L15_KINDS = [['ophoto', 'عکس دستورکار'], ['pphoto', 'عکس بیمار'], ['scan', 'اسکن'], ['design', 'طراحی'], ['other', 'سایر']];
+const L15_KL = Object.fromEntries(L15_KINDS.concat([['photo', 'عکس']]));
+const L15F = {}; /* box id → File[] waiting to be uploaded */
+function l15DeptKind(dp) { const f = (dp && dp.flags) || {}; if (f.fk && L15_KL[f.fk]) return f.fk; const n = String((dp && (dp.name || dp.dname)) || ''); return /اسکن|scan/i.test(n) ? 'scan' : /طراح|design|cad/i.test(n) ? 'design' : ''; }
+/* a drop box; have = files of that kind already on the order (counted apart) */
+function l15Box(id, kind, label, have, need) { L15F[id] = L15F[id] || [];
+  return `<div class="l15drop${need ? ' l15need' : ''}" data-l15drop="${esc(id)}" data-kind="${esc(kind)}" tabindex="0" role="button" aria-label="${esc(label)}: فایل را بکشید و رها کنید یا بزنید">
+    <input type="file" multiple hidden data-l15in="${esc(id)}"><b>${esc(label)}</b>${need ? ' <span class="late">(لازم است)</span>' : ''}
+    <span class="l15c tnum" data-l15c="${esc(id)}">${l15CountTxt(id, have)}</span><small>فایل را این‌جا بکشید و رها کنید یا بزنید</small><div class="l15list" data-l15l="${esc(id)}">${l15ListHTML(id)}</div></div>` }
+function l15CountTxt(id, have) { const n = (L15F[id] || []).length, h = Number(have) || 0; return (h ? fa(h) + ' فایل' : 'بدون فایل') + (n ? ' · ' + fa(n) + ' تازه' : '') }
+function l15ListHTML(id) { return (L15F[id] || []).map((f, i) => `<span class="pill">${esc(f.name)} <button type="button" class="l15x" data-l15x="${esc(id)}" data-i="${i}" aria-label="برداشتن">×</button></span>`).join('') }
+function l15Add(box, files) { const id = box.dataset.l15drop; L15F[id] = (L15F[id] || []).concat([...files]); l15Paint(box) }
+function l15Paint(box) { const id = box.dataset.l15drop, c = box.querySelector('[data-l15c]'), l = box.querySelector('[data-l15l]'); if (c) c.textContent = l15CountTxt(id, box.dataset.have); if (l) l.innerHTML = l15ListHTML(id); box.dispatchEvent(new CustomEvent('l15change', { bubbles: true })) }
+function l15Take(id) { const a = L15F[id] || []; L15F[id] = []; return a }
+function l15Reset(prefix) { Object.keys(L15F).forEach(k => { if (!prefix || k.startsWith(prefix)) L15F[k] = [] }) }
+/* upload every waiting file of the boxes inside root, each with its box's kind */
+async function l15UploadAll(root, lid, onP) { const boxes = [...(root || document).querySelectorAll('[data-l15drop]')]; let n = 0;
+  for (const b of boxes) { const k = b.dataset.kind || 'other'; for (const f of l15Take(b.dataset.l15drop)) { await l2Upload(lid, f, k, q => { try { onP && onP(f.name, q) } catch (e) { } }); n++ } } return n }
+document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-l15x]'); if (x) { e.preventDefault(); e.stopPropagation(); const id = x.dataset.l15x; (L15F[id] || []).splice(Number(x.dataset.i), 1); const b = x.closest('[data-l15drop]'); if (b) l15Paint(b); return }
+  const b = e.target.closest && e.target.closest('[data-l15drop]'); if (b && !e.target.closest('input')) { const i = b.querySelector('[data-l15in]'); if (i) i.click() } });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-l15drop]')) { e.preventDefault(); const i = e.target.querySelector('[data-l15in]'); if (i) i.click() } });
+document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('[data-l15in]')) return; const b = i.closest('[data-l15drop]'); if (b && i.files && i.files.length) l15Add(b, i.files); i.value = '' });
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { const b = e.target.closest && e.target.closest('[data-l15drop]'); if (!b) return; e.preventDefault(); e.stopPropagation(); b.classList.add('l15on') }, true)); /* capture: before the order form's own drop area */
+document.addEventListener('dragleave', e => { const b = e.target.closest && e.target.closest('[data-l15drop]'); if (b && !b.contains(e.relatedTarget)) b.classList.remove('l15on') });
+document.addEventListener('drop', e => { const b = e.target.closest && e.target.closest('[data-l15drop]'); if (!b) return; e.preventDefault(); e.stopPropagation(); b.classList.remove('l15on'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) l15Add(b, e.dataTransfer.files) }, true);
+/* order sheet: the kind dropdown + «افزودن فایل» become one box per kind with the count of the order's files of that kind; a file dropped is uploaded at once */
+const l15Have = (F, k) => (F || []).filter(f => f.done !== 0 && (f.kind === k || (k === 'ophoto' && f.kind === 'photo'))).length;
+{ const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments); try { const J = L2.ord, o = J && J.order, up = document.querySelector('#l2In .l2up'); if (!o || !up) return r;
+    l15Reset('l2f:'); up.outerHTML = `<div class="l15boxes" data-l15auto="${esc(o.id)}">${L15_KINDS.map(([k, l]) => l15Box('l2f:' + k, k, l, l15Have(J.files, k))).join('')}</div><span class="meta" id="l2upM"></span>`;
+    document.querySelectorAll('#l2In [data-l15drop]').forEach(b => { b.dataset.have = l15Have(J.files, b.dataset.kind) }) } catch (e) { console.error('lab15 boxes', e) } return r } }
+document.addEventListener('l15change', async e => { const root = e.target.closest && e.target.closest('[data-l15auto]'); if (!root || root.dataset.busy) return; const lid = root.dataset.l15auto, m = $('l2upM');
+  root.dataset.busy = '1'; try { const n = await l15UploadAll(root, lid, (nm, q) => { if (m) m.textContent = 'بارگذاری «' + nm + '» — ' + fa(Math.round(q * 100)) + '٪' }); if (n) { toast(fa(n) + ' فایل بارگذاری شد.'); l2Open(lid) } }
+  catch (er) { if (m) m.textContent = er.message; alertMsg('بارگذاری کامل نشد: ' + er.message) } finally { delete root.dataset.busy } });
+/* new work: boxes for the work-order photo, the patient photo, scan and others (the old «عکس‌ها چه هستند؟» choice is not needed); their files join
+   the form's files with their kind (file.l15k, used by l2Upload) when the work is saved */
+function l15NewBoxes() { const body = $('l4nSheet'); if (!body || body.hidden || body.querySelector('.l15boxes')) return; const at = body.querySelector('#m36pk') || body.querySelector('.l3files'); if (!at) return;
+  const K = L15_KINDS.filter(([k]) => k !== 'design'); at.insertAdjacentHTML('afterend', `<div class="grp l15nb"><span>فایل‌ها — هر فایل را در کادر خودش بکشید و رها کنید</span><div class="l15boxes">${K.map(([k, l]) => l15Box('l4n:' + k, k, l, 0)).join('')}</div></div>`);
+  const pk = $('m36pk'); if (pk) pk.hidden = true }
+function l15NewTake() { if (typeof LOF === 'undefined') return 0; let n = 0; L15_KINDS.forEach(([k]) => { l15Take('l4n:' + k).forEach(f => { try { f.l15k = k } catch (e) { } LOF.push(f); n++ }) }); return n }
+{ const _o = l4nRender; l4nRender = function () { const r = _o.apply(this, arguments); try { l15NewBoxes() } catch (e) { } return r } }
+{ const _s = l4Save; l4Save = async function () { l15NewTake(); return _s.apply(this, arguments) } }
+{ const _x = m36SaveExt; m36SaveExt = async function () { l15NewTake(); return _x.apply(this, arguments) } }
+{ const _n = l4New; l4New = function () { l15Reset('l4n:'); return _n.apply(this, arguments) } }
+</script>
+<script>/* ---------- lab15 #4 (owner, 2026-12-13): «ایجاد کار جدید» in two steps — ۱. the clinic (centers of «تعاریف › طرف حساب»), ۲. a doctor of that
+   clinic only (its doctors under it). «پزشک تازه» adds a doctor under the chosen clinic. Billing stays as before (the center, lab/035 l5AcctOf). ---------- */
+function l15DocSel() { const N = L4N, s = $('l5nac'); if (!N || !s) return; const a = l5Acct(N.acct), K = a ? l8KidsOf(a.id) : [], cur = ((LO && LO.h9 && LO.h9.doc) || '').trim();
+  let g = $('l15docG'); if (!g) { const g1 = s.closest('.grp'); if (!g1) return; g1.insertAdjacentHTML('afterend', '<div class="grp" id="l15docG"><span>۲. پزشک</span><div class="l15row"><select id="l15doc" aria-label="پزشک"></select><button type="button" class="btn sm ghost" id="l15docAdd">＋ پزشک تازه</button></div><small class="note" id="l15docH"></small></div>'); g = $('l15docG') }
+  const sel = $('l15doc'), h = $('l15docH'), add = $('l15docAdd');
+  if (!a) { sel.innerHTML = '<option value="">— اول کلینیک را انتخاب کنید —</option>'; sel.disabled = true; add.hidden = true; h.textContent = ''; return }
+  sel.disabled = false; add.hidden = a.kind !== 'clinic';
+  if (a.kind !== 'clinic') { sel.innerHTML = `<option value="${esc(a.name)}">${esc(a.name)}</option>`; sel.value = a.name; h.textContent = 'این طرف حساب خودش پزشک است.'; return }
+  const names = K.map(k => k.name); if (cur && !names.includes(cur)) names.push(cur);
+  sel.innerHTML = `<option value="">— پزشک «${esc(a.name)}» —</option>` + names.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  h.textContent = K.length ? fa(K.length) + ' پزشک برای این کلینیک تعریف شده است.' : 'برای این کلینیک پزشکی تعریف نشده؛ با «پزشک تازه» اضافه کنید.' }
+{ const _n = l8L4n; l8L4n = function () { const r = _n.apply(this, arguments); try { const s = $('l5nac'), N = L4N; if (s && N) {
+    const sp = s.closest('.grp') && s.closest('.grp').querySelector(':scope>span'); if (sp) sp.textContent = '۱. کلینیک';
+    const cur = N.acct || '', C = l8Centers(cur), cl = C.filter(a => a.kind === 'clinic'), dr = C.filter(a => a.kind !== 'clinic');
+    s.innerHTML = `<option value="">${N.mode === 'site' ? '— کلینیک خودمان —' : '— انتخاب کلینیک —'}</option>` + cl.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (dr.length ? `<optgroup label="پزشک بدون کلینیک">${dr.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>` : ''); s.value = cur;
+    const old = s.onchange; s.onchange = function () { const x = old ? old.apply(this, arguments) : undefined; l15DocSel(); return x };
+    const h = $('l8acH'); if (h) h.hidden = true; l15DocSel() } } catch (e) { console.error('lab15 new order', e) } return r } }
+{ const _u = l8DocUI; l8DocUI = function () { const r = _u.apply(this, arguments); try { l15DocSel() } catch (e) { } return r } }
+document.addEventListener('change', e => { if (!e.target || e.target.id !== 'l15doc' || !LO || !LO.h9) return; const v = e.target.value, i = l8DocInp(); LO.h9.doc = v; if (i) i.value = v; if (L4N) L4N.autoDoc = '' });
+document.addEventListener('click', async e => { if (!e.target || e.target.id !== 'l15docAdd') return; const N = L4N, a = N && l5Acct(N.acct); if (!a) return;
+  const name = await uxPrompt('نام پزشک', '', 'text', 'افزودن', 'پزشک تازه برای «' + a.name + '»'); if (!name || String(name).trim().length < 2) return;
+  try { await api('lab5', { op: 'acctSave', x: { name: String(name).trim(), kind: 'doctor', clinic: a.name, parent: a.id, active: 1 } }); await l5Boot(true) } catch (er) { toast(er.message || 'ثبت نشد'); return }
+  if (LO && LO.h9) LO.h9.doc = String(name).trim(); const i = l8DocInp(); if (i) i.value = LO.h9.doc; l15DocSel() });
+/* ---------- lab15 #9: «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
+   own work type and stages, all at the same time (lab/036 parts; the start sheet opens with these groups). ---------- */
+function l15SplitBtn() { const sh = $('l4nSheet'); if (!sh || sh.hidden || sh.querySelector('#l15split')) return; const at = sh.querySelector('.h9charts') || sh.querySelector('.l15nb'); if (!at) return;
+  at.insertAdjacentHTML('afterend', '<div class="acts l15sp"><button type="button" class="btn sm ghost" id="l15split">جدا کردن دندان‌ها</button><span class="meta" id="l15splitT"></span></div>'); l15SplitTxt() }
+function l15SplitTxt() { const t = $('l15splitT'), S = L4N && L4N.split; if (t) t.textContent = S && S.length > 1 ? S.map(g => g.label + ': ' + fa(g.teeth.length) + ' دندان').join(' · ') : 'همه‌ی دندان‌ها یک کار' }
+document.addEventListener('click', e => { if (!e.target || e.target.id !== 'l15split' || !L4N) return; try { h9Read() } catch (x) { } try { h9Apply() } catch (x) { }
+  const T = ((LO && LO.teeth) || []).slice(); if (T.length < 2) { alertMsg('برای جدا کردن، دست‌کم دو دندان در دستور کار انتخاب کنید.'); return }
+  const G = {}; (L4N.split || []).forEach((g, i) => g.teeth.forEach(k => { G[k] = i + 1 })); T.forEach(k => { if (!G[k]) G[k] = 1 });
+  const sh = mkSheet('l15SpSh', `<h3>جدا کردن دندان‌ها</h3><p class="note">هر دندان را بزنید تا به گروه بعد برود. هر گروه در لابراتوار نوع کار و مراحل خودش را می‌گیرد و گروه‌ها هم‌زمان جلو می‌روند.</p><div class="l15sg" id="l15SpG"></div><div class="msg" id="l15SpM"></div>
+    <div class="btns"><button type="button" class="btn main" id="l15SpOk">ثبت گروه‌ها</button><button type="button" class="btn ghost" id="l15SpOne">همه یک کار</button><button type="button" class="btn ghost" id="l15SpNo">انصراف</button></div>`);
+  sh.style.zIndex = 68; sh.hidden = false;
+  const draw = () => { $('l15SpG').innerHTML = T.map(k => `<button type="button" class="l15t l15g${G[k]}" data-l15sg="${esc(k)}">${esc(typeof toothTxt === 'function' ? toothTxt([k]) : k)} <small>گروه ${fa(G[k])}</small></button>`).join('') };
+  sh.onclick = ev => { const b = ev.target.closest && ev.target.closest('[data-l15sg]'); if (!b) return; const k = b.dataset.l15sg; G[k] = G[k] >= 4 ? 1 : G[k] + 1; draw() };
+  $('l15SpNo').onclick = () => sh.hidden = true;
+  $('l15SpOne').onclick = () => { L4N.split = null; sh.hidden = true; l15SplitTxt() };
+  $('l15SpOk').onclick = () => { const g = [1, 2, 3, 4].map(n => ({ label: 'گروه ' + fa(n), teeth: T.filter(k => G[k] === n) })).filter(x => x.teeth.length); if (g.length < 2) { const m = $('l15SpM'); m.className = 'msg err'; m.textContent = 'دست‌کم دو گروه لازم است؛ یا «همه یک کار» را بزنید.'; return }
+    L4N.split = g; sh.hidden = true; l15SplitTxt() };
+  draw() });
+{ const _o = l4nRender; l4nRender = function () { const r = _o.apply(this, arguments); try { l15SplitBtn() } catch (e) { } return r } }
+{ const _a = api; api = function (action, body) { try { if (action === 'lab4New' && body && body.order && typeof L4N !== 'undefined' && L4N && Array.isArray(L4N.split) && L4N.split.length > 1) { const T = body.order.teeth || []; const g = L4N.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } return _a.apply(this, arguments) } }
+</script>
+<script>/* ---------- lab15 #5 (owner, 2026-12-13): patient-name search everywhere in the lab — one search at the top of every lab page (all works of
+   the lab, the «جست‌وجوی کار» server search) and a «نام بیمار» filter above every table of a page that has no patient search of its own. ---------- */
+const l15Norm = s => toEn(String(s || '')).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+function l15TopBar() { if (ROLE !== 'lab') return; const head = document.querySelector('#viewLab .qhead'); if (!head) return;
+  const plain = !!(window.m40 && window.m40.plain && window.m40.plain()); let b = $('l15gq');
+  if (plain) { if (b) b.closest('.l15g').remove(); return }
+  if (!b) { head.insertAdjacentHTML('beforeend', '<div class="l15g"><input type="search" id="l15gq" placeholder="جست‌وجوی نام بیمار یا شماره کار در همه‌ی کارها" aria-label="جست‌وجوی نام بیمار در همه‌ی کارها" autocomplete="off" data-noenter="1"></div>') } }
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || e.target.id !== 'l15gq') return; e.preventDefault(); const q = e.target.value.trim(); if (!q) return; L4Q.q = q; l4Search() });
+function l15TableFilters() { const L = $('lbList'); if (!L || ROLE !== 'lab') return;
+  const has = [...L.querySelectorAll('input')].some(i => !i.classList.contains('l15tf') && /بیمار/.test(i.placeholder || '') || /بیمار/.test((i.closest('label') || {}).textContent || ''));
+  L.querySelectorAll('table.tbl').forEach(t => { if (has || !t.tBodies[0] || t.tBodies[0].rows.length < 2 || (t.previousElementSibling && t.previousElementSibling.classList.contains('l15tfw'))) return;
+    const w = t.closest('.l5tw') || t; if (w.previousElementSibling && w.previousElementSibling.classList.contains('l15tfw')) return;
+    w.insertAdjacentHTML('beforebegin', '<div class="l15tfw"><input type="search" class="l15tf" placeholder="فیلتر نام بیمار در این جدول" aria-label="فیلتر نام بیمار در این جدول" data-noenter="1"></div>') }) }
+document.addEventListener('input', e => { const i = e.target; if (!i || !i.classList || !i.classList.contains('l15tf')) return; const q = l15Norm(i.value), w = i.closest('.l15tfw'), t = w && w.nextElementSibling && (w.nextElementSibling.matches('table') ? w.nextElementSibling : w.nextElementSibling.querySelector('table')); if (!t) return;
+  [...t.tBodies[0].rows].forEach(r => { r.hidden = !!q && !l15Norm(r.textContent).includes(q) }) });
+{ const _r = renderLab; renderLab = function () { const r = _r.apply(this, arguments); try { l15TopBar(); l15TableFilters() } catch (e) { } return r } }
+try { new MutationObserver(() => { clearTimeout(l15TableFilters.t); l15TableFilters.t = setTimeout(() => { try { l15TableFilters() } catch (e) { } }, 120) }).observe(document.getElementById('lbList') || document.body, { childList: true, subtree: true }) } catch (e) { }
+</script>
+<script>/* ---------- lab15 #7 (owner, 2026-12-13): lab reception / supervisor change the implant bases and pontics of an order, tooth by tooth
+   (none → پایه → پونتیک). The server re-makes the open invoice (the amount follows the teeth) and keeps the change in the order's history; a
+   delivered or invoiced order only by the supervisor. Left of the chart = the patient's right. ---------- */
+const L15_Q = [['UR', 1], ['UL', 2], ['LR', 4], ['LL', 3]];
+function l15PonCan() { const me = L2.me || {}; return ROLE === 'lab' && !!(me.sup || me.recep) }
+function l15PonSheet(lid) { const J = L2.ord, o = J && J.order; if (!o || o.id !== lid) return; const d = o.data || {}, T = d.teeth || [], P = d.pon || [], num = T.some(k => /^\d/.test(k));
+  const key = (q, n) => num ? String(L15_Q.find(x => x[0] === q)[1]) + n : q + n, M = {}; T.forEach(k => M[k] = P.includes(k) ? 'p' : 'a');
+  const row = (ql, qr) => `<div class="l15tr">${[8, 7, 6, 5, 4, 3, 2, 1].map(n => btn(key(ql, n), n)).join('')}<i class="l15mid"></i>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => btn(key(qr, n), n)).join('')}</div>`;
+  const btn = (k, n) => `<button type="button" class="l15t" data-l15t="${k}" aria-label="دندان ${esc(k)}">${fa(n)}</button>`;
+  const sh = mkSheet('l15PonSh', `<h3>پایه و پونتیک — #${l2No(o.no)} ${esc(o.name)}</h3><p class="note">هر دندان را بزنید: بدون کار ← <b>پایه</b> ← <b>پونتیک</b>. سمت چپ نمودار = راست بیمار. مبلغ کار از تعداد دندان‌ها دوباره حساب می‌شود.</p>
+    <div class="l15chart">${row('UR', 'UL')}${row('LR', 'LL')}</div><div class="l15sum meta" id="l15PonS"></div><div class="msg" id="l15PonM"></div>
+    <div class="btns"><button type="button" class="btn main" id="l15PonOk">ثبت تغییر</button><button type="button" class="btn ghost" id="l15PonNo">انصراف</button></div>`);
+  sh.style.zIndex = 67; sh.hidden = false; L15PON = { lid, M };
+  const paint = () => { sh.querySelectorAll('[data-l15t]').forEach(b => { const v = M[b.dataset.l15t] || ''; b.className = 'l15t' + (v ? ' l15' + v : ''); b.title = v === 'a' ? 'پایه' : v === 'p' ? 'پونتیک' : 'بدون کار' });
+    const a = Object.keys(M).filter(k => M[k] === 'a').length, p = Object.keys(M).filter(k => M[k] === 'p').length; $('l15PonS').textContent = `پایه: ${fa(a)} · پونتیک: ${fa(p)} · جمع واحد: ${fa(a + p)} (قبلاً ${fa(T.length)})` };
+  sh.onclick = e => { const b = e.target.closest && e.target.closest('[data-l15t]'); if (!b) return; const k = b.dataset.l15t, v = M[k] || ''; if (!v) M[k] = 'a'; else if (v === 'a') M[k] = 'p'; else delete M[k]; paint() };
+  $('l15PonNo').onclick = () => sh.hidden = true;
+  $('l15PonOk').onclick = async () => { const b = $('l15PonOk'), m = $('l15PonM'), ks = Object.keys(M); if (!ks.length) { m.className = 'msg err'; m.textContent = 'دست‌کم یک دندان لازم است.'; return }
+    b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
+    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد؛ مبلغ از نو حساب شد.'); await pollLab(true); l2Open(lid) }
+    catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } };
+  paint() }
+let L15PON = null;
+{ const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments); try { const J = L2.ord, o = J && J.order, d = (o && o.data) || {}; if (!o || !l15PonCan() || d.del || ['cancel'].includes(o.st) || !(d.teeth || []).length) return r;
+    const box = document.querySelector('#l2In .acts'); if (box && !box.querySelector('[data-l15pon]')) box.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm ghost" data-l15pon="${esc(o.id)}">پایه و پونتیک</button>`) } catch (e) { } return r } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l15pon]'); if (b) l15PonSheet(b.dataset.l15pon) });
 </script>
 </body>
 </html>

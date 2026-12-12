@@ -118,12 +118,12 @@ function l8L4n(){const N=L4N,s=$('l5nac');if(!N||!s)return;const cur=N.acct||'';
   l8DocUI();if(!(LO.h9.doc||'').trim())l8DocAuto()}
 
 /* ===== work-order sheet: «ایمپلنت» (one) and «روکش ایمپلنت» Type + material are required ===== */
-(function(){const _h=h9HTML;h9HTML=function(){let h=_h.apply(this,arguments);const st='<b class="l8req" aria-hidden="true">*</b>';
+(function(){const _h=h9HTML;h9HTML=function(){let h=_h.apply(this,arguments);const st='';/* lab15 #6: no required marks */
   h=h.replace('<div class="h9box"><span class="h9bl">ایمپلنت :</span>',`<div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : ${st}<small class="l8rq">یک گزینه</small></span>`)
     .replace('<div class="h9box h9ic"><span class="h9bl">روکش ایمپلنت :</span>',`<div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : ${st}</span>`)
     .replace('<b dir="ltr">Type</b>',`<b dir="ltr">Type</b>${st}`).replace('<b dir="ltr">material</b>',`<b dir="ltr">material</b>${st}`);return h}})();
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
-function l8Miss(H){const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
+function l8Miss(H){return [];/* lab15 #6: nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
 function l8MissMsg(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
 function l8Mark(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function l8Check(msgId){try{if(typeof h9Read==='function')h9Read()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=l8Miss(H);if(!m.length)return true;l8Mark(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=l8MissMsg(m)}else alertMsg(l8MissMsg(m));return false}
@@ -138,7 +138,7 @@ function l8AddFiles(list){const bad=[],big=[];let n=0;for(const f of list){if(!L
   if(bad.length||big.length)alertMsg((bad.length?'این فایل‌ها پذیرفته نمی‌شوند (نوع فایل): '+bad.join('، ')+'. مجاز: STL، PLY، OBJ، ZIP، RAR، 7Z، DCM، عکس (JPG، JFIF، PNG، WEBP، HEIC، GIF، BMP، TIF)، PDF، ویدئو MP4/MOV، صدا. ':'')+(big.length?'حجم این فایل‌ها بیش از ۱۲۰ مگابایت است: '+big.join('، '):''));
   if(n)toast(fa(n)+' فایل برای ارسال انتخاب شد.');return n}
 window.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lo_files')return;e.stopImmediatePropagation();try{loRead()}catch(x){}l8AddFiles([...(t.files||[])]);t.value='';renderFile()},true);
-window.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();e.stopImmediatePropagation();const d=$('h9Drop');if(d)d.classList.remove('on');try{loRead()}catch(x){}l8AddFiles([...e.dataTransfer.files]);renderFile()},true);
+window.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('[data-l15drop]'))return;/* lab15 #8: a kind box takes its own files */const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();e.stopImmediatePropagation();const d=$('h9Drop');if(d)d.classList.remove('on');try{loRead()}catch(x){}l8AddFiles([...e.dataTransfer.files]);renderFile()},true);
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.h9drop');if(!d)return;const f=d.closest('.h9form'),i=f&&f.querySelector('#lo_files');if(i)i.click()});
 window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#l5Save');if(!t||t.dataset.l8ok)return;const n=(typeof LOF!=='undefined'?LOF:[]).filter(f=>!/^برگه-دستورکار-/.test(f.name)).length;if(!n)return;e.preventDefault();e.stopImmediatePropagation();
   if(await uxConfirm(`${fa(n)} فایل انتخاب کرده‌اید. با «ثبت جلسه بدون سفارش» سفارش لابراتوار ثبت نمی‌شود و این فایل‌ها فرستاده نمی‌شوند. برای فرستادن فایل‌ها «ثبت جلسه و ارجاع به لابراتوار» را بزنید.`,'ثبت بدون فایل',true,'فایل‌ها فرستاده نمی‌شوند')){t.dataset.l8ok='1';t.click();delete t.dataset.l8ok}},true);

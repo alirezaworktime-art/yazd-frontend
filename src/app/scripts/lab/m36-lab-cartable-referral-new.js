@@ -38,7 +38,7 @@ function m36Step(r, s) { const cur = r.cur.includes(s), back = r.back && (r.x.da
   let out = ''; try { const o = typeof m27O === 'function' && !(s.st === 'done' || s.st === 'skip') ? m27O(r.x, s.id) : null; if (o) out = `<span class="pill wait m27o" title="${l6Esc(o.note || '')}">برون‌سپاری: ${l6Esc(o.co)}</span>` } catch (e) { }
   return `<div class="m36st m36st-${c}"><b>${fa(r.S.filter(t => (t.part || '') === (s.part || '')).indexOf(s) + 1)}. ${l6Esc(s.dname)}</b><span>${l6Esc(t)}</span>${out}</div>` }
 function m36Card(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), id = l6Esc(x.id), B = [], many = r.cur.length > 1, pl = s => { const q = s.part && (d.parts || []).find(v => v.p === s.part); return q ? q.label : '' }, sfx = s => many ? ' «' + l6Esc(s.dname) + (pl(s) ? ' · ' + l6Esc(pl(s)) : '') + '»' : '';
-  if (rec && (r.state === 'new' || r.state === 'redo')) B.push(`<button type="button" class="btn m36b-lapis" data-l2start="${id}">${r.state === 'redo' && r.S.length ? 'شروع اصلاح' : 'دریافت و شروع کار'}</button>`);
+  if ((rec || !!(L2.me || {}).nw) && (r.state === 'new' || r.state === 'redo')) B.push(`<button type="button" class="btn m36b-lapis" data-l2start="${id}">${r.state === 'redo' && r.S.length ? 'شروع اصلاح' : 'دریافت و شروع کار'}</button>`);
   if (rec && r.state === 'ready') B.push(`<button type="button" class="btn m36b-ok" data-l2send="${id}">خروج و ارسال به کلینیک</button>`, `<button type="button" class="btn ghost" data-l2lbl="${id}">چاپ برچسب</button>`);
   r.cur.forEach(s => { const a = `data-lid="${id}" data-sid="${l6Esc(s.id)}"`, mP = me.id && s.st === 'pend' && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
     if (mP) B.push(`<button type="button" class="btn m36b-lapis" data-m36="acc" ${a}>شروع کار${sfx(s)}</button>`);
@@ -87,18 +87,18 @@ async function m36Back(lid, sid) { const { x, s } = m36Find(lid, sid); if (!s) r
   if (!String(r.text || '').trim()) { alertMsg('دلیل برگشت را بنویسید.'); return }
   await api('labStep', { lid, sid, op: 'back', text: r.text }); l6Done('کار به پذیرش برگشت.') }
 async function m36Done(lid, sid) { const { x, S, s } = m36Find(lid, sid); if (!s) return; let D; try { D = await l2Defs() } catch (e) { D = { staff: [] } }
-  const f = l2Dept(s.dept).flags || {}, p = l6Pt(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
+  const dp0 = l2Dept(s.dept) || {}, f = dp0.flags || {}, fk = l15DeptKind(dp0) || 'other', p = l6Pt(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
   const nx = S.find(t => t.idx > s.idx && (t.part || '') === (s.part || '') && t.st === 'pend' && !m36Fin(t) && !(t.grp && t.grp === s.grp));
   let nxH = '<p class="note">این آخرین مرحله‌ی ساخت است؛ سفارش به «آماده‌ی خروج» پذیرش می‌رود.</p>';
   if (nx && nx.asg) nxH = `<p class="note">مرحله‌ی بعد «${esc(nx.dname)}» از قبل به <b>${esc(nx.asg_name || '')}</b> ارجاع شده است.</p>`;
   else if (nx) { const o = m36StaffOpts(D, nx.dept); nxH = `<label class="f full">مرحله‌ی بعد «${esc(nx.dname)}» پیش چه کسی برود؟<select id="m36nx">${o.A.length === 1 ? '' : '<option value="">پذیرش تعیین کند</option>'}${o.opts.map(([v, l]) => `<option value="${esc(v)}"${o.A.length === 1 && o.A[0].id === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}${o.A.length === 1 ? '<option value="">پذیرش تعیین کند</option>' : ''}</select><small class="note">اگر دپارتمان بعدی فقط یک نفر دارد، خودکار انتخاب می‌شود.</small></label>` }
   const sh = mkSheet('m36DoneSh', `<h3>پایان «${esc(s.dname)}» — #${l2No(x.no)} ${esc(x.name)}</h3><div class="fields">
-    <label class="f full">۱. فایل این مرحله ${f.upload ? '<b class="late">(لازم است)</b>' : '(اختیاری)'}<input type="file" id="m36file" accept=".stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov,.html,.htm"></label>
+    <div class="f full">۱. فایل این مرحله ${f.upload ? '' : '(اختیاری)'}${(l15Reset('m36f'), l15Box('m36f', fk, 'فایل «' + (L15_KL[fk] || 'این بخش') + '»', 0, !!f.upload && !(L2.me || {}).sup))}</div>
     <div class="full">۲. ${nxH}</div><label class="f full">۳. یادداشت برای نفر بعد (اختیاری)<input id="m36note"></label></div>
     <div class="msg" id="m36DoneM"></div><div class="btns"><button class="btn m36b-ok" type="button" id="m36DoneOk">ثبت پایان و ارسال</button><button class="btn ghost" type="button" id="m36DoneNo">انصراف</button></div>`);
   sh.style.zIndex = 66; sh.hidden = false; $('m36DoneNo').onclick = () => sh.hidden = true;
-  $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = $('m36file').files[0]; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { if (fl) await l2Upload(lid, fl, 'design', q => { m.textContent = 'بارگذاری فایل — ' + fa(Math.round(q * 100)) + '٪' });
+  $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = null; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
+    try { await l15UploadAll(sh, lid, (n, q) => { m.textContent = 'بارگذاری «' + n + '» — ' + fa(Math.round(q * 100)) + '٪' });
       const j = await api('lab5', { op: 'perf', lid, sid, n: Math.max(1, tot - dc), day: '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
       sh.hidden = true; l6Done(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
