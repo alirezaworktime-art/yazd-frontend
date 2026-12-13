@@ -95,7 +95,7 @@ function rcmDiffHTML(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle
   if (rec) { const C = rcmSessCost(rec, ses); Object.keys(C).forEach(k => { const c = C[k], dd = c.done - c.plan; L.push(`<li>${esc(c.t)}: طبق طرح ${fa(c.plan)} · انجام‌شده ${fa(c.done)} <b>(${dd > 0 ? '+' : '−'}${fa(Math.abs(dd))})</b></li>`) }) }
   ses.forEach(ss => { const day = ss.jalali || jDay(rcmTDay(ss.at || ss.savedAt)); (ss.oth || []).forEach(o => { if (o && (o.t || o.amt)) L.push(`<li>سایر درمان‌ها · ${esc(day)}: ${esc(o.t || '')} <b>+${fa(rcmN(o.amt))}</b></li>`) });
     Object.keys(ss.imp || {}).forEach(k => { const m = ss.imp[k]; if (m && m.rs === 'redo') L.push(`<li>کاشت مجدد دندان ${esc(k)} · ${esc(day)}: فیکسچر رایگان${rcmN(m.rp) ? ` · تعرفه‌ی کاشت مجدد <b>+${fa(rcmN(m.rp))}</b>` : ''}</li>`) }) });
-  let warn = ''; if (rec && !sg.m43b) { try { const a0 = surgActual(rec, ses), a = (typeof discOn === 'function' && discOn(rec)) ? a0 - discAmt(rec, a0) : a0, rd = Math.round(a) - Math.round(Number(sg.actual) || 0);
+  let warn = ''; if (rec && !sg.m43b) { try { const a0 = surgActual(rec, ses), a = cl15Net(rec, a0), rd = Math.round(a) - Math.round(Number(sg.actual) || 0);
     if (Math.abs(rd) >= 1000) warn = `<p class="msg warn rcmwarn">⚠ مبلغ ثبت‌شده‌ی روز جراحی (${fa(Number(sg.actual) || 0)}) با محاسبه‌ی درست امروز (${fa(Math.round(a))}) ${fa(Math.abs(rd))} تومان فرق دارد؛ احتمالاً خطای قدیمی انکاوری / گاید / تخفیف کلی در برگه‌ی جراحی. پیش از برگرداندن یا دریافت پول با مدیر هماهنگ کنید (مدیر جلسه را اصلاح می‌کند).</p>` } catch (e) { } }
   return `<div class="rcmdiff ${d > 0 ? 'd' : 'c'}"><b>اختلاف هزینه‌ی جراحی: ${d > 0 ? 'بیمار ' + fa(d) + ' تومان بیشتر بدهکار است' : fa(-d) + ' تومان کمتر از طرح (بیمار بستانکار)'}</b>
     <p class="note">طبق طرح ${fa(Number(sg.planned) || 0)} · ثبت‌شده در روز جراحی ${fa(Number(sg.actual) || 0)}${Number(sg.settledDiff) ? ` · قبلاً تسویه‌شده ${fa(Number(sg.settledDiff))}` : ''}</p>
@@ -121,7 +121,7 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
       try { delete PL10_GET[id] } catch (x) { } pollQ(true); setTimeout(() => rcmReopen(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);
 /* the change of the surgery-day cost when one re-implant tariff changes: the same formula as the surgery day (surgActual, 5% cash discount) */
 function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1.find(s => Number(s.n) === n); if (!x || !x.imp || !x.imp[k]) return null; x.imp[k].rp = String(rp);
-  const c = S => { const a0 = surgActual(rec, S); return Math.round((typeof discOn === 'function' && discOn(rec)) ? a0 - discAmt(rec, a0) : a0) }; const d = c(S1) - c(S0); return Number.isFinite(d) ? d : null } catch (e) { return null } }
+  const c = S => { const a0 = surgActual(rec, S); return Math.round(cl15Net(rec, a0)) }; const d = c(S1) - c(S0); return Number.isFinite(d) ? d : null } catch (e) { return null } }
 function rcmReopen(id) { try { const s = $('pcSheet'); if (s) s.hidden = true; PC = null; const b = document.createElement('button'); b.type = 'button'; b.dataset.p4rest = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove() } catch (e) { } }
 
 /* 4: money history + the surgery sessions' extra work */

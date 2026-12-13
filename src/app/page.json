@@ -395,6 +395,9 @@
    "file": "app/styles/archive/nt3-notes-every-role.css"
   },
   {
+   "file": "app/styles/cl15/cl15.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -1608,6 +1611,54 @@
   },
   {
    "file": "app/scripts/core/who1-recorder.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/pdf/cl15-call-note.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/consultant/cl15-consents.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/plan/cl15-healing.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/surgery/cl15-surgery-brand.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/cl15-enter-next.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/cl15-gone.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/finance/cl15-cheque-alarm.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/plan/cl15-booking-reports.js"
   },
   {
    "raw": "</script>\n</body>\n</html>\n"

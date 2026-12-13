@@ -55,7 +55,7 @@ const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچ�
    ex1Adj: ex1 base + pk2 (the typed re-implant tariff comes back; rounded before and after, as the two layers did) */
 function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
   (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
-    redo.forEach(k => { const g = im[k].g || b; adj += num(P.imp.bp[g] || P.imp.bp[b]); if (P.crw) adj += num(P.crw.price);
+    redo.forEach(k => { adj += typeof cl15ToothPrice === 'function' ? cl15ToothPrice(P.imp, im[k], b, cl15PlanTy(P.imp, k)) : num(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* cl15 #12: the same price the tooth was charged */ if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) } });
   adj = Math.round(adj);

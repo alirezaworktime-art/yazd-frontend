@@ -32,6 +32,7 @@ function cons2Keys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.sel:{};
   const an=S.anes||{};if((an.text&&String(an.text).trim())||num(an.cnt))K.push('sed');
   const age=num((r&&r.h&&r.h.age)||'');if(age&&age<18)K.push('minor');
   return K}
-function cons2Text(r){const C=Object.assign({},CONS2_DEF,SET.cons2||{});const K=cons2Keys(r).filter(k=>C[k]);if(!K.length)return '';
+/* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */
+function cons2Text(r){const C=Object.assign({},CONS2_DEF,SET.cons2||{});const K=cons2Keys(r).filter(k=>C[k]&&!(typeof cl15ConsentText==='function'&&(k==='nerve'||k==='sed')));if(!K.length)return '';
   return '\n\nبندهای تکمیلی:\n'+K.map((k,i)=>(i+1)+'. '+C[k]).join('\n')}
 
