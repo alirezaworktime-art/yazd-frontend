@@ -1,7 +1,7 @@
 /* ---------- lab2: lab workflow — departments, steps, workbench, files, returns, printing ---------- */
 const L2={me:null,defs:null,dv:'',all:false,dept:0,q:'',ord:null,ret:null,retF:{from:'',to:''},dseg:'dept',blobs:new Map()};
 const L2_STL={pend:'در نوبت',acc:'در دست',done:'انجام شد',skip:'رد شد'},L2_STC={pend:'',acc:'rev',done:'done',skip:'draft'};
-const L2_FKL={scan:'اسکن / قالب دیجیتال',design:'فایل طرح',photo:'عکس',other:'سایر'};
+const L2_FKL={scan:'اسکن / قالب دیجیتال',design:'فایل طرح',photo:'عکس',ophoto:'عکس دستورکار',pphoto:'عکس بیمار',other:'سایر'};
 const L2_RK={client_return:'برگشت از کلینیک (اصلاح)',refresh:'برگشت به مرحله در لابراتوار',renew:'شروع دوباره'};
 const l2Fdi=k=>{const q={UR:1,UL:2,LL:3,LR:4}[String(k).slice(0,2)];return q?q+String(k).slice(2):String(k)};
 const l2No=v=>faD(String(v||0));

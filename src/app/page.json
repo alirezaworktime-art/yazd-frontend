@@ -398,6 +398,9 @@
    "file": "app/styles/cl15/cl15.css"
   },
   {
+   "file": "app/styles/lab15/lab15.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -1659,6 +1662,30 @@
   },
   {
    "file": "app/scripts/plan/cl15-booking-reports.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-file-boxes.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-new-order.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-search.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-pontic.js"
   },
   {
    "raw": "</script>\n</body>\n</html>\n"
