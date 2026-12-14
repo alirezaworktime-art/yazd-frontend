@@ -23,6 +23,7 @@ function secDesc(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Object
   let t=p.join(' — ');
   /* + pl9 (consultant/pl9-implant-pontic-never-same.js): GBR units per tooth (an absent section, which returns '' above, never had any) */
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gn:' + k]) > 1).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gn:' + k])) + ' عدد'); if (L.length) t += (t ? ' — ' : '') + 'تعداد GBR: ' + L.join('، ') } } catch (e) { }
+  try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gs:' + k]) > 0).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gs:' + k]))); if (L.length) t += (t ? ' — ' : '') + '★ GBR ستاره‌دار (سهم جراح): ' + L.join('، ') } } catch (e) { } /* td1 */
   return t}
 function secLines(S){return SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).map(x=>({t:x.t,d:secDesc(S,x)||'—'}))}
 const impTxt=m=>m?[m.b,m.sys].filter(Boolean).join(' ')+(m.d||m.l?` · ${m.d?'Ø'+m.d:''}${m.d&&m.l?' × ':''}${m.l?'L'+m.l:''}`:'')+(m.ht?` · ${({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور')}${m.hs?' '+m.hs:''}`:'')+(m.rs&&m.rs!=='new'?' · '+XL_RS[m.rs]:''):'';
@@ -169,9 +170,9 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const miss=sel.filter(k=>!(SURG.imp[k]&&SURG.imp[k].b&&SURG.imp[k].d&&SURG.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
   /* tooth counts: plan «total count» and All on X / overdenture fixtures must match the teeth picked */
-  const bad=[],over=[];SECTIONS.forEach(x=>{const st=SURG.s[x.id];['U','L'].forEach(j=>{const want=sgWant(x.id,j),got=teethSel(st,j),jl=j==='U'?'فک بالا':'فک پایین';
+  const bad=[],over=[];SECTIONS.forEach(x=>{const st=SURG.s[x.id];['U','L'].forEach(j=>{const want=sgWant(x.id,j),got=td1Got(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
     if(x.sgt){if(want!==got)bad.push(`${x.t} ${jl}: ${fa(want)} پایه، ولی ${fa(got)} دندان زده شده`)}
-    else if(want&&got>want)over.push(`${x.t} ${jl}: در طرح ${fa(want)} عدد، امروز ${fa(got)} دندان`)})});
+    else if(want&&got>want)over.push(`${x.t} ${jl}: در طرح ${fa(want)} عدد، امروز ${fa(got)} ${x.id==='gbr'?'واحد':'دندان'}`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
   /* cl15 #6 (owner, 2026-12-12): more work than the plan is allowed after one question; its cost goes into the surgery difference */
   const ovk=over.join('|');if(over.length&&SURG.cl15Over!==ovk){uxAsk({title:'کار بیشتر از طرح',msg:over.join(' · ')+' — هزینه‌ی کار اضافه در «اختلاف هزینه‌ی جراحی» می‌آید تا پذیرش تسویه کند. ثبت شود؟',ok:'بله، ثبت شود',no:'برگشت'}).then(y=>{if(y&&SURG){SURG.cl15Over=ovk;surgSave(t)}});return}
@@ -187,8 +188,8 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const left=fin?secLines(remainingS(SURG.plan,all)):[];
   SGP={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
-  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+
-    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(دستیار: ${esc(p5WhoTxt({s:SURG.s,sa,sa2,st:p5St(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
+  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+td1AsstWarnHTML(ses)+
+    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(p5WhoTxt({s:SURG.s,sa,sa2,st:p5St(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${fa(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${esc(impTxt(SURG.imp[k]))}</li>`).join('')}</ul>`:'')+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[(unc===4?'چهار':'سه')+' ماه بعد: آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>SURG.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+

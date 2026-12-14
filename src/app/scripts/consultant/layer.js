@@ -47,7 +47,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { m11Mode(); m11Vis(true) } catch (e) { } return r } }
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
-const M11_NB = ['ir', 'ko', 'sw'];
+const M11_NB = ['ir', 'ko', 'sw', 'rt'];
 /* m11Brands: base + m57a (1) (m57Tit after every call, also after an early exit) */
 function m11Brands() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }

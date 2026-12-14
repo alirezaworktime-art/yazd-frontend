@@ -4,7 +4,7 @@ const m9Docs = () => PL9D();
 const m9Col = n => { const i = m9Docs().indexOf(n); return M9C[(i < 0 ? 6 : i) % M9C.length] };
 const m9Ini = n => (String(n || '').replace(/^(دکتر|د\.)\s*/, '').trim()[0] || '?');
 const m9On = id => !!(SURG && !SURG.arc && !SOLO.includes(id) && SEC[id]);
-const m9A1 = id => SURG.sa[id] || SURG.asst || '';
+const m9A1 = id => td1Surg(); /* td1 (owner, 2026-12-14): a unit without a «قلم پزشک» mark is the surgeon's (session pv 2), whoever assisted */
 const m9Who = (id, k) => (((SURG.pl9st || {})[id] || {})[k]) || m9A1(id);
 const m9Pen = () => SURG.m9pen || SURG.asst || '';
 function m9Set(id, k, who) { const a1 = m9A1(id); SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; SURG.st = SURG.st || {}; SURG.st[id] = m }
