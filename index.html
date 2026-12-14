@@ -16533,7 +16533,7 @@ function td1HlSes() { if (!td1HlOn()) return {}; const i = $('sg_hl'), v = i ? S
 function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug()) }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { const i = $('sg_hl'); if (i) i.value = ''; td1HlPaint() } catch (e) { } return r } }
 document.addEventListener('click', e => { if (SURG && e.target.closest && e.target.closest('#sgSheet,#sgBody,[data-imp],[data-ht]')) setTimeout(() => { try { td1HlPaint() } catch (x) { } }, 0) }, true);
-document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); try { recalcSurg && recalcSurg() } catch (x) { } } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); } });
 /* (2) the patient file */
 var TD1HL = {};
 const td1HlCan = () => ['staff', 'consultant', 'accountant', 'manager'].includes(ROLE);
