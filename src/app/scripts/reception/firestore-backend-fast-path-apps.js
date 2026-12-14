@@ -56,7 +56,7 @@ async function fsApi(action,p={}){await fbReady();const {F,db}=FB;
       if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل ویرایش نیست.');const d=ds.exists()?parseD(ds.data().data):{},now=isoNow();
       d.h=Object.assign(d.h||{},{name:pt.name,nid:pt.nid,date:pt.date,phone:pt.phone,age:pt.age,asst:pt.asst});d.note=pt.note;d.med=pt.med;d.updatedAt=now;
       tx.update(pRef(p.id),Object.assign({name:pt.name,nid:pt.nid,updatedAt:now,dUpd:now},fsHeadFields(d)));tx.set(dRef(p.id),{data:JSON.stringify(d)});return {ok:true}})}
-  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');
+  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');if((ms.data().status||'')!=='queued')return fsErr('پرونده طرح درمان دارد؛ «بیمار رفت» را بزنید');
       tx.delete(pRef(p.id));tx.delete(dRef(p.id));return {ok:true}});
   case 'queueOpen':{const role=ROLE;const from=role==='consultant'?'consult':'waiting',to=role==='consultant'?'consulting':'reviewing';
     return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id)),ds=await tx.get(dRef(p.id));if(!ms.exists())return fsErr('این بیمار پیدا نشد.');const m=ms.data();

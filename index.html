@@ -219,6 +219,7 @@ textarea{resize:vertical;min-height:84px}
 .pill.surg{color:var(--lapis);background:var(--lapis-soft)}
 .pill.settle{color:var(--bad);background:var(--bad-soft)}
 .qwarn{font-size:.82rem;color:var(--warn);font-weight:700;background:var(--warn-soft);border-radius:8px;padding:4px 10px;width:fit-content}
+.qwarn.pfdep{margin:10px 0 16px;padding:8px 12px;width:auto;line-height:1.8}
 .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:.92rem;background:var(--surface);border:1px dashed var(--line2);border-radius:var(--r-lg)}
 .empty::before{content:"";display:block;width:44px;height:44px;margin:0 auto 10px;border-radius:12px;background:var(--accent-soft) var(--tile) center/22px;opacity:.9;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l3.2 4.8L21 6l-1.6 5.6L23 16l-5.4 2.2L16 24l-4-3.6L8 24l-1.6-5.8L1 16l3.6-4.4L3 6l5.8-.2z'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -303,6 +304,7 @@ textarea{resize:vertical;min-height:84px}
 /* ---- toasts ---- */
 .obbar{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;background:var(--surface);border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:6px 16px;font-size:.8rem;font-weight:700;box-shadow:var(--sh)}
 .obbar.err{border-color:var(--bad);color:var(--bad)}
+.obbar.dep{cursor:pointer;width:max-content;max-width:min(calc(92vw / var(--zm,1)),560px);border-radius:14px;text-align:center;line-height:1.7}
 .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 18px;font-size:.88rem;font-weight:500;max-width:min(calc(92vw / var(--zm,1)),560px);box-shadow:0 8px 28px rgba(0,0,0,.25)}
 .toast.err{background:var(--bad);color:#fff}
 
@@ -809,6 +811,14 @@ b.late,.late b{color:var(--bad)}
 .sheet.wide .in{max-width:1100px;width:calc(calc(100vw / var(--zm,1)) - 24px)}
 .fiT td small{display:block}
 .feeg input{min-width:110px}
+/* audit2 money W1: the work link of an invoice line, its warnings, the free marks and the removal question (RTL) */
+.fiwk{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:.74rem;color:var(--muted);white-space:normal}.fiwk select{width:100%;min-width:180px;max-width:460px}
+.fiwk.bad select{border-color:var(--bad);color:var(--bad)}.fiwkm{display:block;color:var(--bad);font-size:.74rem;white-space:normal;max-width:460px}
+.fiwkw{margin:8px 0}.fiwkw ul{margin:4px 0 0;padding-inline-start:18px}.fiwkw li{overflow-wrap:anywhere}
+.fifr{margin:8px 0;padding:8px 10px;border:1px dashed var(--warn);border-radius:10px;font-size:.84rem}.fifrl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fifrc{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--sunk);overflow-wrap:anywhere}
+.fidelc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}@media(max-width:560px){.fidelc{grid-template-columns:minmax(0,1fr)}}.fidelc.one{grid-template-columns:minmax(0,1fr)}
+.fidelc .btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;height:auto;min-height:64px;white-space:normal;padding:10px 12px}.fidelc .btn small{font-weight:400;font-size:.76rem;opacity:.9}
 /* ui: tiles (همه‌ی نقش‌ها) */
 #nav .tab:not(#themeBtn):not(#tabOut){display:none!important}
 .hts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:10px 0 14px}
@@ -1095,7 +1105,7 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 
 .fng{font-weight:700;font-size:.8rem;opacity:.7;padding:6px 10px 2px}
 .fnadv{margin-top:8px}.fnadv summary{cursor:pointer;font-size:.85rem;padding:6px 10px;opacity:.8}
-.xfcols{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}@media(max-width:900px){.xfcols{grid-template-columns:1fr}}
+.xfcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}@media(max-width:900px){.xfcols{grid-template-columns:minmax(0,1fr)}}
 .xfgrid{max-height:calc(70vh / var(--zm,1));overflow:auto}.xfgrid tr.on td{background:var(--acc-bg,rgba(0,120,90,.08))}
 .xffin td:first-child{white-space:nowrap}.xffin .mny{width:140px}
 .xtdw{max-height:calc(75vh / var(--zm,1));overflow:auto}.xtd th{white-space:nowrap;font-size:.75rem;writing-mode:vertical-rl;transform:rotate(180deg);max-height:160px}.xtd .mny{width:100px}
@@ -1856,7 +1866,7 @@ body[data-role="manager"] #viewInv [data-iseg]:not([data-iseg="rep"]):not([data-
 .m5bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.m5bar .f{min-width:220px}
 tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
 .m5one{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
-.m1k{grid-template-columns:repeat(5,1fr)}@media (max-width:900px){.m1k{grid-template-columns:repeat(2,1fr)}}
+.m1k{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.m1k{grid-template-columns:repeat(2,minmax(0,1fr))}}.m1k .kpi{min-width:0}.m1k .kpi b{overflow-wrap:anywhere} /* audit2 money W8: a long amount (a profit in billions) wraps inside its tile — never a side scroll on a phone */
 /* ---------- m6: ---------- */
 .fx2dpy button[data-dpc]{color:var(--danger,#b42318)}
 /* ---------- m7: ---------- */
@@ -2246,6 +2256,10 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 .m54imp input{min-width:0}
 @media (max-width:640px){.m54imp{grid-template-columns:60px 1fr 1fr}}
 .m54sgw{margin-top:6px;color:#991b1b;font-weight:800}
+.m54w{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--sunk,#f5f7f9);color:var(--muted,#5d6a77);font-size:.92rem;line-height:1.7}
+.m54w.on{background:var(--warn-soft,#fbf0de);color:var(--ink,#17212b);border-inline-start:4px solid var(--warn,#8f5408)}
+.m54w.ok{color:var(--ok,#25744a);font-weight:600}
+.m54w ul{margin:4px 0;padding-inline-start:20px}
 /* ---------- m54b ---------- */
 /* ---------- m54c ---------- */
 /* ---------- m55a ---------- */
@@ -3884,7 +3898,7 @@ async function fsApi(action,p={}){await fbReady();const {F,db}=FB;
       if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل ویرایش نیست.');const d=ds.exists()?parseD(ds.data().data):{},now=isoNow();
       d.h=Object.assign(d.h||{},{name:pt.name,nid:pt.nid,date:pt.date,phone:pt.phone,age:pt.age,asst:pt.asst});d.note=pt.note;d.med=pt.med;d.updatedAt=now;
       tx.update(pRef(p.id),Object.assign({name:pt.name,nid:pt.nid,updatedAt:now,dUpd:now},fsHeadFields(d)));tx.set(dRef(p.id),{data:JSON.stringify(d)});return {ok:true}})}
-  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');
+  case 'queueDelete':return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id));if(!ms.exists())return {ok:true};if(ms.data().queue!=='waiting')return fsErr('پزشک پرونده را باز کرده؛ دیگر قابل حذف نیست.');if((ms.data().status||'')!=='queued')return fsErr('پرونده طرح درمان دارد؛ «بیمار رفت» را بزنید');
       tx.delete(pRef(p.id));tx.delete(dRef(p.id));return {ok:true}});
   case 'queueOpen':{const role=ROLE;const from=role==='consultant'?'consult':'waiting',to=role==='consultant'?'consulting':'reviewing';
     return F.runTransaction(db,async tx=>{const ms=await tx.get(pRef(p.id)),ds=await tx.get(dRef(p.id));if(!ms.exists())return fsErr('این بیمار پیدا نشد.');const m=ms.data();
@@ -3984,11 +3998,26 @@ function alertMsg(t){try{const f=$('viewForm');if((!f||f.hidden||f.offsetParent=
 /* ---------- background send queue: the doctor never waits for upload/email ---------- */
 let OUTBOX=[],OB_RUN=false,OB_TIMER=null;const SENDING=new Set();
 try{OUTBOX=JSON.parse(localStorage.getItem('implantOutbox')||'[]')||[]}catch(e){OUTBOX=[]}
-OUTBOX.forEach(o=>o.id&&SENDING.add(o.id));
+OUTBOX.forEach(o=>o.id&&o.kind!=='dep'&&SENDING.add(o.id));
 function saveOutbox(){try{localStorage.setItem('implantOutbox',JSON.stringify(OUTBOX))}catch(e){}}
-function obBar(){const el=$('obBar'),n=OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf').length;if(!n){el.hidden=true;return}
-  const err=OUTBOX.find(o=>o.err&&o.kind!=='pdf'&&(o.role||'doctor')===ROLE);el.hidden=false;el.className='obbar'+(err?' err':'');
-  el.textContent=err?`ارسال ${fa(n)} طرح درمان انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${fa(n)} طرح درمان در پس‌زمینه…`}
+/* audit2 #5 (M2): a consultation deposit (kind 'dep', pl10Dep) waits in the same queue, behind its confirm, until the server records it.
+   A refused deposit stays on this bar (red, lasting) until the patient file is opened from it; the patient file keeps its own warning (pfDepWarn). */
+let OB_DEPERR=[];try{OB_DEPERR=JSON.parse(localStorage.getItem('implantDepErr')||'[]')||[]}catch(e){OB_DEPERR=[]}
+function obDepErr(){return OB_DEPERR.filter(x=>x&&x.role===ROLE)}
+function obBar(){const el=$('obBar'),M=OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf'),n=M.filter(o=>o.kind!=='dep').length,nd=M.length-n,DE=obDepErr();
+  if(DE.length&&!M.some(o=>o.err)){const x=DE[DE.length-1];el.hidden=false;el.className='obbar err dep';el.dataset.dep=x.id;el.dataset.depn=x.name||'';el.setAttribute('role','alert');
+    el.textContent=`بیعانه‌ی ${fa(x.amt)} تومان ${x.name} در پرونده ثبت نشد: ${x.err}`+(DE.length>1?` (و ${fa(DE.length-1)} بیعانه‌ی دیگر)`:'')+' — برای دیدن پرونده بزنید';return}
+  el.removeAttribute('role');delete el.dataset.dep;if(!M.length){el.hidden=true;return}
+  const err=M.find(o=>o.err);el.hidden=false;el.className='obbar'+(err?' err':'');
+  const w=n?`${fa(n)} طرح درمان`+(nd?` و ${fa(nd)} بیعانه`:''):`${fa(nd)} بیعانه`;
+  el.textContent=err?`ارسال ${w} انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${w} در پس‌زمینه…`}
+/* a server refusal of a deposit (closed cash day, …) is final: it is not retried; network errors are.
+   audit2 M2 review: only a known refusal is final; any other error (a temporary server error, …) is retried like the network, at most 20 times.
+   audit2 money R3 (#9): a deposit job queued by an older page (no rcvAt) is sent with the time it was queued (o.at) as the time of receipt;
+   audit2 money R3-B (round 3): with the device clock at send time (sentAt), so the server corrects rcvAt by the device clock's difference */
+const obNet=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|aborted|هنوز در حال انجام است)/.test(String(m||''));
+const obDepFinal=(m,n)=>!obNet(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|دوره‌ی بسته|این کار با|اجازه|دسترسی/.test(String(m||'')));
+function obDepErrAdd(x){OB_DEPERR=OB_DEPERR.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(e){}}
 /* toast — base + ux8 (while a live «برگرداندن» undo button shows, a plain message goes to a second line and keeps the button).
    lab/m23 still wraps it (it reads M23_E0, a let of a later script). */
 function toast(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
@@ -3997,11 +4026,14 @@ function toast(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date
 async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf');
   if(OB_RUN||!ROLE||!mine().length)return obBar();OB_RUN=true;clearTimeout(OB_TIMER);
   try{while(mine().length){const o=mine()[0];obBar();
-      try{if(!o.sid)o.sid=uuid();o.payload.sendId=o.sid;const j=await api(o.kind==='consult'?'toConsult':'confirm',CF_ON&&o.kind==='confirm'?Object.assign({},o.payload,{pdf:undefined}):o.payload,{prio:'bg',timeout:o.kind==='confirm'&&!CF_ON?30000:10000,tries:2});OUTBOX=OUTBOX.filter(v=>v!==o);if((FS_ON||CF_ON)&&o.kind==='confirm'&&o.payload.pdf){OUTBOX.push({kind:'pdf',pid:o.id||j.id,role:o.role,name:o.name,at:Date.now(),payload:Object.assign({},o.payload,{record:Object.assign({},o.payload.record,{id:o.id||j.id})})});processPdf()}saveOutbox();if(o.id){SENDING.delete(o.id);const l=ldGet(o.id);if(!l||(l.updatedAt||'')<=((o.payload.record||{}).data||{}).updatedAt)ldDel(o.id)}
+      try{if(!o.sid)o.sid=uuid();o.payload.sendId=o.sid;if(o.kind==='dep'&&!o.payload.rcvAt&&o.at)o.payload.rcvAt=new Date(o.at).toISOString();if(o.kind==='dep')o.payload.sentAt=new Date().toISOString();const j=await api(o.kind==='consult'?'toConsult':o.kind==='dep'?'payAdd':'confirm',CF_ON&&o.kind==='confirm'?Object.assign({},o.payload,{pdf:undefined}):o.payload,{prio:'bg',timeout:o.kind==='confirm'&&!CF_ON?30000:10000,tries:2});OUTBOX=OUTBOX.filter(v=>v!==o);if((FS_ON||CF_ON)&&o.kind==='confirm'&&o.payload.pdf){OUTBOX.push({kind:'pdf',pid:o.id||j.id,role:o.role,name:o.name,at:Date.now(),payload:Object.assign({},o.payload,{record:Object.assign({},o.payload.record,{id:o.id||j.id})})});processPdf()}saveOutbox();if(o.kind==='dep'){toast(j&&j.dup?`بیعانه‌ی ${o.name} قبلاً ثبت شده بود.`:`بیعانه‌ی ${fa(num(o.payload.pay.amount))} تومان ${o.name} در پرونده ثبت شد؛ مانده‌ی نقد و چک‌ها با منشی.`);try{if(PF&&PF.id===o.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}continue}if(o.id){SENDING.delete(o.id);const l=ldGet(o.id);if(!l||(l.updatedAt||'')<=((o.payload.record||{}).data||{}).updatedAt)ldDel(o.id)}
         if(o.kind==='consult')toast(`${o.name} به کارتابل مشاور رسید.`);
         else if(!j.emailStatus)toast(FS_ON||CF_ON?`طرح درمان ${o.name} ثبت شد.`:`طرح درمان ${o.name} ثبت و در Drive ذخیره شد.`);else if(j.emailStatus==='sent')toast(`طرح درمان ${o.name} ثبت و ایمیل شد.`);else toast(`طرح درمان ${o.name} ثبت شد ولی ایمیل نرفت: ${j.emailError||''} (از بایگانی دوباره بفرستید)`,true);
         if(!$('viewList').hidden)loadList();pollQ(true)}
-      catch(e){if(!API.pw)break;o.err=e.message||'خطا';o.tries=(o.tries||0)+1;saveOutbox();obBar();OB_TIMER=setTimeout(processOutbox,15000);break}}}
+      catch(e){if(!API.pw)break;
+        if(o.kind==='dep'&&obDepFinal(e.message,(o.tries||0)+1)){OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:e.message||'خطا',role:ROLE,at:Date.now()});
+          toast(`بیعانه‌ی ${fa(num(o.payload.pay.amount))} تومان ${o.name} در پرونده ثبت نشد: ${e.message||'خطا'}`,1);try{if(PF&&PF.id===o.id&&!$('pfSheet').hidden)renderFile()}catch(x){}continue}
+        o.err=e.message||'خطا';o.tries=(o.tries||0)+1;saveOutbox();obBar();OB_TIMER=setTimeout(processOutbox,15000);break}}}
   finally{OB_RUN=false;obBar()}}
 /* PDF copy to Google Drive (slow, Apps Script): its own runner so it never delays anything else */
 let PDF_RUN=false,PDF_TIMER=null;
@@ -4011,7 +4043,9 @@ async function processPdf(){if(PDF_RUN||!ROLE)return;const mine=()=>OUTBOX.filte
       OUTBOX=OUTBOX.filter(v=>v!==o);saveOutbox();if(CF_ON&&j&&o.pid){api('setFile',{id:o.pid,fileId:String(j.fileUrl||''),emailStatus:j.emailStatus||'',emailError:j.emailError||''},{prio:'bg'}).catch(()=>{})}else if(j&&j.id&&o.pid&&FS_ON){fbReady().then(({F})=>F.updateDoc(pRef(o.pid),{fileId:String(j.fileUrl||'')})).catch(()=>{})}}
     catch(e){if(!API.pw)break;o.err=e.message;o.tries=(o.tries||0)+1;saveOutbox();PDF_TIMER=setTimeout(processPdf,30000);break}}}
   finally{PDF_RUN=false}}
-function enqueue(job){if(job.id)OUTBOX=OUTBOX.filter(o=>!(o.id===job.id&&o.kind===job.kind));OUTBOX.push(Object.assign({role:ROLE,at:Date.now()},job));if(job.id)SENDING.add(job.id);saveOutbox();processOutbox()}
+/* the red deposit bar opens that patient's file (where the warning says what to do) and is dismissed */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#obBar.dep');if(!b||!b.dataset.dep)return;const id=b.dataset.dep,n=b.dataset.depn||'';OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===id&&x.role===ROLE));try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}obBar();try{openFile(id,n,'pay')}catch(x){}});
+function enqueue(job){if(job.id)OUTBOX=OUTBOX.filter(o=>!(o.id===job.id&&o.kind===job.kind));OUTBOX.push(Object.assign({role:ROLE,at:Date.now()},job));if(job.id&&job.kind!=='dep')SENDING.add(job.id);saveOutbox();processOutbox()}
 /* leaveForm — base + m48a (removes the «درمان‌های انتخاب‌نشده» bar button) + m57a (closes the patient's tab in the consultant's open-patients bar) */
 function leaveForm(msg){const id=F&&F.id;try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}
   toast(msg);if(F.id)ldDel(F.id);dirty=false;F=blankForm();CUR=1;renderForm();show('queue');renderQ();
@@ -4022,21 +4056,44 @@ function sendToConsult(t){
   const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
   enqueue({kind:'consult',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)}}});
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
+/* audit2 M2 review: the plan's live non-cheque payments (the same sum as pfDepWarn) */
+function depPaid(pays){return (pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='chq').reduce((s,p)=>s+(Number(p.amount)||0),0)}
+/* audit2 #5 (M2): is the consultation deposit of this plan in the file? any 'dep-<id36>-' row (also a voided one: the chain was handled) or a live «بیعانه» row */
+function depKnown(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';return (pays||[]).some(p=>p&&(String(p.id||'').startsWith(pre)||(p.st!=='del'&&p.kind!=='chq'&&String(p.note||'').includes('بیعانه'))))}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
 /* finalize — one definition of the old layers, run in this order:
    dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
    fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
+   audit2 #5 (M2): the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
+   device's send queue) records it now (depEdit fill); the consultant's first confirm with a deposit stops here, the form still open, when today's cash
+   day is closed (depDay) — the deposit could not be recorded; audit2 M2 review: the fill only for the consultant, only while the plan's live payments
+   are less than the deposit, and only after the consultant says yes (never silently); audit2 money R2-B: the dialog asks the day the money was
+   received (today by default; the server takes it only from the plan's first save to today, with that day's cash-day guards); no correction while this plan's confirm or deposit still waits
+   in this device's send queue (the server copy would be old),
    pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
    cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
 async function finalize(t){
   try{const ed=CF_ON&&F&&F.id&&(F.status==='confirmed'||F.status==='modified')&&['consultant','manager','staff'].includes(ROLE)&&F.pay&&String(F.pay.rcv==null?'':F.pay.rcv).trim()!=='';
+    if(ed&&OUTBOX.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
     if(ed){const g=await api('get',{id:F.id},{timeout:10000});const prev=num(((g&&g.data&&g.data.pay)||{}).rcv),now=num(F.pay.rcv);
       if(prev!==now){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
         const q=await api('depEdit',{id:F.id,amount:now,prev,pay:{kind:posKind(via||'cash'),pos:posId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
         if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
         try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
-        if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}}}
+        if(!q.same)toast('بیعانه از '+fa(q.from)+' به '+fa(q.to)+' تومان اصلاح شد.')}
+      else if(ROLE==='consultant'&&now>0&&g&&Array.isArray(g.pays)&&!depKnown(F.id,g.pays)&&depPaid(g.pays)<now&&!OUTBOX.some(o=>o.kind==='dep'&&o.id===F.id)){const p=F.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
+        if(!via){alertMsg('بیعانه‌ی '+fa(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
+        const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
+        const ans=await uxAsk({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+fa(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است. اگر این پول را گرفته‌اید و جای دیگری ثبت نشده، با تاریخ روزی که پول را گرفته‌اید ثبت شود؟',fields:[{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:jDay(tDay()),req:1,full:1}],ok:'بله، ثبت شود',cancel:'نه، فقط طرح تأیید شود'});
+        if(ans){const rd=parseJ(ans.day);if(!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+jDay(tDay())+')؛ بیعانه ثبت نشد.');return}if(rd>tDay()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return}
+        const q=await api('depEdit',{id:F.id,amount:now,prev,fill:1,rcvDay:rd,pay:{kind:posKind(via),pos:posId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[ROLE]},sendId:uuid()});
+        if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
+        try{OB_DEPERR=OB_DEPERR.filter(x=>x.id!==F.id);localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR));obBar()}catch(e){}
+        try{const g2=await api('get',{id:F.id});if(g2&&Array.isArray(g2.pays))F.pays=g2.pays}catch(e){}
+        toast('بیعانه‌ی '+fa(now)+' تومان که ثبت نشده بود با تاریخ '+jDay(rd)+' در پرونده ثبت شد.')}}}
+    else if(CF_ON&&F&&ROLE==='consultant'&&F.status!=='confirmed'&&F.status!=='modified'&&F.pay&&num(F.pay.rcv)>0&&Date.now()-PL10_P4>20000){let c=null;try{c=await api('depDay',{},{timeout:8000})}catch(e){}
+      if(c&&c.closed){alertMsg('صندوق امروز بسته شده است؛ بیعانه‌ی '+fa(num(F.pay.rcv))+' تومان را فقط حسابدار می‌تواند ثبت کند و طرح تأیید نشد. از حسابدار بخواهید صندوق امروز را باز کند و دوباره تأیید کنید، یا مبلغ بیعانه را پاک کنید و حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.');try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}
   try{if(F&&F.pay&&pk1GdRaw(F.pay)&&!String(F.pay.gdwhy||'').trim()){alertMsg('برای تخفیف کلی، «دلیل تخفیف» را بنویسید.');const i=$('p_gdwhy');if(i){i.focus();i.scrollIntoView({behavior:'smooth',block:'center'})}return}}catch(e){}
   if(busy)return;if(!(await fx6bSgAsk()))return;
@@ -4050,7 +4107,7 @@ async function finalize(t){
     const pdf=await sg1WithSaved(F,sv,()=>buildPDF(F,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
     enqueue({kind:'confirm',id:F.id,name,payload:{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'confirmed',total:planTotal(F),jalali:F.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(F),sign:F.sign||'',fprint:F.fprint||'',fprintF:F.fprintF||'',next:F._next||''}});
-    const nx=F._next,snapF=wasConfirmed?null:F;delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
+    const nx=F._next,snapF=wasConfirmed?null:Object.assign({},F,{_dep1st:1});delete F._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(ROLE==='consultant'&&CF_ON&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{busy=false;t.disabled=false;t.textContent=old}}finally{if(F)delete F._sgd}}
 /* doConfirm — base + fix6b A3 (when not busy and a PDF is ready: first the earlier-surgery-difference question; cancel stops here) */
@@ -4063,7 +4120,7 @@ async function doConfirm(){if(busy||!lastPDF)return;if(!(await fx6bSgAsk()))retu
     OUTBOX.push({id:F.id,name:F.h.name.trim(),payload,at:Date.now()});
     if(F.id)SENDING.add(F.id);
     saveOutbox();dirty=false;lastPDF=null;$('cSheet').hidden=true;
-    toast(`طرح درمان ${F.h.name.trim()} در صف ارسال قرار گرفت.`);const snap=F;
+    toast(`طرح درمان ${F.h.name.trim()} در صف ارسال قرار گرفت.`);const snap=wasConfirmed?F:Object.assign({},F,{_dep1st:1});
     F=blankForm();CUR=1;renderForm();
     if(ROLE==='doctor'){show('queue');renderQ()}else show('list');
     processOutbox();if(ROLE==='consultant'&&CF_ON)setTimeout(()=>{try{openPostConfirm(snap)}catch(e){console.error(e)}},300)}
@@ -4174,7 +4231,7 @@ let TDV='',TDT=0;const tDay=(d)=>{try{if(!d){const n=Date.now();if(n-TDT<1000)re
 const dDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5);
 function dueLbl(due){const n=dDiff(due,tDay());const j=jalali(new Date(due+'T12:00:00Z')).slash;return n===0?'امروز':n===1?'فردا':n<0?`${fa(-n)} روز گذشته (${j})`:`${j} (${fa(n)} روز دیگر)`}
 function renderTasks(){if(ROLE!=='staff')return;try{renderSetl()}catch(e){}const today=tDay();const one=(t,uc)=>{const L=t.kind==='uncover'&&!t.done&&t.note==='تعیین انکاوری'?['تعیین انکاوری','ایمپلنت با کاور بسته شده ولی نوبت آنکاوری زده نشده؛ با جراح هماهنگ کنید و نوبت آنکاوری بدهید.']:t.kind==='book'&&t.info==='reimp'?['کاشت دوباره‌ی ایمپلنت'+(/^کاشت دوباره — /.test(t.note||'')&&!t.done?' — '+String(t.note).slice(14):''),'ایمپلنت شکست‌خورده؛ برای کاشت دوباره نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='tnd'?['جراحی امروز انجام نشد','بیمار «جراحی امروز» داشت ولی جراحی نشد؛ تماس بگیرید و نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='cont'?['ادامه‌ی جراحی','جراحی این بیمار ناتمام مانده؛ برای جلسه‌ی بعد نوبت بدهید.']:t.kind==='book'&&dDiff(today,t.due)>30?['بیش از ۳۰ روز نوبت جراحی نگرفته','تماس بگیرید؛ یا نوبت بدهید یا انصرافش را ثبت کنید.']:((t.kind==='payok'?[TLBL.payok[0]+' · '+(FX3SL[t.info]||''),TLBL.payok[1]]:t.kind==='collect'&&t.info?[TLBL.collect[0],'دلیل ادامه‌ی درمان: '+t.info+' — مانده را وصول کنید.']:TLBL[t.kind]||[t.kind,''])),n=dDiff(t.due,today),late=!t.done&&n<0;
-    return `<div class="item task kg-${TGRP[t.kind]||'fl'}${t.done?' done':''}${late?' late':''}${t.kind==='book'&&t.info==='cont'?' cont':''}"><div class="row1"><div><div class="nm">${esc(t.name||'')}</div><div class="meta">${esc(L[0])}${uc&&t.info&&t.kind==='uncover'?' — '+esc(t.info.split(',').map(k=>toothTxt([k])).join('، ')):''}</div><div class="meta">${t.done?'انجام شد':esc(L[1])}</div>${!t.done&&t.fx4w?`<div class="meta">${fx4wB(t)}</div>`:''}</div>
+    return `<div class="item task kg-${TGRP[t.kind]||'fl'}${t.done?' done':''}${late?' late':''}${t.kind==='book'&&t.info==='cont'?' cont':''}"><div class="row1"><div><div class="nm">${esc(t.name||'')}</div><div class="meta">${esc(L[0])}${uc&&t.info&&t.kind==='uncover'?' — '+esc(t.info.split(',').map(k=>toothTxt([k])).join('، ')):''}</div><div class="meta">${t.done?'انجام شد':esc(L[1])}</div>${!t.done&&t.fx4w?`<div class="meta">${fx4wB(t)}</div>`:''}${!t.done&&t.m54cl?'<div class="meta">پرونده بسته است؛ این کار مالی باز می‌ماند.</div>':''}</div>
       <span class="pill ${t.done?'done':late?'settle':n===0?'wait':''}">${dueLbl(t.due)}</span></div>
       <div class="acts">${t.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(t.phone))}">تماس ${esc(faD(t.phone))}</a>`:''}${!t.done&&(t.kind==='fol1'||t.kind==='fol4'||t.kind==='fol3')?`<button class="btn sm" data-undto="back" data-uid="${esc(t.plan)}" type="button">پذیرفت؛ نوبت جراحی</button><button class="btn sm ghost" data-undto="lost" data-uid="${esc(t.plan)}" type="button">انصراف قطعی</button>`:''}${!t.done&&t.kind==='book'&&t.owe>0&&ROLE==='staff'?`<b class="late pl9owe">پرداخت پارت جراحی کامل نیست: ${fa(t.owe)} تومان مانده</b><button class="btn sm main" type="button" data-p4rest="${esc(t.plan||'')}">تعیین تکلیف مالی</button>`:''}${!t.done&&t.kind==='book'&&t.info!=='cont'&&t.info!=='reimp'?`<button class="btn sm ghost" data-booklost="${esc(t.plan)}" data-tid="${esc(t.id)}" type="button">انصراف داد؛ بایگانی</button>`:''}${!t.done&&t.kind==='pcall'?pr2CallBtns(t):''}${!t.done&&ROLE==='staff'&&['numb','week','pweek','afup'].includes(t.kind)?`<button class="btn sm ghost" data-bk1v="${esc(t.id)}" type="button">نوبت ویزیت</button>`:''}${!t.done&&['uncover','recall','labready','suture','book','reno','impr','pfail','repair','aexam'].includes(t.kind)&&CF_ON?`<button class="btn sm" data-tbook="${esc(t.id)}" type="button">تعیین نوبت</button>`:''}${!t.done&&t.kind==='payok'&&ROLE==='staff'?`<button class="btn sm main" type="button" data-fx4allow="${esc(t.plan||'')}" data-fx4step="${esc(t.info||'')}">تأیید ادامه با ثبت دلیل</button>`:''}${!t.done&&ROLE==='staff'?`<button data-ux6plan="1" class="btn sm ghost" data-todoc="${esc(t.plan||'')}" data-tdn="${esc(t.name||'')}" data-tdp="${esc(t.phone||'')}" type="button">طرح درمان دوباره</button>`:''}${t.done?(t.note==='انصراف؛ نوبت نگرفت'?`<button class="btn sm ghost" data-bkundo="${esc(t.plan)}" type="button">برگرداندن انصراف</button>`:t.note==='انصراف قطعی'?'':`<button class="btn sm ghost" data-tundo="${esc(t.id)}" type="button">برگرداندن</button>`):t.kind==='pcall'?'':`<button class="btn sm" data-tdone="${esc(t.id)}" type="button">انجام شد</button>`}${moreMenu((t.phone&&waLink(t.phone)?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(t.phone,msgFor(t.kind,t.name))}">واتس‌اپ</a><a class="btn sm ghost" href="${smsLink(t.phone,msgFor(t.kind,t.name))}">پیامک</a>`:'')+`<button class="btn sm ghost" data-file="${esc(t.plan)}" data-fname="${esc(t.name||'')}" type="button">پرونده</button>`)}</div></div>`};
   const list=(el,arr,horizon,key,uc)=>{const dn=arr.filter(t=>t.done),op=arr.filter(t=>!t.done),sh=op.filter(t=>TASK_ALL[key]||rsqOn()||dDiff(t.due,today)<=horizon),show=sh.concat(TASK_DONE[key]?dn:[]),more=op.length-sh.length;
@@ -4232,7 +4289,7 @@ function renderQ(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();
     const QV=RQF==='all'?OWN:OWN.filter(x=>((x.queue==='reviewing'?'waiting':x.queue)||'none')===RQF.slice(2));
     $('rList').innerHTML=QV.length?QV.map((x,i)=>`<div class="item"><div class="row1"><div><span class="qn">${fa(i+1)}</span><span class="nm">${esc(x.name)}</span>${pdfIco(x.id,x.name)}
       <div class="meta">${qMeta(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${qPill(x)}</div>
-      ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button><button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}}
+      ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button>${(x.qdOk!==undefined?x.qdOk:x.status==='queued'&&!x.back)?`<button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}}
   try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgAppts2();tileEmpty()}catch(e){console.error(e)}
   try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}}
 let RQF='all';
@@ -4707,7 +4764,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
 async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
   const a0=surgActual(SURG.rec,all),actual=cl15Net(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
+  try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
     sgDraftDrop(SURG.id);try{m57Drop(SURG.id)}catch(e){}SURG.dirty=false;
     const RXID=SURG.id,rec=SURG.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};SGP=null;$('sgRev').hidden=true;
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
@@ -4973,7 +5030,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   tl.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
   const tlHTML=(ms?`<div class="qwarn">⚠ ${esc(ms)}</div>`:'')+`<h3 class="pf-h">طرح درمان</h3><div class="pview">${planViewHTML(r.s)}</div>`+(r.alt&&r.alt.mode==='text'&&(r.alt.text||'').trim()?`<p class="note">طرح دوم: ${esc(r.alt.text)}</p>`:'')+
     `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||jt(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
-  $('pfBody').innerHTML=head+pathBar(j)+(PF.ev&&PF.ev.length?`<div class="evlast">آخرین تغییر: ${evFa(PF.ev[0].title)} · ${esc(jt(PF.ev[0].at))}${PF.ev[0].who?' · '+esc(PF.ev[0].who):''}</div>`:'')+pfTabs(j)+'<div id="pfTab">'+(PF.tab==='tl'?tlHTML:pfTabHTML(PF.tab,j,r))+'</div>';
+  $('pfBody').innerHTML=head+pathBar(j)+pfDepWarn(id,j)+(PF.ev&&PF.ev.length?`<div class="evlast">آخرین تغییر: ${evFa(PF.ev[0].title)} · ${esc(jt(PF.ev[0].at))}${PF.ev[0].who?' · '+esc(PF.ev[0].who):''}</div>`:'')+pfTabs(j)+'<div id="pfTab">'+(PF.tab==='tl'?tlHTML:pfTabHTML(PF.tab,j,r))+'</div>';
   const A=[`<button class="btn sm" data-pdfall="${esc(id)}" data-pdfn="${esc(h.name||'')}" type="button">📄 PDF کامل پرونده</button>`];if(ROLE==='staff')A.push(`<button class="btn sm" data-todoc="${esc(id)}" data-tdn="${esc(h.name||'')}" data-tdp="${esc(h.phone||'')}" type="button">ارجاع به پزشک…</button>`);if(['staff','surgery','consultant'].includes(ROLE)&&j.queue==='surgery')A.push(`<button class="btn sm ghost" data-fx5sc="${esc(id)}" type="button">امروز جراحی نشد</button>`);if(ROLE==='staff'&&j.queue==='surgpart')A.push(`<button class="btn sm ghost" data-surgstop="${esc(id)}" type="button">ادامه‌ی جراحی نمی‌دهد</button>`);/* audit2 #34 */if(ROLE==='doctor'||ROLE==='consultant')A.push(`<button class="btn sm" data-open="${esc(id)}" data-pfclose type="button">باز کردن / ویرایش</button>`);
   if(j.status!=='draft'&&j.status!=='queued'&&ROLE!=='surgery')A.push(`<button class="btn sm ghost" data-pdf="${esc(id)}" type="button">PDF طرح</button>`);
   if(ses.length)A.push(`<button class="btn sm ghost" data-srep="${esc(id)}" type="button">گزارش جراحی</button><button class="btn sm ghost" data-scard="${esc(id)}" type="button">کارت ایمپلنت</button>`);
@@ -6417,27 +6474,30 @@ FREND.dash=async B=>{const [y,m]=jYM(),months=[];for(let i=5;i>=0;i--){let yy=y,
     <section class="card">${FT('fdB','موجودی حساب‌های نقد و بانک',[{k:'name',l:'حساب'},{k:'acc',l:'کد'},{k:'b',l:'مانده',t:'m'}],j.balances,{sum:['b']})}</section></div>`};
 /* invoices */
 FREND.inv=async B=>{const p=FIN.per.inv||(FIN.per.inv=perRange('m'));const j=await api('finInvList',Object.assign({q:FIN.invq||''},p));const I=j.items;
-  B.innerHTML=`<div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiNew">+ صورتحساب تازه</button><input id="fiQ" type="search" placeholder="جستجو: نام، کد ملی، موبایل، شماره" value="${esc(FIN.invq||'')}" style="max-width:280px"></div>${perHTML('inv')}
+  const WW=I.filter(r=>r.st!=='void'&&r.wkw&&fiJ(r.wkw,[]).length);/* audit2 money W1: the lasting warnings of the persons' forms (W6: and of an automatic invoice that kept a recorded payee) */
+  B.innerHTML=`${WW.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری — صورتحساب‌هایی که باید بررسی شوند:</b><ul>${WW.map(r=>`<li>صورتحساب ${esc(fa(r.no))} · ${esc(r.pname||'')} · ${esc(jDay(r.day))}: ${fiJ(r.wkw,[]).map(t=>esc(fiL(t))).join('؛ ')}</li>`).join('')}</ul></div>`:''}<div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiNew">+ صورتحساب تازه</button><input id="fiQ" type="search" placeholder="جستجو: نام، کد ملی، موبایل، شماره" value="${esc(FIN.invq||'')}" style="max-width:280px"></div>${perHTML('inv')}
   ${FT('fInv','صورتحساب‌های مراجعه',[{k:'no',l:'شماره',t:'n'},{k:'day',l:'تاریخ',t:'d'},{k:'pname',l:'بیمار'},{k:'srv',l:'خدمات',v:r=>r.lines.map(l=>l.name+(l.qty>1?' ×'+l.qty:'')).join('، ')},{k:'total',l:'جمع خدمات',t:'m'},{k:'discC',l:'تخفیف کلینیک',t:'m'},{k:'discD',l:'تخفیف پزشک',t:'m'},{k:'parts',l:'قطعات',t:'m'},{k:'net',l:'خالص',t:'m'},
-    {k:'fees',l:'سهم پزشکان',t:'m'},{k:'by',l:'ثبت'},{k:'st',l:'وضعیت',v:r=>r.st==='void'?'باطل':'ثبت شده'}],I,{sum:['total','discC','discD','parts','net','fees'],sub:perSub('inv'),rc:r=>r.st==='void'?'void':'',act:r=>`<button class="btn sm ghost" data-fiprt="${esc(r.id)}">چاپ</button>${r.st!=='void'?`<button class="btn sm ghost" data-fied="${esc(r.id)}">ویرایش</button><button class="btn sm ghost" data-fivd="${esc(r.id)}">ابطال</button>`:''}`})}`;FIN.invItems=I};
+    {k:'fees',l:'سهم پزشکان',t:'m'},{k:'by',l:'ثبت'},{k:'st',l:'وضعیت',v:r=>r.st==='void'?'باطل':r.wkw?'ثبت شده · هشدار':'ثبت شده'}],I,{sum:['total','discC','discD','parts','net','fees'],sub:perSub('inv'),rc:r=>r.st==='void'?'void':'',act:r=>`<button class="btn sm ghost" data-fiprt="${esc(r.id)}">چاپ</button>${r.st!=='void'?`<button class="btn sm ghost" data-fied="${esc(r.id)}">ویرایش</button><button class="btn sm ghost" data-fivd="${esc(r.id)}">ابطال</button>`:''}`})}`;FIN.invItems=I};
 async function fiOpen(o={}){await finCat();const pl=ROLE==='staff'?null:await finPlans().catch(()=>null);
-  FIN.inv=Object.assign({id:'',day:tDay(),plan:'',pname:'',nid:'',phone:'',pfile:'',lines:[],discC:0,discD:0,parts:0,note:'',pays:[],bal:null,sendId:uuid()},o);
+  FIN.inv=Object.assign({id:'',day:tDay(),plan:'',pname:'',nid:'',phone:'',pfile:'',lines:[],discC:0,discD:0,parts:0,note:'',pays:[],bal:null,sendId:uuid(),works:[],wkOn:false,wkHeld:[],wkMiss:[],fr:[],wkw:[]},o);
   const s=mkSheet('fiSheet',`<h3 id="fiT">${o.xl?'۱ · فرم ثبت':o.id?'ویرایش صورتحساب':'صورتحساب مراجعه'}</h3><div id="fiB"></div><div class="msg" id="fiMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiSave">ثبت صورتحساب</button><button class="btn ghost" type="button" id="fiSugg">پیشنهاد از کارهای این روز</button><button class="btn ghost" type="button" id="fiClose">بستن</button></div>`);s.hidden=false;s.classList.add('wide');fiDraw();
-  if(FIN.inv.plan&&!o.id)fiSuggest(true)}
-function fiDraw(){if(FIN.inv&&FIN.inv.xl){xfDraw();return}const v=FIN.inv,C=FIN.cat,staff=XL_LITE(),SV=C.svc.filter(x=>x.active),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic');
+  if(FIN.inv.plan&&!o.id)fiSuggest(true);else if(FIN.inv.plan&&!o.xl)fiSuggest(true,true)}
+/* audit2 money W7: a line's own service, payee or first doctor that is no longer active stays in that line's list, marked «(غیرفعال)» (a kept recorded line) */
+const fiOff=(L,on,val)=>{const a=L.filter(on);if(val&&!a.some(x=>x.id===val)){const x=L.find(x=>x.id===val);if(x)a.push(Object.assign({},x,{name:x.name+' (غیرفعال)'}))}return a};
+function fiDraw(){if(FIN.inv&&FIN.inv.xl){xfDraw();return}const v=FIN.inv,C=FIN.cat,staff=XL_LITE(),SVA=x=>x.active,SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic');
   const fee=(s,p)=>((C.fees||[]).find(f=>f.svc===s&&f.payee===p)||{}).amount||0;
-  const rows=v.lines.map((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},price=l.price!==undefined&&l.price!==''?l.price:s.price,amt=Math.round((Number(price)||0)*(Number(l.qty)||0)),f=l.fee0?0:fee(l.svc,l.payee)*(Number(l.qty)||0);l._amt=amt;l._fee=f;
-    return `<tr><td><select data-fil="svc" data-i="${i}"><option value="">— خدمت —</option>${SV.map(x=>`<option value="${esc(x.id)}"${x.id===l.svc?' selected':''}>${esc(x.name)}</option>`).join('')}</select>${l.why?`<small class="note">${esc(l.why)}</small>`:''}</td>
-      <td>${s.rule==='clinic'?`<span class="note">سهم: کلینیک</span><select data-fil="init" data-i="${i}"><option value="">— پزشک اولیه —</option>${docs.map(p=>`<option value="${esc(p.id)}"${p.id===l.init?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:`<select data-fil="payee" data-i="${i}"><option value="">— پزشک/همکار —</option>${PY.map(p=>`<option value="${esc(p.id)}"${p.id===l.payee?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`}</td>
+  const rows=v.lines.map((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},ua=fiUA(l,i,Number(s.price)||0,fee),un=fiNil(l.price)&&fiNil(l.amtFix);let price=l.price!==undefined&&l.price!==''?l.price:ua&&un?ua.p:s.price,amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:ua&&un?ua.a:Math.round((Number(price)||0)*(Number(l.qty)||0)),f=l.fee0?0:ua?ua.f:fee(l.svc,l.payee)*(Number(l.qty)||0);l._amt=amt;l._fee=f;
+    return `<tr><td><select data-fil="svc" data-i="${i}"><option value="">— خدمت —</option>${fiOff(C.svc,SVA,l.svc).map(x=>`<option value="${esc(x.id)}"${x.id===l.svc?' selected':''}>${esc(x.name)}</option>`).join('')}</select>${l.why?`<small class="note">${esc(l.why)}</small>`:''}${fiWkSel(l,i)}</td>
+      <td>${s.rule==='clinic'?`<span class="note">سهم: کلینیک</span><select data-fil="init" data-i="${i}"><option value="">— پزشک اولیه —</option>${fiOff(C.payees,x=>x.active&&x.kind!=='clinic',l.init).map(p=>`<option value="${esc(p.id)}"${p.id===l.init?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:`<select data-fil="payee" data-i="${i}"><option value="">— پزشک/همکار —</option>${fiOff(C.payees,x=>x.active,l.payee).map(p=>`<option value="${esc(p.id)}"${p.id===l.payee?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`}</td>
       <td><input data-fil="qty" data-i="${i}" inputmode="decimal" value="${esc(fa(l.qty||''))}" style="width:60px"></td><td><input class="mny" data-fil="price" data-i="${i}" inputmode="numeric" value="${price?fa(price):''}" style="width:120px"></td><td class="num">${nf(amt)}</td>${staff?'':`<td class="num">${nf(f)}</td>`}<td><button type="button" class="btn sm ghost" data-fidel="${i}">✕</button></td></tr>`}).join('');
   const total=v.lines.reduce((a,l)=>a+(l._amt||0),0),fees=v.lines.reduce((a,l)=>a+(l._fee||0),0),net=total-v.discC-v.discD+v.parts,paid=v.pays.reduce((a,p)=>a+(Number(p.amount)||0),0),bal=v.bal||0;
   $('fiB').innerHTML=`<div class="fields"><label class="f">تاریخ<input id="fi_day" inputmode="numeric" value="${esc(jDay(v.day))}"></label>
     <label class="f">بیمار<input id="fi_pn" list="fiPl" value="${esc(v.pname)}" placeholder="جستجو در بیماران یا نام تازه" autocomplete="off"${v.id?' disabled':''}></label><datalist id="fiPl">${(FIN.pl||[]).slice(0,4000).map(p=>`<option value="${esc(p.name)}${p.nid?' · '+esc(p.nid):''}">`).join('')}</datalist>
     <label class="f">کد ملی<input id="fi_nid" inputmode="numeric" value="${esc(v.nid)}"></label><label class="f">موبایل<input id="fi_ph" inputmode="tel" value="${esc(v.phone)}"></label><label class="f">شماره پرونده / گرافی<input id="fi_pf" value="${esc(v.pfile)}"></label></div>
-    ${v.plan?'<p class="note">بیمار از پرونده‌های سایت انتخاب شده است.</p>':''}
+    ${v.plan?'<p class="note">بیمار از پرونده‌های سایت انتخاب شده است.</p>':''}${fiWkTop()}
     <div class="ftsc"><table class="tbl ftbl fiT"><thead><tr><th>خدمت</th><th>پزشک / همکار</th><th>تعداد</th><th class="num">تعرفه‌ی بیمار</th><th class="num">مبلغ</th>${staff?'':'<th class="num">سهم پزشک</th>'}<th></th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="empty">ردیفی نیست؛ «افزودن خدمت» یا «پیشنهاد از کارهای این روز» را بزنید.</td></tr>`}</tbody></table></div>
-    <div class="btns"><button type="button" class="btn sm ghost" id="fiAdd">+ افزودن خدمت</button></div>
+    <div class="btns"><button type="button" class="btn sm ghost" id="fiAdd">+ افزودن خدمت</button></div>${fiFrBox()}
     <div class="fsum"><div class="fields"><label class="f">تخفیف سهم کلینیک${mnyIn('fi_dc',v.discC)}</label><label class="f">تخفیف سهم پزشک${mnyIn('fi_dd',v.discD)}</label><label class="f">فروش قطعات${mnyIn('fi_pt',v.parts)}</label></div>
       <table class="tbl"><tbody><tr><td>کل هزینه‌ی درمان</td><td class="num">${nf(total)}</td></tr><tr><td>مانده سهم کلینیک (بعد از تخفیف)</td><td class="num">${nf(total-v.discC-v.discD)}</td></tr>${staff?'':`<tr><td>جمع سهم پزشکان (قبل از تخفیف پزشک)</td><td class="num">${nf(fees)}</td></tr>`}
         <tr><td>${bal>=0?'بدهکاری قبلی':'بستانکاری قبلی'}</td><td class="num">${v.bal===null?'—':nf(Math.abs(bal))}</td></tr><tr><td><b>مبلغ این صورتحساب</b></td><td class="num"><b>${nf(net)}</b></td></tr><tr><td>دریافت همین حالا</td><td class="num">${nf(paid)}</td></tr><tr><td><b>مانده‌ی نسیه</b></td><td class="num"><b>${nf(bal+net-paid)}</b></td></tr></tbody></table></div>
@@ -6447,10 +6507,72 @@ function fiDraw(){if(FIN.inv&&FIN.inv.xl){xfDraw();return}const v=FIN.inv,C=FIN.
     <label class="f full">توضیحات<input id="fi_note" value="${esc(v.note)}"></label>`}
 function fiRead(){const v=FIN.inv;v.day=parseJ($('fi_day').value.trim())||v.day;v.nid=toEn($('fi_nid').value.trim());v.phone=toEn($('fi_ph').value.trim());v.pfile=$('fi_pf').value.trim();v.note=$('fi_note').value.trim();v.discC=mv('fi_dc');v.discD=mv('fi_dd');v.parts=mv('fi_pt');
   if(!v.id&&!v.xl){const t=$('fi_pn').value.trim(),nm=t.split(' · ')[0],nid=t.split(' · ')[1]||'';const p=(FIN.pl||[]).find(x=>x.name===nm&&(!nid||x.nid===nid));if(p&&p.id!==v.plan){v.plan=p.id;v.pname=p.name;if(!v.nid)v.nid=p.nid;v.bal=null;fiSuggest(true)}else if(!p){if(v.plan&&nm!==v.pname)v.plan='';v.pname=nm}}}
-async function fiSuggest(quiet){const v=FIN.inv;if(!v.plan){if(!quiet)finIMsg('برای پیشنهاد، بیمار را از پرونده‌های سایت انتخاب کنید.',1);return}
-  try{const j=await api('finSuggest',{id:v.plan,day:v.day});v.bal=j.balance;if(!v.phone)v.phone=j.patient.phone;if(!v.nid)v.nid=j.patient.nid;v.pname=j.patient.name;
-    if(j.lines.length&&!v.lines.length)v.lines=j.lines;else if(j.lines.length&&!quiet){j.lines.forEach(l=>{if(!v.lines.some(x=>x.svc===l.svc&&x.payee===l.payee&&(x.why||'')===(l.why||'')))v.lines.push(l)})}
-    fiDraw();finIMsg(j.lines.length?fa(j.lines.length)+' ردیف از کارهای ثبت‌شده‌ی این روز پیشنهاد شد؛ بررسی کنید.':quiet?'':'برای این روز کار ثبت‌شده‌ای در جراحی یا پروتز پیدا نشد.')}catch(e){finIMsg(e.message,1)}}
+async function fiSuggest(quiet,only){const v=FIN.inv;if(!v.plan){if(!quiet)finIMsg('برای پیشنهاد، بیمار را از پرونده‌های سایت انتخاب کنید.',1);return}
+  try{const j=await api('finSuggest',{id:v.plan,day:v.day});if(FIN.inv!==v)return;v.bal=j.balance;if(!v.phone)v.phone=j.patient.phone;if(!v.nid)v.nid=j.patient.nid;v.pname=j.patient.name;
+    v.wkOn=!!j.wkOn;v.works=v.wkOn?j.lines:[];v.wkHeld=j.wkHeld||[];v.wkMiss=v.wkOn?j.wkMiss||[]:[];v.wkSvcW=v.wkOn?j.wkSvcW||[]:[];v.wkHu=v.wkOn?j.wkHu||[]:[];if(only){fiDraw();return}
+    /* audit2 money W1: each suggested line is one work of the day and carries its link; only the part of a work no form holds yet is added */
+    let n=0;if(v.wkOn){if(!v.lines.length||!quiet)j.lines.forEach(l=>{const f=fiFree(l.wk,-1);if(f>0){v.lines.push(Object.assign({},l,{qty:Math.min(Number(l.qty)||0,f)}));n++}})}
+    else if(j.lines.length&&!v.lines.length){v.lines=j.lines;n=j.lines.length}else if(j.lines.length&&!quiet){j.lines.forEach(l=>{if(!v.lines.some(x=>x.svc===l.svc&&x.payee===l.payee&&(x.why||'')===(l.why||''))){v.lines.push(l);n++}})}
+    fiDraw();finIMsg(n?fa(n)+' ردیف از کارهای ثبت‌شده‌ی این روز پیشنهاد شد؛ بررسی کنید.':j.lines.length?(quiet?'':'همه‌ی کارهای ثبت‌شده‌ی این روز در صورتحساب‌ها هست.'):quiet?'':'برای این روز کار ثبت‌شده‌ای در جراحی یا پروتز پیدا نشد.')}catch(e){finIMsg(e.message,1)}}
+/* audit2 money W1 (owner): every line of a person's form is linked to one recorded work of the day (wk) or to none («بدون کار»). The list shows what is
+   free of each work (its quantity less what other live forms and this form hold); removing a linked line asks whether the work is free on purpose or
+   goes back to the automatic invoice. The server checks every link again. */
+const fiL=t=>String(t??'').replace(/\d+/g,(m,o,x)=>/[A-Za-z]$/.test(x.slice(0,o))?m:faD(m));/* Persian digits; a tooth code (UR6) stays as the chart writes it */
+const fiJ=(s,d)=>{try{const x=typeof s==='string'?JSON.parse(s):s;return x||d}catch(e){return d}};
+const fiW=k=>((FIN.inv&&FIN.inv.works)||[]).find(w=>w.wk===k);
+/* audit2 money W9 (fa1-d) + W10: a line linked to a work takes units of it — the units the server hands this form (finance/044 wkuAssign): every
+   live form keeps the units it bills (w.wku[].h), then the forms in their order (no; a new form after the others) and their free marks take the units
+   nobody keeps, lowest number first, then new units; this form's lines of the work take its units in turn. A unit the ledger recorded (same payee and
+   service / work code) is shown with its recorded amount and share, the others with today's tariff and share — exactly what the server (wkuForm)
+   saves for a line without a typed price; null: nothing recorded applies. W11: every linked LINE is its own holder (form id + «#» + its key wkl, which
+   the page sends back on every save; a new line «@» + its row until the server gives it a key) — a line keeps its own units when another line of the
+   same work is removed or marked free (wkHeld[].l: the holder of another form's line) */
+const fiNil=x=>x===undefined||x===null||x==='';
+const fiAsg=(U,H)=>{const N=Object.keys(U).map(Number).filter(n=>n>=1).sort((a,b)=>(U[a].o?1:0)-(U[b].o?1:0)||(!U[a].t||!U[b].t?a-b:(Number(U[a].a)||0)-(Number(U[b].a)||0)||(Number(U[a].f)||0)-(Number(U[b].f)||0)||(String(U[a].t)<String(U[b].t)?-1:String(U[a].t)>String(U[b].t)?1:a-b)))/* W20: the units on a tooth the work still does first (wkuAssign); W23: then by recorded amount, share and tooth (wkOrd), never by number alone */,A={},us=new Set(),iv=FIN.inv,rs=u=>!!u&&!!u.v&&(u.vf!==iv.id||iv.lines.some(x=>x&&x.wk===u.vk&&Number(x.qty)>0))/* audit2 money W27: a reserved unit is never kept by a line either (wkuAssign) — a line saved before the cover arose gives it up */,B={}/* audit2 money W27: a line owns its own units — not a replacement (x) while the unit it stands in for exists, but that unit (wkOwn) */,rx=(u,n)=>!!u&&!!u.x&&String(u.h||'')===u.x.h&&!!U[u.x.n]&&Number(u.x.n)!==Number(n),wo=(n,h)=>(String(U[n].h||'')===h&&!(rx(U[n],n)&&U[n].x.h===h))||!!(B[h]&&B[h].has(Number(n))),own=(x,h)=>{if(!x.keep||!h)return;for(const n of N){if(A[x.h].length>=x.d)break;if(!us.has(n)&&!rs(U[n])&&wo(n,h)){A[x.h].push(n);us.add(n)}}};N.forEach(n=>{const u=U[n];if(rx(u,n))(B[u.x.h]=B[u.x.h]||new Set()).add(Number(u.x.n))});H.forEach(x=>{A[x.h]=A[x.h]||[];own(x,x.h)});H.forEach(x=>own(x,x.f));
+  /* audit2 money W26: a unit the cover reserves (v — its tooth is what a form's held unit of the same person stands for) is never taken as free (the server's wkuAssign reserves it first); only the form that holds that unit, once it no longer links that work, frees it */
+  const pool=N.filter(n=>!us.has(n)&&!rs(U[n]));H.forEach(x=>{while(A[x.h].length<x.d&&pool.length)A[x.h].push(pool.shift())});let nx=N.reduce((m,n)=>Math.max(m,n),0)+1;H.forEach(x=>{while(A[x.h].length<x.d)A[x.h].push(nx++);A[x.h].sort((a,b)=>a-b)});return A};
+const fiUA=(l,i,tar,fee)=>{const v=FIN.inv,w=l&&l.wk?fiW(l.wk):null,q=Math.round(Number(l&&l.qty)||0);if(!w||!l.svc||/^svpk/.test(l.svc)||q<=0)return null;const WU=Array.isArray(w.wku)?w.wku:[];
+  const k=l.wk,me=v.id||'\u0001new',rq=x=>Math.round(Number(x)||0),Rm={},No={},Lm={},L=[],hl=(x,j)=>me+'#'+(x&&x.wkl?x.wkl:'@'+j),lk=x=>x&&x.wk===k&&x.svc&&Number(x.qty)>0,add=(h,f,d,no)=>{if(!Lm[h]){Lm[h]={h,f,d:0,keep:1,no};L.push(Lm[h])}Lm[h].d+=d};
+  (v.wkHeld||[]).forEach(z=>{if(z.wk!==k||z.inv===v.id||z.cov)return;No[z.inv]=Number(z.no)||0;if(z.fr)Rm[z.inv]=(Rm[z.inv]||0)+rq(z.qty);else add(z.l||z.inv,z.inv,rq(z.qty),No[z.inv])});
+  v.lines.forEach((x,j)=>{if(lk(x))add(hl(x,j),me,rq(x.qty),v.id?Number(v.no)||0:Infinity)});L.sort((a,b)=>a.no-b.no);
+  const mh=hl(l,i),o=v.lines.reduce((a,x,j)=>a+(j<i&&lk(x)&&hl(x,j)===mh?rq(x.qty):0),0),fm=(v.fr||[]).filter(z=>z.wk===k).reduce((a,z)=>a+rq(z.qty),0);
+  const H=L.filter(x=>x.d>0).concat(Object.keys(Rm).map(h=>({h:'f:'+h,d:Rm[h],keep:1,no:No[h]})).sort((a,b)=>a.no-b.no),fm?[{h:'f:'+me,d:fm,keep:1}]:[]);
+  /* audit2 money W17 (D1): a unit THIS form held on a tooth its work no longer does follows that tooth to this work once the form releases it (its line
+     relinked here, or its free mark taken off) — at its recorded amount and the share it will take (wkf), exactly as the server saves it */
+  /* audit2 money W18 (verifier round 17, Q1) / W20: released also when the line keeps FEWER units than it held — a holder keeps its own units up to its
+     quantity in the server's order (wkf hu: the units on a tooth its work still does first, then number order); a held unit on a gone tooth beyond that
+     goes itself and follows its tooth with its own recorded amount and share; a kept one stays with the form (W20: no swap) — exactly as the server saves it */
+  const dOf=u=>/^f:/.test(String(u.h))?(v.fr||[]).reduce((a,z)=>a+(z&&z.wk===u.k?rq(z.qty):0),0):v.lines.reduce((a,x,j)=>a+(x&&x.wk===u.k&&x.svc&&Number(x.qty)>0&&hl(x,j)===u.h?rq(x.qty):0),0);
+  const fol=u=>{const d=dOf(u),HU=Array.isArray(u.hu)?u.hu:null,i=HU?HU.findIndex(x=>x.n===u.n):-1;if(!HU||i<0)return d<=0?u:null;return i>=d?u:null};
+  const WF=v.id?(Array.isArray(w.wkf)?w.wkf:[]).filter(u=>u&&u.inv===v.id).map(fol).filter(Boolean):[];
+  if(!WU.length&&!WF.length)return null;
+  const U={};WU.forEach(u=>{U[u.n]=u});let mx=WU.reduce((a,u)=>Math.max(a,Number(u.n)||0),0);WF.forEach(u=>{mx++;U[mx]=Object.assign({},u,{n:mx,h:'a'})});const ns=(fiAsg(U,H)[mh]||[]).slice(o,o+q),ft=fee(l.svc,l.payee),P=[];let m=0,a=0,f=0;
+  /* W17 (wkuOn): a recorded unit keeps its amount whoever the line pays; the share is its recorded one for that person (g), else today's */
+  ns.forEach(n=>{const u=U[n];if(u&&(u.s===l.svc||(w.wkc&&u.c===w.wkc&&(l.svc===w.svc||l.svc===w.wkns)))){m++;a+=Number(u.a)||0;f+=u.z?ft:u.p===l.payee?Number(u.f)||0:u.g&&u.g[l.payee]!==undefined?Number(u.g[l.payee])||0:ft;P.push(Number(u.a)||0)}else{a+=tar;f+=ft;P.push(tar)}});
+  return m?{a,f,p:P.every(x=>x===P[0])?P[0]:Math.round(a/q)}:null};
+const fiFree=(k,skip)=>{const v=FIN.inv,w=fiW(k);if(!w)return 0;const o=(v.wkHeld||[]).filter(z=>z.wk===k&&z.inv!==v.id).reduce((a,z)=>a+(Number(z.qty)||0),0),m=v.lines.reduce((a,l,i)=>a+(i!==skip&&l.wk===k?Number(l.qty)||0:0),0)+(v.fr||[]).filter(z=>z.wk===k).reduce((a,z)=>a+(Number(z.qty)||0),0);return Math.max(0,(Number(w.qty)||0)-o-m)};
+function fiWkSel(l,i){const v=FIN.inv;if(!v||!v.wkOn)return '';const cur=l.wk?fiW(l.wk):null,gone=!!l.wk&&!cur,f=cur?fiFree(l.wk,i):0,over=cur&&(Number(l.qty)||0)>f;
+  return `<label class="fiwk${gone||over?' bad':''}"><span>کار</span><select data-fil="wk" data-i="${i}" aria-label="کار انجام‌شده‌ی این ردیف"><option value="">بدون کار (خدمت اضافه)</option>${gone?`<option value="${esc(l.wk)}" selected>دیگر نیست · ${esc(fiL(l.wkn||l.wk))}</option>`:''}${(v.works||[]).map(w=>{const g=fiFree(w.wk,i);return `<option value="${esc(w.wk)}"${w.wk===l.wk?' selected':''}${w.wk!==l.wk&&g<=0?' disabled':''}>آزاد ${fa(g)} · ${esc(fiL(w.wkn||w.name||''))}</option>`}).join('')}</select></label>${gone?'<small class="fiwkm">این کار دیگر در کارهای ثبت‌شده‌ی این روز نیست؛ کار درست را انتخاب کنید یا «بدون کار».</small>':''}${over?`<small class="fiwkm">تعداد این ردیف بیشتر از آزادِ این کار (${fa(f)}) است.</small>`:''}`}
+function fiWkTop(){const v=FIN.inv;if(!v||!v.wkOn)return '';const W=(v.wkw||[]).slice(),fg=(v.fr||[]).filter(z=>!fiW(z.wk));fg.forEach(z=>W.push('«'+(z.wkn||z.wk)+'» (رایگان) دیگر در کارهای ثبت‌شده‌ی این روز نیست'));
+  /* audit2 money W7: a work of the day without a service row is on no invoice — always named here */
+  /* audit2 money W20 (P6): this form's line still bills a work's OLD service (the work's service / brand changed in the session) */
+  (v.wkSvcW||[]).forEach(z=>{if(v.id&&z.inv===v.id&&!W.includes(z.t))W.push(z.t)});
+  (v.wkMiss||[]).forEach(m=>{const t='«'+(m.wkn||m.wk)+'»';if(!W.some(x=>String(x).includes(t)))W.push(t+': خدمتِ این کار در فهرست خدمات پیدا نشد؛ روی هیچ صورتحسابی نیامد — خدمت را در فهرست خدمات درست کنید یا کار را دستی ثبت کنید')});
+  return (W.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری:</b><ul>${W.map(t=>`<li>${esc(fiL(t))}</li>`).join('')}</ul></div>`:'')+'<p class="note">هر ردیف به یکی از کارهای ثبت‌شده‌ی این روز وصل است (ستون «کار»)؛ ردیفی که به کاری وصل نیست خدمت اضافه است و کاری را از صورتحساب خودکار برنمی‌دارد.</p>'}
+function fiFrBox(){const v=FIN.inv;if(!v||!(v.fr||[]).length)return '';
+  return `<div class="fifr"><b>کارهای رایگان (عمداً بدون هزینه):</b><div class="fifrl">${v.fr.map((z,j)=>`<span class="fifrc">${esc(fiL(z.wkn||z.wk))} × ${fa(Number(z.qty)||0)}<button type="button" class="btn sm ghost" data-fifr="${j}" aria-label="برداشتن علامت رایگان">✕</button></span>`).join('')}</div><small class="note">کار رایگان در صورتحساب خودکار هم حساب نمی‌شود؛ با برداشتن علامت، به صورتحساب خودکار برمی‌گردد.</small></div>`}
+/* removing a linked line: «رایگان» keeps a free mark for that work on this form; «برگشت به صورتحساب خودکار» leaves no mark */
+function fiDelAsk(l){return new Promise(res=>{if(UXA){try{UXA.done(null)}catch(e){}}
+  const s=mkSheet('fiDelSh',`<h3 id="fiDelT">حذف ردیف «${esc(fiL(l.wkn||l.name||''))}»</h3><p class="uxmsg">این ردیف به یک کار انجام‌شده‌ی همین روز وصل است. این کار چه شود؟</p>
+    <div class="fidelc${XL_LITE()?' one':''}"><button class="btn" type="button" id="fiDelAuto"><b>برگشت به صورتحساب خودکار</b><small>کار در صورتحساب خودکار همین روز حساب می‌شود.</small></button>${XL_LITE()?'':'<button class="btn ghost" type="button" id="fiDelFree"><b>رایگان (عمداً بدون هزینه)</b><small>کار در هیچ صورتحسابی حساب نمی‌شود و علامت «رایگان» در این فرم می‌ماند.</small></button>'}</div>${XL_LITE()?'<p class="note">علامت «رایگان» را فقط حسابدار می‌گذارد.</p>':''}
+    <div class="btns"><button class="btn ghost" type="button" id="fiDelNo">انصراف</button></div>`);
+  s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','fiDelT');s.hidden=false;
+  const done=v=>{if(!UXA||UXA.s!==s)return;UXA=null;s.hidden=true;res(v)};UXA={s,done};
+  $('fiDelAuto').onclick=()=>done('auto');if($('fiDelFree'))$('fiDelFree').onclick=()=>done('free');$('fiDelNo').onclick=()=>done(null);setTimeout(()=>{try{$('fiDelAuto').focus({preventScroll:true})}catch(e){}},30)})}
+async function fiDel(i){fiRead();const v=FIN.inv,l=v.lines[i];if(!l)return;
+  if(l.wk&&(!v.wkOn||fiW(l.wk))&&l.svc&&(Number(l.qty)||0)>0){const a=await fiDelAsk(l);/* audit2 money W1 R2: asked even before the works of the day have loaded */if(!a||FIN.inv!==v||v.lines[i]!==l)return;
+    if(a==='free'){const z=(v.fr=v.fr||[]).find(x=>x.wk===l.wk);if(z)z.qty=(Number(z.qty)||0)+(Number(l.qty)||0);else v.fr.push({wk:l.wk,qty:Number(l.qty)||0,wkn:(fiW(l.wk)||{}).wkn||l.wkn||''})}}
+  v.lines.splice(i,1);fiDraw()}
 function finIMsg(t,bad){const m=$('fiMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t}}
 function fiPrintDoc(iv){const L=iv.lines||[];return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>صورتحساب ${esc(iv.pname)}</title><style>@page{size:A5;margin:9mm}body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:11px;color:#111}
   .hd{display:flex;justify-content:space-between;border-bottom:2px solid #0a7680;padding-bottom:5px;margin-bottom:8px}.hd b{font-size:14px;color:#0a7680}table{width:100%;border-collapse:collapse;margin-top:6px}th,td{border:1px solid #bbb;padding:3px 5px;text-align:right}th{background:#e6f1f1}.num{text-align:left;white-space:nowrap}.t td{border:0;border-bottom:1px dotted #bbb}.sg{display:flex;justify-content:space-around;margin-top:24px}</style></head><body>
@@ -6461,12 +6583,27 @@ function fiPrintDoc(iv){const L=iv.lines||[];return `<!doctype html><html lang="
   ${iv.note?`<p>توضیحات: ${esc(iv.note)}</p>`:''}<div class="sg"><span>امضای بیمار</span><span>مهر و امضای کلینیک</span></div></body></html>`}
 async function fiSave(t){fiRead();const v=FIN.inv;for(const p of v.pays){if(p.kind==='chq'){p.due=parseJ(p.dueJ||'');if(!p.due){finIMsg('سررسید چک را درست بنویسید (مثل ۱۴۰۵/۰۹/۰۱).',1);return}}}
   t.disabled=true;finIMsg('در حال ثبت…');try{const j=await api('finInvSave',{inv:{id:v.id,sendId:v.sendId,day:v.day,plan:v.plan,pname:v.pname,nid:v.nid,phone:v.phone,pfile:v.pfile,discC:v.discC,discD:v.discD,parts:v.parts,note:v.note,
-      lines:v.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amtFix,init:l.init,fee0:l.fee0,why:l.why})),pays:v.pays.map(p=>({kind:p.kind,amount:p.amount,due:p.due,no:p.no,bank:p.bank,part:p.part||'s',pos:p.kind==='card'?p.pos||'':''}))}});
+      lines:v.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amtFix,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk||'',wkl:l.wk&&l.wkl||undefined})),fr:(v.fr||[]).map(z=>({wk:z.wk,qty:z.qty})),pays:v.pays.map(p=>({kind:p.kind,amount:p.amount,due:p.due,no:p.no,bank:p.bank,part:p.part||'s',pos:p.kind==='card'?p.pos||'':''}))}});
     $('fiSheet').hidden=true;toast('صورتحساب ثبت شد.');const L=await api('finInvList',{party:v.plan?'p:'+v.plan:undefined,from:v.day,to:v.day}).catch(()=>null);const iv=L&&L.items.find(x=>x.id===j.id);if(iv)printHTML(fiPrintDoc(iv));if(!$('viewFin').hidden&&(FIN.sec==='inv'||FIN.sec==='xform'))finRender()}
   catch(e){finIMsg(e.message,1)}finally{t.disabled=false}}
 document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset)return;const i=+t.dataset.i;
-  if(t.dataset.fil){fiRead();const l=FIN.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){l.svc=t.value;l.price=undefined}else if(t.dataset.fil==='qty'){l.qty=Number(toEn(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=mvv(t.value);else if(t.dataset.fil==='price')l.price=mvv(t.value);else l[t.dataset.fil]=t.value;fiDraw();return}
+  if(t.dataset.fil==='wk'){fiRead();const l=FIN.inv.lines[i];if(!l)return;const w=fiW(t.value),w0=l.wk?fiW(l.wk):null;
+    /* audit2 money W23 / W24 (P1' «فقط دندان خودش»; verifier round 23): a line relinked to another work is priced from that work's own recorded units
+       when its stored price was only the old link's recorded units (the amount equals what those units bill — no typed price, the same rule as a new
+       quantity, W10): that price belonged to the old link and would be sent back as a typed one. A price the accountant TYPED (the line's amount is not
+       its units' recorded amount) is kept on the new link and billed as typed (price × quantity) — a typed amount is never dropped silently. So the
+       page shows exactly what the server saves */
+    if(l.wk&&l.wk!==t.value){const C=FIN.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=(a,b)=>((C.fees||[]).find(z=>z.svc===a&&z.payee===b)||{}).amount||0,ua=!fiNil(l.amtFix)&&!fiNil(l.price)?fiUA(l,i,Number(s.price)||0,fee):null,
+        /* the old work may be gone from the day (its tooth now another person's): the units this line holds are known from wkHu (finSuggest) */
+        hw=ua||fiNil(l.amtFix)||fiNil(l.price)||!FIN.inv.id||!l.wkl?[]:(FIN.inv.wkHu||[]).filter(u=>u&&u.k===l.wk&&u.h===FIN.inv.id+'#'+l.wkl),
+        ra=ua?ua.a:hw.length&&hw.length===Math.round(Number(l.qty)||0)?hw.reduce((a,u)=>a+(Number(u.a)||0),0):null;
+      if(ra!==null&&ra===Number(l.amtFix)){l.price=undefined;delete l.amtFix;toast('مبلغ این ردیف از مبلغ ثبت‌شده‌ی کارِ تازه حساب شد؛ اگر مبلغ دیگری می‌خواهید، «قیمت» را دوباره بنویسید.')}/* audit2 money W25: any other typed line amount (amtFix, «مبلغ») stays on the new link and is billed as typed */}
+    if(l.wk!==t.value)delete l.wkl;/* audit2 money W17: a line relinked to another person's work of its service pays that person when it paid the first work's person (or that work is gone) */if(w&&l.svc&&l.svc===w.svc&&l.wk&&l.wk!==w.wk&&w.payee&&l.payee!==w.payee&&(!w0||l.payee===w0.payee)){l.payee=w.payee;l.init=w.init||w.payee}if(!t.value){delete l.wk;delete l.wkn}else if(w){l.wk=w.wk;l.wkn=w.wkn;l.why=w.why;if(!l.svc){Object.assign(l,{svc:w.svc,payee:w.payee,init:w.init,fee0:w.fee0,price:w.price,amtFix:w.amtFix,qty:Math.max(1,Math.min(Number(w.qty)||1,fiFree(w.wk,i)||1))})}}fiDraw();return}
+  if(t.dataset.fil){fiRead();const l=FIN.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){l.svc=t.value;l.price=undefined;delete l.amtFix}else if(t.dataset.fil==='qty'){const C=FIN.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=(a,b)=>((C.fees||[]).find(z=>z.svc===a&&z.payee===b)||{}).amount||0,ua=l.wk&&!fiNil(l.amtFix)&&!fiNil(l.price)?fiUA(l,i,Number(s.price)||0,fee):null;
+    if(ua&&ua.a===Number(l.amtFix))l.price=undefined;/* audit2 money W10: the stored unit price of a line that was exactly its recorded units is no typed price — a new quantity takes its units' recorded amounts (as the server does) */
+    l.qty=Number(toEn(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=mvv(t.value);else if(t.dataset.fil==='price'){l.price=mvv(t.value);delete l.amtFix}else l[t.dataset.fil]=t.value;fiDraw();return}
   if(t.dataset.fip){fiRead();const p=FIN.inv.pays[i];if(!p)return;const k=t.dataset.fip;if(k==='amount')p.amount=mvv(t.value);else if(k==='due')p.dueJ=t.value.trim();else p[k]=t.value;if(k==='kind')fiDraw();else fiDraw();return}
+  if(t.id==='fi_day'&&FIN.inv.plan&&FIN.inv.wkOn!==undefined){const v=FIN.inv,d0=v.day;fiRead();if(v.day!==d0){fiSuggest(true,true).then(()=>{if(FIN.inv===v&&v.id&&(v.lines.some(l=>l.wk)||(v.fr||[]).length))finIMsg('تاریخ صورتحسابی که ردیف‌هایش به کارهای یک روز وصل‌اند عوض نمی‌شود؛ برای روز دیگر صورتحساب تازه ثبت کنید، یا اول همه‌ی ردیف‌ها را «بدون کار (خدمت اضافه)» کنید و علامت‌های رایگان را بردارید.',1)})}return}/* audit2 money W1: the works of the new day */
   if(t.id==='fi_pn'||t.id==='fi_dc'||t.id==='fi_dd'||t.id==='fi_pt'){fiRead();fiDraw()}});
 const mvv=s=>parseInt(toEn(s||'').replace(/[^\d]/g,''),10)||0;
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button,[data-finv]');if(!t)return;
@@ -6474,14 +6611,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='fiNew'){fiOpen();return}
   if(t.id==='fiClose'){$('fiSheet').hidden=true;FIN.inv=null;return}
   if(t.id==='fiAdd'){fiRead();FIN.inv.lines.push({svc:'',payee:'',qty:1});fiDraw();return}
-  if(t.dataset.fidel!==undefined){fiRead();FIN.inv.lines.splice(+t.dataset.fidel,1);fiDraw();return}
+  if(t.dataset.fidel!==undefined){fiDel(+t.dataset.fidel);return}
+  if(t.dataset.fifr!==undefined){fiRead();(FIN.inv.fr||[]).splice(+t.dataset.fifr,1);fiDraw();return}
   if(t.dataset.fipa){fiRead();FIN.inv.pays.push({kind:t.dataset.fipa,amount:0});fiDraw();return}
   if(t.dataset.fipd!==undefined){fiRead();FIN.inv.pays.splice(+t.dataset.fipd,1);fiDraw();return}
   if(t.id==='fiSugg'){fiRead();fiSuggest(false);return}
   if(t.id==='fiSave'){fiSave(t);return}
   if(t.dataset.fiprt){const iv=(FIN.invItems||[]).find(x=>x.id===t.dataset.fiprt);if(iv)printHTML(fiPrintDoc(iv));return}
-  if(t.dataset.fied){const iv=(FIN.invItems||[]).find(x=>x.id===t.dataset.fied);if(!iv)return;fiOpen({id:iv.id,day:iv.day,plan:iv.plan.startsWith('x:')?'':iv.plan,pname:iv.pname,nid:iv.nid,phone:iv.phone,pfile:iv.pfile,note:iv.note,discC:iv.discC,discD:iv.discD,parts:iv.parts,lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,init:l.init,fee0:l.fee0,why:l.why}))});return}
-  if(t.dataset.fivd){const n=await uxPrompt('علت ابطال صورتحساب','','text','ابطال صورتحساب','ابطال صورتحساب');if(!n)return;try{await api('finInvVoid',{iid:t.dataset.fivd,note:n});finMsg('صورتحساب باطل شد.');finRender()}catch(err){finMsg(err.message,1)}return}});
+  if(t.dataset.fied){const iv=(FIN.invItems||[]).find(x=>x.id===t.dataset.fied);if(!iv)return;fiOpen({id:iv.id,no:iv.no,day:iv.day,plan:iv.plan.startsWith('x:')?'':iv.plan,pname:iv.pname,nid:iv.nid,phone:iv.phone,pfile:iv.pfile,note:iv.note,discC:iv.discC,discD:iv.discD,parts:iv.parts,lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amt,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk,wkn:l.wkn,wkl:l.wkl})),fr:fiJ(iv.fr,[]),wkw:fiJ(iv.wkw,[])});return}/* audit2 money W7: the recorded amount stays (a changed quantity / price / service prices the line again) */
+  if(t.dataset.fivd){const n=await uxPrompt('علت ابطال صورتحساب','','text','ابطال صورتحساب','ابطال صورتحساب');if(!n)return;try{const j=await api('finInvVoid',{iid:t.dataset.fivd,note:n});finMsg(j&&j.auto?'صورتحساب باطل شد. صورتحساب خودکار همان روز با مبلغ‌های ثبت‌شده‌ی خودش برگشت: '+nf(j.autoTotal||0)+' تومان قابل پرداخت'+(j.autoWas?' (پیش از این '+nf(j.autoWas)+' تومان)':'')+'.'+(j.left?' '+fa(j.left)+' کار دیگر این روز در هیچ صورتحسابی نیست؛ حسابدار بررسی کند.':''):j&&j.left?'صورتحساب باطل شد. '+fa(j.left)+' کار این روز در هیچ صورتحسابی نیست (صورتحساب خودکار دوباره ساخته نمی‌شود)؛ اگر باید حساب شود، حسابدار صورتحساب آن را ثبت کند.':'صورتحساب باطل شد.',j&&j.left?1:0);finRender()}catch(err){finMsg(err.message,1)}return}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mny')){const n=mvv(t.value);const pos=t.value.length-t.selectionStart;t.value=n?fa(n):'';try{t.setSelectionRange(t.value.length-pos,t.value.length-pos)}catch(x){}}});
 /* receipts + received cheques */
 FREND.rcv=async B=>{const p=FIN.per.rcv||(FIN.per.rcv=perRange('m'));const [c,l]=await Promise.all([api('finChqoList'),api('finLedger',Object.assign({acc:'1106'},p))]);const CH=c.in,td=tDay();
@@ -7611,6 +7749,8 @@ function pfHist(j){const E=(PF&&PF.ev)||null;if(!E)return '<div class="empty">د
     return hd+`<div class="evrow${e.undone?' undone':''}"><span class="evt">${esc(tmF(e.at))}</span><div class="evb"><div class="evtitle">${evFa(e.title)}${e.undone?' <span class="pill settle">برگردانده شد</span>':''}</div>${e.detail?`<div class="evdet">${evFa(e.detail)}</div>`:''}<div class="evwho">${esc(e.who||'')}</div></div>${e.canUndo?`<button class="btn sm ghost" type="button" data-evundo="${esc(e.id)}">برگرداندن</button>`:''}</div>`}).join('');
   return `<div class="chips evchips">${chips}</div><div class="evlist">${rows||'<div class="empty">هنوز رویدادی ثبت نشده.</div>'}</div>`}
 function pfHistLoad(){if(!PF)return;const id=PF.id;api('events',{id}).then(j=>{if(PF&&PF.id===id){PF.ev=j.items||[];if(PF.tab==='hist'){renderFile();return}const n=$('pfEvN');if(n)n.textContent=fa(PF.ev.length);
+  /* audit2 M2 review: a refused consultation deposit (event depmiss) shows its warning once the history is here */
+  try{const tb0=document.querySelector('#pfBody .pftabs');if(tb0&&!$('pfDepW')&&PF.j){const w=pfDepWarn(id,PF.j);if(w)(document.querySelector('#pfBody .evlast')||tb0).insertAdjacentHTML('beforebegin',w)}}catch(x){}
   const e0=PF.ev[0],tb=document.querySelector('#pfBody .pftabs');if(e0&&tb&&!document.querySelector('#pfBody .evlast')){const d=document.createElement('div');d.className='evlast';d.textContent=`آخرین تغییر: ${String(e0.title).replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return jDay(m)||m}catch(x){return m}})} · ${jt(e0.at)}${e0.who?' · '+e0.who:''}`;tb.before(d)}}}).catch(()=>{if(PF&&PF.id===id){PF.ev=[];if(PF.tab==='hist')renderFile()}})}
 document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){EVF=c.dataset.evf;renderFile();return}
   const t=e.target.closest&&e.target.closest('button[data-evundo]');if(!t)return;if(!arm2(t,'برگردانده شود؟ دوباره بزنید'))return;t.disabled=true;
@@ -9298,31 +9438,38 @@ async function xfOpen(q,day){const pl=await finPlans().catch(()=>[]);const t=Str
   if(!p){if(!pl.length&&XL_LITE())return finMsg('بیمار را از پرونده باز کنید («فرم ثبت» در پرونده‌ی بیمار).',1);return finMsg('بیمار پیدا نشد؛ از لیست انتخاب کنید یا شماره پرونده را درست بنویسید.',1)}
   return xfOpenId(p.id,day)}
 async function xfOpenId(plan,day){const j=await api('finXlForm',{id:plan,day});if(!j.ok)throw new Error(j.error);const p={id:plan};
-  const iv=j.inv[0];
-  await fiOpen(Object.assign({plan:p.id,pname:j.patient.name,nid:j.patient.nid,phone:j.patient.phone,pfile:j.patient.graphy||'',day:j.day,xl:j},iv?{id:iv.id,note:iv.note,discC:iv.discC,discD:iv.discD,parts:iv.parts,pfile:iv.pfile,lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amt,init:l.init,fee0:l.fee0,why:l.why}))}:{lines:(j.sug||[]).map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,init:l.init,fee0:l.fee0,why:l.why}))}));
+  const iv=XL_LITE()?(j.inv.find(v=>v.by==='خودکار')||j.inv[0]):j.inv[0];/* audit2 M1 review: reception / consultant open the automatic invoice of the day (the one they may correct) */
+  /* audit2 money W1: the works of the day (each with its link wk) and what the live persons' forms hold; a new form takes only what no form holds yet */
+  const W0={works:j.wkOn?(j.sug||[]):[],wkOn:!!j.wkOn,wkHeld:j.wkHeld||[],wkMiss:j.wkOn?j.wkMiss||[]:[],wkSvcW:j.wkOn?j.wkSvcW||[]:[]},hd=k=>(W0.wkHeld||[]).filter(z=>z.wk===k).reduce((a,z)=>a+(Number(z.qty)||0),0);
+  await fiOpen(Object.assign({plan:p.id,pname:j.patient.name,nid:j.patient.nid,phone:j.patient.phone,pfile:j.patient.graphy||'',day:j.day,xl:j},W0,iv?{id:iv.id,no:iv.no,note:iv.note,discC:iv.discC,discD:iv.discD,parts:iv.parts,pfile:iv.pfile,fr:fiJ(iv.fr,[]),wkw:fiJ(iv.wkw,[]),lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amt,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk,wkn:l.wkn,wkl:l.wkl,_rec:1,_rq:l.qty,_ra:l.amt}))}:{lines:(j.sug||[]).map(l=>({svc:l.svc,payee:l.payee,qty:W0.wkOn?Math.max(0,(Number(l.qty)||0)-hd(l.wk)):l.qty,init:l.init,fee0:l.fee0,why:l.why,wk:W0.wkOn?l.wk:undefined,wkn:W0.wkOn?l.wkn:undefined})).filter(l=>Number(l.qty)>0)}));
   FIN.inv.bal=j.prev;FIN.inv.xlPays=j.pays;fiDraw()}
 /* Excel layout of the form: fixed service rows (E2:E60), implant table (J3:O200), finance block (C9:C24) */
-function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic'),X=v.xl||{};
+function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)).map(x=>x.active?x:Object.assign({},x,{name:x.name+' (غیرفعال)'})).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic'),X=v.xl||{};
+  /* audit2 money W7: a line's own payee / first doctor that is no longer active stays in that line's list, marked «(غیرفعال)»; an inactive service shows only its own lines */
+  const PYl=val=>fiOff(C.payees,x=>x.active,val),DCl=val=>fiOff(C.payees,x=>x.active&&x.kind!=='clinic',val);
   const fee=(s,p)=>((C.fees||[]).find(f=>f.svc===s&&f.payee===p)||{}).amount||0;
-  v.lines.forEach(l=>{const s=SV.find(x=>x.id===l.svc)||{},price=l.price!==undefined&&l.price!==''?l.price:s.price,q=Number(l.qty)||0;l._amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:Math.round((Number(price)||0)*q);l._fee=l.fee0?0:fee(l.svc,l.payee)*q});
+  v.lines.forEach((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},price=l.price!==undefined&&l.price!==''?l.price:s.price,q=Number(l.qty)||0,ua=fiUA(l,i,Number(s.price)||0,fee),un=fiNil(l.price)&&fiNil(l.amtFix);l._amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q);l._fee=l.fee0?0:ua?ua.f:fee(l.svc,l.payee)*q;/* audit2 money W9: recorded units at their recorded amount and share (fiUA) */
+    /* audit2 #4: reception / consultant do not type the amount of a recorded line or of a service with a tariff — it is shown as the server records it */
+    l._lk=lite&&(!!l._rec||Number(s.price)>0);if(l._lk)l._amt=l._rec?(q===Number(l._rq)?Number(l._ra)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q)):ua?ua.a:Math.round((Number(s.price)||0)*q)});
+  const amtIn=(l,i)=>l._lk?`<span class="num">${nf(l._amt)}</span>`:`<input class="mny" data-fil="amt" data-i="${i}" inputmode="numeric" value="${l._amt?fa(l._amt):''}" style="width:110px">`;
   const sel=(k,i,val,opts,ph)=>`<select data-fil="${k}" data-i="${i}"><option value="">${ph}</option>${opts.map(p=>`<option value="${esc(p.id)}"${p.id===val?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
   // implant lines (one per fixture) — the Excel's J table
   const impL=v.lines.map((l,i)=>[l,i]).filter(([l])=>xlIsImp(l));
-  const impRows=impL.map(([l,i])=>{const s=SV.find(x=>x.id===l.svc)||{},w=(l.why||'').split(' | ');return `<tr><td>${esc(s.name||'')}</td><td>${esc(w[0]||'')}${l.fee0?' <small class="note">سهم ۰</small>':''}</td><td>${esc(w[1]||'')}</td><td class="ltr">${esc(w[2]||'')}</td><td>${esc((w[3]||'').replace('دندان ',''))}</td><td>${sel('payee',i,l.payee,PY,'— پزشک —')}</td><td><input class="mny" data-fil="amt" data-i="${i}" inputmode="numeric" value="${l._amt?fa(l._amt):''}" style="width:110px"></td>${lite?'':`<td class="num">${nf(l._fee)}</td>`}<td><button type="button" class="btn sm ghost" data-fidel="${i}">✕</button></td></tr>`}).join('');
+  const impRows=impL.map(([l,i])=>{const s=SV.find(x=>x.id===l.svc)||{},w=(l.why||'').split(' | ');return `<tr><td>${esc(s.name||'')}${fiWkSel(l,i)}</td><td>${esc(w[0]||'')}${l.fee0?' <small class="note">سهم ۰</small>':''}</td><td>${esc(w[1]||'')}</td><td class="ltr">${esc(w[2]||'')}</td><td>${esc((w[3]||'').replace('دندان ',''))}</td><td>${sel('payee',i,l.payee,PYl(l.payee),'— پزشک —')}</td><td>${amtIn(l,i)}</td>${lite?'':`<td class="num">${nf(l._fee)}</td>`}<td><button type="button" class="btn sm ghost" data-fidel="${i}">✕</button></td></tr>`}).join('');
   // fixed service rows; a service with several lines (different doctors) shows them all + an empty row
   const used=new Set();const rows=SV.map(s=>{const L=v.lines.map((l,i)=>[l,i]).filter(([l])=>l.svc===s.id&&!xlIsImp(l));L.forEach(([l,i])=>used.add(i));
-    const r=([l,i])=>`<tr class="${l&&Number(l.qty)>0?'on':''}"><td>${esc(s.name)}${l&&l.why?`<small class="note">${esc(l.why)}</small>`:''}</td><td>${l?sel('payee',i,l.payee,PY,'— پزشک —'):`<select data-xfnew="${esc(s.id)}" data-xfk="payee"><option value="">— پزشک —</option>${PY.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`}</td>
-      <td><input data-${l?'fil="qty" data-i="'+i+'"':'xfnew="'+esc(s.id)+'" data-xfk="qty"'} inputmode="decimal" value="${l?esc(fa(l.qty||'')):''}" style="width:56px"></td><td>${l?`<input class="mny" data-fil="amt" data-i="${i}" inputmode="numeric" value="${l._amt?fa(l._amt):''}" style="width:110px">`:`<span class="note">${s.price?fa(s.price):''}</span>`}</td>
-      <td>${s.rule==='clinic'?(l?sel('init',i,l.init,docs,'— پزشک اولیه —'):'<small class="note">پزشک اولیه لازم</small>'):''}</td>${lite?'':`<td class="num">${l?nf(l._fee):''}</td>`}<td>${l?`<button type="button" class="btn sm ghost" data-fidel="${i}">✕</button>`:''}</td></tr>`;
-    return L.length?L.map(r).join(''):r([null,-1])}).join('');
+    const r=([l,i])=>`<tr class="${l&&Number(l.qty)>0?'on':''}"><td>${esc(s.name)}${l&&l.why?`<small class="note" style="display:block">${esc(l.why)}</small>`:''}${l?fiWkSel(l,i):''}</td><td>${l?sel('payee',i,l.payee,PYl(l.payee),'— پزشک —'):`<select data-xfnew="${esc(s.id)}" data-xfk="payee"><option value="">— پزشک —</option>${PY.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`}</td>
+      <td><input data-${l?'fil="qty" data-i="'+i+'"':'xfnew="'+esc(s.id)+'" data-xfk="qty"'} inputmode="decimal" value="${l?esc(fa(l.qty||'')):''}" style="width:56px"></td><td>${l?amtIn(l,i):`<span class="note">${s.price?fa(s.price):''}</span>`}</td>
+      <td>${s.rule==='clinic'?(l?sel('init',i,l.init,DCl(l.init),'— پزشک اولیه —'):'<small class="note">پزشک اولیه لازم</small>'):''}</td>${lite?'':`<td class="num">${l?nf(l._fee):''}</td>`}<td>${l?`<button type="button" class="btn sm ghost" data-fidel="${i}">✕</button>`:''}</td></tr>`;
+    return L.length?L.map(r).join(''):s.active?r([null,-1]):''}).join('');
   const total=v.lines.reduce((a,l)=>a+(l._amt||0),0),fees=v.lines.reduce((a,l)=>a+(l._fee||0),0),bal=v.bal||0,prevD=bal>0?bal:0,prevC=bal<0?-bal:0;
   const P=(v.xlPays||[]).concat(v.pays),cash=P.filter(p=>p.kind!=='chq').reduce((a,p)=>a+(Number(p.amount)||0),0),chq=P.filter(p=>p.kind==='chq').reduce((a,p)=>a+(Number(p.amount)||0),0);
   const rem=total-v.discC-0-v.discD+v.parts+prevD-prevC-cash-chq;
   $('fiB').innerHTML=`<div class="xfhead"><div class="fields"><label class="f">تاریخ<input id="fi_day" inputmode="numeric" value="${esc(jDay(v.day))}"></label><label class="f">شماره پرونده<input value="${esc(X.patient?X.patient.file:'')}" disabled></label><label class="f">کد ملی<input id="fi_nid" inputmode="numeric" value="${esc(v.nid)}"></label>
     <label class="f">نام بیمار<input id="fi_pn" value="${esc(v.pname)}" disabled></label><label class="f">شماره تماس<input id="fi_ph" inputmode="tel" value="${esc(v.phone)}"></label><label class="f">گرافی<input id="fi_pf" value="${esc(v.pfile)}"></label></div>
-    ${v.id?`<p class="note">فرم ثبت‌شده‌ی این روز (${esc(X.inv&&X.inv[0]?X.inv[0].by:'')}) باز شده؛ با «ثبت» اصلاح می‌شود.</p>`:''}</div>
+    ${v.id?(()=>{const I=X.inv||[],me=I.find(z=>z.id===v.id)||I[0],ot=I.filter(z=>z!==me);return `<p class="note">فرم ثبت‌شده‌ی این روز (${esc(me?me.by:'')}) باز شده؛ با «ثبت» اصلاح می‌شود.${ot.length?` این روز ${fa(I.length)} صورتحساب دارد؛ بقیه (${ot.map(z=>esc(z.by)+' شماره‌ی '+fa(z.no)).join('، ')}) در «صورتحساب‌ها» است.`:''}</p>`})():''}${fiWkTop()}</div>
    <h3 class="pf-h">ایمپلنت‌ها</h3><div class="ftsc"><table class="tbl ftbl"><thead><tr><th>نوع جراحی</th><th>دلیل جراحی</th><th>برند</th><th>سایز</th><th>دندان</th><th>پزشک</th><th class="num">مبلغ</th>${lite?'':'<th class="num">سهم</th>'}<th></th></tr></thead><tbody>${impRows||`<tr><td colspan="9" class="empty">${X.imps&&X.imps.length?'فیکسچرهای جلسه هنوز به فرم نیامده‌اند؛ «پیشنهاد از کارهای این روز» را بزنید.':'در این روز جلسه‌ی جراحی ثبت نشده.'}</td></tr>`}</tbody></table></div>
-   <div class="xfcols"><div><h3 class="pf-h">خدمات</h3><div class="ftsc xfgrid"><table class="tbl ftbl"><thead><tr><th>نام خدمت</th><th>نام پزشک</th><th>تعداد</th><th class="num">مبلغ</th><th>پزشک اولیه</th>${lite?'':'<th class="num">سهم پزشک</th>'}<th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div class="xfcols"><div><h3 class="pf-h">خدمات</h3><div class="ftsc xfgrid"><table class="tbl ftbl"><thead><tr><th>نام خدمت</th><th>نام پزشک</th><th>تعداد</th><th class="num">مبلغ</th><th>پزشک اولیه</th>${lite?'':'<th class="num">سهم پزشک</th>'}<th></th></tr></thead><tbody>${rows}</tbody></table></div>${fiFrBox()}</div>
    <div>    ${X.works&&X.works.length?`<p class="note">کارهای امروز: ${X.works.map(w=>esc(w.sname)+' × '+fa(w.qty)).join('، ')}</p>`:''}
     <h3 class="pf-h">مالی</h3><table class="tbl xffin"><tbody><tr><td>کل هزینه درمان</td><td class="num"><b>${nf(total)}</b></td></tr><tr><td>تخفیف سهم کلینیک</td><td>${mnyIn('fi_dc',v.discC)}</td></tr><tr><td>تخفیف سهم پزشک</td><td>${mnyIn('fi_dd',v.discD)}</td></tr><tr><td>مانده سهم کلینیک</td><td class="num">${nf(total-v.discC-v.discD)}</td></tr>
       <tr><td>فروش قطعات</td><td>${mnyIn('fi_pt',v.parts)}</td></tr><tr><td>بدهکاری قبلی</td><td class="num">${v.bal===null?'—':nf(prevD)}</td></tr><tr><td>بستانکاری قبلی</td><td class="num">${v.bal===null?'—':nf(prevC)}</td></tr><tr><td>پرداخت نقدی / کارتخوان</td><td class="num">${nf(cash)}</td></tr><tr><td>جمع چکهای دریافتی</td><td class="num">${nf(chq)}</td></tr><tr><td><b>مانده نسیه</b></td><td class="num"><b>${nf(rem)}</b></td></tr>${lite?'':`<tr><td>جمع سهم پزشکان</td><td class="num">${nf(fees)}</td></tr>`}</tbody></table>
@@ -10050,8 +10197,8 @@ const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','
     if(typeof ST!=='undefined'&&ST&&ST.k==='waive'){const a=parseInt(toEn(($('fx4_wv')||{}).value||'').replace(/[^\d]/g,''),10)||0,n=(($('fx4_wvn')||{}).value||'').trim();
       if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
-    if(payload.actual===undefined&&ROLE==='consultant'){try{const j=await _a4('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
-      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=cl15Net(r,a0)}}}catch(e){}}}
+    if(payload.actual===undefined&&(ROLE==='consultant'||ROLE==='staff')/* audit2 #1: reception's settlement counts again from the full record too */){try{const j=await _a4('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
+      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=cl15Net(r,a0)/* cl15: the cash discount only on the surgery part */}}}catch(e){}}}
   return _a4(action,payload,opt)}}
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
 /* settlement: «رایگان» (waive) for a positive difference, e.g. a warranty re-implant */
@@ -10398,7 +10545,9 @@ function fx6bParts(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-discAmt(r,
 /* A4: the version the form was opened with travels with every save / confirm */
 function fx6bKeep(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(FX6_SK+rec.id,JSON.stringify({role:ROLE,at:Date.now(),d}));ldDel(rec.id);
-  if(ob){try{if(PC&&PC.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;PC=null}}catch(e){}const n=OUTBOX.length;OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
+  if(ob){try{if(PC&&PC.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;PC=null}}catch(e){}const n=OUTBOX.length;/* audit2 M2 review: a dropped deposit stays as the lasting red bar until the kept plan is confirmed again (which queues it again) */
+    OUTBOX.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||ROLE,at:Date.now()})}catch(e){}});
+    OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
 function fx6bStaleGet(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)||'null');return x&&x.role===ROLE&&x.d?x:null}catch(e){return null}}
 {const _a=api;api=async function(action,payload={},opt={}){try{return await _a(action,payload,opt)}catch(e){
   if(e&&e.message===FX6_STALE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){fx6bKeep(payload.record,true);
@@ -11961,9 +12110,11 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   const miss = !p.mt ? 'روش دریافت بیعانه را انتخاب کنید (اسکناس، کارتخوان یا کارت‌به‌کارت).' : p.mt === 'pos' && !p.pos ? 'کارتخوانی را که بیعانه با آن کشیده شد انتخاب کنید.' : p.mt === 'xfer' && !p.acct ? 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.' : '';
   if (miss) { e.preventDefault(); e.stopImmediatePropagation(); try { $('outSheet').hidden = true } catch (x) { } toast(miss, 1); const r = $('pl9Rcv'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, true);
 let PL10_P4 = 0; window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-p4rest]')) PL10_P4 = Date.now() }, true);
-async function pl10Dep(snap) { try { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (!snap || !snap.id || !(a > 0)) return; const via = p.mt === 'cash' ? 'cash' : p.mt === 'xfer' ? 'xfer' : (p.pos || '');
-  const q = await api('payAdd', { id: snap.id, pid: 'dep-' + snap.id.slice(0, 36) + '-f', pay: { kind: posKind(via), pos: posId(via), acct: via === 'xfer' ? p.acct || '' : '', part: 's', amount: a, by: ROLE_LBL[ROLE], note: 'بیعانه' } });
-  toast(q && q.dup ? 'بیعانه قبلاً ثبت شده بود.' : 'بیعانه‌ی ' + fa(a) + ' تومان در پرونده ثبت شد؛ مانده‌ی نقد و چک‌ها با منشی.') } catch (e) { toast('ثبت بیعانه: ' + e.message, 1) } }
+/* audit2 #5 (M2): the deposit goes into the background send queue (behind the confirm of the same plan, kept on the device) and is sent again until the
+   server records it (same id 'dep-<id36>-f' and sendId: never twice); a refusal (closed cash day …) stays as a red bar and as a warning in the patient file.
+   audit2 money R3 (#9): it carries the time the money was received (rcvAt): the server records it on that day, never on the day it finally arrives */
+function pl10Dep(snap) { try { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (!snap || !snap.id || !(a > 0)) return; const via = p.mt === 'cash' ? 'cash' : p.mt === 'xfer' ? 'xfer' : (p.pos || '');
+  enqueue({ kind: 'dep', id: snap.id, name: String((snap.h || {}).name || '').trim(), payload: { id: snap.id, pid: 'dep-' + snap.id.slice(0, 36) + '-f', _ux8: 1, rcvAt: new Date().toISOString(), pay: { kind: posKind(via), pos: posId(via), acct: via === 'xfer' ? p.acct || '' : '', part: 's', amount: a, by: ROLE_LBL[ROLE], note: 'بیعانه' } } }) } catch (e) { toast('ثبت بیعانه: ' + e.message, 1) } }
 /* reception: a «brand later» plan first asks the brand; then the same collection sheet with that brand's amounts */
 /* pl10BrandSheet: base + m11 (8) (All on X: Iranian/Swiss chips off) + m57a (1) (title) */
 function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = snap.id;
@@ -11977,7 +12128,8 @@ function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = sna
   try { const S = PV(snap, 1).s; if (m11Aox(S)) { const sh = $('pl10BrSh'); if (sh) M11_NB.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { m57Tit($('pl10BrSh')) } catch (e) { } }
 { const _o = openPostConfirm; openPostConfirm = function (snap) {
-  if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { pl10Dep(snap); return }
+  /* audit2 M2 review: only the first confirm queues the deposit (snap._dep1st); a later reopen (m50b, m52a, q7, brand) never sends it again */
+  if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { if (snap && snap._dep1st) pl10Dep(snap); return }
   if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { pl10BrandSheet(snap); return }
   return _o.apply(this, arguments) } }
 /* (10) reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
@@ -13836,7 +13988,8 @@ function m33Trash() { const L = M33T || [];
 async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
   const y = await uxAsk({ title: 'بازگردانی پرونده', ok: 'بازگردانی', cancel: 'انصراف', msg: `پرونده‌ی «${x.name || ''}» با همه‌ی اطلاعاتش به بایگانی و کارتابل‌ها برمی‌گردد${x.info && x.info.stock ? ' و ' + fa(x.info.stock) + ' فیکسچر دوباره از انبار کم می‌شود' : ''}.` });
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
-  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.');
+  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); { const RN = { labs: 'کار لابراتوار', fin_inv: 'صورتحساب', fin_doc: 'سند حسابداری', lab_inv: 'ردیف معین لابراتوار' }, rn = (r.renum || []).map(x => (RN[x.t] || x.t) + ' ' + faD(String(x.old)) + ' شد ' + faD(String(x.no)));
+    toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); } /* audit2 #13 */
     await m33Bar(true); m33Trash(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
@@ -15316,6 +15469,16 @@ function m54Card() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) r
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r } }
 { const _o = openFile; openFile = function (id) { const r = _o.apply(this, arguments); try { if (id) m54Load(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r } }
+/* audit2 #10: before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
+const m54T = n => fa(n) + ' تومان';
+async function m54Warn(id) { const w0 = $('m54ClW'), go = $('m54CloseGo'); let w = null, err = '';
+  try { const j = await api('m54Close', { id, op: 'check' }, { timeout: 15000 }); w = j.w || null } catch (e) { err = e.message || '' }
+  const s = $('m54ClSh'), W = $('m54ClW'); if (!s || s.hidden || !PF || PF.id !== id || W !== w0) return;
+  const L = w ? [w.chq ? fa(w.chq) + ' چک در انتظار وصول (' + m54T(w.chqS) + ')' : '', w.bnc ? fa(w.bnc) + ' چک برگشتی (' + m54T(w.bncS) + ')' : '', w.rfd ? 'استرداد پرداخت‌نشده (' + m54T(w.rfdS) + ')' : '', w.debt ? 'بدهی بیمار: ' + m54T(w.debt) : ''].filter(Boolean) : [];
+  if (!w) { W.className = 'm54w on'; W.textContent = 'حساب بیمار بررسی نشد' + (err ? ' (' + err + ')' : '') + '؛ پیش از بستن، چک‌ها، استرداد و بدهی را در پرونده ببینید.' }
+  else if (L.length) { W.className = 'm54w on'; W.innerHTML = '<b>⚠ این بیمار هنوز حساب باز دارد:</b><ul>' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>بستن پرونده این‌ها را پاک نمی‌کند؛ پیگیری‌شان در کارتابل‌ها می‌ماند.' }
+  else { W.className = 'm54w ok'; W.textContent = 'چک باز، استرداد یا بدهی ندارد.' }
+  if (go) go.disabled = false }
 function m54Sheet(vals, title, onSave) { const s = fxSheet('m54Sh', `<h3>${esc(title)}</h3><div class="fields">${M54_F.map(f => m54In('m54_', f, (vals || {})[f[0]])).join('')}</div><div class="msg" id="m54Msg"></div><div class="btns"><button type="button" class="btn" id="m54Save">ذخیره</button><button type="button" class="btn ghost" id="m54No">انصراف</button></div>`); s._save = onSave; return s }
 window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#m54Edit,#m54Save,#m54No,#m54CloseB,#m54CloseGo,#m54CloseNo,#m54Open,#m54Rc,#m54SgB,#m54SgSave,#m54SgNo'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   const by = (($('rc_asst') || {}).value || ROLE_LBL[ROLE] || '');
@@ -15323,7 +15486,7 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   if (t.id === 'm54Edit' && PF) { const id = PF.id, D = await m54Load(id); m54Sheet(D.p, 'مشخصات تکمیلی بیمار', async x => { const j = await api('m54Pat', { id, op: 'set', x, by }); M54.c[id] = Object.assign(M54.c[id] || { s: {}, c: null }, { p: j.p || {} }); toast('مشخصات تکمیلی ذخیره شد.'); if (PF && PF.id === id) m54Card() }); return }
   if (t.id === 'm54Rc') { m54Sheet(M54.pend, 'مشخصات تکمیلی بیمار تازه', async x => { M54.pend = Object.keys(x).length ? x : null; t.textContent = M54.pend ? 'مشخصات تکمیلی ✓' : 'مشخصات تکمیلی…' }); return }
   if (t.id === 'm54Save') { const s = $('m54Sh'), m = $('m54Msg'); t.disabled = true; try { await s._save(m54Read('m54_', M54_F)); s.hidden = true } catch (err) { m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } return }
-  if (t.id === 'm54CloseB' && PF) { fxSheet('m54ClSh', `<h3>بستن پرونده · ${esc(((PF.j.data || {}).h || {}).name || '')}</h3><p class="note">کارهای باز این بیمار بسته و نوبت‌های آینده‌اش لغو می‌شود و از فهرست‌ها بیرون می‌رود؛ «باز کردن دوباره» همه را برمی‌گرداند. مانده‌ی حساب (اگر هست) سر جایش می‌ماند. هر وقت بیمار دوباره پذیرش شود یا نوبت، ارجاع، سفارش لابراتوار، جلسه‌ی پروتز یا مشکل تازه‌ای برایش ثبت شود، پرونده خودش باز می‌شود. با «درمان تمام شد» چکاپ دوره‌ای می‌ماند و سر وقتش پرونده را باز می‌کند.</p><div class="fields"><label class="f">دلیل<select id="m54Why"><option value="">انتخاب کنید</option><option value="done">درمان تمام شد</option><option value="else">ادامه‌ی درمان در جای دیگر</option><option value="moved">مهاجرت / جابه‌جایی</option><option value="dead">فوت بیمار</option><option value="other">سایر</option></select></label><label class="f">توضیح<input id="m54WhyN" maxlength="300"></label></div><div class="msg" id="m54ClMsg"></div><div class="btns"><button type="button" class="btn" id="m54CloseGo">بستن پرونده</button><button type="button" class="btn ghost" id="m54CloseNo">انصراف</button></div>`); return }
+  if (t.id === 'm54CloseB' && PF) { const cid = PF.id; fxSheet('m54ClSh', `<h3>بستن پرونده · ${esc(((PF.j.data || {}).h || {}).name || '')}</h3><div class="m54w" id="m54ClW" role="status">در حال بررسی حساب بیمار…</div><p class="note">کارهای باز این بیمار بسته و نوبت‌های آینده‌اش لغو می‌شود و از فهرست‌ها بیرون می‌رود؛ «باز کردن دوباره» همه را برمی‌گرداند. مانده‌ی حساب (اگر هست) سر جایش می‌ماند و کارهای مالی (وصول، چک، استرداد) باز و در فهرست‌ها می‌مانند. هر وقت بیمار دوباره پذیرش شود یا نوبت، ارجاع، سفارش لابراتوار، جلسه‌ی پروتز یا مشکل تازه‌ای برایش ثبت شود، پرونده خودش باز می‌شود. با «درمان تمام شد» چکاپ دوره‌ای می‌ماند و سر وقتش پرونده را باز می‌کند.</p><div class="fields"><label class="f">دلیل<select id="m54Why"><option value="">انتخاب کنید</option><option value="done">درمان تمام شد</option><option value="else">ادامه‌ی درمان در جای دیگر</option><option value="moved">مهاجرت / جابه‌جایی</option><option value="dead">فوت بیمار</option><option value="other">سایر</option></select></label><label class="f">توضیح<input id="m54WhyN" maxlength="300"></label></div><div class="msg" id="m54ClMsg"></div><div class="btns"><button type="button" class="btn" id="m54CloseGo" disabled>بستن پرونده</button><button type="button" class="btn ghost" id="m54CloseNo">انصراف</button></div>`); m54Warn(cid); return }
   if ((t.id === 'm54CloseGo' || t.id === 'm54Open') && PF) { const id = PF.id, m = $('m54ClMsg'); t.disabled = true;
     try { const j = await api('m54Close', t.id === 'm54Open' ? { id, op: 'open', by } : { id, op: 'close', reason: $('m54Why').value, note: $('m54WhyN').value.trim(), by }); M54.c[id] = Object.assign(M54.c[id] || { p: {}, s: {} }, { c: j.c || null }); m54Hide('m54ClSh'); toast(j.c ? 'پرونده بسته شد.' : 'پرونده دوباره باز شد.' + (j.back && (j.back.t || j.back.a) ? ' ' + [j.back.a ? fa(j.back.a) + ' نوبت' : '', j.back.t ? fa(j.back.t) + ' کار' : ''].filter(Boolean).join(' و ') + ' برگشت.' : '') + (j.back && j.back.k ? ' ' + fa(j.back.k) + ' کار نوبت‌دهی تازه برای نوبت گذشته ساخته شد.' : '')); refreshFile(); pollQ(true) }
     catch (err) { if (m && t.id === 'm54CloseGo') { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1) } finally { t.disabled = false } return }
@@ -15642,8 +15805,10 @@ function m61Chart(){const S=M61,map=(S.pr.map||{}),T=k=>{const im=S.imp.includes
     return `<button type="button" class="m61t${im&&!g?' im':''}${po&&(!im||g)?' po':''}${g&&!po?' fl':''}${f&&!g?' fx':''}${S.sel===k?' sel':''}" ${im&&!g?`data-m61t="${k}"`:''} title="${esc(toothTxt([k]))}">${fa(Number(k[2]))}</button>`};
   const row=j=>{let r='';for(let i=8;i>=1;i--)r+=T(j+'R'+i);r+='<span class="m61md"></span>';for(let i=1;i<=8;i++)r+=T(j+'L'+i);return `<div class="m61jw">${r}</div>`};
   return `<div class="m61ch">${row('U')}${row('L')}</div><div class="m61lg"><i class="im"></i>ایمپلنت<i class="po"></i>پونتیک<i class="fx"></i>فیل (امروز)<i class="fl"></i>از پروتز خارج</div>`}
+/* audit2 #6 (M2): every live implant failed — «پونتیک» / «بدون این دندان» cannot work (the server refuses them), only «ارجاع به جراح» or «توقف» */
+const m61FtAll=()=>{const S=M61;return !!S&&S.live.length>0&&S.live.every(k=>S.ft.includes(k))};
 function m61FailBox(){const S=M61;return `<div class="m61red"><b>فیل ایمپلنت — ${esc(toothTxt(S.ft))}</b>
-  <div class="m61op">${Object.keys(M61F).map(k=>`<button type="button" data-m61g="fo" data-v="${k}" aria-pressed="${S.fo===k}"><b>${M61F[k][0]}</b><small>${M61F[k][1]}</small></button>`).join('')}</div>
+  <div class="m61op">${Object.keys(M61F).filter(k=>!(m61FtAll()&&(k==='pon'||k==='wo'))).map(k=>`<button type="button" data-m61g="fo" data-v="${k}" aria-pressed="${S.fo===k}"><b>${M61F[k][0]}</b><small>${M61F[k][1]}</small></button>`).join('')}</div>
   ${S.fo&&S.fo!=='surg'?`<div><b class="m61s">ایمپلنت امروز برداشته شد؟</b><div class="chips">${m61Ch({y:'بله',n:'نه، هنوز در دهان است'},S.rem,'rem')}</div></div>${S.rem==='y'&&S.fo!=='wo'?`<div><span class="note">کاشت دوباره چند ماه بعد؟</span><div class="chips">${m61Ch({2:'۲ ماه',3:'۳ ماه',4:'۴ ماه',6:'۶ ماه'},S.mon,'mon')}</div></div>`:''}`:''}
   ${S.fo==='surg'?'<p class="note">منشی نوبت معاینه می‌دهد؛ جراح «مشکلی ندارد»، توقف، پونتیک یا بدون دندان را می‌زند و بیمار به پروتز برمی‌گردد.</p>':''}</div>`}
 function m61Next(){const S=M61;if(S.ft.length&&(S.fo==='surg'||S.fo==='stop'))return `<span class="pill wait">${S.fo==='surg'?'منتظر معاینه‌ی جراح':'منتظر کاشت دوباره'} — مرحله‌ی بعد بعداً</span>`;
@@ -15674,36 +15839,56 @@ function m61Read(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.v
 async function m61Open(id,name){let s=$('m61Sheet');if(!s){s=document.createElement('div');s.className='sheet';s.id='m61Sheet';s.hidden=true;
     s.innerHTML='<div class="in"><h3>ادامه درمان</h3><div id="m61Body"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="m61Msg"></div><div class="btns"><button class="btn" type="button" id="m61Save" style="flex:1">ثبت ادامه درمان</button><button class="btn ghost" type="button" data-m61x>بستن</button></div></div>';document.body.append(s)}
   $('m61Body').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('m61Msg').textContent='';s.hidden=false;M61=null;
-  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+  try{const j=await api('get',{id});M61=m61State(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);
+    const k0=m61DidGet(id);if(k0){M61.sid=k0.sid||{};M61.did=k0.did||{};const L=Object.keys(M61.did).map(k=>M61SN[k]).filter(Boolean);if(L.length){const m=$('m61Msg');m.className='msg';m.textContent='از ثبت قبلی امروز روی این دستگاه ثبت شده و دوباره ثبت نمی‌شود: '+L.join('، ')+'.'}}
+    m61Draw()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+/* audit2 M2 review: the per-step sendIds and done steps of a save are kept on the device for the patient and the Tehran day (localStorage
+   'm61Did:'+id), so closing the sheet or reloading the page after a partial save never records the session (and its invoice line) twice;
+   cleared after a full save */
+const m61DidK=id=>'m61Did:'+id;
+function m61DidGet(id){try{const x=JSON.parse(localStorage.getItem(m61DidK(id))||'null');if(x&&x.day===tDay()&&x.role===ROLE&&x.u===(USERNAME||''))return x;if(x)localStorage.removeItem(m61DidK(id))}catch(e){}return null}
+function m61DidPut(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).length)localStorage.setItem(m61DidK(S.id),JSON.stringify({day:tDay(),role:ROLE,u:USERNAME||'',sid:S.sid,did:S.did}));else localStorage.removeItem(m61DidK(S.id))}catch(e){}}
 /* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
    audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
+/* audit2 money R3 (#4) + R2-B (round 2): the session's own key — patient + Tehran day + work + type + teeth + result (not the free-text note, not the
+   assistant, not who saved it). The server keys the session the same way; a session it already holds today (from another device or login too, or the
+   form filled in again) answers dup1, and the doctor is asked whether to record it again: only «بله» sends force:true (a second session) */
+/* audit2 money R3-B (round 3): the key's teeth are only the teeth the doctor picked (dkt; none picked = empty), never the plan's pontic teeth or the
+   live-teeth fallback of pt, which a failure → pontic recorded the same visit changes; the server keys on dkt the same way */
+function m61Dk(id,b){const pt=(b.dkt||[]).slice().sort().join(','),t=[id,tDay(),b.work||'',b.ty||'',b.result||'',pt].join('|');let h1=0x811c9dc5,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'm61|'+tDay()+'|'+h1.toString(36)+h2.toString(36)+t.length.toString(36)}
 const M61SN={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
 async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$('m61Msg'),by=USERNAME||ROLE_LBL[ROLE]||'پزشک',pr=S.pr;S.busy=true;btn.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  const done=[],sid=k=>S.sid[k]||(S.sid[k]=uuid()),step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» با انتخاب‌های قبلی ثبت شده است؛ برای تغییر آن، برگه را ببندید و دوباره باز کنید.');if(lbl)done.push(lbl);return S.did[k].r}const r=await api(act,Object.assign({},body,{sendId:sid(k)}));S.did[k]={r:r||{},g};if(lbl)done.push(lbl);if(r&&r.warn)done.push(r.warn);return r};
+  const done=[],sid=k=>{if(!S.sid[k]){S.sid[k]=uuid();m61DidPut(S)}return S.sid[k]},step=async(k,act,body,lbl)=>{const g=act+JSON.stringify(body);if(S.did[k]){if(S.did[k].g!==g)throw new Error('«'+M61SN[k]+'» امروز با انتخاب‌های دیگری ثبت شده است و دوباره ثبت نمی‌شود؛ همان انتخاب‌ها را برگردانید یا آن بخش را خالی بگذارید.');if(lbl)done.push(lbl);return S.did[k].r}let r=await api(act,Object.assign({},body,{sendId:sid(k)}));
+    if(r&&r.dup1&&act==='prosSess'&&await uxAsk({title:'این جلسه امروز ثبت شده است',msg:'برای این بیمار امروز جلسه‌ای با همین کار و همین دندان‌ها قبلاً ثبت شده است (شاید از دستگاه یا ورود دیگری). آیا این یک جلسه‌ی دوم است که باید جدا ثبت شود؟',ok:'بله، جلسه‌ی دوم ثبت شود',cancel:'نه، دوباره ثبت نشود'})){
+      S.sid[k]=uuid();m61DidPut(S);r=await api(act,Object.assign({},body,{force:true,sendId:S.sid[k]}))}
+    S.did[k]={r:r||{},g};m61DidPut(S);if(lbl)done.push(r&&r.dup1?'جلسه‌ی امروز با همین کار قبلاً ثبت شده بود و دوباره ثبت نشد':lbl);if(r&&r.warn)done.push(r.warn);return r};
   try{
     if(pr.hold){if(!S.dec)throw new Error('نظر جراح را انتخاب کنید.');await step('dec','m61',{op:'dec',id:S.id,dec:S.dec,removed:S.rem==='y',months:S.rem==='y'?S.mon:'',note:S.note,by},'نظر جراح ثبت شد')}
     else{
       const teeth=S.wt.filter(k=>!S.ft.includes(k)),asst=S.asst?'دستیار: '+S.asst:'';
       const note=[teeth.length&&S.work?'دندان '+toothTxt(teeth):'',S.ev==='prob'&&S.prob?'مشکل: '+S.prob:'',S.note,asst].filter(Boolean).join(' — ');
+      /* audit2 #6 (M2): the failure choice is checked before anything is recorded (it was checked after the session, so a second save recorded it again) */
+      if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
+      if(S.ft.length&&(S.fo==='pon'||S.fo==='wo')&&m61FtAll())throw new Error('همه‌ی ایمپلنت‌ها فیل شده‌اند؛ «'+M61F[S.fo][0]+'» ممکن نیست. «ارجاع به جراح» یا «توقف پروتز تا کاشت دوباره» را بزنید.');
       let stage=pr.stage,rts=null;
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
         const pt={};Object.keys(pr.map||{}).forEach(k=>{if(pr.map[k]==='p')pt[k]='p'});(teeth.length?teeth:S.live).forEach(k=>pt[k]='a');
-        const r=await step('sess','prosSess',{id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by},'جلسه در پرونده ثبت شد');
+        const sb={id:S.id,pt,aid:(L3&&L3.plan===S.id&&L3.aid)||'',work:w,ty:w==='impr'?'impr':undefined,result:['rscr','rabt'].includes(w)||S.work==='frame'?res:'',note:(S.work==='frame'?'تست فریم — ':'')+nt,by,dkt:teeth.slice()};sb.dk=m61Dk(S.id,sb);
+        const r=await step('sess','prosSess',sb,'جلسه در پرونده ثبت شد');
         if(r&&r.stage)stage=r.stage;if(r&&r.ts)rts=r.ts}
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
         if(S.fo==='surg')await step('fail','m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by});
         else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
         else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+M61F[S.fo][0])}
-      else if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
       /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
          teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
       const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];if(v!==S.ts0[k])ts[k]=v});
       if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */
       if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
     }
-    $('m61Sheet').hidden=true;toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
+    $('m61Sheet').hidden=true;try{localStorage.removeItem(m61DidK(S.id))}catch(e){}toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
   }catch(e){m.className='msg err';m.textContent=(done.length?'ثبت شد: '+done.join(' · ')+' — ':'')+e.message}finally{S.busy=false;btn.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m61],[data-m61g],[data-m61t],[data-m61st],[data-m61x],#m61Save,[data-m61hold]');if(!t)return;const d=t.dataset;
@@ -15737,6 +15922,16 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 </script>
 <script>/* ---------- dep1 (owner, 2026-11-26): editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
 /* finalize: the deposit correction is now the first part of the single definition in pdf/background-send-queue-doctor-never.js */
+/* audit2 #5 (M2): a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» (no deposit row and the live
+   payments are less than it); it says whether it still waits on this device's send queue or how to record it (depKnown: pdf/background-send-queue).
+   audit2 M2 review: a refusal the server kept in the history (event depmiss) keeps the warning even when other payments reached the amount; the
+   accountant is told to check with the consultant first (the deposit may still wait on the consultant's device) and to note it «بیعانه» */
+function pfDepWarn(id,j){try{if(!['consultant','staff','manager','accountant'].includes(ROLE)||!j||!(j.status==='confirmed'||j.status==='modified'))return '';
+  const a=num(((j.data||{}).pay||{}).rcv);if(!(a>0)||depKnown(id,j.pays))return '';
+  const ms=((PF&&PF.id===id&&PF.ev)||[]).filter(e=>e&&e.kind==='depmiss'),paid=depPaid(j.pays);if(paid>=a&&!ms.length)return '';
+  const q=OUTBOX.some(o=>o.kind==='dep'&&o.id===id);
+  const how=q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':ROLE==='consultant'&&paid<a?'. طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید تا ثبت شود.':ROLE==='consultant'?'. پرداخت‌های دیگر پرونده به این مبلغ رسیده‌اند؛ با حسابدار بررسی کنید.':'. پیش از ثبت دستی با مشاور هماهنگ کنید (شاید هنوز روی دستگاه مشاور در صف ارسال باشد)؛ اگر ثبت نشده، دریافتی را در «پرداخت‌ها» با توضیح «بیعانه» ثبت کنید.';
+  return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${fa(a)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نشده است${how}${ms.length&&!q?'<br><small>'+esc(String(ms[0].detail||''))+'</small>':''}</div>`}catch(e){return ''}}
 </script>
 <script>/* ---------- o3s (owner, 2026-11-27): option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part + prosthesis) has no cheque and is paid any time, any amount, until the impression day ---------- */
 const o3sCash=(r,S)=>Math.round((Number(S)||0)*pl10Pct(r)/100/1e5)*1e5;
