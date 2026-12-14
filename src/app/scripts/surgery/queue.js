@@ -5,7 +5,7 @@ const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
 const mqLate=a=>{if(!a.time)return 0;const n=tehNow(),t=+a.time.slice(0,2)*60+ +a.time.slice(3);return n-t};
 const tel=p=>p?`<a class="btn sm ghost" href="tel:${esc(toEn(p))}">تماس</a>`:'<span class="pill settle">بدون شماره</span>';
-const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost" type="button" data-ntadd="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیح برای این بیمار (تایپی یا با قلم)" aria-label="توضیح برای ${esc(name||'بیمار')}">📝</button>`:''}`:'';
+const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof FXW!=='undefined'&&FXW[ROLE]?`<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name||'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>`:''}`:'';
 /* one row of the queue: {c:color key, name, why, w (sort weight, higher first), act (html of the main button), extra (html)} */
 /* mqItems: base + pa5 (re-implant within a week) + perf1 (cap) */
 function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery','surgdone','surgpart','waiting','reviewing','consult','consulting'].includes(x.queue)).map(x=>x.id));
@@ -43,7 +43,7 @@ function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery',
   if(ROLE==='staff'){const td=tDay();
   TASKS.filter(t=>!t.done&&t.kind==='book'&&t.info==='reimp'&&dDiff(t.due,td)>0&&dDiff(t.due,td)<=7).forEach(t=>R.push({pid:t.plan,c:'surg',name:t.name,why:`کاشت دوباره‌ی ایمپلنت ${esc(jDay(t.due))} (${fa(dDiff(t.due,td))} روز دیگر)؛ تماس بگیرید و نوبت جراحی بدهید${t.note?' · '+esc(t.note):''}`,w:60,act:`<button class="btn sm main" type="button" data-tbook="${esc(t.id)}">تعیین نوبت</button>`,extra:tel(t.phone)+fileBtn(t.plan,t.name,'pros')}));}
   /* perf1: capped list while renderMyQ draws */
-  if(!MQ_ON)return R;MQ_TOT=R.length;return R.slice(0,MQCAP)}
+  if(!MQ_ON)return R;MQ_TOT=R.length;return R.slice(0,rsqOn()?1e9:MQCAP)}
 function mqLater(){const td=tDay(),now=tehNow();return QAPPT.filter(a=>a.day===td&&a.st==='set'&&a.time&&(+a.time.slice(0,2)*60+ +a.time.slice(3))>now-15).sort((a,b)=>a.time<b.time?-1:1).slice(0,12)}
 /* renderMyQ: base + reception/patch-ux.js (count notice, sound button, quick hint: also when the base draws nothing) + surgery/appt2-asks-what-each-purpose.js
    (perf1: capped list, MQ_ON while drawing, «show more» button in finally) */
@@ -56,7 +56,7 @@ function renderMyQ(){MQ_ON=true;MQ_TOT=0;try{const el=$('myq');if(el&&MQ_HOME[RO
   const n=MQ_TOT||el.querySelectorAll('.mqi').length;mqNotify(n);
   const h=el.querySelector('.mqh');if(h&&!h.querySelector('#sndBtn')){const b=document.createElement('button');b.type='button';b.id='sndBtn';b.className='sndb';b.textContent=SND()?'🔔':'🔕';b.title=SND()?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';h.appendChild(b)}
   const hi=hintHTML();if(hi&&!el.querySelector('.hintc'))el.insertAdjacentHTML('afterbegin',hi)}}
-  finally{MQ_ON=false;const el=$('myq');if(el&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
+  finally{MQ_ON=false;const el=$('myq');if(el&&!rsqOn()&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mql[data-file]');if(t&&t.dataset.file&&!e.target.closest('button,a')){openFile(t.dataset.file,t.dataset.fname)}
   const g=e.target.closest&&e.target.closest('[data-gotile]');if(g){goTile(g.dataset.gotile)}});
 /* manager board */

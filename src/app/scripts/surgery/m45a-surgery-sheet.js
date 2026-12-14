@@ -10,7 +10,7 @@ const SK=id=>'implantSurgSut:'+id;
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
   if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
   w.hidden=!!SURG.arc;w.querySelectorAll('[data-m45sut]').forEach(b=>b.setAttribute('aria-pressed',String(SURG.sut===b.dataset.m45sut)))}
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK(SURG.id))||'null');if(d&&d.d===jalali(new Date()).slash&&SUT[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}return r}}
+{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK(SURG.id))||'null');if(d&&SUT[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}return r}}
 {const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);try{sutUI()}catch(e){}return r}}
 /* ---- (2) surgical guide ---- */
 const gdRow=()=>((SURG&&SURG.oth)||[]).find(o=>String(o.t||'').trim().startsWith(GT))||null;

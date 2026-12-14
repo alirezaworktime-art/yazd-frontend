@@ -52,7 +52,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 let RX_DIS='';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;RX_DIS=t.dataset.sdall;rxOpen(t.dataset.sdall,t.dataset.sdn)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!RX_DIS||!RX.give||RX.give.pid!==RX_DIS)return;const pid=RX_DIS;
-  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});$('rxSheet').hidden=true;RX_DIS='';delete SDC[pid];toast('نسخه چاپ شد و بیمار ترخیص شد.');pollQ(true)}catch(err){toast(err.message,1)}return}
+  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});RX_DIS='';delete SDC[pid];toast('تحویل نسخه ثبت شد و بیمار ترخیص شد.');rcpDone('rxSheet');pollQ(true)}catch(err){RX_DIS='';const mm=$('rxMsg');if(mm){mm.className='msg err';mm.textContent='تحویل نسخه ثبت شد ولی ترخیص انجام نشد: '+err.message}else toast(err.message,1)}return}
     if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});
 /* 5. tomorrow's reminders on one sheet */
 function remSheet(){const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time).sort((a,b)=>a.time<b.time?-1:1);
@@ -65,7 +65,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.hasAttribute('data-remgo')){e.preventDefault();e.stopImmediatePropagation();remSheet();return}
   if(t.id==='remClose'){$('remSheet').hidden=true;return}
   if(t.id==='remCopy'){try{await navigator.clipboard.writeText($('remSheet').dataset.nums.split(',').join('\n'));toast('شماره‌ها کپی شد.')}catch(x){toast('کپی ممکن نشد.',1)}return}
-  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){}}toast('همه علامت خوردند.');pollQ(true);$('remSheet').hidden=true}},true);
+  if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);let bad=0,er='';for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){bad++;er=x.message}}pollQ(true);if(bad){t.disabled=false;toast('علامت '+fa(bad)+' نوبت ثبت نشد: '+er,1);return}toast('همه علامت خوردند.');rcpDone('remSheet')}},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#remL a[data-asms]');if(a){const r=a.closest('.rmrow');if(r)r.classList.add('ok')}});
 /* 6. sound + browser notification when new work arrives */
 let MQ_N=-1;const SND=()=>{try{return localStorage.getItem('implantSnd')!=='0'}catch(e){return true}};

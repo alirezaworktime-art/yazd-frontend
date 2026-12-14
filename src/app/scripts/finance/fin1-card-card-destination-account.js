@@ -31,7 +31,8 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(PC.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!PC.via)return bad(PC.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&PC.via==='xfer'&&!PC.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
-  if(!PC.dep&&PC.chq&&PC.chq.length&&(!PC.ctype||!PC.payee))return bad('نوع چک (صیادی / دیجیتال) و «در وجه» را انتخاب کنید.')},true);
+  /* rcm1: only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
+  if(!PC.dep){let R=[];try{R=pcRows()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((PC.cts&&PC.cts[i])||PC.ctype));if(k>=0)return bad('نوع چک '+fa(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!PC.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);
 /* «مالی بیماران» tile for reception and the consultant */
 ['staff','consultant'].forEach(r=>{const f=TILES[r];if(!f)return;TILES[r]=()=>{const L=f(),i=L.findIndex(x=>x.k==='arch'),T={k:'pay',c:'fin',l:'مالی بیماران',s:'پرداخت، کارتخوان، کارت‌به‌کارت، چک',n:0,tab:'tabList'};if(i<0)L.push(T);else L.splice(i,0,T);return L}});
 try{TILE_HD.staff.pay='مالی بیماران — نام بیمار را جستجو کنید و «پرونده» را بزنید تا پرداخت‌هایش باز شود';(TILE_HD.consultant=TILE_HD.consultant||{}).pay=TILE_HD.staff.pay}catch(e){}

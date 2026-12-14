@@ -1,6 +1,6 @@
 /* ---------- email text ---------- */
 function brandLines(r,label){const T0=totals(r),out=[label];
-  BRANDS.forEach(b=>out.push(`  ${b.n}${b.k===r.brand?' (انتخاب بیمار)':''}: جمع ${fa(T0.surg[b.k]+T0.pros)} تومان · پیش‌پرداخت نقد ${fa(cashFor(r,T0.surg[b.k],T0.pros))}`));return out}
+  brandsFor(PV(r,1)).forEach(b=>out.push(`  ${b.n}${b.k===r.brand?' (انتخاب بیمار)':''}: جمع ${fa(T0.surg[b.k]+T0.pros)} تومان · پیش‌پرداخت نقد ${fa(cashFor(r,T0.surg[b.k],T0.pros))}`));return out}
 function summaryText(r){const out=[];
   out.push(`طرح درمان ایمپلنت بیمار: ${r.h.name||'—'}`);if(r.h.nid)out.push('کد ملی: '+r.h.nid);out.push('تاریخ تأیید: '+(r.jalali||''));
   if(r.h.doc)out.push('پزشک: '+r.h.doc);if(r.h.asst)out.push('دستیار: '+r.h.asst);out.push('');

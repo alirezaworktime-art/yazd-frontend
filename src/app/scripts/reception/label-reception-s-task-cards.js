@@ -14,7 +14,7 @@ function m18Sheet() { let s = $('m18Sheet'); if (s) return s; s = document.creat
     const by = ($('rc_asst') || {}).value || ROLE_LBL[ROLE] || '', body = t.dataset.m18d ? { id: tk.id, how: 'later', days: +t.dataset.m18d, by } : t.id === 'm18No' ? { id: tk.id, how: 'no', why: $('m18Why').value.trim(), by } : t.id === 'm18Did' ? { id: tk.id, how: 'did', by } : null; if (!body) return;
     if (body.how === 'no' && body.why.length < 3) { m.className = 'msg err'; m.textContent = 'دلیل را بنویسید.'; $('m18Why').focus(); return }
     t.disabled = true; try { const j = await api('taskDone', body); const x = TASKS.find(v => v.id === tk.id); if (x) { if (j.later) x.due = j.later; else { x.done = 1; if (body.how === 'no') x.note = 'بیمار نمی‌آید: ' + body.why } }
-      s.hidden = true; renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
+      rcpDone(s); renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } });
   return s }
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = TASKS.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !M18K.includes(tk.kind)) return;

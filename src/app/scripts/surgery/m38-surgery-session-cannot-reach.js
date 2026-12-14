@@ -21,7 +21,7 @@ const _c=surgCommit;
 surgCommit=async function(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
   await _c.apply(this,arguments);
   if(!JUST)return;const o=JUST;JUST=null;o.name=nm;save();
-  try{localStorage.removeItem(SGDK(id))}catch(e){}try{localStorage.removeItem(M31K(id))}catch(e){}
+  sgDraftDrop(id);try{m57Drop(id)}catch(e){}
   try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
   try{show('queue')}catch(e){}bar();
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}};

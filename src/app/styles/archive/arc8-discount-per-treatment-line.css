@@ -26,3 +26,10 @@
 .pl9pt .pl9dr{margin:4px 0 6px}.pl9pt .pl9dr .chip{font-size:.85rem}
 
 
+/* td1: «GBR ستاره‌دار» counter inside each tooth's GBR count */
+.td1gs{display:inline-flex;align-items:center;gap:6px;margin-inline-start:6px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.td1gs .td1gsl{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.td1gs.on .td1gsl{color:#b45309;font-weight:600}
+.td1gs button{min-width:38px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card,transparent);font-size:1.05rem;cursor:pointer}
+.td1gs button:disabled{opacity:.4;cursor:default}
+@media (max-width:600px){.pl9g{flex-wrap:wrap;max-width:100%}.td1gs{flex-basis:100%;margin-inline-start:0;padding-inline-start:0;border-inline-start:0;border-top:1px dashed var(--line);padding-top:6px}}

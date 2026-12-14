@@ -1,0 +1,13 @@
+/* rcp1: «ثبت شد» over a saved sheet before it closes; the read-only plan pages; the duplicate national id / mobile question */
+.sheet>.rcpok{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:var(--surface);border-radius:18px;padding:18px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:rcpIn .16s ease-out}
+.sheet>.rcpok i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:800;line-height:1}
+.sheet>.rcpok b{font-size:1.06rem;font-weight:800}
+.sheet.rcpbusy>.in{pointer-events:none}
+@keyframes rcpIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.rcppl{display:flex;flex-direction:column;gap:12px;min-height:120px}
+.rcppl img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:zoom-in}
+.rcppl.zm{overflow-x:auto}.rcppl.zm img{width:200%;max-width:none;cursor:zoom-out}
+.rcp1box{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rcp1q{margin:0;font-size:1rem;line-height:1.9}
+.rcp1more{margin:0;padding-inline-start:22px}
+.rcp1old{align-self:flex-start;margin-top:6px}

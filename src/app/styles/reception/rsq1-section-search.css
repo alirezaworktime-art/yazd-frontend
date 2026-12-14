@@ -1,0 +1,4 @@
+/* rsq1: reception quick search inside a section — only the section's own matching cards; other-section results flow under the box instead of covering the cards */
+body.rsqon #rAll .rsqx,body.rsqon #rAll .tileEmpty{display:none!important}
+body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
+.rsearch .qres .rsqh{font-size:.8rem;color:var(--muted);padding:4px 6px 2px}

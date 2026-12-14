@@ -41,7 +41,7 @@ async function sendUndecided(t){
     /* m17: PDF only when the plan was saved and left (also runs after the «choose a reason» message, where it does nothing) */
     if (m17) try { if (F === F0 || !nm || !$('unSheet').hidden) return; /* not saved: no PDF */
       const j = jalali(new Date()), fname = `${safeName(nm)} - ${j.dash}.pdf`, R = Object.assign({}, F0, { jalali: j.slash, pdfName: fname });
-      const pdf = await buildPDF(R, { jalali: j.slash }); downloadBlob(pdf.blob, fname) }
+      const pdf = await buildPDF(R, { jalali: j.slash, undecided: 1 }); downloadBlob(pdf.blob, fname) }
     catch (e) { alertMsg('ثبت انجام شد ولی PDF ساخته نشد: ' + (e && e.message || e)) }
   } finally { if (m57) M57.think = false } }
 

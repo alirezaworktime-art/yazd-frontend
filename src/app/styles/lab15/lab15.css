@@ -1,0 +1,28 @@
+/* lab15 (owner, 2026-12-13): lab file boxes, search, pontic chart, teeth groups */
+.l15boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.l15drop{border:1.5px dashed var(--line,#c9ccd3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card,#fff);min-height:74px;transition:border-color .15s,background .15s}
+.l15drop:hover,.l15drop:focus-visible{border-color:var(--accent,#2f6fdf);outline:none}
+.l15drop.l15on{border-color:var(--accent,#2f6fdf);background:color-mix(in srgb,var(--accent,#2f6fdf) 8%,transparent)}
+.l15drop.l15need{border-color:var(--warn,#c98a00)}
+.l15drop small{color:var(--muted,#6b7280);font-size:.78em}
+.l15c{font-size:.85em;color:var(--muted,#6b7280)}
+.l15list{display:flex;flex-wrap:wrap;gap:4px}
+.l15list .pill{font-size:.78em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l15x{border:0;background:none;cursor:pointer;padding:0 2px;font:inherit;color:inherit}
+.l15g{margin:6px 0 0;flex:1 1 260px;max-width:420px}
+.l15g input{width:100%}
+.l15tfw{margin:6px 0}
+.l15tfw input{width:min(320px,100%)}
+.l15row{display:flex;gap:6px;align-items:center}
+.l15row select{flex:1;min-width:0}
+.l15chart{display:flex;flex-direction:column;gap:6px;margin:10px 0;overflow-x:auto}
+.l15tr{display:flex;gap:3px;align-items:center;justify-content:center}
+.l15mid{width:1px;align-self:stretch;background:var(--line,#c9ccd3);margin:0 4px}
+.l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}
+.l15t.l15a{background:var(--accent,#2f6fdf);border-color:var(--accent,#2f6fdf);color:#fff}
+.l15t.l15p{background:var(--warn,#c98a00);border-color:var(--warn,#c98a00);color:#fff}
+.l15sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.l15sg .l15t{padding:2px 8px;height:auto;min-height:32px}
+.l15sg .l15g1{border-color:#2f6fdf}.l15sg .l15g2{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}
+.l15sg .l15g3{border-color:#c98a00;background:color-mix(in srgb,#c98a00 12%,transparent)}.l15sg .l15g4{border-color:#b83280;background:color-mix(in srgb,#b83280 12%,transparent)}
+.l15sp{margin:6px 0;align-items:center}

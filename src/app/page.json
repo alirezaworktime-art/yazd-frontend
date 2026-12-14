@@ -383,6 +383,24 @@
    "file": "app/styles/ui/stt1-voice-to-text.css"
   },
   {
+   "file": "app/styles/reception/rsq1-section-search.css"
+  },
+  {
+   "file": "app/styles/reception/rcp1-reception-save-close.css"
+  },
+  {
+   "file": "app/styles/finance/rcm1-reception-money.css"
+  },
+  {
+   "file": "app/styles/archive/nt3-notes-every-role.css"
+  },
+  {
+   "file": "app/styles/cl15/cl15.css"
+  },
+  {
+   "file": "app/styles/lab15/lab15.css"
+  },
+  {
    "raw": "</style>\n</head>\n<body>"
   },
   {
@@ -609,6 +627,9 @@
   },
   {
    "file": "app/scripts/appointments/views-polling.js"
+  },
+  {
+   "file": "app/scripts/reception/rsq1-section-search.js"
   },
   {
    "file": "app/scripts/appointments/events.js"
@@ -1569,6 +1590,114 @@
   },
   {
    "file": "app/scripts/finance/o3s-option-agreed-default-surgery.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/rcp1-reception-save-close-plan-view.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/finance/rcm1-reception-money.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/archive/nt3-notes-every-role.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/who1-recorder.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/pdf/cl15-call-note.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/consultant/cl15-consents.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/plan/cl15-healing.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/surgery/cl15-surgery-brand.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/cl15-enter-next.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/cl15-gone.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/finance/cl15-cheque-alarm.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/plan/cl15-booking-reports.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-file-boxes.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-new-order.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-search.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/lab/lab15-pontic.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/td1-marketers.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/surgery/td1-surgery-dup.js"
   },
   {
    "raw": "</script>\n</body>\n</html>\n"

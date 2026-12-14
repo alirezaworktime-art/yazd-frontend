@@ -22,33 +22,43 @@ var M57_SU = 1;
 /* settings: the number (manager) */
 function m57SetMount() { const p = $('set_phone'); if (!p || $('m57sms')) return; const l = p.closest('label'); (l || p).insertAdjacentHTML('afterend', '<label class="f">شماره‌ی پیامک برای اعلام آمادگی درمان (در PDF بیمارِ «می‌خواهد فکر کند»)<input id="m57sms" inputmode="numeric" class="ltr" placeholder="09xxxxxxxxx" maxlength="15"></label>') }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t) return; setTimeout(async () => { try { m57SetMount(); const i = $('m57sms'); if (!i) return; i.dataset.v = await m57SmsNo(true); i.value = i.dataset.v } catch (x) { } }, 50) });
-/* (3) tabs of open patients (consultant) */
+/* (3) tabs of open patients — the consultant (plan form) and, since sgo1 (owner 2026-12-09), the surgery cartable (surgery sheet; opened from the queue) */
 const M57_K = 'm57tabs:', M57_MAX = 5;
+const m57Role = () => ROLE === 'consultant' || ROLE === 'surgery';
 const m57Load = () => { try { const a = JSON.parse(sessionStorage.getItem(M57_K + ROLE) || '[]'); M57.tabs = Array.isArray(a) ? a.filter(x => x && x.id).slice(0, M57_MAX) : [] } catch (e) { M57.tabs = [] } };
 const m57Keep = () => { try { sessionStorage.setItem(M57_K + ROLE, JSON.stringify(M57.tabs)) } catch (e) { } };
-const m57Draft = id => { try { return !!localStorage.getItem(LD + id) } catch (e) { return false } };
-function m57Bar() { let b = $('m57Bar'); const on = ROLE === 'consultant' && M57.tabs.length && (!$('viewForm').hidden || !$('viewQueue').hidden);
+const m57Draft = id => { try { return !!localStorage.getItem((ROLE === 'surgery' ? SGDK(id) : LD + id)) } catch (e) { return false } };
+/* the patient open on screen now, and whether it has changes not yet on the device */
+const m57Cur = () => ROLE === 'surgery' ? (!$('viewSurg').hidden && SURG && SURG.id && !SURG.arc ? SURG.id : '') : (!$('viewForm').hidden && F && F.id ? F.id : '');
+const m57Dirty = () => ROLE === 'surgery' ? !!(SURG && SURG.dirty) : !!dirty;
+const m57Stash = () => { try { if (ROLE === 'surgery') sgDraftSave(); else if (F && F.id && dirty) ldSave() } catch (e) { } };
+function m57Bar() { let b = $('m57Bar'); const on = m57Role() && M57.tabs.length && (!(ROLE === 'surgery' ? $('viewSurg') : $('viewForm')).hidden || !$('viewQueue').hidden);
   if (!on) { if (b) b.hidden = true; return } if (!b) { const nav = $('nav'); if (!nav) return; nav.insertAdjacentHTML('afterend', '<div class="m57bar" id="m57Bar" role="tablist" aria-label="بیماران باز"></div>'); b = $('m57Bar') }
-  const cur = !$('viewForm').hidden && F && F.id ? F.id : '';
+  const cur = m57Cur();
   b.innerHTML = M57.tabs.map(t => `<span class="m57t${t.id === cur ? ' on' : ''}"><button type="button" role="tab" aria-selected="${t.id === cur}" data-m57o="${esc(t.id)}">${esc(t.name || 'بیمار')}${m57Draft(t.id) && t.id !== cur ? ' <i class="m57d" title="تغییرات ذخیره‌نشده">●</i>' : ''}</button><button type="button" class="m57x" data-m57c="${esc(t.id)}" aria-label="بستن ${esc(t.name || '')}">×</button></span>`).join('') + `<button type="button" class="m57q" data-m57q="1">${$('viewQueue').hidden ? '+ بیمار دیگر' : 'کارتابل'}</button>`;
   b.hidden = false }
-function m57Add() { if (ROLE !== 'consultant' || !F || !F.id) return; m57Load(); const nm = String((F.h && F.h.name) || '').trim(), i = M57.tabs.findIndex(t => t.id === F.id);
-  if (i >= 0) M57.tabs[i].name = nm || M57.tabs[i].name; else { M57.tabs.push({ id: F.id, name: nm }); if (M57.tabs.length > M57_MAX) { const j = M57.tabs.findIndex(t => t.id !== F.id); M57.tabs.splice(j, 1) } } m57Keep() }
+function m57Add(id, nm) { if (!m57Role() || !id) return; m57Load(); nm = String(nm || '').trim(); const i = M57.tabs.findIndex(t => t.id === id);
+  if (i >= 0) M57.tabs[i].name = nm || M57.tabs[i].name; else { M57.tabs.push({ id, name: nm }); if (M57.tabs.length > M57_MAX) { const j = M57.tabs.findIndex(t => t.id !== id); M57.tabs.splice(j, 1) } } m57Keep() }
 function m57Drop(id) { m57Load(); M57.tabs = M57.tabs.filter(t => t.id !== id); m57Keep() }
-{ const _o = openForm; openForm = function () { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = _o.apply(this, arguments); try { m57Add(); m57Bar() } catch (e) { } return r } }
-/* leaveForm: closing the patient's tab is now part of the single definition in pdf/background-send-queue-doctor-never.js */
+{ const _o = openForm; openForm = function () { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = _o.apply(this, arguments); try { if (ROLE === 'consultant' && F) m57Add(F.id, F.h && F.h.name); m57Bar() } catch (e) { } return r } }
+/* leaveForm: closing the patient's tab is now part of the single definition in pdf/background-send-queue-doctor-never.js; the surgery sheet: qOpen (surgery/roles-live-queue-reception.js) adds the tab, surgCommit drops it */
 { const _s = show; show = function (v) { try { if (ROLE === 'consultant' && v !== 'form' && F && F.id && dirty && !$('viewForm').hidden) ldSave() } catch (e) { } const r = _s.apply(this, arguments); try { m57Load(); m57Bar() } catch (e) { } return r } }
-async function m57Open(id) { if (F && F.id === id && !$('viewForm').hidden) return; try { if (F && F.id && dirty) ldSave() } catch (e) { }
+async function m57Open(id) { if (m57Cur() === id) return; m57Stash();
   const x = (typeof QITEMS !== 'undefined' ? QITEMS : []).find(v => v.id === id);
+  if (ROLE === 'surgery') { if (x) { await qOpen({ disabled: false, dataset: { qopen: id }, classList: { add() { }, remove() { } } }); return }
+    if (!(typeof QITEMS !== 'undefined' && QITEMS.length)) { toast('کارتابل هنوز بار نشده؛ چند ثانیه‌ی دیگر دوباره بزنید.'); try { pollQ(true) } catch (e) { } return }
+    m57Drop(id); toast('این بیمار دیگر در کارتابل جراحی نیست؛ از نوار برداشته شد.' + (m57Draft(id) ? ' کارهای ثبت‌نشده‌اش روی همین دستگاه می‌ماند.' : ''), 1); return }
   if (x && ['consult', 'consulting'].includes(x.queue)) { const fake = { disabled: false, dataset: { qopen: id }, classList: { add() { }, remove() { } } }; await qOpen(fake); return }
   try { const j = await api('get', { id }); const sd = j.data || {}, nd = newestDoc(id, sd), r = fromDoc(id, nd || sd); ['status', 'jalali', 'emailStatus', 'pdfName', 'edits'].forEach(k => { if (j[k] !== undefined && j[k] !== '' && j[k] !== null) r[k] = j[k] });
     openForm(r); if (nd) { dirty = true; toast('آخرین تغییراتِ ذخیره‌نشده‌ی این بیمار روی این دستگاه بازیابی شد.') } } catch (e) { toast(e.message, 1) } }
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m57q) { show('queue'); return }
-  if (t.dataset.m57c) { const id = t.dataset.m57c, open = !$('viewForm').hidden && F && F.id === id;
-    if (m57Draft(id) || (open && dirty)) { const y = await uxConfirm('تغییرات ذخیره‌نشده‌ی این بیمار روی این دستگاه می‌ماند و با باز کردن دوباره‌اش برمی‌گردد. از نوار برداشته شود؟', 'بله', false, 'بستن'); if (!y) return }
-    if (open && dirty) ldSave(); m57Drop(id); if (open) show('queue'); else m57Bar(); return }
+  if (t.dataset.m57c) { const id = t.dataset.m57c, open = m57Cur() === id;
+    if (m57Draft(id) || (open && m57Dirty())) { const y = await uxConfirm('تغییرات ذخیره‌نشده‌ی این بیمار روی این دستگاه می‌ماند و با باز کردن دوباره‌اش برمی‌گردد. از نوار برداشته شود؟', 'بله', false, 'بستن'); if (!y) return }
+    if (open) m57Stash(); m57Drop(id); if (open) show('queue'); else m57Bar(); return }
   t.disabled = true; try { await m57Open(t.dataset.m57o) } finally { t.disabled = false; m57Bar() } }, true);
+/* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
+try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }
 { const _a = api; api = async function (action, payload) { const r = await _a.apply(this, arguments);
   try { if (action === 'settings' && ROLE === 'manager') { const i = $('m57sms'); if (i && i.value.trim() !== (i.dataset.v || '')) { const j = await _a('m57Sms', { op: 'set', v: i.value.trim() }); i.dataset.v = j.v || ''; i.value = j.v || ''; M57.sms = j.v || '' } } } catch (e) { toast('شماره‌ی پیامک ذخیره نشد: ' + e.message, 1) }
   return r } }
