@@ -1700,6 +1700,9 @@
    "file": "app/scripts/surgery/td1-surgery-dup.js"
   },
   {
+   "file": "app/scripts/surgery/td1-healing.js"
+  },
+  {
    "raw": "</script>\n</body>\n</html>\n"
   }
  ]

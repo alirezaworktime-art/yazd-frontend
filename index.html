@@ -2885,6 +2885,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
         <label class="pwshow"><input type="checkbox" id="sg_unc"> آنکاوری</label></div></div>
       <div class="chips" id="sgUncM" hidden><button type="button" class="chip" data-unc="2" aria-pressed="false">دو ماه بعد</button><button type="button" class="chip" data-unc="3" aria-pressed="true">سه ماه بعد</button><button type="button" class="chip" data-unc="4" aria-pressed="false">چهار ماه بعد</button><button type="button" class="chip" data-unc="5" aria-pressed="false">پنج ماه بعد</button><button type="button" class="chip" data-unc="6" aria-pressed="false">شش ماه بعد</button><button type="button" class="chip" data-unc="7" aria-pressed="false">هفت ماه بعد</button></div>
       <label class="pwshow"><input type="checkbox" id="sg_tmp"> روکش موقت فوری در همین جلسه تحویل شد (تک‌واحد)</label>
+      <label class="f td1hl" id="sgHlW" hidden>تعداد هیلینگ بسته‌شده (امانی؛ بیمار فقط پایه — پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود)<input id="sg_hl" inputmode="numeric" autocomplete="off" maxlength="2"></label>
       <label class="pwshow"><input type="checkbox" id="sg_fin"> این آخرین جلسه است (پایان درمان جراحی)</label>
       <div class="msg" id="sgMsg"></div>
       <div class="btns"><button class="btn" id="sgSave" type="button">ثبت جلسه</button><button class="btn" id="sgGo" type="button">ثبت جلسه ↓</button><button class="btn ghost" id="sgBack" type="button">بازگشت به کارتابل</button></div></section>
@@ -3348,7 +3349,7 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
    PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
 function totals(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
-  try{const h=cl15HealAmt(r);if(h)BRANDS.forEach(b=>surg[b.k]+=h)}catch(e){}/* cl15 #14: healing of «فقط پایه ایمپلنت» plans (plan/cl15-healing.js) */
+  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/cl15-healing.js) */
   const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=pk1GdRaw(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=pk1GdAmt(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
@@ -4690,7 +4691,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=SECTIONS.filter(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SOLO.includes(x.id))return;if(SURG.sa[x.id]&&SURG.sa[x.id]!==SURG.asst)sa[x.id]=SURG.sa[x.id];if(SURG.sa2[x.id])sa2[x.id]=SURG.sa2[x.id]});
   const unc=$('sg_unc').checked?SURG.unc:0;
-  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:p5St(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,note:'',s:secDoc(SURG.s),imp};
+  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:p5St(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...td1HlSes(),note:'',s:secDoc(SURG.s),imp};
   const fin=$('sg_fin').checked,all=SURG.prev.concat([ses]);
   const left=fin?secLines(remainingS(SURG.plan,all)):[];
   SGP={ses,fin,all};
@@ -16183,12 +16184,12 @@ function cl15Heal(r) { const S = r && r.s; if (!S || !S._io || !S.imp) return nu
 function cl15HealAmt(r) { const h = cl15Heal(r); return h ? h.amt : 0 }
 /* surgery day: implants placed in the sessions × the plan's healing tariff */
 function cl15HealSurg(rec, sessions) { const S = rec && rec.s; if (!S || !S._io || !S.imp) return 0; const ip = S.imp.ip || {}, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); if (!p) return 0;
-  let n = 0; (sessions || []).forEach(ss => { try { n += cl15ImpN(secFrom(ss.s || {})) } catch (e) { } }); return n * p }
+  let n = 0; (sessions || []).forEach(ss => { try { n += ss && ss.hl != null && ss.hl !== '' ? num(ss.hl) : cl15ImpN(secFrom(ss.s || {})) } catch (e) { } }); return n * p } /* td1 #16: the healings closed that day (ses.hl); a session saved before it: its implants */
 /* the consultant's form: a line under the «فقط ایمپلنت» tag with the count and the amount per unit */
 function cl15HealForm() { const old = $('cl15Heal'); if (!F || !F.h || !F.h.iOnly || !F.s || !F.s.imp || SURG) { if (old) old.remove(); return }
   const ip = F.s.imp.ip = F.s.imp.ip || {}; if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && CL15_HP()) ip.ioh = String(CL15_HP());
   const h = cl15Heal(F) || { n: cl15ImpN(F.s), p: num(ip.ioh), amt: 0 }, ed = ROLE === 'consultant' || ROLE === 'manager';
-  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>هیلینگ (فقط پایه ایمپلنت)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
+  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
   if (old) { if (!old.contains(document.activeElement)) old.outerHTML = html; else old.querySelector('b:last-of-type') && (old.querySelectorAll('b')[1].textContent = fa(h.amt || 0)); return }
   const t = $('pl11Tag'); if (t) t.insertAdjacentHTML('afterend', html) }
 document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
@@ -16196,7 +16197,7 @@ document.addEventListener('input', e => { const i = e.target.closest && e.target
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { console.error('cl15 heal', e) } return r } }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { } return r } }
 /* the plan PDF / views: one line of what the healing amount is */
-function cl15HealLine(r) { const h = cl15Heal(r); return h && h.amt ? `هیلینگ (فقط پایه ایمپلنت): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — در جمع پارت جراحی` : '' }
+function cl15HealLine(r) { const h = cl15Heal(r); return h && h.amt ? `امانت هیلینگ (برآورد): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جدا از هزینه‌ی درمان؛ روز جراحی به تعداد هیلینگ بسته‌شده گرفته و با برگرداندن هیلینگ پس داده می‌شود` : '' }
 </script>
 <script>/* ---------- cl15 #12 (owner, 2026-12-12): on the surgery day every implant is charged for the brand / kind actually placed ----------
    kind of the fixture placed (impSave: catalog group g, brand b, system sys): زایگوما / نازال / تریگوئید by its name → the plan's «موارد خاص» tariff
@@ -16521,6 +16522,36 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     const r = await api('td1Reshare', { op: 'run', by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر' }, { timeout: 300000 });
     alertMsg(`${fa(r.done)} روز بازسازی شد.` + (r.failed ? ` ${fa(r.failed)} روز انجام نشد.` : '') + (r.human ? ` ${fa(r.human)} روز فاکتور دستی دارد (حسابدار بررسی کند).` : '')) }
   catch (er) { alertMsg('انجام نشد: ' + er.message) } finally { t.disabled = false } });
+/* ---------- td1 #16 (owner, 2026-12-14): healing deposit of «فقط پایه ایمپلنت» patients
+   (1) surgery day: «تعداد هیلینگ بسته‌شده» (ses.hl; empty = the implants of this session closed with a healing); the surgery amount takes hl × the plan's
+       healing tariff (plan/cl15-healing.js cl15HealSurg), so the patient pays it with the surgery difference;
+   (2) the patient file: «هیلینگ امانی» card — closed / returned / left, and «ثبت عودت هیلینگ» (reception, consultant, accountant, manager): the file's
+       cost falls by the returned healings and what was paid for them becomes an open refund (server: surgery/196). ---------- */
+const td1HlOn = () => !!(SURG && SURG.rec && ((SURG.rec.h && SURG.rec.h.iOnly) || (SURG.rec.s && SURG.rec.s._io)));
+function td1HlSug() { try { return Object.values(SURG.imp || {}).filter(m => m && (m.ht || 'heal') === 'heal').length } catch (e) { return 0 } }
+function td1HlSes() { if (!td1HlOn()) return {}; const i = $('sg_hl'), v = i ? String(i.value || '').trim() : ''; return { hl: v === '' ? td1HlSug() : Math.max(0, Math.min(99, num(v))) } }
+function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug()) }
+{ const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { const i = $('sg_hl'); if (i) i.value = ''; td1HlPaint() } catch (e) { } return r } }
+document.addEventListener('click', e => { if (SURG && e.target.closest && e.target.closest('#sgSheet,#sgBody,[data-imp],[data-ht]')) setTimeout(() => { try { td1HlPaint() } catch (x) { } }, 0) }, true);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); } });
+/* (2) the patient file */
+var TD1HL = {};
+const td1HlCan = () => ['staff', 'consultant', 'accountant', 'manager'].includes(ROLE);
+async function td1HlCard() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) return; const id = PF.id, j = PF.j, io = !!(((j.data || {}).h || {}).iOnly);
+  let sg = j.surg; if (typeof sg === 'string') try { sg = JSON.parse(sg) } catch (e) { sg = null }
+  const any = sg && Array.isArray(sg.sessions) && sg.sessions.some(x => x && x.hl != null); if (!io && !any) return;
+  let I = TD1HL[id]; if (!I) { try { I = TD1HL[id] = await api('hlReturn', { id, op: 'info' }) } catch (e) { return } } if (!PF || PF.id !== id) return;
+  const old = $('td1HlCard'); if (old) old.remove(); if (!I || !I.n) return;
+  B.insertAdjacentHTML('afterbegin', `<div class="banner info td1hlc" id="td1HlCard"><b>هیلینگ امانی</b> · بسته‌شده ${fa(I.n)} · برگشت‌داده ${fa(I.ret)} · نزد بیمار <b>${fa(I.out)}</b>${I.p ? ` · هر عدد ${fa(I.p)} تومان` : ''}
+    ${I.out && td1HlCan() ? `<div class="btns"><label class="f">تعداد برگشتی<input id="td1HlN" inputmode="numeric" maxlength="2" value="${fa(I.out)}"></label><button type="button" class="btn sm" id="td1HlGo">ثبت عودت هیلینگ</button></div>` : ''}</div>`) }
+{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { td1HlCard() } catch (e) { console.error('td1 hl', e) } return r } }
+window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1HlGo'); if (!t || !PF) return; e.preventDefault();
+  const id = PF.id, I = TD1HL[id] || {}, n = num(($('td1HlN') || {}).value); if (!n || n > (I.out || 0)) { toast('تعداد برگشتی باید بین ۱ و ' + fa(I.out || 0) + ' باشد.'); return }
+  const ok = await uxAsk({ title: 'عودت هیلینگ', msg: `${fa(n)} هیلینگ برگشت داده شد؛ ${fa(n * (I.p || 0))} تومان از هزینه‌ی پرونده کم می‌شود و اگر بیمار پرداخت کرده، همان مبلغ به‌عنوان استرداد ثبت می‌شود (حسابدار پرداخت می‌کند). ثبت شود؟`, ok: 'ثبت' });
+  if (!ok) return; t.disabled = true;
+  try { const by = (($('rc_asst') || {}).value || USERNAME || ROLE_LBL[ROLE] || ''); const r = await api('hlReturn', { id, n, by, sendId: uuid() }); delete TD1HL[id];
+    toast(`عودت ${fa(r.n)} هیلینگ ثبت شد` + (r.refund ? ` · استرداد ${fa(r.refund)} تومان ثبت شد` : '') + '.'); try { openFile(id) } catch (x) { } }
+  catch (err) { toast(err.message) } finally { t.disabled = false } });
 </script>
 </body>
 </html>
