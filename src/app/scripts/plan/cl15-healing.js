@@ -12,12 +12,12 @@ function cl15Heal(r) { const S = r && r.s; if (!S || !S._io || !S.imp) return nu
 function cl15HealAmt(r) { const h = cl15Heal(r); return h ? h.amt : 0 }
 /* surgery day: implants placed in the sessions × the plan's healing tariff */
 function cl15HealSurg(rec, sessions) { const S = rec && rec.s; if (!S || !S._io || !S.imp) return 0; const ip = S.imp.ip || {}, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); if (!p) return 0;
-  let n = 0; (sessions || []).forEach(ss => { try { n += cl15ImpN(secFrom(ss.s || {})) } catch (e) { } }); return n * p }
+  let n = 0; (sessions || []).forEach(ss => { try { n += ss && ss.hl != null && ss.hl !== '' ? num(ss.hl) : cl15ImpN(secFrom(ss.s || {})) } catch (e) { } }); return n * p } /* td1 #16: the healings closed that day (ses.hl); a session saved before it: its implants */
 /* the consultant's form: a line under the «فقط ایمپلنت» tag with the count and the amount per unit */
 function cl15HealForm() { const old = $('cl15Heal'); if (!F || !F.h || !F.h.iOnly || !F.s || !F.s.imp || SURG) { if (old) old.remove(); return }
   const ip = F.s.imp.ip = F.s.imp.ip || {}; if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && CL15_HP()) ip.ioh = String(CL15_HP());
   const h = cl15Heal(F) || { n: cl15ImpN(F.s), p: num(ip.ioh), amt: 0 }, ed = ROLE === 'consultant' || ROLE === 'manager';
-  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>هیلینگ (فقط پایه ایمپلنت)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
+  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
   if (old) { if (!old.contains(document.activeElement)) old.outerHTML = html; else old.querySelector('b:last-of-type') && (old.querySelectorAll('b')[1].textContent = fa(h.amt || 0)); return }
   const t = $('pl11Tag'); if (t) t.insertAdjacentHTML('afterend', html) }
 document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
@@ -25,4 +25,4 @@ document.addEventListener('input', e => { const i = e.target.closest && e.target
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { console.error('cl15 heal', e) } return r } }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { } return r } }
 /* the plan PDF / views: one line of what the healing amount is */
-function cl15HealLine(r) { const h = cl15Heal(r); return h && h.amt ? `هیلینگ (فقط پایه ایمپلنت): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — در جمع پارت جراحی` : '' }
+function cl15HealLine(r) { const h = cl15Heal(r); return h && h.amt ? `امانت هیلینگ (برآورد): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جدا از هزینه‌ی درمان؛ روز جراحی به تعداد هیلینگ بسته‌شده گرفته و با برگرداندن هیلینگ پس داده می‌شود` : '' }

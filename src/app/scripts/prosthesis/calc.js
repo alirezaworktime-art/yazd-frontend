@@ -32,7 +32,7 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
    PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
 function totals(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
-  try{const h=cl15HealAmt(r);if(h)BRANDS.forEach(b=>surg[b.k]+=h)}catch(e){}/* cl15 #14: healing of «فقط پایه ایمپلنت» plans (plan/cl15-healing.js) */
+  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/cl15-healing.js) */
   const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=pk1GdRaw(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=pk1GdAmt(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
