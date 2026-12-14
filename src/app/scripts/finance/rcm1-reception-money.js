@@ -83,10 +83,14 @@ function rcmTop() { const s = $('pcSheet'), j = RCM.j; if (!s || !j || !PC || PC
     <div><span>کل هزینه‌ی پرونده</span><b>${fa(b.total || 0)}</b></div>
     <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${fa((b.paid || 0) + (b.wait || 0))}</b></div>
     <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${fa(cr ? b.credit : Math.max(0, b.rest || 0))}</b></div></div>
-    <div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">تسویه‌ی هم‌زمان با پرونده‌ی دیگر (مثلاً همسر)</button></div>`;
+    ${rcmDepHTML(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">تسویه‌ی هم‌زمان با پرونده‌ی دیگر (مثلاً همسر)</button></div>`;
   h += rcmDiffHTML(j) + rcmRedoHTML(j) + rcmHistHTML(j) + '</div>';
   const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h) }
 
+/* td1 (owner, 2026-12-14): the deposit (بیعانه) paid at the consultation, said plainly at the top: amount, date, how */
+const rcmIsDep = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه/.test(String(p.note || ''));
+function rcmDepHTML(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && rcmIsDep(p)); if (!D.length) return '';
+  return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${fa(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(jDay(rcmTDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(rcmPayL(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
 function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = P[x.id].price; S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) });
     const o0 = rowTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } }) } catch (e) { } return out }

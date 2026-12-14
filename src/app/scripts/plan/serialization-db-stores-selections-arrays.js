@@ -49,8 +49,8 @@ function newestDoc(id,serverDoc){try{const l=ldGet(id);if(l&&serverDoc&&typeof l
   return best===serverDoc?null:best}
 const BRAND_SEC=['imp','ovd'];
 const needBrand=r=>[PV(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>PV(r,i+2)):[]).some(p=>BRAND_SEC.some(id=>rowUsed(p,SEC[id])));
-const effBrand=r=>r.brand&&r.brand!=='ref'?r.brand:(()=>{const T0=totals(r);return BRANDS.reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,'ir')})();
-const planTotal=r=>{const T0=totals(PV(r,1)),S=(r.brand==='ref'?Math.min(...BRANDS.map(b=>T0.surg[b.k])):T0.surg[r.brand]),g=S+T0.pros;let d=0;try{d=discAmt(r,S)}catch(e){}return g-d};/* cl15 #9: the cash discount of the surgery part only */
+const effBrand=r=>r.brand&&r.brand!=='ref'?r.brand:(()=>{const T0=totals(r),B=brandsFor(r);return B.reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,B[0].k)})();
+const planTotal=r=>{const T0=totals(PV(r,1)),S=(r.brand==='ref'?Math.min(...brandsFor(PV(r,1)).map(b=>T0.surg[b.k])):T0.surg[r.brand]),g=S+T0.pros;let d=0;try{d=discAmt(r,S)}catch(e){}return g-d};/* cl15 #9: the cash discount of the surgery part only */
 /* layers: base + fix6b (the version the server returns travels with the form and its queue item) */
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
   const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});

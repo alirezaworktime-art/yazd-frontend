@@ -1,5 +1,10 @@
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
+/* td1 (owner, 2026-12-14): a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
+const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()}catch(e){return ''}};/* td1: the surgeon of the surgery-day sheet */
+const AOX_BR=['it','ko'];
+const aoxIn=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&SEC.aox&&(qty(s,SEC.aox)||chipSel(s)))}catch(e){return false}};
+const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>AOX_BR.includes(b.k)):BRANDS;
 const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none

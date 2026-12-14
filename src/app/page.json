@@ -1688,6 +1688,18 @@
    "file": "app/scripts/lab/lab15-pontic.js"
   },
   {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/td1-marketers.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/surgery/td1-surgery-dup.js"
+  },
+  {
    "raw": "</script>\n</body>\n</html>\n"
   }
  ]

@@ -42,9 +42,11 @@ function chipsHTML(x){return x.groups.map((g,gi)=>{const bl=EXG.includes(x.id)&&
 function sgChartHTML(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
 /* surgery day: plan used «total count»; the teeth have to be picked now */
 function needHTML(x){return SURG&&SURG.need&&SURG.need[x.id]?`<p class="need" data-need="${x.id}"></p>`:''}
+/* td1 (owner, 2026-12-14): GBR — every tooth counts with its number of GBR units (pl9 «تعداد GBR استفاده‌شده روی هر دندان»), not as one */
+const td1Got=(id,s,j)=>{if(id!=='gbr'||!s||!s.icnt)return teethSel(s,j);let e=0;Object.keys(s.sel||{}).forEach(k=>{if(s.sel[k]&&isTooth(k)&&(!j||k[0]===j)){const c=num(s.icnt['gn:'+k]);if(c>1)e+=c-1}});return teethSel(s,j)+e};
 function needUpd(){if(!SURG)return;document.querySelectorAll('[data-need]').forEach(el=>{const id=el.dataset.need,x=SEC[id],s=SURG.s[id];const parts=[];let ok=true;
-  ['U','L'].forEach(j=>{const want=sgWant(id,j);if(!want)return;const got=teethSel(s,j);if(got!==want)ok=false;parts.push(`فک ${j==='U'?'بالا':'پایین'}: ${fa(want)} عدد — زده‌شده ${fa(got)}`)});
-  const wb=num(((SURG.need||{})[id]||{}).B);if(wb){const got=teethSel(s);if(got!==wb)ok=false;parts.push(`مجموع دو فک: ${fa(wb)} عدد — زده‌شده ${fa(got)}`)}
+  ['U','L'].forEach(j=>{const want=sgWant(id,j);if(!want)return;const got=td1Got(id,s,j);if(got!==want)ok=false;parts.push(`فک ${j==='U'?'بالا':'پایین'}: ${fa(want)} عدد — زده‌شده ${fa(got)}`)});
+  const wb=num(((SURG.need||{})[id]||{}).B);if(wb){const got=td1Got(id,s);if(got!==wb)ok=false;parts.push(`مجموع دو فک: ${fa(wb)} عدد — زده‌شده ${fa(got)}`)}
   el.hidden=!parts.length;el.classList.toggle('ok',ok);el.textContent=parts.length?(x.sgt?'تعداد پایه‌ها ':'در طرح «تعداد کل» آمده؛ شماره‌ی دندان‌ها را بزنید. ')+parts.join(' · '):''})}
 /* how many teeth must be picked on surgery day in jaw j: total count from the plan, or the All on X / overdenture fixture count */
 function sgWant(id,j){const x=SEC[id];if(x.sgt){const s=SURG.s[id];return Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0)}
@@ -66,6 +68,9 @@ const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نا�
 const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
 /* aoxMix: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: All on X lower jaw = Plus only) */
 function aoxMix(s,j){if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } }const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
+/* td1: number of Plus bases; the Korean price of one Plus base = the plan's Korean implant tariff (else the settings tariff) */
+const aoxPlusN=s=>['U','L'].reduce((a,j)=>a+aoxMix(s,j).p,0);
+const aoxKoP=r=>{const v=num((((r&&r.s&&r.s.imp)||{}).bp||{}).ko);if(v)return v;try{return num(((P.imp||{}).bp||{}).ko)}catch(e){return 0}};
 function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a+m.p*num(s.ip.cb)+MXT.reduce((b,[k,,pk])=>b+m[k]*num(s.ip[pk]),0)},0)}
 function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
 /* aoxMixHTML: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: the lower jaw box shows only Plus and a note; no change for the '' early return) */
@@ -146,10 +151,11 @@ function recalc(){if(SURG)setTimeout(needUpd,0);const pv={s:AS(),brand:F.brand,p
     if(x.base){const e4=document.getElementById('bcalc_'+x.id),bq=teethQty(s,x);if(e4)e4.innerHTML=bq?`${fa(bq)} واحد × ${fa(num(s.price))} = <b>${fa(bq*num(s.price))}</b>`:''}
     (x.items||[]).forEach(it=>{const e2=document.getElementById(`icalc_${x.id}_${it.k}`);if(!e2)return;if(regP(x,it)){const P=RQD.filter(q=>itemQ(s,it,q));e2.innerHTML=P.length?P.map(q=>`${q}: ${fa(itemQ(s,it,q))} × ${fa(qPrice(s,it,q))}`).join(' · ')+` = <b>${fa(itemCost(x,s,it))}</b>`:'';return}const iq=itemQty(s,it),u=num(s.ip[it.k]);e2.innerHTML=iq?`${fa(iq)} × ${fa(u)} = <b>${fa(iq*u)}</b>`:''})});
   if(!(CUR===2&&F.alt.mode==='text')){
-    const T=totals(pv),b=F.brand,REF=b==='ref',bn=REF?'ارجاع به مشاور':BRANDS.find(x=>x.k===b).n,mn=Math.min(...BRANDS.map(x=>T.surg[x.k])),mx=Math.max(...BRANDS.map(x=>T.surg[x.k])),rng=(a,c)=>a===c?fa(a):fa(a)+' تا '+fa(c);
+    const BR=brandsFor(pv);if(!SURG&&F.brand&&F.brand!=='ref'&&!BR.some(x=>x.k===F.brand))F.brand='ref';/* td1: All on X → only Italian / Korean; another brand chosen before goes back to «ارجاع به مشاور» */
+    const T=totals(pv),b=F.brand,REF=b==='ref',bn=REF?'ارجاع به مشاور':BRANDS.find(x=>x.k===b).n,mn=Math.min(...BR.map(x=>T.surg[x.k])),mx=Math.max(...BR.map(x=>T.surg[x.k])),rng=(a,c)=>a===c?fa(a):fa(a)+' تا '+fa(c);
     document.getElementById('totTitle').textContent=CUR>=2?'جمع کل طرح '+fa(CUR):'جمع کل درمان';
     const NB=needBrand(F);document.querySelector('#totalsCard .note').hidden=!NB;
-    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>جمع کل</small><b>${fa(mn+T.pros)}</b><small>نقد: ${fa(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`:BRANDS.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${fa(T.surg[x.k]+T.pros)}</b><small>نقد: ${fa(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>انتخاب برند</small><b>ارجاع به مشاور</b><small>مشاور برند را انتخاب می‌کند</small></button>`;
+    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>جمع کل</small><b>${fa(mn+T.pros)}</b><small>نقد: ${fa(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`:BR.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${fa(T.surg[x.k]+T.pros)}</b><small>نقد: ${fa(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>انتخاب برند</small><b>ارجاع به مشاور</b><small>مشاور برند را انتخاب می‌کند</small></button>`;
     const bn2=NB?' · '+bn:'';
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):fa(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=fa(T.pros);
