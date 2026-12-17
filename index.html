@@ -2560,13 +2560,14 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 .rcmdep b{font-variant-numeric:tabular-nums}
 body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2b6b5c;color:#bfe9dc}
 /* td2 (owner, 2026-12-17): the patient file header balance, the option-3 rest in «تعیین تکلیف مالی», the cash discount row of an invoice */
-.td2ow{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;line-height:1.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.td2ow{display:inline-block;max-width:100%;padding:1px 10px;border-radius:12px;font-size:13px;line-height:1.8;white-space:normal;font-variant-numeric:tabular-nums}
 .td2ow.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
 .td2ow.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
 .td2ow.n{background:#f4f6f8;color:#444;border:1px solid #d9dee3;font-weight:400}
 .td2ow.ok{background:#eef8f1;color:#1d6b38;border:1px solid #cfe9d8}
 #pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6;line-height:1.9}
 tr.td2cd td{color:#1d6b38}tr.td2cd small{color:#666;font-weight:400}
+.td2n{white-space:nowrap}
 @media (max-width:560px){.td2ow{font-size:12px;padding:1px 8px}}
 /* nt3: notes in every cartable */
 .nt3b{white-space:nowrap}.nt3b.has{border-color:var(--accent,#1d7c73);color:var(--accent,#1d7c73);font-weight:600}
@@ -16773,9 +16774,9 @@ function td2CdRow(v) { const c = td2Cd(v); if (!c) return ''; return `<tr class=
 /* #9: the file header — owed now / credit (the same amount as the «بدهکار» / «بستانکار» badge of the cards) */
 function td2OweKV(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(ROLE)) return ''; const w = j.owe, b = j.bal || {};
   let v = '';
-  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار ${fa(w.c)} تومان</b>`;
-  else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار ${fa(w.d)} تومان</b>`;
-  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح ${fa(b.rest)} تومان</span>`;
+  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${fa(w.c)} تومان</span></b>`;
+  else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${fa(w.d)} تومان</span></b>`;
+  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح <span class="td2n">${fa(b.rest)} تومان</span></span>`;
   else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
   return v ? `<span>حساب</span><span>${v}</span>` : '' } catch (e) { return '' } }
 

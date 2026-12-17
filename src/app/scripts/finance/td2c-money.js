@@ -12,9 +12,9 @@ function td2CdRow(v) { const c = td2Cd(v); if (!c) return ''; return `<tr class=
 /* #9: the file header — owed now / credit (the same amount as the «بدهکار» / «بستانکار» badge of the cards) */
 function td2OweKV(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(ROLE)) return ''; const w = j.owe, b = j.bal || {};
   let v = '';
-  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار ${fa(w.c)} تومان</b>`;
-  else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار ${fa(w.d)} تومان</b>`;
-  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح ${fa(b.rest)} تومان</span>`;
+  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${fa(w.c)} تومان</span></b>`;
+  else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${fa(w.d)} تومان</span></b>`;
+  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح <span class="td2n">${fa(b.rest)} تومان</span></span>`;
   else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
   return v ? `<span>حساب</span><span>${v}</span>` : '' } catch (e) { return '' } }
 
