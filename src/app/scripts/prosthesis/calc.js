@@ -34,7 +34,7 @@ function totals(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
   /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/cl15-healing.js) */
   const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
-  const g=pk1GdRaw(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
+  const g=pk1GdRaw(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=pk1GdAmt(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}return T}
 const MIL=1e6,rnd=v=>v>=MIL?Math.round(v/MIL)*MIL:Math.round(v);
