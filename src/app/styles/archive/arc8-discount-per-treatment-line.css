@@ -17,19 +17,28 @@
 #pl9Cash{align-items:end}.pl9net{font-size:.95rem;padding:6px 0}
 .pl9rcv{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
 .pl9rcv .chips{margin:4px 0 8px}
-.pl9gn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.pl9gn>small{flex-basis:100%;color:var(--muted)}
-.pl9g{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
-.pl9g button{min-width:38px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card,transparent);font-size:1.05rem;cursor:pointer}
-.pl9g b.n{min-width:22px;text-align:center}
 .pl9an{margin:4px 0 8px}
 .pl9owe{display:block;margin:4px 0}
 .pl9pt .pl9dr{margin:4px 0 6px}.pl9pt .pl9dr .chip{font-size:.85rem}
 
 
-/* td1: «GBR ستاره‌دار» counter inside each tooth's GBR count */
-.td1gs{display:inline-flex;align-items:center;gap:6px;margin-inline-start:6px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
-.td1gs .td1gsl{font-size:.85rem;color:var(--muted);white-space:nowrap}
-.td1gs.on .td1gsl{color:#b45309;font-weight:600}
-.td1gs button{min-width:38px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card,transparent);font-size:1.05rem;cursor:pointer}
-.td1gs button:disabled{opacity:.4;cursor:default}
-@media (max-width:600px){.pl9g{flex-wrap:wrap;max-width:100%}.td1gs{flex-basis:100%;margin-inline-start:0;padding-inline-start:0;border-inline-start:0;border-top:1px dashed var(--line);padding-top:6px}}
+/* td2: surgery day GBR — the session's totals of GBR and GBR* and «چند تا با کدام پزشک» (surgery/td2-gbr.js) */
+.td2g{margin:6px 0 4px}.td2g>.note{margin:0 0 8px}
+.td2gw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.td2k{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.td2k.star{border-color:#f0c98a;background:rgba(245,158,11,.06)}
+.td2kh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.td2kh>b{font-size:1rem}.td2k.star .td2kh>b{color:#b45309}
+.td2kh small{flex-basis:100%;color:var(--muted);font-size:.8rem}
+.td2st{display:inline-flex;align-items:center;gap:6px}
+.td2st button{min-width:38px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card,transparent);font-size:1.1rem;line-height:1;cursor:pointer;color:inherit}
+.td2st button:disabled{opacity:.35;cursor:default}
+.td2st .n{min-width:26px;text-align:center;font-size:1.05rem}
+.td2dl{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.td2dl>small{display:block;color:var(--muted);margin-bottom:4px}
+.td2d{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;min-height:42px}
+.td2d>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td2d.sur>span{font-weight:600}.td2d .td2r{display:inline-flex;align-items:center;gap:6px;min-width:126px;justify-content:center}
+.td2d .td2r small{color:var(--muted);font-size:.75rem}
+.td2sum{display:block;margin-top:6px;font-size:.85rem;color:var(--ok,#15803d)}
+@media (max-width:600px){.td2gw{grid-template-columns:1fr}}

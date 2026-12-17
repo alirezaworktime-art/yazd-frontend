@@ -48,13 +48,21 @@ function sessionStart(planS,sessions){const R=remainingS(planS,sessions),need={}
    pk1 (plan/pk1-consultant-form-clinic-doctor.js) — + surgical guide, − the general discount (surgery part; prosthesis part in proportion to the prosthesis counted in the sessions, whole when all of the plan's is counted), rounded, never below 0;
    m31 (surgery/m31-before-surgery-part-goes.js) — + «سایر درمان‌ها» of every session;
    m55a (plan/m55a-implant-row-plan-form.js) — a tooth marked زایگوما / نازال / تریگوئید in the plan is priced with that tariff */
+/* td2 #3 (owner, 2026-12-17): a plan with «کره‌ای هم مجاز»: on the surgery day each All on X Plus base is priced by the fixture placed (Korean group →
+   the Korean implant tariff, else Italian); bases without a recorded fixture keep the plan's brand. Returns the change against the plan-brand price.
+   A plan without the mark (old plans too) keeps the plan-brand price exactly as before. */
+function td2AoxKo(rec,S,im,b){try{const A=rec&&rec.s&&rec.s.aox;if(!(A&&A.isel&&A.isel['ko:ok']))return 0;const s=S.aox;if(!s||s.isel['t:long'])return 0;
+  const Pn=aoxPlusN(s),kp=aoxKoP({s:S}),cb=num(s.ip.cb);if(!Pn||!kp)return 0;
+  const fx=Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)).map(k=>(im||{})[k]).filter(m=>m&&m.b);if(!fx.length)return 0;
+  const ko=fx.filter(m=>m.g==='ko'||(!BRANDS.some(x=>x.k===m.g)&&b==='ko')).length,n=Math.min(Pn,ko+(b==='ko'?Math.max(0,Pn-fx.length):0));
+  return n*(kp-cb)-(b==='ko'?Pn*(kp-cb):0)}catch(e){return 0}}
 function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=P[x.id].price;S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
     const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=cl15ToothPrice(P.imp,im[k],b,cl15PlanTy(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=num(S.imp.jc[j])*num(P.imp.bp[b]));
-    tot+=t-impRow+imp});
+    tot+=t-impRow+imp+td2AoxKo(rec,S,im,b)});
   t0=tot}finally{PL11_IOG = false}
   try { t = Math.max(0, t0 - ex1Adj(rec, sessions)) } catch (e) { t = t0 }}finally{PK1.off=false}
   try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
@@ -137,6 +145,8 @@ function impStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=
   if(!INV.loaded||!b||!d||!l){el.hidden=true}else{const i=INV.items.find(x=>x.kind==='fix'&&sysKey(x.b,x.sys)===sysKey(b,sys)&&nk(x.d)===nk(d)&&nk(x.l)===nk(l));const q=i?Number(i.qty)||0:0;
   el.hidden=false;el.style.color=q>0?'':'var(--bad)';el.textContent=q>0?`موجودی انبار برای این سایز: ${fa(q)} عدد (با ثبت جلسه یکی کم می‌شود)`:'این سایز در انبار موجود نیست؛ با ثبت جلسه موجودی منفی می‌شود و انباردار باخبر می‌شود.'}}
   try { ex1ImpUI() } catch (e) { }}
+/* td2 #3: the price group of a fixture allowed for this patient's All on X: Italian, Korean only when the plan allows it; a group the catalog does not name is not blocked */
+const aoxGOk=g=>!BRANDS.some(b=>b.k===g)||g==='it'||(g==='ko'&&aoxKoOk(SURG&&SURG.rec));
 function openImp(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.imp[k]||{});const cat=catM();
   /* default brand: the plan's brand group (All on X is always Italian); the last brand picked in this session if it is in that group */
   if(!m.b){const g=IMPSID==='aox'?(SURG.rec.brand==='ko'?'ko':'it'):(GRPN[SURG.rec.brand]?SURG.rec.brand:'');const lc=cat[SURG.lastCat];
@@ -144,6 +154,7 @@ function openImp(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.i
     if(plus){m.b=plus.b;m.sys=plus.sys}else if(lc&&(!g||lc.g===g)){m.b=lc.b;m.sys=lc.sys}else if(g){const c=cat.find(c=>c.g===g);if(c){m.b=c.b;m.sys=c.sys}else if(!cat.length)m.b=GRPN[g]}}
   $('impTitle').textContent='ایمپلنت · '+toothTxt([k]);$('impMsg').textContent='';
   $('imp_cat').innerHTML=(cat.length?'<option value="">— انتخاب کنید —</option>'+catOpts():'')+'<option value="m">سایر (نوشتن دستی)</option>';
+  if(IMPSID==='aox')try{$('imp_cat').querySelectorAll('option').forEach(o=>{const c=cat[Number(o.value)];if(o.value!==''&&o.value!=='m'&&c&&!aoxGOk(c.g))o.disabled=true})}catch(e){}/* td2 #3 */
   const ci=cat.findIndex(c=>c.b===m.b&&c.sys===m.sys);$('imp_cat').value=ci>=0?String(ci):(m.b?'m':(cat.length?'':'m'));$('impCatW').hidden=false;
   $('imp_b').value=m.b||'';$('imp_sys').value=m.sys||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';IMPH=m.ht!==undefined?m.ht:'cover';IMPRS=XL_RS[m.rs]?m.rs:'new';xlRsBtns();
   document.querySelectorAll('#impSheet [data-ht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ht===IMPH));
@@ -152,6 +163,7 @@ function impVal(S,I){return S.hidden||S.value==='__'?toEn(I.value).trim():S.valu
 function impSave(){const ci=$('imp_cat').value,c=catM()[ci];
   const m={b:c?c.b:$('imp_b').value.trim(),sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:impVal($('imp_dS'),$('imp_d')),l:impVal($('imp_lS'),$('imp_l')),ht:IMPH,hs:'',rs:IMPRS||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
+  if(IMPSID==='aox'&&c&&!aoxGOk(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=aoxKoOk(SURG.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
   if(c)SURG.lastCat=Number(ci);
   SURG.imp[IMPK]=m;SURG.s[IMPSID].sel[IMPK]=true;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
@@ -163,9 +175,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const needA=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(SURG.arc){const needA0=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(needA0&&!SURG.asst){m.textContent='پزشک دستیار امروز را از بالای صفحه انتخاب کنید.';$('sgAsst').scrollIntoView({behavior:'smooth',block:'center'});return}}
-  else{/* cl15 #10: every used treatment section needs its own assistant */
-  const noA=SECTIONS.filter(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x)&&!((SURG.sa||{})[x.id]||SURG.asst));/* an assistant kept from an older draft still counts */
-  if(noA.length){m.textContent='پزشک دستیار این بخش‌ها را انتخاب کنید: '+noA.map(x=>x.t).join('، ');const el=document.querySelector(`[data-sgasst="${noA[0].id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus()}return}}
+  /* td2 (owner, 2026-12-17; replaces cl15 #10's «choose the assistant»): a section without an assistant is the surgeon's (default دکتر علوی‌کیا) */
   const keys=impKeys(),sel=keys.map(o=>o.k);
   const miss=sel.filter(k=>!(SURG.imp[k]&&SURG.imp[k].b&&SURG.imp[k].d&&SURG.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
@@ -173,6 +183,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const bad=[],over=[];SECTIONS.forEach(x=>{const st=SURG.s[x.id];['U','L'].forEach(j=>{const want=sgWant(x.id,j),got=td1Got(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
     if(x.sgt){if(want!==got)bad.push(`${x.t} ${jl}: ${fa(want)} پایه، ولی ${fa(got)} دندان زده شده`)}
     else if(want&&got>want)over.push(`${x.t} ${jl}: در طرح ${fa(want)} عدد، امروز ${fa(got)} ${x.id==='gbr'?'واحد':'دندان'}`)})});
+  try{const g=td2Gt(SURG.s.gbr),w=num(SURG.td2W);if(g&&w&&g.n+g.s>w)over.push(`${SEC.gbr.t}: در طرح ${fa(w)} عدد، امروز ${fa(g.n+g.s)} عدد (GBR و GBR ستاره‌دار)`)}catch(e){}/* td2: the session's GBR totals against what is left of the plan */
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
   /* cl15 #6 (owner, 2026-12-12): more work than the plan is allowed after one question; its cost goes into the surgery difference */
   const ovk=over.join('|');if(over.length&&SURG.cl15Over!==ovk){uxAsk({title:'کار بیشتر از طرح',msg:over.join(' · ')+' — هزینه‌ی کار اضافه در «اختلاف هزینه‌ی جراحی» می‌آید تا پذیرش تسویه کند. ثبت شود؟',ok:'بله، ثبت شود',no:'برگشت'}).then(y=>{if(y&&SURG){SURG.cl15Over=ovk;surgSave(t)}});return}

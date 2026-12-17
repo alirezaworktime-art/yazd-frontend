@@ -1,16 +1,19 @@
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
 /* td1 (owner, 2026-12-14): a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
-const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()}catch(e){return ''}};/* td1: the surgeon of the surgery-day sheet */
+const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||SURGEON()}catch(e){return ''}};/* td2: nobody named = the default surgeon *//* td1: the surgeon of the surgery-day sheet */
 const AOX_BR=['it','ko'];
 const aoxIn=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&SEC.aox&&(qty(s,SEC.aox)||chipSel(s)))}catch(e){return false}};
-const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>AOX_BR.includes(b.k)):BRANDS;
+/* td2 #3 (owner, 2026-12-17): All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
+   then Italian and Korean are both offered and priced. An older plan that already chose Korean keeps Korean. */
+const aoxKoOk=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
+const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&aoxKoOk(r))):BRANDS;
 const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const SECTIONS=[
- {id:'ext',t:'کشیدن دندان',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
+ {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
  {id:'gbr',t:'جراحی GBR',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14,both:true},
  {id:'sin',t:'سینوس لیفت',kind:'items',price:'items',two:true,items:[{k:'o',l:'سینوس باز',type:'chips',o:['چپ','راست'],pk:'sin_o'},{k:'c',l:'سینوس بسته',type:'chips',o:['چپ','راست'],pk:'sin_c'}],excl:{'o:راست':'c:راست','c:راست':'o:راست','o:چپ':'c:چپ','c:چپ':'o:چپ'}},

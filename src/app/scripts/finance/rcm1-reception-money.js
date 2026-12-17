@@ -16,23 +16,25 @@ const rcmWho = () => { try { return (typeof USERNAME !== 'undefined' && USERNAME
 const RCM_CT = { sayad: 'صیادی', digi: 'دیجیتال' };
 const RCM_ST = { ok: 'وصول‌شده', wait: 'در انتظار', bounce: 'برگشتی', del: 'حذف‌شده' };
 
-/* ---- 2. badges on reception cards ---- */
-{ const _a = applyQueue; applyQueue = function (j) { try { if (j && !j.same && j.items && ROLE === 'staff') RCM.bal = j.rcmBal || {} } catch (e) { } const r = _a.apply(this, arguments); try { rcmBadgeSoon() } catch (e) { } return r } }
+/* ---- 2. badges on reception cards (td2 #9, owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
+   those roles too — never to the surgery / doctor logins) ---- */
+const RCM_BR = { staff: 1, consultant: 1, manager: 1 };
+{ const _a = applyQueue; applyQueue = function (j) { try { if (j && !j.same && j.items && RCM_BR[ROLE]) RCM.bal = j.rcmBal || {} } catch (e) { } const r = _a.apply(this, arguments); try { rcmBadgeSoon() } catch (e) { } return r } }
 let RCM_BT = 0;
-function rcmBadgeSoon() { if (ROLE !== 'staff') return; clearTimeout(RCM_BT); RCM_BT = setTimeout(rcmBadges, 120) }
+function rcmBadgeSoon() { if (!RCM_BR[ROLE]) return; clearTimeout(RCM_BT); RCM_BT = setTimeout(rcmBadges, 120) }
 function rcmBadgeIdx() { const I = {}; Object.keys(RCM.bal || {}).forEach(id => I[id] = id);
   try { (TASKS || []).forEach(t => { if (t && t.id && t.plan && RCM.bal[t.plan]) I[t.id] = t.plan }) } catch (e) { }
   try { (QAPPT || []).forEach(a => { if (a && a.id && a.plan && RCM.bal[a.plan]) I[a.id] = a.plan }) } catch (e) { }
   return I }
-function rcmBadges() { if (ROLE !== 'staff') return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = $('viewRecep') || document.body; if (!root) return;
-  root.querySelectorAll('.item').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
+function rcmBadges() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = (ROLE === 'staff' && $('viewRecep')) || document.body; if (!root) return;
+  root.querySelectorAll(ROLE === 'staff' ? '.item, .mqi' : '.item, .qitem, .mqi').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
     const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; const p = I[a.value]; if (p) { pid = p; return true } } return false };
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
     const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : 'c' + b.c) : '', old = it.querySelector('.rcmb');
     if (old && old.dataset.k === key) return; if (old) old.remove(); if (!b) return;
-    nm.insertAdjacentHTML('afterend', `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${b.d ? 'مانده‌ی پرداخت بیمار' : 'بیمار بستانکار است'}">${b.d ? 'بدهکار' : 'بستانکار'} ${fa(b.d || b.c)}</span>`) }) }
-{ let mo = null; const on = () => { if (mo || typeof MutationObserver === 'undefined') return; const v = $('viewRecep'); if (!v) return; mo = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo.observe(v, { childList: true, subtree: true }) };
-  const _r = applyRole; applyRole = function () { const r = _r.apply(this, arguments); try { if (ROLE === 'staff') on() } catch (e) { } return r } }
+    nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${b.d ? 'مانده‌ی پرداخت بیمار' : 'بیمار بستانکار است'}">${b.d ? 'بدهکار' : 'بستانکار'} ${fa(b.d || b.c)}</span>`) }) }
+{ let mo = null; const on = () => { if (mo || typeof MutationObserver === 'undefined') return; const v = ROLE === 'staff' ? $('viewRecep') : document.querySelector('main') || document.body; if (!v) return; mo = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo.observe(v, { childList: true, subtree: true }) };
+  const _r = applyRole; applyRole = function () { const r = _r.apply(this, arguments); try { if (RCM_BR[ROLE]) on() } catch (e) { } return r } }
 
 /* ---- 9 + 2. discharge card: no settlement row, discharge not held by an open difference (it is in the balance) ---- */
 { const _r = renderSd; renderSd = function () { const r = _r.apply(this, arguments); try { if (ROLE === 'staff') rcmSd() } catch (e) { console.error('rcm1 sd', e) } return r } }
@@ -92,7 +94,7 @@ const rcmIsDep = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه
 function rcmDepHTML(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && rcmIsDep(p)); if (!D.length) return '';
   return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${fa(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(jDay(rcmTDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(rcmPayL(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
-function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = P[x.id].price; S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) });
+function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = P[x.id].price; S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0); if (x.id === 'aox' && typeof td2AoxKo === 'function') t += td2AoxKo(rec, S, ss.imp, b) /* td2 #3: Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
     const o0 = rowTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } }) } catch (e) { } return out }
 function rcmDiffHTML(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return '';
   const ses = sg.sessions || [], L = []; let rec = null; try { rec = fromDoc(j.id, j.data || {}) } catch (e) { }

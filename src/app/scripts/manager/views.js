@@ -109,6 +109,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
     s.sel[k]=on;t.setAttribute('aria-pressed',on);
     if(SURG&&SEC[t.dataset.sid].sgt&&!isTooth(k)){const j=t.dataset.g==='0'?'U':'L';if(!jawChip(s,j))Object.keys(s.sel).forEach(o=>{if(isTooth(o)&&o[0]===j){delete s.sel[o];delete SURG.imp[o]}});reSec(t.dataset.sid);renderImps()}
     touch();recalc();exRefresh(t.dataset.sid);return}
+  if(t.dataset.aok!==undefined){const sx=AS().aox;if(t.dataset.aok)sx.isel['ko:ok']=true;else{delete sx.isel['ko:ok'];if(F&&F.brand==='ko')F.brand='ref'}reSec('aox');touch();recalc();return}/* td2 #3: «کره‌ای هم مجاز» */
   if(t.dataset.aot!==undefined){const sx=AS().aox;if(t.dataset.aot)sx.isel['t:long']=true;else delete sx.isel['t:long'];reSec('aox');touch();recalc();return}
   if(t.dataset.cmode!==undefined){const sx=AS().cbct;if(t.dataset.cmode){sx.isel['m:ct']=true;['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=true)}else if(sx.isel['m:ct']){delete sx.isel['m:ct'];['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=false)}reSec('cbct');touch();recalc();return}
   if(t.hasAttribute('data-spadd')){const sx=AS().imp;sx.sp=sx.sp||[];sx.sp.push({k:'',b:'',d:'',l:''});reSec('imp');touch();const r=document.querySelectorAll('[data-sec="imp"] .sp-row');if(r.length)r[r.length-1].querySelector('select').focus();return}

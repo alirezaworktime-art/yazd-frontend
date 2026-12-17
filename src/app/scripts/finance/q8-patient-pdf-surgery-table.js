@@ -8,10 +8,10 @@ function q8Table(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.length+1
   rows.forEach((row,i)=>{const y=y0+rh*(i+1),on=!!(bold&&bold(row,i));if(on)box(cx,C.L,y,C.R-C.L,rh,FAINT);row.cells.forEach((v,j)=>{const c=mctx();const maxW=cols[j]-cols[j+1]-24;const lines=typeof v==='string'&&v.length>22?wrap(c,v,maxW,{s:16}):[String(v)];lines.slice(0,2).forEach((ln,k)=>T(cx,ln,cols[j]-14,y+rh/2+(lines.length>1?(k?12:-10):0),{s:lines.length>1?15:(j===0?19:18),w:on?800:(j===0?700:400)}))})});
   box(cx,C.L,y0,C.R-C.L,rh*(rows.length+1),null,RULE,1.2);cols.slice(1,-1).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
 {const _t=totalsBlock;totalsBlock=function(r,title){const b0=_t.apply(this,arguments);if(!b0||!b0.h)return b0;try{const T0=totals(r),p=r.pay||{},nb=needBrand(r),eb=effBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?num(p.n1):1,n3=num(p.n3)||1;
-  const brands=nb?BRANDS:[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];
+  const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* td2 #3: only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
   const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),fa(S),fa(q8Cash(r,S,P,'s')),q8Chq(r,S,fracS(r),n1,p.opt)]}});
   const t1=q8Table(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
-  if(!P)return t1;const S0=nb?(r.brand&&r.brand!=='ref'?T0.surg[r.brand]:Math.min(...brandsFor(PV(r,1)).map(b=>T0.surg[b.k]))):T0.surg[eb]||0;
+  if(!P)return t1;const S0=T0.surg[eb]||0;
   const t2=q8Table('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[fa(P),fa(q8Cash(r,S0,P,'p')),q8Chq(r,P,fracP(r),n3,'',1)]}],[300,300],null);
   return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}catch(e){return _t.apply(this,arguments)}}}
 /* the text block under the tables keeps only what the tables do not show (other-brand prepayment, cheque dates, guide, global discount) */
