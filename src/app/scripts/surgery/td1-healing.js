@@ -6,7 +6,12 @@
 const td1HlOn = () => !!(SURG && SURG.rec && ((SURG.rec.h && SURG.rec.h.iOnly) || (SURG.rec.s && SURG.rec.s._io)));
 function td1HlSug() { try { return Object.values(SURG.imp || {}).filter(m => m && (m.ht || 'heal') === 'heal').length } catch (e) { return 0 } }
 function td1HlSes() { if (!td1HlOn()) return {}; const i = $('sg_hl'), v = i ? String(i.value || '').trim() : ''; return { hl: v === '' ? td1HlSug() : Math.max(0, Math.min(99, num(v))) } }
-function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug()) }
+/* td2 (owner, 2026-12-17): the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
+   count says so clearly — the healings are then charged nothing */
+function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip) || {}; return (String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : 0) || CL15_HP() } catch (e) { return 0 } }
+function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug());
+  let m = $('td2HlW'); const need = !w.hidden && !td1HlP(); if (!need) { if (m) m.remove(); return }
+  if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { const i = $('sg_hl'); if (i) i.value = ''; td1HlPaint() } catch (e) { } return r } }
 document.addEventListener('click', e => { if (SURG && e.target.closest && e.target.closest('#sgSheet,#sgBody,[data-imp],[data-ht]')) setTimeout(() => { try { td1HlPaint() } catch (x) { } }, 0) }, true);
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); } });

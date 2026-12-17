@@ -3256,7 +3256,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
 /* td1 (owner, 2026-12-14): a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
-const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()}catch(e){return ''}};/* td1: the surgeon of the surgery-day sheet */
+const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||SURGEON()}catch(e){return ''}};/* td2: nobody named = the default surgeon *//* td1: the surgeon of the surgery-day sheet */
 const AOX_BR=['it','ko'];
 const aoxIn=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&SEC.aox&&(qty(s,SEC.aox)||chipSel(s)))}catch(e){return false}};
 const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>AOX_BR.includes(b.k)):BRANDS;
@@ -3265,7 +3265,7 @@ const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const SECTIONS=[
- {id:'ext',t:'کشیدن دندان',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
+ {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
  {id:'gbr',t:'جراحی GBR',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14,both:true},
  {id:'sin',t:'سینوس لیفت',kind:'items',price:'items',two:true,items:[{k:'o',l:'سینوس باز',type:'chips',o:['چپ','راست'],pk:'sin_o'},{k:'c',l:'سینوس بسته',type:'chips',o:['چپ','راست'],pk:'sin_c'}],excl:{'o:راست':'c:راست','c:راست':'o:راست','o:چپ':'c:چپ','c:چپ':'o:چپ'}},
@@ -3500,7 +3500,7 @@ const SOLO=['imp','ovd','aox','sub'];
 /* asstSel: base + arc5 (archive/arc5-paper-file-each-treatment.js: a paper file gets its date / performer head) + m9 (surgery/no-per-section-assistant-menu.js: no per-section menu on the surgery day) */
 /* cl15 #10 (owner, 2026-12-12): no «پزشک دستیار امروز» on the surgery day; every treatment section (not implants / All on X / overdenture /
    subperiosteal) has its own assistant menu, chosen by the assistants, required on save. Paper files (SURG.arc) keep their old head. */
-function cl15SecAsst(x){const v=(SURG.sa||{})[x.id]||'';return `<span class="sgasw cl15as${v?'':' cl15need'}"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش"><option value="">دستیار این بخش؟</option>${ASSTS().map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>دستیار: ${esc(n)}</option>`).join('')}</select></span>`}
+function cl15SecAsst(x){const v=(SURG.sa||{})[x.id]||'';return `<span class="sgasw cl15as"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش (خالی = جراح)"><option value="">بدون دستیار (جراح)</option>${ASSTS().map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>دستیار: ${esc(n)}</option>`).join('')}</select></span>`}
 function asstSel(x){if (x && m9On(x.id)) return cl15SecAsst(x);if(SURG&&SURG.arc)return arcSecHead(x);if(!SURG)return '';if(SOLO.includes(x.id))return `<span class="sgdoc">جراح: ${esc(SURG.arc?($('sg_by').value.trim()||'—'):SURGEON())}</span>`;if(!SURG.asst)return cl15SecAsst(x);const v=SURG.sa[x.id]||SURG.asst,v2=SURG.sa2[x.id];
   const opts=(cur,lbl)=>ASSTS().map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${lbl}${esc(n)}</option>`).join('');
   return `<span class="sgasw"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش">${opts(v,'دستیار: ')}</select>${v2!==undefined?`<select class="sgas" data-sgasst2="${x.id}" title="دستیار دوم"><option value="">✕ حذف دستیار دوم</option>${opts(v2,'دستیار ۲: ')}</select>`:`<button type="button" class="sgadd" data-sga2="${x.id}" title="افزودن دستیار دوم">+</button>`}</span>`}
@@ -4728,9 +4728,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const needA=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(SURG.arc){const needA0=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(needA0&&!SURG.asst){m.textContent='پزشک دستیار امروز را از بالای صفحه انتخاب کنید.';$('sgAsst').scrollIntoView({behavior:'smooth',block:'center'});return}}
-  else{/* cl15 #10: every used treatment section needs its own assistant */
-  const noA=SECTIONS.filter(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x)&&!((SURG.sa||{})[x.id]||SURG.asst));/* an assistant kept from an older draft still counts */
-  if(noA.length){m.textContent='پزشک دستیار این بخش‌ها را انتخاب کنید: '+noA.map(x=>x.t).join('، ');const el=document.querySelector(`[data-sgasst="${noA[0].id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus()}return}}
+  /* td2 (owner, 2026-12-17; replaces cl15 #10's «choose the assistant»): a section without an assistant is the surgeon's (default دکتر علوی‌کیا) */
   const keys=impKeys(),sel=keys.map(o=>o.k);
   const miss=sel.filter(k=>!(SURG.imp[k]&&SURG.imp[k].b&&SURG.imp[k].d&&SURG.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
@@ -8468,7 +8466,7 @@ const P5={teeth:[],unc:[],imp:{},plan:'',kind:''};
 const p5Units=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
 function p5ULbl(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live SURG */
-function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||''/* td1: a unit without a «قلم پزشک» mark is the surgeon's (server: surgery/024) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
+function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit without a «قلم پزشک» mark is the surgeon's (server: surgery/024) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
 function p5WhoTxt(ses,x){const w=p5Who(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>p5ULbl(x,k)).join('، ')).join(' — ')}
 /* surgery form, per-tooth doctor row. p5SplitHTML: the pa5 base was replaced by pl9 (consultant/pl9-implant-pontic-never-same.js, (5) doctor per tooth)
    and wrapped by m9 (surgery/no-per-section-assistant-menu.js: on the surgery day, sections m9On() shows one short line «کدام پزشک کدام دندان» instead) */
@@ -11891,7 +11889,7 @@ document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&
   const i = A6CAT.findIndex(x => x.k === 'ext'); if (i >= 0) { const e = A6CAT[i]; e.t = 'کشیدن دندان ۱'; e.g = 'extg'; /* group key ≠ treatment key 'ext' */
     const mk = n => ({ k: 'ext' + n, t: 'کشیدن دندان ' + ['', '۱', '۲', '۳'][n], s: 'R', g: 'extg', m: 't', p: e.p });
     A6CAT.splice(i + 1, 0, mk(2), mk(3)); A6C.ext2 = A6CAT[i + 1]; A6C.ext3 = A6CAT[i + 2]; }
-  A6G.extg = 'کشیدن دندان';
+  A6G.extg = 'نسج سخت (کشیدن دندان)'; /* td2: accounting «نسج سخت 1» */
   A6CAT.forEach(x => { if (x.g === 'hard') x.hid = 1 });
 })();
 { const _b = a6ListBtns; a6ListBtns = function (side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return _b.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } } }
@@ -14768,7 +14766,7 @@ const svcs=()=>(M.d.svc||[]).filter(s=>s.active!==0);
 const grp=()=>{const B=M.d.brandSvc||[],S=svcs(),isB=s=>B.some(n=>normN(n)===normN(s.name));return [['جراحی ایمپلنت به تفکیک برند',S.filter(isB).sort((a,b)=>B.findIndex(n=>normN(n)===normN(a.name))-B.findIndex(n=>normN(n)===normN(b.name)))]].concat(['s','p','o'].map(c=>[CAT[c],S.filter(s=>!isB(s)&&(s.cat||'o')===c)])).filter(g=>g[1].length)};
 function sheet(){return mkSheet('m43Sh','<div id="m43Body"></div>')}
 function tabs(){return `<div class="seg" role="group" aria-label="بخش" style="margin:10px 0"><button type="button" data-m43t="exc" aria-pressed="${M.tab==='exc'}">سهم هر پزشک</button><button type="button" data-m43t="price" aria-pressed="${M.tab==='price'}">تعرفه‌ی بیمار</button><button type="button" data-m43t="share" aria-pressed="${M.tab==='share'}">سهم مشترک (اختیاری)</button></div>`}
-function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic';
+function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic'&&normN(s.name)!==normN('پوینتیک');/* td2: the pontic is clinic income with a share the manager sets */
   if(clinic)return `<tr><td>${esc(s.name)}</td><td class="num">${Number(s.price)?fa(Number(s.price)):'—'}</td><td colspan="3"><small class="note">خدمت کلینیک؛ سهم پزشک ندارد</small></td></tr>`;
   const hint=payee==='*'?(r?'':'<small class="note">بدون قاعده؛ مبلغ قبلی هر پزشک می‌ماند</small>'):(r?'':def?`<small class="note">طبق همه: ${def.mode==='p'?fa(def.val)+'٪':fa(def.val)} = ${fa(amtOf(def,s.price))}</small>`:`<small class="note">الان: ${fa(feeOf(s.id,payee))}</small>`);
   const out=r?fa(amtOf(r,s.price)):(payee==='*'?'—':fa(feeOf(s.id,payee)));
@@ -16725,7 +16723,12 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
 const td1HlOn = () => !!(SURG && SURG.rec && ((SURG.rec.h && SURG.rec.h.iOnly) || (SURG.rec.s && SURG.rec.s._io)));
 function td1HlSug() { try { return Object.values(SURG.imp || {}).filter(m => m && (m.ht || 'heal') === 'heal').length } catch (e) { return 0 } }
 function td1HlSes() { if (!td1HlOn()) return {}; const i = $('sg_hl'), v = i ? String(i.value || '').trim() : ''; return { hl: v === '' ? td1HlSug() : Math.max(0, Math.min(99, num(v))) } }
-function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug()) }
+/* td2 (owner, 2026-12-17): the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
+   count says so clearly — the healings are then charged nothing */
+function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip) || {}; return (String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : 0) || CL15_HP() } catch (e) { return 0 } }
+function td1HlPaint() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(td1HlSug());
+  let m = $('td2HlW'); const need = !w.hidden && !td1HlP(); if (!need) { if (m) m.remove(); return }
+  if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { const i = $('sg_hl'); if (i) i.value = ''; td1HlPaint() } catch (e) { } return r } }
 document.addEventListener('click', e => { if (SURG && e.target.closest && e.target.closest('#sgSheet,#sgBody,[data-imp],[data-ht]')) setTimeout(() => { try { td1HlPaint() } catch (x) { } }, 0) }, true);
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); } });

@@ -163,9 +163,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const needA=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(SURG.arc){const needA0=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(needA0&&!SURG.asst){m.textContent='پزشک دستیار امروز را از بالای صفحه انتخاب کنید.';$('sgAsst').scrollIntoView({behavior:'smooth',block:'center'});return}}
-  else{/* cl15 #10: every used treatment section needs its own assistant */
-  const noA=SECTIONS.filter(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x)&&!((SURG.sa||{})[x.id]||SURG.asst));/* an assistant kept from an older draft still counts */
-  if(noA.length){m.textContent='پزشک دستیار این بخش‌ها را انتخاب کنید: '+noA.map(x=>x.t).join('، ');const el=document.querySelector(`[data-sgasst="${noA[0].id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus()}return}}
+  /* td2 (owner, 2026-12-17; replaces cl15 #10's «choose the assistant»): a section without an assistant is the surgeon's (default دکتر علوی‌کیا) */
   const keys=impKeys(),sel=keys.map(o=>o.k);
   const miss=sel.filter(k=>!(SURG.imp[k]&&SURG.imp[k].b&&SURG.imp[k].d&&SURG.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
