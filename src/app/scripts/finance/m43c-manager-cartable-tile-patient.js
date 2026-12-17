@@ -16,7 +16,7 @@ const svcs=()=>(M.d.svc||[]).filter(s=>s.active!==0);
 const grp=()=>{const B=M.d.brandSvc||[],S=svcs(),isB=s=>B.some(n=>normN(n)===normN(s.name));return [['جراحی ایمپلنت به تفکیک برند',S.filter(isB).sort((a,b)=>B.findIndex(n=>normN(n)===normN(a.name))-B.findIndex(n=>normN(n)===normN(b.name)))]].concat(['s','p','o'].map(c=>[CAT[c],S.filter(s=>!isB(s)&&(s.cat||'o')===c)])).filter(g=>g[1].length)};
 function sheet(){return mkSheet('m43Sh','<div id="m43Body"></div>')}
 function tabs(){return `<div class="seg" role="group" aria-label="بخش" style="margin:10px 0"><button type="button" data-m43t="exc" aria-pressed="${M.tab==='exc'}">سهم هر پزشک</button><button type="button" data-m43t="price" aria-pressed="${M.tab==='price'}">تعرفه‌ی بیمار</button><button type="button" data-m43t="share" aria-pressed="${M.tab==='share'}">سهم مشترک (اختیاری)</button></div>`}
-function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic';
+function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic'&&normN(s.name)!==normN('پوینتیک');/* td2: the pontic is clinic income with a share the manager sets */
   if(clinic)return `<tr><td>${esc(s.name)}</td><td class="num">${Number(s.price)?fa(Number(s.price)):'—'}</td><td colspan="3"><small class="note">خدمت کلینیک؛ سهم پزشک ندارد</small></td></tr>`;
   const hint=payee==='*'?(r?'':'<small class="note">بدون قاعده؛ مبلغ قبلی هر پزشک می‌ماند</small>'):(r?'':def?`<small class="note">طبق همه: ${def.mode==='p'?fa(def.val)+'٪':fa(def.val)} = ${fa(amtOf(def,s.price))}</small>`:`<small class="note">الان: ${fa(feeOf(s.id,payee))}</small>`);
   const out=r?fa(amtOf(r,s.price)):(payee==='*'?'—':fa(feeOf(s.id,payee)));

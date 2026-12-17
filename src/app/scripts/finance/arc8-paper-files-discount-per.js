@@ -5,7 +5,7 @@
   const i = A6CAT.findIndex(x => x.k === 'ext'); if (i >= 0) { const e = A6CAT[i]; e.t = 'کشیدن دندان ۱'; e.g = 'extg'; /* group key ≠ treatment key 'ext' */
     const mk = n => ({ k: 'ext' + n, t: 'کشیدن دندان ' + ['', '۱', '۲', '۳'][n], s: 'R', g: 'extg', m: 't', p: e.p });
     A6CAT.splice(i + 1, 0, mk(2), mk(3)); A6C.ext2 = A6CAT[i + 1]; A6C.ext3 = A6CAT[i + 2]; }
-  A6G.extg = 'کشیدن دندان';
+  A6G.extg = 'نسج سخت (کشیدن دندان)'; /* td2: accounting «نسج سخت 1» */
   A6CAT.forEach(x => { if (x.g === 'hard') x.hid = 1 });
 })();
 { const _b = a6ListBtns; a6ListBtns = function (side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return _b.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } } }
