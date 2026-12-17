@@ -1703,6 +1703,9 @@
    "file": "app/scripts/surgery/td1-healing.js"
   },
   {
+   "file": "app/scripts/surgery/td2-gbr.js"
+  },
+  {
    "raw": "</script>\n</body>\n</html>\n"
   }
  ]

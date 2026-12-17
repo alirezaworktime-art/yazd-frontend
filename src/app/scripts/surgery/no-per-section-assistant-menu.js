@@ -17,7 +17,7 @@ const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s &
     const n = m9Who(x.id, k[1]); if (!n) return m; const col = m9Col(n); return o.replace(/class="/, 'class="m9w ').replace(/^<button\b/, `<button style="--c:${col}"`).replace(/title="[^"]*"/, '') .replace(/>$/, ` title="${esc(n)}">`) + inner + `<i class="m9d">${esc(m9Ini(n))}</i>` + c }) } catch (e) { } return h } }
 /* the pen row on top of the open treatments */
 function m9Bar() { const box = $('surgSecs'); if (!box || !SURG) return; const old = $('m9Pen'); if (old) old.remove(); if (SURG.arc) return; /* cl15 #10: shown without «پزشک دستیار امروز» too */
-  const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id)); if (!any) return; const p = m9Pen();
+  const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id) && x.id !== 'gbr'); /* td2: GBR has its own «چند تا با کدام پزشک» */ if (!any) return; const p = m9Pen();
   box.insertAdjacentHTML('afterbegin', `<div class="m9pen" id="m9Pen"><small>قلم پزشک: پزشک را بزنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار بزنید (پیش‌فرض: ${esc(SURG.asst || 'دستیار همان بخش')})</small><div class="chips">${m9Docs().map(n => `<button type="button" class="chip" data-m9pen="${esc(n)}" style="--c:${m9Col(n)}" aria-pressed="${n === p}"><i></i>${esc(n)}</button>`).join('')}</div></div>`) }
 { const _r = renderSurg; renderSurg = function () { const r = _r.apply(this, arguments); try { m9Bar() } catch (e) { } return r } }
 { const _r = reSec; reSec = function (id) { const r = _r.apply(this, arguments); try { if (SURG && !$('m9Pen')) m9Bar() } catch (e) { } return r } }

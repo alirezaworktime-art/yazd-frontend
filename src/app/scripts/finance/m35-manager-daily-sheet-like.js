@@ -2,7 +2,7 @@
 /* ---------- m35 (owner, 2026-11-16): manager «گزارش پزشکان» (daily sheet like the clinic's Excel, work in detail, per doctor with the amount to pay),
    drug tracking code at discharge, per-level paper-file tariffs. ---------- */
 const DR = { pk: 't', per: null, tab: 'day', doc: '', d: null, busy: false, map: null };
-const DR_ORDER = ['GBR 1', 'GBR 2', 'اصلاحیه', 'آلوئولوپلاستی', 'آنکاوری', 'بستن هیلینگ', 'پوینتیک', 'تحویل پایه', 'چسب مجدد', 'خرید ژل', 'سدیشن 1', 'سینوس باز 1', 'سینوس بسته', 'کشیدن بخیه', 'متفرقه', 'معاینه', 'نسج سخت 1', 'هزینه جراحی ایتالیایی', 'هزینه جراحی کره ای', 'هزینه هلینگ', 'قالبگیری پایه', 'قالبگیری پوینتیک', 'نسج سخت 2', 'امتحان رزین', 'وضعیت بخیه', 'دندان عقل', 'دندان نهفته', 'ممبران'];
+const DR_ORDER = ['GBR 1', 'GBR 2', 'GBR ستاره‌دار', 'اصلاحیه', 'آلوئولوپلاستی', 'آنکاوری', 'بستن هیلینگ', 'پوینتیک', 'تحویل پایه', 'چسب مجدد', 'خرید ژل', 'سدیشن 1', 'سینوس باز 1', 'سینوس بسته', 'کشیدن بخیه', 'متفرقه', 'معاینه', 'نسج سخت 1', 'هزینه جراحی ایتالیایی', 'هزینه جراحی کره ای', 'هزینه هلینگ', 'قالبگیری پایه', 'قالبگیری پوینتیک', 'نسج سخت 2', 'امتحان رزین', 'وضعیت بخیه', 'دندان عقل', 'دندان نهفته', 'ممبران'];
 const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 (function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
