@@ -16,7 +16,7 @@ let PYF={kind:'cash',part:'s'};
 /* pfPays: base + arc6 (payment date) + ux6 (ux6PayWrap) + pl10 (referral without settlement) + m12 («مغایرت» banner) */
 function pfPays(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=ROLE==='consultant'||ROLE==='accountant'||ROLE==='staff',td=tDay();let pt={};try{pt=payText(PV(r,1),effBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${fa(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
-  let dsc=0;try{const T0=totals(PV(r,1)),sg=(r.brand==='ref'?Math.min(...brandsFor(PV(r,1)).map(b=>T0.surg[b.k])):T0.surg[r.brand]);dsc=discAmt(r,sg)}catch(e){}/* cl15 #9: surgery part only */
+  let dsc=0;try{const T0=totals(PV(r,1)),sg=T0.surg[effBrand(PV(r,1))];dsc=discAmt(r,sg)}catch(e){}/* cl15 #9: surgery part only */
   let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+fa(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
   if(N.bounce)h+=`<div class="banner">چک برگشتی: ${money(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${money(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;

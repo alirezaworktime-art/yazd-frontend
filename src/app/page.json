@@ -1703,6 +1703,12 @@
    "file": "app/scripts/surgery/td1-healing.js"
   },
   {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/reception/td2d-edit-intake.js"
+  },
+  {
    "raw": "</script>\n</body>\n</html>\n"
   }
  ]

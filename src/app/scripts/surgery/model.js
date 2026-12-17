@@ -4,7 +4,10 @@ const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ا
 const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()}catch(e){return ''}};/* td1: the surgeon of the surgery-day sheet */
 const AOX_BR=['it','ko'];
 const aoxIn=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&SEC.aox&&(qty(s,SEC.aox)||chipSel(s)))}catch(e){return false}};
-const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>AOX_BR.includes(b.k)):BRANDS;
+/* td2 #3 (owner, 2026-12-17): All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
+   then Italian and Korean are both offered and priced. An older plan that already chose Korean keeps Korean. */
+const aoxKoOk=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
+const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&aoxKoOk(r))):BRANDS;
 const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
