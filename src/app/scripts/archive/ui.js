@@ -138,7 +138,7 @@ function renderSd(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=docum
       <div class="sdc">
       ${row(rx,'نسخه و دستورات بعد از جراحی به بیمار داده شد',rx?'':'از قالب پزشک، داروها و دستورات داده‌شده را تیک بزنید و ثبت کنید؛ چاپ لازم نیست.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'ثبت دوباره':'ثبت تحویل نسخه'}</button>`)}
       ${row(care,'مراقبت‌ها شفاهی توضیح داده شد',`<label class="pwshow" style="margin:0"><input type="checkbox" data-sdcare="${esc(x.id)}"${care?' checked':''}> توضیح دادم</label>`)}
-      ${row(!st,st?'تسویه‌ی اختلاف هزینه مانده است':'حساب جراحی تسویه است',st?'در روز جراحی کاری بیشتر یا کمتر از طرح انجام شده.':'',st?`<button class="btn sm" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>`:'')}
+      ${row(!st,st?'تسویه‌ی اختلاف هزینه مانده است':x.owe>0?'اختلاف هزینه‌ی جراحی ندارد':'حساب جراحی تسویه است',st?'در روز جراحی کاری بیشتر یا کمتر از طرح انجام شده.':'',st?`<button class="btn sm" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>`:'')}
       ${row(nx||cont,cont?'جلسه‌ی بعدی جراحی: در «نوبت جراحی» نوبت بدهید':nx?'نوبت چکاپ و کشیدن بخیه ساخته شد':'نوبت چکاپ یا بخیه ثبت نشده',nx&&!cont?'ساعتش را از «چکاپ و بخیه» در روز موعد تعیین کنید.':'',!nx&&!cont?`<button class="btn sm" type="button" data-sdbk="${esc(x.id)}" data-sdn="${esc(x.name)}" data-sdp="${esc(x.phone||'')}">+ نوبت بخیه</button>`:'')}
       </div>
       ${fxSdRow(x)}
