@@ -749,9 +749,6 @@
    "file": "app/scripts/prosthesis/ponly-prosthesis-only-patients-abutment.js"
   },
   {
-   "file": "app/scripts/lab/lab3-one-click-uses-existing.js"
-  },
-  {
    "file": "app/scripts/prosthesis/psess-full-read-only-file.js"
   },
   {
@@ -938,18 +935,6 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/surgery/msg2.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/gd2.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/finance/nt2.js"
   },
   {
@@ -1022,31 +1007,7 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/plan/pk5-phone-layout-css-only.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/pk7-css-only.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/core/q1-marker-only-layout-change.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/plan/q2-sum-each-brand-qty.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/prosthesis/q3-all-x-classic-prosthesis.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1089,18 +1050,6 @@
   },
   {
    "file": "app/scripts/finance/q10-accounts-k70-k700-k10.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/inventory/a17-server-only-paper-file.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/archive/a18-path-bar-paper-files.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1167,12 +1116,6 @@
   },
   {
    "file": "app/scripts/finance/save-every-cheque-needs-amount.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/archive/m13-every-leave-without-saving.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1262,12 +1205,6 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/ui/m30-test-published-version-lab.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/surgery/m31-before-surgery-part-goes.js"
   },
   {
@@ -1334,12 +1271,6 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/m41b-paper-file-earlier-payments.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/manager/m42-staff-accounts-person-several.js"
   },
   {
@@ -1352,19 +1283,7 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/archive/m42c-floating-save-bar-no.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/surgery/m42d-surgery-day-cartable-sessions.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/surgery/m42e-server-only-surgery-session.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1400,12 +1319,6 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/core/m43e-doctor-shares-entered-per.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/manager/m43f-manager-new-name-chosen.js"
   },
   {
@@ -1430,19 +1343,7 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/surgery/m45b-patient-can-discharged-any.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/surgery/m46a-reception-confirmed-patient-waiting.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/m46b-reception-sheet-which-plan.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1520,19 +1421,7 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/reception/m53b-server-only-reception-tasks.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/finance/m54a-second-audit.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/consultant/m54b-settlement-surgery-cost-difference.js"
   },
   {
    "raw": "</script>\n<script>"

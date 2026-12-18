@@ -9366,8 +9366,6 @@ function l4Info(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},imp=implantsOf(j)
     h=h.replace('<div class="grp"><span>دندان‌ها',blk+'<div class="grp"><span>دندان‌های این سفارش').replace(' (ایمپلنتی در جلسات جراحی ثبت نشده؛ در توضیح بنویسید)',' (اول پایه و پونتیک را تعیین کنید)');return h}})();
 (function(){const _s=loSend;loSend=async function(t){if(PF&&!l4HasA(PF.j)){const m=$('loMsg');if(m){m.className='msg err';m.textContent='اول «تعیین پایه و پونتیک» را بزنید و پایه‌ها را روی چارت دندان مشخص کنید.'}return}return _s.apply(this,arguments)}})();
 
-/* ---------- lab3: one-click «انجام شد» uses the existing data-l2step handler ---------- */
-
 /* ---------- psess: «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
 const L5W={impr:'قالب‌گیری',rscr:'امتحان رزین پیچ‌شونده',rabt:'امتحان رزین اباتمنت',deliv:'تحویل روکش',other:'سایر'};
 /* L5: earlier initial value (null) replaced by the layer below, folded away */
@@ -12814,8 +12812,6 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   return p } }
 
 </script>
-<script>/* ---------- msg2: توضیح پرونده‌ی جا مانده برای «جراح» هم (درخواست مالک ۱۸ آبان) — در روز جراحی و پرونده نشان داده می‌شود. ---------- */</script>
-<script>/* ---------- gd2: کادر «تخفیف کلی سهم کلینیک» زیر جدول هزینه‌ها (درخواست مالک ۱۸ آبان)؛ مبلغ آن با هر تغییر درمان‌ها تازه می‌شود. ---------- */</script>
 <script>/* ---------- nt2: توضیح با تاریخ، نویسنده و گیرنده (درخواست مالک ۱۸ آبان) — پرونده‌ی جا مانده: تاریخ، نویسنده و گیرنده همه دستی (اجباری)؛
    توضیح مرحله‌ها (طرح درمان، جراحی و…): تاریخ خودکار، نویسنده (اجباری) و گیرنده دستی. گیرنده‌ها: جراح، پزشک آنکاوری، پزشک پروتز، لابراتوار، پزشک طرح درمان، مشاور، منشی. ---------- */
 ['plan', 'cons', 'staff'].forEach(k => { A10T[k] = { plan: 'پزشک طرح درمان', cons: 'مشاور', staff: 'منشی' }[k] });
@@ -13125,20 +13121,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const _a=api;api=function(action,payload){try{if(action==='prosSess'&&payload&&L5&&PF&&PF.sess===L5){payload.ty=L5.work;payload.pt=Object.assign({},L5.pt||{});payload.redo=!!L5.redo&&!!PK4_TEETH[L5.work];payload.cem=L5.work==='cem'?L5.cem:'';payload.amt=L5.redo?0:(pk4N(L5.amt)||'')}}catch(e){}return _a.apply(this,arguments)}}
 /* the lab order after the session no longer needs a separate «تعیین پایه و پونتیک» when the teeth were marked here (the server stores the map from the session) */
 </script>
-<script>
-/* ---------- pk5: phone layout (CSS only; see css.css) ---------- */
-</script>
-<script>
-/* ---------- pk7 (CSS only) ---------- */
-</script>
-<script>/* ---------- q1: (marker only — layout change is in the HTML/CSS: quadrant order, sinus chip order, side labels) ---------- */
-</script>
 <script>/* ---------- q2: the sum of each brand (qty × unit price) is shown under its own brand input instead of one long line ---------- */
 function q2Paint(){try{if(typeof F==='undefined'||!F||SURG)return;const S=AS();document.querySelectorAll('small.q2sum').forEach(el=>{const x=SEC[el.dataset.q2s],s=S[el.dataset.q2s];if(!x||!s){el.innerHTML='';return}const q=qty(s,x),u=num((s.bp||{})[el.dataset.q2b]);el.innerHTML=q&&u?`${fa(q)} × ${fa(u)} = <b>${fa(q*u)}</b>`:''})}catch(e){}}
 {const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);q2Paint();return r}}
 
-</script>
-<script>/* ---------- q3: All on X classic — prosthesis = number of bases per jaw × per-base price (was per jaw) ---------- */
 </script>
 <script>/* ---------- q4: «فقط ایمپلنت» (reception tick): the doctor/consultant form hides the prosthesis sections (روکش، روکش موقت، پروتز All on X / ساب‌پریوستئال) and the consultant's prosthesis cash/cheque fields; only the surgery part is calculated (pl11 already zeroes the prosthesis part). ---------- */
 function q4Apply(){try{if(typeof F==='undefined'||!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const io=!!F.h.iOnly;
@@ -13293,11 +13279,6 @@ function q10Restore(){[['pype',typeof PYF!=='undefined'?PYF:null],['pcpe',typeof
   w.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===ch));w.insertAdjacentHTML('afterend',`<input class="q10other" maxlength="60" value="${esc(obj.payee===Q10_OTHER?'':obj.payee)}" placeholder="نام گیرنده‌ی چک را بنویسید" style="margin-top:6px">`)})}
 __onReady(()=>{document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))setTimeout(q10Restore,30)},true);
 document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.classList&&i.classList.contains('q10other')))return;const w=i.closest('.f,.fin1w')||i.parentElement;const ch=w&&w.querySelector('[data-pype],[data-pcpe]');if(!ch)return;const obj=ch.dataset.pype!==undefined?PYF:PC;if(obj)obj.payee=i.value.trim()||Q10_OTHER});});
-</script>
-<script>/* ---------- a17: (server-only) paper-file implants consume stock */
-</script>
-<script>/* ---------- a18: path bar of paper files — stages before the chosen «مرحله‌ی فعلی» and the paper lines (آنکاوری) count as done; the «مرحله‌ی بعدی» marker follows the chosen stage ---------- */
-/* (the a18 path-bar layer is merged into pathBar in reception/patch-ux.js) */
 </script>
 <script>/* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
 const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false };
@@ -13787,9 +13768,6 @@ function m12Deco() { clearTimeout(M12_T); M12_T = setTimeout(() => { try { const
 /* td1: typing the cash amount updates the sum line at once */
 __onReady(()=>{document.addEventListener('input', e => { if (e.target && e.target.id === 'pc_cash' && PC && PC.m12 && PC.m12.L) setTimeout(() => { try { m12SumUI() } catch (x) { } }, 0) });});
 </script>
-<script>/* ---------- m13: every «leave without saving?» dialog is just «تغییرات ذخیره شوند؟» بله / نه — بله saves, نه drops the changes and the record stays as it was (owner, 2026-11-11) ---------- */
-/* (m4Ask: this dialog replaced the m4 one; merged into surgery/what-unsaved-screen-now-who.js) */
-</script>
 <script>/* ---------- m14: manager settings ↔ accounting — a name added here goes to the settings lists and the finance payees; doctor shares (the accountant's table) and the accounting patient tariff are edited here; services without a tariff are marked; CT scan and anaesthesia (paper file) get tariff fields (owner, 2026-11-11) ---------- */
 let M14 = null, M14_WHO = '';
 const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی'];
@@ -14115,11 +14093,6 @@ __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
   try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;fxArcOpen(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});
 
-</script>
-<script>
-/* ---------- m30 (owner, 2026-11-14, test of the published version): (1) the lab «بررسی وضعیت» answer is information, not an error — shown as a normal toast; (2) the patient file of a
-   paper file says which sub-stage («معاینه» / «پیگیری») the patient is waiting for and when, and the months of «کاشت مجدد» ---------- */
-/* (1) alertMsg: the «#…» information toast is now part of the single definition in pdf/confirm-flow.js */
 </script>
 <script>
 /* ---------- m31 (owner, 2026-11-16, before the surgery part goes live): surgery sheet — (1) a «فیل اولیه» entry in the treatment list: tap it, tap the tooth, and the implant window opens
@@ -14815,9 +14788,6 @@ __onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOM
 window.m41={tick};
 })();
 </script>
-<script>/* ---------- m41b (owner, 2026-11-17): paper file — earlier payments above the cost after discount show the patient in credit (as the server now stores),
-   unless the file says «حساب تسویه است» or gives a remaining debt. ---------- */
-</script>
 <script>/* ---------- m42 (owner, 2026-11-17): staff accounts — (1) a person with several roles picks the cartable after login and may switch later;
    (2) the manager ticks several roles for one account; (3) the manager switches the shared password of a cartable off / on. ---------- */
 (function(){
@@ -14939,7 +14909,6 @@ const planAt=j=>{let at=j.updatedAt||j.queuedAt||j.createdAt;if(j.lost&&j.lost.a
 window.m42b={cmList};
 })();
 </script>
-<script>/* ---------- m42c (2026-11-17): the floating save bar no longer flickers off when the save row is followed by a short block (paper file on phones): its own padding is not counted and the row may sit up to 400px above the last screen. ---------- */</script>
 <script>/* ---------- m42d (owner, 2026-11-17): surgery-day cartable — the sessions recorded today are listed with «ویرایش جلسه»; the surgery sheet opens
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 (function(){
@@ -14973,8 +14942,6 @@ try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgEdit:'ویرایش جل�
 __onReady(()=>{try{if(ROLE==='surgery')setTimeout(()=>load(true),1500)}catch(e){}});
 window.m42d={load,startEdit,state:()=>M};
 })();
-</script>
-<script>/* ---------- m42e (2026-11-17): server only — a surgery session with a tablet time in the future or older than 7 days is dated by the server clock. ---------- */
 </script>
 <script>/* ---------- m43a (owner, 2026-11-17): «موارد خاص» in the implant row are priced by their own brand — each special tooth × the tariff of its brand group
    (e.g. Root), the other implants × the tariff of the plan's brand. Before, the special rows were text only and every implant was priced with one brand.
@@ -15219,7 +15186,6 @@ const f2Txt=f=>[f.b,f.sys].filter(Boolean).join(' ')+` · Ø${f.d} × L${f.l}`;
 window.m44a={state:()=>M,f2Txt};
 })();
 </script>
-<script>/* ---------- m43e (owner, 2026-11-17): doctor shares are entered per doctor first ---------- */</script>
 <script>/* ---------- m43f (owner, 2026-11-17): manager «تنظیمات» → «پزشکان، کارکنان، سهم پزشک…»: the new name is chosen from the personal accounts of the
    clinic (the people the manager already defined) instead of being typed; «نام دیگر…» still allows typing. The role box follows the account. ---------- */
 (function(){
@@ -15340,9 +15306,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
 window.m45a={dups,gdRow};
 })();
 </script>
-<script>/* ---------- m45b (owner, 2026-11-17): a patient can be discharged at any time after the last surgery session — the 60-day limit is removed (reception
-   list, the discharge itself and its checks). Prosthesis work still starts by itself after day 60 if the patient was never discharged. ---------- */
-</script>
 <script>/* ---------- m46a (owner, 2026-11-17): (1) reception — a confirmed patient waiting for a surgery appointment («نوبت جراحی» in the work list) can be sent
    straight to the surgery cartable, without booking an appointment: «ارجاع مستقیم به جراحی». The usual checks of the referral stay (payment gate,
    «plan not chosen yet» and «brand not chosen yet» sheets). (2) surgery sheet and patient file — the implant brand of the patient is written at the
@@ -15369,10 +15332,6 @@ function brandLine(r){try{if(!r||!r.s||!r.s.imp)return '';const used=qty(r.s.imp
     const t=el&&brandLine(fromDoc(PF.id,PF.j.data||{}));if(el&&t)el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46b">${esc(t)}</p>`)}}}catch(e){}return out}}
 window.m46a={brandLine};
 })();
-</script>
-<script>/* ---------- m46b (owner, 2026-11-17): reception — the «طرح درمان بیمار» sheet (which plan did the patient choose?) now shows what every plan
-   contains: its treatments with the tooth chart, the same summary the surgeon sees, under each plan's name. Before, only the cost stood there. ---------- */
-/* merged into q7PlanSheet (plan/q7-when-consultant-picks-one.js) */
 </script>
 <script>/* ---------- m46c (owner, 2026-11-17): surgery sheet «سایر خدمات» (was «سایر درمان‌ها») — for work nobody expected, so the session never stops:
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
@@ -15729,8 +15688,6 @@ try { Object.assign(TLBL, { stuckq: ['بیمار از روزهای قبل در �
   nodis: ['پروتز شروع شد؛ ترخیص یا تسویه‌ی جراحی مانده', 'برای این بیمار کار پروتز ثبت شد ولی ترخیص یا تسویه‌ی اختلاف هزینه‌ی جراحی انجام نشده است. تعیین تکلیف کنید.'] });
   Object.assign(TGRP, { stuckq: 'fl', stucks: 'sg', nodis: 'fl' }) } catch (e) { }
 </script>
-<script>/* ---------- m53b (owner, 2026-11-18): server only (the reception tasks of m53a are tidied up) ---------- */
-</script>
 <script>/* ---------- m54a (owner, 2026-11-18) — second audit:
    patient file: card «مشخصات تکمیلی» (gender, birth date, second phone, address, job, insurance, SMS consent; smoking, anticoagulant, bisphosphonate,
    breast-feeding; cheque owner / guarantor; warranty; satisfaction; complaint), red alerts for every role, «بستن پرونده» with a reason;
@@ -15808,10 +15765,6 @@ function m54Ask(tk) { return new Promise(res => { const O = tk.kind === 'pweek' 
   try { if (action === 'queueAdd' && M54.pend && payload && payload.id && r && r.ok !== false) { const x = M54.pend; M54.pend = null; const b = $('m54Rc'); if (b) b.textContent = 'مشخصات تکمیلی…'; _a('m54Pat', { id: payload.id, op: 'set', x, by: (($('rc_asst') || {}).value || '') }).catch(e2 => toast('مشخصات تکمیلی ذخیره نشد: ' + e2.message, 1)) }
     if (action === 'surgSave' && M54.sx && payload && payload.id === M54.sx.id && r && r.ok !== false && r.n) { const x = M54.sx.x; M54.sx = null; _a('m54Surg', { id: payload.id, n: r.n, x, by: (payload.session || {}).by || '' }).catch(e2 => toast('ثبت تکمیلی جراحی ذخیره نشد: ' + e2.message, 1)) } } catch (e) { }
   return r } }
-</script>
-<script>/* ---------- m54b (owner, 2026-11-18): the settlement of a surgery cost difference is in reception's cartable only; the consultant's cartable no longer
-   lists these patients (server) and its counter is gone (page anchor). The consultant can still open the settlement from the archive or the
-   patient file («رایگان» stays there). ---------- */
 </script>
 <script>/* ---------- m54c (owner, 2026-11-18): the extra fields of m54a are not needed — taken away: the «مشخصات تکمیلی» card and sheet (patient file and
    reception form), the medical alerts (file and surgery day), cheque owner / warranty / satisfaction / complaint, and «ثبت تکمیلی جراحی».
