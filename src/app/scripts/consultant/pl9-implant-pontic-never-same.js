@@ -42,7 +42,13 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 const PL9D = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
 /* sectionHTML, the three pl9 layers in one wrapper (run order kept): (5) keep the per-tooth doctors across a redraw (before + after the call),
    (9) anesthesia / sedation chips and prices (only x.id 'anes'); the old (8) GBR counter per tooth: replaced by td2 (surgery/td2-gbr.js) */
-
+{ const _s = sectionHTML; sectionHTML = function (x) { try { if (SURG) { SURG.pl9st = SURG.pl9st || {}; if (SURG.st && SURG.st[x.id] && !SURG.pl9st[x.id]) SURG.pl9st[x.id] = Object.assign({}, SURG.st[x.id]) } } catch (e) { }
+  let h = _s.apply(this, arguments);
+  /* (9) */ try { if (x.id === 'anes') { const s = AS()[x.id]; const on = k => !!Object.keys(s.isel || {}).some(z => s.isel[z] && z.startsWith(k + ':'));
+      const ch = `<div class="chips pl9an" role="group" aria-label="نوع">${x.items.map(it => `<button type="button" class="chip" data-pl9an="${it.k}" aria-pressed="${on(it.k)}">${it.l}</button>`).join('')}</div>`;
+      const pr = SURG ? '' : `<div class="fields">${x.items.map(it => `<label class="f">قیمت ${it.l}<input class="price" inputmode="numeric" data-ip="anes" data-ik="${it.k}" value="${esc(s.ip[it.k] || '')}"></label>`).join('')}</div>`;
+      h = h.replace('</h2>', '</h2>' + ch); if (!SURG) { h = h.replace(/<label class="f">قیمت<input id="pr_anes"[^>]*><\/label>/, m0 => (num(s.price) && !x.items.some(it => on(it.k))) ? m0 : ''); const i = h.lastIndexOf('<div class="calc" id="calc_anes">'); if (i >= 0) h = h.slice(0, i) + pr + h.slice(i) } } } catch (e) { }
+  /* (5) */ try { if (SURG && SURG.pl9st && SURG.pl9st[x.id]) { SURG.st = SURG.st || {}; SURG.st[x.id] = SURG.pl9st[x.id] } } catch (e) { } return h } }
 /* p5SplitHTML and p5St of (5): merged into surgery/pa5-assistant-per-tooth-non.js */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !SURG) return;
   if (t.dataset.pl9b) { e.stopImmediatePropagation(); const id = t.dataset.pl9b; SURG.pl9b = SURG.pl9b || {}; SURG.pl9b[id] = SURG.pl9b[id] === t.dataset.n ? '' : t.dataset.n; reSec(id); return }

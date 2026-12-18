@@ -8,7 +8,7 @@
   A6G.extg = 'نسج سخت (کشیدن دندان)'; /* td2: accounting «نسج سخت 1» */
   A6CAT.forEach(x => { if (x.g === 'hard') x.hid = 1 });
 })();
-
+{ const _b = a6ListBtns; a6ListBtns = function (side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return _b.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } } }
 /* (1) discount per treatment line */
 const A8_K = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
 const a8Base = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));

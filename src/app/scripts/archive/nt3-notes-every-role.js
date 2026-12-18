@@ -11,7 +11,10 @@ const NT3_CART = { staff: 'پذیرش', doctor: 'طرح درمان', consultant:
 function nt3Cart(r) { return 'کارتابل ' + (NT3_CART[r] || ROLE_LBL[r] || r) }
 var NT3 = { n: {}, at: {}, busy: false, again: false };
 /* (2) the writer box */
-
+{ const _o = ntOpen; ntOpen = async function (plan, o) { const r = await _o.apply(this, arguments);
+  try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
+  try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
+  return r } }
 /* (3) the card button and its count */
 function nt3Btn(id, name) { return `<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name || '')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name || 'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>` }
 function nt3Paint(b) { const n = NT3.n[b.dataset.nt3], c = b.querySelector('.nt3c'); const v = n ? ' (' + fa(n) + ')' : ''; if (c && c.textContent !== v) c.textContent = v; b.classList.toggle('has', !!n) }

@@ -29,7 +29,7 @@ function mrMonths(from,to){return i2Months(from,to)}
 function mrByMon(rows,from,to,fields){const M={};rows.forEach(r=>{const k=i2Mon(r.day),x=M[k]||(M[k]={mon:k});fields.forEach(f=>{x[f]=(x[f]||0)+(Number(r[f])||0)})});
   return mrMonths(from,to).map(m=>Object.assign({mon:m.k},Object.fromEntries(fields.map(f=>[f,0])),M[m.k]||{}))}
 const cMon=()=>({k:'mon',l:'ماه',v:r=>i2MonL(r.mon)});
-function mrFiltHTML__0(d){const f=MRS.f,p=MRS.p,H=[];
+function mrFiltHTML(d){const f=MRS.f,p=MRS.p,H=[];
   if(d.rg==='r'){const r=MRS.per;H.push(`<div class="i2dates"><label class="f">از<input id="mrFrom" inputmode="numeric" value="${esc(jDay(r.from))}"></label><label class="f">تا<input id="mrTo" inputmode="numeric" value="${esc(jDay(r.to))}"></label>
     <span class="chips">${I2PRE.map(([k,l])=>`<button type="button" class="chip" data-mrpre="${k}" aria-pressed="${MRS.pk===k}">${l}</button>`).join('')}<button type="button" class="chip" data-mrpre="c" aria-pressed="${MRS.pk==='c'}">دلخواه از / تا</button></span></div>`)}
   const S=[];
@@ -38,27 +38,18 @@ function mrFiltHTML__0(d){const f=MRS.f,p=MRS.p,H=[];
   d.p.forEach(k=>{const L=MRG[k];S.push(`<label class="f">${MRPL[k]}<select id="mrp_${k}">${L.map(([v,l])=>`<option value="${v}"${(p[k]||L[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></label>`)});
   return H.join('')+(S.length?`<div class="fields i2flt">${S.join('')}</div>`:'')+`<datalist id="mrdlDoc">${(MRS.docs||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<div class="btns i2go"><button class="btn" type="button" id="mrGo">نمایش گزارش</button><span class="i2x"><button type="button" class="btn ghost sm" data-mrx="x">⬇ اکسل</button><button type="button" class="btn ghost sm" data-mrx="pdf">📄 PDF</button><button type="button" class="btn ghost sm" data-mrx="p">🖨 چاپ</button></span></div>`}
-/* mrFiltHTML layer 1 (was app/scripts/plan/cl15-booking-reports.js) */
-function mrFiltHTML(d) { let h = mrFiltHTML__0.apply(this, arguments); if (d && d.rg === 'm') { const v = MRS.mo || cl15MoNow();
-  h = `<div class="i2dates"><label class="f">ماه<select id="mrMo">${cl15MoOpts().map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(i2MonL(k))}</option>`).join('')}</select></label></div>` + h } return h }
-function mrFiltRead__0(){const d=MRD[MRS.rep],g=id=>{const e=$(id);return e?String(e.value).trim():undefined};['doc','brand'].forEach(k=>{const v=g('mrf_'+k);if(v!==undefined)MRS.f[k]=v});
+function mrFiltRead(){const d=MRD[MRS.rep],g=id=>{const e=$(id);return e?String(e.value).trim():undefined};['doc','brand'].forEach(k=>{const v=g('mrf_'+k);if(v!==undefined)MRS.f[k]=v});
   d.p.forEach(k=>{const v=g('mrp_'+k);if(v!==undefined)MRS.p[k]=v});
   if($('mrTo')&&$('mrFrom')){const t=parseJ($('mrTo').value),fr=parseJ($('mrFrom').value);if(!t||!fr)return 'تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).';if(fr>t)return 'تاریخ «از» بعد از «تا» است.';MRS.per={from:fr,to:t}}return ''}
-/* mrFiltRead layer 1 (was app/scripts/plan/cl15-booking-reports.js) */
-function mrFiltRead() { const e = mrFiltRead__0.apply(this, arguments); try { const d = MRD[MRS.rep]; if (d && d.rg === 'm') { const s = $('mrMo'), v = (s && s.value) || MRS.mo || cl15MoNow(); MRS.mo = v; const [y, m] = v.split('-').map(Number), R = jmRange(y, m); MRS.per = { from: R.from, to: R.to } } } catch (x) { } return e }
 function mrFiltSum(){const d=MRD[MRS.rep],f=MRS.f,L=[];if(d.f.includes('doc')&&f.doc)L.push('پزشک: '+f.doc);if(d.f.includes('brand')&&f.brand)L.push('برند طرح: '+MRBR[f.brand]);
   d.p.forEach(k=>{const v=MRS.p[k]||MRG[k][0][0],x=MRG[k].find(z=>z[0]===v);if(x)L.push('تفکیک: '+x[1])});return L.join(' · ')||'بدون فیلتر'}
-function mrRangeTxt__0(j){const d=MRD[MRS.rep];if(d.rg==='none')return 'وضعیت امروز '+jDay(tDay());return 'از '+jDay(j?j.from:MRS.per.from)+' تا '+jDay(j?j.to:MRS.per.to)}
-/* mrRangeTxt layer 1 (was app/scripts/plan/cl15-booking-reports.js) */
-function mrRangeTxt(j) { const d = MRD[MRS.rep]; if (d && d.rg === 'm') return 'ماه ' + i2MonL(MRS.mo || cl15MoNow()); return mrRangeTxt__0.apply(this, arguments) }
-function mrRender__0(){const B=$('mrBody');if(!B)return;if(!MRS.per){MRS.per=i2Range('m');MRS.pk='m'}const d=MRD[MRS.rep],has=MRS.res&&MRS.res.kind===d.k;
+function mrRangeTxt(j){const d=MRD[MRS.rep];if(d.rg==='none')return 'وضعیت امروز '+jDay(tDay());return 'از '+jDay(j?j.from:MRS.per.from)+' تا '+jDay(j?j.to:MRS.per.to)}
+function mrRender(){const B=$('mrBody');if(!B)return;if(!MRS.per){MRS.per=i2Range('m');MRS.pk='m'}const d=MRD[MRS.rep],has=MRS.res&&MRS.res.kind===d.k;
   B.innerHTML=`<div class="i2rep mrrep"><aside class="i2nav">${MRR.map(([g,L])=>`<div class="i2grp"><b>${esc(g)}</b>${L.map(([k,t])=>`<button type="button" class="i2card" data-mrrep="${k}" aria-current="${k===MRS.rep}">${esc(t)}</button>`).join('')}</div>`).join('')}</aside>
     <section class="i2main"><label class="f i2sel">گزارش<select id="mrSel">${MRR.map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(([k,t])=>`<option value="${k}"${k===MRS.rep?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div class="i2hd"><h3>${esc(d.t)}</h3><small class="note" id="mrRng">${esc(mrRangeTxt(has?MRS.res:null))}</small></div><div class="i2bar mrbar">${mrFiltHTML(d)}</div><div class="msg" id="mrMsg"></div>
     <div id="mrOut">${has?'':'<div class="empty">بازه و فیلترها را انتخاب کنید و «نمایش گزارش» را بزنید.</div>'}</div><p class="note">در این گزارش‌ها نام، تلفن و کد ملی بیماران نمی‌آید؛ فقط تعداد و جمع.</p></section></div>`;
   if(has)mrShow(MRS.res)}
-/* mrRender layer 1 (was app/scripts/plan/cl15-booking-reports.js) */
-function mrRender() { const r = mrRender__0.apply(this, arguments); try { if (CL15R(MRS.rep)) { const n = document.querySelector('#mrBody .i2main > p.note:last-child'); if (n) n.textContent = 'این فهرست برای نوبت‌دهی است و نام و شماره‌ی پرونده‌ی بیماران را دارد؛ تلفن و کد ملی نمی‌آید.' } } catch (e) { } return r }
 async function mrRun(){const d=MRD[MRS.rep],m=$('mrMsg'),e=mrFiltRead();if(e){m.className='msg err';m.textContent=e;return}
   const f={};d.f.forEach(k=>{if(MRS.f[k])f[k]=MRS.f[k]});const p={};d.p.forEach(k=>{p.g=MRS.p[k]||MRG[k][0][0]});
   m.className='msg';m.textContent='در حال ساختن گزارش…';

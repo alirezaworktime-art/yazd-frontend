@@ -26,7 +26,7 @@ function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.i
 { const _s = reSec; reSec = function () { const r = _s.apply(this, arguments); try { pl11Form() } catch (e) { } return r } }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
-function pl11Part__0(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
+function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
   if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
   else if (k === 'p') { PC.cashS = 0; PC.cashP = o.cashP; PC.cash = o.cashP; PC.rcash = Math.max(0, o.cashP - pP) }
   else { PC.cashS = o.cashS; PC.cashP = o.cashP; PC.cash = o.cash; PC.rcash = Math.max(0, o.cash - pS - pP) }
@@ -35,10 +35,6 @@ function pl11Part__0(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.pa
   const ci = $('pc_cash'); if (ci && !PC.dep) ci.value = PC.rcash ? fa(PC.rcash) : '۰'; try { pcRender() } catch (e) { }
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !PC.chq.length || !!PC.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !PC.chq.length || !!PC.dep;
   document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${fa(PC.rcash)}</b> تومان${PC.chq.length ? ` · ${fa(PC.chq.length)} چک به مبلغ ${fa(PC.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${Object.keys(cq).length ? ' · چک‌های ' + Object.keys(cq).map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}` }
-/* pl11Part layer 1 (was app/scripts/finance/rcm1-reception-money.js) */
-function pl11Part__1() { const r = pl11Part__0.apply(this, arguments); try { rcmLayout() } catch (e) { } return r }
-/* pl11Part layer 2 (was app/scripts/finance/td2c-money.js) */
-function pl11Part(k) { const r = pl11Part__1.apply(this, arguments); try { td2O3(k) } catch (e) { console.error('td2 o3', e) } return r }
 { const _l = pcPrevLoad; pcPrevLoad = async function () { const id = PC && PC.id; if (PC) PC._o = { cash: PC.cash, cashS: PC.cashS, cashP: PC.cashP, chq: (PC.chq || []).slice() }; await _l.apply(this, arguments); try { if (!PC || PC.id !== id) return;
   let j = PL10_GET[id]; if (!j) { j = await api('get', { id }); if (!PC || PC.id !== id) return }
   const P = (j.pays || []).filter(p => p.st !== 'del'); PC.paidS = P.filter(p => p.kind !== 'chq' && p.part !== 'p').reduce((a, p) => a + (Number(p.amount) || 0), 0); PC.paidP = P.filter(p => p.kind !== 'chq' && p.part === 'p').reduce((a, p) => a + (Number(p.amount) || 0), 0); PC.cqParts = {}; P.filter(p => p.kind === 'chq').forEach(p => { PC.cqParts[p.part === 'p' ? 'p' : 's'] = 1 });

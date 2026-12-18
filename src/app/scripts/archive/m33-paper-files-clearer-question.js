@@ -12,7 +12,7 @@ const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e
 { const _r = renderFile; renderFile = function () { const r = _r.apply(this, arguments);
   try { if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } } catch (e) {}
   return r } }
-async function m33Del__0(id, btn) {
+async function m33Del(id, btn) {
   if (btn) btn.disabled = true;
   try { const j = await api('m1Rep', { op: 'ptInfo', id }); const I = j.info || {};
     const y = await uxAsk({ title: 'حذف کامل پرونده', danger: true, ok: 'حذف کامل', cancel: 'انصراف',
@@ -24,8 +24,6 @@ async function m33Del__0(id, btn) {
     try { ARCHIVE = ARCHIVE.filter(d => d.id !== id); renderList() } catch (e) {}
     try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} m33Bar(true) }
   catch (e) { toast(e.message || 'حذف انجام نشد.', true) } finally { if (btn && btn.isConnected) btn.disabled = false } }
-/* m33Del layer 1 (was app/scripts/core/cl15-gone.js) */
-async function m33Del(id) { const r = await m33Del__0.apply(this, arguments); try { if (!(ARCHIVE || []).some(d => d.id === id)) cl15Drop(id) } catch (e) { } return r }
 async function m33Bar(force) { if (ROLE !== 'manager') return; const bar = $('fxArcBar'); if (!bar) return;
   try { if (force || !M33T) { const j = await api('m1Rep', { op: 'ptTrash' }); M33T = j.items || []; M33L = j.log || [] } } catch (e) { return }
   let el = $('m33Bar'); if (!el) { el = document.createElement('div'); el.id = 'm33Bar'; el.className = 'm33bar'; bar.insertAdjacentElement('afterend', el) }

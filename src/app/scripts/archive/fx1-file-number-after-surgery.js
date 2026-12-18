@@ -31,7 +31,7 @@ function fxPad(cv){const cx=cv.getContext('2d');let dn=false,last=null,dirty=fal
     data(){let u=cv.toDataURL('image/png');if(u.length>600000)u=cv.toDataURL('image/jpeg',.8);return u}}}
 /* ntOpen — layers: archive/fx1 base + finance/nt2 (date automatic, writer + recipients) + plan/pk3 (the lab: stage fixed)
    + finance/layer m15 (a doctor's new note: the default writer). The added parts also run when the role may not write notes. */
-async function ntOpen__0(plan,o={}){if(FXW[ROLE]){let stage=o.stage||'',note=o.note||null;
+async function ntOpen(plan,o={}){if(FXW[ROLE]){let stage=o.stage||'',note=o.note||null;
   if(!stage&&!note){if(PF&&PF.id===plan&&PF.j&&PF.j.ntStage)stage=PF.j.ntStage;else{try{const r=await api('fxNote',{op:'list',id:plan});stage=r.stage||''}catch(e){}}}
   if(note)stage=note.stage;NT={plan,nid:note?note.id:'',kind:note?note.kind:(o.kind||'text')};
   const opts=Object.keys(FXST).map(k=>`<option value="${k}"${k===(stage||'other')?' selected':''}>${FXST[k]}</option>`).join('');
@@ -51,11 +51,6 @@ async function ntOpen__0(plan,o={}){if(FXW[ROLE]){let stage=o.stage||'',note=o.n
       <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${nt2To(NT2.to, 'data-nt2to')}</div></div>`) } } catch (e) { }
   try{if(ROLE==='lab'){const s=$('fxNtSt');if(s){s.value='lab';s.disabled=true}}}catch(e){}
   try { if (ROLE === 'doctor' && !(o && o.note)) { const b = $('nt2By'); if (b) b.value = 'دکتر علویکیا' } } catch (e) { }}
-/* ntOpen layer 1 (was app/scripts/archive/nt3-notes-every-role.js) */
-async function ntOpen(plan, o) { const r = await ntOpen__0.apply(this, arguments);
-  try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
-  try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
-  return r }
 function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxnk===k)));$('fxNtTxW').hidden=k!=='text';$('fxNtPenW').hidden=k!=='pen'}
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
