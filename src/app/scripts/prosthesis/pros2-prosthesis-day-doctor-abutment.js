@@ -5,13 +5,10 @@ async function loadPday(){const day=PD.day==='f'?dAdd(tDay(),1):tDay();try{const
   try{if(ROLE==='surgery'&&PD&&PD.appts){const td=tDay();PD.appts=PD.appts.filter(a=>a.day!==td||a.ref||l3Of(a.plan)||a.st==='done');renderPday()}}catch(e){}}
 function pdMap(M){if(!M||!Object.keys(M).length)return '<span class="late">پایه و پونتیک هنوز ثبت نشده</span>';const A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');return 'پایه‌ها: '+esc(toothTxt(A)||'—')+(P.length?' · پونتیک: '+esc(toothTxt(P)):'')}
 /* pdCard: base + psess (prosthesis/psess-full-read-only-file.js: name opens the prosthesis session, «جلسه‌ی پروتز» button);
-   m58a (lab/m58a-prosthesis-card-file-pdf.js) follows below as layer 1 */
-function pdCard__0(id,name,top,pr){const h=`<div class="item"><div class="row1"><div><span class="nm">${esc(name)}</span><div class="meta">${top}</div><div class="meta">${pdMap(pr&&pr.map)}</div></div>${pr?`<span class="pill rev">${esc(PSTN[pr.stage]||pr.stage||'')}</span>`:''}</div>
+   m58a (lab/m58a-prosthesis-card-file-pdf.js) still wraps this in its own file */
+function pdCard(id,name,top,pr){const h=`<div class="item"><div class="row1"><div><span class="nm">${esc(name)}</span><div class="meta">${top}</div><div class="meta">${pdMap(pr&&pr.map)}</div></div>${pr?`<span class="pill rev">${esc(PSTN[pr.stage]||pr.stage||'')}</span>`:''}</div>
   <div class="acts"><button class="btn sm" type="button" data-pmap="${esc(id)}" data-pmn="${esc(name)}">🦷 پایه و پونتیک</button><button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name)}" data-ftab="pros">پرونده و مراحل</button></div></div>`;
   return h.replace('<span class="nm">',`<span class="nm l5nm" data-l5nm="${esc(id)}" data-l5n="${esc(name)}" title="باز کردن جلسه‌ی پروتز">`).replace('<div class="acts">',`<div class="acts">${id?`<button class="btn sm main" type="button" data-l5="${esc(id)}" data-l5n="${esc(name)}">جلسه‌ی پروتز</button>`:''}`)}
-/* pdCard layer 1 (was app/scripts/lab/m58a-prosthesis-card-file-pdf.js) */
-function pdCard(id,name){const h=pdCard__0.apply(this,arguments);if(!id)return h;
-  return h.replace('>جلسه‌ی پروتز</button>',`>کار امروز</button><button class="btn sm" type="button" data-m58lab="${esc(id)}" data-m58n="${esc(name)}">سفارش لابراتوار</button>`)}
 /* renderPday: base + pref (lab/pref-reception-prosthesis-doctor-lab.js: l3RenderRef) + fix6a (lab/lab7-stage-tabs-removed-cards.js: f6RenderSurg);
    each added part runs after the base, in its own try; m61a (prosthesis/m61a-prosthesis-two-buttons-every.js) still wraps this in its own file */
 function renderPday(){const P={};PD.pros.forEach(x=>P[x.id]=x);document.querySelectorAll('[data-pdd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pdd===PD.day));

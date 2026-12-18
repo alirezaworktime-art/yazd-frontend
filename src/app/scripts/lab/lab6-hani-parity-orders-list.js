@@ -60,7 +60,7 @@ function l6Filt(F){const D=L2.defs||{},O=L6.opts||{},A=((L5.boot||{}).accts||[])
 function l6ReadF(F){const v=id=>(($(id)||{}).value||'').trim();F.accts=l6MsVal('l6fa');F.docs=l6MsVal('l6fd');F.wts=l6MsVal('l6fw');F.colors=l6MsVal('l6fc');F.staff=l6MsVal('l6fs');F.dept=v('l6fdep');F.from=parseJ(v('l6ff'))||'';F.to=parseJ(v('l6ft'))||'';F.dm=v('l6fdm');
   F.lfrom=parseJ(v('l6flf'))||'';F.lto=parseJ(v('l6flt'))||'';F.name=v('l6fn');F.q=v('l6fq');F.no=toEn(v('l6fno'));F.box=toEn(v('l6fbox'));F.file=toEn(v('l6ffile'));F.stat=v('l6fst');
   F.n=['accts','docs','wts','colors','staff'].reduce((s,k)=>s+(F[k].length?1:0),0)+['dept','from','to','lfrom','lto','name','q','no','box','file','stat'].reduce((s,k)=>s+(F[k]?1:0),0)}
-async function l5Orders__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0};await l5Boot().catch(()=>{});try{await l2Defs()}catch(e){}await l6Opts();
+async function l5Orders(L,view){const F=L5.list[view]=L5.list[view]||{page:0};await l5Boot().catch(()=>{});try{await l2Defs()}catch(e){}await l6Opts();
   L.innerHTML=l6Filt(F)+'<div id="l5ol"><div class="empty">در حال بارگذاری…</div></div>';
   const run=async more=>{l6ReadF(F);if(!more)F.page=0;const my=F.seq=(F.seq||0)+1,box=$('l5ol');
     try{const j=await api('lab5',{op:'list',view,q:F.q,accts:F.accts,docs:F.docs,wts:F.wts,colors:F.colors,staff:F.staff,dept:F.dept,from:F.from,to:F.to,dm:F.dm,lfrom:F.lfrom,lto:F.lto,name:F.name,no:F.no,box:F.box,file:F.file,stat:F.stat,page:F.page});
@@ -73,10 +73,6 @@ async function l5Orders__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0}
     l5Csv('سفارشات-'+(L5T['o/'+view]||view),[C.map(c=>c[1])].concat((F.items||[]).map((x,i)=>C.map(c=>c[0]==='teeth'?l6Teeth((x.data||{}).teeth):txt(c[3](x,i))))))};
   $('l6prt').onclick=()=>l6Print(L5T['o/'+view]||'سفارشات',($('l5ol')||{}).innerHTML||'');
   run()}
-/* l5Orders layer 1 (was app/scripts/lab/m25-lab-order-lists-like.js) */
-function l5Orders__1(L,view){if(view==='renewed')return m25Renewed(L);return l5Orders__0.apply(this,arguments)}
-/* l5Orders layer 2 (was app/scripts/lab/m27-like-lab-s-own.js) */
-function l5Orders(L,view){if(view==='outs')return m27Outs(L);return l5Orders__1.apply(this,arguments)}
 function l5Table(R,view){if(!R.length)return '<div class="empty">سفارشی پیدا نشد.</div>';const C=l6Cols();
   return `<div class="l5tw"><table class="tbl l5t l6t"><thead><tr>${C.map(c=>`<th>${l6Esc(c[1])}</th>`).join('')}</tr></thead><tbody>${R.map((x,i)=>`<tr class="${(x.data||{}).test?'l6test':''}">${C.map(c=>`<td class="l6c-${c[0]}">${c[3](x,i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function l6Print(title,html,extraCss){const w=window.open('','_blank');if(!w)return alertMsg('پنجره‌ی چاپ باز نشد؛ اجازه‌ی پاپ‌آپ را بدهید.');

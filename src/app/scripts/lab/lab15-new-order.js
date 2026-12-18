@@ -10,7 +10,7 @@ function l15DocSel() { const N = L4N, s = $('l5nac'); if (!N || !s) return; cons
   sel.innerHTML = `<option value="">— پزشک «${esc(a.name)}» —</option>` + names.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
   h.textContent = K.length ? fa(K.length) + ' پزشک برای این کلینیک تعریف شده است.' : 'برای این کلینیک پزشکی تعریف نشده؛ با «پزشک تازه» اضافه کنید.' }
 
-
+{ const _u = l8DocUI; l8DocUI = function () { const r = _u.apply(this, arguments); try { l15DocSel() } catch (e) { } return r } }
 __onReady(()=>{document.addEventListener('change', e => { if (!e.target || e.target.id !== 'l15doc' || !LO || !LO.h9) return; const v = e.target.value, i = l8DocInp(); LO.h9.doc = v; if (i) i.value = v; if (L4N) L4N.autoDoc = '' });
 document.addEventListener('click', async e => { if (!e.target || e.target.id !== 'l15docAdd') return; const N = L4N, a = N && l5Acct(N.acct); if (!a) return;
   const name = await uxPrompt('نام پزشک', '', 'text', 'افزودن', 'پزشک تازه برای «' + a.name + '»'); if (!name || String(name).trim().length < 2) return;
@@ -34,5 +34,5 @@ __onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.targ
   $('l15SpOk').onclick = () => { const g = [1, 2, 3, 4].map(n => ({ label: 'گروه ' + fa(n), teeth: T.filter(k => G[k] === n) })).filter(x => x.teeth.length); if (g.length < 2) { const m = $('l15SpM'); m.className = 'msg err'; m.textContent = 'دست‌کم دو گروه لازم است؛ یا «همه یک کار» را بزنید.'; return }
     L4N.split = g; sh.hidden = true; l15SplitTxt() };
   draw() });});
-
+{ const _o = l4nRender; l4nRender = function () { const r = _o.apply(this, arguments); try { l15SplitBtn() } catch (e) { } return r } }
 { const _a = api; api = function (action, body) { try { if (action === 'lab4New' && body && body.order && typeof L4N !== 'undefined' && L4N && Array.isArray(L4N.split) && L4N.split.length > 1) { const T = body.order.teeth || []; const g = L4N.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } return _a.apply(this, arguments) } }
