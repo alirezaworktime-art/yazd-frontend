@@ -1,6 +1,8 @@
 /* ---------- serialization (db stores selections as arrays) ---------- */
 const onKeys=m=>Object.keys(m||{}).filter(k=>m[k]);
-function secDoc(S){const s={};SECTIONS.forEach(x=>{const v=S[x.id];s[x.id]={lock:1,lock2:1,sp:(v.sp||[]).filter(r=>r&&(r.k||r.b||r.d||r.l)).map(r=>({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''})),sel:onKeys(v.sel),text:v.text,price:v.price,bp:{...v.bp},cnt:v.cnt,jc:{...v.jc},ip:{...v.ip},isel:onKeys(v.isel),icnt:{...v.icnt}}});return s}
+function secDoc__0(S){const s={};SECTIONS.forEach(x=>{const v=S[x.id];s[x.id]={lock:1,lock2:1,sp:(v.sp||[]).filter(r=>r&&(r.k||r.b||r.d||r.l)).map(r=>({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''})),sel:onKeys(v.sel),text:v.text,price:v.price,bp:{...v.bp},cnt:v.cnt,jc:{...v.jc},ip:{...v.ip},isel:onKeys(v.isel),icnt:{...v.icnt}}});return s}
+/* secDoc layer 1 (was app/scripts/surgery/td2-gbr.js) */
+function secDoc(S) { const o = secDoc__0.apply(this, arguments); try { const g = S && td2Gt(S.gbr); if (g && o.gbr && td2Cl(g.n) + td2Cl(g.s) > 0) o.gbr.gt = td2Copy(g) } catch (e) { } return o }
 const asArr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?onKeys(a):[]);
 function secFrom(d){const S=blankSections();SECTIONS.forEach(x=>{let v=(d||{})[x.id];if(!v||typeof v!=='object')return;v=Object.assign({},v,{sel:asArr(v.sel),isel:asArr(v.isel)});const t=S[x.id];
   (v.sel||[]).forEach(k=>t.sel[k]=true);t.text=v.text||'';t.price=v.price||(x.base&&!v.lock?t.price:'');Object.assign(t.bp,v.bp||{});t.cnt=v.cnt||'';Object.assign(t.jc,v.jc||{});

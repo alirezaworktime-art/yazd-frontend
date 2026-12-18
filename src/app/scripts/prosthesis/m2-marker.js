@@ -37,9 +37,7 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
 /* the treatment list: rules of the chosen kind */
 /* two layers in one: (1) a marker-only file hides the treatments of the other kind (A6CAT hid flags, restored after), (2) the companion
    lines (l.ax) are left out of the list while it is drawn */
-{ const _b = a6ListBtns; a6ListBtns = function () { const o = m2Only(), N = o === 'i' ? M2_NO_I : o === 'p' ? M2_NO_P : null; let was = null; if (N) { was = A6CAT.map(x => x.hid); A6CAT.forEach(x => { if (N[x.k]) x.hid = 1 }) }
-  try { if (!A6 || !A6.lines.some(l => l.ax)) return _b.apply(this, arguments); const keep = A6.lines; A6.lines = keep.filter(l => !l.ax); try { return _b.apply(this, arguments) } finally { A6.lines = keep } }
-  finally { if (N) A6CAT.forEach((x, i) => { x.hid = was[i] }) } } }
+
 /* the «پایه ایمپلنت» panel never shows the companions */
 /* two layers in one: (1) the implant panel draws without the companion lines (empty when only those are left), (2) All on X / overdenture:
    the tariff line of the panel head */

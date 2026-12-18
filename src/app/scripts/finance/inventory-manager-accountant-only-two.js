@@ -94,4 +94,4 @@ document.addEventListener('click', e => { const t = e.target && e.target.closest
   if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; m1Render(); m1Load() } });
 /* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
 const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];
-{ const _r = i2RepView; i2RepView = function (B) { const r = _r.apply(this, arguments); try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} return r } }
+

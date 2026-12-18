@@ -15,7 +15,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t) return;
   if (t.id === 'rc_mkt') { const r = $('rc_ref'), s = $('rc_mktn'); if (!r || !s) return; if (t.checked) { r.value = ''; td1MktLoad(true).then(() => { td1MktOpts(''); s.hidden = false; r.hidden = true; try { s.focus() } catch (x) { } }) } else { r.value = ''; r.hidden = false; s.hidden = true } }
   if (t.id === 'rc_mktn') { const r = $('rc_ref'); if (r) r.value = t.value ? TD1M.P + t.value : '' } });
 { const _r = rcReset; rcReset = function () { const o = _r.apply(this, arguments); try { td1MktSync() } catch (e) { } return o } }
-{ const _e = rcEdit; rcEdit = function () { const o = _e.apply(this, arguments); try { td1MktSync() } catch (e) { } return o } }
+
 { const _s = rcSend; rcSend = async function (t) { const c = $('rc_mkt'), s = $('rc_mktn');
   if (c && c.checked && !(s && s.value)) { const m = $('rcMsg'); if (m) { m.className = 'msg err'; m.textContent = 'نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).' } try { s && s.focus() } catch (e) { } return }
   return _s.apply(this, arguments) } }

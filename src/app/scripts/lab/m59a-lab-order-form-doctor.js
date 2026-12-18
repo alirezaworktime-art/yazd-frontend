@@ -21,7 +21,7 @@ function m59Fill(j,H){try{const h=(fromDoc(PF.id,j.data||{}).h)||{},pr=j.pros||{
   if(!LO.for){const t=pr2T(pr),F=pr2LabFor(t),st0=pr.stage||'impr';let fr=pr.after&&F.includes(pr.after)?pr.after:'';
     if(!fr){const n=pr2Next(t,PR2.TEST.includes(st0)||st0==='impr'||st0==='lab'?(st0==='lab'?'impr':st0):'impr');fr=n&&n.st==='lab'&&F.includes(n.for)?n.for:(F.includes(LFOR_DEF[st0])?LFOR_DEF[st0]:F[0])}
     if(fr&&LFOR[fr])LO.for=fr}}catch(e){console.error('m59 fill',e)}}
-(function(){const _i=h9Init;h9Init=function(j){const fresh=!!LO&&!LO.h9;const H=_i.apply(this,arguments);if(fresh&&H&&m59Doc())m59Fill(j,H);return H}})();
+
 function m59Tooth(k,i){const H=LO.h9,c=(H.base||[]).includes(k)?'a':(H.pon||[]).includes(k)?'p':'';return `<button type="button" class="m59t ${c}" data-m59t="${k}">${fa(i)}</button>`}
 function m59Chart(){const row=j=>{let r='';for(let i=8;i>=1;i--)r+=m59Tooth(j+'R'+i,i);r+='<span class="m59md"></span>';for(let i=1;i<=8;i++)r+=m59Tooth(j+'L'+i,i);return `<div class="m59jw">${r}</div>`};
   return `<div class="m59ch" dir="ltr">${row('U')}${row('L')}</div><div class="m59lg"><i class="a"></i>پایه <i class="p"></i>پونتیک — یک بار = پایه، دو بار = پونتیک، سه بار = برداشتن</div>`}
