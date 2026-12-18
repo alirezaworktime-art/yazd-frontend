@@ -2,7 +2,7 @@
 /* ---------- m25 (owner, 2026-11-13): lab order lists like the lab's own site — «مرجوع سفارش» (free / cost / who pays), status filter «مرجوعی», and «سفارشات تجدیدشده» as one row per renewal ---------- */
 try{L6ST.push(['mrj','مرجوعی'])}catch(e){}
 const m25Find=id=>{try{const F=(L5.list||{})[String(L5.sec||'').slice(2)];return ((F&&F.items)||[]).find(x=>x.id===id)||(LB.items||[]).find(x=>x.id===id)||null}catch(e){return null}};
-{const _b=typeof l5Badges==='function'?l5Badges:null;if(_b)l5Badges=function(x){let h=_b.apply(this,arguments)||'';try{const r=x&&x.data&&x.data.mrj;if(r)h+=`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`}catch(e){}return h}}
+
 {const _m=typeof l6Menu==='function'?l6Menu:null;if(_m)l6Menu=function(id){const r=_m.apply(this,arguments);Promise.resolve(r).then(()=>{try{const s=$('l6MenuSh'),box=s&&!s.hidden&&s.querySelector('.l6mbtn'),x=m25Find(id);if(!box||!x||box.querySelector('[data-m25ret],[data-m25undo]'))return;const d=x.data||{};if(d.del)return;
   if(d.mrj)box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25undo="${esc(id)}">لغو مرجوعی</button>`);
   else if(['ready','done'].includes(x.st))box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25ret="${esc(id)}">مرجوع سفارش</button>`)}catch(e){}});return r}}

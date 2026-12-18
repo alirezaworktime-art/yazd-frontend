@@ -35,6 +35,4 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
 /* every line keeps its group on the way to the server */
 { const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} return _a.apply(this, arguments) } }
 /* the side list counts sessions, not tabs */
-{ const _b = a6ListBtns; a6ListBtns = function () { if (!A6) return _b.apply(this, arguments); const keep = A6.lines, seen = new Set();
-  A6.lines = keep.filter(l => { if (l.k !== 'imp' || l.ax) return true; const g = m34G(l); if (seen.has(g)) return false; seen.add(g); return true });
-  try { return _b.apply(this, arguments) } finally { A6.lines = keep } } }
+

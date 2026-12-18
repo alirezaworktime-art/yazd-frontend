@@ -11,13 +11,4 @@ function wrB(by,w){return wrN(w)?wrBy(by,w):(by||'')}
 /* PDF tables: a cell may carry a second line («\n»: the recorder under the performer / note). A table with no such cell is the old impTable,
    untouched; otherwise the same drawing, each line of a two-line cell at a smaller size, fitted to its column. */
 function wrBy2(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+'\nثبت: '+n}
-{const _it=impTable;impTable=function(rows,cols0){const o=_it.apply(this,arguments);
-  if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
-  const rh=44,cols=cols0,W=C.R-C.L;
-  o.draw=function(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
-    cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
-    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1],L=String(v).split('\n').slice(0,2);
-      if(L.length<2){let fs=19;while(Wd(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
-      else L.forEach((s,k)=>{let fs=k?13:15;while(Wd(cx,s,{s:fs})>w-20&&fs>9)fs--;while(Wd(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
-      xx-=w})})};
-  return o}}
+

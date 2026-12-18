@@ -11,7 +11,7 @@ function l4Info(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},imp=implantsOf(j)
     <div class="meta"><b>سابقه‌ی پزشکی:</b> ${ms?`<span class="late">${esc(ms)}</span>`:'مورد خاصی ثبت نشده'}${r.note?' · '+esc(r.note):''}</div>
     ${lines.length?`<div class="meta"><b>طرح تأییدشده:</b> ${lines.map(l=>esc(l.t)+(l.d&&l.d!=='—'?' ('+esc(l.d)+')':'')).join(' · ')}</div>`:''}
     <div class="meta"><b>ایمپلنت‌ها:</b> ${Object.keys(imp).length?Object.keys(imp).map(k=>esc(toothTxt([k]))+' '+esc(impTxt(imp[k]))).join('؛ '):h.pOnly?'در جای دیگر کاشته شده؛ برند و سیستم را در «سیستم ایمپلنت» بنویسید':'در جلسات جراحی ثبت نشده'}</div></section>`}
-(function(){const _p=pfPros;pfPros=function(j,r){const h=_p.apply(this,arguments);return LO&&canLab()&&j.pros?l4Info(j)+h:h}})();
+
 (function(){const _f=loForm;loForm=function(j){const M=l4Map(j),K=Object.keys(M);
     if(K.length){LO.all=K;LO.pon=K.filter(k=>M[k]==='p');if(!LO.teeth.length||LO.teeth.some(k=>!K.includes(k)))LO.teeth=K.slice()}else{LO.all=[];LO.teeth=[];LO.pon=[]}
     let h=_f.apply(this,arguments);const A=K.filter(k=>M[k]==='a'),P=K.filter(k=>M[k]==='p');

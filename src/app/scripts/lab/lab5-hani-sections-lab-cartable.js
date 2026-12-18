@@ -1,6 +1,6 @@
 /* ---------- lab5 (owner, 2026-10-30): Hani sections in the lab cartable — side menu: میز کار، سفارشات، تعاریف، حسابداری (دفتر معین فاکتورها)،
    گزارشات جامع، تنظیمات عمومی، مدیریت فایل; order edit; file / tooth-count change notices ---------- */
-var L5={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}};
+
 const L5MENU=[
   {g:'',items:[['bench','میز کار']]},
   {g:'سفارشات',items:[['o/new','ثبت سفارش جدید'],['o/all','لیست سفارشات'],['o/renewed','سفارشات تجدیدشده (اصلاحی)'],['o/active','سفارشات در حال انجام'],['o/done','سفارشات تکمیل‌شده'],['o/edited','سفارشات ویرایش‌شده']]},
@@ -32,8 +32,14 @@ function l5Notices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){try{S=JSON.pa
     if((x.nf||0)>S[x.id]&&!L5.notified[k]){L5.notified[k]=1;fresh.push(`فایل تازه برای #${l2No(x.no)} ${x.name}`)}
     if(c&&!c.seen&&!L5.notified[x.id+':c'+c.at]){L5.notified[x.id+':c'+c.at]=1;fresh.push(`تعداد دندان #${l2No(x.no)} ${x.name}: ${fa(c.from)} ← ${fa(c.to)}`)}});
   if(fresh.length){try{beep()}catch(e){}toast(fresh.slice(0,2).join(' · ')+(fresh.length>2?` (+${fa(fresh.length-2)})`:''))}}
-function l5Badges(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
+function l5Badges__0(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
   return (nf>0?`<span class="l5bd">فایل تازه +${fa(nf)}</span>`:'')+(c&&!c.seen?`<span class="l5bd warn">تعداد دندان: ${fa(c.from)} ← ${fa(c.to)}</span>`:'')+((Number(d.edits)||0)>0?`<span class="l5bd soft">ویرایش‌شده</span>`:'')}
+/* l5Badges layer 1 (was app/scripts/plan/pk3-notes-date-author-recipient.js) */
+function l5Badges__1(x){let h=l5Badges__0.apply(this,arguments)||'';try{const N=Array.isArray(x&&x.notes)?x.notes:[];if(N.length)h+=`<span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span>`}catch(e){}return h}
+/* l5Badges layer 2 (was app/scripts/lab/m23-lab-prosthesis-paused-prosthesis.js) */
+function l5Badges__2(x){let h=l5Badges__1.apply(this,arguments)||'';try{h=m23Pz(x&&x.data)+h}catch(e){}return h}
+/* l5Badges layer 3 (was app/scripts/lab/m25-lab-order-lists-like.js) */
+function l5Badges(x){let h=l5Badges__2.apply(this,arguments)||'';try{const r=x&&x.data&&x.data.mrj;if(r)h+=`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`}catch(e){}return h}
 function l5Seen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf&&x){L5.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(L5.seenNf))}catch(e){}}
   const c=x&&(x.data||{}).cntChange;if(c&&!c.seen){c.seen=1;api('lab5',{op:'seen',lid}).catch(()=>{})}}
 /* download with the work's name: «شماره-بیمار-نام فایل» */

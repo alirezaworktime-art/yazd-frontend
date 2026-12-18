@@ -122,7 +122,10 @@ function bigTitle(t){return {h:70,draw(cx,top){box(cx,C.L,top+10,C.R-C.L,50,'#e9
 function textBlock(title,lines,o={}){const c=mctx(),ws=[];lines.forEach(l=>wrap(c,l,C.R-C.L-20,{s:19}).forEach(x=>ws.push(x)));const h=(title?40:8)+ws.length*30+10;
   return {h,draw(cx,top){let y=top;if(title){T(cx,title,C.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>T(cx,l,C.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||INK}))}}}
 function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
-function consentSign(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+function consentSign__0(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+/* consentSign layer 1 (was app/scripts/finance/ex1.js) */
+function consentSign(r, sig, meta) { const o = consentSign__0.apply(this, arguments); const g = r && r.h && r.h.guard; if (!g || !g.name) return o;
+  return { h: o.h + 34, draw(cx, top) { T(cx, 'امضاکننده: ولی / قیم بیمار — ' + g.name + (g.rel ? ' (' + g.rel + ')' : ''), C.R, top + 24, { s: 19, w: 700 }); o.draw(cx, top + 34) } } }
 function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
 /* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
 function fpFit(im,mh,mw){let h=mh,w=h*im.width/im.height;if(w>mw){w=mw;h=w*im.height/im.width}return {w,h}}

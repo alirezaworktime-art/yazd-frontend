@@ -112,19 +112,11 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 
 
 /* ===== label 90 × 15 mm ===== */
-l2Label = async function (lid) { let J; try { J = await l2PrintData(lid) } catch (e) { alertMsg(e.message); return } const o = J.order, d = o.data || {}, P = (d.parts || []).length ? d.parts : [{ label: '', teeth: d.teeth || [] }];
-  const acct = d.acctName || ((l5Acct(d.acct) || {}).name) || d.clinic || '', doc = d.doc || o.doc || '', ff = getComputedStyle(document.body).fontFamily || 'Tahoma,sans-serif';
-  const one = p => `<div class="lb"><div class="bx"><span>جعبه</span><b>${esc(d.box ? faD(d.box) : '—')}</b></div><div class="c1"><b>${esc(o.name || '—')}</b><span>${esc([doc, acct && acct !== doc ? acct : ''].filter(Boolean).join(' · ') || '—')}</span></div><div class="c2"><b class="t">${esc(l2Teeth(p.teeth) || '—')}</b><span>${esc([p.label, d.shade ? 'رنگ ' + d.shade : ''].filter(Boolean).join(' · ') || ' ')}</span></div><div class="c3"><b>#${l2No(o.no)}</b><span>${esc(jDay(o.due) || '')}</span></div></div>`;
-  const css = `@page{size:90mm 15mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body{font-family:${ff};color:#000}.lb{width:90mm;height:15mm;overflow:hidden;display:flex;align-items:stretch;page-break-after:always;break-after:page}.lb:last-child{page-break-after:auto;break-after:auto}.bx{flex:0 0 13mm;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bx span{font-size:5.5pt}.bx b{font-size:15pt;line-height:1}.c1,.c2,.c3{display:flex;flex-direction:column;justify-content:center;padding:0 1.6mm;min-width:0;border-inline-start:.3mm solid #000}.c1{flex:1 1 0}.c2{flex:0 0 27mm}.c3{flex:0 0 15mm;text-align:center}.lb b{font-size:9.5pt;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb span{font-size:6.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t{direction:ltr;unicode-bidi:isolate}`;
-  const html = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>برچسب ${l2No(o.no)}</title><style>${css}</style></head><body>${P.map(one).join('')}</body></html>`;
-  const sh = mkSheet('l8LbSh', `<h3>پیش‌نمایش برچسب — #${l2No(o.no)} ${esc(o.name)}</h3><p class="note">اندازه‌ی ۹ × ۱٫۵ سانتی‌متر${P.length > 1 ? ' · ' + fa(P.length) + ' برچسب (هر بخش یکی)' : ''}. در پنجره‌ی چاپ، کاغذ برچسب ۹۰×۱۵ میلی‌متر و حاشیه «هیچ» را انتخاب کنید.</p><div class="l8lbw"><iframe class="l8lbf" title="پیش‌نمایش برچسب"></iframe></div><div class="btns"><button class="btn" type="button" id="l8LbP">چاپ برچسب</button><button class="btn ghost" type="button" id="l8LbX">بستن</button></div>`);
-  sh.style.zIndex = 68; sh.hidden = false; const f = sh.querySelector('.l8lbf'), w = sh.querySelector('.l8lbw'), mm = 96 / 25.4, box = Math.max(200, (sh.querySelector('.in').clientWidth || 600) - 40), sc = Math.min(1.8, box / (90 * mm));
-  f.style.width = (90 * mm) + 'px'; f.style.height = (15 * mm * P.length) + 'px'; f.style.transform = `scale(${sc})`; w.style.width = (90 * mm * sc) + 'px'; w.style.height = (15 * mm * P.length * sc) + 'px'; f.srcdoc = html; M36.labelHtml = html;
-  $('l8LbX').onclick = () => sh.hidden = true; $('l8LbP').onclick = () => printHTML(html) };
+
 
 /* ===== «ایجاد کار جدید» ===== */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m36pk]'); if (!t || !L4N) return; L4N.m36pk = t.dataset.m36pk; document.querySelectorAll('[data-m36pk]').forEach(b => b.setAttribute('aria-pressed', b === t)) });});
-async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center' }) };
+async function m36SaveExt__0(b) { const m = $('l4nMsg'), err = t => { m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center' }) };
   if (typeof V9 !== 'undefined' && V9 && V9.on) return err('اول ضبط صدا را تمام کنید.');
   l4nRead(); try { h9Read(); h9Apply() } catch (e) { } const H = LO.h9, N = L4N; try { const s = $('l5nac'); if (s) N.acct = s.value } catch (e) { }
   if (!LFOR[LO.for] || !l4Lbl(LO.for)) LO.for = 'tryin';
@@ -139,6 +131,8 @@ async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className =
     if (bad) alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد (' + bad + '). از «برگه و فایل‌ها» دوباره بگذارید.');
     toast(`کار #${l2No(r.no)} ثبت شد.`); pollLab(true) }
   catch (e) { err(e.message); b.disabled = false } }
+/* m36SaveExt layer 1 (was app/scripts/lab/lab15-file-boxes.js) */
+async function m36SaveExt() { l15NewTake(); return m36SaveExt__0.apply(this, arguments) }
 
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
 (function () { const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments);

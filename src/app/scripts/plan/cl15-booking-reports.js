@@ -8,8 +8,8 @@ function cl15MoOpts() { const t = toEn(jDay(tDay())).split('/').map(Number), L =
 const cl15MoNow = () => { const t = toEn(jDay(tDay())).split('/').map(Number); return t[0] + '-' + String(t[1]).padStart(2, '0') };
 { const _h = mrFiltHTML; mrFiltHTML = function (d) { let h = _h.apply(this, arguments); if (d && d.rg === 'm') { const v = MRS.mo || cl15MoNow();
   h = `<div class="i2dates"><label class="f">ماه<select id="mrMo">${cl15MoOpts().map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(i2MonL(k))}</option>`).join('')}</select></label></div>` + h } return h } }
-{ const _r = mrFiltRead; mrFiltRead = function () { const e = _r.apply(this, arguments); try { const d = MRD[MRS.rep]; if (d && d.rg === 'm') { const s = $('mrMo'), v = (s && s.value) || MRS.mo || cl15MoNow(); MRS.mo = v; const [y, m] = v.split('-').map(Number), R = jmRange(y, m); MRS.per = { from: R.from, to: R.to } } } catch (x) { } return e } }
-{ const _t = mrRangeTxt; mrRangeTxt = function (j) { const d = MRD[MRS.rep]; if (d && d.rg === 'm') return 'ماه ' + i2MonL(MRS.mo || cl15MoNow()); return _t.apply(this, arguments) } }
+
+
 { const _m = mrRender; mrRender = function () { const r = _m.apply(this, arguments); try { if (CL15R(MRS.rep)) { const n = document.querySelector('#mrBody .i2main > p.note:last-child'); if (n) n.textContent = 'این فهرست برای نوبت‌دهی است و نام و شماره‌ی پرونده‌ی بیماران را دارد؛ تلفن و کد ملی نمی‌آید.' } } catch (e) { } return r } }
 const cl15D = k => ({ k, l: { conf: 'تأیید طرح', due: 'موعد آنکاوری', unc: 'تاریخ آنکاوری', impr: 'اولین قالب‌گیری', ap: 'نوبت', lab: 'سفارش لابراتوار' }[k] || k, v: r => r[k] ? jDay(r[k]) : '—' });
 const cl15RWho = () => [cS('name', 'بیمار', r => r.name || 'بدون نام'), cS('file', 'پرونده', r => r.file ? faD(r.file) : '—')];

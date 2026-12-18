@@ -17,7 +17,7 @@ function m10Payee() { if (!PC || !PC.payee) return ''; if (PC.payee !== '*') ret
 let M10PP = 0;
 { const _o = openPostConfirm; openPostConfirm = function () { const r = _o.apply(this, arguments); try { if (PC && !PC.first && PC.chq && PC.chq.length) { PC.first = jDay(jAddM(tDay(), 1)); const i = $('pc_first'); if (i) i.value = PC.first; pcRender() }
   if (PC && Date.now() - M10PP < 4000) { M10PP = 0; setTimeout(() => { const b = document.querySelector('#pcSheet [data-pl11pt="p"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click() }, 60) } } catch (e) { } return r } }
-{ const _i = h9Init; h9Init = function (j) { const fresh = !(LO && LO.h9); const r = _i.apply(this, arguments); try { if (fresh && r && !r.file && PF) { const h = (fromDoc(PF.id, (j && j.data) || {}).h) || {}; r.file = String(h.file || h.pfile || '') } } catch (e) { } return r } }
+
 /* 4 */
 __onReady(()=>{window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-m10pp]')) M10PP = Date.now() }, true);});
 /* the prosthesis-remainder button (data-m10pp) on appointment cards is in apptCard (appointments/appointments-calendar.js) */

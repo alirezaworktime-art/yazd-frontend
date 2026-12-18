@@ -62,10 +62,6 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* the line of the section (file, review, PDF, report) and the doctors of it */
 { const _d = secDesc; secDesc = function (S, x) { let t = _d.apply(this, arguments); try { const g = x && x.id === 'gbr' && S && td2Gt(S.gbr); if (g && (td2Cl(g.n) + td2Cl(g.s))) { const p = [];
   if (td2Cl(g.n)) p.push('GBR: ' + fa(td2Cl(g.n)) + ' عدد'); if (td2Cl(g.s)) p.push('GBR ستاره‌دار: ' + fa(td2Cl(g.s)) + ' عدد'); t = p.join(' — ') + (t ? ' — ' + t : '') } } catch (e) { } return t } }
-{ const _w = p5WhoTxt; p5WhoTxt = function (ses, x) { try { const g = x && x.id === 'gbr' && ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = td2Fix(g, ses.by || ''), N = {};
-  Object.entries(f.by).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[0] += q }); Object.entries(f.sby).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[1] += q }); const K = Object.keys(N); if (K.length === 1) return K[0];
-  return K.map(d => d + ': ' + [N[d][0] ? fa(N[d][0]) + ' GBR' : '', N[d][1] ? fa(N[d][1]) + ' GBR ستاره‌دار' : ''].filter(Boolean).join('، ')).join(' — ') } } catch (e) { } return _w.apply(this, arguments) } }
+
 /* review warning (td1 item 8): an assistant given GBR units did work; the GBR assistant with none of them is named */
-{ const _m = td1AsstMiss; td1AsstMiss = function (ses) { let a = _m.apply(this, arguments); try { const g = ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = td2Fix(g, ses.by || ''), used = new Set(Object.keys(f.by).concat(Object.keys(f.sby)));
-  const pen = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(n => pen.add(n)));
-  const L = a ? String(a).split('، ') : [], v = (ses.sa || {}).gbr || ses.asst || ''; if (v && v !== ses.by && v !== 'پزشک کلینیک' && !used.has(v) && !pen.has(v) && !L.includes(v)) L.push(v); a = L.filter(n => n && !used.has(n)).join('، ') } } catch (e) { } return a } }
+

@@ -70,5 +70,4 @@ function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgn
   F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
 function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
 /* openSign: the guardian chips are set in its single definition (consultant/consent-signature.js) */
-{ const _c = consentSign; consentSign = function (r, sig, meta) { const o = _c.apply(this, arguments); const g = r && r.h && r.h.guard; if (!g || !g.name) return o;
-  return { h: o.h + 34, draw(cx, top) { T(cx, 'امضاکننده: ولی / قیم بیمار — ' + g.name + (g.rel ? ' (' + g.rel + ')' : ''), C.R, top + 24, { s: 19, w: 700 }); o.draw(cx, top + 34) } } } }
+

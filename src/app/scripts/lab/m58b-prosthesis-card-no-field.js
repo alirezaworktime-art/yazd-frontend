@@ -5,7 +5,7 @@ var M58L='';
 __onReady(()=>{window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;e.stopImmediatePropagation();const id=t.dataset.m58lab;
   await l3OpenLab(id,t.dataset.m58n||'',t.dataset.aid||'');if(PF&&PF.id===id&&LO){M58L=id;try{renderFile()}catch(x){}}},true);});
 /* no auto-open of the پایه / پونتیک chart for this order */
-(function(){const _o=openPmap;openPmap=async function(id){if(M58L&&M58L===id&&LO&&PF&&PF.id===id)return;return _o.apply(this,arguments)}})();
+
 async function m58Send(t){const m=$('loMsg');try{loRead()}catch(e){}
   try{if(LO.h9){try{h9Apply()}catch(e){}try{const f=await h9Sheet();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}
     try{const V=v9Files();LOF=LOF.filter(f=>!V9EXT.test(f.name)).concat(V)}catch(e){}}}catch(e){}

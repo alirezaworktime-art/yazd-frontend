@@ -1,6 +1,8 @@
 /* ---------- psess: «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
 const L5W={impr:'قالب‌گیری',rscr:'امتحان رزین پیچ‌شونده',rabt:'امتحان رزین اباتمنت',deliv:'تحویل روکش',other:'سایر'};
-var L5=null,QPSESS=[];
+/* L5: earlier initial value (null) replaced by the layer below, folded away */
+/* L5 layer 1 (was app/scripts/lab/lab5-hani-sections-lab-cartable.js) */
+var L5={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}},QPSESS=[];
 /* l5Open: base + pk4 (plan/pk4-login-step-types-paper.js: a session without pk4 data gets pk4Reset + redraw; this part runs on every
    non-throwing exit, also when the file is not the one asked for or has no prosthesis stage) */
 async function l5Open(id,name,aid){LOF=[];await openFile(id,name,'pros');
