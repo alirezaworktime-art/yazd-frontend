@@ -4,11 +4,15 @@ const H9={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پت
   itype:['Implant (zirconia)','Implant (PFM)','سمان شونده','پیچ شونده','اسکروسمنت'],imat:['مونولیتیک','پرسلن']};
 const H9N=[8,7,6,5,4,3,2,1];
 function h9Brands(j){const imp=implantsOf(j);return [...new Set(Object.keys(imp).map(k=>imp[k].b).filter(Boolean))]}
-function h9Init(j){if(!LO)return;if(LO.h9)return LO.h9;const r=fromDoc(PF.id,j.data||{}),h=r.h||{},M=(j.pros||{}).map||{},imp=implantsOf(j);
+function h9Init__0(j){if(!LO)return;if(LO.h9)return LO.h9;const r=fromDoc(PF.id,j.data||{}),h=r.h||{},M=(j.pros||{}).map||{},imp=implantsOf(j);
   const base=Object.keys(M).length?Object.keys(M).filter(k=>M[k]==='a'):Object.keys(imp),pon=Object.keys(M).filter(k=>M[k]==='p');
   const ses=((j.surg||{}).sessions||[]),asst=(ses.length&&ses[ses.length-1].asst)||'';
   LO.h9={doc:PROSDOC()||USERNAME||LO.doc||'',brand:h9Brands(j).join('، ')||LO.sys||'',asst,name:h.name||'',file:'',day:jDay(tDay()),shade:LO.shade||'',age:h.age||'',
     photo:'',crown:[],imp:[],itype:[],imat:[],base:base.filter(k=>isTooth(k)),pon:pon.filter(k=>isTooth(k)),draw:'',drawN:0};return LO.h9}
+/* h9Init layer 1 (was app/scripts/finance/chart-teeth-toggle-pointerdown-drag.js) */
+function h9Init__1(j) { const fresh = !(LO && LO.h9); const r = h9Init__0.apply(this, arguments); try { if (fresh && r && !r.file && PF) { const h = (fromDoc(PF.id, (j && j.data) || {}).h) || {}; r.file = String(h.file || h.pfile || '') } } catch (e) { } return r }
+/* h9Init layer 2 (was app/scripts/lab/m59a-lab-order-form-doctor.js) */
+function h9Init(j){const fresh=!!LO&&!LO.h9;const H=h9Init__1.apply(this,arguments);if(fresh&&H&&m59Doc())m59Fill(j,H);return H}
 function h9Chart(g,sel){const row=j=>`<div class="h9row" dir="ltr">${H9N.map(n=>h9T(g,j+'R'+n,n,sel)).join('')}<b class="h9mid"></b>${H9N.slice().reverse().map(n=>h9T(g,j+'L'+n,n,sel)).join('')}</div>`;
   return `<div class="h9chart"><div class="h9ct">${g==='base'?'پایه':'پونتیک'}</div>${row('U')}<div class="h9line"></div>${row('L')}</div>`}
 function h9T(g,k,n,sel){return `<button type="button" class="h9t" data-h9t="${g}" data-k="${k}" aria-pressed="${sel.includes(k)}">${n}</button>`}

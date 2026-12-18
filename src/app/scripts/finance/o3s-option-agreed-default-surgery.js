@@ -7,5 +7,5 @@ const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر
 /* the consultant's form: the % field and its note */
 /* pl10PayUI: the % field label and note are set in its single definition (consultant/pl10-duplicate-alarm-national-id.js) */
 /* patient PDF: cash column = pct% of the surgery part, nothing in the prosthesis column, no cheques (in q8Cash / q8Chq); the «other brands» line */
-{const _b=payBlock;payBlock=function(r){if(!(r&&pl10O3(r)))return _b.apply(this,arguments);const _tb=textBlock;textBlock=function(t,L){try{if(Array.isArray(L))L=L.map(l=>typeof l==='string'&&/^برای سایر برندها هم پیش‌پرداخت/.test(l)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:l)}catch(e){}return _tb.call(this,t,L)};try{return _b.apply(this,arguments)}finally{textBlock=_tb}}}
+
 /* reception: suggested payments (two rows for the rest: surgery part s, prosthesis part p) and no cheque plan — in paySugs and chqGen */

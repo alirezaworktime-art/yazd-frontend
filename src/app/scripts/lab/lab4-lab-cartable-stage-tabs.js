@@ -35,12 +35,14 @@ async function l4Find(){const box=$('l4sRes');if(!box)return;const q=l4Num(L4Q.q
   try{const j=await api('lab4Find',{q});if(n!==L4Q.n)return;box.innerHTML=(j.items||[]).length?j.items.map(l4Card).join('').replace(/data-l2open=/g,'data-l4open='):'<div class="empty">کاری پیدا نشد.</div>'}catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 /* new work */
 /* l4New: base + lab5, lab8 (load the lab5 data, then draw again) */
-function l4New(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clinic:'',n:0,t:null};
+function l4New__0(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clinic:'',n:0,t:null};
   LO={teeth:[],all:[],pon:[],type:'',mat:'',abut:'',ret:'',shade:'',meth:'',sys:'',doc:'',note:'',due:dAdd(tDay(),10),for:'',F:L4T.map(t=>t[0])};
   LO.h9={doc:'',brand:'',asst:'',name:'',file:'',day:jDay(tDay()),shade:'',age:'',photo:'',crown:[],imp:[],itype:[],imat:[],base:[],pon:[],draw:'',drawN:0};
   const s=mkSheet('l4nSheet','<h3>ایجاد کار جدید</h3><div id="l4nBody"></div><div class="msg" id="l4nMsg"></div><div class="btns"><button class="btn" type="button" id="l4nSave">ثبت کار</button><button class="btn ghost" type="button" id="l4nX">انصراف</button></div>');
   s.classList.add('l4nsheet');s.hidden=false;$('l4nX').onclick=()=>{s.hidden=true;L4N=null;LO=null;LOF=[]};$('l4nSave').onclick=e=>l4Save(e.currentTarget);l4nRender();
   l5Boot().then(()=>{if(L4N)l4nRender()}).catch(()=>{});l5Boot(true).then(()=>{if(L4N)l4nRender()}).catch(()=>{})}
+/* l4New layer 1 (was app/scripts/lab/lab15-file-boxes.js) */
+function l4New() { l15Reset('l4n:'); return l4New__0.apply(this, arguments) }
 function l4nRead(){if(!L4N)return;const c=$('l4cl');if(c)L4N.clinic=c.value;const q=$('l4pq');if(q)L4N.pq=q.value}
 function l4nPats(){if(!L4N||!L4N.res.length)return L4N&&L4N.pq.trim().length>1?'<div class="meta">بیماری با این نام پیدا نشد.</div>':'';return L4N.res.map((p,i)=>`<button type="button" class="btn sm ghost l4pp" data-l4pick="${i}">${esc(p.name)}${p.age?' · '+esc(faD(p.age)):''}${p.doc?' · '+esc(p.doc):''}</button>`).join('')}
 /* l4nRender: base + lab5 (طرف حساب select) + lab8 (l8L4n: centers and doctors) + m36 (another clinic: stage beside the impression method, photo kind) */
@@ -73,7 +75,7 @@ function l4nRender(fresh){try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m
 function l4Pick(p){const H=LO.h9,M=p.map||{},K=Object.keys(M);L4N.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{h9Apply()}catch(e){}l4nRender(true)}
 /* l4Save: base + lab5 (طرف حساب, required colour) + lab7 (the cards view follows the new work's stage) + lab8 (l8Check) + m36 (another clinic: m36SaveExt; photo kind while uploading) */
-async function l4Save(b){if(L4N&&LO&&L4N.mode==='ext')return m36SaveExt(b);M36.upk=(L4N&&L4N.m36pk)||'ophoto';
+async function l4Save__0(b){if(L4N&&LO&&L4N.mode==='ext')return m36SaveExt(b);M36.upk=(L4N&&L4N.m36pk)||'ophoto';
   try{if(L4N&&LO&&!l8Check('l4nMsg'))return;const seg=LB.seg;
   save:{const S=(L5.boot||{}).set||{};if(L4N){const s=$('l5nac');if(s)L4N.acct=s.value;if(L4N.mode==='ext'&&L4N.acct&&!String(L4N.clinic||'').trim()){const a=l5Acct(L4N.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
   if(Number(S.color_required)&&LO&&LO.h9){try{h9Read()}catch(e){}if(!String(LO.h9.shade||'').trim()){const m=$('l4nMsg');if(m){m.className='msg err';m.textContent='رنگ کار را انتخاب کنید (در تنظیمات الزامی است).'}break save}}
@@ -96,6 +98,8 @@ async function l4Save(b){if(L4N&&LO&&L4N.mode==='ext')return m36SaveExt(b);M36.u
     toast(`کار #${l2No(r.no)} در تب «${l4Lbl(f0)}» ثبت شد.`);pollLab(true)}
   catch(e){err(e.message);b.disabled=false}}
   try{if(LB.seg!==seg&&/^s_/.test(LB.seg)&&L7.stage!=='all')L7.stage=LB.seg.slice(2)}catch(e){}}finally{M36.upk=''}}
+/* l4Save layer 1 (was app/scripts/lab/lab15-file-boxes.js) */
+async function l4Save() { l15NewTake(); return l4Save__0.apply(this, arguments) }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l4new],[data-l4find],[data-l4ready],[data-l4open],[data-l4m],[data-l4pick],[data-l4unpick]');if(!t)return;
   if(t.hasAttribute('data-l4new')){l4New();return}
   if(t.hasAttribute('data-l4find')){l4Search();return}

@@ -7,8 +7,8 @@ const CL15R = k => /^cl15/.test(k);
 function cl15MoOpts() { const t = toEn(jDay(tDay())).split('/').map(Number), L = []; for (let i = -3; i <= 8; i++) { let y = t[0], m = t[1] + i; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } L.push(y + '-' + String(m).padStart(2, '0')) } return L }
 const cl15MoNow = () => { const t = toEn(jDay(tDay())).split('/').map(Number); return t[0] + '-' + String(t[1]).padStart(2, '0') };
 __fl_mrFiltHTML_1=true; /* mrFiltHTML layer 1 (folded into plan/mgr2-management-reports-manager-only.js) is live from here */
-{ const _r = mrFiltRead; mrFiltRead = function () { const e = _r.apply(this, arguments); try { const d = MRD[MRS.rep]; if (d && d.rg === 'm') { const s = $('mrMo'), v = (s && s.value) || MRS.mo || cl15MoNow(); MRS.mo = v; const [y, m] = v.split('-').map(Number), R = jmRange(y, m); MRS.per = { from: R.from, to: R.to } } } catch (x) { } return e } }
-{ const _t = mrRangeTxt; mrRangeTxt = function (j) { const d = MRD[MRS.rep]; if (d && d.rg === 'm') return 'ماه ' + i2MonL(MRS.mo || cl15MoNow()); return _t.apply(this, arguments) } }
+
+
 __fl_mrRender_1=true; /* mrRender layer 1 (folded into plan/mgr2-management-reports-manager-only.js) is live from here */
 const cl15D = k => ({ k, l: { conf: 'تأیید طرح', due: 'موعد آنکاوری', unc: 'تاریخ آنکاوری', impr: 'اولین قالب‌گیری', ap: 'نوبت', lab: 'سفارش لابراتوار' }[k] || k, v: r => r[k] ? jDay(r[k]) : '—' });
 const cl15RWho = () => [cS('name', 'بیمار', r => r.name || 'بدون نام'), cS('file', 'پرونده', r => r.file ? faD(r.file) : '—')];

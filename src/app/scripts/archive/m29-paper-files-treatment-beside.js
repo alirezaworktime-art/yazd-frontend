@@ -24,4 +24,4 @@ __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t
 /* (3) continue a paper file from the quick search and the archive */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
   try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;fxArcOpen(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});
-{const _p=a6Panel;a6Panel=function(k){let h=_p.apply(this,arguments);try{if(k==='ifail')h=h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/,'$1بدون هزینه؛ برای کاشت مجدد می‌توانید نوبت خودکار بگذارید$2')}catch(e){}return h}}
+

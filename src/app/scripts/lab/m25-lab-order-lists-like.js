@@ -3,9 +3,7 @@
 try{L6ST.push(['mrj','مرجوعی'])}catch(e){}
 const m25Find=id=>{try{const F=(L5.list||{})[String(L5.sec||'').slice(2)];return ((F&&F.items)||[]).find(x=>x.id===id)||(LB.items||[]).find(x=>x.id===id)||null}catch(e){return null}};
 {const _b=typeof l5Badges==='function'?l5Badges:null;if(_b)l5Badges=function(x){let h=_b.apply(this,arguments)||'';try{const r=x&&x.data&&x.data.mrj;if(r)h+=`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`}catch(e){}return h}}
-{const _m=typeof l6Menu==='function'?l6Menu:null;if(_m)l6Menu=function(id){const r=_m.apply(this,arguments);Promise.resolve(r).then(()=>{try{const s=$('l6MenuSh'),box=s&&!s.hidden&&s.querySelector('.l6mbtn'),x=m25Find(id);if(!box||!x||box.querySelector('[data-m25ret],[data-m25undo]'))return;const d=x.data||{};if(d.del)return;
-  if(d.mrj)box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25undo="${esc(id)}">لغو مرجوعی</button>`);
-  else if(['ready','done'].includes(x.st))box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25ret="${esc(id)}">مرجوع سفارش</button>`)}catch(e){}});return r}}
+
 async function m25Ret(id){const x=m25Find(id);if(!x)return;const d=x.data||{},an=x.acctName||d.acctName||'';const ms=$('l6MenuSh');if(ms)ms.hidden=true;
   const r=await l2Ask('مرجوع سفارش #'+l2No(x.no)+' — '+x.name,[{k:'free',l:'هزینه‌ی بازگشت رایگان',type:'select',v:'0',opts:[['0','خیر — هزینه دارد'],['1','بله — رایگان']]},{k:'cost',l:'هزینه ('+(((L5.boot||{}).set||{}).currency||'ریال')+')',type:'num',v:''},{k:'payer',l:'انتخاب پرداخت‌کننده',type:'select',v:an?'acct':'lab',opts:(an?[['acct',an]]:[]).concat([['lab','لابراتوار']])},{k:'note',l:'توضیح (اختیاری)',type:'textarea',full:1}],'ثبت مرجوعی');if(!r)return;
   try{await api('lab5',{op:'ret',lid:id,free:r.free==='1'?1:0,cost:toEn(String(r.cost||'')),payer:r.payer,note:r.note||''});l6Done('سفارش مرجوع ثبت شد.')}catch(e){toast(e.message,1)}}

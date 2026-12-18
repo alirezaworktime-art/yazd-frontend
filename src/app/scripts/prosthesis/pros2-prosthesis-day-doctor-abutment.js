@@ -25,8 +25,8 @@ function pmChart(){const row=j=>{let r='',l='';for(let i=8;i>=1;i--)r+=pmBtn(j+'
   return `<div class="pmap">${row('U')}${row('L')}<div class="sides"><span>راست بیمار</span><span>چپ بیمار</span></div></div>`}
 function pmBtn(k,i){const v=PM.map[k]||'';return `<button type="button" class="pm-t${PM.imp[k]?' imp':''}" data-pmk="${k}" data-v="${v}" title="${esc(toothTxt([k]))}">${fa(i)}<small>${PM_N[v]||'&nbsp;'}</small></button>`}
 /* openPmap: base + hani (lab/hani-lab-work-order-sheet.js: no chart within 3 s after l3OpenLab, H9SKIP);
-   m58b (lab/m58b-prosthesis-card-no-field.js) still wraps this in its own file */
-async function openPmap(id,name){if(Date.now()<H9SKIP)return;
+   m58b (lab/m58b-prosthesis-card-no-field.js) follows below as layer 1 */
+async function openPmap__0(id,name){if(Date.now()<H9SKIP)return;
   if(!id){alertMsg('این نوبت به پرونده‌ای وصل نیست.');return}let j;try{j=await api('get',{id})}catch(e){alertMsg(e.message);return}
   const imp=implantsOf(j),pr=j.pros||{},M=Object.assign({},pr.map||{});if(!Object.keys(M).length)Object.keys(imp).forEach(k=>M[k]='a');
   if(!name){try{name=fromDoc(id,j.data||{}).h.name||''}catch(e){}}PM={id,name,map:M,imp};
@@ -35,6 +35,8 @@ async function openPmap(id,name){if(Date.now()<H9SKIP)return;
     <label class="f">توضیح برای پرونده و لابراتوار (اختیاری)<input id="pm_note" value="${esc(pr.mapNote||'')}"></label><div class="msg" id="pmMsg"></div>
     <div class="btns"><button class="btn" type="button" id="pmSave" style="flex:1">ثبت</button><button class="btn ghost" type="button" id="pmClose">بستن</button></div>`);
   pmSum();s.hidden=false}
+/* openPmap layer 1 (was app/scripts/lab/m58b-prosthesis-card-no-field.js) */
+async function openPmap(id){if(M58L&&M58L===id&&LO&&PF&&PF.id===id)return;return openPmap__0.apply(this,arguments)}
 function pmSum(){const M=PM.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');$('pmSum').innerHTML=`پایه‌ها: <b>${esc(toothTxt(A)||'—')}</b> · پونتیک: <b>${esc(toothTxt(P)||'—')}</b> · مجموع واحدها: ${fa(A.length+P.length)}`}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.pmap!==undefined){openPmap(t.dataset.pmap,t.dataset.pmn||(PF&&PF.id===t.dataset.pmap?PF.name:''));return}

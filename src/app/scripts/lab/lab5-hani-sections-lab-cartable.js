@@ -1,6 +1,6 @@
 /* ---------- lab5 (owner, 2026-10-30): Hani sections in the lab cartable — side menu: میز کار، سفارشات، تعاریف، حسابداری (دفتر معین فاکتورها)،
    گزارشات جامع، تنظیمات عمومی، مدیریت فایل; order edit; file / tooth-count change notices ---------- */
-var L5={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}};
+
 const L5MENU=[
   {g:'',items:[['bench','میز کار']]},
   {g:'سفارشات',items:[['o/new','ثبت سفارش جدید'],['o/all','لیست سفارشات'],['o/renewed','سفارشات تجدیدشده (اصلاحی)'],['o/active','سفارشات در حال انجام'],['o/done','سفارشات تکمیل‌شده'],['o/edited','سفارشات ویرایش‌شده']]},

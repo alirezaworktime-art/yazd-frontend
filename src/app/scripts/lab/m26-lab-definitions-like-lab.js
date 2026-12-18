@@ -3,10 +3,8 @@
 const M26_F=[['tel','تلفن ثابت'],['m2','موبایل ۲'],['m3','موبایل ۳'],['m4','موبایل ۴'],['t2','تلفن ثابت ۲'],['t3','تلفن ثابت ۳'],['t4','تلفن ثابت ۴'],['email','ایمیل'],['region','منطقه'],['prov','استان'],['city','شهر'],['addr','آدرس']];
 const m26Ext=a=>{try{return a&&a.ext?(typeof a.ext==='string'?JSON.parse(a.ext):a.ext)||{}:{}}catch(e){return {}}};
 let M26_AC=null;
-{const _e=typeof l5AcctEdit==='function'?l5AcctEdit:null;if(_e)l5AcctEdit=async function(id,parent){M26_AC={id:id||''};const _m=alertMsg;alertMsg=function(m){toast(m,1)};try{return await _e.apply(this,arguments)}finally{M26_AC=null;alertMsg=_m}}}
-{const _a=l2Ask;l2Ask=function(title,fields,okL){try{if(M26_AC&&Array.isArray(fields)&&fields.some(f=>f&&f.k==='phone')&&!fields.some(f=>f&&String(f.k||'').startsWith('e_'))){const a=(((L5.boot||{}).accts)||[]).find(x=>x.id===M26_AC.id),x=m26Ext(a),i=fields.findIndex(f=>f&&f.k==='phone');
-  fields=fields.map(f=>f&&f.k==='phone'?Object.assign({},f,{l:'موبایل (اصلی)'}):f);
-  const ex=M26_F.map(([k,l])=>({k:'e_'+k,l,v:x[k]||'',full:k==='addr'?1:0}));fields=fields.slice(0,i+1).concat(ex,fields.slice(i+1))}}catch(e){}return _a.call(this,title,fields,okL)}}
+
+
 /* accounts table: the other numbers, e-mail and place under the phone */
 function m26AcctDeco(){try{if(L5.sec!=='d/acct')return;const A=((L5.boot||{}).accts)||[];document.querySelectorAll('#viewLab tr[data-l5an]').forEach(tr=>{if(tr.dataset.m26)return;const a=A.find(x=>x.id===(tr.dataset.l8row||(tr.querySelector('[data-l8ac],[data-l5ac]')||{dataset:{}}).dataset.l8ac));if(!a)return;tr.dataset.m26='1';const x=m26Ext(a),nums=['tel','m2','m3','m4','t2','t3','t4'].map(k=>x[k]).filter(Boolean),pl=[x.region,x.prov,x.city].filter(Boolean).join('، ');if(!nums.length&&!x.email&&!pl&&!x.addr)return;const td=tr.children[3];if(!td)return;
   tr.dataset.l5an+=' '+nums.concat([x.email,pl,x.addr].filter(Boolean)).join(' ');

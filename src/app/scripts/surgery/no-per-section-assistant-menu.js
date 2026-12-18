@@ -20,7 +20,7 @@ function m9Bar() { const box = $('surgSecs'); if (!box || !SURG) return; const o
   const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id) && x.id !== 'gbr'); /* td2: GBR has its own «چند تا با کدام پزشک» */ if (!any) return; const p = m9Pen();
   box.insertAdjacentHTML('afterbegin', `<div class="m9pen" id="m9Pen"><small>قلم پزشک: پزشک را بزنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار بزنید (پیش‌فرض: ${esc(SURG.asst || 'دستیار همان بخش')})</small><div class="chips">${m9Docs().map(n => `<button type="button" class="chip" data-m9pen="${esc(n)}" style="--c:${m9Col(n)}" aria-pressed="${n === p}"><i></i>${esc(n)}</button>`).join('')}</div></div>`) }
 { const _r = renderSurg; renderSurg = function () { const r = _r.apply(this, arguments); try { m9Bar() } catch (e) { } return r } }
-{ const _r = reSec; reSec = function (id) { const r = _r.apply(this, arguments); try { if (SURG && !$('m9Pen')) m9Bar() } catch (e) { } return r } }
+
 __onReady(()=>{document.addEventListener('click', e => { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (t.dataset.m9pen) { e.preventDefault(); e.stopImmediatePropagation(); SURG.m9pen = t.dataset.m9pen; document.querySelectorAll('[data-m9pen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m9pen === SURG.m9pen))); return }
   if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;

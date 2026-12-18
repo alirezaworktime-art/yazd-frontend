@@ -27,7 +27,7 @@ function m54Card() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) r
   const c = D.c; if (!c && !m54Can()) return;
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r } }
-{ const _o = openFile; openFile = function (id) { const r = _o.apply(this, arguments); try { if (id) m54Load(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r } }
+
 /* audit2 #10: before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
 const m54T = n => fa(n) + ' تومان';
 async function m54Warn(id) { const w0 = $('m54ClW'), go = $('m54CloseGo'); let w = null, err = '';

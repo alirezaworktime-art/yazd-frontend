@@ -14,7 +14,7 @@ function paySugs(r){try{if(pl10O3(r)){const T=totals(PV(r,1)),b=effBrand(r),S=T.
   if(P){const n=num(r.pay.n3)||1,x=splitPay(P,fracP(r),n);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
 let PYF={kind:'cash',part:'s'};
 /* pfPays: base + arc6 (payment date) + ux6 (ux6PayWrap) + pl10 (referral without settlement) + m12 («مغایرت» banner) */
-function pfPays(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=ROLE==='consultant'||ROLE==='accountant'||ROLE==='staff',td=tDay();let pt={};try{pt=payText(PV(r,1),effBrand(r))}catch(e){}
+function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=ROLE==='consultant'||ROLE==='accountant'||ROLE==='staff',td=tDay();let pt={};try{pt=payText(PV(r,1),effBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${fa(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
   let dsc=0;try{const T0=totals(PV(r,1)),sg=T0.surg[effBrand(PV(r,1))];dsc=discAmt(r,sg)}catch(e){}/* cl15 #9: surgery part only */
   let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+fa(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
@@ -48,6 +48,10 @@ function pfPays(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),e
   /* m12: «مغایرت» banner */
   try { const id = (j && j.id) || (r && r.id); if (id && M12[id]) h = `<div class="banner warn m12b">${m12Pill(M12[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   return h}
+/* pfPays layer 1 (was app/scripts/finance/cl15-cheque-alarm.js) */
+function pfPays(j, r) { let h = pfPays__0.apply(this, arguments); try { if (!(ROLE === 'consultant' || ROLE === 'accountant' || ROLE === 'staff' || ROLE === 'manager')) return h;
+    h = h.replace(/(<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="([^"]+)">[^<]*<\/button>)/g, (m, b, id) => b + `<button class="btn sm ghost cl15u" type="button" data-cl15u="${id}" aria-pressed="false">ثبت‌نشده</button>`);
+    setTimeout(() => cl15CqFile(), 0) } catch (e) { } return h }
 let IC={open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part:'s'};
 function jmAdd(iso,n){const p=jParts(iso);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}const key=(a,b,c)=>a*600+b*40+c;let d=dAdd(iso,Math.round(n*30.44));
   for(let i=0;i<40;i++){const q=jParts(d);if(q[0]===y&&q[1]===m&&(q[2]===p[2]||(q[2]<p[2]&&jParts(dAdd(d,1))[1]!==m)))return d;d=dAdd(d,key(q[0],q[1],q[2])<key(y,m,p[2])?1:-1)}return d}

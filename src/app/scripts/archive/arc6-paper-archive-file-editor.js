@@ -90,8 +90,18 @@ function a6Open(j){M51.told = {}; M51.key = ''; M51.res = null;
 {const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
 /* ---- render ---- */
-function a6ListBtns(side){const out=[],seen={};A6CAT.filter(x=>x.s===side).forEach(x=>{const key=x.g||x.k;if(seen[key])return;seen[key]=1;
+function a6ListBtns__0(side){const out=[],seen={};A6CAT.filter(x=>x.s===side).forEach(x=>{const key=x.g||x.k;if(seen[key])return;seen[key]=1;
   const n=A6.lines.filter(l=>(A6C[l.k].g||l.k)===key).length;out.push(`<button type="button" class="chip a6b${n?' marked':''}" data-a6k="${key}" aria-pressed="${A6.op.has(key)}">${esc(x.g?A6G[x.g]:x.t)}${n?' ✓'+(n>1?fa(n):''):''}</button>`)});return out.join('')}
+/* a6ListBtns layer 1 (was app/scripts/finance/arc8-paper-files-discount-per.js) */
+function a6ListBtns__1(side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return a6ListBtns__0.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } }
+/* a6ListBtns layer 2 (was app/scripts/prosthesis/m2-marker.js) */
+function a6ListBtns__2() { const o = m2Only(), N = o === 'i' ? M2_NO_I : o === 'p' ? M2_NO_P : null; let was = null; if (N) { was = A6CAT.map(x => x.hid); A6CAT.forEach(x => { if (N[x.k]) x.hid = 1 }) }
+  try { if (!A6 || !A6.lines.some(l => l.ax)) return a6ListBtns__1.apply(this, arguments); const keep = A6.lines; A6.lines = keep.filter(l => !l.ax); try { return a6ListBtns__1.apply(this, arguments) } finally { A6.lines = keep } }
+  finally { if (N) A6CAT.forEach((x, i) => { x.hid = was[i] }) } }
+/* a6ListBtns layer 3 (was app/scripts/finance/m34-paper-files-three-independent.js) */
+function a6ListBtns() { if (!A6) return a6ListBtns__2.apply(this, arguments); const keep = A6.lines, seen = new Set();
+  A6.lines = keep.filter(l => { if (l.k !== 'imp' || l.ax) return true; const g = m34G(l); if (seen.has(g)) return false; seen.add(g); return true });
+  try { return a6ListBtns__2.apply(this, arguments) } finally { A6.lines = keep } }
 function a6Teeth(l){const q=(p,o)=>`<div class="a6q"><span>${p==='UR'?'بالا راست':p==='UL'?'بالا چپ':p==='LR'?'پایین راست':'پایین چپ'}</span><div>${o.map(i=>{const t=p+i,on=l.teeth.includes(t);return `<button type="button" class="a6t" data-a6t="${t}" data-l="${l.id}" aria-pressed="${on}">${i}</button>`}).join('')}</div></div>`;
   const R=[8,7,6,5,4,3,2,1],F=[1,2,3,4,5,6,7,8];return `<div class="a6tc" dir="ltr">${q('UR',R)}${q('UL',F)}${q('LR',R)}${q('LL',F)}</div>`}
 function a6Line(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l.doc);
@@ -104,9 +114,24 @@ function a6Line(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l.doc);
    ${money?`<label class="f">تعرفه‌ی هر واحد (تومان)<input data-a6f="price" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(l.price?fmtInput(String(l.price)):'0')}"><small class="a6def">پیش‌فرض ${fa(c.p(l)||0)}${num(l.price)!==(c.p(l)||0)?' · <button type="button" class="lnk" data-a6defp="'+l.id+'">برگرداندن</button>':''}</small></label><div class="a6amt"><span>مبلغ</span><b data-a6amt="${l.id}">${fa(a6Amt(l))}</b></div>`:''}</div>
    ${c.m==='t'?a6Teeth(l):''}${dl}
    <div class="a6sut"><span>بخیه</span><div class="chips">${['no','abs','non'].map(s=>`<button type="button" class="chip" data-a6sut="${s}" data-l="${l.id}" aria-pressed="${l.sut===s}">${A6SUT[s]}</button>`).join('')}</div></div></div>`}
-function a6Panel(k){const c=A6C[k],L=A6.lines.filter(l=>l.k===k);
+function a6Panel__0(k){const c=A6C[k],L=A6.lines.filter(l=>l.k===k);
   return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>تعرفه ${fa(c.p({})||0)} تومان${c.m==='t'?' برای هر دندان':' برای هر واحد'}</small></h3>${L.map((l,i)=>a6Line(l,i,L.length)).join('')}
    <div class="btns"><button type="button" class="btn sm ghost" data-a6add="${k}">+ جلسه‌ی دیگر (تاریخ یا پزشک دیگر)</button></div></section>`}
+/* a6Panel layer 1 (was app/scripts/archive/arc11-paper-files-next-stage.js) */
+function a6Panel__1(k){if(k==='reimp')return '';let h=a6Panel__0.apply(this,arguments);if(k!=='imp')return h;
+  const L=A6.lines.filter(l=>l.k==='reimp');
+  const box=`<div class="a11re"><h4>ایمپلنت مجدد <small>دندانی که دوباره کاشته شده؛ مبلغ را کلینیک وارد می‌کند</small></h4>${L.map((l,i)=>a6Line(l,i,L.length)).join('')}
+   <div class="btns"><button type="button" class="btn sm ghost" data-a11re="1">+ ایمپلنت مجدد</button></div></div>`;
+  const i=h.lastIndexOf('</section>');return i>=0?h.slice(0,i)+box+h.slice(i):h+box}
+/* a6Panel layer 2 (was app/scripts/prosthesis/m2-marker.js) */
+function a6Panel__2(k) { let h; if (k !== 'imp' || !A6) h = a6Panel__1.apply(this, arguments); else { const keep = A6.lines; const own = keep.filter(l => !l.ax);
+  if (!own.some(l => l.k === 'imp' || l.k === 'reimp')) h = ''; else { A6.lines = own; try { h = a6Panel__1.apply(this, arguments) } finally { A6.lines = keep } } }
+  if (!M2_AX[k]) return h;
+  return h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/, `$1تعرفه‌ی پروتز ${fa((A6C[k].p({}) || 0))} تومان ${k === 'aox' ? 'برای هر پایه' : 'برای هر فک'} + ایمپلنت‌ها با تعرفه‌ی برندشان$2`) }
+/* a6Panel layer 3 (was app/scripts/archive/m29-paper-files-treatment-beside.js) */
+function a6Panel__3(k){let h=a6Panel__2.apply(this,arguments);try{if(k==='ifail')h=h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/,'$1بدون هزینه؛ برای کاشت مجدد می‌توانید نوبت خودکار بگذارید$2')}catch(e){}return h}
+/* a6Panel layer 4 (was app/scripts/prosthesis/m43d-temporary-prosthesis-pmma-chosen.js) */
+function a6Panel(k){let h=a6Panel__3.apply(this,arguments);try{if(k==='esx'||k==='dnt')h=h.replace(' برای هر واحد</small>',' برای هر فک</small>');if(k==='pros')h=h.replace(/ <small>تعرفه [^<]*<\/small>/,' <small>مبلغ پیش‌فرض هر مرحله از تعرفه‌های مدیر می‌آید و قابل تغییر است</small>')}catch(e){}return h}
 function a6Group(g){const K=A6CAT.filter(x=>x.g===g);
   return `<section class="card a6p a6grp" data-a6p="${g}"><h3>${esc(A6G[g])}</h3><div class="chips" role="group" aria-label="${esc(A6G[g])}">${K.map(x=>{const n=A6.lines.filter(l=>l.k===x.k).length;return `<button type="button" class="chip" data-a6lv="${x.k}" aria-pressed="${A6.op.has(x.k)}">${esc(x.t)}${n?' ✓':''}</button>`}).join('')}</div>
    ${K.filter(x=>A6.op.has(x.k)).map(x=>a6Panel(x.k)).join('')}</section>`}

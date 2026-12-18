@@ -11,7 +11,7 @@ function m11Prep(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
   [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !num(o.price)) o.price = fmtInput(m11P('ovd', M11_OVD)) });
   if (ROLE === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
 let M11_SHOW = false;
-{ const _o = openForm; openForm = function (r) { try { m11Prep(r) } catch (e) { } M11_SHOW = false; return _o.apply(this, arguments) } }
+
 try { const c = A6CAT.find(x => x.k === 'ovd'); if (c) c.p = () => A6P('ovd') || M11_OVD } catch (e) { }
 /* 11 */
 try { const c = A6CAT.find(x => x.k === 'heal'); if (c) c.p = () => 0 } catch (e) { }
@@ -21,7 +21,7 @@ const m11Unc = (r, x) => { try { if (!r || !r.pay || !M11_UX.includes(x.id)) ret
 const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری (پارت جراحی): ${fa(qty(r.s[x.id], x))} × ${fa(num(r.pay.unc))} = ${fa(v)}` : '' };
 { const _p = priceLines; priceLines = function (r, x) { const L = _p.apply(this, arguments); try { const t = m11UncTxt(r, x); if (t && Array.isArray(L)) L.unshift({ t, c: '#444', s: 16 }) } catch (e) { } return L } }
 /* 9 */
-{ const _t = totalsBlock; totalsBlock = function (r) { const b = _t.apply(this, arguments); try { if (b && totals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); T(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', C.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b } }
+
 /* 4: consultant — only the chosen treatments */
 /* m11Vis: base + m48a (3) (m48More after every call, also after an early exit) */
 function m11Vis(init) { vis: { if (ROLE !== 'consultant' || SURG || !F) break vis; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) break vis;

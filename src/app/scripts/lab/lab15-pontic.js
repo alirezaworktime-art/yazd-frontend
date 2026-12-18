@@ -21,6 +21,5 @@ function l15PonSheet(lid) { const J = L2.ord, o = J && J.order; if (!o || o.id !
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } };
   paint() }
 let L15PON = null;
-{ const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments); try { const J = L2.ord, o = J && J.order, d = (o && o.data) || {}; if (!o || !l15PonCan() || d.del || ['cancel'].includes(o.st) || !(d.teeth || []).length) return r;
-    const box = document.querySelector('#l2In .acts'); if (box && !box.querySelector('[data-l15pon]')) box.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm ghost" data-l15pon="${esc(o.id)}">پایه و پونتیک</button>`) } catch (e) { } return r } }
+
 __onReady(()=>{document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l15pon]'); if (b) l15PonSheet(b.dataset.l15pon) });});

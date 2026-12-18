@@ -16,7 +16,7 @@ __onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!m48IsM
       if(pos!=null&&document.activeElement===i){let c=f.length,d=0;while(c>0&&d<right){c--;if(/\d/.test(f[c]))d++}try{i.setSelectionRange(c,c)}catch(x){}}}}
   m48Hint(i)}catch(x){}});
 document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))m48Hint(i)});});
-{const _o=openPostConfirm;openPostConfirm=function(){const r=_o.apply(this,arguments);try{setTimeout(()=>{m48Hint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(m48Hint)},60)}catch(e){}return r}}
+
 /* (7) a real press on the button always asks the result again */
 __onReady(()=>{window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);});
 /* (3) m48More runs at the end of m11Vis (consultant/layer.js) */

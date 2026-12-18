@@ -4,7 +4,11 @@ const p5Units=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||
 function p5ULbl(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live SURG */
 function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit without a «قلم پزشک» mark is the surgeon's (server: surgery/024) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
-function p5WhoTxt(ses,x){const w=p5Who(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>p5ULbl(x,k)).join('، ')).join(' — ')}
+function p5WhoTxt__0(ses,x){const w=p5Who(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>p5ULbl(x,k)).join('، ')).join(' — ')}
+/* p5WhoTxt layer 1 (was app/scripts/surgery/td2-gbr.js) */
+function p5WhoTxt(ses, x) { try { const g = x && x.id === 'gbr' && ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = td2Fix(g, ses.by || ''), N = {};
+  Object.entries(f.by).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[0] += q }); Object.entries(f.sby).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[1] += q }); const K = Object.keys(N); if (K.length === 1) return K[0];
+  return K.map(d => d + ': ' + [N[d][0] ? fa(N[d][0]) + ' GBR' : '', N[d][1] ? fa(N[d][1]) + ' GBR ستاره‌دار' : ''].filter(Boolean).join('، ')).join(' — ') } } catch (e) { } return p5WhoTxt__0.apply(this, arguments) }
 /* surgery form, per-tooth doctor row. p5SplitHTML: the pa5 base was replaced by pl9 (consultant/pl9-implant-pontic-never-same.js, (5) doctor per tooth)
    and wrapped by m9 (surgery/no-per-section-assistant-menu.js: on the surgery day, sections m9On() shows one short line «کدام پزشک کدام دندان» instead) */
 function p5SplitHTML(x) {

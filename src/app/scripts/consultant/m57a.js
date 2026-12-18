@@ -40,7 +40,7 @@ function m57Bar() { let b = $('m57Bar'); const on = m57Role() && M57.tabs.length
 function m57Add(id, nm) { if (!m57Role() || !id) return; m57Load(); nm = String(nm || '').trim(); const i = M57.tabs.findIndex(t => t.id === id);
   if (i >= 0) M57.tabs[i].name = nm || M57.tabs[i].name; else { M57.tabs.push({ id, name: nm }); if (M57.tabs.length > M57_MAX) { const j = M57.tabs.findIndex(t => t.id !== id); M57.tabs.splice(j, 1) } } m57Keep() }
 function m57Drop(id) { m57Load(); M57.tabs = M57.tabs.filter(t => t.id !== id); m57Keep() }
-{ const _o = openForm; openForm = function () { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = _o.apply(this, arguments); try { if (ROLE === 'consultant' && F) m57Add(F.id, F.h && F.h.name); m57Bar() } catch (e) { } return r } }
+
 /* leaveForm: closing the patient's tab is now part of the single definition in pdf/background-send-queue-doctor-never.js; the surgery sheet: qOpen (surgery/roles-live-queue-reception.js) adds the tab, surgCommit drops it */
 { const _s = show; show = function (v) { try { if (ROLE === 'consultant' && v !== 'form' && F && F.id && dirty && !$('viewForm').hidden) ldSave() } catch (e) { } const r = _s.apply(this, arguments); try { m57Load(); m57Bar() } catch (e) { } return r } }
 async function m57Open(id) { if (m57Cur() === id) return; m57Stash();
