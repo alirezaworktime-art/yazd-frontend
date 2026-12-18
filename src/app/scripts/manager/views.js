@@ -5,7 +5,7 @@ function show(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catc
   $('tabList').setAttribute('aria-current',v==='list');$('tabNew').setAttribute('aria-current',v==='form'&&!F.id);
   if(v==='queue'||v==='recep')renderQ();window.scrollTo(0,0)}
 /* openForm layers merged here: ux5 (compact form reset), base, fix6b (stale-save bar). Later layers (q5, consultant/layer, m57a)
-   stay wrappers in their files: boot.js can open the form at load time before those scripts run. */
+   follow below as layers 1-3 (boot.js does not open the form at load time). */
 function openForm__0(r){UXCF.all=false;F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();try{fx6bBar()}catch(e){}}
 /* openForm layer 1 (was app/scripts/consultant/q5-end-treatment-plan-form.js) */
 function openForm__1(){const r=openForm__0.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}

@@ -1,5 +1,5 @@
 /* ---------- a small form dialog ---------- */
-/* l2Ask: the in-app dialog of ux5 (uxAsk); the older own sheet was dead (ux5 replaced it). m26 still wraps it (extra account fields). */
+/* l2Ask: the in-app dialog of ux5 (uxAsk); the older own sheet was dead (ux5 replaced it). m26 follows below as layer 1 (extra account fields). */
 function l2Ask__0(title,fields,okL){return uxAsk({title,fields:(fields||[]).map(f=>Object.assign({},f)),ok:okL||'ثبت',danger:/حذف|ابطال|باطل|لغو|برگشت/.test(okL||'')})}
 /* l2Ask layer 1 (was app/scripts/lab/m26-lab-definitions-like-lab.js) */
 function l2Ask(title,fields,okL){try{if(M26_AC&&Array.isArray(fields)&&fields.some(f=>f&&f.k==='phone')&&!fields.some(f=>f&&String(f.k||'').startsWith('e_'))){const a=(((L5.boot||{}).accts)||[]).find(x=>x.id===M26_AC.id),x=m26Ext(a),i=fields.findIndex(f=>f&&f.k==='phone');
