@@ -74,10 +74,10 @@ async function icGo(t) { icRead(); const P = icPlan(), m = $('icMsg'); if (!P.ro
   try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[i] || '', bank: IC.bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
     toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); IC = { open: false, total: '', pre: '', n: '6', gap: 1, first: '', bank: '', part: IC.part }; refreshFile(); pollQ(true) }
   catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${fa(ok)} چک ثبت شد؛ ` : '') + (old.length ? was() + '؛ ' : '') + `چک ${fa(i + 1)}${i + 1 < N ? ' تا ' + fa(N) : ''} ثبت نشد: ` + e.message; t.disabled = false; if (ok) refreshFile() } }
-__onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);icRefresh()});
+document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);icRefresh()});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('instc'))IC.open=e.target.open},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.dataset.icg){IC.gap=+t.dataset.icg;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));icRefresh();return}
-  if(t.dataset.icp!==undefined){IC.part=t.dataset.icp;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}if(t.id==='icGo'){icGo(t)}});});
+  if(t.dataset.icp!==undefined){IC.part=t.dataset.icp;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}if(t.id==='icGo'){icGo(t)}});
 /* cheque printing */
 function numWords(n){n=Math.floor(Math.abs(+n||0));if(!n)return 'صفر';const O=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'],T=['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'],D=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'],H=['','یکصد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'],S=['','هزار','میلیون','میلیارد','هزار میلیارد'];
   const three=x=>{const h=Math.floor(x/100),r=x%100,p=[];if(h)p.push(H[h]);if(r>=10&&r<20)p.push(T[r-10]);else{const d=Math.floor(r/10),o=r%10;if(d)p.push(D[d]);if(o)p.push(O[o])}return p.join(' و ')};
@@ -101,14 +101,14 @@ function printChqReceipt(){if(!PF||!PF.j)return;const r=fromDoc(PF.id,PF.j.data|
 <table><thead><tr><th>ردیف</th><th>شماره چک</th><th>بانک</th><th>سررسید</th><th>مبلغ (تومان)</th><th>وضعیت</th></tr></thead><tbody>${C.map((p,i)=>`<tr><td>${fa(i+1)}</td><td>${E(faD(p.no||'—'))}</td><td>${E(p.bank||'—')}</td><td>${E(faD(toEn(jDay(p.due))))}</td><td>${fa(p.amount)}</td><td>${E((PAY_ST[p.st]||['',p.st||''])[1])}</td></tr>`).join('')}
 <tr class="tot"><td colspan="4">جمع (${fa(C.length)} چک)</td><td colspan="2">${fa(tot)}</td></tr></tbody></table>
 <p>جمع به حروف: <b>${E(numWords(tot))} تومان</b></p><div class="sig"><div>امضای بیمار</div><div>امضای مشاور / کلینیک</div></div></body></html>`)}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='cpOpen'){openChq();return}
   if(t.dataset.chqp!==undefined){const id=t.dataset.chqp,P=[...QCHQ,...((PF&&PF.j&&PF.j.pays)||[])].find(x=>x.id===id);let nm='';try{nm=P&&P.name||(PF?fromDoc(PF.id,PF.j.data||{}).h.name:'')}catch(x){}openChq(P?{amount:P.amount,due:P.due,for:nm?'طرح درمان '+nm:''}:{for:nm?'طرح درمان '+nm:''});return}
   if(t.hasAttribute('data-chqr')){printChqReceipt();return}
   if(t.dataset.cpu){CP.unit=t.dataset.cpu;cpHints();return}
   if(t.id==='cpGo'){printChq();return}
   if(t.id==='cpClose'){$('cpSheet').hidden=true;return}});
-document.addEventListener('input',e=>{if(e.target&&(e.target.id==='cp_amt'||e.target.id==='cp_day'))cpHints()});});
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='cp_amt'||e.target.id==='cp_day'))cpHints()});
 /* prosthesis + lab */
 let LO=null;
 function implantsOf(j){const out={};((j.surg||{}).sessions||[]).forEach(s=>Object.keys(s.imp||{}).forEach(k=>out[k]=s.imp[k]));return out}

@@ -7,15 +7,15 @@ async function sdGo(k,b){if(!SDR)return;const m=$('sdMsg');if(k==='plan'){$('sdS
   b.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
   try{const j=await api('sendDoc',{id:SDR.pid,kind:k,name:SDR.name,phone:SDR.phone,by:USERNAME||ROLE_LBL[ROLE]});rcpDone('sdSheet');const L=SD_P.find(x=>x[0]===k)||[];toast((k==='surg'?'به جراح ارجاع شد.':'به پزشک ارجاع شد: '+L[1])+(j.made?' (نوبت امروز ساخته شد)':''));BKD.ver=null;await pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message;b.disabled=false}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sdp],#sdX');if(!t)return;if(t.id==='sdX'){$('sdSheet').hidden=true;return}sdGo(t.dataset.sdp,t)},true);});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sdp],#sdX');if(!t)return;if(t.id==='sdX'){$('sdSheet').hidden=true;return}sdGo(t.dataset.sdp,t)},true);
 
 /* ---- perf1: capped work lists + unchanged-queue skip ---- */
 let QH='',SDCAP=30,SD_TOT=0,SD_ON=false,MQCAP=30,MQ_TOT=0,MQ_ON=false;const TCAP={};
 const capBtn=(k,tot,cap)=>tot>cap?`<button class="btn sm ghost capmore" type="button" data-capmore="${k}">نمایش ${fa(Math.min(30,tot-cap))} مورد دیگر (${fa(tot-cap)} مانده)</button>`:'';
 /* renderSd: the capped-list layer is merged into the archive renderSd */
 /* renderMyQ: the capped-list layer is merged into surgery/queue.js */
-__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-capmore]');if(!b)return;const k=b.dataset.capmore;
-  if(k==='sd'){SDCAP+=30;renderSd()}else if(k==='mq'){MQCAP+=30;renderMyQ()}else if(k.startsWith('t:')){const t=k.slice(2);TCAP[t]=(TCAP[t]||30)+30;renderTasks()}});});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-capmore]');if(!b)return;const k=b.dataset.capmore;
+  if(k==='sd'){SDCAP+=30;renderSd()}else if(k==='mq'){MQCAP+=30;renderMyQ()}else if(k.startsWith('t:')){const t=k.slice(2);TCAP[t]=(TCAP[t]||30)+30;renderTasks()}});
 
 /* ---- cons2: extra consent clauses chosen by the plan ---- */
 const CONS2_DEF={

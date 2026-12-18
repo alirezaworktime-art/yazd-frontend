@@ -14,7 +14,7 @@ const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','
 /* settlement: «رایگان» (waive) for a positive difference, e.g. a warranty re-implant */
 ST_K.splice(3,0,['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)']);
 /* (stPays: «رایگان» returns nothing to collect — merged into pros2-surgery-difference-settlement-consultant.js) */
-__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fx4_wv'){const n=mnum(t.value);t.value=n?fa(n):''}});});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fx4_wv'){const n=mnum(t.value);t.value=n?fa(n):''}});
 /* tasks: «تأیید ادامه با پرداخت ناقص» for reception */
 Object.assign(TLBL,{payok:['تأیید ادامه با پرداخت ناقص','پزشک می‌خواهد کار را ادامه دهد ولی پرداخت بیمار طبق قرار کامل نیست. با بیمار هماهنگ کنید؛ اگر ادامه مجاز است دلیل را ثبت کنید تا پزشک دوباره بزند.']});Object.assign(TGRP,{payok:'fl'});
 async function fx4AllowGo(t){const id=t.dataset.fx4allow,step=t.dataset.fx4step;const reason=await fx3Ack(0,step,'پزشک می‌خواهد ادامه دهد.');if(!reason)return;t.disabled=true;
@@ -31,5 +31,5 @@ async function fx4RfCancel(t){const note=await new Promise(res=>{const s=fxSheet
   if(!note)return;t.disabled=true;try{await api('fx4RefundCancel',{rid:t.dataset.fx4rfc,note});toast('استرداد لغو شد.');pollQ(true);try{const c=$('rfdCard');if(c){const j=await api('refundList');c.innerHTML=rfdHTML(j.items||[])}}catch(e){}if(PF&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 function fx4CredHTML(j){const L=j.cred||[];if(ROLE==='staff')return '';return `<h3 class="pf-h">بستانکاران (بیشتر از هزینه‌ی درمان پرداخته‌اند یا انصراف داده‌اند) <small class="note">جمع ${money(j.credSum||0)}</small></h3>
   <div class="list">${L.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">${d.q==='lost'?'انصراف · ':''}هزینه ${money(d.total)} · پرداخت ${money(d.paid)}${d.rfOpen?' · استرداد باز '+money(d.rfOpen):''}${d.phone?' · '+esc(faD(d.phone)):''}</div></div><div class="acts"><b>${money(d.credit)}</b>${['consultant','accountant'].includes(ROLE)?`<button class="btn sm" type="button" data-fx4rf="${esc(d.id)}" data-fx4max="${d.credit}" data-fx4n="${esc(d.name)}">ثبت استرداد</button>`:''}<button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بستانکاری نیست.</div>'}</div>`}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx4allow],[data-fx4rf],[data-fx4rfc]');if(!t)return;e.preventDefault();
-  if(t.dataset.fx4allow!==undefined)fx4AllowGo(t);else if(t.dataset.fx4rf)fx4RefundGo(t);else fx4RfCancel(t)});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx4allow],[data-fx4rf],[data-fx4rfc]');if(!t)return;e.preventDefault();
+  if(t.dataset.fx4allow!==undefined)fx4AllowGo(t);else if(t.dataset.fx4rf)fx4RefundGo(t);else fx4RfCancel(t)});

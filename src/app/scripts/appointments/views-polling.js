@@ -25,7 +25,7 @@ function tidySecs(){if(ROLE==='staff')document.querySelectorAll('#viewRecep .rpa
     const has=n||!!L.querySelector('[data-tall]');sec.hidden=!has;if(has)vis++;sec.classList.toggle('col',!!SECC[k]);const h=sec.querySelector('.rsh');if(h){h.dataset.sec=k;let b=h.querySelector('.rsc');if(!b){b=document.createElement('b');b.className='rsc';h.appendChild(b)}b.textContent=fa(n)}});
     let em=pn.querySelector('.rpEmpty');if(!em){em=document.createElement('div');em.className='empty rpEmpty';em.textContent='در این بخش فعلاً کاری نیست.';pn.appendChild(em)}em.hidden=!!vis||pn.dataset.rpane==='ex'||pn.id==='rAll'});
   try{tileEmpty()}catch(e){}}
-__onReady(()=>{document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rsec>.rsh[data-sec]');if(!h||e.target.closest('button,a'))return;const k=h.dataset.sec;SECC[k]=!SECC[k];if(!SECC[k])delete SECC[k];try{localStorage.setItem('implantSecC',JSON.stringify(SECC))}catch(x){}h.parentNode.classList.toggle('col',!!SECC[k])});});
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rsec>.rsh[data-sec]');if(!h||e.target.closest('button,a'))return;const k=h.dataset.sec;SECC[k]=!SECC[k];if(!SECC[k])delete SECC[k];try{localStorage.setItem('implantSecC',JSON.stringify(SECC))}catch(x){}h.parentNode.classList.toggle('col',!!SECC[k])});
 /* renderRecepAppts: base + appt1 (refresh the booked-appointments tile) */
 function renderRecepAppts(){if(ROLE==='staff'&&$('raSg')){const day=raDayISO(RAD),dl=RAD==='t'?'امروز':'فردا',A=QAPPT.filter(a=>a.st==='set'&&a.day===day).sort(apSort);
   document.querySelectorAll('[data-rad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rad===RAD));
@@ -64,8 +64,8 @@ function renderNow(){const el=$('rNow');if(!el)return;const td=tDay(),now=tehNow
   /* ux6 (3): drop the late-appointment rows, recount, hide when empty */
   try{if(!el.hidden){el.querySelectorAll('.rn').forEach(x=>{if(x.querySelector('[data-ast]'))x.remove()});
   const n=el.querySelectorAll('.rn').length;if(!n){el.hidden=true;el.innerHTML=''}else{const b=el.querySelector('.rnh b');if(b)b.textContent=fa(n);const m=el.querySelector('[data-nowall]');if(m&&n<=4&&!NOW_ALL)m.remove()}}}catch(e){}}
-__onReady(()=>{setInterval(()=>{try{if(ROLE==='staff'&&!$('viewRecep').hidden&&!document.hidden)renderNow()}catch(e){}},60000);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nowall]');if(t){NOW_ALL=!NOW_ALL;renderNow()}});});
+setInterval(()=>{try{if(ROLE==='staff'&&!$('viewRecep').hidden&&!document.hidden)renderNow()}catch(e){}},60000);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nowall]');if(t){NOW_ALL=!NOW_ALL;renderNow()}});
 function renderCk(){const g=CKM,day=raDayISO(CKD),A=QAPPT.filter(a=>a.st!=='cancel'&&a.day===day&&AGRP[g].includes(a.kind)).sort(apSort);
   $('ckTitle').textContent=(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')+' — '+(CKD==='t'?'امروز':'فردا');document.querySelectorAll('[data-ckd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ckd===CKD));
   apFilterSec(A,AGRP[g],CKF,'ckF','ckList',(CKD==='t'?'امروز':'فردا')+' چکاپی ثبت نشده.');$('ckNew').textContent='＋ ثبت نوبت '+(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')}
@@ -75,7 +75,7 @@ function rSearch(){const box=$('rSRes'),q=toEn($('rS').value||'').trim().toLower
   const ap=QAPPT.filter(a=>!a.plan&&(String(a.name||'').toLowerCase().includes(q)||toEn(a.phone||'').includes(q))).slice(0,4);
   box.innerHTML=hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QLBL[x.q]?'امروز: '+QLBL[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(faD(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(faD(x.nid)):''}${x.phone?' · '+esc(faD(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(ROLE)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
     ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(AKL[a.kind]||'')} ${esc(jDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('')||'<div class="empty">بیماری پیدا نشد.</div>'}
-__onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')rSearch()});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')rSearch()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||ROLE!=='staff')return;
   if(t.dataset.rtab){goTile({ex:'plan',ap:'surg',bk:'surg',fl:'fol'}[t.dataset.rtab]||'plan');return}
   if(t.dataset.rad){RAD=t.dataset.rad;renderRecepAppts();return}
@@ -88,7 +88,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='ckClose'){$('ckSheet').hidden=true;return}
   if(t.id==='ckNew'){openAppt({kind:CKF!=='all'?CKF:CKM==='cs'?'chks':'chkp',day:raDayISO(CKD)});return}
   if(t.id==='rcClose'){$('rcSheet').hidden=true;return}
-  if(t.closest('#rSRes')){$('rS').value='';$('rSRes').innerHTML='';rsqSet('')}},true);});
+  if(t.closest('#rSRes')){$('rS').value='';$('rSRes').innerHTML='';rsqSet('')}},true);
 function renderSurgAppts(){const el=$('qAppt');if(!el)return;if(ROLE!=='surgery'||!QAPPT.length){el.innerHTML='';return}
   el.innerHTML=`<div class="qhead"><h2>نوبت‌های جراحی امروز</h2></div><div class="list">${QAPPT.slice().sort((a,b)=>a.time<b.time?-1:1).map(a=>{const x=QITEMS.find(v=>v.id===a.plan);
     return `<div class="item appt st-${a.st}"><div class="row1"><div><span class="tm">${faD(a.time)}</span><span class="nm">${esc(a.name)}</span><div class="meta">${a.doc?esc(a.doc):''}${a.note?' · '+esc(a.note):''}</div></div>${a.st==='done'?'<span class="pill done">انجام شد</span>':''}</div>

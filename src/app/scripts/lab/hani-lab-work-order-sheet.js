@@ -96,7 +96,7 @@ const H9NEED='روی چارت «پایه» دندان‌های پایه را ب�
   try{const f=await h9Sheet();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}}return _s.apply(this,arguments)}})();
 var H9SKIP=0;/* read by openPmap (prosthesis/pros2-prosthesis-day-doctor-abutment.js) */
 /* sheet clicks */
-__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!LO||!LO.h9)return;e.stopPropagation();h9Read();const H=LO.h9;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!LO||!LO.h9)return;e.stopPropagation();h9Read();const H=LO.h9;
   if(b.dataset.h9t){const g=b.dataset.h9t,k=b.dataset.k,o=g==='base'?'pon':'base';H[g]=H[g].includes(k)?H[g].filter(v=>v!==k):H[g].concat(k);H[o]=H[o].filter(v=>v!==k);h9Apply();renderFile();return}
   if(b.dataset.h9o){const g=b.dataset.h9o,v=b.dataset.v;H[g]=H[g].includes(v)?[]:[v];renderFile();return}
   if(b.dataset.h9p){H.photo=H.photo===b.dataset.h9p?'':b.dataset.h9p;renderFile();return}
@@ -106,7 +106,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.da
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z)return;e.preventDefault();const d=$('h9Drop');if(d)d.classList.add('on')});
 document.addEventListener('dragleave',e=>{const d=$('h9Drop');if(d&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.h9form')))d.classList.remove('on')});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer)return;e.preventDefault();loRead();
-  for(const f of [...e.dataTransfer.files]){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}if(!LOF.some(x=>x.name===f.name&&x.size===f.size))LOF.push(f)}renderFile()});});
+  for(const f of [...e.dataTransfer.files]){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}if(!LOF.some(x=>x.name===f.name&&x.size===f.size))LOF.push(f)}renderFile()});
 /* «توضیحات»: a full white page for the pen */
 function h9Pad(){const H=LO.h9;let ov=$('h9Pad');if(ov)ov.remove();ov=document.createElement('div');ov.id='h9Pad';
   ov.innerHTML=`<div class="h9pbar"><b>توضیحات دستورکار</b><span class="h9pw"><button type="button" data-h9w="2" aria-pressed="true">نازک</button><button type="button" data-h9w="4">متوسط</button><button type="button" data-h9w="8">ضخیم</button></span><span class="h9pc"><button type="button" data-h9c="#111" aria-pressed="true" style="--c:#111"></button><button type="button" data-h9c="#0b3b8c" style="--c:#0b3b8c"></button><button type="button" data-h9c="#b3261e" style="--c:#b3261e"></button></span><button type="button" class="btn sm ghost" id="h9Undo">برگشت</button><button type="button" class="btn sm ghost" id="h9Clr">پاک کردن همه</button><button type="button" class="btn sm ghost" id="h9X">انصراف</button><button type="button" class="btn sm main" id="h9Ok">ذخیره</button></div><canvas id="h9C"></canvas>`;

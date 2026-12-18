@@ -18,7 +18,7 @@ function renderUsers(){const U=UA.users,e=UA.edit||{};
   $('ua_fact').innerHTML='<option value="">همه‌ی کارها</option>'+Object.keys(ACT_L).map(k=>`<option value="${k}"${UA.f.act===k?' selected':''}>${esc(ACT_L[k])}</option>`).join('');
   $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(ACT_L[r.action]||r.action)}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
     <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.who||r.user||'رمز مشترک')}</b>${r.wk==='r'?'':' · '+esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabUsers'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('users');return}
   if(t.dataset.uedit){UA.edit=UA.users.find(u=>u.id===t.dataset.uedit)||null;renderUsers();$('ua_name').focus();return}
   if(t.id==='uaCancel'){UA.edit=null;renderUsers();return}
@@ -26,5 +26,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.id==='uaSave'){const m=$('uaMsg');t.disabled=true;try{await api('userSave',{u:{id:UA.edit&&UA.edit.id||'',name:$('ua_name').value,role:$('ua_role').value,pw:$('ua_pw').value,lab:l2UaRead(),active:UA.edit?(!!UA.edit.active||(!UA.edit.hp&&!!$('ua_pw').value)):true}});m.className='msg ok';m.textContent='ذخیره شد. رمز را به خود شخص بدهید؛ با همان نقش و این رمز وارد می‌شود.';UA.edit=null;loadUsers()}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.uact){const u=UA.users.find(x=>x.id===t.dataset.uact);if(!u)return;t.disabled=true;try{await api('userSave',{u:{id:u.id,name:u.name,role:u.role,active:!u.active}});loadUsers()}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
   if(t.id==='uaFilter'){UA.f={from:$('ua_from').value.trim(),to:$('ua_to').value.trim(),user:$('ua_fuser').value,act:$('ua_fact').value};loadUsers();return}
-  if(t.id==='uaMore'){loadUsers(true);return}});});
+  if(t.id==='uaMore'){loadUsers(true);return}});
 

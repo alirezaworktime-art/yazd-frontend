@@ -11,7 +11,7 @@ function pfHistLoad(){if(!PF)return;const id=PF.id;api('events',{id}).then(j=>{i
   /* audit2 M2 review: a refused consultation deposit (event depmiss) shows its warning once the history is here */
   try{const tb0=document.querySelector('#pfBody .pftabs');if(tb0&&!$('pfDepW')&&PF.j){const w=pfDepWarn(id,PF.j);if(w)(document.querySelector('#pfBody .evlast')||tb0).insertAdjacentHTML('beforebegin',w)}}catch(x){}
   const e0=PF.ev[0],tb=document.querySelector('#pfBody .pftabs');if(e0&&tb&&!document.querySelector('#pfBody .evlast')){const d=document.createElement('div');d.className='evlast';d.textContent=`آخرین تغییر: ${String(e0.title).replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return jDay(m)||m}catch(x){return m}})} · ${jt(e0.at)}${e0.who?' · '+e0.who:''}`;tb.before(d)}}}).catch(()=>{if(PF&&PF.id===id){PF.ev=[];if(PF.tab==='hist')renderFile()}})}
-__onReady(()=>{document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){EVF=c.dataset.evf;renderFile();return}
+document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){EVF=c.dataset.evf;renderFile();return}
   const t=e.target.closest&&e.target.closest('button[data-evundo]');if(!t)return;if(!arm2(t,'برگردانده شود؟ دوباره بزنید'))return;t.disabled=true;
-  try{const j=await api('evUndo',{eid:t.dataset.evundo,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]||''});toast('برگردانده شد: '+(j.title||''));PF.ev=null;refreshFile();pfHistLoad();pollQ(true)}catch(err){toast(err.message,1);t.disabled=false}},true);});
+  try{const j=await api('evUndo',{eid:t.dataset.evundo,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]||''});toast('برگردانده شد: '+(j.title||''));PF.ev=null;refreshFile();pfHistLoad();pollQ(true)}catch(err){toast(err.message,1);t.disabled=false}},true);
 

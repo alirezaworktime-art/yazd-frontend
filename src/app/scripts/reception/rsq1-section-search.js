@@ -36,5 +36,5 @@ function rsqHead(){return RSQ_N?'':'<div class="rsqh">در این بخش بیم�
 /* any redraw of the reception lists (poll, a button, a tile change) filters again and refreshes the list under the box */
 let RSQ_OBS=null,RSQ_RAF=0;
 function rsqWatch(){const a=$('rAll');if(!a||RSQ_OBS)return;RSQ_OBS=new MutationObserver(()=>{if(!RSQ&&!RSQ_ST)return;if(RSQ_RAF)return;RSQ_RAF=requestAnimationFrame(()=>{RSQ_RAF=0;try{rSearch()}catch(e){}})});RSQ_OBS.observe(a,{childList:true,subtree:true})}
-__onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')rsqWatch()},true);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t&&RSQ)requestAnimationFrame(()=>{try{rSearch()}catch(e){}})});});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')rsqWatch()},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t&&RSQ)requestAnimationFrame(()=>{try{rSearch()}catch(e){}})});

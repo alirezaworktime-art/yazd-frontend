@@ -100,8 +100,8 @@ function goTile(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||L[0];if(!t)re
 function tileEmpty(){const host=ROLE==='staff'?$('rAll'):null;document.querySelectorAll('.tileEmpty').forEach(x=>x.remove());if(!host||!TILE||TILE==='q')return;
   const vis=[...host.querySelectorAll('[data-tile~="'+TILE+'"]')].filter(s=>!s.hidden&&s.querySelector('.list')&&getComputedStyle(s).display!=='none').length;
   if(!vis){const d=document.createElement('div');d.className='empty tileEmpty';d.textContent='در این بخش فعلاً کاری نیست.';host.appendChild(d)}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t){goTile(t.dataset.tile);return}
-  const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppt({kind:n.dataset.tnew,grp:'all'});return}});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t){goTile(t.dataset.tile);return}
+  const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppt({kind:n.dataset.tnew,grp:'all'});return}});
 /* wrap the existing navigation so the tiles stay in sync */
 /* applyRole: the tiles layer is merged into surgery/roles-live-queue-reception.js */
 /* home: the tiles layer is merged into surgery/roles-live-queue-reception.js */
@@ -146,12 +146,12 @@ function renderSd(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=docum
       <div class="acts">${rx?`<button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>`:`<button class="btn" type="button" data-sdall="${esc(x.id)}" data-sdn="${esc(x.name)}"${(care&&!st&&x.fno)?'':' disabled'}>ثبت تحویل نسخه و ترخیص</button>`}${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
   try{tidySecs()}catch(e){}}finally{const L=$('sdList');if(L&&!rsqOn()&&SD_TOT>SDCAP&&!L.querySelector('.capmore')){L.dataset.n=SD_TOT;L.insertAdjacentHTML('beforeend',capBtn('sd',SD_TOT,SDCAP))}}}
 const SDC={};
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdcare){SDC[t.dataset.sdcare]=Object.assign(SDC[t.dataset.sdcare]||{},{care:t.checked});renderSd()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdcare){SDC[t.dataset.sdcare]=Object.assign(SDC[t.dataset.sdcare]||{},{care:t.checked});renderSd()}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdnote)SDC[t.dataset.sdnote]=Object.assign(SDC[t.dataset.sdnote]||{},{note:t.value})});
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t||ROLE!=='staff')return;
   if(t.dataset.sdrx){rxOpen(t.dataset.sdrx,t.dataset.sdn);return}
   if(t.dataset.sdbk){openAppt({plan:t.dataset.sdbk,name:t.dataset.sdn,phone:t.dataset.sdp,kind:'suture',day:dAdd(tDay(),10),lock:1});return}
-  if(t.dataset.sdgo){t.disabled=true;try{const c=SDC[t.dataset.sdgo]||{};await api('discharge',{id:t.dataset.sdgo,care:!!c.care,note:c.note||'',by:$('rc_asst').value||''});toast('بیمار ترخیص شد.');delete SDC[t.dataset.sdgo];pollQ(true)}catch(err){toast(err.message);t.disabled=false}return}});});
+  if(t.dataset.sdgo){t.disabled=true;try{const c=SDC[t.dataset.sdgo]||{};await api('discharge',{id:t.dataset.sdgo,care:!!c.care,note:c.note||'',by:$('rc_asst').value||''});toast('بیمار ترخیص شد.');delete SDC[t.dataset.sdgo];pollQ(true)}catch(err){toast(err.message);t.disabled=false}return}});
 /* (the refresh after a printed prescription is merged into rxOpen in reception/p5-online-intake-post-op.js) */
 /* surgery role («پزشک»): today's checkups and uncoverings, recorded with the doctor who did them */
 function renderSurgAppts2(){const el=$('qAppt');if(!el||ROLE!=='surgery')return;
@@ -166,16 +166,16 @@ function docPick(aid,name){ADOC={aid};const docs=[SURGEON(),...ASSTS()].filter((
   const s=mkSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;
   try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){q6Files(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',q6StripHTML(files,pid))})}}catch(e){}}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.adoc){docPick(t.dataset.adoc,t.dataset.adn);p5DocFail(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}
   if(t.id==='dpkClose'){$('dpkSheet').hidden=true;return}
   if(t.id==='dpkGo'&&ADOC){const sel=document.querySelector('[data-dpk][aria-pressed="true"]'),doc=($('dpk_other').value||'').trim()||(sel?sel.dataset.dpk:'');if(!doc){$('dpkMsg').className='msg err';$('dpkMsg').textContent='پزشک را انتخاب کنید.';return}
-    t.disabled=true;try{await api('apptSet',Object.assign({aid:ADOC.aid,st:'done',doc},P5.kind==='uncover'&&P5.plan?{unc:P5.unc}:{}));await p5FailGo(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQ(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});});
+    t.disabled=true;try{await api('apptSet',Object.assign({aid:ADOC.aid,st:'done',doc},P5.kind==='uncover'&&P5.plan?{unc:P5.unc}:{}));await p5FailGo(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQ(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
 /* consultant and surgery: tag the sections of the queue view */
 function tileInitQueue(){const v=$('viewQueue');if(!v||v.dataset.tiled)return;v.dataset.tiled='1';
   const wrap=(ids,tile)=>{const first=$(ids[0]);if(!first)return;const w=document.createElement('div');w.dataset.tile=tile;first.parentNode.insertBefore(w,first);ids.forEach(id=>{const n=$(id);if(n)w.appendChild(n)})};
   const qh=v.querySelector('.qhead');const w=document.createElement('div');w.dataset.tile='cons plan surg';qh.parentNode.insertBefore(w,qh);w.appendChild(qh);w.appendChild($('qList'));w.insertBefore($('kpiStrip'),qh);$('qAppt').dataset.tile='surg chk unc';$('qWaitW').dataset.tile='surg';
   const cx=$('conxW');cx.dataset.tile='chq und';const H=[...cx.querySelectorAll(':scope>.qhead')];const w1=document.createElement('div');w1.dataset.tile='chq';cx.insertBefore(w1,H[0]);w1.appendChild(H[0]);w1.appendChild($('chqList'));const w2=document.createElement('div');w2.dataset.tile='und';cx.appendChild(w2);w2.appendChild(H[1]);w2.appendChild($('folList'))}
-__onReady(()=>{try{tileInitStaff();tileInitQueue()}catch(e){console.error(e)}});
+try{tileInitStaff();tileInitQueue()}catch(e){console.error(e)}
 

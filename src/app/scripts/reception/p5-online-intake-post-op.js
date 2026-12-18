@@ -23,12 +23,12 @@ async function ikMake(t){const m=$('ikMsg'),name=$('ik_name').value.trim(),phone
 function ikUse(tok){const x=QINT.find(v=>v.tok===tok);if(!x||!x.p)return;rcReset();const p=x.p;
   ['name','nid','phone','age','city','ref'].forEach(k=>{if(p[k])$('rc_'+k).value=p[k]});$('rc_note').value=p.note||'';RC_MED=medNorm(p.med);renderMed('rc');RC_INTAKE=tok;
   $('rcTitle').textContent='پذیرش از فرم آنلاین';$('rcCancel').hidden=false;$('rcMsg').className='msg';$('rcMsg').textContent='مشخصات و سابقه‌ی پزشکی از فرم بیمار آمده؛ بررسی کنید، پذیرنده را انتخاب کنید و بفرستید. امضای رضایت‌نامه در «تصاویر» پرونده ذخیره می‌شود.';$('rcSheet').hidden=false}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='ikNew'){ikOpen();return}
   if(t.id==='ikClose'){$('ikSheet').hidden=true;return}
   if(t.id==='ikMake'){ikMake(t);return}
   if(t.dataset.ikuse){ikUse(t.dataset.ikuse);return}
-  if(t.dataset.ikdel){if(!arm2(t,t.classList.contains('lnk')?'؟':'برای حذف دوباره بزنید'))return;t.disabled=true;try{await api('intakeDel',{tok:t.dataset.ikdel});QINT=QINT.filter(x=>x.tok!==t.dataset.ikdel);renderIntake();pollQ(true)}catch(err){toast(err.message,1)}return}});});
+  if(t.dataset.ikdel){if(!arm2(t,t.classList.contains('lnk')?'؟':'برای حذف دوباره بزنید'))return;t.disabled=true;try{await api('intakeDel',{tok:t.dataset.ikdel});QINT=QINT.filter(x=>x.tok!==t.dataset.ikdel);renderIntake();pollQ(true)}catch(err){toast(err.message,1)}return}});
 
 /* -- post-op instructions + prescriptions: templates edited by doctor/consultant, given by the surgery assistant on surgery day -- */
 const RX={tpl:null,edit:null};
@@ -54,7 +54,7 @@ async function rxOpen(pid,name){const s=mkSheet('rxSheet',`<h3>${ROLE==='staff'?
       (T.items||[]).map(x=>`<label class="agree rxp"><input type="checkbox" data-rxpick="${esc(x.id)}"${T.approved&&(x.kind==='rx'||/ایمپلنت/.test(x.title))?' checked':''}${T.approved?'':' disabled'}> <span><b>${esc(x.title)}</b> <small class="note">${esc(rxKL[x.kind])}</small></span></label>`).join('');
     $('rxGo').disabled=!T.approved}catch(e){$('rxPick').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
   if(ROLE==='staff'){const g=$('rxGo');if(g)g.addEventListener('click',()=>setTimeout(()=>pollQ(true),1500))}}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabRx'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('rx');return}
   if(t.id==='rxAdd'){RX.edit.push({id:'',kind:'post',title:'',text:''});renderRx();return}
   if(t.dataset.rxdel!==undefined){if(!arm2(t))return;RX.edit.splice(+t.dataset.rxdel,1);renderRx();return}
@@ -65,7 +65,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.id==='rxGo'&&RX.give){const m=$('rxMsg'),ids=[...document.querySelectorAll('[data-rxpick]:checked')].map(i=>i.dataset.rxpick);if(!ids.length){m.className='msg err';m.textContent='دست‌کم یک مورد را انتخاب کنید.';return}
     t.disabled=true;try{const j=await api('rxGive',{id:RX.give.pid,ids});if(ROLE==='staff'){/* rcp1: reception records what was given, nothing is printed */m.className='msg ok';m.textContent='تحویل نسخه و دستورات در پرونده ثبت شد.';if(!(typeof RX_DIS!=='undefined'&&RX_DIS)){toast(m.textContent);rcpDone('rxSheet')}}else{printHTML(rxDoc(RX.give.name||'',j.items));m.className='msg ok';m.textContent='در پرونده ثبت شد و به پرینتر رفت. بیمار در لینک پرونده‌اش هم آن را می‌بیند.'}}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x)x[t.dataset.rxf]=t.value}});
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf==='kind'&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x){x.kind=t.value;renderRx()}}});});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rxf==='kind'&&RX.edit){const x=RX.edit[+t.dataset.rxi];if(x){x.kind=t.value;renderRx()}}});
 
 /* -- win-back: patients who drifted away -- */
 const WB={items:[],k:'all',n:300,q:''};
@@ -93,11 +93,11 @@ function renderWb(){function wbDraw(){const A=WB.items,cnt={};A.forEach(x=>cnt[x
       $('wbF').innerHTML = [['all', 'همه', V0.length], ...Object.keys(WBK).map(z => [z, WBK[z][0], cnt[z] || 0])].map(([z, l, n]) => `<button type="button" class="chip" data-wbk="${z}" aria-pressed="${WB.k === z}">${esc(l)} <b>${fa(n)}</b></button>`).join('');
       WB.items = all; if (V.length > WB.n) $('wbList').insertAdjacentHTML('beforeend', `<div class="btns"><button class="btn ghost" type="button" id="wbMore">نمایش ${fa(Math.min(300, V.length - WB.n))} مورد بعدی (از ${fa(V.length - WB.n)} مورد مانده)</button></div>`) }
     catch (e) { WB.items = all; wbDraw() } }
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabWb'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('wb');return}
   if(t.dataset.wbk){WB.k=t.dataset.wbk;renderWb();return}
   if(t.dataset.wbfile){openFile(t.dataset.wbfile,t.dataset.wbn);return}
-  if(t.dataset.wbsn){if(t.dataset.days==='3650'&&!arm2(t))return;t.disabled=true;try{await api('wbSnooze',{id:t.dataset.wbsn,kind:t.dataset.wbkind,days:+t.dataset.days});WB.items=WB.items.filter(x=>!(x.id===t.dataset.wbsn&&x.kind===t.dataset.wbkind));renderWb();toast(t.dataset.days==='30'?'یک ماه دیگر دوباره در فهرست می‌آید.':'از فهرست برداشته شد.')}catch(err){toast(err.message,1);t.disabled=false}return}});});
+  if(t.dataset.wbsn){if(t.dataset.days==='3650'&&!arm2(t))return;t.disabled=true;try{await api('wbSnooze',{id:t.dataset.wbsn,kind:t.dataset.wbkind,days:+t.dataset.days});WB.items=WB.items.filter(x=>!(x.id===t.dataset.wbsn&&x.kind===t.dataset.wbkind));renderWb();toast(t.dataset.days==='30'?'یک ماه دیگر دوباره در فهرست می‌آید.':'از فهرست برداشته شد.')}catch(err){toast(err.message,1);t.disabled=false}return}});
 
 /* -- attendance: personal accounts, only from the clinic internet -- */
 async function attOpen(){const s=mkSheet('attSheet',`<h3>حضور و غیاب${USERNAME?' · '+esc(USERNAME):''}</h3><div id="attB"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="attMsg"></div>${ROLE==='manager'?'<div id="attIpB"></div>':''}<div class="btns"><button class="btn ghost" type="button" id="attClose">بستن</button></div>`);s.hidden=false;attLoad()}
@@ -115,12 +115,12 @@ async function attIpLoad(op,k){try{const j=await api('attIps',op?{op,k,label:op=
   B.innerHTML=`<h3 class="pf-h">اینترنت کلینیک</h3><p class="note">از یک دستگاه که به وای‌فای کلینیک وصل است «ثبت اینترنت همین دستگاه» را بزنید. اگر کلینیک چند اینترنت دارد، از هر کدام یک بار. اگر شرکت اینترنت آدرس را عوض کند، دوباره ثبت کنید.</p>
    <div class="list">${(j.ips||[]).map(x=>`<div class="item"><div class="row1"><span class="ltr">${esc(x.k)}${x.k===j.mine?' <span class="pill done">همین دستگاه</span>':''}</span><button class="btn sm ghost" type="button" data-attipdel="${esc(x.k)}">حذف</button></div></div>`).join('')||'<div class="empty">هنوز ثبت نشده.</div>'}</div>
    <div class="btns"><button class="btn sm" type="button" id="attIpAdd"${(j.ips||[]).some(x=>x.k===j.mine)?' disabled':''}>ثبت اینترنت همین دستگاه به‌عنوان اینترنت کلینیک</button></div>`}catch(e){toast(e.message,1)}}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='attBtn'){attOpen();return}
   if(t.id==='attClose'){$('attSheet').hidden=true;return}
   if(t.dataset.attm){const m=$('attMsg');t.disabled=true;try{await api('attMark',{type:t.dataset.attm});m.className='msg ok';m.textContent=t.dataset.attm==='in'?'ورود ثبت شد.':'خروج ثبت شد.';toast(m.textContent);attLoad();rcpDone('attSheet')}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
   if(t.id==='attIpAdd'){t.disabled=true;await attIpLoad('add');attLoad();return}
-  if(t.dataset.attipdel){if(!arm2(t))return;await attIpLoad('del',t.dataset.attipdel);return}});});
+  if(t.dataset.attipdel){if(!arm2(t))return;await attIpLoad('del',t.dataset.attipdel);return}});
 
 /* -- manager: attendance report + performance per person -- */
 const ATP={from:'',to:''};
@@ -139,7 +139,7 @@ async function loadAttPerf(){const W=$('apW');if(!W)return;const p={};const f=pa
       ((pf.docs||[]).length?`<h3 class="pf-h">پزشکان (طرح‌های ساخته‌شده در این بازه)</h3><table class="tbl"><thead><tr><th>پزشک</th><th>طرح</th><th>پذیرفته‌شده</th><th>درصد پذیرش</th><th>مبلغ پذیرفته‌شده</th></tr></thead><tbody>${pf.docs.map(d=>`<tr><td>${esc(d.doc)}</td><td>${fa(d.plans)}</td><td>${fa(d.conf)}</td><td>${fa(Math.round(d.conf*100/Math.max(1,d.plans)))}٪</td><td>${money(d.value)}</td></tr>`).join('')}</tbody></table>`:'')+
       '<p class="note">شمار کارها از سابقه‌ی تغییرات می‌آید (هر ثبت، پرداخت، نوبت و…). کارهای با رمز مشترک جدا نمایش داده می‌شود؛ برای سنجش دقیق هر نفر، همه با حساب شخصی کار کنند.</p>'}
   catch(e){$('apAtt').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('apPerf').innerHTML=''}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.id==='apGo'){ATP.from=$('ap_from').value.trim();ATP.to=$('ap_to').value.trim();loadAttPerf()}});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.id==='apGo'){ATP.from=$('ap_from').value.trim();ATP.to=$('ap_to').value.trim();loadAttPerf()}});
 
 /* -- simple accounting: expenses, daily cash close, income/expense report, debtors -- */
 const EXPC=[['salary','حقوق و دستمزد'],['rent','اجاره'],['supply','مواد مصرفی'],['lab','لابراتوار'],['implant','ایمپلنت و قطعات'],['ads','تبلیغات'],['bills','قبوض و شارژ'],['equip','تجهیزات و تعمیرات'],['other','سایر']],EXPCL=Object.fromEntries(EXPC);
@@ -176,7 +176,7 @@ async function loadAccRep(){const p={},f=parseJ($('ar_from').value.trim()),to=pa
       <h3 class="pf-h">بدهکاران (پرداخت را شروع کرده‌اند و مانده دارند) <small class="note">جمع ${money(j.debtSum)}</small></h3>
       <div class="list">${j.debt.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">کل ${money(d.total)} · پرداخت ${money(d.paid)}${d.wait?' · چک در راه '+money(d.wait):''}${d.phone?' · '+esc(faD(d.phone)):''}</div></div><div class="acts"><b>${money(d.rest)}</b><button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بدهکاری نیست.</div>'}</div>`+fx4CredHTML(j)+posMgrHTML()}
   catch(e){$('arBox').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabAcc'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('acc');return}
   if(t.id==='acGo'){loadCash();return}
   if(t.id==='arGo'){loadAccRep();return}
@@ -190,7 +190,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(bad){t.value='';if(m){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰). خانه خالی شد؛ دوباره بنویسید.'}}}
   if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=mnum(t.value);t.value=n?fa(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?fa(0):''} /* rev4: a typed 0 stays (an empty box at the start of the day, a count of 0) */
   /* fa1 K: the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
-  if(t&&t.id==='ac_open'){const k=acOpenCalc(),sg=v=>v<0?'− '+money(-v):money(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});});
+  if(t&&t.id==='ac_open'){const k=acOpenCalc(),sg=v=>v<0?'− '+money(-v):money(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});
 /* rev4: the opening / expected the close will use: the typed opening, or (empty) the one the server keeps (an entered one, else 0) */
 function acOpenCalc(){const j=ACC.cash,op=$('ac_open');if(!j||!op)return null;const s=op.value.trim(),o=s?mnum(s):j.opening;return {o,x:j.expected-j.opening+o,typed:!!s}}
 /* fa1 K: a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */

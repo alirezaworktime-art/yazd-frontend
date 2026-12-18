@@ -43,13 +43,13 @@ function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.pe
   h+=`<section class="card"><h2>دیرکرد لابراتوار</h2>${labLate.length?labLate.map(l=>`<div class="prow"><span>${esc(l.name)}</span><span class="late">${esc(jDay(l.due))}</span><button class="btn sm ghost" type="button" data-file="${esc(l.plan)}" data-fname="${esc(l.name)}" data-ftab="pros">پرونده</button></div>`).join(''):'<div class="empty">سفارشی دیرکرد ندارد.</div>'}</section></div>`;
   $('dBody').innerHTML=h;$('dAt').textContent='به‌روزرسانی: '+jt(D.at)+' · مبالغ بر اساس جمع طرح در برند انتخابی بیمار است.';void nm}
 function barPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);return `M${x-w} ${base}V${y+r}Q${x-w} ${y} ${x-w+r} ${y}H${x-r}Q${x} ${y} ${x} ${y+r}V${base}Z`}
-__onReady(()=>{(function(){let tip=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.className='dtip';document.body.appendChild(tip)}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),Z=(window.ZM?ZM():1),tw=tip.offsetWidth*Z;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))/Z+'px';tip.style.top=Math.max(8,r.top-38*Z)/Z+'px'})})();});
+(function(){let tip=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.className='dtip';document.body.appendChild(tip)}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),Z=(window.ZM?ZM():1),tw=tip.offsetWidth*Z;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))/Z+'px';tip.style.top=Math.max(8,r.top-38*Z)/Z+'px'})})();
 
 /* phone / browser Back: close the open window, or go to the previous page of the site, instead of leaving the site */
 (function(){const VS=[],TAB={queue:'tabQueue',recep:'tabRecep',list:'tabList',cal:'tabCal',pros:'tabPros',pday:'tabPday',users:'tabUsers',wb:'tabWb',acc:'tabAcc',rx:'tabRx',fin:'tabFin',lab:'tabLab',dash:'tabDash',inv:'tabInv'};let cur=null,skip=false,exitAt=0,dirtyAt=0;
   const _show=show;show=function(v){if(v==='login')VS.length=0;else if(!skip&&cur&&cur!==v&&cur!=='login'){VS.push(cur);if(VS.length>30)VS.shift()}cur=v;return _show.apply(this,arguments)};
   let armed=false;const arm=()=>{if(armed||!ROLE)return;try{history.pushState({ipk:Date.now()},'');armed=true}catch(e){}};
-  __onReady(()=>{['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm,true));});
+  ['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm,true));
   function closeSheet(sh){if(sh.id==='cSheet'&&typeof busy!=='undefined'&&busy)return;const B=[...sh.querySelectorAll('button')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null),b=B.find(x=>/(Close|Cancel|No)$/.test(x.id))||B.find(x=>/^(بستن|انصراف|بازگشت)/.test((x.textContent||'').trim()));if(b)b.click();if(!sh.hidden)sh.hidden=true}
   function back(){const sh=[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop();if(sh){closeSheet(sh);return true}
     const d=document.querySelector('details.more[open]');if(d){d.open=false;return true}
@@ -59,7 +59,7 @@ __onReady(()=>{(function(){let tip=null;document.addEventListener('pointerover',
     if(cur==='form'||cur==='surg'){skip=true;try{home()}finally{skip=false}return true}
     toast('برای خروج از سایت دوباره «برگشت» را بزنید.');return true}
   // a Back entry is re-added on the next tap (browsers skip entries added without a tap), so a 2nd Back at home leaves the site
-  __onReady(()=>{addEventListener('popstate',()=>{armed=false;back()})});})();
+  addEventListener('popstate',()=>{armed=false;back()})})();
 /* ux2: doctor/consultant see a short patient summary (filled by reception) and go straight to the treatment sections */
 let POPEN=null;
 function pSumRender(){const c=$('pCard');if(!c)return;const h=F.h||{},on=(ROLE==='doctor'||ROLE==='consultant')&&!!String(h.name||'').trim()&&POPEN!==(F.id||'new');c.classList.toggle('pcol',on);if(!on)return;
@@ -67,6 +67,6 @@ function pSumRender(){const c=$('pCard');if(!c)return;const h=F.h||{},on=(ROLE==
   $('pSum').innerHTML='<div class="pn">'+esc(h.name)+'</div><div class="pl">'+info.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'+
     (L.length?'<div class="mw">⚠ '+L.map(esc).join(' · ')+'</div>':'<div class="ok">سابقه‌ی پزشکی خاصی ثبت نشده.</div>')+
     '<button type="button" class="btn sm ghost" id="pEdit" style="margin-top:10px">ویرایش مشخصات و سابقه‌ی پزشکی</button>'}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pEdit');if(!t)return;POPEN=F.id||'new';pSumRender()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pEdit');if(!t)return;POPEN=F.id||'new';pSumRender()});
 (function(){const ps=$('planSw'),sec=$('sections');if(ps&&sec&&matchMedia('(max-width:900px)').matches){sec.parentNode.insertBefore(ps,sec);ps.classList.add('inl')}})();
-document.addEventListener('toggle',e=>{const d=e.target;if(!(d&&d.matches&&d.matches('details.more'))||!d.open)return;const m=d.querySelector('.menu');if(!m)return;m.style.insetInlineEnd='';m.style.insetInlineStart='';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.insetInlineEnd='auto';m.style.insetInlineStart='0'}else if(r.left<8){m.style.insetInlineStart='auto';m.style.insetInlineEnd='0'}},true);});
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d&&d.matches&&d.matches('details.more'))||!d.open)return;const m=d.querySelector('.menu');if(!m)return;m.style.insetInlineEnd='';m.style.insetInlineStart='';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.insetInlineEnd='auto';m.style.insetInlineStart='0'}else if(r.left<8){m.style.insetInlineStart='auto';m.style.insetInlineEnd='0'}},true);

@@ -9,8 +9,7 @@ function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.le
     M.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!force&&Date.now()-M.t<30000){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){}}
 {const _q=applyQueue;applyQueue=function(){const r=_q.apply(this,arguments);try{if(ROLE==='surgery')load(false)}catch(e){}return r}}
-/* load-time show() calls queued before this script did not reload the list here (this wrapper was not installed yet when they ran): keep that */let shOn=false;__onReady(()=>{shOn=true});
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(shOn&&v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
+{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
 {const _lo=logout;logout=function(){M.edit=null;M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}
 async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];

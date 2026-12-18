@@ -47,7 +47,7 @@ async function processPdf(){if(PDF_RUN||!ROLE)return;const mine=()=>OUTBOX.filte
     catch(e){if(!API.pw)break;o.err=e.message;o.tries=(o.tries||0)+1;saveOutbox();PDF_TIMER=setTimeout(processPdf,30000);break}}}
   finally{PDF_RUN=false}}
 /* the red deposit bar opens that patient's file (where the warning says what to do) and is dismissed */
-__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#obBar.dep');if(!b||!b.dataset.dep)return;const id=b.dataset.dep,n=b.dataset.depn||'';OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===id&&x.role===ROLE));try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}obBar();try{openFile(id,n,'pay')}catch(x){}});});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#obBar.dep');if(!b||!b.dataset.dep)return;const id=b.dataset.dep,n=b.dataset.depn||'';OB_DEPERR=OB_DEPERR.filter(x=>!(x.id===id&&x.role===ROLE));try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(x){}obBar();try{openFile(id,n,'pay')}catch(x){}});
 function enqueue(job){if(job.id)OUTBOX=OUTBOX.filter(o=>!(o.id===job.id&&o.kind===job.kind));OUTBOX.push(Object.assign({role:ROLE,at:Date.now()},job));if(job.id&&job.kind!=='dep')SENDING.add(job.id);saveOutbox();processOutbox()}
 /* leaveForm — base + m48a (removes the «درمان‌های انتخاب‌نشده» bar button) + m57a (closes the patient's tab in the consultant's open-patients bar) */
 function leaveForm(msg){const id=F&&F.id;try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}

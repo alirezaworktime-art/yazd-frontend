@@ -56,7 +56,7 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
 /* reception form + surgery day */
 function m54Mounts() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
   const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
-__onReady(()=>{m54Mounts();}); { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); m54Mounts(); return r } }
+/* the m54a m54Mounts (core/m54c redeclares it in a later script): the one this load-time call ran before */{ const m = m54Mounts; __onReady(()=>{m();}); } { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); m54Mounts(); return r } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { m54Mounts(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
   setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await m54Load(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r } }
 /* api: extras after queueAdd / surgSave; result of a follow-up call */

@@ -24,7 +24,7 @@ function arcSet(e){const t=e.target,d=t.dataset;if(!SURG||!SURG.arc)return;const
   else if(d.arcub!==undefined){A.unc.by=t.value.trim()}
   else if(d.arcun!==undefined){A.unc.n=Math.min(40,num(toEn(t.value)));try{renderPick()}catch(x){}}
   else return;arcCostUpd()}
-__onReady(()=>{document.addEventListener('input',arcSet);document.addEventListener('change',arcSet);});
+document.addEventListener('input',arcSet);document.addEventListener('change',arcSet);
 /* cost: each treatment by its tariff, each implant by its own brand's tariff, uncovering by the accounting service */
 function arcSecCost(id,c){const P=blankSections(),S=blankSections(),src=c.s[id],t=S[id];
   Object.assign(t,JSON.parse(JSON.stringify(src)),{price:P[id].price,bp:{...P[id].bp},ip:{...P[id].ip}});
@@ -66,5 +66,5 @@ async function arcSave(btn){const A=fxArcRead(),m=$('fxaMsg'),err=(t,id)=>{m.cla
 
 /* ttl2: the tiles strip has a display rule that beat its «hidden» attribute, so it stayed on the sign-in page after «خروج» */
 {const _sh=show;show=function(v){const r=_sh.apply(this,arguments);document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');return r}}
-__onReady(()=>{try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}});
+try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}
 

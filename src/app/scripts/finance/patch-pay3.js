@@ -32,6 +32,6 @@ async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxCon
   try{await api('refundPay',{rid:id,method:m,by:ROLE_LBL[ROLE]});toast('پرداخت به بیمار ثبت شد.');QRFD=QRFD.filter(x=>x.id!==id);try{renderMyQ()}catch(e){}
     const c=$('rfdCard');if(c){try{const j=await api('refundList');c.innerHTML=rfdHTML(j.items||[])}catch(e){}}if(PF&&!$('pfSheet').hidden)refreshFile();pollQ(true)}
   catch(err){alertMsg(err.message)}finally{t.disabled=false}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)rfPay(t)});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)rfPay(t)});
 if(typeof FREND!=='undefined'&&FREND.rcv){const _rcv0=FREND.rcv;FREND.rcv=async B=>{await _rcv0(B);try{const j=await api('refundList');const el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=rfdHTML(j.items||[]);B.prepend(el)}catch(e){}}}
 

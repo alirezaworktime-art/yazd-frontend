@@ -96,7 +96,7 @@ async function l4Save(b){if(L4N&&LO&&L4N.mode==='ext')return m36SaveExt(b);M36.u
     toast(`کار #${l2No(r.no)} در تب «${l4Lbl(f0)}» ثبت شد.`);pollLab(true)}
   catch(e){err(e.message);b.disabled=false}}
   try{if(LB.seg!==seg&&/^s_/.test(LB.seg)&&L7.stage!=='all')L7.stage=LB.seg.slice(2)}catch(e){}}finally{M36.upk=''}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l4new],[data-l4find],[data-l4ready],[data-l4open],[data-l4m],[data-l4pick],[data-l4unpick]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l4new],[data-l4find],[data-l4ready],[data-l4open],[data-l4m],[data-l4pick],[data-l4unpick]');if(!t)return;
   if(t.hasAttribute('data-l4new')){l4New();return}
   if(t.hasAttribute('data-l4find')){l4Search();return}
   if(t.dataset.l4ready){e.stopPropagation();l4Ready(t.dataset.l4ready,t);return}
@@ -104,7 +104,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(!L4N)return;
   if(t.dataset.l4m){l4nRead();L4N.mode=t.dataset.l4m;l4nRender();return}
   if(t.dataset.l4pick!==undefined){const p=L4N.res[Number(t.dataset.l4pick)];if(p)l4Pick(p);return}
-  if(t.hasAttribute('data-l4unpick')){L4N.pid='';L4N.res=[];L4N.pq='';LO.h9.name='';LO.h9.age='';LO.h9.base=[];LO.h9.pon=[];l4nRender(true);return}});});
+  if(t.hasAttribute('data-l4unpick')){L4N.pid='';L4N.res=[];L4N.pq='';LO.h9.name='';LO.h9.age='';LO.h9.base=[];LO.h9.pon=[];l4nRender(true);return}});
 /* the prosthesis doctor must pick the stage */
 (function(){const _i=loInit;loInit=function(){const r=_i.apply(this,arguments);try{if(LO)LO.for=''}catch(e){}return r};
   const _s=loSend;loSend=async function(t){if(LO&&!LFOR[LO.for]){const m=$('loMsg');if(m){m.className='msg err';m.textContent='«ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.'}return}return _s.apply(this,arguments)};

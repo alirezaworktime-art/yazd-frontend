@@ -6,7 +6,7 @@ function statusPill(d){if(d.queue&&d.queue!=='done'&&QLBL[d.queue])return qPill(
   if(d.emailStatus==='failed')return '<span class="pill fail">ایمیل نرفت</span>';
   return '<span class="pill mod">ثبت شد</span>'}
 let listLoaded=false;
-let LPAGE=150,LKEY='';__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lmore]');if(!t)return;LPAGE+=300;renderList()});});
+let LPAGE=150,LKEY='';document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lmore]');if(!t)return;LPAGE+=300;renderList()});
 function renderList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$('list');
   if(!listLoaded){el.innerHTML='<div class="empty">در حال بارگذاری بایگانی…</div>';return}
   if(!ARCHIVE.length){el.innerHTML='<div class="empty">هنوز فرمی ثبت نشده. از «فرم جدید» اولین طرح درمان را پر کنید.</div>';return}

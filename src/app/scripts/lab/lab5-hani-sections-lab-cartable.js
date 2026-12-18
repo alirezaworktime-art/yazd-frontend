@@ -148,7 +148,7 @@ async function l5FileDl(fid,b){const f=(L5.fm.files||[]).find(x=>x.id===fid);if(
 /* new order: account + colour rule */
 (function(){const _a=api;api=function(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct;if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())return Promise.reject(new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).'));return _a.apply(this,arguments)}})();
 /* clicks */
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;
   if(t.id==='l5NavT'){L5.navOpen=!L5.navOpen;l5Nav();return}
   if(t.dataset.l5sec){l5Go(t.dataset.l5sec);return}
   if(t.dataset.l5mine!==undefined){L5.mine=t.dataset.l5mine==='1'?1:0;renderLab();return}
@@ -162,5 +162,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.l5pl!==undefined){l5PlistEdit(t.dataset.l5pl);return}
   if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l5fdl){l5FileDl(t.dataset.l5fdl,t);return}});
-window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});});
+window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});
 

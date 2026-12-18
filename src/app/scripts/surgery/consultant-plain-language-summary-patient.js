@@ -6,7 +6,7 @@ function patientSummary(){const r=F,pv=PV(r,1),T=totals(pv),b=effBrand(r),bn=nee
   if(pt.surg)L.push('پرداخت پارت جراحی: '+pt.surg);if(pt.pros)L.push('پرداخت پارت پروتز: '+pt.pros);
   L.push('قیمت‌ها تقریبی است.');if(SET.phone)L.push('هماهنگی: '+SET.phone);return L.join('\n')}
 
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id==='themeBtn'){nextTheme();return}
   if(t.dataset.file!==undefined){openFile(t.dataset.file,t.dataset.fname,t.dataset.ftab,t.dataset.flab);return}
   if(t.id==='pfClose'){$('pfSheet').hidden=true;return}
@@ -15,7 +15,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.id==='sumCopy'){const s=patientSummary();try{await navigator.clipboard.writeText(s);toast('خلاصه‌ی طرح کپی شد؛ در واتس‌اپ یا پیامک بفرستید.')}catch(err){$('sumBox').hidden=false;$('sumTxt').value=s;$('sumTxt').select()}return}
   if(t.id==='sumWa'){const w=waLink(F.h.phone,patientSummary());if(!w){alertMsg('شماره موبایل بیمار وارد نشده.');return}window.open(w,'_blank');return}});
 document.addEventListener('input',e=>{if(['rc_nid','rc_phone','rc_name'].includes(e.target.id))rcDupCheck()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sh=[...document.querySelectorAll('.sheet:not([hidden])')].pop();if(sh&&sh.id!=='cSheet'&&!busy)sh.hidden=true});});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sh=[...document.querySelectorAll('.sheet:not([hidden])')].pop();if(sh&&sh.id!=='cSheet'&&!busy)sh.hidden=true});
 
 /* ======================= treatment flow: appointments, prosthesis & lab, payments, follow-ups, consent, patient link, dashboard ======================= */
 const AKL={surg:'جراحی ایمپلنت',uncover:'آنکاوری',tooth:'دندان نهفته',soft:'بافت نرم',impr:'قالب‌گیری',tryin:'امتحان پروتز',rscr:'امتحان رزین پیچ‌شونده',rabt:'امتحان رزین اباتمنت',deliv:'تحویل کار نهایی',pother:'سایر (پروتز)',chks:'چکاپ جراحی',postop:'پیگیری بعد از جراحی',suture:'کشیدن بخیه',chkp:'چکاپ پروتز',check:'چکاپ دوره‌ای',other:'ویزیت'};

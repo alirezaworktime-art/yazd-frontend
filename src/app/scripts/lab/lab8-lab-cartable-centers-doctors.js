@@ -29,21 +29,21 @@ function l8SSOpen(sel,b){if(L8.ss&&L8.ss.sel===sel){l8SSClose();return}l8SSClose
     if(e.key==='ArrowDown'){e.preventDefault();(V[k+1]||V[0]||q).focus();return}if(e.key==='ArrowUp'){e.preventDefault();(k>0?V[k-1]:q).focus();return}
     if(e.key==='Enter'&&document.activeElement===q){e.preventDefault();if(V[0])pick(Number(V[0].dataset.i))}});
   setTimeout(()=>{const cur=L.querySelector('[aria-selected="true"]');if(cur)cur.scrollIntoView({block:'nearest'});try{q.focus({preventScroll:true})}catch(e){}},10)}
-__onReady(()=>{document.addEventListener('pointerdown',e=>{const o=L8.ss;if(o&&!o.p.contains(e.target)&&!o.b.contains(e.target))l8SSClose()},true);
+document.addEventListener('pointerdown',e=>{const o=L8.ss;if(o&&!o.p.contains(e.target)&&!o.b.contains(e.target))l8SSClose()},true);
 window.addEventListener('resize',()=>{if(L8.ss)l8SSPos()});
-document.addEventListener('scroll',e=>{const o=L8.ss;if(o&&!o.p.contains(e.target))l8SSPos()},true);});
+document.addEventListener('scroll',e=>{const o=L8.ss;if(o&&!o.p.contains(e.target))l8SSPos()},true);
 /* checklists (staff departments, test items): a search box above long lists */
 function l8ChkSearch(box){box.dataset.l8q='1';if(box.querySelectorAll('label').length<8)return;const i=document.createElement('input');i.type='search';i.className='l8chq';i.placeholder='جست‌وجو…';i.setAttribute('aria-label','جست‌وجو در فهرست');box.insertAdjacentElement('beforebegin',i);i.oninput=()=>{const v=l8N(i.value);box.querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l8N(l.textContent).includes(v))}}
 function l8Scan(){document.querySelectorAll(L8_SS).forEach(s=>{if(s.tagName==='SELECT'&&!s.dataset.l8ss)l8SSWrap(s)});
   if(ROLE==='lab')document.querySelectorAll('#viewLab select:not([data-l8ss]),.sheet:not([hidden]) select:not([data-l8ss])').forEach(s=>{if(s.options.length>=12)l8SSWrap(s)});
   document.querySelectorAll('.l5dps:not([data-l8q]),.l6chk:not([data-l8q])').forEach(l8ChkSearch);
   document.querySelectorAll('#h9Drop:not([data-l8d])').forEach(d=>{d.dataset.l8d='1';d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-label','انتخاب فایل اسکن یا عکس')})}
-__onReady(()=>{{let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{l8Scan()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}});
+{let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{l8Scan()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
 /* ===== multi-selects: all chosen names instead of «n مورد»; always searchable ===== */
 function l6Ms(id,label,opts,sel){sel=(sel||[]).map(String);const names=opts.filter(([v])=>sel.includes(String(v))).map(([,l])=>l);
   return `<div class="f l6msf"><span>${l6Esc(label)}</span><details class="l6ms" id="${id}"><summary class="l8mss">${names.length?l6Esc(names.join('، ')):'همه'}</summary><div class="l6msb"><input type="search" class="l6mq" placeholder="جست‌وجو" aria-label="جست‌وجو در ${l6Esc(label)}">${opts.map(([v,l])=>`<label><input type="checkbox" value="${l6Esc(v)}"${sel.includes(String(v))?' checked':''}> ${l6Esc(l)}</label>`).join('')||'<small class="meta">—</small>'}</div></details></div>`}
-__onReady(()=>{document.addEventListener('change',e=>{const d=e.target&&e.target.closest&&e.target.closest('details.l6ms');if(!d)return;const n=[...d.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.closest('label').textContent.trim());const s=d.querySelector('summary');s.textContent=n.length?n.join('، '):'همه';s.classList.add('l8mss')});
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('l6mq'))return;const v=l8N(t.value);t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l8N(l.textContent).includes(v))},true);});
+document.addEventListener('change',e=>{const d=e.target&&e.target.closest&&e.target.closest('details.l6ms');if(!d)return;const n=[...d.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.closest('label').textContent.trim());const s=d.querySelector('summary');s.textContent=n.length?n.join('، '):'همه';s.classList.add('l8mss')});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('l6mq'))return;const v=l8N(t.value);t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l8N(l.textContent).includes(v))},true);
 
 /* ===== centers (طرف حساب) and their doctors ===== */
 const l8Acc=()=>((L5.boot||{}).accts||[]);
@@ -83,7 +83,7 @@ async function l8Mig(){let j;try{j=await api('lab5',{op:'migProp'})}catch(e){ale
   if($('l8mOk'))$('l8mOk').onclick=async()=>{const pairs=[...sh.querySelectorAll('[data-l8mp]:checked')].map(c=>({id:c.dataset.l8mp,parent:c.dataset.par}));if(!pairs.length)return;
     if(!await uxConfirm(fa(pairs.length)+' پزشک زیر مرکز خودشان می‌روند. ادامه می‌دهید؟','اعمال',false,'پیوند پزشکان'))return;
     try{const r=await api('lab5',{op:'migRun',pairs});sh.hidden=true;toast(fa(r.n)+' پزشک به مرکز پیوند خورد.');await l5Boot(true);renderLab()}catch(e){$('l8mM').className='msg err';$('l8mM').textContent=e.message}}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l8ac],[data-l8kid],[data-l8del],[data-l8show],[data-l8pdel],[data-l8dc],[data-l8bf]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l8ac],[data-l8kid],[data-l8del],[data-l8show],[data-l8pdel],[data-l8dc],[data-l8bf]');if(!t)return;
   if(t.dataset.l8ac!==undefined){e.stopPropagation();l5AcctEdit(t.dataset.l8ac);return}
   if(t.dataset.l8kid){l5AcctEdit('',t.dataset.l8kid);return}
   if(t.dataset.l8del){l8AcctDel(t.dataset.l8del);return}
@@ -95,7 +95,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('.item.l8click,[data-l8row]');if(!it||e.target.closest('button,a,input,select,label,textarea,summary'))return;const b=it.querySelector('[data-l2de],[data-l8ac]');if(b)b.click()});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!(e.key==='Enter'||e.key===' '))return;
   if(t.matches('.item.l8click,[data-l8row]')){e.preventDefault();const b=t.querySelector('[data-l2de],[data-l8ac]');if(b)b.click()}
-  else if(t.matches('.h9drop,.l8bx')){e.preventDefault();t.click()}});});
+  else if(t.matches('.h9drop,.l8bx')){e.preventDefault();t.click()}});
 
 /* ===== new order (lab): center → its doctors, requester auto-filled, box ===== */
 function l8BoxOpts(sel){const B=((L5.boot||{}).boxes||[]).filter(b=>b.active||String(b.no)===String(sel));
@@ -107,7 +107,7 @@ function l8DocAuto(){const N=L4N;if(!N||!LO||!LO.h9)return;const i=l8DocInp(),a=
 function l8DocUI(){const N=L4N;if(!N)return;const a=l5Acct(N.acct),K=a?l8KidsOf(a.id):[],dl=$('h9Docs');
   if(dl)dl.innerHTML=(K.length?K.map(k=>k.name):docList().concat([SURGEON()])).map(x=>`<option value="${esc(x)}">`).join('');
   const h=$('l8acH');if(h)h.innerHTML=!a?(N.mode==='site'?'سفارش کلینیک خودمان؛ پزشک در «نام پزشک» برگه.':'مرکز / طرف حساب را انتخاب کنید.'):K.length?`پزشک‌های «${esc(a.name)}» (برای «نام پزشک»):<span class="l8docs">${K.map(k=>`<button type="button" class="chip" data-l8doc="${esc(k.name)}">${esc(k.name)}</button>`).join('')}</span>`:`«${esc(a.name)}» پزشک تعریف‌شده ندارد؛ نام مرکز «درخواست کننده» است.`}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l8doc]');if(!t||!LO||!LO.h9)return;const i=l8DocInp();LO.h9.doc=t.dataset.l8doc;if(i)i.value=t.dataset.l8doc;if(L4N)L4N.autoDoc=''});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l8doc]');if(!t||!LO||!LO.h9)return;const i=l8DocInp();LO.h9.doc=t.dataset.l8doc;if(i)i.value=t.dataset.l8doc;if(L4N)L4N.autoDoc=''});
 function l8L4n(){const N=L4N,s=$('l5nac');if(!N||!s)return;const cur=N.acct||'';
   s.innerHTML=`<option value="">${N.mode==='site'?'— طرف حساب کلینیک خودمان —':'— انتخاب مرکز / طرف حساب —'}</option>`+l8Centers(cur).map(a=>{const k=l8KidsOf(a.id).length;return `<option value="${esc(a.id)}"${a.id===cur?' selected':''}>${esc(a.name)}${a.kind==='clinic'?'':' (پزشک)'}${k?' · '+fa(k)+' پزشک':''}</option>`}).join('');s.value=cur;
   const g=s.closest('.grp');if(g){const sp=g.querySelector(':scope>span');if(sp)sp.textContent='مرکز / طرف حساب';if(!$('l8acH'))g.insertAdjacentHTML('beforeend','<small class="note l8hint" id="l8acH"></small>');
@@ -122,7 +122,7 @@ function l8L4n(){const N=L4N,s=$('l5nac');if(!N||!s)return;const cur=N.acct||'';
   h=h.replace('<div class="h9box"><span class="h9bl">ایمپلنت :</span>',`<div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : ${st}<small class="l8rq">یک گزینه</small></span>`)
     .replace('<div class="h9box h9ic"><span class="h9bl">روکش ایمپلنت :</span>',`<div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : ${st}</span>`)
     .replace('<b dir="ltr">Type</b>',`<b dir="ltr">Type</b>${st}`).replace('<b dir="ltr">material</b>',`<b dir="ltr">material</b>${st}`);return h}})();
-__onReady(()=>{window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);});
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
 function l8Miss(H){return [];/* lab15 #6: nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
 function l8MissMsg(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
 function l8Mark(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -137,11 +137,11 @@ const L8_OKX=/\.(stl|ply|obj|zip|rar|7z|dcm|3oxz|constructioninfo|jpg|jpeg|jfif|
 function l8AddFiles(list){const bad=[],big=[];let n=0;for(const f of list){if(!L8_OKX.test(f.name)){bad.push(f.name);continue}if(f.size>120*1024*1024){big.push(f.name);continue}if(!LOF.some(x=>x.name===f.name&&x.size===f.size)){LOF.push(f);n++}}
   if(bad.length||big.length)alertMsg((bad.length?'این فایل‌ها پذیرفته نمی‌شوند (نوع فایل): '+bad.join('، ')+'. مجاز: STL، PLY، OBJ، ZIP، RAR، 7Z، DCM، عکس (JPG، JFIF، PNG، WEBP، HEIC، GIF، BMP، TIF)، PDF، ویدئو MP4/MOV، صدا. ':'')+(big.length?'حجم این فایل‌ها بیش از ۱۲۰ مگابایت است: '+big.join('، '):''));
   if(n)toast(fa(n)+' فایل برای ارسال انتخاب شد.');return n}
-__onReady(()=>{window.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lo_files')return;e.stopImmediatePropagation();try{loRead()}catch(x){}l8AddFiles([...(t.files||[])]);t.value='';renderFile()},true);
+window.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lo_files')return;e.stopImmediatePropagation();try{loRead()}catch(x){}l8AddFiles([...(t.files||[])]);t.value='';renderFile()},true);
 window.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('[data-l15drop]'))return;/* lab15 #8: a kind box takes its own files */const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();e.stopImmediatePropagation();const d=$('h9Drop');if(d)d.classList.remove('on');try{loRead()}catch(x){}l8AddFiles([...e.dataTransfer.files]);renderFile()},true);
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.h9drop');if(!d)return;const f=d.closest('.h9form'),i=f&&f.querySelector('#lo_files');if(i)i.click()});
 window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#l5Save');if(!t||t.dataset.l8ok)return;const n=(typeof LOF!=='undefined'?LOF:[]).filter(f=>!/^برگه-دستورکار-/.test(f.name)).length;if(!n)return;e.preventDefault();e.stopImmediatePropagation();
-  if(await uxConfirm(`${fa(n)} فایل انتخاب کرده‌اید. با «ثبت جلسه بدون سفارش» سفارش لابراتوار ثبت نمی‌شود و این فایل‌ها فرستاده نمی‌شوند. برای فرستادن فایل‌ها «ثبت جلسه و ارجاع به لابراتوار» را بزنید.`,'ثبت بدون فایل',true,'فایل‌ها فرستاده نمی‌شوند')){t.dataset.l8ok='1';t.click();delete t.dataset.l8ok}},true);});
+  if(await uxConfirm(`${fa(n)} فایل انتخاب کرده‌اید. با «ثبت جلسه بدون سفارش» سفارش لابراتوار ثبت نمی‌شود و این فایل‌ها فرستاده نمی‌شوند. برای فرستادن فایل‌ها «ثبت جلسه و ارجاع به لابراتوار» را بزنید.`,'ثبت بدون فایل',true,'فایل‌ها فرستاده نمی‌شوند')){t.dataset.l8ok='1';t.click();delete t.dataset.l8ok}},true);
 function l8UpPanel(){let p=$('l8Up');if(!p){p=document.createElement('div');p.id='l8Up';p.className='l8up';p.setAttribute('role','status');p.setAttribute('aria-live','polite');
     p.innerHTML='<div class="l8uph"><b>بارگذاری فایل‌ها</b><button type="button" class="btn sm ghost" id="l8UpX" aria-label="بستن">×</button></div><div class="l8upl"></div>';document.body.appendChild(p);
     p.querySelector('#l8UpX').onclick=()=>{p.hidden=true;p.querySelector('.l8upl').innerHTML='';L8.up=[]}}p.hidden=false;return p}

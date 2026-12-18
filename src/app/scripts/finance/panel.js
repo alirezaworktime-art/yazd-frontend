@@ -128,7 +128,7 @@ async function fiSave(t){fiRead();const v=FIN.inv;for(const p of v.pays){if(p.ki
       lines:v.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amtFix,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk||'',wkl:l.wk&&l.wkl||undefined})),fr:(v.fr||[]).map(z=>({wk:z.wk,qty:z.qty})),pays:v.pays.map(p=>({kind:p.kind,amount:p.amount,due:p.due,no:p.no,bank:p.bank,part:p.part||'s',pos:p.kind==='card'?p.pos||'':''}))}});
     $('fiSheet').hidden=true;toast('صورتحساب ثبت شد.');const L=await api('finInvList',{party:v.plan?'p:'+v.plan:undefined,from:v.day,to:v.day}).catch(()=>null);const iv=L&&L.items.find(x=>x.id===j.id);if(iv)printHTML(fiPrintDoc(iv));if(!$('viewFin').hidden&&(FIN.sec==='inv'||FIN.sec==='xform'))finRender()}
   catch(e){finIMsg(e.message,1)}finally{t.disabled=false}}
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset)return;const i=+t.dataset.i;
+document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset)return;const i=+t.dataset.i;
   if(t.dataset.fil==='wk'){fiRead();const l=FIN.inv.lines[i];if(!l)return;const w=fiW(t.value),w0=l.wk?fiW(l.wk):null;
     /* audit2 money W23 / W24 (P1' «فقط دندان خودش»; verifier round 23): a line relinked to another work is priced from that work's own recorded units
        when its stored price was only the old link's recorded units (the amount equals what those units bill — no typed price, the same rule as a new
@@ -146,9 +146,9 @@ __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!FIN.i
     l.qty=Number(toEn(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=mvv(t.value);else if(t.dataset.fil==='price'){l.price=mvv(t.value);delete l.amtFix}else l[t.dataset.fil]=t.value;fiDraw();return}
   if(t.dataset.fip){fiRead();const p=FIN.inv.pays[i];if(!p)return;const k=t.dataset.fip;if(k==='amount')p.amount=mvv(t.value);else if(k==='due')p.dueJ=t.value.trim();else p[k]=t.value;if(k==='kind')fiDraw();else fiDraw();return}
   if(t.id==='fi_day'&&FIN.inv.plan&&FIN.inv.wkOn!==undefined){const v=FIN.inv,d0=v.day;fiRead();if(v.day!==d0){fiSuggest(true,true).then(()=>{if(FIN.inv===v&&v.id&&(v.lines.some(l=>l.wk)||(v.fr||[]).length))finIMsg('تاریخ صورتحسابی که ردیف‌هایش به کارهای یک روز وصل‌اند عوض نمی‌شود؛ برای روز دیگر صورتحساب تازه ثبت کنید، یا اول همه‌ی ردیف‌ها را «بدون کار (خدمت اضافه)» کنید و علامت‌های رایگان را بردارید.',1)})}return}/* audit2 money W1: the works of the new day */
-  if(t.id==='fi_pn'||t.id==='fi_dc'||t.id==='fi_dd'||t.id==='fi_pt'){fiRead();fiDraw()}});});
+  if(t.id==='fi_pn'||t.id==='fi_dc'||t.id==='fi_dd'||t.id==='fi_pt'){fiRead();fiDraw()}});
 const mvv=s=>parseInt(toEn(s||'').replace(/[^\d]/g,''),10)||0;
-__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button,[data-finv]');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button,[data-finv]');if(!t)return;
   if(t.dataset.finv){e.preventDefault();try{$('pfSheet').hidden=true}catch(x){}xfOpenId(t.dataset.finv,tDay()).catch(err=>toast(err.message,1));return}
   if(t.id==='fiNew'){fiOpen();return}
   if(t.id==='fiClose'){$('fiSheet').hidden=true;FIN.inv=null;return}
@@ -162,7 +162,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.dataset.fiprt){const iv=(FIN.invItems||[]).find(x=>x.id===t.dataset.fiprt);if(iv)printHTML(fiPrintDoc(iv));return}
   if(t.dataset.fied){const iv=(FIN.invItems||[]).find(x=>x.id===t.dataset.fied);if(!iv)return;fiOpen({id:iv.id,no:iv.no,day:iv.day,plan:iv.plan.startsWith('x:')?'':iv.plan,pname:iv.pname,nid:iv.nid,phone:iv.phone,pfile:iv.pfile,note:iv.note,discC:iv.discC,discD:iv.discD,cd:iv.cd,parts:iv.parts,lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amt,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk,wkn:l.wkn,wkl:l.wkl})),fr:fiJ(iv.fr,[]),wkw:fiJ(iv.wkw,[])});return}/* audit2 money W7: the recorded amount stays (a changed quantity / price / service prices the line again) */
   if(t.dataset.fivd){const n=await uxPrompt('علت ابطال صورتحساب','','text','ابطال صورتحساب','ابطال صورتحساب');if(!n)return;try{const j=await api('finInvVoid',{iid:t.dataset.fivd,note:n});finMsg(j&&j.auto?'صورتحساب باطل شد. صورتحساب خودکار همان روز با مبلغ‌های ثبت‌شده‌ی خودش برگشت: '+nf(j.autoTotal||0)+' تومان قابل پرداخت'+(j.autoWas?' (پیش از این '+nf(j.autoWas)+' تومان)':'')+'.'+(j.left?' '+fa(j.left)+' کار دیگر این روز در هیچ صورتحسابی نیست؛ حسابدار بررسی کند.':''):j&&j.left?'صورتحساب باطل شد. '+fa(j.left)+' کار این روز در هیچ صورتحسابی نیست (صورتحساب خودکار دوباره ساخته نمی‌شود)؛ اگر باید حساب شود، حسابدار صورتحساب آن را ثبت کند.':'صورتحساب باطل شد.',j&&j.left?1:0);finRender()}catch(err){finMsg(err.message,1)}return}});
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mny')){const n=mvv(t.value);const pos=t.value.length-t.selectionStart;t.value=n?fa(n):'';try{t.setSelectionRange(t.value.length-pos,t.value.length-pos)}catch(x){}}});});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mny')){const n=mvv(t.value);const pos=t.value.length-t.selectionStart;t.value=n?fa(n):'';try{t.setSelectionRange(t.value.length-pos,t.value.length-pos)}catch(x){}}});
 /* receipts + received cheques */
 FREND.rcv=async B=>{const p=FIN.per.rcv||(FIN.per.rcv=perRange('m'));const [c,l]=await Promise.all([api('finChqoList'),api('finLedger',Object.assign({acc:'1106'},p))]);const CH=c.in,td=tDay();
   const R=l.lines.filter(x=>x.cr>0).map(x=>({day:x.day,pname:x.pname,desc:x.desc,src:SRCL[x.src]||x.src,amount:x.cr}));const st={wait:'در انتظار',ok:'وصول شد',bounce:'برگشتی',del:'حذف'};

@@ -3,7 +3,7 @@
 const THEMES=['auto','light','dark'],THEME_LBL={auto:'خودکار',light:'روشن',dark:'تیره'};
 function applyTheme(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const b=$('themeBtn');if(b){b.title='حالت نمایش: '+THEME_LBL[t];b.dataset.t=t}}
 function nextTheme(){let t='auto';try{t=localStorage.getItem('implantTheme')||'auto'}catch(e){}const n=THEMES[(THEMES.indexOf(t)+1)%3];try{localStorage.setItem('implantTheme',n)}catch(e){}applyTheme(n);toast('حالت نمایش: '+THEME_LBL[n])}
-__onReady(()=>{try{applyTheme(localStorage.getItem('implantTheme')||'auto')}catch(e){}});
+try{applyTheme(localStorage.getItem('implantTheme')||'auto')}catch(e){}
 
 /* dates */
 const jt=iso=>{if(!iso)return '';try{const d=new Date(iso);return jalali(d).slash+' '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};

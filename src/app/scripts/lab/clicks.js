@@ -1,5 +1,5 @@
 /* ---------- clicks ---------- */
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.l2open){l2Open(t.dataset.l2open);return}
   if(t.dataset.l2start){l2StartOpen(t.dataset.l2start);return}
   if(t.dataset.l2send){l2Send(t.dataset.l2send,t);return}
@@ -17,5 +17,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.id==='l2colSave'){t.disabled=true;api('labDefs',{op:'colors',x:{colors:$('l2cols').value.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean)}}).then(()=>{toast('ذخیره شد.');return l2Defs(true)}).catch(err=>alertMsg(err.message)).finally(()=>t.disabled=false);return}
   if(t.id==='l2rGo'){L2.retF={from:$('l2rf').value.trim(),to:$('l2rt').value.trim()};l2RetView($('lbList'));return}},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='l2All'){L2.all=e.target.checked;renderLab()}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='l2Q'){L2.q=e.target.value;clearTimeout(L2.qt);L2.qt=setTimeout(()=>{const p=e.target.selectionStart;renderLab();const i=$('l2Q');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(x){}}},250)}});});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='l2Q'){L2.q=e.target.value;clearTimeout(L2.qt);L2.qt=setTimeout(()=>{const p=e.target.selectionStart;renderLab();const i=$('l2Q');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(x){}}},250)}});
 

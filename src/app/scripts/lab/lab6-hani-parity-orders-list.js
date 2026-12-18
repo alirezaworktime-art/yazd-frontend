@@ -18,17 +18,17 @@ function l6Extra(H){const o={tbrand:{},txt:String((H&&H.txt)||'').trim()};if(!H)
 (function(){const _h=h9HTML;h9HTML=function(j){let h=_h.apply(this,arguments);const H=LO&&LO.h9;if(!H)return h;
   h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',l6TbHTML(H)+'<div class="h9notes')}})();
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='h6TbOn'&&LO&&LO.h9){LO.h9.tbOn=t.checked;const l=$('h6Tbl');if(l)l.hidden=!t.checked}},true);
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.h6tb&&LO&&LO.h9)(LO.h9.tb=LO.h9.tb||{})[t.dataset.h6tb]=t.value});});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='h6TbOn'&&LO&&LO.h9){LO.h9.tbOn=t.checked;const l=$('h6Tbl');if(l)l.hidden=!t.checked}},true);
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.h6tb&&LO&&LO.h9)(LO.h9.tb=LO.h9.tb||{})[t.dataset.h6tb]=t.value});
 (function(){const _a=api;api=function(action,body){try{if((action==='labNew'||action==='lab4New')&&body&&body.order&&LO&&LO.h9){const H=LO.h9,X=l6Extra(H);if(Object.keys(X.tbrand).length)body.order.tbrand=X.tbrand;if(X.txt)body.order.txt=X.txt;if(String(H.file||'').trim())body.order.file=toEn(String(H.file).trim())}}catch(e){}return _a.apply(this,arguments)}})();
 /* ===== side menu: deleted orders ===== */
 try{L5MENU[1].items.push(['o/del','سفارشات حذف‌شده']);L5T['o/del']='سفارشات حذف‌شده';const g=L5SET.find(x=>x[1].some(f=>f[0]==='address'));if(g)g[1].push(['bank','متن حساب بانکی روی فاکتور'])}catch(e){}
 /* ===== orders list like Hani ===== */
 const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور']];
 const l6MsVal=id=>[...document.querySelectorAll('#'+id+' input[type=checkbox]:checked')].map(i=>i.value);
-__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('l6mq')){const v=t.value.trim();t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l.textContent.includes(v))}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('l6mq')){const v=t.value.trim();t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l.textContent.includes(v))}});
 document.addEventListener('change',e=>{const t=e.target;const d=t&&t.closest&&t.closest('details.l6ms');if(d){const n=d.querySelectorAll('input[type=checkbox]:checked').length;d.querySelector('summary').textContent=n?fa(n)+' مورد':'همه'}});
-document.addEventListener('click',e=>{document.querySelectorAll('details.l6ms[open],details.l6cc[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});});
+document.addEventListener('click',e=>{document.querySelectorAll('details.l6ms[open],details.l6cc[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 const l6Wt=x=>{const d=x.data||{};return (d.parts||[]).length?d.parts.map(p=>`<div><small class="l6pt">${l6Esc(p.label)}</small> ${l6Esc(p.wt)}</div>`).join(''):l6Esc(d.wt||l4Lbl(l4F(x))||'—')};
 const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],['acct','پزشک / کلینیک',1,x=>l6Esc(x.acctName||(x.data||{}).acctName||'—')],['doc','درخواست کننده',1,x=>l6Esc(x.doc||'—')],['no','شماره سفارش',1,x=>`<b class="tnum">${l2No(x.no)}</b>`],['code','کد پزشک',0,x=>l6Esc(faD(x.acctCode||''))],
   ['name','بیمار',1,x=>`<b>${l6Esc(x.name)}</b>${l5Badges(x)?'<div class="l5bds">'+l5Badges(x)+'</div>':''}${(x.data||{}).test?'<div class="l5bds"><span class="l5bd warn">در حال تست</span></div>':''}${(x.data||{}).del?`<div class="meta late">حذف: ${l6Esc(x.data.del.reason)} · ${l6Esc(x.data.del.by)} · ${l6Esc(jd(x.data.del.at))}</div>`:''}`],
@@ -42,7 +42,7 @@ const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],['acct','پزشک / کلینیک'
   ['act','جزئیات',1,x=>`<div class="acts"><button type="button" class="btn sm ghost" data-l6menu="${l6Esc(x.id)}" aria-label="عملیات">☰</button><button type="button" class="btn sm ghost" data-l4open="${l6Esc(x.id)}">مشاهده</button></div>`]];
 const l6Cols=()=>{const p=l6Pref('cols');return L6C.filter(c=>p&&p[c[0]]!==undefined?p[c[0]]:c[2])};
 function l6ColPick(){const p=l6Pref('cols')||{};return `<details class="l6cc"><summary class="btn sm ghost">ستون‌ها</summary><div class="l6msb">${L6C.map(c=>`<label><input type="checkbox" data-l6col="${c[0]}"${(p[c[0]]!==undefined?p[c[0]]:c[2])?' checked':''}> ${l6Esc(c[1])}</label>`).join('')}</div></details>`}
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6col){const p=l6Pref('cols')||{};p[t.dataset.l6col]=t.checked;l6Pref('cols',p);const v=L5.sec.slice(2),F=L5.list[v];const box=$('l5ol');if(box&&F&&F.items)box.innerHTML=l5Table(F.items,v)+(F.items.length<F.total?`<div class="acts"><button type="button" class="btn sm ghost" id="l5more">بیشتر (${fa(F.total-F.items.length)})</button></div>`:'')}});});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6col){const p=l6Pref('cols')||{};p[t.dataset.l6col]=t.checked;l6Pref('cols',p);const v=L5.sec.slice(2),F=L5.list[v];const box=$('l5ol');if(box&&F&&F.items)box.innerHTML=l5Table(F.items,v)+(F.items.length<F.total?`<div class="acts"><button type="button" class="btn sm ghost" id="l5more">بیشتر (${fa(F.total-F.items.length)})</button></div>`:'')}});
 async function l6Opts(){if(L6.opts)return L6.opts;try{L6.opts=await api('lab5',{op:'opts'})}catch(e){L6.opts={docs:[],shades:[]}}return L6.opts}
 function l6Filt(F){const D=L2.defs||{},O=L6.opts||{},A=((L5.boot||{}).accts||[]);
   const colors=[...new Set((O.shades||[]).concat(((D.colors||[]).map(c=>c.name||c)).filter(Boolean)))];const open=matchMedia('(min-width:700px)').matches||F.open;
@@ -132,7 +132,7 @@ function l6BenchSeg(){return `<div class="seg l5mine l6bv" role="group" aria-lab
   const r=_r.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench')return r;const L=$('lbList');if(!L)return r;
   if(L6.bv==='tbl'){L.innerHTML=l6BenchSeg()+l6BenchHTML()}else{const s=L.querySelector('.l5mine');if(s)s.outerHTML=l6BenchSeg();else L.insertAdjacentHTML('afterbegin',l6BenchSeg())}
   if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}catch(e){}return r}})();
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tiles [data-tile]');if(t&&ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'){L6.bv='cards';L5.mine=0}},true);});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tiles [data-tile]');if(t&&ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'){L6.bv='cards';L5.mine=0}},true);
 function l6Find(no){no=Number(toEn(String(no||'')).replace(/\D/g,''));return LB.items.find(x=>Number(x.no)===no)}
 async function l6Prod(lid){let j;try{j=await l6Steps(lid)}catch(e){alertMsg(e.message);return}const o=j.order,d=o.data||{},P=d.parts||[];const T=p=>Math.max(1,((p?p.teeth:d.teeth)||[]).length);
   const dur=(a,b)=>{if(!a||!b)return '—';const m=Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/6e4));return m<60?fa(m)+' دقیقه':m<1440?fa(Math.round(m/60))+' ساعت':fa(Math.round(m/1440))+' روز'};
@@ -161,14 +161,14 @@ async function l6BenchOp(b){let r;bench:{const lid=b.dataset.lid,sid=b.dataset.s
   try { if (b && b.dataset.l6b === 'more') { const m = document.querySelector('#l6MenuSh .l6mbtn'); if (m) { const N = { 'نمایش جزییات سفارش': 'برگه، فایل‌ها و گفت‌وگو با پزشک', 'موارد کنترل مشتری (ارسال جهت تست)': 'فرستادن برای تست نزد پزشک', 'تغییر پروسه از این مرحله': 'تغییر مسیر ساخت از این مرحله', 'تکمیل همه مراحل': 'بستن همه‌ی مرحله‌های ارجاع‌شده' }; let seen = 0;
       [...m.querySelectorAll('button')].forEach(x => { const t = x.textContent.trim(); if (x.hasAttribute('data-l4open')) { if (seen++) { x.remove(); return } } if (t === 'تکمیل این مرحله') { x.remove(); return } if (N[t]) x.textContent = N[t] }) } } } catch (e) { }
   return r}
-__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.l6bf===undefined)return;L6.bf[t.dataset.l6bf]=t.value;L6.bpage=0;clearTimeout(L6.bt0);L6.bt0=setTimeout(()=>{if(L5.sec==='bench'&&L6.bv==='tbl')renderLab()},t.tagName==='SELECT'?0:350)});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.l6bf===undefined)return;L6.bf[t.dataset.l6bf]=t.value;L6.bpage=0;clearTimeout(L6.bt0);L6.bt0=setTimeout(()=>{if(L5.sec==='bench'&&L6.bv==='tbl')renderLab()},t.tagName==='SELECT'?0:350)});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='l6bp'){L6.bp=Number(t.value)||20;L6.bpage=0;renderLab()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t||!/^l6bc[123]$/.test(t.id))return;e.preventDefault();const x=l6Find(t.value);if(!x){toast('سفارشی با این شماره در کارهای جاری نیست.');return}t.value='';
   if(t.id==='l6bc1'){l2Open(x.id);return}
   if(t.id==='l6bc2'){const me=L2.me||{},s=(x.steps||[]).find(v=>v.st==='pend'&&l2Av(x.steps,v)&&(l2Mine(v)||me.sup));if(!s){toast('مرحله‌ای برای پذیرش شما در این سفارش نیست.');return}
     if(me.sup||!me.id){const b=document.createElement('button');b.dataset.l6b='acc';b.dataset.lid=x.id;b.dataset.sid=s.id;l6BenchOp(b);return}
     const b=document.createElement('button');b.dataset.l2step='accept';b.dataset.lid=x.id;b.dataset.sid=s.id;l2StepAct(b);return}
-  if(t.id==='l6bc3'){const d=x.data||{},c=(d.cur||{});alertMsg(`#${l2No(x.no)} ${x.name} — ${LST[x.st]||x.st}${x.st==='making'?' · مرحله: '+(c.d||'—')+(c.by?' ('+c.by+')':'')+' · '+fa(c.n||0)+' از '+fa(c.t||0):''}${x.due?' · تحویل '+jDay(x.due):''}`)}});});
+  if(t.id==='l6bc3'){const d=x.data||{},c=(d.cur||{});alertMsg(`#${l2No(x.no)} ${x.name} — ${LST[x.st]||x.st}${x.st==='making'?' · مرحله: '+(c.d||'—')+(c.by?' ('+c.by+')':'')+' · '+fa(c.n||0)+' از '+fa(c.t||0):''}${x.due?' · تحویل '+jDay(x.due):''}`)}});
 /* ===== دفتر معین like Hani ===== */
 async function l5Ledger(L){await l5Boot().catch(()=>{});const M=L6.mo;
   if(M.v==='moein'&&M.acct)return l6MoeinV(L);if(M.v==='facs'&&M.acct)return l6FacsV(L);if(M.v==='fac'&&M.fac)return l6FacV(L);return l6AcctsV(L)}
@@ -213,7 +213,7 @@ function l6MoeinBind(run){const M=L6.mo,tot=()=>{const s=(M.rows||[]).filter(r=>
   $('l6fmk').onclick=async()=>{const ids=(M.rows||[]).filter(r=>M.sel[r.id]).map(r=>r.id);const B=$('l6fmk');B.disabled=true;try{const j=await api('lab5',{op:'facMake',acct:M.acct,ids,title:$('l6ft').value.trim(),disc:l5N($('l6fdisc').value)});M.sel=null;toast('فاکتور صادر شد.');l6Go('fac',{fac:j.id})}catch(x){alertMsg(x.message);B.disabled=false}};
   $('l6aok').onclick=async()=>{let lid=$('l6ao').value;if(!lid){const no=Number(toEn($('l6aon').value.trim()));const x=LB.items.find(i=>Number(i.no)===no);if(!x){try{const j=await api('lab5',{op:'list',view:'all',no:String(no)});lid=(j.items[0]||{}).id}catch(e){}}else lid=x.id}
     if(!lid){alertMsg('سفارش را انتخاب کنید یا شماره‌ی درست بنویسید.');return}try{await api('lab5',{op:'madd',lid,acct:M.acct,p:l5N($('l6ap').value),q:l5N($('l6aq2').value),note:$('l6an').value.trim()});toast('ردیف ثبت شد.');run()}catch(x){alertMsg(x.message)}}}
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6mcol){const p=l6Pref('mcols')||{};p[t.dataset.l6mcol]=t.checked;l6Pref('mcols',p);if(L6.mo.run)L6.mo.run()}});});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6mcol){const p=l6Pref('mcols')||{};p[t.dataset.l6mcol]=t.checked;l6Pref('mcols',p);if(L6.mo.run)L6.mo.run()}});
 async function l6FacsV(L){const M=L6.mo,A=l5Acct(M.acct)||{name:''};L.innerHTML=`<div class="l5ledh"><div><button type="button" class="btn sm ghost" data-l6mo="accts">→ طرف حساب‌ها</button> <b>فاکتورهای ${l6Esc(A.name)}</b></div><div class="acts"><button type="button" class="btn sm main" id="l6pay">＋ ثبت دریافتی</button><button type="button" class="btn sm ghost" id="l6rf">تازه سازی حساب‌ها</button></div></div><div id="l6fb"><div class="empty">در حال بارگذاری…</div></div>`;
   const run=async()=>{const b=$('l6fb');try{const j=await api('lab5',{op:'facs',acct:M.acct});if(!b.isConnected)return;const TY={cash:'نقد',card:'کارت به کارت',pos:'پوز',cheque:'چک',other:'سایر'};
     b.innerHTML=`<div class="l5kpi"><div><small>دریافتی‌های چکی</small><b>${l5M(j.chq)}</b></div><div><small>دریافتی‌های نقدی</small><b>${l5M(j.cash)}</b></div><div><small>مانده دریافتی‌های پزشک</small><b class="${j.rem>0?'late':''}">${l5M(j.rem)}</b></div><div><small>مقدار بدهکاری کلی</small><b class="${j.b.bal>0?'late':''}">${l5M(j.b.bal)}</b></div></div>
@@ -247,7 +247,7 @@ async function l6FacV(L){const M=L6.mo;L.innerHTML='<div class="empty">در حا
   $('l6fv').addEventListener('click',async e=>{const b=e.target.closest('[data-l6unrow]');if(!b)return;if(!await uxConfirm('این ردیف از فاکتور برداشته شود و به دفتر معین برگردد؟','برداشتن از فاکتور',true))return;try{await api('lab5',{op:'facUnrow',id:f.id,row:b.dataset.l6unrow});toast('به دفتر معین برگشت.');renderLab()}catch(x){alertMsg(x.message)}});
   if(M.prt){M.prt=0;setTimeout(()=>$('l6fprt').click(),200)}}
 /* delegated clicks */
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l6menu],[data-l6a],[data-l6b],[data-l6bv],[data-l6tab],[data-l6pg],[data-l6bfx],[data-l6mo],[data-l6agg],[data-l6fst],[data-l6fdel],[data-l6fpay]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l6menu],[data-l6a],[data-l6b],[data-l6bv],[data-l6tab],[data-l6pg],[data-l6bfx],[data-l6mo],[data-l6agg],[data-l6fst],[data-l6fdel],[data-l6fpay]');if(!t)return;
   if(t.dataset.l6menu){l6Menu(t.dataset.l6menu);return}
   if(t.dataset.l6a){e.stopPropagation();l6Act(t.dataset.l6a,t.dataset.lid,t);return}
   if(t.dataset.l6b){l6BenchOp(t);return}
@@ -259,5 +259,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.l6agg){l6Agg(t.dataset.acct,t.dataset.l6agg);return}
   if(t.dataset.l6fst){api('lab5',{op:'facSt',id:t.dataset.l6fst,st:t.dataset.st}).then(()=>renderLab()).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{toast('فاکتور حذف شد.');renderLab()}).catch(x=>alertMsg(x.message))});return}
-  if(t.dataset.l6fpay){l6Pay(L6.mo.acct,t.dataset.l6fpay,()=>renderLab());return}});});
+  if(t.dataset.l6fpay){l6Pay(L6.mo.acct,t.dataset.l6fpay,()=>renderLab());return}});
 

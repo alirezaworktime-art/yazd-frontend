@@ -39,7 +39,7 @@ async function l5Submit(withLab,b){l5Read();const m=$('l5Msg'),s=L5,j=PF.j,err=t
     pollQ(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
 /* entry points: referral card, prosthesis-day cards, patient name */
-__onReady(()=>{document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.closest('[data-l5nm]');if(nmEl&&ROLE&&['surgery','doctor'].includes(ROLE)){l5Open(nmEl.dataset.l5nm,nmEl.dataset.l5n,nmEl.dataset.aid||'');return}
+document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.closest('[data-l5nm]');if(nmEl&&ROLE&&['surgery','doctor'].includes(ROLE)){l5Open(nmEl.dataset.l5nm,nmEl.dataset.l5n,nmEl.dataset.aid||'');return}
   const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.l5){e.stopImmediatePropagation();l5Open(t.dataset.l5,t.dataset.l5n,t.dataset.aid||'');return}
   if(!L5||!PF||PF.sess!==L5)return;
@@ -48,7 +48,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const nmEl=e.target.closest
   if(t.id==='l5Lab'){l5Submit(true,t);return}
   if(t.id==='l5Save'){l5Submit(false,t);return}
   if(t.id==='l5Full'){l5Read();PF.sess=null;L5=null;PF.tab='pros';renderFile();return}},true);
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L5.note=e.target.value});});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L5.note=e.target.value});
 /* reception: today's prosthesis sessions */
 (function(){const _a=applyQueue;applyQueue=function(j){if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[];return _a.apply(this,arguments)}})();
 function l5RenderStaff(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');

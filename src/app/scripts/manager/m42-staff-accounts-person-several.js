@@ -5,10 +5,9 @@ const ALL=['staff','doctor','consultant','surgery','lab','inventory','manager','
 const L=r=>r==='surgery'?'پزشک (جراحی، چکاپ، پروتز)':(ROLE_LBL[r]||r);
 const M={save:null};
 /* every request says which cartable this person is working in */
-/* load-time requests queued before this script went out without `as` (this wrapper was not installed yet when they ran): keep that */let asOn=false;__onReady(()=>{asOn=true});
 {const _a=api;api=function(action,payload,opt){
   if(action==='userSave'&&M.save&&payload&&payload.u){payload=Object.assign({},payload,{u:Object.assign({},payload.u,{roles:M.save})});M.save=null}
-  if(asOn&&API.as&&!(payload&&payload.as))payload=Object.assign({as:API.as},payload||{});return _a.call(this,action,payload,opt)}}
+  if(API.as&&!(payload&&payload.as))payload=Object.assign({as:API.as},payload||{});return _a.call(this,action,payload,opt)}}
 const MULTI=()=>{try{return JSON.parse(localStorage.getItem('implantMulti')||'{}')}catch(e){return {}}};
 const mark=(h,on)=>{if(!h)return;try{const m=MULTI();if(on)m[h]=1;else delete m[h];localStorage.setItem('implantMulti',JSON.stringify(m))}catch(e){}};
 const setTile=r=>{LROLE=r;document.querySelectorAll('[data-lrole]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lrole===r));try{$('lgPwLbl').textContent='رمز ورود '+(ROLE_LBL[r]||'')}catch(e){}};

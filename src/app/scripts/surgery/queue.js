@@ -57,8 +57,8 @@ function renderMyQ(){MQ_ON=true;MQ_TOT=0;try{const el=$('myq');if(el&&MQ_HOME[RO
   const h=el.querySelector('.mqh');if(h&&!h.querySelector('#sndBtn')){const b=document.createElement('button');b.type='button';b.id='sndBtn';b.className='sndb';b.textContent=SND()?'🔔':'🔕';b.title=SND()?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';h.appendChild(b)}
   const hi=hintHTML();if(hi&&!el.querySelector('.hintc'))el.insertAdjacentHTML('afterbegin',hi)}}
   finally{MQ_ON=false;const el=$('myq');if(el&&!rsqOn()&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mql[data-file]');if(t&&t.dataset.file&&!e.target.closest('button,a')){openFile(t.dataset.file,t.dataset.fname)}
-  const g=e.target.closest&&e.target.closest('[data-gotile]');if(g){goTile(g.dataset.gotile)}});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mql[data-file]');if(t&&t.dataset.file&&!e.target.closest('button,a')){openFile(t.dataset.file,t.dataset.fname)}
+  const g=e.target.closest&&e.target.closest('[data-gotile]');if(g){goTile(g.dataset.gotile)}});
 /* manager board */
 function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='cancel'),card=(n,s,late)=>`<div class="c" data-file="${esc(n.id||'')}" data-fname="${esc(n.name||'')}">${esc(n.name||'')}<small${late?' class="late"':''}>${s}</small></div>`;
   const col=(k,title,items,hot)=>`<div class="mbc ${MQC[k]}${hot?' hot':''}"><div class="h">${title}<span>${fa(items.length)}${hot?' !':''}</span></div>${items.slice(0,4).map(x=>card(x.n,x.s,x.late)).join('')}${items.length>4?`<div class="more">+${fa(items.length-4)} نفر</div>`:''}</div>`;
@@ -75,7 +75,7 @@ function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='c
     <div class="mb">${col('plan','طرح درمان',plan,plan.filter(x=>x.late).length>=2)}${col('cons','مشاوره',cons,cons.filter(x=>x.late).length>=2)}${col('surg','جراحی',surg,false)}${col('chk','چکاپ و انکاوری',chk,false)}${col('pros','پروتز',pros,false)}${col('arch','تمام شد امروز',done,false)}</div>
     <div class="mbk"><div><small>نوبت‌های امروز</small><b>${fa(A.length)}</b></div><div><small>انجام‌شده</small><b>${fa(A.filter(a=>a.st==='done').length)}</b></div><div><small>نیامده</small><b>${fa(A.filter(a=>a.st==='noshow').length)}</b></div><div><small>در کلینیک الان</small><b>${fa(QITEMS.filter(x=>['waiting','reviewing','consult','consulting','surgery'].includes(x.queue)).length)}</b></div></div>
     <p class="note">جزئیات مالی در «داشبورد» و «حسابداری کامل».</p>`}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});
 /* home tile + rail */
 const _goTile=goTile;goTile=function(k,opt){if(k==='q'&&ROLE!=='staff'){TILE='q';TSAVE[ROLE]='q';try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile='q';if($('viewQueue').hidden)show('queue');else renderQ();renderTiles();if(!(opt&&opt.keep))window.scrollTo(0,0);return}return _goTile(k,opt)};
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
@@ -83,5 +83,5 @@ function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id=
 /* home: the «صف من» layer is merged into surgery/roles-live-queue-reception.js */
 /* the tile head text for the home tile */
 TILE_HD.staff.q='';
-__onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);});
+setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);
 

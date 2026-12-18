@@ -8,7 +8,7 @@ function fbReady(){if(FB)return Promise.resolve(FB);if(FBP)return FBP;
     try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     FB={F,db};return FB})().catch(e=>{FBP=null;throw e});
   return FBP}
-__onReady(()=>{if(typeof FS_ON!=='undefined'&&FS_ON)fbReady().catch(()=>{});}); // start loading the SDK at page load
+if(typeof FS_ON!=='undefined'&&FS_ON)fbReady().catch(()=>{}); // start loading the SDK at page load
 const FS_ROLE_Q={doctor:['waiting','reviewing'],consultant:['consult','consulting'],staff:['waiting','reviewing','consult','consulting']};
 const isoNow=()=>new Date().toISOString();
 const tehranDay=d=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d?new Date(d):new Date())}catch(e){return ''}};
