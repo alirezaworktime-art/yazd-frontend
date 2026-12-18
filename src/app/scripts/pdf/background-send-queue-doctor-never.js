@@ -22,7 +22,7 @@ const obNet=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور
 const obDepFinal=(m,n)=>!obNet(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|دوره‌ی بسته|این کار با|اجازه|دسترسی/.test(String(m||'')));
 function obDepErrAdd(x){OB_DEPERR=OB_DEPERR.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(e){}}
 /* toast — base + ux8 (while a live «برگرداندن» undo button shows, a plain message goes to a second line and keeps the button).
-   lab/m23 still wraps it (it reads M23_E0, a let of a later script). */
+   layer 1 (lab/m23) is folded below behind __fl_toast_1 (it reads M23_E0, a let of a later script). */
 var __fl_toast_1=false;
 function toast__0(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
   if(live){let s=el.querySelector('.ux8m');if(!s){s=document.createElement('div');s.className='ux8m';el.appendChild(s)}s.textContent=t;s.classList.toggle('err',!!bad);return}

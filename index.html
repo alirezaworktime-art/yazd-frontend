@@ -4078,7 +4078,7 @@ const obNet=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور
 const obDepFinal=(m,n)=>!obNet(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|دوره‌ی بسته|این کار با|اجازه|دسترسی/.test(String(m||'')));
 function obDepErrAdd(x){OB_DEPERR=OB_DEPERR.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(OB_DEPERR))}catch(e){}}
 /* toast — base + ux8 (while a live «برگرداندن» undo button shows, a plain message goes to a second line and keeps the button).
-   lab/m23 still wraps it (it reads M23_E0, a let of a later script). */
+   layer 1 (lab/m23) is folded below behind __fl_toast_1 (it reads M23_E0, a let of a later script). */
 var __fl_toast_1=false;
 function toast__0(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
   if(live){let s=el.querySelector('.ux8m');if(!s){s=document.createElement('div');s.className='ux8m';el.appendChild(s)}s.textContent=t;s.classList.toggle('err',!!bad);return}
@@ -7320,7 +7320,7 @@ function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const nb=S('nbList');if(nb){nb.querySelector('.rsh').textContent='نوبت کشیدن بخیه'}}
 /* staff: the surgery-day discharge list */
 let SDNX_C=null,SDNX_T=null;const SDNX=()=>{if(SDNX_T!==TASKS){SDNX_T=TASKS;SDNX_C=new Set(TASKS.filter(t=>!t.done&&(t.kind==='suture'||t.kind==='week')).map(t=>t.plan))}return SDNX_C};
-/* renderSd — layers: archive/ui base + surgery/appt2 (row cap and its «more» button); finance/m35 and finance/m50a still wrap it */
+/* renderSd — layers: archive/ui base + surgery/appt2 (row cap and its «more» button); layers 1-3 (finance/m35, finance/m50a, finance/rcm1) are folded below, each behind its flag */
 var __fl_renderSd_1=false,__fl_renderSd_2=false,__fl_renderSd_3=false;
 function renderSd__0(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=document.activeElement;if(ae&&L.contains(ae)&&ae.dataset&&(ae.dataset.sdnote||ae.dataset.fxsdin))return;const R0=sdItems(),td=tDay();L.dataset.n=R0.length;SD_TOT=R0.length;const R=R0.slice(0,rsqOn()?1e9:SDCAP);
   L.innerHTML=R.length?R.map(x=>{const sg=x.sg||{},rx=!!sg.rxAt&&tDay(new Date(sg.rxAt))>=(sg.lastDay||td),st=x.settle==='pending',nx=SDNX().has(x.id),cont=x.queue==='surgpart',care=!!(SDC[x.id]||{}).care;

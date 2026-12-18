@@ -155,7 +155,7 @@ function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const nb=S('nbList');if(nb){nb.querySelector('.rsh').textContent='نوبت کشیدن بخیه'}}
 /* staff: the surgery-day discharge list */
 let SDNX_C=null,SDNX_T=null;const SDNX=()=>{if(SDNX_T!==TASKS){SDNX_T=TASKS;SDNX_C=new Set(TASKS.filter(t=>!t.done&&(t.kind==='suture'||t.kind==='week')).map(t=>t.plan))}return SDNX_C};
-/* renderSd — layers: archive/ui base + surgery/appt2 (row cap and its «more» button); finance/m35 and finance/m50a still wrap it */
+/* renderSd — layers: archive/ui base + surgery/appt2 (row cap and its «more» button); layers 1-3 (finance/m35, finance/m50a, finance/rcm1) are folded below, each behind its flag */
 var __fl_renderSd_1=false,__fl_renderSd_2=false,__fl_renderSd_3=false;
 function renderSd__0(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=document.activeElement;if(ae&&L.contains(ae)&&ae.dataset&&(ae.dataset.sdnote||ae.dataset.fxsdin))return;const R0=sdItems(),td=tDay();L.dataset.n=R0.length;SD_TOT=R0.length;const R=R0.slice(0,rsqOn()?1e9:SDCAP);
   L.innerHTML=R.length?R.map(x=>{const sg=x.sg||{},rx=!!sg.rxAt&&tDay(new Date(sg.rxAt))>=(sg.lastDay||td),st=x.settle==='pending',nx=SDNX().has(x.id),cont=x.queue==='surgpart',care=!!(SDC[x.id]||{}).care;
