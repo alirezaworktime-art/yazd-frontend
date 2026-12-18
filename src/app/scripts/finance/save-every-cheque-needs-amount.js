@@ -5,7 +5,7 @@ const m12Sum = () => { const st = m12St(); if (!st || !st.L) return { s: 0, E: 0
 function m12SumUI() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d } = m12Sum(); el.className = 'm12sum' + (d ? ' warn' : '');
   el.innerHTML = `جمع چک‌ها: <b>${fa(s)}</b> تومان · مبلغ چکی طرح: <b>${fa(E)}</b> تومان` + (!d && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${fa(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + fa(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + fa(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
 /* (pcRender: editable cheque rows — merged into fin2.js) */
-document.addEventListener('input', e => { const t = e.target, st = PC && m12St(); if (!t || !st || !st.L || !t.dataset) return;
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target, st = PC && m12St(); if (!t || !st || !st.L || !t.dataset) return;
   if (t.dataset.m12a !== undefined) { const x = st.L[+t.dataset.m12a]; if (x) { x.amount = num(t.value); m12SumUI() } }
   else if (t.dataset.m12d !== undefined) { const x = st.L[+t.dataset.m12d]; if (x) { x.dt = t.value; x.man = !!String(t.value).trim() } } }, true);
 document.addEventListener('focusout', e => { const t = e.target; if (t && t.dataset && t.dataset.m12a !== undefined && PC) { try { t.value = fa(num(t.value)) } catch (x) { } } }, true);
@@ -16,7 +16,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* save: every cheque needs an amount; a mismatch is saved with a mark */
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC) return; const st = m12St(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = pcRows().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${fa(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
-  const d = m12Sum().d; PC.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);
+  const d = m12Sum().d; PC.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
 { const _a = api; api = function (action, payload) { try { if (action === 'payAdd' && PC && PC.m12d && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && !/مغایرت/.test(payload.pay.note || '')) payload.pay.note = (payload.pay.note || '') + ' (مغایرت)' } catch (e) { } return _a.apply(this, arguments) } }
 /* the patient card */
 
@@ -34,4 +34,4 @@ function m12Deco() { clearTimeout(M12_T); M12_T = setTimeout(() => { try { const
 /* (pfPays: the «مغایرت» banner — merged into patient-file-extra-tabs.js) */
 
 /* td1: typing the cash amount updates the sum line at once */
-document.addEventListener('input', e => { if (e.target && e.target.id === 'pc_cash' && PC && PC.m12 && PC.m12.L) setTimeout(() => { try { m12SumUI() } catch (x) { } }, 0) });
+__onReady(()=>{document.addEventListener('input', e => { if (e.target && e.target.id === 'pc_cash' && PC && PC.m12 && PC.m12.L) setTimeout(() => { try { m12SumUI() } catch (x) { } }, 0) });});

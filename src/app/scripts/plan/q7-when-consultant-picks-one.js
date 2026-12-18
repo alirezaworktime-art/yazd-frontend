@@ -8,20 +8,20 @@ function q7AltsCard(){const a=F&&F.alts;if(!a||!a.plans||!a.plans.length||(F.alt
   return `<section class="card" id="q7Alts"><h2>طرح‌های دیگر <span class="tag">بایگانی</span></h2><p class="note">طرح ${fa(a.pick||1)} انتخاب شد (${esc(jt?jt(a.at):'')})؛ بقیه‌ی طرح‌ها برای مراجعه نگه داشته شده‌اند.</p>${a.plans.map(p=>`<div class="q7p"><div><b>طرح ${fa(p.no)}${p.no===a.pick?' · انتخاب‌شده':''}</b><br><small>${esc(q7Sum(p.s))}</small></div></div>`).join('')}${a.text?`<p class="note">توضیح طرح جایگزین: ${esc(a.text)}</p>`:''}${can?`<div class="btns"><button type="button" class="btn sm ghost" id="q7Restore">بازگرداندن طرح‌ها به حالت انتخاب</button></div>`:''}</section>`}
 function q7Mount(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const old=$('q7Alts');if(old)old.remove();const html=q7AltsCard();if(!html)return;const tc=$('totalsCard');if(tc)tc.insertAdjacentHTML('afterend',html)}catch(e){}}
 {const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);q7Mount();try{q7RefCard()}catch(e){}return r}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Restore');if(!t||!F||!F.alts)return;e.preventDefault();const a=F.alts,others=a.plans.filter(p=>p.no!==a.pick).map(p=>p.s);
-  if(!others.length)return;F.sx=others;F.s2=null;F.alt={mode:a.mode==='text'?'full':(a.mode||'full'),text:a.text||''};delete F.alts;CUR=1;touch();renderForm();toast('طرح‌ها برگشتند؛ موقع ثبت نهایی دوباره پرسیده می‌شود.')},true);
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Restore');if(!t||!F||!F.alts)return;e.preventDefault();const a=F.alts,others=a.plans.filter(p=>p.no!==a.pick).map(p=>p.s);
+  if(!others.length)return;F.sx=others;F.s2=null;F.alt={mode:a.mode==='text'?'full':(a.mode||'full'),text:a.text||''};delete F.alts;CUR=1;touch();renderForm();toast('طرح‌ها برگشتند؛ موقع ثبت نهایی دوباره پرسیده می‌شود.')},true);});
 /* (2) consultant: the «ref» card = reception decides (brand + plan) */
 const q7PL=()=>!!(F&&F.pay&&F.pay.plater&&F.alt&&F.alt.mode!=='none');
 function q7RefCard(){if(ROLE!=='consultant')return;const bt=$('brandTotals');if(!bt)return;const rf=bt.querySelector('[data-brand="ref"]'),bl=bt.querySelector('[data-pl10bl]');if(bl)bl.hidden=true;if(!rf)return;
   const on=!!(F&&F.pay&&F.pay.blater&&F.brand==='ref');rf.innerHTML=`<small>برند و طرح</small><b>ارجاع به پذیرش جهت نوبت‌دهی</b><small>${F&&F.alt&&F.alt.mode!=='none'?'پذیرش روز جراحی برند و طرح بیمار را ثبت می‌کند':'پذیرش روز جراحی برند بیمار را ثبت می‌کند'}</small>`;rf.setAttribute('aria-pressed',String(on))}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#brandTotals [data-brand]');if(!t||!F||!F.pay||ROLE!=='consultant')return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#brandTotals [data-brand]');if(!t||!F||!F.pay||ROLE!=='consultant')return;
   if(t.dataset.brand==='ref'){e.preventDefault();e.stopImmediatePropagation();F.brand='ref';F.pay.blater=1;F.pay.plater=(F.alt&&F.alt.mode!=='none')?1:0;touch();recalc();try{pl10BrandBtn()}catch(x){}q7RefCard();return}
-  F.pay.plater=0},true);
+  F.pay.plater=0},true);});
 {const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);try{q7RefCard()}catch(e){}return r}}
 /* plan-later skips the «which plan?» sheet at the final confirmation */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Later');if(!t||!F||!F.pay)return;e.preventDefault();F.pay.plater=1;touch();$('pkSheet').hidden=true;const b=PK.btn;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}},true);});
 /* fa1 J: «ارجاع به پذیرش» with full plans — the total of every plan (per brand the patient may get) goes with the confirmation (api, finance/fx3);
    at reception the server accepts only these amounts for the plan the patient picks; p = the plan has a prosthesis part (the cash discount of the
    consultant's terms may depend on it, discOn) */

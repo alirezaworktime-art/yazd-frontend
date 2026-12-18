@@ -19,13 +19,13 @@ function m52Chips() { const box = $('m50Pm'), inf = PC && PC.m52, snap = PC && P
   c.innerHTML = `<button type="button" class="chip" data-m52pm="off" aria-pressed="${!inf.on}">طبق طرح مشاور</button><button type="button" class="chip" data-m52pm="on" aria-pressed="${!!inf.on}"${!inf.on && (own || !inf.can) ? ' disabled' : ''}>نقد جراحی با ${fa(inf.pct || 5)}٪ تخفیف</button>`;
   if (n) n.textContent = inf.on ? `پارت جراحی نقد با ${fa(inf.pct || 5)}٪ تخفیف: ${fa(inf.amt)} تومان از حساب بیمار کم شده است. پارت پروتز جدا و طبق طرح مشاور.` : own ? 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.' : inf.can ? `بعد از جراحی تخفیف نقدی فقط روی پارت جراحی است: اگر بیمار جراحی را نقد بدهد ${fa(inf.amt)} تومان کم می‌شود. پارت پروتز جدا و طبق طرح مشاور.` : (inf.why || '') }
 { const _l = pcPrevLoad; pcPrevLoad = async function () { const r = await _l.apply(this, arguments); try { await m52Sheet() } catch (e) { console.error('m52a', e) } return r } }
-window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m52pm]'); if (!t || !PC || !PC.m52) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled) return;
+__onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m52pm]'); if (!t || !PC || !PC.m52) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled) return;
   const id = PC.id, inf = PC.m52, on = t.dataset.m52pm === 'on'; if (on === !!inf.on) return;
   const y = await uxAsk({ title: on ? 'نقد جراحی با تخفیف' : 'برداشتن تخفیف جراحی', msg: on ? `${fa(inf.pct || 5)}٪ تخفیف فقط روی پارت جراحی: ${fa(inf.amt)} تومان از حساب بیمار کم می‌شود و بیمار باید پارت جراحی را نقد بدهد (بدون چک). پارت پروتز جدا و طبق طرح مشاور می‌ماند.` : `تخفیف ${fa(inf.amt)} تومانی پارت جراحی برداشته می‌شود و به حساب بیمار برمی‌گردد.`, ok: 'ثبت', no: 'انصراف' });
   if (!y) return; t.disabled = true;
   try { await api('m52SurgDisc', { id, op: on ? 'on' : 'off', by: (($('rc_asst') || {}).value || ROLE_LBL[ROLE]) }); toast(on ? 'تخفیف نقدی پارت جراحی ثبت شد.' : 'تخفیف پارت جراحی برداشته شد.');
     try { delete PL10_GET[id] } catch (x) { } const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})); if (PF && PF.id === id && !$('pfSheet').hidden) refreshFile(); pollQ(true) }
-  catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);
+  catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 /* (2) */
 QLBL.reviewing = ['wait', 'منتظر پزشک'];
 { const _w = waitPill; waitPill = function (x) { return _w.call(this, x && x.queue === 'reviewing' ? Object.assign({}, x, { queue: 'waiting' }) : x) } }

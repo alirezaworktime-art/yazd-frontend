@@ -23,9 +23,9 @@ l6BenchHTML=function(){if(!plain())return _b.apply(this,arguments);
   return `<div class="m36"><div class="m36top"><div><h2 class="m36h">کارهای من</h2><div class="meta">${l6Esc(me.name||'')} · ${nw?'کارهای تازه و ':'فقط '}کارهایی که به شما ارجاع شده${late?` · <b style="color:var(--bad)">${fa(late)} کار از مهلت گذشته</b>`:''}</div></div>
     <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q||'')}" placeholder="جست‌وجو در کارهای من: شماره یا نام بیمار" aria-label="جست‌وجو در کارهای من"></div></div>
     <div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(q?'نتیجه‌ی جست‌وجو در «'+T[tile][0]+'»':T[tile][0])} <span class="meta">— ${fa(cnt)} کار</span></h3>${body}</div>`};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m40tile],[data-m40old]');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m40tile],[data-m40old]');if(!t)return;
   if(t.dataset.m40old){load(0);return}
-  M40.tile=t.dataset.m40tile;M36.q='';if(M40.tile==='m_done')load(M40.days);else renderLab()});
+  M40.tile=t.dataset.m40tile;M36.q='';if(M40.tile==='m_done')load(M40.days);else renderLab()});});
 /* stay on the workbench; hide what is not his */
 const _g=l5Go;l5Go=function(k){if(plain()&&k!=='bench')k='bench';return _g.call(this,k)};
 const _r=renderLab;renderLab=function(){let p=false;try{p=plain();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}

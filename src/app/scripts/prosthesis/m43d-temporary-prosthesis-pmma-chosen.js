@@ -62,10 +62,10 @@ const chips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<but
 function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=stepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
 {const _r=a6Render;a6Render=function(){try{fill()}catch(e){}return _r.apply(this,arguments)}}
 const re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
-window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
+__onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}
   if(d.a6defp){const l=a6L(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
-document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);
+document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);});
 {const _lb=a13Lab;a13Lab=function(l){let s=_lb.apply(this,arguments);try{if(l&&l.k==='pros'&&l.ty==='essix'&&JW[l.scan])s+=' — '+JW[l.scan]}catch(e){}return s}}
 {const _s=a6Save;a6Save=async function(btn){try{const m=$('a6Msg');for(const l of (A6&&A6.lines||[])){if(l.k==='pros'&&l.ty==='essix'&&l.m43new&&!JW[l.scan]){m.className='msg err';m.textContent='مراحل پروتز (قالب‌گیری Essix): فک را انتخاب کنید.';const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;

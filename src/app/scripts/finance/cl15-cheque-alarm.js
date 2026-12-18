@@ -28,9 +28,9 @@ async function cl15CqFile() { if (!PF || !PF.id) return; const id = PF.id; let j
 function cl15CqBanner(x) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
   body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(cl15CqTxt(x))} دارد؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) cl15CqBanner(x); else if (ROLE !== 'staff' && ROLE !== 'consultant') cl15CqFile() } } catch (e) { } return r } }
-document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';
+__onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await cl15CqFile(); try { pollQ(true) } catch (x) { } }
-  catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });
+  catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });});
 /* the patient came: the server answers with cl15Chq */
 { const _q = rqCall; rqCall = async function () { const j = await _q.apply(this, arguments); try { if ((ROLE === 'staff' || ROLE === 'consultant') && j && j.ok !== false && j.cl15Chq && (j.cl15Chq.b || j.cl15Chq.u)) { const x = j.cl15Chq;
       setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } return j } }

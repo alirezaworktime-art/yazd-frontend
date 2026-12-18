@@ -69,7 +69,7 @@ async function drMapOpen() { let j; try { j = await api('m1Rep', { op: 'drMap' }
   const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند. تغییر این جدول فقط روی کارهایی اثر دارد که از این به بعد ثبت یا ویرایش می‌شوند؛ سهم ثبت‌شده‌ی کارهای قبلی عوض نمی‌شود.</p>
     <div class="drmap">${j.keys.map(k => `<label class="f">${esc(lbl(k))}<select data-drmk="${esc(k)}">${j.svcs.map(n => `<option${n === j.map[k] ? ' selected' : ''}>${esc(n)}</option>`).join('')}${j.svcs.includes(j.map[k]) ? '' : `<option selected>${esc(j.map[k])}</option>`}</select><small class="note">پیش‌فرض: ${esc(j.def[k] || '')}</small></label>`).join('')}</div>
     <div class="msg" id="drMapMsg"></div><div class="btns"><button type="button" class="btn" id="drMapOk">ذخیره</button><button type="button" class="btn ghost" data-drmapx="1">بستن</button></div>`); s.hidden = false }
-document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
   if (t.dataset.drfee) { try { M1.more = true; FIN.sec = 'set'; FIN.stab = 'fee' } catch (x) {} goTile('fin'); return }
   if (t.dataset.drpre) { const k = t.dataset.drpre; DR.pk = k; if (k !== 'c') { DR.per = i2Range(k); drRender(); drLoad() } else drRender(); return }
   if (t.dataset.drtab) { DR.tab = t.dataset.drtab; drRender(); return }
@@ -79,21 +79,21 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
   if (t.dataset.drmapx) { const s = $('drMapSh'); if (s) s.hidden = true; return }
   if (t.id === 'drMapOk') { const map = {}; document.querySelectorAll('#drMapSh [data-drmk]').forEach(s => map[s.dataset.drmk] = s.value); t.disabled = true;
     try { await api('m1Rep', { op: 'drMapSave', map }); $('drMapSh').hidden = true; toast('جدول تطبیق ذخیره شد.'); drLoad() } catch (err) { const m = $('drMapMsg'); m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } } });
-document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; drRender() } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; drRender() } });});
 
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
 { const _r = renderSd; renderSd = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
   const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {} return r } }
-document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
 { const _a = api; api = function (action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return _a.apply(this, arguments) } }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments);
   try { const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A || document.getElementById('m35Rx')) return r;
     const can = ROLE === 'staff' || ROLE === 'manager' || ROLE === 'surgery';
     const box = document.createElement('div'); box.id = 'm35Rx'; box.className = 'm35rx'; box.innerHTML = `<span>ترخیص ${esc(jDay(String(dis.at || '').slice(0, 10)))}${dis.by ? ' · ' + esc(dis.by) : ''} — کد رهگیری دارو: <b>${dis.rxc ? esc(faD(dis.rxc)) : '—'}</b></span>${can ? '<button type="button" class="btn sm ghost" data-m35rx="1">' + (dis.rxc ? 'ویرایش کد' : 'ثبت کد') + '</button>' : ''}`;
     A.insertAdjacentElement('beforebegin', box) } catch (e) {} return r } }
-document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
-  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });
+  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });});
 
 /* ---- tariffs: each level of a paper-file treatment has its own tariff (empty = the base tariff of that treatment) ---- */
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];

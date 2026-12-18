@@ -12,8 +12,8 @@ const twins=l=>(l.teeth||[]).filter(t=>!(((l.imp||{})[t]||{}).f)&&(A6.lines||[])
 const pick=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-m44b],[data-m3f]');if(!b||!ARB.p)return false;
   if(b.dataset.m3f!==undefined){const w=$('m44bRow');if(w)w.hidden=b.dataset.m3f!=='1';return false}
   e.preventDefault();ARB.p.m44=b.dataset.m44b==='1';b.closest('.chips').querySelectorAll('[data-m44b]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return true};
-document.addEventListener('pointerdown',pick,true);
-document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')pick(e)},true);
+__onReady(()=>{document.addEventListener('pointerdown',pick,true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')pick(e)},true);});
 {const _c=arbClose;arbClose=function(){const P=ARB.p,l=P&&A6?a6L(P.lid):null,before=l&&l.imp?l.imp[P.t]:null,saved=!!(l&&before&&before!==P.orig&&(l.teeth||[]).includes(P.t));
   const r=_c.apply(this,arguments);
   try{if(l&&l.m44of&&!(l.teeth||[]).length){A6.lines=A6.lines.filter(x=>x!==l);setTimeout(()=>{try{arbRe()}catch(e){}},0)}   /* second fixture cancelled */

@@ -26,7 +26,7 @@ async function td2Intake(id){try{
 /* the button in the patient file */
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if((ROLE==='staff'||MG())&&PF&&PF.j&&!PF.sess){const a=$('pfActs');
     if(a&&!a.querySelector('[data-td2int]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-td2int="${esc(PF.id)}">ویرایش مشخصات بیمار</button>`)}}catch(e){console.error('td2 intake btn',e)}return out}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-td2int]');if(!t)return;e.preventDefault();td2Intake(t.dataset.td2int)});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-td2int]');if(!t)return;e.preventDefault();td2Intake(t.dataset.td2int)});});
 /* the manager's save: the sheet's own fields; mobile / national id are not sent (the server keeps the recorded ones) */
 {const _s=rcSend;rcSend=async function(t){if(!(MG()&&RC_EDIT))return _s.apply(this,arguments);if(t.disabled)return;
   const m=$('rcMsg'),p={},id=RC_EDIT;RCF.forEach(k=>{if(k!=='phone'&&k!=='nid'){const el=$('rc_'+k);p[k]=el?el.value.trim():''}});p.med=medNorm(RC_MED);

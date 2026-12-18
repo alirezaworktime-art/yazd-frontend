@@ -35,9 +35,9 @@ function ex1Ask(owe, name) { return new Promise(res => {
     (Array.isArray(d.next) ? d.next : []).forEach((id, i) => L.push(`<span>دوره‌ی بعدی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(id)}">پرونده‌ی بعدی${d.next.length > 1 ? ' ' + fa(i + 1) : ''}</button></span>`));
     if (ROLE === 'staff' && ex1Done(PF.j) && !(Array.isArray(d.next) && d.next.length)) L.push(`<span>درمان تازه</span><span><button type="button" class="btn sm" data-ex1new="1">دوره‌ی درمان تازه</button></span>`);
     if (L.length) kv.insertAdjacentHTML('beforeend', L.join('')) } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }
-  if (t.dataset.ex1new && PF) { const h = ((PF.j || {}).data || {}).h || {}; sendToDoctor(PF.id, h.name || PF.j.name || '', h.phone || '') } }, true);
+  if (t.dataset.ex1new && PF) { const h = ((PF.j || {}).data || {}).h || {}; sendToDoctor(PF.id, h.name || PF.j.name || '', h.phone || '') } }, true);});
 /* e, f) surgery day: loan fixture when the store is empty; early failure with / without a second fixture; re-implant pricing */
 const EX1_IMP = { loan: false, rep: 1 };
 function ex1ImpUI() { const st = $('impStock'); if (!st) return; let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
@@ -47,7 +47,7 @@ function ex1ImpUI() { const st = $('impStock'); if (!st) return; let w = $('ex1L
 /* impStock → ex1ImpUI(): merged into surgery/surgery-day.js */
 /* (xlRsBtns also redraws ex1ImpUI: merged into xl-implant-reason-per-fixture.js) */
 function ex1Bind() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); ex1ImpUI() } }) }
-document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });
+__onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });});
 { const _v = impSave; impSave = function () { const r = _v.apply(this, arguments); try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderImps() } } catch (e) { } return r } }
 const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
 { const _r = renderImps; renderImps = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('#sgImps [data-impedit]').forEach(b => { const m = SURG && SURG.imp[b.dataset.impedit]; const t = ex1ImpTag(m); if (t && m && m.b && m.d && m.l) b.insertAdjacentHTML('beforeend', '<small class="ex1tag">' + esc(t) + '</small>') }) } catch (e) { } return r } }

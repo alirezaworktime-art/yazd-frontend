@@ -18,7 +18,7 @@ async function fxFileSet(id,v,btn){if(btn)btn.disabled=true;try{const r=await ap
   catch(e){const m=$('fxFnMsg');if(m&&!$('fxFnSheet').hidden){m.className='msg err';m.textContent=e.message}else alertMsg(e.message);return false}finally{if(btn)btn.disabled=false}}
 function fxSdRow(x){const ok=!!x.fno,v=FXSD[x.id]!==undefined?FXSD[x.id]:faD(FX_NEXT||'');
   return `<div class="sdr${ok?' ok':''}"><span class="ck">${ok?'✓':''}</span><div class="tx">${ok?'شماره پرونده: <b>'+esc(faD(x.fno))+'</b>':'<b class="late">شماره پرونده داده نشده</b>'}<small>${ok?'':'شماره‌ی بعدی پیشنهاد شده؛ در صورت نیاز عوضش کنید. بدون شماره پرونده ترخیص ممکن نیست.'}</small></div>${ok?`<button class="btn sm ghost" type="button" data-fxfile="${esc(x.id)}" data-fxcur="${esc(x.fno)}">ویرایش</button>`:`<input class="fxsdin" data-fxsdin="${esc(x.id)}" inputmode="numeric" maxlength="20" value="${esc(v)}" aria-label="شماره پرونده"><button class="btn sm" type="button" data-fxsdset="${esc(x.id)}">ثبت</button>`}</div>`}
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fxsdin)FXSD[t.dataset.fxsdin]=t.value});
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fxsdin)FXSD[t.dataset.fxsdin]=t.value});});
 /* ---- 2. notes ---- */
 function fxPad(cv){const cx=cv.getContext('2d');let dn=false,last=null,dirty=false;const ink='#14213d';
   const reset=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);dirty=false};reset();cx.lineCap='round';cx.lineJoin='round';
@@ -150,7 +150,7 @@ function fxAfterFile(){if(!PF||!PF.j)return;const {id,j}=PF,h=(j.data||{}).h||{}
       if(FXW[ROLE]){s.dataset.ntst=k;s.title='توضیح برای مرحله‌ی '+FXST[k];s.setAttribute('role','button');s.tabIndex=0}if(n){const b=s.querySelector('b');if(b&&!b.querySelector('.ntc'))b.insertAdjacentHTML('beforeend','<em class="ntc">'+fa(n)+'</em>')}});
     pb.insertAdjacentHTML('afterend',fxArcInfo(id,j)+ntSection(id,j))}}
 /* clicks */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fxclose],[data-fxfile],#fxFnGo,[data-fxsdset],[data-ntadd],[data-fxnedit],[data-ntall],[data-fxnk],#fxNtGo,#fxNtDel,#fxNtClr,.pbar .ps[data-ntst],#fxArcNew,#fxArcOnly,[data-fxarced],#fxImpAdd,[data-fxirm],[data-fxaopen],#fxaGo');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fxclose],[data-fxfile],#fxFnGo,[data-fxsdset],[data-ntadd],[data-fxnedit],[data-ntall],[data-fxnk],#fxNtGo,#fxNtDel,#fxNtClr,.pbar .ps[data-ntst],#fxArcNew,#fxArcOnly,[data-fxarced],#fxImpAdd,[data-fxirm],[data-fxaopen],#fxaGo');if(!t)return;
   e.preventDefault();e.stopPropagation();const d=t.dataset;
   if(d.fxclose){fxClose(d.fxclose);return}
   if(d.fxfile!==undefined&&t.hasAttribute('data-fxfile')){fxFileOpen(d.fxfile,d.fxcur||'');return}
@@ -170,5 +170,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(d.fxaopen!==undefined&&t.hasAttribute('data-fxaopen')){fxArcRead();FXA.open=d.fxaopen==='1';fxArcRender();return}
   if(t.id==='fxaGo'){fxArcSave(t);return}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.pbar .ps[data-ntst]');if(!t||!PF)return;e.preventDefault();ntOpen(PF.id,{stage:t.dataset.ntst})});
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='fxa_type'&&FXA){fxArcRead();FXA.stage='';fxArcRender()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='fxa_type'&&FXA){fxArcRead();FXA.stage='';fxArcRender()}});});
 

@@ -1,8 +1,8 @@
 /* ---------- pl11: owner 2026-11-05 — reception «فقط ایمپلنت» / «فقط اوردنچر» beside «فقط پروتز»; «تعیین تکلیف مالی» by part (surgery / prosthesis / both) ---------- */
-(function () { const p = $('rc_ponly'), lb = p && p.closest('label'); if (!lb || $('rc_ionly')) return;
-  lb.insertAdjacentHTML('afterend', '<label class="chk full rcponly"><input type="checkbox" id="rc_ionly"> فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود</label><label class="chk full rcponly"><input type="checkbox" id="rc_oonly"> فقط اوردنچر</label>') })();
+__onReady(()=>{(function () { const p = $('rc_ponly'), lb = p && p.closest('label'); if (!lb || $('rc_ionly')) return;
+  lb.insertAdjacentHTML('afterend', '<label class="chk full rcponly"><input type="checkbox" id="rc_ionly"> فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود</label><label class="chk full rcponly"><input type="checkbox" id="rc_oonly"> فقط اوردنچر</label>') })();});
 const PL11_K = ['rc_ponly', 'rc_ionly', 'rc_oonly'];
-document.addEventListener('change', e => { const t = e.target; if (!t || !PL11_K.includes(t.id) || !t.checked) return; PL11_K.forEach(id => { if (id !== t.id && $(id)) $(id).checked = false }) }, true);
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !PL11_K.includes(t.id) || !t.checked) return; PL11_K.forEach(id => { if (id !== t.id && $(id)) $(id).checked = false }) }, true);});
 { const _a = api; api = function (action, payload) { try { if (['queueAdd', 'queueUpdate', 'queueReopen'].includes(action) && payload && payload.patient && $('rc_ionly') && ROLE === 'staff') { payload.patient.iOnly = $('rc_ionly').checked ? 1 : 0; payload.patient.oOnly = $('rc_oonly').checked ? 1 : 0 } } catch (e) { } return _a.apply(this, arguments) } }
 /* rcEdit «فقط ایمپلنت» / «سایر»: merged into surgery/roles-live-queue-reception.js */
 { const _r = rcReset; rcReset = function () { const r = _r.apply(this, arguments); try { ['rc_ionly', 'rc_oonly'].forEach(id => { if ($(id)) $(id).checked = false }) } catch (e) { } return r } }
@@ -24,7 +24,7 @@ function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.i
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { pl11Form() } catch (e) { } return r } }
 { const _r = recalc; recalc = function () { try { if (F && F.h) pl11MarkAll(F) } catch (e) { } return _r.apply(this, arguments) } }
 { const _s = reSec; reSec = function () { const r = _s.apply(this, arguments); try { pl11Form() } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);});
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
 function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
   if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
@@ -41,4 +41,4 @@ function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
   pl11Part(((j.surg || {}).sessions || []).length ? 'p' : 's') } catch (e) { } } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); pl11Part(t.dataset.pl11pt) }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); pl11Part(t.dataset.pl11pt) }, true);});

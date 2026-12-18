@@ -21,14 +21,14 @@ function m22DocSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let
   <label class="f" id="m22DocOW" hidden>نام پزشک<input id="m22DocO" maxlength="80"></label>
   <label class="f">دلیل واگذاری *<input id="m22DocWhy" maxlength="200" placeholder="مثلاً مرخصی پزشک، درخواست بیمار"></label>
   <div class="msg" id="m22DocMsg"></div><div class="btns"><button class="btn" type="button" id="m22DocGo">ثبت واگذاری</button><button class="btn ghost" type="button" id="m22DocNo">انصراف</button></div>`) }
-document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'm22DocSel') { const w = $('m22DocOW'); if (w) w.hidden = t.value !== '__o' } });
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'm22DocSel') { const w = $('m22DocOW'); if (w) w.hidden = t.value !== '__o' } });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (t.dataset.m22doc) { e.preventDefault(); m22DocSheet(); return }
   if (t.id === 'm22DocNo') { fxClose('m22DocSh'); return }
   if (t.id === 'm22DocGo') { const m = $('m22DocMsg'), sel = $('m22DocSel').value, doc = (sel === '__o' ? $('m22DocO').value : sel).trim(), why = $('m22DocWhy').value.trim(); const err = x => { m.className = 'msg err'; m.textContent = x };
     if (doc.length < 2) return err('پزشک تازه را انتخاب کنید.'); if (why.length < 3) return err('دلیل واگذاری را بنویسید.');
     t.disabled = true; try { const r = await api('prosAct', { id: PF.id, op: 'doc', doc, note: why, by: (typeof USERNAME !== 'undefined' && USERNAME) || ROLE_LBL[ROLE] }); fxClose('m22DocSh'); toast(r && r.evt ? r.evt[0] : 'واگذاری ثبت شد.'); try { if (PF && !$('pfSheet').hidden) refreshFile() } catch (z) { } try { if (!$('viewPros').hidden) loadPros() } catch (z) { } try { pollQ(true) } catch (z) { } }
-    catch (x) { err(x.message || 'ثبت نشد.') } finally { t.disabled = false } } });
+    catch (x) { err(x.message || 'ثبت نشد.') } finally { t.disabled = false } } });});
 /* 4: a second open lab order for the same step asks first */
 { const _a = api; api = async function (action, payload = {}, opt = {}) { try { return await _a(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
   const ok = await uxAsk({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' }); if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');

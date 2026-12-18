@@ -17,10 +17,10 @@ async function pk3Fill(sec,force){const plan=sec.dataset.pk3plan;if(!plan)return
   if(cnt)cnt.textContent=N.length?`${fa(N.length)} توضیح${mine.length?' · '+fa(mine.length)+' برای شما':''}`:'';
   box.innerHTML=(mine.length?`<div class="pk3mh">برای شما</div>`+mine.map(n=>pk3Item(n,true)).join(''):'')+(show.length?(mine.length?'<div class="pk3mh">سایر</div>':'')+show.map(n=>pk3Item(n,false)).join(''):'')+(rest.length>2&&!open?`<button class="btn ghost sm" type="button" data-pk3more="1" style="width:100%">نمایش همه‌ی توضیح‌ها (${fa(N.length)})</button>`:'')+(!N.length?'<p class="note">هنوز توضیحی ثبت نشده.</p>':'')}
 function pk3Mount(host,plan,stage,o={},where){if(!host||!plan)return;const old=host.querySelector(':scope > .pk3n, :scope .pk3n[data-pk3plan]');if(old&&old.dataset.pk3plan===plan){old.dataset.pk3st=stage||old.dataset.pk3st;pk3Fill(old);return}if(old)old.remove();host.insertAdjacentHTML(where||'afterbegin',pk3Panel(plan,stage,o));const s=host.querySelector('.pk3n[data-pk3plan]');if(s)pk3Fill(s)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3add],[data-pk3more],[data-pk3ed]');if(!t)return;e.preventDefault();e.stopPropagation();const sec=t.closest('.pk3n');
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3add],[data-pk3more],[data-pk3ed]');if(!t)return;e.preventDefault();e.stopPropagation();const sec=t.closest('.pk3n');
   if(t.dataset.pk3more){sec.dataset.pk3open='1';pk3Fill(sec);return}
   if(t.dataset.pk3ed){const c=PK3.cache[sec.dataset.pk3plan];const n=c&&c.n.find(x=>x.id===t.dataset.pk3ed);if(n)ntOpen(sec.dataset.pk3plan,{note:n});return}
-  ntOpen(t.dataset.pk3add,{stage:sec.dataset.pk3st||PK3_STAGE[ROLE]||'',name:t.dataset.pk3n2||''})},true);
+  ntOpen(t.dataset.pk3add,{stage:sec.dataset.pk3st||PK3_STAGE[ROLE]||'',name:t.dataset.pk3n2||''})},true);});
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
 /* (refresh after fxNote: in the api layer near the end of this file) */
 /* (a) plan form: doctor / consultant */
@@ -32,7 +32,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const _l=typeof l5Render==='function'?l5Render:null;if(_l)l5Render=function(){const r=_l.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id){const st=PF.j&&PF.j.ntStage||'impr';const ro=b.querySelector('.l5ro');b.insertAdjacentHTML(ro?'afterbegin':'afterbegin',pk3Panel(PF.id,st,{name:$('pfTitle').textContent.replace(/^.*·\s*/,'')}));if(ro)ro.insertAdjacentElement('afterend',b.querySelector('.pk3n'));pk3Fill(b.querySelector('.pk3n'))}}catch(e){}return r}}
 /* (d) reception: editing a queued patient */
 /* rcEdit notes panel: merged into surgery/roles-live-queue-reception.js */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rcClose,#rcCancel,#rcSend');if(!t)return;setTimeout(()=>{const old=document.querySelector('#rcSheet .pk3n');if(old&&!RC_EDIT)old.remove()},400)});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rcClose,#rcCancel,#rcSend');if(!t)return;setTimeout(()=>{const old=document.querySelector('#rcSheet .pk3n');if(old&&!RC_EDIT)old.remove()},400)});});
 /* (e) the lab: notes addressed to the lab ride with the order list (server) → a badge in the work table; the order detail shows the panel; «+ توضیح» = stage «لابراتوار» */
 {const _h=typeof l6BenchHTML==='function'?l6BenchHTML:null;if(_h)l6BenchHTML=function(){let h=_h.apply(this,arguments);try{(LB.items||[]).forEach(x=>{const N=Array.isArray(x.notes)?x.notes:[];if(!N.length)return;const k=`<td class="tnum"><b>${l2No(x.no)}</b></td>`;if(h.includes(k))h=h.split(k).join(`<td class="tnum"><b>${l2No(x.no)}</b><div class="l5bds"><span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span></div></td>`)})}catch(e){}return h}}
 {const _b=typeof l5Badges==='function'?l5Badges:null;if(_b)l5Badges=function(x){let h=_b.apply(this,arguments)||'';try{const N=Array.isArray(x&&x.notes)?x.notes:[];if(N.length)h+=`<span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span>`}catch(e){}return h}}
@@ -46,10 +46,10 @@ const pk3TagTxt=t=>[t.st?FXST[t.st]||'':'',t.t&&t.t.length?toothTxt(t.t):''].fil
    the «مرحله‌ی این تصویر / دندان» block is gone, so this is always empty */
 function pk3TagUI(){return ''}
 /* pfImgs: the tags, the filter and the labels are now part of the single definition in pdf/p4-patient-images-radiographs.js */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3t],[data-pk3f]');if(!t)return;e.preventDefault();e.stopPropagation();
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3t],[data-pk3f]');if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.pk3t){const k=t.dataset.pk3t,i=PK3.tag.t.indexOf(k);if(i>=0)PK3.tag.t.splice(i,1);else PK3.tag.t.push(k);t.setAttribute('aria-pressed',String(i<0));return}
   PK3.filt=t.dataset.pk3f||'';if(PF&&!$('pfSheet').hidden)renderFile()},true);
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='pk3St')PK3.tag.st=e.target.value},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pk3St')PK3.tag.st=e.target.value},true);});
 /* api (pk3, two layers in one): before — fileAdd of this file gets the image tag in its note; after — fxNote add / edit / del refreshes the notes panels of that plan */
 {const _a=api;api=function(action,payload){try{if(action==='fileAdd'&&payload&&payload.file&&PF&&payload.id===PF.id){const tg=pk3TagStr(PK3.tag);if(tg)payload.file.note=(tg+' '+String(payload.file.note||'')).trim()}}catch(e){}const r=_a.apply(this,arguments);try{if(action==='fxNote'&&payload&&['add','edit','del'].includes(payload.op)&&r&&r.then)r.then(()=>{delete PK3.cache[payload.id];document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s=>pk3Fill(s,true))}).catch(()=>{})}catch(e){}return r}}
 {const _o=openFile;openFile=async function(){PK3.tag={st:'',t:[]};PK3.filt='';return _o.apply(this,arguments)}}

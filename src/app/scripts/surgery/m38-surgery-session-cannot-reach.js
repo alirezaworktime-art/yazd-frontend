@@ -50,7 +50,7 @@ function bar(){let el=document.getElementById('m38Bar');if(!el){el=document.crea
   const S=stuck(),sig=S.map(x=>x.id).join(',');
   if(S.length&&sig!==HIDE)S.slice(0,4).forEach((x,i)=>H.push(`<div class="m38n stk"><span><b>${esc(x.name||'')}</b> از ${esc(jalali(new Date(Date.parse(x.surgAt))).slash)} در کارتابل جراحی مانده و جلسه‌ای برایش ثبت نشده است.${S.length>4&&i===3?' (و '+fa(S.length-4)+' بیمار دیگر)':''}</span><button type="button" class="p" data-fx5sc="${esc(x.id)}">امروز جراحی نشد</button>${i===0?'<button type="button" data-m38="later">بعداً</button>':''}</div>`));
   const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{document.body.style.setProperty('--m38h',h?Math.min(el.offsetHeight,innerHeight*.6)+'px':'0px')}catch(e){}}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m38]');if(!t)return;e.preventDefault();const k=t.dataset.m38,o=Q[Number(t.dataset.i)];
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m38]');if(!t)return;e.preventDefault();const k=t.dataset.m38,o=Q[Number(t.dataset.i)];
   if(k==='go'){run(true);return}
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';bar();return}
   if(!o)return;
@@ -59,6 +59,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(k==='del'){const ok=await uxConfirm('این جلسه از این دستگاه پاک می‌شود و در پرونده ثبت نمی‌شود. اگر جراحی انجام شده، اول «جزئیات» را ببینید و جلسه را دوباره وارد کنید.','پاک شود',true,'حذف جلسه‌ی ثبت‌نشده');if(!ok)return;Q=Q.filter(x=>x!==o);save();bar()}});
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));
 setInterval(()=>{if(Q.some(o=>!o.err))run(false);else bar()},20000);
-setTimeout(()=>run(false),4000);
+setTimeout(()=>run(false),4000);});
 window.m38={q:()=>Q,run,bar};
 })();

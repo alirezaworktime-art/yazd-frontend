@@ -107,7 +107,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;m61Read();const m=$
     $('m61Sheet').hidden=true;try{localStorage.removeItem(m61DidK(S.id))}catch(e){}toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
   }catch(e){m.className='msg err';m.textContent=(done.length?'ثبت شد: '+done.join(' · ')+' — ':'')+e.message}finally{S.busy=false;btn.disabled=false}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m61],[data-m61g],[data-m61t],[data-m61st],[data-m61x],#m61Save,[data-m61hold]');if(!t)return;const d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m61],[data-m61g],[data-m61t],[data-m61st],[data-m61x],#m61Save,[data-m61hold]');if(!t)return;const d=t.dataset;
   if(d.m61!==undefined||d.m61hold!==undefined){e.stopImmediatePropagation();m61Open(d.m61||d.m61hold,d.m61n||'');return}
   if(d.m61x!==undefined){$('m61Sheet').hidden=true;return}
   if(t.id==='m61Save'){m61Save(t);return}
@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     if(g==='ft'){S.wt=S.wt.filter(x=>!S.ft.includes(x));if(!S.ft.length){S.fo='';S.rem=''}}
     if(g==='work'&&S.work&&M61NX[S.work]&&!S.nx)S.nx=M61NX[S.work];
     if(g==='res'&&S.res&&S.res!=='ok'&&S.work&&M61N[S.work])S.nx=S.work}
-  const sc=document.querySelector('#m61Sheet .in'),y=sc?sc.scrollTop:0;m61Draw();if(sc)sc.scrollTop=y},true);
+  const sc=document.querySelector('#m61Sheet .in'),y=sc?sc.scrollTop:0;m61Draw();if(sc)sc.scrollTop=y},true);});
 /* the cards: only «ادامه درمان» + «سفارش لابراتوار»; the name opens the file */
 function m61Acts(root){(root||document).querySelectorAll('#pdList .item, #pdAll .item, #l3Ref .l3it, #m61Hl .item').forEach(it=>{const a=it.querySelector('.acts');if(!a||a.dataset.m61d)return;
   const src=a.querySelector('[data-pmap],[data-l3lab],[data-l5],[data-m58lab],[data-file]');if(!src)return;const id=src.dataset.pmap||src.dataset.l3lab||src.dataset.l5||src.dataset.m58lab||src.dataset.file,nm=src.dataset.pmn||src.dataset.l3n||src.dataset.m58n||src.dataset.fname||(it.querySelector('.nm')||{}).textContent||'',aid=(a.querySelector('[data-aid]')||{dataset:{}}).dataset.aid||'';
@@ -133,5 +133,5 @@ function m61Acts(root){(root||document).querySelectorAll('#pdList .item, #pdAll 
 function m61HoldList(){const v=$('viewPday');if(!v)return;let b=$('m61Hl');const L=(PD.pros||[]).filter(x=>x.hold);if(!b){b=document.createElement('div');b.id='m61Hl';const q=v.querySelector('.qhead');if(q)q.after(b);else v.prepend(b)}
   b.hidden=!L.length;b.innerHTML=L.length?`<div class="qhead"><h2>منتظر معاینه‌ی جراح <small class="note">${fa(L.length)} بیمار</small></h2></div><div class="list">${L.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">مشکل ایمپلنت ${esc(toothTxt(x.hold.teeth||[]))}${x.hold.by?' · ارجاع '+esc(x.hold.by):''}</div></div><span class="pill wait">منتظر جراح</span></div><div class="acts" data-m61d="1"><button class="btn sm" type="button" data-m61hold="${esc(x.id)}" data-m61n="${esc(x.name)}">معاینه و نظر جراح</button></div></div>`).join('')}</div>`:''}
 /* lab order while waiting for the surgeon */
-window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;const x=(PD.pros||[]).find(p=>p.id===t.dataset.m58lab);if(x&&x.hold){e.stopImmediatePropagation();e.preventDefault();toast('این بیمار منتظر معاینه‌ی جراح است؛ بعد از نظر جراح سفارش بدهید.',1)}},true);
+__onReady(()=>{window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;const x=(PD.pros||[]).find(p=>p.id===t.dataset.m58lab);if(x&&x.hold){e.stopImmediatePropagation();e.preventDefault();toast('این بیمار منتظر معاینه‌ی جراح است؛ بعد از نظر جراح سفارش بدهید.',1)}},true);});
 /* PDF of the file: the stage of every tooth, the next step, the surgeon — in ffProsBlocks, finance/patch-pdf-pdf.js */

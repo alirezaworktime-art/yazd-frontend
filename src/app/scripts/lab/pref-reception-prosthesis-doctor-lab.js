@@ -29,7 +29,7 @@ async function l3OpenLab(id,name,aid){H9SKIP=Date.now()+3000;
 (function(){const _f=loForm;loForm=function(j){let h=_f.apply(this,arguments);
   const files=`<div class="grp l3files"><span>فایل اسکن و عکس (اختیاری) — STL، PLY، OBJ، ZIP، عکس، PDF</span><label class="btn sm ghost" style="width:fit-content">📎 انتخاب فایل یا عکس<input type="file" id="lo_files" multiple hidden accept=".webm,.ogg,.m4a,.mp3,.wav,.aac,.stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov"></label>${LOF.length?`<ul class="l3fl">${LOF.map((f,i)=>`<li><span dir="ltr">${esc(f.name)}</span> <small>${l2Size(f.size)}</small><button class="btn sm ghost" type="button" data-lofx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>`:''}</div>`;
   h=h.replace('<div class="msg" id="loMsg"></div>',files+'<div class="msg" id="loMsg"></div>').replace('>ارسال سفارش به لابراتوار</button>','>ارجاع به لابراتوار</button>');return h}})();
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='lo_files'){loRead();const F=[...e.target.files];for(const f of F){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}LOF.push(f)}renderFile()}});
+__onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==='lo_files'){loRead();const F=[...e.target.files];for(const f of F){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}LOF.push(f)}renderFile()}});});
 loSend=async function(t){loRead();const m=$('loMsg');if(!LO.due){m.className='msg err';m.textContent='تاریخ تحویل را درست وارد کنید.';return}if(!LO.teeth.length&&!LO.note.trim()){m.className='msg err';m.textContent='دندان‌ها را انتخاب کنید یا در توضیح بنویسید.';return}
   t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();if(!t.dataset.lid)t.dataset.lid=uuid();const pid=PF.id,lid=t.dataset.lid,files=LOF.slice(),doc=LO.doc;
   try{await api('labNew',{id:pid,lid,order:{for:LO.for,meth:LO.meth,teeth:LO.teeth,pon:(LO.pon||[]).filter(k=>LO.teeth.includes(k)),type:LO.type,mat:LO.mat,abut:LO.abut,ret:LO.ret,shade:LO.shade,sys:LO.sys,doc:LO.doc,note:LO.note,by:USERNAME||ROLE_LBL[ROLE]},due:LO.due,sendId:t.dataset.sid})}
@@ -42,9 +42,9 @@ loSend=async function(t){loRead();const m=$('loMsg');if(!LO.due){m.className='ms
   if(bad){alertMsg('سفارش به لابراتوار رفت ولی بارگذاری فایل کامل نشد ('+bad+'). از «مراحل، فایل‌ها و اسکن» در همین پرونده دوباره بگذارید.');toast('سفارش رفت؛ فایل کامل نشد.',1)}
   else toast(files.length?`سفارش با ${fa(files.length)} فایل به لابراتوار رفت.`:'سفارش به لابراتوار رفت.');
   refreshFile();pollQ(true);try{if(!$('viewPros').hidden)loadPros();if(!$('viewPday').hidden)loadPday()}catch(e){}};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.l3ref){l3Ref(t.dataset.l3ref,t.dataset.aid,t);return}
   if(t.dataset.l3clr){if(t.dataset.armed!=='1'){t.dataset.armed='1';const o=t.textContent;t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}l3Clr(t.dataset.l3clr,t);return}
   if(t.dataset.l3lab){l3OpenLab(t.dataset.l3lab,t.dataset.l3n,t.dataset.aid);return}
-  if(t.dataset.lofx!==undefined){loRead();LOF.splice(Number(t.dataset.lofx),1);renderFile();return}},true);
+  if(t.dataset.lofx!==undefined){loRead();LOF.splice(Number(t.dataset.lofx),1);renderFile();return}},true);});
 

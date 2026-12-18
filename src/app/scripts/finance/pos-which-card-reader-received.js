@@ -13,12 +13,12 @@ function posBreak(pays){const g={};(pays||[]).filter(p=>p.kind==='card'&&p.st!==
 function posMgrHTML(){if(!['manager','accountant'].includes(ROLE))return '';const L=POSL||[];
   return `<h3 class="pf-h">کارتخوان‌ها <small class="note">مشاور هنگام ثبت دریافت، یکی از این‌ها را انتخاب می‌کند</small></h3><div class="list">${L.map(p=>`<div class="item"><div class="row1"><span>💳 <b>${esc(p.name)}</b>${Number(p.active)?'':' <span class="pill bad">غیرفعال</span>'}</span><button class="btn sm ghost" type="button" data-posact="${esc(p.id)}" data-on="${Number(p.active)?0:1}">${Number(p.active)?'غیرفعال کن':'فعال کن'}</button></div></div>`).join('')||'<div class="empty">کارتخوانی تعریف نشده.</div>'}</div>
     <div class="fields" style="margin-top:8px"><label class="f">نام کارتخوان تازه<input id="pos_new" placeholder="مثلاً: نام صاحب حساب"></label></div><div class="btns"><button class="btn" type="button" id="posAdd">افزودن کارتخوان</button></div><div class="msg" id="posMsg"></div>`}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.pcpos!==undefined){if(PC)PC.via=posPick(t,'pcpos');return}
   if(t.dataset.pypos!==undefined){PYF.pos=posPick(t,'pypos');return}
   if(t.dataset.stpos!==undefined){if(ST)ST.pos=posPick(t,'stpos');return}
   if(t.id==='posAdd'){const m=$('posMsg'),n=$('pos_new').value.trim();if(!n){m.className='msg err';m.textContent='نام کارتخوان را بنویسید.';return}
     t.disabled=true;try{await api('posSave',{x:{name:n}});await ensurePos(true);toast('کارتخوان «'+n+'» اضافه شد.');loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
   if(t.dataset.posact){t.disabled=true;try{await api('posSave',{x:{id:t.dataset.posact,active:t.dataset.on==='1'}});await ensurePos(true);loadAccRep()}catch(err){toast(err.message,1);t.disabled=false}return}
-},true);
+},true);});
 

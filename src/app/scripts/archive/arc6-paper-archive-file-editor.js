@@ -228,7 +228,7 @@ function a6NewLine(k){const c=A6C[k],last=A6.lines.filter(l=>l.k===k).pop()||{};
   try{if(l&&(k==='esx'||k==='dnt')){l.scan='U';l.n=1;l.teeth=[]}if(l&&k==='pros'){l.m43new=1;l.pm=0}}catch(e){}
   return l}
 /* ---- events ---- */
-document.addEventListener('click',e=>{const R=$('a6Root');if(!A6||!R||!R.contains(e.target))return;const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const R=$('a6Root');if(!A6||!R||!R.contains(e.target))return;const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.a6k){const k=d.a6k;if(A6.op.has(k))A6.op.delete(k);else{A6.op.add(k);if(!A6G[k]&&!A6.lines.some(l=>l.k===k)){a6NewLine(k);A6.dirty=true}}a6Render();if(A6.op.has(k)){const s=R.querySelector(`[data-a6p="${k}"]`);if(s)s.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
   if(d.a6lv){const k=d.a6lv;if(A6.op.has(k))A6.op.delete(k);else{A6.op.add(k);if(!A6.lines.some(l=>l.k===k)){a6NewLine(k);A6.dirty=true}}a6Render();return}
   if(d.a6add){const l=a6NewLine(d.a6add);A6.dirty=true;a6Render();const n=R.querySelector(`[data-a6f="dayJ"][data-l="${l.id}"]`);if(n)n.scrollIntoView({block:'center'});return}
@@ -242,7 +242,7 @@ document.addEventListener('click',e=>{const R=$('a6Root');if(!A6||!R||!R.contain
   if(d.a6pm){const p=a6Pp(d.p);if(!p)return;p.meth=d.a6pm;p.ed=1;A6.dirty=true;a6MoneyUpd();return}
   if(d.a6open!==undefined){A6.open=d.a6open==='1';A6.dirty=true;a6Render();return}
   if(t.id==='a6Cancel'){const go=()=>{const b=A6&&A6.back||'list',j=A6&&A6.j;A6=null;show(b);if(b==='list')try{renderList()}catch(x){}if(j&&j.id)openFile(j.id,(j.data&&j.data.h||{}).name||'','tl')};if(!A6.dirty){go();return}uxAsk({title:'خروج بدون ذخیره',msg:'اطلاعاتی که در این صفحه وارد کرده‌اید ذخیره نمی‌شود.',ok:'خروج',danger:true}).then(y=>{if(y)go()});return}
-  if(t.id==='a6Save'){a6Save(t);return}});
+  if(t.id==='a6Save'){a6Save(t);return}});});
 function a6Input(e){const R=$('a6Root'),i=e.target;if(!A6||!R||!R.contains(i))return;const d=i.dataset;
   if(d.a6h){A6[d.a6h]=i.value.trim();A6.dirty=true;return}
   if(d.a6f){const l=a6L(d.l);if(!l)return;A6.dirty=true;const f=d.a6f;
@@ -269,7 +269,7 @@ function a6MoneyLite(){const m=$('a6Money');if(m){const C=a6Calc();m.querySelect
   const dr=m.querySelectorAll('.a6disc .a6dr b');if(dr[0])dr[0].textContent=fa(C.dc);if(dr[1])dr[1].textContent=fa(C.dd);if(dr[2])dr[2].textContent=fa(C.dc+C.dd);
   const sm=m.querySelectorAll('.a6sum b');if(sm[0])sm[0].textContent=fa(C.net)+' تومان';if(sm[1])sm[1].textContent=fa(C.paid);const im=m.querySelector('.a6sum.imp b');if(im){im.textContent=fa(C.imp);im.parentNode.hidden=!C.imp}const big=m.querySelector('.a6sum.big b');if(big)big.textContent=fa(Math.max(0,C.bal))+' تومان'+(C.bal<0?' · بستانکار '+fa(-C.bal):'')}
   try { const o = $('a9gdo'); if (o) o.textContent = fa(a9GdAmt()) } catch (e) { }}
-document.addEventListener('input',a6Input);document.addEventListener('change',a6Input);
+__onReady(()=>{document.addEventListener('input',a6Input);document.addEventListener('change',a6Input);});
 /* ---- save ---- */
 async function a6Save(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
   const err=(t,sel)=>{m.className='msg err';m.textContent=t;if(sel){const n=document.querySelector(sel);if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}}};
@@ -302,12 +302,12 @@ async function a6Save(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
     if(s.startsWith('A6TOT|')){const p=s.split('|');if(await uxAsk({title:'تغییر مبلغ بیمار',msg:'با این تغییرها هزینه‌ی خالص بیمار از '+fa(num(p[1]))+' به '+fa(num(p[2]))+' تومان تغییر می‌کند. ذخیره شود؟',ok:'بله، ذخیره شود',cancel:'نه'}))return a6Save(btn,Object.assign(ack,{ackTotal:num(p[2])}));return}
     m.className='msg err';m.textContent=s}}
 /* the accountant edits the money of a paper file from its file too */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fxarced]');if(!t||ROLE!=='accountant')return;e.preventDefault();e.stopPropagation();if(PF&&PF.j&&PF.id===t.dataset.fxarced)fxArcOpen(PF.j)},true);
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fxarced]');if(!t||ROLE!=='accountant')return;e.preventDefault();e.stopPropagation();if(PF&&PF.j&&PF.id===t.dataset.fxarced)fxArcOpen(PF.j)},true);
 /* ---- «مالی بیماران» / payments tab: payment date (an earlier date is an earlier payment, not today's cash box) ---- */
 /* (pfPays: the payment date field — merged into finance/patient-file-extra-tabs.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pyAdd');if(!t)return;const i=$('py_day');A6PD='';if(!i)return;const v=i.value.trim(),d=v?parseJ(v):tDay(),m=$('pyMsg');
   if(!d||d>tDay()){e.preventDefault();e.stopImmediatePropagation();if(m){m.className='msg err';m.textContent=!d?'تاریخ پرداخت درست نیست.':'تاریخ پرداخت نمی‌تواند بعد از امروز باشد.'}return}if(d<tDay()){A6PD=d;setTimeout(()=>{A6PD=''},0)}},true);
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='py_day')A6PDV=e.target.value.trim()});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='py_day')A6PDV=e.target.value.trim()});});
 {const _a=api;api=function(action,payload){if(action==='payAdd'&&A6PD&&payload&&payload.pay&&typeof payload.pay==='object'){payload.pay.day=A6PD;A6PD='';A6PDV=''}return _a.apply(this,arguments)}}
 /* payment kind with the card reader's name in the PDF table */
 const a6PayK=p=>p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');
@@ -338,10 +338,10 @@ B.push(ffTitle('درمان‌های انجام‌شده'));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
   return new Blob([jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})))],{type:'application/pdf'})}
 /* ---- calendar: quick year / month, opens at the last date used, no phone keyboard ---- */
-document.addEventListener('change',e=>{const t=e.target;if(!FX2DP||!t.closest||!t.closest('.fx2dp'))return;const s=FX2DP.el;const y=Number(s.querySelector('[data-dpys]').value),m=Number(s.querySelector('[data-dpms]').value);const d=parseJ(y+'/'+m+'/1');if(d){FX2DP.anc=d;fx2DpDraw();fx2DpPlace()}});
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!FX2DP||!t.closest||!t.closest('.fx2dp'))return;const s=FX2DP.el;const y=Number(s.querySelector('[data-dpys]').value),m=Number(s.querySelector('[data-dpms]').value);const d=parseJ(y+'/'+m+'/1');if(d){FX2DP.anc=d;fx2DpDraw();fx2DpPlace()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fx2dp [data-dpkb]');if(!b||!FX2DP)return;e.preventDefault();e.stopImmediatePropagation();const i=FX2DP.inp;i.readOnly=false;i.removeAttribute('inputmode');delete i.dataset.a6ro;fx2DpClose();i.focus()},true);
 document.addEventListener('pointerdown',e=>{const t=e.target;if(e.pointerType!=='touch'||!fx2IsDate(t)||t.dataset.a6ro!==undefined||document.activeElement===t)return;t.readOnly=true;t.setAttribute('inputmode','none');t.dataset.a6ro='1'},true);
-document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a6ro)setTimeout(()=>{if(document.activeElement!==t&&!FX2DP){t.readOnly=false;t.removeAttribute('inputmode');delete t.dataset.a6ro}},400)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a6ro)setTimeout(()=>{if(document.activeElement!==t&&!FX2DP){t.readOnly=false;t.removeAttribute('inputmode');delete t.dataset.a6ro}},400)});});
 
 /* ---- fix7a: patient journey (reception «بیمار رفت», consultant «برگشت به پزشک طرح درمان», nameless booking, surgery-booking warnings) ---- */
 async function fx7aAskName(id,msg){const v=await uxAsk({title:'نام بیمار',msg:msg||'این بیمار نام ندارد. برای گرفتن نوبت، نام بیمار لازم است؛ نام در پرونده هم ثبت می‌شود.',fields:[{k:'name',l:'نام و نام خانوادگی بیمار',req:true}],ok:'ثبت نام در پرونده'});
@@ -355,15 +355,15 @@ async function fx7aAskName(id,msg){const v=await uxAsk({title:'نام بیمار
     throw e}}}
 /* R8: the plan doctor sees why the consultant sent the plan back (qMeta: merged into surgery/roles-live-queue-reception.js) */
 /* R4: reception «بیمار رفت» on a patient in the plan doctor's / consultant's cartable */
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-fx7left]');if(!t)return;e.preventDefault();e.stopPropagation();
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-fx7left]');if(!t)return;e.preventDefault();e.stopPropagation();
   const id=t.dataset.fx7left,x=(typeof QITEMS!=='undefined'?QITEMS:[]).find(v=>v.id===id)||{},where=['consult','consulting'].includes(x.queue)?'کارتابل مشاور':'کارتابل پزشک طرح درمان';
   const v=await uxAsk({title:'بیمار رفت',who:x.name||'',msg:'بیمار از '+where+' برداشته می‌شود و به «پیگیری مردد» می‌رود؛ فردا در «پیگیری‌ها» با او تماس بگیرید.',fields:[{k:'note',l:'توضیح (اختیاری)',type:'textarea',full:1}],ok:'ثبت «بیمار رفت»'});
-  if(!v)return;t.disabled=true;try{await api('fx7aLeft',{id,note:v.note||'',by:USERNAME||ROLE_LBL[ROLE]});toast('ثبت شد؛ بیمار به پیگیری مردد رفت.');await pollQ(true)}catch(err){toast(err.message,true)}finally{t.disabled=false}},true);
+  if(!v)return;t.disabled=true;try{await api('fx7aLeft',{id,note:v.note||'',by:USERNAME||ROLE_LBL[ROLE]});toast('ثبت شد؛ بیمار به پیگیری مردد رفت.');await pollQ(true)}catch(err){toast(err.message,true)}finally{t.disabled=false}},true);});
 /* R8: consultant «برگشت به پزشک طرح درمان» (required note) */
 function fx7aBackShow(){const b=$('fx7Back');if(!b)return;let on=false;try{const x=ROLE==='consultant'&&F&&F.id?(QITEMS||[]).find(v=>v.id===F.id):null;on=!!x&&['consult','consulting'].includes(x.queue)}catch(e){}b.hidden=!on}
 {const _rf7=renderForm;renderForm=function(){const r=_rf7.apply(this,arguments);try{fx7aBackShow()}catch(e){}return r}}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#fx7Back');if(!t)return;e.preventDefault();e.stopPropagation();if(!F||!F.id)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#fx7Back');if(!t)return;e.preventDefault();e.stopPropagation();if(!F||!F.id)return;
   const v=await uxAsk({title:'برگشت به پزشک طرح درمان',who:(F.h&&F.h.name)||'',msg:'طرح به کارتابل پزشک طرح درمان برمی‌گردد و توضیح شما روی کارت بیمار دیده می‌شود.'+(dirty?' تغییرهای ذخیره‌نشده‌ی این فرم ثبت نمی‌شود.':''),fields:[{k:'note',l:'توضیح برای پزشک طرح درمان (الزامی)',type:'textarea',req:true,full:1}],ok:'برگرداندن به پزشک'});
   if(!v||!v.note)return;if(v.note.trim().length<3){toast('توضیح را کامل‌تر بنویسید.',true);return}
-  t.disabled=true;try{await api('fx7aBack',{id:F.id,note:v.note,by:USERNAME||ROLE_LBL[ROLE]});leaveForm('طرح به پزشک طرح درمان برگشت.');pollQ(true)}catch(err){toast(err.message,true)}finally{t.disabled=false}},true);
+  t.disabled=true;try{await api('fx7aBack',{id:F.id,note:v.note,by:USERNAME||ROLE_LBL[ROLE]});leaveForm('طرح به پزشک طرح درمان برگشت.');pollQ(true)}catch(err){toast(err.message,true)}finally{t.disabled=false}},true);});
 

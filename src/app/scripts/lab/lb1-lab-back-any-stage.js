@@ -36,4 +36,4 @@ async function lb1Open(lid) { const { x } = m36Find(lid, ''); if (!x) return; co
     try { const j = await api('labStep', { lid, sid, op: 'goto', uid, text: $('lb1tx').value.trim() }); sh.hidden = true; const s = S.find(t => t.id === sid) || {};
       l6Done('کار به مرحله‌ی «' + (s.dname || '') + '» ' + (j.dir === 'fwd' ? 'رفت' : 'برگشت') + ' و به ' + (($('lb1u').selectedOptions[0] || {}).textContent || '').split(' · ')[0] + ' ارجاع شد.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lb1]'); if (!t) return; lb1Open(t.dataset.lb1).catch(x => alertMsg(x.message)) });
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lb1]'); if (!t) return; lb1Open(t.dataset.lb1).catch(x => alertMsg(x.message)) });});

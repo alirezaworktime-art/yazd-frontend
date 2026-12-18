@@ -22,9 +22,9 @@ function fx6bBar(){let b=$('fx6Stale');if(b)b.remove();if(!F||!F.id)return;const
   b.innerHTML='<div>تغییرات شما در این پرونده ('+esc(when)+') ثبت نشد، چون پرونده در این فاصله تغییر کرده بود. آن نسخه روی این دستگاه نگه داشته شده است.</div><div class="btns"><button class="btn sm" type="button" data-fx6st="use">بازگرداندن نسخه‌ی من</button><button class="btn sm ghost" type="button" data-fx6st="drop">دور انداختن</button></div>';
   const v=$('viewForm');if(v)v.insertBefore(b,v.firstChild)}
 /* fix6b openForm layer (fx6bBar after opening): merged into openForm in manager/views.js */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx6st]');if(!t||!F||!F.id)return;const s=fx6bStaleGet(F.id);
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx6st]');if(!t||!F||!F.id)return;const s=fx6bStaleGet(F.id);
   if(t.dataset.fx6st==='use'&&s){const cur=F,r=fromDoc(cur.id,s.d);r._v=cur._v;['status','jalali','emailStatus','pdfName','edits','surg'].forEach(k=>{if(cur[k]!==undefined)r[k]=cur[k]});F=r;CUR=1;renderForm();dirty=true;toast('نسخه‌ی شما بازگردانده شد؛ بررسی و ذخیره کنید.')}
-  try{localStorage.removeItem(FX6_SK+F.id)}catch(x){}const b=$('fx6Stale');if(b)b.remove()});
+  try{localStorage.removeItem(FX6_SK+F.id)}catch(x){}const b=$('fx6Stale');if(b)b.remove()});});
 /* A3: re-confirm of an operated patient — the consultant decides about the earlier surgery difference */
 function fx6bSgAsk(){return new Promise(async res=>{try{
   if(ROLE!=='consultant'||!F||!F.id||!(F.status==='confirmed'||F.status==='modified')){if(F)delete F._sgd;return res(true)}
@@ -59,7 +59,7 @@ function fx6bCatDraw(B){B=B||$('invBody');if(!B||!ICAT.j)return;const j=ICAT.j,G
     +((j.neg||[]).length?'<section class="card"><h3>اقلام فهرست با موجودی منفی</h3><p class="note">این اقلام را جراحی ساخته و از آن کم کرده، چون در انبار قلمی با همین نام نبود. معمولاً همان کالا با نام دیگری در انبار هست؛ آن قلم را در بخش بالا با همین ترکیب تطبیق دهید.</p><div class="fx6miss">'+(j.neg||[]).map(x=>esc(fx6Lbl(x.b,x.sys,x.d,x.l))+' ('+fa(Number(x.qty)||0)+')').join('، ')+'</div></section>':'')
     +((j.out||[]).length?'<section class="card"><h3>خارج از فهرست جراحی ('+fa(j.out.length)+')</h3>'+(j.out||[]).map(it=>'<div class="fx6it"><div class="fx6nm"><b>'+esc(fx6Lbl(it.b,it.sys,it.d,it.l))+'</b><small>موجودی: '+fa(Number(it.qty)||0)+'</small></div><div class="fx6btn"><button class="btn sm ghost" type="button" data-fx6in="'+esc(it.id)+'">برگرداندن به بررسی</button></div></div>').join('')+'</section>':'')
     +'<section class="card"><details><summary>ترکیب‌های فهرست جراحی که هنوز قلم انبار ندارند ('+fa((j.missing||[]).length)+')</summary><p class="note">با اولین جراحی، قلمی با موجودی منفی ساخته می‌شود. اگر این کالا را دارید، ورود انبار را با همین ترکیب ثبت کنید یا قلم موجود را تطبیق دهید.</p>'+Object.keys(miss).sort().map(k=>'<p class="fx6miss"><b>'+esc(k)+':</b> '+esc(miss[k].join('، '))+'</p>').join('')+'</details></section></div>'}
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.fx6s)return;const id=t.dataset.id,s=ICAT.sel[id]||(ICAT.sel[id]={g:'',d:'',l:''});
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.fx6s)return;const id=t.dataset.id,s=ICAT.sel[id]||(ICAT.sel[id]={g:'',d:'',l:''});
   if(t.dataset.fx6s==='g'){s.g=t.value;s.d='';s.l=''}else if(t.dataset.fx6s==='d'){s.d=t.value;s.l=''}else s.l=t.value;
   const box=t.closest('.fx6sel');if(box){box.innerHTML=fx6bSelHTML(id,fx6bGroups());const n=box.querySelector('[data-fx6s="'+(t.dataset.fx6s==='g'?'d':'l')+'"]');if(n&&!n.disabled&&t.dataset.fx6s!=='l')try{n.focus()}catch(x){}}});
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-fx6map],[data-fx6out],[data-fx6in],[data-fx6ref]');if(!t||!ICAT.j)return;const m=$('fx6CatMsg');
@@ -68,5 +68,5 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.fx6map){const s=ICAT.sel[id]||{},g=fx6bGroups()[s.g];if(!g||!s.d||!s.l){ICAT.msg={c:'err',t:'برند و سیستم، قطر و طول را انتخاب کنید.'};if(m){m.className='msg err';m.textContent=ICAT.msg.t}return}body={op:'map',item:id,b:g.b,sys:g.sys,d:s.d,l:s.l}}
   else body={op:'out',item:id,on:t.dataset.fx6out?1:0};
   t.disabled=true;try{const r=await api('invCat',Object.assign(body,{by:ROLE_LBL[ROLE]}));ICAT.msg={c:'ok',t:body.op==='map'?(r.merged?'قلم با قلم موجود همان ترکیب یکی شد.':'قلم با فهرست جراحی تطبیق داده شد.'):(body.on?'قلم خارج از فهرست جراحی علامت خورد.':'قلم به فهرست بررسی برگشت.')};ICAT.j=null;await fx6bCatView($('invBody'),true);try{pollInv(true)}catch(x){}}
-  catch(err){ICAT.msg={c:'err',t:err.message};if(m){m.className='msg err';m.textContent=err.message}t.disabled=false}});
+  catch(err){ICAT.msg={c:'err',t:err.message};if(m){m.className='msg err';m.textContent=err.message}t.disabled=false}});});
 

@@ -14,7 +14,7 @@ const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));i
   h=h.replace(/<div class="a6sut">[\s\S]*?<\/div><\/div>/,'');
   const i=h.indexOf('<div class="a8ds"');if(i>=0)h=h.slice(0,i)+'</div>';
   const w=m29Was(l);h=h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/,`<p class="note a6tn">${l.teeth.length?'ایمپلنت شکست‌خورده: '+esc(toothTxt(l.teeth))+(w?'<br><span class="m29was">'+esc(w)+'</span>':''):'دندانِ ایمپلنتی که شکست خورده را بزنید'} · بدون هزینه</p>`)}catch(e){}return h}}
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});});
 /* the next step: two sub-stages */
 {const _f=a6From;a6From=function(j){const S=_f.apply(this,arguments);try{const sb=((((j||{}).data||{}).arc)||{}).sub;if(sb&&M29_SUB[sb.k]){S.open=true;S.stage=sb.k;S.dueJ=jDay(sb.due);S.dueTouched=true;S.m29due0=sb.due}}catch(e){}return S}}
 {const _s=a6Save;a6Save=async function(btn,ack){try{const S=A6;if(S){S.m29due=undefined;if(S.open&&M29_SUB[S.stage]){const m=$('a6Msg'),nm=M29_SUB[S.stage],due=parseJ(S.dueJ||''),bad=t=>{m.className='msg err';m.textContent=t;const n=$('a6Due');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}};
@@ -22,6 +22,6 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){(payload.arc.lines||[]).forEach(x=>{if(x.k!=='ifail')return;const l=A6.lines.find(y=>y.id===x.id);if(l){x.rm=l.rm||'';x.price=0}});
   if(payload.arc.open&&M29_SUB[payload.arc.stage]&&A6.m29due)payload.arc.due=A6.m29due}}catch(e){}return _a.apply(this,arguments)}}
 /* (3) continue a paper file from the quick search and the archive */
-document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
-  try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;fxArcOpen(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
+  try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;fxArcOpen(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});
 {const _p=a6Panel;a6Panel=function(k){let h=_p.apply(this,arguments);try{if(k==='ifail')h=h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/,'$1بدون هزینه؛ برای کاشت مجدد می‌توانید نوبت خودکار بگذارید$2')}catch(e){}return h}}

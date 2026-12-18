@@ -5,4 +5,4 @@
 /* (3) the searchable dropdown stayed open after its tab was redrawn (live refresh or another tab); picking from it then did nothing and threw */
 const m28SS=()=>{try{if(L8.ss&&(!L8.ss.sel.isConnected||!L8.ss.b.isConnected))l8SSClose()}catch(e){}};
 {const _r=renderLab;renderLab=function(){const r=_r.apply(this,arguments);try{m28SS();Promise.resolve(r).then(()=>{m28SS();setTimeout(m28SS,300)})}catch(e){}return r}}
-document.addEventListener('click',e=>{try{if(L8.ss&&e.target.closest&&e.target.closest('#l8ssP')&&!L8.ss.sel.isConnected){e.preventDefault();e.stopPropagation();l8SSClose()}}catch(x){}},true);
+__onReady(()=>{document.addEventListener('click',e=>{try{if(L8.ss&&e.target.closest&&e.target.closest('#l8ssP')&&!L8.ss.sel.isConnected){e.preventDefault();e.stopPropagation();l8SSClose()}}catch(x){}},true);});

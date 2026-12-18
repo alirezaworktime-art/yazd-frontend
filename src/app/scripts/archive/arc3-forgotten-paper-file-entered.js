@@ -54,7 +54,7 @@ function arcRender(){const A=FXA,docs=arcDocs();
 /* fixtures the All on X / overdenture count asks for in jaw j of sections S */
 const arcAsk=o=>typeof uxAsk==='function'?uxAsk(o):Promise.resolve(window.confirm(o.msg||o.title));
 const arcWant=(S,id,j)=>Object.keys(S[id].sel).filter(k=>S[id].sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!SURG||!SURG.arc)return;const d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!SURG||!SURG.arc)return;const d=t.dataset;
   const stop=()=>{e.preventDefault();e.stopPropagation();['sgArcMsg','fxaMsg'].forEach(k=>{const el=$(k);if(el&&el.classList.contains('err'))el.textContent=''})};
   if(d.arcses!==undefined){stop();arcStash();arcLoad(Number(d.arcses));return}
   if(t.id==='arcSesAdd'){stop();arcStash();const A=SURG.arc;A.ses.push(arcSes0(A.ses[A.cur]));arcLoad(A.ses.length-1);$('arc_day').focus();return}
@@ -63,5 +63,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(d.sgas!==undefined){stop();SURG.asst=d.sgas;renderAsst();renderSurg();return} /* the archive never changes «today's assistant» of the real surgery day */
   if(t.id==='arcCancel'){stop();const A=SURG.arc;arcAsk({title:'خروج بدون ذخیره',msg:'اطلاعاتی که در این صفحه وارد کرده‌اید ذخیره نمی‌شود.',ok:'خروج',danger:true}).then(y=>{if(y&&SURG&&SURG.arc===A)arcExit(true)});return}},true);
 document.addEventListener('input',e=>{if(!SURG||!SURG.arc)return;if(e.target.id==='arc_day'){arcStash();arcBar()}});
-document.addEventListener('change',e=>{if(!SURG||!SURG.arc)return;if(e.target.id==='arc_day'){arcStash();arcBar()}if(e.target.id==='sg_by'){arcStash();renderSurg()}});
+document.addEventListener('change',e=>{if(!SURG||!SURG.arc)return;if(e.target.id==='arc_day'){arcStash();arcBar()}if(e.target.id==='sg_by'){arcStash();renderSurg()}});});
 

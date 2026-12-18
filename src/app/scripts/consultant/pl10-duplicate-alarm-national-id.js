@@ -4,15 +4,15 @@
 /* (1) duplicate patient = same national id */
 /* (now id1Hit itself in consultant/id1-patient-identity-cheques.js) */
 /* (2) All on X lower jaw: only Plus fixtures (aoxMix / aoxMixHTML: merged into surgery/form-render.js) */
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-mx]'); if (t && /^L:/.test(t.dataset.mx)) { e.preventDefault(); e.stopImmediatePropagation() } }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-mx]'); if (t && /^L:/.test(t.dataset.mx)) { e.preventDefault(); e.stopImmediatePropagation() } }, true);
 /* (3) consultant form: Enter confirms the field and moves to the next one */
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing || ROLE !== 'consultant') return; const t = e.target, R = $('viewForm'); if (!R || R.hidden || !t || !R.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])')) return;
-  e.preventDefault(); const L = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x => x.offsetParent !== null); const n = L[L.indexOf(t) + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { try { cl15FocusSave(R, t) } catch (x) { t.blur() } } }, true); /* cl15 #7: after the last field, the save button */
+  e.preventDefault(); const L = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x => x.offsetParent !== null); const n = L[L.indexOf(t) + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { try { cl15FocusSave(R, t) } catch (x) { t.blur() } } }, true);}); /* cl15 #7: after the last field, the save button */
 /* (4) brand later: a fifth choice in the treatment total */
 const pl10BL = () => !!(F && F.pay && F.pay.blater && F.brand === 'ref');
 function pl10BrandBtn() { const bt = $('brandTotals'); if (!bt || ROLE === 'doctor' || !bt.querySelector('[data-brand]')) return; if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
   const on = pl10BL(); bt.querySelector('[data-pl10bl]').setAttribute('aria-pressed', String(on)); const rf = bt.querySelector('[data-brand="ref"]'); if (rf && on) rf.setAttribute('aria-pressed', 'false') }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10bl],#brandTotals [data-brand]'); if (!t || !F || !F.pay) return; if (t.dataset.pl10bl) { e.preventDefault(); e.stopImmediatePropagation(); F.brand = 'ref'; F.pay.blater = 1; touch(); recalc(); return } F.pay.blater = 0 }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10bl],#brandTotals [data-brand]'); if (!t || !F || !F.pay) return; if (t.dataset.pl10bl) { e.preventDefault(); e.stopImmediatePropagation(); F.brand = 'ref'; F.pay.blater = 1; touch(); recalc(); return } F.pay.blater = 0 }, true);});
 /* (6) opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری» — % of the whole plan before surgery, the rest cash at the impression, no cheque */
 const pl10O3 = r => !!(r && r.pay && String(r.pay.opt) === '3');
 const pl10Pct = r => { const v = Number(toEn(String((r && r.pay && r.pay.c3) || '')).replace(/[^\d.]/g, '')); return v > 0 && v <= 100 ? v : 70 };
@@ -23,10 +23,10 @@ const pl10Done = id => { const j = PL10_GET[id]; return !!(j && j.surg && (j.sur
 /* (chqFor option 3: merged into finance/fin2.js) */
 /* (cashFor and payText option 3: merged into prosthesis/calc.js) */
 /* (4)(5)(6)(7)(8) the payment card: opt 3 chip + %, first cheque date hidden (reception), deposit only, POS / account list */
-(function () { const po = $('payOpt'); if (po && !po.querySelector('[data-opt="3"]')) po.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-opt="3">۷۰٪ نقد، بقیه روز قالب‌گیری (بدون چک)</button>');
+__onReady(()=>{(function () { const po = $('payOpt'); if (po && !po.querySelector('[data-opt="3"]')) po.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-opt="3">۷۰٪ نقد، بقیه روز قالب‌گیری (بدون چک)</button>');
   const cs = $('p_cs'), fl = cs && cs.closest('.fields'); if (fl && !$('p_c3')) fl.insertAdjacentHTML('afterend', '<div class="fields" id="pl10C3"><label class="f">درصد نقد قبل از جراحی (از کل طرح)<input id="p_c3" class="price" inputmode="numeric" placeholder="۷۰"></label></div><p class="note" id="pl10C3N"></p>');
   const mt = $('pl9Mt'); if (mt && !$('pl10Via')) mt.closest('.grp').insertAdjacentHTML('afterend', '<div id="pl10Via"></div>');
-  const ri = $('pl9_rcv'), lb = ri && ri.closest('label'); if (lb && lb.firstChild && lb.firstChild.nodeType === 3) lb.firstChild.textContent = 'مبلغ بیعانه (تومان)' })();
+  const ri = $('pl9_rcv'), lb = ri && ri.closest('label'); if (lb && lb.firstChild && lb.firstChild.nodeType === 3) lb.firstChild.textContent = 'مبلغ بیعانه (تومان)' })();});
 function pl10Via() { const el = $('pl10Via'); if (!el || !F || !F.pay) return; const p = F.pay; let h = '';
   if (p.mt === 'pos') { h = POSL ? `<div class="f"><span>کدام کارتخوان؟ *</span>${posChips('pl10pos', p.pos || '', {}).replace(/<button[^>]*data-pl10pos="xfer"[^>]*>[^<]*<\/button>/, '')}</div>` : '<p class="note">در حال خواندن فهرست کارتخوان‌ها…</p>'; if (!POSL) ensurePos().then(() => { try { pl10Via() } catch (e) { } }) }
   else if (p.mt === 'xfer') h = `<div class="f"><span>به کدام حساب؟ *</span>${fin1Chips('pl10acct', FIN1_ACC, p.acct || '')}</div>`;
@@ -46,13 +46,13 @@ function pl10PayUI() { if ($('pl9Pm') && F && F.pay) { const p = F.pay, o3 = Str
   try{o3sCash;const p=F&&F.pay;if(p&&String(p.opt)==='3'){const ci=$('p_c3'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='درصد نقد قبل از جراحی (از پارت جراحی)';
   const n=$('pl10C3N');if(n&&!n.hidden){const T=totals({s:AS(),brand:F.brand,pay:p}),b=effBrand(F),S=T.surg[b]||0,P=T.pros||0,C=o3sCash(F,S);n.textContent=`${fa(pl10Pct(F))}٪ پارت جراحی (${fa(S)}) = ${fa(C)} نقد قبل از جراحی · `+o3sRest(S,P,C)}}}catch(e){} }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { pl10PayUI() } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !F || !F.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) F.pay.pos = posPick(t, 'pl10pos'); else F.pay.acct = fin1Pick(t, 'pl10acct'); touch() }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !F || !F.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) F.pay.pos = posPick(t, 'pl10pos'); else F.pay.acct = fin1Pick(t, 'pl10acct'); touch() }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !F || !F.pay) return; if (t.dataset.opt === '3') { F.pay.n1 = ''; F.pay.n3 = ''; F.pay.cash = '' } else if (String(F.pay.opt) === '3') F.pay.cash = '' }, true);
 /* (9) the consultant's «نتیجه‌ی مشاوره»: the method of the deposit must be complete; the deposit is saved without the collection sheet */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-out="book"],[data-out="today"]'); if (!t || ROLE !== 'consultant' || !F || !F.pay) return; const p = F.pay; if (!(num(p.rcv) > 0)) return;
   const miss = !p.mt ? 'روش دریافت بیعانه را انتخاب کنید (اسکناس، کارتخوان یا کارت‌به‌کارت).' : p.mt === 'pos' && !p.pos ? 'کارتخوانی را که بیعانه با آن کشیده شد انتخاب کنید.' : p.mt === 'xfer' && !p.acct ? 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.' : '';
-  if (miss) { e.preventDefault(); e.stopImmediatePropagation(); try { $('outSheet').hidden = true } catch (x) { } toast(miss, 1); const r = $('pl9Rcv'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, true);
-let PL10_P4 = 0; window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-p4rest]')) PL10_P4 = Date.now() }, true);
+  if (miss) { e.preventDefault(); e.stopImmediatePropagation(); try { $('outSheet').hidden = true } catch (x) { } toast(miss, 1); const r = $('pl9Rcv'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, true);});
+let PL10_P4 = 0; __onReady(()=>{window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-p4rest]')) PL10_P4 = Date.now() }, true);});
 /* audit2 #5 (M2): the deposit goes into the background send queue (behind the confirm of the same plan, kept on the device) and is sent again until the
    server records it (same id 'dep-<id36>-f' and sendId: never twice); a refusal (closed cash day …) stays as a red bar and as a warning in the patient file.
    audit2 money R3 (#9): it carries the time the money was received (rcvAt): the server records it on that day, never on the day it finally arrives */
@@ -77,7 +77,7 @@ function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = sna
   return _o.apply(this, arguments) } }
 /* (10) reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
 /* (pfPays: the «allow referral without settlement» button — merged into finance/patient-file-extra-tabs.js) */
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   const v = await uxAsk({ title: 'اجازه‌ی ارجاع بدون تسویه', msg: 'منشی می‌تواند بیمار را با پرداخت ناقص به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
-  t.disabled = true; try { const r = await api('fx4Allow', { id: t.dataset.pl10allow, step: 'surg', reason: v.reason, sendId: uuid() }); toast('اجازه ثبت شد' + (r && r.short ? ' (' + fa(r.short) + ' تومان مانده)' : '') + '.') } catch (err) { toast(err.message, 1) } finally { t.disabled = false } }, true);
+  t.disabled = true; try { const r = await api('fx4Allow', { id: t.dataset.pl10allow, step: 'surg', reason: v.reason, sendId: uuid() }); toast('اجازه ثبت شد' + (r && r.short ? ' (' + fa(r.short) + ' تومان مانده)' : '') + '.') } catch (err) { toast(err.message, 1) } finally { t.disabled = false } }, true);});
 /* opt 3: the remaining 30 % on the impression appointment card is in apptCard (appointments/appointments-calendar.js) */

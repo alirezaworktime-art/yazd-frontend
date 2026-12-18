@@ -8,8 +8,8 @@ function m6IsDate(el) {
   const t = m6LblTxt(el); return /تاریخ|سررسید/.test(t) || /^(از|تا)\s*\*?$/.test(t);
 }
 const m6Mark = e => { const t = e.target; if (m6IsDate(t)) t.dataset.jd = '1' };
-window.addEventListener('pointerdown', m6Mark, true);
+__onReady(()=>{window.addEventListener('pointerdown', m6Mark, true);
 window.addEventListener('focusin', m6Mark, true);
 window.addEventListener('mousedown', m6Mark, true);
 /* «پاک کردن» next to «امروز» */
-window.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('.fx2dp button[data-dpc]'); if (!b || !FX2DP) return; e.preventDefault(); e.stopImmediatePropagation(); const i = FX2DP.inp; i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); fx2DpClose() }, true);
+window.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('.fx2dp button[data-dpc]'); if (!b || !FX2DP) return; e.preventDefault(); e.stopImmediatePropagation(); const i = FX2DP.inp; i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); fx2DpClose() }, true);});

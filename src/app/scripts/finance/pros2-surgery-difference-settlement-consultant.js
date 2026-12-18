@@ -27,7 +27,7 @@ function stPays(){if(ST&&ST.k==='waive')return [];
 function renderSetl(){const L=$('setlList');if(!L)return;L.dataset.n=QSET.length;
   L.innerHTML=QSET.length?QSET.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.diff>0?'باید <b>'+fa(x.diff)+'</b> تومان بیشتر بپردازد':'<b>'+fa(-x.diff)+'</b> تومان کمتر از طرح (از مانده کم می‌شود)'}${x.phone?' · '+esc(faD(x.phone)):''}</div></div><span class="pill settle">تسویه</span></div>
     <div class="acts"><button class="btn sm" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pay">پرونده</button></div></div>`).join(''):'<div class="empty">موردی نیست.</div>'}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stk]');if(!t||!ST)return;ST.k=t.dataset.stk;$('sdMsg').textContent='';stRender()});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stk]');if(!t||!ST)return;ST.k=t.dataset.stk;$('sdMsg').textContent='';stRender()});
 document.addEventListener('input',e=>{const t=e.target;if(!ST||!t||!t.id)return;if(t.id==='st_n')ST.n=+t.value||1;else if(t.id==='st_first')ST.first=t.value;else if(t.id==='st_bank')ST.bank=t.value;else return;stChq()});
-document.addEventListener('change',e=>{const t=e.target;if(ST&&t&&t.id==='st_n'){ST.n=+t.value||1;stChq()}});
+document.addEventListener('change',e=>{const t=e.target;if(ST&&t&&t.id==='st_n'){ST.n=+t.value||1;stChq()}});});
 

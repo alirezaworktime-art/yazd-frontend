@@ -11,9 +11,9 @@ function m47Paint(){if(!L5||!PF||PF.sess!==L5||!L5.work)return;const w=document.
   else{f.classList.add('m47open');f.insertAdjacentHTML('beforebegin','<div class="m47hd" id="m47Hd"><b>دستورکار لابراتوار</b><button class="btn ghost sm" type="button" id="m47No">بستن دستورکار</button><p class="note">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید و فایل اسکن / عکس را همین‌جا بگذارید. دندان‌های پایه و پونتیک از همین جلسه آمده است. تاریخ تحویل خالی = ۱۰ روز بعد.</p></div>');
     if(lab)lab.textContent='ثبت جلسه و ارسال به لابراتوار';if(sv)sv.textContent='ثبت جلسه بدون ارسال به لابراتوار'}}
 {const _r=l5Render;l5Render=function(){try{if(L5&&L5.m47)m47Fill()}catch(e){}const r=_r.apply(this,arguments);try{m47Paint()}catch(e){console.error('m47a',e)}return r}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m47Go,#m47No');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();l5Read();
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m47Go,#m47No');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();l5Read();
   if(t.id==='m47Go'){L5.m47=1;m47Fill();renderFile();setTimeout(()=>{try{const h=$('m47Hd');if(h)h.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},30)}
-  else{L5.m47=0;renderFile()}},true);
+  else{L5.m47=0;renderFile()}},true);});
 async function m47Submit(b){if(typeof V9!=='undefined'&&V9&&V9.on){alertMsg('اول ضبط صدا را تمام کنید.');return}
   l5Read();const m=$('l5Msg'),s=L5,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
   /* the session itself: the same checks as before */

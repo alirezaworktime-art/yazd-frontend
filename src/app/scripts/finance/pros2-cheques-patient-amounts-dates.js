@@ -21,12 +21,12 @@ function cqPrint(list){const m=$('cqMsg');if(!CPS.get('to',SET.clinic||'')){m.cl
 async function cqRegister(t){const m=$('cqMsg'),N=cqRows().filter(x=>!x.rec);if(!N.length){m.className='msg err';m.textContent='چک تازه‌ای برای ثبت نیست.';return}if(N.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را بنویسید.';return}
   t.disabled=true;try{for(const x of N)await api('payAdd',{id:PF.id,pid:'cq-'+PF.id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,by:ROLE_LBL[ROLE],note:'از شرایط پرداخت طرح'}});
     m.className='msg ok';m.textContent=`${fa(N.length)} چک در پرونده ثبت شد.`;refreshFile();setTimeout(()=>{if(PF&&PF.j)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.chqplan){openChqPlan();return}if(!CQ)return;
   if(t.id==='cqClose'){$('cqSheet').hidden=true;return}
   if(t.id==='cqAll'){cqPrint(cqRows());return}
   if(t.dataset.cqp!==undefined){const x=cqRows()[+t.dataset.cqp];if(x)cqPrint([x]);return}
   if(t.id==='cqReg'){cqRegister(t);return}});
-document.addEventListener('input',e=>{const t=e.target;if(!CQ||!t||!t.dataset||!t.dataset.cqf)return;CQ.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;cqRender();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
+document.addEventListener('input',e=>{const t=e.target;if(!CQ||!t||!t.dataset||!t.dataset.cqf)return;CQ.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;cqRender();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});});
 
 var USERNAME='';

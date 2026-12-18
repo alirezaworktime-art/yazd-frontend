@@ -25,8 +25,8 @@ async function m27Outs(L){if(!L)return;const draw=()=>{const I=M27L.items||[];
   if(fid){const e=L.querySelector('#'+fid);if(e){e.focus();if(ss)try{e.setSelectionRange(ss[0],ss[1])}catch(x){}}}};
   draw();try{const j=await api('lab5',{op:'outs',st:M27L.st,from:M27L.from,to:M27L.to});M27L.items=j.items||[];M27L.err=''}catch(e){M27L.items=[];M27L.err=e.message}if(L5.sec==='o/outs')draw()}
 {const _o=typeof l5Orders==='function'?l5Orders:null;if(_o)l5Orders=function(L,view){if(view==='outs')return m27Outs(L);return _o.apply(this,arguments)}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m27],[data-m27go],[data-m27lb]');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m27],[data-m27go],[data-m27lb]');if(!t)return;
   if(t.dataset.m27==='out')return m27Out(t.dataset.lid,t.dataset.sid);if(t.dataset.m27==='back')return m27Back(t.dataset.lid,t.dataset.sid);
   /* fa1 Q: after «برگشت» from the list the orders are read again at once (pollLab), so the workbench card no longer shows the old «برون‌سپاری: …» badge until the next poll */
   if(t.dataset.m27lb)return m27Back(t.dataset.m27lb,t.dataset.sid,()=>{toast('برگشت ثبت شد.');M27L.items=null;renderLab();try{Promise.resolve(pollLab(true)).catch(()=>{})}catch(e){}});
-  if(t.dataset.m27go){M27L.st=$('m27st').value;const f=toEn($('m27f').value.trim()),u=toEn($('m27t').value.trim());M27L.from=f?parseJ(f)||'':'';M27L.to=u?parseJ(u)||'':'';if((f&&!M27L.from)||(u&&!M27L.to)){toast('تاریخ را مثل ۱۴۰۵/۰۸/۲۲ بنویسید.',1);return}M27L.items=null;renderLab()}});
+  if(t.dataset.m27go){M27L.st=$('m27st').value;const f=toEn($('m27f').value.trim()),u=toEn($('m27t').value.trim());M27L.from=f?parseJ(f)||'':'';M27L.to=u?parseJ(u)||'':'';if((f&&!M27L.from)||(u&&!M27L.to)){toast('تاریخ را مثل ۱۴۰۵/۰۸/۲۲ بنویسید.',1);return}M27L.items=null;renderLab()}});});

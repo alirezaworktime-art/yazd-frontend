@@ -20,8 +20,8 @@ function cl15HealForm() { const old = $('cl15Heal'); if (!F || !F.h || !F.h.iOnl
   const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
   if (old) { if (!old.contains(document.activeElement)) old.outerHTML = html; else old.querySelector('b:last-of-type') && (old.querySelectorAll('b')[1].textContent = fa(h.amt || 0)); return }
   const t = $('pl11Tag'); if (t) t.insertAdjacentHTML('afterend', html) }
-document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
-  if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { cl15HealForm() } catch (x) { } });
+__onReady(()=>{document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
+  if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { cl15HealForm() } catch (x) { } });});
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { console.error('cl15 heal', e) } return r } }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { cl15HealForm() } catch (e) { } return r } }
 /* the plan PDF / views: one line of what the healing amount is */

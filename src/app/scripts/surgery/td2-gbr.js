@@ -50,14 +50,14 @@ function td2Kind(g, k, sur, D) { const tot = g[k], m = k === 'n' ? g.by : g.sby,
 function td2HTML() { const s = SURG.s.gbr, sur = td2Sur(), g = td2Fix(td2Cur(s), sur), D = td2Docs(g, sur);
   return `<div class="td2g" id="td2g"><p class="note">نمودار دندان لازم نیست: تعداد کل GBR و GBR ستاره‌دار این جلسه را بزنید، بعد بگویید چند تا را کدام پزشک انجام داد.</p><div class="td2gw">${td2Kind(g, 'n', sur, D)}${td2Kind(g, 's', sur, D)}</div></div>` }
 { const _c = chartHTML; chartHTML = function (x) { if (x && x.id === 'gbr' && SURG && !SURG.arc) { try { return td2HTML() } catch (e) { console.error('td2 html', e) } } return _c.apply(this, arguments) } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-td2]'); if (!t || !SURG || SURG.arc) return; e.preventDefault(); e.stopPropagation(); if (t.disabled) return;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-td2]'); if (!t || !SURG || SURG.arc) return; e.preventDefault(); e.stopPropagation(); if (t.disabled) return;
   const [k, i, d] = t.dataset.td2.split('|'), s = SURG.s.gbr, sur = td2Sur(), g = td2Fix(td2Cur(s), sur), m = k === 'n' ? g.by : g.sby, dd = Number(d) || 0; if (k !== 'n' && k !== 's') return;
   if (i === '') g[k] = td2Cl(g[k] + dd);
   else { const doc = td2Docs(g, sur)[Number(i)]; if (!doc || doc === sur) return; const cur = num(m[doc]), others = Object.entries(m).filter(([x]) => x !== sur).reduce((a, [, q]) => a + q, 0);
     const q = Math.max(0, Math.min(cur + dd, g[k] - (others - cur))); if (q) m[doc] = q; else delete m[doc]; delete m[sur] }
   td2Set(s, td2Fix(g, sur)); SURG.dirty = true; reSec('gbr'); try { renderPick() } catch (x) { } }, true);
 /* the surgeon's name changes: the rest moves to the new name */
-['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!SURG || SURG.arc || !e.target || e.target.id !== 'sg_by') return; try { const s = SURG.s.gbr; if (td2Gt(s)) { td2Set(s, td2Fix(td2Gt(s), td2Sur())); if (document.querySelector('[data-sec="gbr"]')) reSec('gbr') } } catch (x) { } }));
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!SURG || SURG.arc || !e.target || e.target.id !== 'sg_by') return; try { const s = SURG.s.gbr; if (td2Gt(s)) { td2Set(s, td2Fix(td2Gt(s), td2Sur())); if (document.querySelector('[data-sec="gbr"]')) reSec('gbr') } } catch (x) { } }));});
 { const _v = surgSave; surgSave = function () { try { if (SURG && !SURG.arc) { const s = SURG.s.gbr; if (td2Gt(s)) td2Set(s, td2Fix(td2Gt(s), td2Sur())) } } catch (e) { } return _v.apply(this, arguments) } }
 /* the line of the section (file, review, PDF, report) and the doctors of it */
 { const _d = secDesc; secDesc = function (S, x) { let t = _d.apply(this, arguments); try { const g = x && x.id === 'gbr' && S && td2Gt(S.gbr); if (g && (td2Cl(g.n) + td2Cl(g.s))) { const p = [];

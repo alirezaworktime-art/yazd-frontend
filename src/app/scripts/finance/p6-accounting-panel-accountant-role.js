@@ -48,7 +48,7 @@ function ftPrintDoc(ids,title){const T=ids.map(id=>FTD[id]).filter(Boolean);cons
   ${T.map(d=>{const sums=d.sum.length?d.cols.map(c=>d.sum.includes(c.k)?d.rows.reduce((a,r)=>a+(Number(c.v?c.v(r):r[c.k])||0),0):null):null;
     return `<h2>${esc(d.title)} ${d.sub?`<small>${esc(d.sub)}</small>`:''}</h2><table><thead><tr>${d.cols.map(c=>`<th${c.t==='m'||c.t==='n'?' class="num"':''}>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${d.cols.map(c=>`<td${c.t==='m'||c.t==='n'?' class="num"':''}>${esc(ftCell(c,r))}</td>`).join('')}</tr>`).join('')}</tbody>${sums?`<tfoot><tr>${d.cols.map((c,i)=>`<td class="num">${i===0?'جمع':sums[i]!==null?nf(sums[i]):''}</td>`).join('')}</tr></tfoot>`:''}</table>`}).join('')}
   <p><small>مبالغ به تومان؛ اعداد داخل پرانتز منفی است.</small></p><div class="sg"><div>تهیه‌کننده</div><div>حسابدار</div><div>مدیر</div></div></body></html>`}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx]');if(!t)return;const [k,id]=t.dataset.fx.split(':');
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx]');if(!t)return;const [k,id]=t.dataset.fx.split(':');
   if(k==='x'){const ids=id.split(','),S=ids.map(ftSheet).filter(Boolean);if(S.length)xlsx(S,(FTD[ids[0]]||{}).title||'report');return}
-  if(k==='p'){const ids=id.split(',');printHTML(ftPrintDoc(ids))}});
+  if(k==='p'){const ids=id.split(',');printHTML(ftPrintDoc(ids))}});});
 

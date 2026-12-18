@@ -17,8 +17,8 @@ function renderPday(){const P={};PD.pros.forEach(x=>P[x.id]=x);document.querySel
   $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>pdCard(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):'<div class="empty">بیماری نیست.</div>';
   try{l3RenderRef()}catch(e){}
   try{f6RenderSurg()}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pdd]');if(!t)return;PD.day=t.dataset.pdd;loadPday()});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='pdQ')renderPday()});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pdd]');if(!t)return;PD.day=t.dataset.pdd;loadPday()});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='pdQ')renderPday()});});
 let PM=null;
 const PM_N={'':'','a':'پایه','p':'پونتیک'};
 function pmChart(){const row=j=>{let r='',l='';for(let i=8;i>=1;i--)r+=pmBtn(j+'R'+i,i);for(let i=1;i<=8;i++)l+=pmBtn(j+'L'+i,i);return `<div class="jw"><div class="hf">${r}</div><span class="md"></span><div class="hf">${l}</div></div>`};
@@ -36,11 +36,11 @@ async function openPmap(id,name){if(Date.now()<H9SKIP)return;
     <div class="btns"><button class="btn" type="button" id="pmSave" style="flex:1">ثبت</button><button class="btn ghost" type="button" id="pmClose">بستن</button></div>`);
   pmSum();s.hidden=false}
 function pmSum(){const M=PM.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');$('pmSum').innerHTML=`پایه‌ها: <b>${esc(toothTxt(A)||'—')}</b> · پونتیک: <b>${esc(toothTxt(P)||'—')}</b> · مجموع واحدها: ${fa(A.length+P.length)}`}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.pmap!==undefined){openPmap(t.dataset.pmap,t.dataset.pmn||(PF&&PF.id===t.dataset.pmap?PF.name:''));return}
   if(t.dataset.pmk&&PM){const k=t.dataset.pmk,v=PM.map[k]||'',nx=v===''?'a':v==='a'?'p':'';if(nx)PM.map[k]=nx;else delete PM.map[k];t.dataset.v=nx;t.querySelector('small').innerHTML=PM_N[nx]||'&nbsp;';pmSum();return}
   if(t.id==='pmClose'){$('pmSheet').hidden=true;return}
   if(t.id==='pmSave'&&PM){t.disabled=true;try{await api('prosMap',{id:PM.id,map:PM.map,note:$('pm_note').value.trim(),by:ROLE_LBL[ROLE]||''});$('pmSheet').hidden=true;toast('پایه و پونتیک ثبت شد.');if(!$('viewPday').hidden)loadPday();if(PF&&!$('pfSheet').hidden)refreshFile();if(!$('viewPros').hidden)loadPros()}catch(err){$('pmMsg').className='msg err';$('pmMsg').textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.prept){const c=t.closest('.prrep').querySelector('.chips');c.hidden=!c.hidden;return}
-  if(t.dataset.prep&&PF){prosSet(PF.id,t.dataset.prep,'تکرار مرحله',t,1);return}});
+  if(t.dataset.prep&&PF){prosSet(PF.id,t.dataset.prep,'تکرار مرحله',t,1);return}});});
 

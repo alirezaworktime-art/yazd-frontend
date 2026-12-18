@@ -28,7 +28,7 @@ function m60Draw(){const el=$('m60Body');if(!el)return;if(!INV.loaded){el.innerH
 function m60Open(b){let s=$('m60Sheet');if(!s){s=document.createElement('div');s.className='sheet';s.id='m60Sheet';s.hidden=true;
     s.innerHTML='<div class="in"><h3>موجودی فیکسچر</h3><div id="m60Body"></div><div class="btns"><button class="btn ghost" type="button" data-m60x>بستن</button></div></div>';document.body.append(s)}
   if(b!==undefined)M60.b=b;M60.only=false;s.hidden=false;m60Draw();try{pollInv(true).then(()=>{if(!s.hidden)m60Draw()})}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m60],[data-m60b],[data-m60o],[data-m60x]');if(!t)return;const d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m60],[data-m60b],[data-m60o],[data-m60x]');if(!t)return;const d=t.dataset;
   if(d.m60!==undefined){let b='';if(d.m60==='imp'){try{const c=catM()[$('imp_cat').value];b=c?c.b:String($('imp_b').value||'').trim()}catch(x){}}m60Open(b);return}
   if(d.m60x!==undefined){$('m60Sheet').hidden=true;return}
   if(d.m60b!==undefined){M60.b=d.m60b;M60.only=false;m60Draw();const i=document.querySelector('#m60Sheet .in');if(i)i.scrollTop=0;return}
@@ -36,4 +36,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* the buttons */
 (function(){const add=()=>{const a=document.querySelector('#viewSurg .sgpat');if(a&&!$('m60Top')){const b=document.createElement('button');b.type='button';b.id='m60Top';b.className='btn sm ghost m60btn';b.dataset.m60='top';b.textContent='موجودی فیکسچر';a.append(b)}
   const s=$('impStock');if(s&&!$('m60Imp')){const b=document.createElement('button');b.type='button';b.id='m60Imp';b.className='btn sm ghost';b.dataset.m60='imp';b.textContent='موجودی فیکسچر (همه‌ی سایزها)';s.after(b)}};
-  try{add()}catch(e){}document.addEventListener('DOMContentLoaded',()=>{try{add()}catch(e){}})})();
+  try{add()}catch(e){}document.addEventListener('DOMContentLoaded',()=>{try{add()}catch(e){}})})();});

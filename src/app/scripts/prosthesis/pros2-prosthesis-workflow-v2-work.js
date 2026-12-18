@@ -122,7 +122,7 @@ async function p2Do(op,x,btn){if(!PF&&!(x&&x.id))return;const id=(x&&x.id)||PF.i
   catch(e){const m=$('p2Msg');if(m){m.className='msg err';m.textContent=e.message}else alertMsg(e.message)}finally{if(btn)btn.disabled=false}
   /* fix6a: only after a successful «ok» / «skip» to the lab stage (res is undefined on the early return and on error) */
   try{const id=(x&&x.id)||(PF&&PF.id);if(res&&res.ok&&(op==='ok'||op==='skip')&&res.pros&&res.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await f6OpenOrder(id)}catch(e){}return res}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
   if(D.p2type&&PF){if(t.getAttribute('aria-pressed')==='true')return;p2Do('type',{type:D.p2type},t);return}
   if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}p2Do(D.p2op,{},t);return}
   if(D.p2f!==undefined&&PF){P2.f=P2.f===D.p2f?'':D.p2f;if(P2.f!=='impr'){P2.meth=P2.shade=P2.abut=P2.ret='';P2.oth=false}renderFile();return}
@@ -141,7 +141,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     if(f==='impr'){const sh=$('p2_shade');if(sh)P2.shade=sh.value.trim();if(!P2.meth&&!P2.shade&&!P2.abut&&!P2.ret)return err('روش قالب‌گیری، رنگ یا نوع اباتمنت را مشخص کنید.');p2Do('impr',{meth:P2.meth,shade:P2.shade,abut:P2.abut,ret:P2.ret},t);return}}
   if(D.p2book&&PF){const j=PF.j||{},hh=((j.data||{}).h)||{};openAppt({plan:PF.id,name:hh.name||'',phone:hh.phone||'',kind:D.p2book,note:D.p2note||'',lock:1});return}
   if(D.p2call){if(D.p2call==='stop'&&!D.armed){D.armed='1';const o=t.textContent;t.textContent='ادامه نمی‌دهد؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}p2Do(D.p2call,{id:D.pid2},t);return}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='p2_until'){const iso=parseJ(e.target.value),h=$('p2_untilH');if(h)h.textContent=iso?dayHint(iso):''}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='p2_until'){const iso=parseJ(e.target.value),h=$('p2_untilH');if(h)h.textContent=iso?dayHint(iso):''}});});
 /* lab order form: impression details and the work types' steps */
 function loInit(j){const imp=implantsOf(j),teeth=Object.keys(imp),sys=[...new Set(teeth.map(k=>[imp[k].b,imp[k].sys].filter(Boolean).join(' ')).filter(Boolean))].join('، ');
   const r=fromDoc(PF.id,j.data||{}),pr=j.pros||{},t=pr2T(pr),st0=pr.stage||'impr',im=pr.imp||{},F=pr2LabFor(t);let fr=pr.after&&F.includes(pr.after)?pr.after:'';
@@ -160,9 +160,9 @@ function loForm(j){const o=LO,ch=(g,l)=>`<div class="grp"><span>${l}</span><div 
       <label class="f">تاریخ تحویل از لابراتوار<input id="lo_due" inputmode="numeric" value="${esc(jDay(o.due))}"><small class="dhint" id="lo_dueH">${esc(dayHint(o.due))}</small></label><label class="f">پزشک<input id="lo_doc" value="${esc(o.doc)}"></label></div>
     <label class="f">توضیح برای لابراتوار<textarea id="lo_note" rows="2">${esc(o.note)}</textarea></label>
     <div class="msg" id="loMsg"></div><div class="btns"><button class="btn" type="button" id="loSend">ارسال سفارش به لابراتوار</button><button class="btn ghost" type="button" id="loCancel">انصراف</button></div></div>`}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!LO)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!LO)return;
   if(t.dataset.lometh){loRead();LO.meth=LO.meth===t.dataset.lometh?'':t.dataset.lometh;document.querySelectorAll('[data-lometh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lometh===LO.meth));return}
-  if(t.dataset.losh){loRead();if(t.dataset.losh==='*'){LO.shOth=true;LO.shade='';renderFile();const i=$('lo_shade');if(i)i.focus();return}LO.shOth=false;LO.shade=LO.shade===t.dataset.losh?'':t.dataset.losh;renderFile();return}});
+  if(t.dataset.losh){loRead();if(t.dataset.losh==='*'){LO.shOth=true;LO.shade='';renderFile();const i=$('lo_shade');if(i)i.focus();return}LO.shOth=false;LO.shade=LO.shade===t.dataset.losh?'':t.dataset.losh;renderFile();return}});});
 async function loSend(t){loRead();const m=$('loMsg');if(!LO.due){m.className='msg err';m.textContent='تاریخ تحویل را درست وارد کنید.';return}if(!LO.teeth.length&&!LO.note.trim()){m.className='msg err';m.textContent='دندان‌ها را انتخاب کنید یا در توضیح بنویسید.';return}
   t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{await api('labNew',{id:PF.id,order:{for:LO.for,meth:LO.meth,teeth:LO.teeth,pon:(LO.pon||[]).filter(k=>LO.teeth.includes(k)),type:LO.type,mat:LO.mat,abut:LO.abut,ret:LO.ret,shade:LO.shade,sys:LO.sys,doc:LO.doc,note:LO.note,by:ROLE_LBL[ROLE]},due:LO.due,sendId:t.dataset.sid});LO=null;toast('سفارش به لابراتوار رفت.');refreshFile();if(!$('viewPros').hidden)loadPros()}

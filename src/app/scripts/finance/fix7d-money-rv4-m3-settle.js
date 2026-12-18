@@ -9,14 +9,14 @@ const FX7_AMT_MSG='فقط رقم بنویسید — بدون اعشار، منف
 const fx7AmtBad=v=>{const s=toEn(String(v==null?'':v)).replace(/[\s,٬،'’‌٬]/g,'');return s!==''&&!/^\d+$/.test(s)};
 const fx7IsBad=i=>fx7AmtBad(i.value)||i.dataset.fx7bad==='1';/* an existing formatter may already have removed the minus / dot: the mark stays until the field is edited */
 const fx7Mark=(el,bad)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent='فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(FX7_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(FX7_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
   const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(FX7_AMT)].find(i=>!i.disabled&&fx7IsBad(i));if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus({preventScroll:false})}catch(x){}const m=c.querySelector('#uxAskM');if(m){m.className='msg err';m.textContent=FX7_AMT_MSG}else toast(FX7_AMT_MSG,true)},true);
 /* M3: the surgery-difference settlement asks the card-to-card destination too (its render is in stRender, its check in stPays) */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.stacct!==undefined&&ST){ST.acct=fin1Pick(t,'stacct');const m=$('sdMsg');if(m&&/حساب مقصد/.test(m.textContent))m.textContent='';return}
-  if(d.stpos!==undefined)setTimeout(()=>{if(ST)fin1Show('stacct',ST.pos==='xfer')},0)},true);
+  if(d.stpos!==undefined)setTimeout(()=>{if(ST)fin1Show('stacct',ST.pos==='xfer')},0)},true);});
 /* W2: deleting / bouncing a payment that a refund relies on asks first */
 {const _a=api;api=async function(action,payload={},opt={}){try{return await _a(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
   if(!(await uxConfirm(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await _a(action,Object.assign({},payload||{},{rfAck:1}),opt)}}}

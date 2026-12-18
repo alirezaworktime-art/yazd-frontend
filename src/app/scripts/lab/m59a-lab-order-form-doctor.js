@@ -44,9 +44,9 @@ function m59Block(j){const H=LO.h9,h=(fromDoc(PF.id,j.data||{}).h)||{},imp=impla
 (function(){const _f=loForm;loForm=function(j){const h=_f.apply(this,arguments);if(!m59Doc()||!PF||h.includes('m58o'))return h;
   return h.replace('<div class="msg" id="loMsg"></div>','<p class="note m58o">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید. تاریخ خالی = ۱۰ روز بعد؛ دندان‌ها خالی = پایه و پونتیک پرونده.</p><div class="msg" id="loMsg"></div>')}})();
 function m59Redraw(){try{h9Read()}catch(e){}try{h9Apply()}catch(e){}const sc=document.querySelector('#pfSheet .in'),y=sc?sc.scrollTop:0;renderFile();if(sc)sc.scrollTop=y}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m59k],[data-m59s],[data-m59t],[data-m59more]');if(!t||!LO||!LO.h9)return;e.preventDefault();const H=LO.h9,d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m59k],[data-m59s],[data-m59t],[data-m59more]');if(!t||!LO||!LO.h9)return;e.preventDefault();const H=LO.h9,d=t.dataset;
   if(d.m59k!==undefined){const k=d.m59k;if(m59Kind(H)===k){H.itype=[];H.imat=[]}else{H.itype=M59K[k][1].slice();H.imat=M59K[k][2].slice()}}
   else if(d.m59s!==undefined){try{h9Read()}catch(x){}H.shade=d.m59s;LO.shade=d.m59s;const i=document.querySelector('[data-h9f="shade"]');if(i)i.value=d.m59s}
   else if(d.m59t){try{h9Read()}catch(x){}const k=d.m59t,a=(H.base||[]).includes(k),p=(H.pon||[]).includes(k);H.base=(H.base||[]).filter(x=>x!==k);H.pon=(H.pon||[]).filter(x=>x!==k);if(!a&&!p)H.base.push(k);else if(a)H.pon.push(k)}
   else if(d.m59more){M59.more=!M59.more}
-  m59Redraw()});
+  m59Redraw()});});

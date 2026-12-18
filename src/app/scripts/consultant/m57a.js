@@ -21,7 +21,7 @@ var M57_SU = 1;
 /* buildPDF: the SMS block (window.M57PB) is now part of the single definition in pdf/built-pdf-writer-a4-pages.js */
 /* settings: the number (manager) */
 function m57SetMount() { const p = $('set_phone'); if (!p || $('m57sms')) return; const l = p.closest('label'); (l || p).insertAdjacentHTML('afterend', '<label class="f">شماره‌ی پیامک برای اعلام آمادگی درمان (در PDF بیمارِ «می‌خواهد فکر کند»)<input id="m57sms" inputmode="numeric" class="ltr" placeholder="09xxxxxxxxx" maxlength="15"></label>') }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t) return; setTimeout(async () => { try { m57SetMount(); const i = $('m57sms'); if (!i) return; i.dataset.v = await m57SmsNo(true); i.value = i.dataset.v } catch (x) { } }, 50) });
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t) return; setTimeout(async () => { try { m57SetMount(); const i = $('m57sms'); if (!i) return; i.dataset.v = await m57SmsNo(true); i.value = i.dataset.v } catch (x) { } }, 50) });});
 /* (3) tabs of open patients — the consultant (plan form) and, since sgo1 (owner 2026-12-09), the surgery cartable (surgery sheet; opened from the queue) */
 const M57_K = 'm57tabs:', M57_MAX = 5;
 const m57Role = () => ROLE === 'consultant' || ROLE === 'surgery';
@@ -51,14 +51,14 @@ async function m57Open(id) { if (m57Cur() === id) return; m57Stash();
   if (x && ['consult', 'consulting'].includes(x.queue)) { const fake = { disabled: false, dataset: { qopen: id }, classList: { add() { }, remove() { } } }; await qOpen(fake); return }
   try { const j = await api('get', { id }); const sd = j.data || {}, nd = newestDoc(id, sd), r = fromDoc(id, nd || sd); ['status', 'jalali', 'emailStatus', 'pdfName', 'edits'].forEach(k => { if (j[k] !== undefined && j[k] !== '' && j[k] !== null) r[k] = j[k] });
     openForm(r); if (nd) { dirty = true; toast('آخرین تغییراتِ ذخیره‌نشده‌ی این بیمار روی این دستگاه بازیابی شد.') } } catch (e) { toast(e.message, 1) } }
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m57q) { show('queue'); return }
   if (t.dataset.m57c) { const id = t.dataset.m57c, open = m57Cur() === id;
     if (m57Draft(id) || (open && m57Dirty())) { const y = await uxConfirm('تغییرات ذخیره‌نشده‌ی این بیمار روی این دستگاه می‌ماند و با باز کردن دوباره‌اش برمی‌گردد. از نوار برداشته شود؟', 'بله', false, 'بستن'); if (!y) return }
     if (open) m57Stash(); m57Drop(id); if (open) show('queue'); else m57Bar(); return }
   t.disabled = true; try { await m57Open(t.dataset.m57o) } finally { t.disabled = false; m57Bar() } }, true);
 /* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
-try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }
+try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }});
 { const _a = api; api = async function (action, payload) { const r = await _a.apply(this, arguments);
   try { if (action === 'settings' && ROLE === 'manager') { const i = $('m57sms'); if (i && i.value.trim() !== (i.dataset.v || '')) { const j = await _a('m57Sms', { op: 'set', v: i.value.trim() }); i.dataset.v = j.v || ''; i.value = j.v || ''; M57.sms = j.v || '' } } } catch (e) { toast('شماره‌ی پیامک ذخیره نشد: ' + e.message, 1) }
   return r } }

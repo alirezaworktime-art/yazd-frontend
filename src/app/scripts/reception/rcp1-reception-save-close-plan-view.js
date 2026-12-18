@@ -42,14 +42,14 @@ async function rcpPlan(id,name){const tok=++RCP_PL;const s=mkSheet('rcpPlSheet',
     const pdf=await buildPDF(r,{jalali:r.jalali});const b=body();if(!b)return;
     b.innerHTML=(pdf.previews||[]).map((u,i)=>`<img src="${u}" alt="طرح درمان — صفحه‌ی ${fa(i+1)}" loading="lazy">`).join('')||'<div class="empty">طرحی ثبت نشده.</div>'}
   catch(e){const b=body();if(b)b.innerHTML=`<div class="empty">${esc(e.message||'خطا')}</div>`}}
-document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#rcpPlBody img');if(im){const b=$('rcpPlBody');b.classList.toggle('zm');if(b.classList.contains('zm'))im.scrollIntoView({block:'nearest',inline:'center'});return}
+__onReady(()=>{document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#rcpPlBody img');if(im){const b=$('rcpPlBody');b.classList.toggle('zm');if(b.classList.contains('zm'))im.scrollIntoView({block:'nearest',inline:'center'});return}
   const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.rcpplan){e.preventDefault();rcpPlan(t.dataset.rcpplan,t.dataset.rcpn||'');return}
-  if(t.id==='rcpPlClose'){RCP_PL++;$('rcpPlSheet').hidden=true}});
+  if(t.id==='rcpPlClose'){RCP_PL++;$('rcpPlSheet').hidden=true}});});
 /* the button sits next to «پرونده» on every reception card of a patient that has a plan (not «معاینه‌ی امروز» or the online forms), and in the file */
 const RCP_NOPL=new Set(['rList','ikList']);
 function rcpDeco(){if(ROLE!=='staff')return;const v=$('viewRecep');
   if(v&&!v.hidden)v.querySelectorAll('button[data-file]').forEach(b=>{const L=b.closest('.list,#myq');if(!L||RCP_NOPL.has(L.id)||b.closest('.sheet'))return;const box=b.parentElement;if(!box||box.querySelector('[data-rcpplan]'))return;
     const n=document.createElement('button');n.type='button';n.className='btn sm ghost';n.dataset.rcpplan=b.dataset.file;n.dataset.rcpn=b.dataset.fname||'';n.textContent='طرح درمان';b.insertAdjacentElement('afterend',n)});
   const A=$('pfActs');if(A&&PF&&PF.j&&!A.querySelector('[data-rcpplan]')&&!['draft','queued'].includes(PF.j.status||'draft')){const n=document.createElement('button');n.type='button';n.className='btn sm';n.dataset.rcpplan=PF.id;n.dataset.rcpn=((PF.j.data||{}).h||{}).name||'';n.textContent='طرح درمان';A.insertBefore(n,A.firstChild)}}
-{let q=0;const run=()=>{q=0;try{rcpDeco()}catch(e){}};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true})}
+__onReady(()=>{{let q=0;const run=()=>{q=0;try{rcpDeco()}catch(e){}};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true})}});

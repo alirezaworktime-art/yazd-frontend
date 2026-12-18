@@ -29,7 +29,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
     d.textContent='اصلاح جلسه‌ی '+fa(n)+' ('+(ses.jalali||'')+') توسط '+(ROLE==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
     const v=$('viewSurg');v.insertBefore(d,v.firstChild);const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{MM.busy=false}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();pick(t.dataset.m43bfix)});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();pick(t.dataset.m43bfix)});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgFix:'اصلاح جلسه‌ی جراحی'})}catch(e){}
 window.m43b={pick,state:()=>MM};
 })();

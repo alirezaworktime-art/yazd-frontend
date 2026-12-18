@@ -41,11 +41,11 @@ async function imgView(fid){IMV={fid};const s=mkSheet('imgSheet',`<h3 id="imvT">
     else{const u='data:'+f.mime+';base64,'+f.data;$('imvB').innerHTML=`<img src="${u}" alt="" style="max-width:100%;height:auto;display:block;margin:auto;border-radius:10px">`;$('imvDl').href=u;$('imvDl').download=nm.replace(/\.[a-z0-9]+$/i,'')+'.jpg'}}
   catch(e){$('imvB').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 function imvClose(){const s=$('imgSheet');if(s)s.hidden=true;if(IMV&&IMV.url)URL.revokeObjectURL(IMV.url);IMV=null}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
   if(t.dataset.imk){IMG.kind=t.dataset.imk;document.querySelectorAll('[data-imk]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(t.dataset.imv){imgView(t.dataset.imv);return}
   if(t.id==='imvClose'){imvClose();return}
   if(t.id==='imvDel'&&IMV){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent='حذف از پرونده'}},4000);return}
     t.disabled=true;try{await api('fileDel',{fid:IMV.fid});imvClose();toast('فایل از پرونده حذف شد.');refreshFile()}catch(err){$('imvMsg').className='msg err';$('imvMsg').textContent=err.message;t.disabled=false}return}});
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='imgIn'&&t.files&&t.files.length&&!IMG.busy){const F=[...t.files];t.value='';imgUpload(F)}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='imgIn'&&t.files&&t.files.length&&!IMG.busy){const F=[...t.files];t.value='';imgUpload(F)}});});
 

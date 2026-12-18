@@ -28,10 +28,10 @@ function pk1Rows(){const el=$('t_all');if(!el||!F)return;const row=el.closest('.
   try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=fa(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+fa(T.gd.d)+' · '+PK1_W[T.gd.w]}catch(e){}}
 {const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);try{if(F&&F.pay){const T=totals({s:AS(),brand:F.brand,pay:F.pay});F.pay.gdAmt=T.gd?String(T.gd.d):'';F.pay.gdS=T.gd?String(T.gd.dS):'';F.pay.gdP=T.gd?String(T.gd.dP):'';F.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}pk1Rows();pk1Refresh()}catch(e){}return r}}
 {const _f=renderForm;renderForm=function(){const r=_f.apply(this,arguments);try{pk1Mount();pk1Refresh();pk1Rows()}catch(e){}return r}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!F||!F.pay)return;e.preventDefault();const p=F.pay;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!F||!F.pay)return;e.preventDefault();const p=F.pay;
   if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!pk1N(p.sgda)){const d=A6P('arc_sgd');if(d)p.sgda=String(d)}}
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}
-  touch();recalc();if(t.dataset.pk1j&&!pk1N(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);
+  touch();recalc();if(t.dataset.pk1j&&!pk1N(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);});
 /* reason required before the final confirmation */
 /* finalize: the reason check is now part of the single definition in pdf/background-send-queue-doctor-never.js */
 /* PDF: the guide and the discount under «شرایط پرداخت» */
@@ -41,4 +41,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* patient file summary (consultant / reception): one line */
 {const _s=typeof pSumRender==='function'?pSumRender:null;if(_s)pSumRender=function(){const r=_s.apply(this,arguments);try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}return r}}
 /* thousands separators while typing (toman boxes) */
-document.addEventListener('input',e=>{const i=e.target;if(!i||!F||!F.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(F.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);
+__onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i||!F||!F.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(F.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);});

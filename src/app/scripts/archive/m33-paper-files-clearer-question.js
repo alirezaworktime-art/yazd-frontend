@@ -42,6 +42,6 @@ async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid
     toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); } /* audit2 #13 */
     await m33Bar(true); m33Trash(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
-  if (d.m33del) m33Del(d.m33del, t); else if (d.m33trash) m33Bar(true).then(m33Trash); else if (d.m33rest) m33Rest(d.m33rest, t); else if (d.m33x) { const s = $('m33Sh'); if (s) s.hidden = true } }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
+  if (d.m33del) m33Del(d.m33del, t); else if (d.m33trash) m33Bar(true).then(m33Trash); else if (d.m33rest) m33Rest(d.m33rest, t); else if (d.m33x) { const s = $('m33Sh'); if (s) s.hidden = true } }, true);});
 { const _l = renderList; renderList = function () { const r = _l.apply(this, arguments); try { if (ROLE === 'manager') m33Bar(false) } catch (e) {} return r } }

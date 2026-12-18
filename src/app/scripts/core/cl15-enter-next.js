@@ -9,11 +9,11 @@ function cl15Root(t) { return t.closest('.sheet:not([hidden])') || t.closest('[i
 function cl15SaveBtn(R) { const B = [...R.querySelectorAll('button,input[type=submit]')].filter(b => cl15Vis(b) || (b.offsetParent !== null && !b.disabled));
   return B.find(b => b.classList.contains('primary')) || B.find(b => /ثبت|ذخیره|ارسال|تأیید|تایید|ادامه/.test(b.textContent || b.value || '')) || null }
 function cl15FocusSave(R, t) { const b = cl15SaveBtn(R); if (b) { try { b.focus({ preventScroll: false }); b.scrollIntoView({ block: 'nearest' }) } catch (e) { } return true } if (t) t.blur(); return false }
-document.addEventListener('keydown', e => {
+__onReady(()=>{document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.defaultPrevented || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
   const t = e.target; if (!t || !t.matches || !t.matches(CL15_F) || t.tagName === 'TEXTAREA') return;
   if (t.type === 'password' || t.type === 'search' || typeof t.onkeydown === 'function' || t.closest('#viewLogin,#uxAskSh,.i2bar,.mrbar,#l6fp,[data-noenter]')) return;
   const R = cl15Root(t); if (!R || R === document.body && !document.querySelector('[id^="view"]:not([hidden])')) return;
   const L = [...R.querySelectorAll(CL15_F)].filter(cl15Vis), i = L.indexOf(t); if (i < 0) return;
   e.preventDefault(); const n = L[i + 1];
-  if (n) { n.focus(); if (n.tagName === 'INPUT' && n.select) try { n.select() } catch (x) { } } else cl15FocusSave(R, t) });
+  if (n) { n.focus(); if (n.tagName === 'INPUT' && n.select) try { n.select() } catch (x) { } } else cl15FocusSave(R, t) });});

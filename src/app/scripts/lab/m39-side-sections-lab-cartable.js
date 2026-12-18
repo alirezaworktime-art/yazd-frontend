@@ -33,10 +33,10 @@ function cards(){const list=document.getElementById('lbList');if(!list)return;co
   if(bar.parentElement!==list.parentElement||bar.nextElementSibling!==list)list.parentElement.insertBefore(bar,list);
   bar.hidden=!(any&&wide());bar.querySelector('[data-m39v="c"]').setAttribute('aria-pressed',String(!TBL));bar.querySelector('[data-m39v="t"]').setAttribute('aria-pressed',String(TBL))}
 let Tm=0;const tick=()=>{clearTimeout(Tm);Tm=setTimeout(()=>{try{if(typeof ROLE!=='undefined'&&ROLE==='lab'){tabs();cards()}}catch(e){console.error('m39',e)}},30)};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m39v]');if(!t)return;TBL=t.dataset.m39v==='t';try{localStorage.setItem(K,TBL?'t':'c')}catch(x){}
-  document.querySelectorAll('#lbList table.tbl').forEach(x=>{delete x.dataset.m39});tick()});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m39v]');if(!t)return;TBL=t.dataset.m39v==='t';try{localStorage.setItem(K,TBL?'t':'c')}catch(x){}
+  document.querySelectorAll('#lbList table.tbl').forEach(x=>{delete x.dataset.m39});tick()});});
 const start=()=>{const v=document.getElementById('viewLab');if(!v)return;new MutationObserver(tick).observe(v,{childList:true,subtree:true});tick()};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-addEventListener('resize',tick);
+__onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+addEventListener('resize',tick);});
 window.m39={tick};
 })();

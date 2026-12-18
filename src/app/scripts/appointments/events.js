@@ -1,5 +1,5 @@
 /* ---------- events ---------- */
-document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id==='tabCal'||t.hasAttribute('data-gocal')){if(t.dataset.cmode)calSetMode(t.dataset.cmode);if(dirty&&!$('viewForm').hidden&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}delete t.dataset.armed;dirty=false;show('cal');return}
   if(t.id==='tabPros'){if(dirty&&!$('viewForm').hidden&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}delete t.dataset.armed;dirty=false;show('pros');return}
   if(t.id==='tabPday'){if(dirty&&!$('viewForm').hidden&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}delete t.dataset.armed;dirty=false;show('pday');return}
@@ -71,7 +71,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.id==='sgnClose'){$('sgnSheet').hidden=true;delete F._next;if(PK.undo){const u=PK.undo;dirty=!!u._dirty;delete u._dirty;Object.assign(F,u);PK.undo=null;CUR=1;renderForm()}return}
   if(t.id==='sgnOk'||t.id==='sgnSkip'){if(t.id==='sgnOk'){if(!SG.drawn){$('sgnMsg').className='msg err';$('sgnMsg').textContent='بیمار هنوز امضا نکرده.';return}F.sign=signData()}if(ex1GuardRead()===false)return;try{fpCommit()}catch(e){console.error(e)}
     $('sgnSheet').hidden=true;PK.undo=null;const b=SG.btn||$('confirmBtn');b.dataset.signed='1';try{await finalize(b)}finally{delete b.dataset.signed}return}
-});
+});});
 function pyRead(){const g=id=>($(id)||{}).value;['amount','note','due','no','bank','repl'].forEach(k=>{const v=g('py_'+k);if(v!==undefined)PYF[k]=v})}
 function pyDueHint(){const v=$('py_due').value.trim(),iso=parseJ(v),h=$('py_dueH');h.className='dhint'+(v&&!iso?' bad':'');h.textContent=v?(iso?dayHint(iso):'تاریخ را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'):''}
 /* pyAdd: base + fix7d M7 (the payments tab checks the amount itself too; the form may be redrawn between typing and the click) */
@@ -83,7 +83,7 @@ async function pyAdd(t){const i=$('py_amount');if(i&&fx7IsBad(i)){fx7Mark(i,true
   try{await api('payAdd',{id:PF.id,pay:{kind:PYF.kind,part:PYF.part,amount,due,no:PYF.no||'',bank:PYF.bank||'',note:((PYF.kind==='chq'&&(PYF.repl||'').trim())?'جایگزین چک شماره‌ی '+faD((PYF.repl||'').trim())+(PYF.note?' — ':''):'')+(PYF.note||''),pos:PYF.kind==='card'?posId(PYF.pos):'',acct:PYF.kind==='card'&&PYF.pos==='xfer'?PYF.acct||'':'',ctype:PYF.kind==='chq'?PYF.ctype||'':'',payee:PYF.kind==='chq'?PYF.payee||'':''},sendId:t.dataset.sid});delete t.dataset.sid;
     toast(`${PAY_K[PYF.kind]} ${fa(amount)} تومان ثبت شد.`);PYF={kind:PYF.kind,part:PYF.part,bank:PYF.kind==='chq'?PYF.bank:'',ctype:PYF.kind==='chq'?PYF.ctype:'',payee:PYF.kind==='chq'?PYF.payee:''};refreshFile();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message;t.disabled=false}}
-document.addEventListener('input',e=>{const i=e.target;if(i.id==='ap_q'){apSearch();return}if(i.id==='ap_day'){apDayHint();return}if(i.id==='ap_time'||i.id==='ap_dur'||i.id==='ap_doc'){apConflicts();return}
+__onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(i.id==='ap_q'){apSearch();return}if(i.id==='ap_day'){apDayHint();return}if(i.id==='ap_time'||i.id==='ap_dur'||i.id==='ap_doc'){apConflicts();return}
   if(i.id==='py_amount'){i.value=fmtInput(i.value);return}if(i.id==='py_due'){pyDueHint();return}
   if(i.id==='lo_due'){const iso=parseJ(i.value),h=$('lo_dueH');h.className='dhint'+(i.value&&!iso?' bad':'');h.textContent=iso?dayHint(iso):'تاریخ را به شکل ۱۴۰۵/۰۸/۱۵ بنویسید.';return}
   if(i.id==='prQ'){renderPros();return}});
@@ -93,5 +93,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
   $('set_labpwN').textContent=SET.labPwSet?'رمز لابراتوار تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای لابراتوار تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).';
   $('sSheet').dataset.mgr=(SET.mgrAny||SET.mgrPwSet)?'1':''; /* stgpw: fix7a.css */
-  $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});
+  $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});});
 

@@ -5,9 +5,9 @@ const Q6_G=[['pre','گرافی و عکس‌های قبل از جراحی',['opg'
 const q6Kind=f=>IMKL[f.kind]?f.kind:'other';
 function q6Thumb(f,del){return `<div class="q6it"><button type="button" class="imth" data-imv="${esc(f.id)}" title="${esc(f.name||'')}">${f.thumb?`<img src="${esc(f.thumb)}" alt="" loading="lazy">`:`<span class="pdf">PDF</span>`}<small class="q6kind">${esc(IMKL[q6Kind(f)]||'')}</small><small>${esc(jd(f.at))}${f.by?' · '+esc(f.by):''}</small></button>${del?`<button type="button" class="q6del" data-q6del="${esc(f.id)}" title="حذف این فایل" aria-label="حذف">×</button>`:''}</div>`}
 function q6Groups(F){const del=canImg();let h='';Q6_G.forEach(([g,l,ks])=>{const L=F.filter(f=>ks.includes(q6Kind(f)));if(!L.length)return;h+=`<div class="q6grp" data-q6g="${g}"><h3 class="pf-h">${l} <small class="note">${fa(L.length)}</small></h3><div class="imgrid">${L.map(f=>q6Thumb(f,del)).join('')}</div></div>`});return h}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-q6del]');if(!t)return;e.preventDefault();e.stopPropagation();
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-q6del]');if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='حذف شود؟';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='×'}},4000);return}
-  t.disabled=true;try{await api('fileDel',{fid:t.dataset.q6del});toast('فایل از پرونده حذف شد.');Q6C={};if(typeof refreshFile==='function'&&PF&&!$('pfSheet').hidden)refreshFile();else{const w=t.closest('.q6it');if(w)w.remove()}}catch(err){alertMsg(err.message);t.disabled=false}},true);
+  t.disabled=true;try{await api('fileDel',{fid:t.dataset.q6del});toast('فایل از پرونده حذف شد.');Q6C={};if(typeof refreshFile==='function'&&PF&&!$('pfSheet').hidden)refreshFile();else{const w=t.closest('.q6it');if(w)w.remove()}}catch(err){alertMsg(err.message);t.disabled=false}},true);});
 /* compact strip for the other pages (read-only here; the viewer still offers delete to reception / consultant) */
 let Q6C={};
 async function q6Files(id){const c=Q6C[id];if(c&&Date.now()-c.at<45000)return c.files;try{const j=await api('get',{id},{timeout:12000});const files=(j&&j.files)||[];Q6C[id]={at:Date.now(),files};return files}catch(e){return (c&&c.files)||[]}}

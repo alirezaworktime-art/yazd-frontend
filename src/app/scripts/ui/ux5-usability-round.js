@@ -32,12 +32,12 @@ function uxAsk(o){
 const uxConfirm=(msg,ok,danger,title)=>uxAsk({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
 const uxPrompt=(label,def,type,ok,title)=>uxAsk({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
 /* Esc and a click on the dark backdrop cancel the dialog */
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&UXA){e.preventDefault();e.stopImmediatePropagation();UXA.done(null)}},true);
+__onReady(()=>{window.addEventListener('keydown',e=>{if(e.key==='Escape'&&UXA){e.preventDefault();e.stopImmediatePropagation();UXA.done(null)}},true);
 document.addEventListener('pointerdown',e=>{if(UXA&&e.target===UXA.s){e.stopImmediatePropagation();UXA.done(null)}},true);
-document.addEventListener('click',e=>{if(UXA&&e.target===UXA.s){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(UXA&&e.target===UXA.s){e.stopImmediatePropagation();e.preventDefault()}},true);});
 /* every «… دوباره بزنید» button: the second tap is replaced by the dialog */
 const UXARM=/دوباره بزنید|دوباره بزن/;
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a');if(b&&!b.dataset.armed&&!b._uxGo)b._uxTxt=b.textContent.trim()},true);
+__onReady(()=>{document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a');if(b&&!b.dataset.armed&&!b._uxGo)b._uxTxt=b.textContent.trim()},true);});
 function uxArmSel(b){const a=[...b.attributes].filter(x=>x.name.startsWith('data-')&&x.name!=='data-armed').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?b.tagName.toLowerCase()+a:''}
 function uxArmWho(b){const c=b.closest('.item,.qitem,.task,.mqi,tr,.bcard,.l6card,[class*="item"],.card,li');if(!c)return '';const n=c.querySelector('.nm b,.nm,.name,[data-fname],h3,b,strong,.bnm');const t=n?n.textContent.trim().replace(/\s+/g,' '):'';return t&&t.length<60&&!/دوباره بزنید/.test(t)?t:''}
 async function uxArmed(b){if(b._uxBusy)return;b._uxBusy=true;const armedTxt=b.textContent.trim(),orig=b._uxTxt||armedTxt.replace(UXARM,'').replace(/[؟?]\s*$/,'').trim(),sel=uxArmSel(b),who=uxArmWho(b);
@@ -48,14 +48,14 @@ async function uxArmed(b){if(b._uxBusy)return;b._uxBusy=true;const armedTxt=b.te
   if(!yes){if(b.isConnected){delete b.dataset.armed;b.textContent=orig}return}
   if(!t){toast('صفحه به‌روز شد؛ دوباره بزنید.',1);return}
   t._uxGo=true;if(!t.dataset.armed)t.dataset.armed='1';if(t.disabled)t.disabled=false;try{t.click()}finally{setTimeout(()=>{t._uxGo=false},0)}}
-new MutationObserver(ms=>{for(const m of ms){const b=m.target;if(!b||!b.dataset||!b.dataset.armed||b._uxGo||b._uxBusy)continue;if(!UXARM.test(b.textContent)){continue}uxArmed(b)}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-armed']});
+__onReady(()=>{new MutationObserver(ms=>{for(const m of ms){const b=m.target;if(!b||!b.dataset||!b.dataset.armed||b._uxGo||b._uxBusy)continue;if(!UXARM.test(b.textContent)){continue}uxArmed(b)}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-armed']});
 /* some handlers set data-armed before the text; check again when the text changes */
 new MutationObserver(ms=>{for(const m of ms){const b=m.target&&(m.target.nodeType===1?m.target:m.target.parentElement);const btn=b&&b.closest&&b.closest('[data-armed]');if(btn&&!btn._uxGo&&!btn._uxBusy&&UXARM.test(btn.textContent))uxArmed(btn)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 
 /* A3: an empty admission or a wrong-looking mobile number asks first (both stay optional — owner rule pa7) */
 /* rcSend: this check is merged into surgery/roles-live-queue-reception.js */
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='rc_phone')return;const ph=toEn(t.value||'').replace(/[\s\-()]/g,'');let m=$('ux2PhW');if(!m){m=document.createElement('small');m.id='ux2PhW';m.className='ux2w';t.insertAdjacentElement('afterend',m)}
-  m.textContent=ph&&ph.length>=2&&!/^(\+98|0098|98)?0?9\d{0,9}$/.test(ph)?'شماره‌ی موبایل باید با ۰۹ شروع شود.':ph.length>11&&/^09/.test(ph)?'شماره‌ی موبایل بیشتر از ۱۱ رقم است.':'';t.setAttribute('aria-invalid',m.textContent?'true':'false')});
+  m.textContent=ph&&ph.length>=2&&!/^(\+98|0098|98)?0?9\d{0,9}$/.test(ph)?'شماره‌ی موبایل باید با ۰۹ شروع شود.':ph.length>11&&/^09/.test(ph)?'شماره‌ی موبایل بیشتر از ۱۱ رقم است.':'';t.setAttribute('aria-invalid',m.textContent?'true':'false')});});
 
 /* A8: Persian names for every action in «عملکرد هر نفر» and the change log */
 Object.assign(ACT_L,{cin:'ورود امانی',cset:'تسویه با تأمین‌کننده',consign:'امانی',loan:'امانت',loanret:'برگشت امانت',assets:'دارایی‌ها',assetSave:'ثبت دارایی',assetLog:'سابقه‌ی دارایی',assetEvent:'رویداد دارایی',kits:'کیت‌ها',kitSave:'ثبت کیت',kitOut:'خروج کیت',kitIn:'برگشت کیت',kitlog:'سابقه‌ی کیت',genNew:'ساخت داده',gen:'ساخت داده',chart:'نمودار',bookLost:'انصراف از نوبت',bookUndo:'برگرداندن انصراف',surgStop:'توقف درمان',discharge:'ترخیص',refundPay:'پرداخت استرداد',prosAct:'مرحله‌ی پروتز',lab4New:'سفارش لابراتوار',sendDoc:'ارسال به پزشک',apptRef:'ارجاع نوبت به پزشک',evUndo:'برگرداندن تغییر',fxFile:'پرونده‌ی جا مانده',fxNote:'توضیح پرونده',fxArc:'پرونده‌ی جا مانده',finSync:'همگام‌سازی حسابداری',finCatalog:'فهرست حسابداری',finCatSave:'تنظیمات حسابداری',finSuggest:'پیشنهاد صورتحساب',finInvSave:'ثبت صورتحساب',finInvVoid:'ابطال صورتحساب',finInvList:'فهرست صورتحساب‌ها',finMove:'دریافت / پرداخت',finChqo:'چک صادره',finChqoList:'چک‌های صادره',finDocVoid:'ابطال سند',finRec:'تطبیق بانکی',finJournal:'دفتر روزنامه',finTrial:'تراز',finLedger:'دفتر کل',finParties:'اشخاص',finPayee:'ذی‌نفع',finStatements:'صورت‌های مالی',finDash:'داشبورد مالی',finProfit:'سود',finXl:'دفتر اکسل',finXlForm:'فرم ثبت اکسل',finXlWork:'دفتر اکسل',finXlSheet:'برگه‌ی اکسل',finBudget:'بودجه',finTax:'مالیات و بیمه',finPayroll:'حقوق',finPayrollSave:'ثبت حقوق',ping:'ورود',invGet:'انبار',invFin:'خرید و بها',invReport:'گزارش انبار',mgrReport:'گزارش مدیریتی',invRecv:'رسید انبار',invCount:'انبارگردانی',invSup:'تأمین‌کننده',invBudget:'بودجه‌ی خرید',invPo:'سفارش خرید',inv3:'انبار (ورود، خروج، امانت)',list:'بایگانی',get:'دیدن پرونده',pdfFull:'PDF کامل پرونده',queue:'صف',fx5SurgCancel:'لغو جلسه‌ی جراحی',refundList:'استردادها',fx4Allow:'اجازه‌ی ادامه',fx4Refund:'استرداد',fx4RefundCancel:'لغو استرداد',posList:'کارتخوان‌ها',posSave:'ثبت کارتخوان',events:'تاریخچه',fileGet:'دیدن تصویر',userList:'کاربران',auditList:'سابقه‌ی تغییرات',prosList:'پروتزها',lab4Pats:'بیماران لابراتوار',lab4Find:'جست‌وجوی لابراتوار',lab5:'کار لابراتوار',labList:'سفارش‌های لابراتوار',labOrder:'سفارش لابراتوار',labRet:'برگشت کار لابراتوار',apptList:'نوبت‌ها',stats:'داشبورد',rxGet:'نسخه',winback:'بازگشت بیماران',attMe:'حضور',attReport:'گزارش حضور',perf:'عملکرد',cashDay:'صندوق روز',accReport:'گزارش حسابداری'});
@@ -100,17 +100,17 @@ function uxFixText(root){if(!root)return;if(root.nodeType===3){const p=root.pare
   root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=uxTxt(v);if(n!==v)e.setAttribute(a,n)}})})}
 let UXQ=new Set(),UXR=0;
 function uxFlush(){UXR=0;const Q=[...UXQ];UXQ.clear();for(const n of Q){if(n.isConnected){uxFixText(n);if(n.nodeType===1)uxLabelAll(n)}}}
-new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){UXQ.add(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)UXQ.add(n)})}if(UXQ.size&&!UXR)UXR=requestAnimationFrame(uxFlush)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-document.addEventListener('DOMContentLoaded',()=>{uxFixText(document.body);uxLabelAll(document)});
+__onReady(()=>{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){UXQ.add(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)UXQ.add(n)})}if(UXQ.size&&!UXR)UXR=requestAnimationFrame(uxFlush)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+document.addEventListener('DOMContentLoaded',()=>{uxFixText(document.body);uxLabelAll(document)});});
 
 /* (1) tiles fold into a strip after a section is chosen; a tap on the open section (or «همه‌ی بخش‌ها») unfolds them */
 const UX2={tc:false,role:''};
 function uxTileSync(){if(UX2.role!==ROLE){UX2.role=ROLE;UX2.tc=false}const el=$('tiles');const on=!!(UX2.tc&&ROLE&&el&&!el.hidden&&TILE);document.body.classList.toggle('ux2tc',on);
   if(el){el.querySelectorAll('.htile').forEach(b=>{const l=(b.querySelector('.hl,.tl')||{}).textContent||'',n=(b.querySelector('.hn,.tn')||{}).textContent||'';b.setAttribute('aria-label',l+(n&&n!=='—'?' ('+n+')':''));if(on)b.title=l+(n&&n!=='—'?' — '+n+' مورد':'')});
     let tt=$('ux2TT');if(!tt){tt=document.createElement('button');tt.type='button';tt.id='ux2TT';tt.textContent='همه‌ی بخش‌ها ▾';tt.setAttribute('aria-expanded','false')}if(tt.parentElement!==el)el.appendChild(tt)}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#tiles [data-tile],#ux2TT');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#tiles [data-tile],#ux2TT');if(!t)return;
   if(t.id==='ux2TT'||(document.body.classList.contains('ux2tc')&&t.dataset.tile===TILE)){e.preventDefault();e.stopImmediatePropagation();UX2.tc=false;uxTileSync();return}
-  UX2.tc=true;setTimeout(uxTileSync,0)},true);
+  UX2.tc=true;setTimeout(uxTileSync,0)},true);});
 
 /* (3) compact plan form for the plan doctor and the consultant: used sections open, the rest are one-line headers */
 const UXCF={all:false};
@@ -119,10 +119,10 @@ function uxFormSync(){const on=false;/* ux7: plan form fully open */document.bod
   sec.querySelectorAll(':scope>.card[data-sec]>h2').forEach(h=>{if(!h.querySelector('.ux2fold')){const s=document.createElement('span');s.className='ux2fold';s.setAttribute('aria-hidden','true');h.appendChild(s)}const c=h.parentElement,open=c.classList.contains('used')||c.classList.contains('ux2open');if(on){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',open?'true':'false')}else{h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}})}
 (function(){const _f=renderForm;renderForm=function(){const r=_f.apply(this,arguments);try{uxFormSync()}catch(e){}return r};const _c=recalc;recalc=function(){const r=_c.apply(this,arguments);try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}return r}})();
 /* ux5 openForm layer (UXCF.all=false before opening): merged into openForm in manager/views.js */
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('[data-ux2fa]')){UXCF.all=true;uxFormSync();return}
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('[data-ux2fa]')){UXCF.all=true;uxFormSync();return}
   if(!document.body.classList.contains('ux2cf'))return;const h=t.closest('#sections>.card[data-sec]>h2');const c=h?h.parentElement:t.closest('#sections>.card[data-sec]:not(.used):not(.ux2open)');if(!c)return;
   if(h&&t.closest('select,input,button:not(.ux2fold),a'))return;
   if(c.classList.contains('used')&&h)return;
   e.preventDefault();c.classList.toggle('ux2open',!c.classList.contains('ux2open')||!h);uxFormSync();if(c.classList.contains('ux2open'))try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},true);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('body.ux2cf #sections>.card[data-sec]>h2')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('body.ux2cf #sections>.card[data-sec]>h2')){e.preventDefault();e.target.click()}});});
 

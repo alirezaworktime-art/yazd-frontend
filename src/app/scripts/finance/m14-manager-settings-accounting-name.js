@@ -15,7 +15,7 @@ function m14Render() { const b = m14Box(); if (!b || !M14) return; const PY = (M
     <div class="m14row"><label class="f">خدمت تازه<input id="m14SvcN" placeholder="نام خدمت"></label><label class="f">بخش<select id="m14SvcC"><option value="s">جراحی</option><option value="p">پروتز</option><option value="o">سایر</option></select></label><label class="f">تعرفه‌ی بیمار<input id="m14SvcP" class="price" inputmode="numeric"></label><button type="button" class="btn sm ghost" id="m14SvcAdd">افزودن خدمت</button></div>
     <div class="msg" id="m14Msg"></div><div class="btns"><button type="button" class="btn" id="m14Save">ذخیره‌ی تعرفه‌ها و سهم‌ها</button></div>` }
 const m14Msg = (t, k) => { const m = $('m14Msg'); if (m) { m.className = 'msg ' + (k || ''); m.textContent = t } };
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#m14Box button'); if (!t || ROLE !== 'manager' || !M14) return;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#m14Box button'); if (!t || ROLE !== 'manager' || !M14) return;
   if (t.dataset.m14who !== undefined) { M14_WHO = M14_WHO === t.dataset.m14who ? '' : t.dataset.m14who; m14Render(); return }
   if (t.id === 'm14Add') { const n = $('m14Name').value.trim(), k = $('m14Kind').value, K = M14K[k]; if (!n) { m14Msg('نام را بنویسید.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'payee', x: { name: n, kind: K[3], ord: 200 } });
@@ -27,5 +27,5 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     try { for (const i of document.querySelectorAll('#m14Box [data-m14p]')) { const s = M14.svc.find(x => x.id === i.dataset.m14p); const v = num(i.value); if (s && v !== (Number(s.price) || 0)) { await api('m14Save', { t: 'svc', x: Object.assign({}, s, { price: v, active: s.active !== 0 }) }); n++ } }
       if (M14_WHO) { const rows = []; document.querySelectorAll('#m14Box [data-m14f]').forEach(i => { const v = num(i.value); if (v !== m14Fee(i.dataset.m14f, M14_WHO)) rows.push({ svc: i.dataset.m14f, payee: M14_WHO, amount: v }) }); if (rows.length) { await api('m14Save', { t: 'fees', x: { rows } }); n += rows.length } }
       M14 = await api('m14Cat', {}); m14Render(); m14Msg(n ? `${fa(n)} مورد ذخیره شد؛ حسابداری از همین جدول استفاده می‌کند.` : 'تغییری نبود.', 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } } });
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(m14Load, 80) });
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(m14Load, 80) });});
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (action === 'settings' && payload && payload.settings && payload.settings.prices && ROLE === 'manager') Promise.resolve(p).then(() => { if ($('m14Box')) setTimeout(m14Load, 300) }).catch(() => { }); return p } }

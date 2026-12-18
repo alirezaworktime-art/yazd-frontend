@@ -11,10 +11,10 @@ async function m25Ret(id){const x=m25Find(id);if(!x)return;const d=x.data||{},an
   try{await api('lab5',{op:'ret',lid:id,free:r.free==='1'?1:0,cost:toEn(String(r.cost||'')),payer:r.payer,note:r.note||''});l6Done('سفارش مرجوع ثبت شد.')}catch(e){toast(e.message,1)}}
 async function m25Undo(id){const x=m25Find(id);if(!x)return;const ms=$('l6MenuSh');if(ms)ms.hidden=true;const ok=await uxAsk({title:'لغو مرجوعی',msg:'مرجوعی سفارش #'+l2No(x.no)+' برداشته شود؟ اگر هزینه‌ای به حساب طرف حساب رفته، آن ردیف هم باطل می‌شود.',ok:'بله، لغو شود',cancel:'نه'});if(!ok)return;
   try{await api('lab5',{op:'retUndo',lid:id});l6Done('مرجوعی سفارش لغو شد.')}catch(e){toast(e.message,1)}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m25ret],[data-m25undo],[data-m25go],[data-m25rs]');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m25ret],[data-m25undo],[data-m25go],[data-m25rs]');if(!t)return;
   if(t.dataset.m25ret){m25Ret(t.dataset.m25ret);return}if(t.dataset.m25undo){m25Undo(t.dataset.m25undo);return}
   if(t.dataset.m25rs){M25R.by='';M25R.from='';M25R.to=''}else{const v=id=>(($(id)||{}).value||'').trim();M25R.by=v('m25by');M25R.from=parseJ(v('m25f'))||'';M25R.to=parseJ(v('m25t'))||''}
-  m25Renewed($('m25box')&&$('m25box').parentElement)});
+  m25Renewed($('m25box')&&$('m25box').parentElement)});});
 /* «سفارشات تجدیدشده»: one row per renewal */
 const M25R={by:'',from:'',to:'',staff:[]};
 async function m25Renewed(L){if(!L)return;const draw=(body)=>{L.innerHTML=`<div id="m25box"><div class="fields m25f"><label class="f">کارمند<select id="m25by"><option value="">همه</option>${M25R.staff.map(s=>`<option${s===M25R.by?' selected':''}>${esc(s)}</option>`).join('')}</select></label><label class="f">از تاریخ<input id="m25f" inputmode="numeric" placeholder="${esc(l5JDate(tDay()))}" value="${esc(l5JDate(M25R.from))}"></label><label class="f">تا تاریخ<input id="m25t" inputmode="numeric" value="${esc(l5JDate(M25R.to))}"></label><div class="acts m25a"><button type="button" class="btn sm" data-m25go="1">فیلتر</button><button type="button" class="btn sm ghost" data-m25rs="1">بازنشانی</button></div></div>${body}</div>`};

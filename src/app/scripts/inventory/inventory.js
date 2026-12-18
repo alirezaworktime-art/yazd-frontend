@@ -107,7 +107,7 @@ async function invSaveNew(t){const m=$('inMsg'),k=INV.kind,c=catM()[$('in_cat').
   try{await api('invMove',{type:'in',n,spec,note:$('in_note').value.trim(),by,sendId:uuid()},{timeout:10000,tries:2});
     toast(`${fa(n)} عدد ${invLbl(Object.assign({},spec))} وارد انبار شد.`);$('invMvSheet').hidden=true;INV.seg=k==='fix'?'fix':'acc';await pollInv(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='tabInv'){if(dirty&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن به انبار دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}delete t.dataset.armed;show('inv');renderInv();pollInv(true);return}
   if(t.dataset.iseg){INV.seg=t.dataset.iseg;renderInv();return}
   if(t.id==='invLow'||t.dataset.ikpi){INV.low=!INV.low;if(INV.low&&INV.seg==='log')INV.seg='fix';renderInv();return}
@@ -122,5 +122,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.dataset.isug){$('in_name').value=t.dataset.isug;return}});
 document.addEventListener('change',e=>{if(e.target.id==='in_cat')invNewSync()});
 document.addEventListener('input',e=>{if(e.target.id==='invQ')renderInv()});
-setInterval(()=>{if(ROLE&&CF_ON&&(!$('viewInv').hidden||ROLE==='inventory'))pollInv(false)},4000);
+setInterval(()=>{if(ROLE&&CF_ON&&(!$('viewInv').hidden||ROLE==='inventory'))pollInv(false)},4000);});
 

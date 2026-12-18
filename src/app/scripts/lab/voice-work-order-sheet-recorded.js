@@ -18,9 +18,9 @@ async function v9Start(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
     renderFile()};
   mr.start(1000);renderFile()}
 function v9Stop(){if(V9&&V9.mr&&V9.mr.state!=='inactive')V9.mr.stop()}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v9Rec,[data-v9x]');if(!b||!LO||!LO.h9)return;e.stopPropagation();h9Read();
+__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v9Rec,[data-v9x]');if(!b||!LO||!LO.h9)return;e.stopPropagation();h9Read();
   if(b.id==='v9Rec'){if(V9&&V9.on)v9Stop();else v9Start();return}
-  if(b.dataset.v9x!==undefined){const i=+b.dataset.v9x,v=LO.h9.voice[i];if(v)try{URL.revokeObjectURL(v.url)}catch(e){}LO.h9.voice.splice(i,1);renderFile()}},true);
+  if(b.dataset.v9x!==undefined){const i=+b.dataset.v9x,v=LO.h9.voice[i];if(v)try{URL.revokeObjectURL(v.url)}catch(e){}LO.h9.voice.splice(i,1);renderFile()}},true);});
 /* stop a recording if the sheet closes; voice files go with the order (kind «other») */
 (function(){const _r=renderFile;renderFile=function(){if(V9&&V9.on&&!document.getElementById('v9Rec')&&!(LO&&LO.h9))v9Stop();return _r.apply(this,arguments)}})();
 function v9Files(){return ((LO&&LO.h9&&LO.h9.voice)||[]).map(v=>v.file)}
@@ -30,5 +30,5 @@ function v9Files(){return ((LO&&LO.h9&&LO.h9.voice)||[]).map(v=>v.file)}
 /* lab / file view: play voice notes */
 async function v9Play(fid){const f=l2File(fid);if(!f)return;try{const bl=await l2Fetch(f),u=URL.createObjectURL(bl);const s=mkSheet('v9Sh',`<h3 dir="ltr">${esc(f.name)}</h3><audio controls autoplay src="${u}" style="width:100%"></audio><div class="btns"><button class="btn ghost" type="button" id="v9ShX">بستن</button></div>`);s.style.zIndex=70;s.hidden=false;
   $('v9ShX').onclick=()=>{const a=s.querySelector('audio');if(a)a.pause();s.hidden=true;URL.revokeObjectURL(u)}}catch(e){alertMsg(e.message)}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-l2aud]');if(!b)return;e.stopPropagation();v9Play(b.dataset.l2aud)},true);
+__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-l2aud]');if(!b)return;e.stopPropagation();v9Play(b.dataset.l2aud)},true);});
 

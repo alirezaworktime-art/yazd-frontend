@@ -26,7 +26,7 @@ function m31Chips(){try{if(!SURG)return;const A=$('sgPick'),B=$('sgPick2');if(!A
 {const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);m31Cards();return r}}
 {const _i=renderImps;renderImps=function(){const r=_i.apply(this,arguments);try{if(SURG&&SURG.m31pf){const e=$('m31Pf');if(e)e.outerHTML=m31PfCard();else m31Cards()}}catch(e){}return r}}
 {const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.oth=[];const d=JSON.parse(localStorage.getItem(M31K(SURG.id))||'null');if(d&&Array.isArray(d.oth)){SURG.oth=d.oth.slice(0,20).map(o=>({t:String(o.t||''),amt:String(o.amt||'')}));SURG.m31oth=SURG.oth.length>0}renderSurg()}}catch(e){}return r}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m31pf],[data-m31oth],[data-m31t],[data-m31ox],[data-m31oadd]');if(!t||!SURG||t.disabled)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m31pf],[data-m31oth],[data-m31t],[data-m31ox],[data-m31oadd]');if(!t||!SURG||t.disabled)return;
   if(t.dataset.m31pf){SURG.m31pf=!SURG.m31pf;renderSurg();const c=$('m31Pf');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(t.dataset.m31oth){SURG.m31oth=!SURG.m31oth;renderSurg();const c=$('m31Oth');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const f=c.querySelector('[data-m31on]');if(f&&!f.value)try{f.focus({preventScroll:true})}catch(x){}}return}
   if(t.dataset.m31t){const k=t.dataset.m31t;openImp(k,'imp');try{IMPRS='fail';xlRsBtns();if(typeof ex1ImpUI==='function')ex1ImpUI()}catch(x){}return}
@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
   if(t.dataset.m31oadd){if(SURG.oth.length<20)SURG.oth.push({t:'',amt:''});m31Cards();const I=document.querySelectorAll('#m31Oth [data-m31on]');if(I.length)I[I.length-1].focus();return}});
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!SURG||!SURG.oth)return;
   if(i.dataset.m31on!==undefined){const o=SURG.oth[Number(i.dataset.m31on)];if(o){o.t=i.value;SURG.dirty=true;m31Keep();m31Chips()}}
-  else if(i.dataset.m31oa!==undefined){const o=SURG.oth[Number(i.dataset.m31oa)];if(o){const n=num(i.value);o.amt=n?String(n):'';i.value=n?fmtInput(String(n)):'';SURG.dirty=true;m31Keep();const s=$('m31OSum');if(s)s.textContent=m31OthSum();m31Chips()}}});
+  else if(i.dataset.m31oa!==undefined){const o=SURG.oth[Number(i.dataset.m31oa)];if(o){const n=num(i.value);o.amt=n?String(n):'';i.value=n?fmtInput(String(n)):'';SURG.dirty=true;m31Keep();const s=$('m31OSum');if(s)s.textContent=m31OthSum();m31Chips()}}});});
 /* the session, the review and the money */
 {const _s=surgSave;surgSave=function(t){const m=$('sgMsg');try{if(SURG){const bad=m31OthList().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurg();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}
   const r=_s.apply(this,arguments);try{if(SURG&&SGP&&SGP.ses){const L=m31OthList().filter(o=>o.t);if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map(o=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+fa(o.amt)+' تومان':' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){}return r}}

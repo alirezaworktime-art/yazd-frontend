@@ -17,13 +17,13 @@ const UX8_ASK=[
   {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
   {s:'#tabOut',t:'خروج',m:'',ok:'خروج',when:t=>{try{const o=(OUTBOX||[]).filter(x=>!x.role||x.role===ROLE).length;t._ux8m=o?fa(o)+' مورد هنوز به سرور نرسیده و تا ورود دوباره‌ی همین نقش روی همین دستگاه ارسال نمی‌شود. خارج می‌شوید؟':(UX8.dirty?'چیزهایی که نوشته‌اید هنوز ثبت نشده و پاک می‌شود. خارج می‌شوید؟':'');return !!t._ux8m}catch(e){return false}}}
 ];
-window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e.target;if(!el)return;let hit=null,t=null;
+__onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e.target;if(!el)return;let hit=null,t=null;
   for(const a of UX8_ASK){const x=el.closest(a.s);if(x&&!x.disabled&&(!a.when||a.when(x))){hit=a;t=x;break}}
   if(!hit)return;if(UX8.ok.has(t)){UX8.ok.delete(t);return}
   if(t._ux8block){e.preventDefault();e.stopImmediatePropagation();t._ux8block=0;return}
   e.preventDefault();e.stopImmediatePropagation();
   const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
-  if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);
+  if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
 /* undo toast: 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */
 /* (the 10 s undo toast is merged into toastUndo in reception/patch-ux.js) */
 /* toast: the second message line under a live undo button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
@@ -31,10 +31,10 @@ window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e
 {const _p=parseJ;parseJ=function(s){const r=_p.apply(this,arguments);if(!r)return r;const y=+String(r).slice(0,4);if(y&&(y<1971||y>2052))return '';return r}}
 /* more money fields take digits only (same check and message as the fx7 ones) */
 const UX8_AMT='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn,button[id$="Go"],button[data-mvgo]');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
   const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(UX8_AMT)].find(i=>!i.disabled&&i.offsetParent&&fx7AmtBad(i.value));if(!bad)return;
-  e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);
+  e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);});
 /* the cash box closes only the day whose totals are on the screen, and asks with expected vs counted */
 /* (UX8.cashDay is set in loadCash in reception/p5-online-intake-post-op.js) */
 UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJ(v):tDay();
@@ -63,9 +63,9 @@ const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGe
 /* errors raised above show in the usual place: the callers already catch and show e.message */
 /* (4) typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */
 const UX8_F=/^(rc_|mv_|by_|xf_|py_|ae_|ac_|lo_|vf|pr_|ic_|ap_|st_|rf_|pc_|p2_|inv|ir_|ex_)/;
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,textarea,select')||t.type==='search'||t.type==='checkbox'&&!t.closest('.sheet'))return;
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,textarea,select')||t.type==='search'||t.type==='checkbox'&&!t.closest('.sheet'))return;
   if(t.closest('#uxAskSh,#lgSheet,.lgbox,#login'))return;if(/جست|search|filter|فیلتر/i.test((t.placeholder||'')+(t.id||'')+(t.className||'')))return;
   if(t.closest('.sheet:not([hidden])')||UX8_F.test(t.id||'')||t.closest('#viewFin,#viewInv,#viewLab,#viewAcc,#viewArc6'))UX8.dirty=true},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.sheet .btn.ghost,[id$="Cancel"],[id$="Close"]:not(#acClose)');if(t&&/انصراف|بستن|بی‌خیال|لغو/.test(t.textContent||''))setTimeout(()=>{if(!document.querySelector('.sheet:not([hidden]):not(#uxAskSh)'))UX8.dirty=false},0)},true);
-window.addEventListener('beforeunload',e=>{if(UX8.dirty&&ROLE){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(UX8.dirty&&ROLE){e.preventDefault();e.returnValue=''}});});
 /* (sendToDoctor: the half-filled form question is merged into surgery/roles-live-queue-reception.js) */

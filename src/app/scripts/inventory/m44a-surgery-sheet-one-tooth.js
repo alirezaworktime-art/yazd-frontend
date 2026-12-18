@@ -22,9 +22,9 @@ const spec=()=>{if(M.ci==='')return null;const c=cur();return {b:c?c.b:M.b.trim(
 {const _o=openImp;openImp=function(k,sid){const r=_o.apply(this,arguments);try{const m=(SURG&&SURG.imp[k])||{},f=m.f2;M.ci='';M.b='';M.sys='';M.d='';M.l='';
   if(f&&f.b){const i=cat().findIndex(c=>c.b===f.b&&(c.sys||'')===(f.sys||''));M.ci=i>=0?String(i):'m';M.b=f.b;M.sys=f.sys||'';M.d=f.d||'';M.l=f.l||''}ui()}catch(e){console.error('m44a open',e)}return r}}
 try{const _u=ex1ImpUI;ex1ImpUI=function(){const r=_u.apply(this,arguments);try{ui()}catch(e){}return r}}catch(e){console.error('m44a',e)}
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='m44cat'){M.ci=t.value;if(M.ci!=='m')M.b='';const c=cur();if(c){if(c.d&&M.d&&!c.d.includes(M.d))M.d='';M.l=''}ui()}});
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='m44cat'){M.ci=t.value;if(M.ci!=='m')M.b='';const c=cur();if(c){if(c.d&&M.d&&!c.d.includes(M.d))M.d='';M.l=''}ui()}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='m44b')M.b=t.value;else if(t.id==='m44d'){M.d=t.value;const c=cur();let LL=[];try{LL=(c&&catLens(c,toEn(M.d).trim()))||[]}catch(x){}$('m44lL').innerHTML=LL.map(x=>`<option value="${esc(x)}">`).join('')}else if(t.id==='m44l')M.l=t.value;else return;stock()});
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#ex1RepW [data-ex1rep]');if(t)setTimeout(()=>{try{ui()}catch(x){}},0)});
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#ex1RepW [data-ex1rep]');if(t)setTimeout(()=>{try{ui()}catch(x){}},0)});});
 {const _v=impSave;impSave=function(){let f=null;try{if(SURG&&IMPRS==='fail'&&Number(EX1_IMP.rep)===1){f=spec();if(f&&(!f.b||!f.d||!f.l)){const m=$('impMsg');m.className='msg err';m.textContent=!f.b?'برند فیکسچر دوم را بنویسید.':'قطر و طول فیکسچر دوم را وارد کنید (یا «همان برند و سایز فیکسچر اول»).';return}}}catch(e){f=null}
   const k=IMPK,r=_v.apply(this,arguments);try{const m=SURG&&SURG.imp[k];if(m&&$('impSheet').hidden){if(f&&m.rs==='fail'&&Number(m.rep)){m.f2=f;if(f.g){m.g1=m.g||'';m.g=f.g}}else{delete m.f2;delete m.g1}renderImps()}}catch(e){console.error('m44a save',e)}return r}}
 const f2Txt=f=>[f.b,f.sys].filter(Boolean).join(' ')+` · Ø${f.d} × L${f.l}`;

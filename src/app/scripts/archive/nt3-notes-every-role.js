@@ -26,14 +26,14 @@ async function nt3Load() { if (!ROLE || ROLE === 'lab') return; if (NT3.busy) { 
 function nt3Scan() { if (!ROLE || !FXW[ROLE]) return;
   document.querySelectorAll('.acts [data-file]').forEach(f => { const a = f.closest('.acts'); if (!a || a.closest('.sheet,button,#pfSheet') || a.querySelector('[data-nt3]')) return; const id = f.dataset.file; if (!id) return; a.insertAdjacentHTML('beforeend', nt3Btn(id, f.dataset.fname || '')) });
   nt3Load() }
-{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(nt3Scan, 250) }).observe(document.body, { childList: true, subtree: true }) }
+__onReady(()=>{{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(nt3Scan, 250) }).observe(document.body, { childList: true, subtree: true }) }});
 /* the notes sheet */
 function nt3Open(plan, name) { if (!plan) return;
   fxSheet('nt3Sheet', `<h3>توضیحات${name ? ' · ' + esc(name) : ''}</h3><p class="note">هر توضیح با نام نویسنده، زمان و کارتابلی که از آن نوشته شده. برای نوشتن «+ توضیح» را بزنید؛ کنار کادر متن، میکروفون برای گفتن هست.</p>
     ${pk3Panel(plan, PK3_STAGE[ROLE] || '', { name: name || '' })}<div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Sheet" style="flex:1">بستن</button></div>`);
   const sh = $('nt3Sheet'); if (sh && sh.nextElementSibling) document.body.appendChild(sh);
   const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; pk3Fill(sec, true) } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Open(t.dataset.nt3, t.dataset.ntn || '') }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Open(t.dataset.nt3, t.dataset.ntn || '') }, true);});
 /* the count follows a saved / edited / deleted note */
 { const _a = api; api = function (action, payload) { const r = _a.apply(this, arguments);
   try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; nt3Load() }).catch(() => { }) } catch (e) { } return r } }
@@ -42,9 +42,9 @@ try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
 { const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }
 function nt3Find() { fxSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
   <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
-{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
+__onReady(()=>{{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
   t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
     try { const r = await api('nt3', { op: 'find', q }); if (my !== seq) return; const L = r.items || [];
       box.innerHTML = L.length ? L.map(x => `<button type="button" class="nt3row" data-nt3="${esc(x.id)}" data-ntn="${esc(x.name)}"><b>${esc(x.name || '—')}</b><small>${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}</small></button>`).join('') : '<p class="note">بیماری با این مشخصات پیدا نشد.</p>' }
     catch (err) { if (my === seq) box.innerHTML = `<p class="msg err">${esc(err.message)}</p>` } }, 300) }) }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.htile[data-tile="nt3"]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Find() }, true);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.htile[data-tile="nt3"]'); if (!t) return; e.preventDefault(); e.stopPropagation(); nt3Find() }, true);});

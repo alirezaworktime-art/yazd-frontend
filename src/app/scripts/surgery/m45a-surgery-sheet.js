@@ -38,14 +38,14 @@ function dups(){const had={};(SURG.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss
     if(Number.isFinite(a)&&p>0&&Math.abs(d)>Math.max(0.3*p,5e6)){const self=this,args=arguments;
       return uxAsk({title:'هزینه‌ی جراحی با طرح فرق زیادی دارد',msg:`هزینه‌ی طرح ${fa(p)} تومان و هزینه‌ی کارهای انجام‌شده ${fa(a)} تومان است؛ ${fa(Math.abs(d))} تومان ${d>0?'بیشتر':'کمتر'} از طرح. اگر دندان‌ها و درمان‌های ثبت‌شده درست است ثبت کنید؛ اختلاف برای تسویه به مشاور می‌رود.`,ok:'درست است، ثبت شود',cancel:'برمی‌گردم و نگاه می‌کنم'}).then(y=>{if(!y)throw new Error('ثبت نشد؛ برگه را بازبینی کنید.');payload.m45ok=1;return _a.apply(self,args)})}}}catch(e){console.error('m45a amt',e)}
   const pr=_a.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(pr).then(()=>{try{localStorage.removeItem(SK(id))}catch(e){}}).catch(()=>{})}}catch(e){}return pr}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
   if(d.m45sut){SURG.sut=SURG.sut===d.m45sut?'':d.m45sut;SURG.dirty=true;try{if(SURG.sut)localStorage.setItem(SK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,sut:SURG.sut}));else localStorage.removeItem(SK(SURG.id))}catch(x){}
     const c=document.querySelector('#viewSurg [data-fu="suture"]');if(c&&SURG.sut){const want=SURG.sut==='non';if(c.checked!==want){c.checked=want;c.dispatchEvent(new Event('change',{bubbles:true}))}}sutUI();return}
   if(d.m45gd){gdOpen();return}
   if(d.m45j){GD.j=d.m45j;const i=$('m45GdA');GD.amt=i?num(i.value):GD.amt;const T=gdTar();if(T){const o=gdRow();if(!o||num(o.amt||'')===T*(gdJaw(o)==='B'?2:1)||!GD.amt)GD.amt=T*(GD.j==='B'?2:1)}gdDraw();return}
   if(t.id==='m45GdOk'){GD.amt=num($('m45GdA').value);gdSet(false);return}
   if(t.id==='m45GdDel'){gdSet(true);return}
-  if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});
+  if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});});
 /* the patient file shows the suture kind of each session */
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')];
     (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{if(!SUT[ss.sut])return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(el&&!el.querySelector('.m45s'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m45s">${SUT[ss.sut]}</p>`)})}}}catch(e){}return out}}

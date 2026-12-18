@@ -58,9 +58,9 @@ function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.
     <div class="btns"><button type="button" class="btn sm ghost" data-fipa="cash">+ نقد</button><button type="button" class="btn sm ghost" data-fipa="card">+ کارتخوان</button><button type="button" class="btn sm ghost" data-fipa="chq">+ چک</button></div>
     <label class="f full">توضیحات 1–3<input id="fi_note" value="${esc(v.note)}"></label></div></div>`}
 /* a new row typed in the fixed grid becomes a line */
-document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset||!t.dataset.xfnew)return;fiRead();const row=t.closest('tr'),svc=t.dataset.xfnew;
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset||!t.dataset.xfnew)return;fiRead();const row=t.closest('tr'),svc=t.dataset.xfnew;
   const pe=row.querySelector('[data-xfk="payee"]'),q=row.querySelector('[data-xfk="qty"]');const qty=Number(toEn(q.value))||0;if(!qty&&!pe.value)return;
-  FIN.inv.lines.push({svc,payee:pe.value,qty:qty||1,init:''});fiDraw()});
+  FIN.inv.lines.push({svc,payee:pe.value,qty:qty||1,init:''});fiDraw()});});
 /* day works («کار امروز») — reception, consultant, surgeon, accountant */
 async function xlWorkOpen(plan,name){await finCat();const C=FIN.cat,SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active);const j=await api('finXlWork',{plan,op:'list'});
   const s=mkSheet('xwSheet',`<h3>کار امروز · ${esc(name||'')}</h3><p class="note">خدمتی که در جلسه‌ای ثبت نمی‌شود (معاینه، کشیدن بخیه، خرید ژل، GBR 2، نسج…) را این‌جا بزنید؛ خودکار به فرم ثبت همان روز می‌رود.</p>
@@ -69,7 +69,7 @@ async function xlWorkOpen(plan,name){await finCat();const C=FIN.cat,SV=C.svc.fil
     <div class="msg" id="xwMsg"></div><div class="btns"><button class="btn" type="button" id="xwAdd" data-plan="${esc(plan)}">افزودن</button><button class="btn ghost" type="button" id="xwClose">بستن</button></div><div id="xwList"></div>`);
   s.hidden=false;xwList(j.works||[])}
 function xwList(W){$('xwList').innerHTML=W.length?`<table class="tbl"><thead><tr><th>خدمت</th><th>تعداد</th><th>پزشک</th><th>ثبت</th><th></th></tr></thead><tbody>${W.map(w=>`<tr><td>${esc(w.sname||'')}</td><td>${fa(w.qty)}</td><td>${esc(payeeN(w.doc)||'')}</td><td>${esc(w.by||'')}</td><td><button type="button" class="btn sm ghost" data-xwdel="${esc(w.id)}" data-plan="${esc(w.plan)}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">برای امروز کاری ثبت نشده.</p>'}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.xlwork!==undefined){try{$('pfSheet').hidden=true}catch(x){}try{$('sgDone').hidden=true}catch(x){}xlWorkOpen(t.dataset.xlwork,t.dataset.xwn);return}
   if(t.id==='xwClose'){$('xwSheet').hidden=true;return}
   if(t.id==='xwAdd'){const m=$('xwMsg');m.className='msg';m.textContent='';try{const j=await api('finXlWork',{plan:t.dataset.plan,op:'add',svc:$('xw_svc').value,doc:$('xw_doc').value,qty:$('xw_qty').value,init:$('xw_init').value,note:$('xw_note').value});xwList(j.works||[]);$('xw_qty').value='۱';$('xw_note').value='';toast('کار امروز ثبت شد و به فرم رفت.')}catch(err){m.className='msg err';m.textContent=err.message}return}
@@ -77,7 +77,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='xfGo'){finMsg('');xfOpen($('xf_q').value,parseJ($('xf_day').value.trim())||tDay()).catch(err=>finMsg(err.message,1));return}
   if(t.dataset.xfopen){xfOpenId(t.dataset.xfopen,t.dataset.xfday||tDay()).catch(err=>finMsg(err.message,1));return}
   if(t.id==='sdWork'&&SD){xlWorkOpen(SD.pid||(SD.rec&&SD.rec.id)||'',SD.rec&&SD.rec.h?SD.rec.h.name:'');return}
-  if(t.dataset.xtsave){xtSave(t.dataset.xtsave,t);return}});
+  if(t.dataset.xtsave){xtSave(t.dataset.xtsave,t);return}});});
 /* sheet «2» */
 FREND.xs2=async B=>{const p=FIN.per.xs2||(FIN.per.xs2=perRange('m'));const j=await api('finXlSheet',Object.assign({kind:'s2'},p));const on=j.svcs.filter(n=>j.rows.some(r=>r.c[n]));
   const cols=[{k:'day',l:'تاریخ',t:'d'},{k:'file',l:'شماره پرونده'},{k:'nid',l:'کد ملی'},{k:'name',l:'نام و نام خانوادگی'},{k:'phone',l:'شماره همراه'},{k:'doc',l:'نام پزشک'}].concat(on.map(n=>({k:'c:'+n,l:n,t:'n',v:r=>r.c[n]||''})),[{k:'total',l:'کل هزینه درمان',t:'m'},{k:'discC',l:'تخفیف سهم کلینیک',t:'m'},{k:'discD',l:'تخفیف سهم پزشک',t:'m'},{k:'remC',l:'مانده سهم کلینیک',t:'m'},{k:'parts',l:'فروش قطعات',t:'m'},{k:'prevD',l:'بدهکاری قبلی',t:'m'},{k:'prevC',l:'بستانکاری قبلی',t:'m'},{k:'cash',l:'پرداخت نقدی',t:'m'},{k:'chq',l:'جمع چکهای دریافتی',t:'m'},{k:'rem',l:'مانده نسیه',t:'m'},{k:'by',l:'ثبت'}]);

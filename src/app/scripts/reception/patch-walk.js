@@ -15,7 +15,7 @@ function renderPi() { const L = $('piList'); if (L && ROLE === 'staff') { const 
   L.innerHTML = R.length ? R.map(r => `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(r.name || '')}</div><div class="meta">${r.why}</div></div></div><div class="acts">${r.phone ? tel(r.phone) : ''}${r.act}</div></div>`).join('') : '<div class="empty">موردی نیست.</div>'; }
   try { l5RenderStaff(); } catch (e) { } try { f6RenderStaff(); } catch (e) { } }
 /* «برگرداندن انصراف» on a booking task that was closed by bookLost */
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button[data-bkundo]'); if (!t || t.disabled) return; e.preventDefault(); e.stopImmediatePropagation();
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button[data-bkundo]'); if (!t || t.disabled) return; e.preventDefault(); e.stopImmediatePropagation();
   t.disabled = true; try { await api('bookUndo', { id: t.dataset.bkundo }); toast('انصراف برگردانده شد؛ بیمار دوباره در صف نوبت‌دهی است.'); pollQ(true); } catch (err) { toast(err.message); } finally { t.disabled = false; } }, true);
 /* after a referral from a card, refresh the open file / calendar too */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tosurg]'); if (!t) return; setTimeout(() => { try { if (PF && !$('pfSheet').hidden) refreshFile(); } catch (x) { } try { if (!$('viewCal').hidden) loadCal(); } catch (x) { } }, 1200); });
@@ -27,5 +27,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   ['set_surgpw','set_invpw','set_labpw','set_mgrpw'].forEach(id=>{const i=$(id);if(!i)return;const h8=ro||id!=='set_mgrpw';const l=i.closest('label');if(l)l.hidden=h8;const n=$(id+'N');if(n)n.hidden=h8});
   const sv=$('sSave');if(sv)sv.hidden=ro;
   let n=$('sRoNote');if(!n){n=document.createElement('p');n.id='sRoNote';n.className='msg';sh.querySelector('.in h3').after(n)}
-  n.hidden=!ro;n.textContent=ro?'تنظیمات برای پزشک فقط خواندنی است. قالب نسخه و دستورات بعد از جراحی را از بخش «نسخه‌ها» ویرایش کنید.':''});
+  n.hidden=!ro;n.textContent=ro?'تنظیمات برای پزشک فقط خواندنی است. قالب نسخه و دستورات بعد از جراحی را از بخش «نسخه‌ها» ویرایش کنید.':''});});
 

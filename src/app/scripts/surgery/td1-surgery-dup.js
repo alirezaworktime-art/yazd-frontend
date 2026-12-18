@@ -14,14 +14,14 @@ const TD1_DUPRE = /احتمالاً دوباره ثبت می‌شود/;
 { const _r = renderFile; renderFile = function () { const out = _r.apply(this, arguments); try { if (ROLE === 'manager' && PF && PF.j) { const sg = PF.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
   if (S.length >= 2 && !sg.arc && a && !a.querySelector('[data-td1drop]')) { const f = a.querySelector('[data-m43bfix]') || a.querySelector('#pfClose'), h = `<button class="btn sm ghost danger" type="button" data-td1drop="${esc(PF.id)}" data-n="${S.length}">حذف جلسه‌ی تکراری</button>`;
     if (f) f.insertAdjacentHTML(f.id === 'pfClose' ? 'beforebegin' : 'afterend', h); else a.insertAdjacentHTML('beforeend', h) } } } catch (e) { console.error('td1 drop btn', e) } return out } }
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-td1drop]'); if (!t || t.disabled) return; e.preventDefault();
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-td1drop]'); if (!t || t.disabled) return; e.preventDefault();
   const id = t.dataset.td1drop, n = Number(t.dataset.n) || 0, S = ((PF && PF.j && PF.j.surg) || {}).sessions || [], L = S[n - 1] || {}, P = S[n - 2] || {};
   const day = x => { try { return x.jalali || jt(x.at) } catch (er) { return '' } };
   const why = await uxPrompt(`دلیل حذف جلسه‌ی ${fa(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
   if (!(await uxConfirm(`جلسه‌ی ${fa(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
   t.disabled = true; try { await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } }
-  catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });
+  catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { surgDrop: 'حذف جلسه‌ی تکراری جراحی (مدیر)' }) } catch (e) { }
 /* (3) item 8: a session with an assistant doctor but no unit of theirs (no «قلم پزشک» mark) is booked to the surgeon in
    accounting — said in the review before recording it (implants, All on X, overdenture and subperiosteal always stay with the surgeon) */
@@ -32,7 +32,7 @@ function td1AsstMiss(ses) { try { if (!ses) return ''; const S = ses.s || {}, by
   return [...A].filter(a => !used.has(a)).join('، ') } catch (e) { return '' } }
 function td1AsstWarnHTML(ses) { const a = td1AsstMiss(ses); return a ? `<p class="msg warn td1aw">⚠ برای پزشک دستیار «${esc(a)}» هیچ کاری با «قلم پزشک» زده نشده است؛ کارهای بدون قلم در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر دستیار کاری انجام داده، «برگشت» را بزنید و با قلم پزشک دندان‌های او را بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
 /* (4) item 8, the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
   l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که با «قلم پزشک» زده شده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1Rs'); if (!t || t.disabled) return; e.preventDefault(); t.disabled = true;
   try { const d = await api('td1Reshare', { op: 'dry' }, { timeout: 120000 });
@@ -40,4 +40,4 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     if (!(await uxConfirm(`${fa(d.change)} روز جراحی (از ${fa(d.days)} روز) سهم پزشک دیگری می‌گیرد و فاکتور خودکارش دوباره ساخته می‌شود.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و دست نمی‌خورد (حسابدار بررسی کند).` : '') + ' انجام شود؟', 'بازسازی', false, 'سهم پزشکان'))) return;
     const r = await api('td1Reshare', { op: 'run', by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر' }, { timeout: 300000 });
     alertMsg(`${fa(r.done)} روز بازسازی شد.` + (r.failed ? ` ${fa(r.failed)} روز انجام نشد.` : '') + (r.human ? ` ${fa(r.human)} روز فاکتور دستی دارد (حسابدار بررسی کند).` : '')) }
-  catch (er) { alertMsg('انجام نشد: ' + er.message) } finally { t.disabled = false } });
+  catch (er) { alertMsg('انجام نشد: ' + er.message) } finally { t.disabled = false } });});

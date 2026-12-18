@@ -7,4 +7,4 @@ async function lf3Check(){if(LF3.shown||LF3.busy||!navigator.onLine)return;LF3.b
 function lf3Show(){if(LF3.shown)return;LF3.shown=true;const d=document.createElement('div');d.id='lf3Bar';d.className='lf3bar';d.setAttribute('role','status');
   d.innerHTML='<span>نسخه‌ی تازه‌ی سایت آمده است. برای استفاده از تغییرها صفحه را تازه کنید (کار ذخیره‌نشده را اول ذخیره کنید).</span><button type="button" class="btn sm" id="lf3Go">تازه کردن</button><button type="button" class="btn sm ghost" id="lf3No" aria-label="بستن">بعداً</button>';
   document.body.appendChild(d);$('lf3Go').onclick=()=>location.reload();$('lf3No').onclick=()=>{d.remove()}}
-lf3Check();setInterval(()=>{if(!document.hidden)lf3Check()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lf3Check()});
+__onReady(()=>{lf3Check();setInterval(()=>{if(!document.hidden)lf3Check()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lf3Check()});});

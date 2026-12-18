@@ -26,10 +26,10 @@ TILE_HD.staff.surg='نوبت‌دهی';TILE_HD.staff.bkd='نوبت‌های دا
 (function(){const _g=goTile;goTile=function(k){const r=_g.apply(this,arguments);try{if(ROLE==='staff'&&TILE==='bkd'){bkdLoad(true);bkdRender()}}catch(e){}return r}})();
 /* the prosthesis doctor's day view (today only the referred appointments): merged into prosthesis loadPday */
 /* tileHead (reception «نوبت‌دهی» buttons): merged into the archive tileHead */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bkm],#bkmX,[data-apref],[data-bkdf],[data-bkdre]');if(!t)return;
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bkm],#bkmX,[data-apref],[data-bkdf],[data-bkdre]');if(!t)return;
   if(t.dataset.bkm){bkOpen(t.dataset.bkm);return}
   if(t.id==='bkmX'){$('bkmSheet').hidden=true;return}
   if(t.dataset.apref){e.stopPropagation();apRef(t.dataset.apref,t.dataset.apop,t.dataset.plan,t);return}
   if(t.dataset.bkdf){BKD.f=t.dataset.bkdf;bkdRender();return}
-  if(t.dataset.bkdre){bkdLoad(true);return}},true);
+  if(t.dataset.bkdre){bkdLoad(true);return}},true);});
 

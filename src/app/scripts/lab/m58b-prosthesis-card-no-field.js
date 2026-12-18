@@ -2,8 +2,8 @@
 /* ---------- m58b (owner, 2026-11-20): «سفارش لابراتوار» from the prosthesis card — no field of the work order is mandatory ---------- */
 var M58L='';
 (function(){const _o=openFile;openFile=function(){M58L='';return _o.apply(this,arguments)}})();
-window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;e.stopImmediatePropagation();const id=t.dataset.m58lab;
-  await l3OpenLab(id,t.dataset.m58n||'',t.dataset.aid||'');if(PF&&PF.id===id&&LO){M58L=id;try{renderFile()}catch(x){}}},true);
+__onReady(()=>{window.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;e.stopImmediatePropagation();const id=t.dataset.m58lab;
+  await l3OpenLab(id,t.dataset.m58n||'',t.dataset.aid||'');if(PF&&PF.id===id&&LO){M58L=id;try{renderFile()}catch(x){}}},true);});
 /* no auto-open of the پایه / پونتیک chart for this order */
 (function(){const _o=openPmap;openPmap=async function(id){if(M58L&&M58L===id&&LO&&PF&&PF.id===id)return;return _o.apply(this,arguments)}})();
 async function m58Send(t){const m=$('loMsg');try{loRead()}catch(e){}

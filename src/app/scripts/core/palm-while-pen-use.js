@@ -4,7 +4,7 @@ const m21Pad = t => t && t.id && M21.ids.includes(t.id) ? t : null;
 const m21Open = () => M21.ids.some(id => { const c = document.getElementById(id); return c && c.isConnected && c.getClientRects().length > 0 });
 const m21PenNear = () => Date.now() - M21.pen < 10000;
 const m21Cls = () => { const on = m21Open(); if (document.documentElement.classList.contains('m21pen') !== on) document.documentElement.classList.toggle('m21pen', on); return on };
-['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave', 'pointerout', 'lostpointercapture'].forEach(type => document.addEventListener(type, e => {
+__onReady(()=>{['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave', 'pointerout', 'lostpointercapture'].forEach(type => document.addEventListener(type, e => {
   if (e.pointerType === 'pen') M21.pen = Date.now();
   if (type === 'pointerdown') m21Cls();
   const cv = m21Pad(e.target); if (!cv) { return }
@@ -22,4 +22,4 @@ const m21Cls = () => { const on = m21Open(); if (document.documentElement.classL
 /* no page scroll from the palm while writing */
 document.addEventListener('touchmove', e => { if (!(M21.act || m21PenNear())) return; if (!m21Open()) return; const t = e.target, inPad = !!m21Pad(t); if (!inPad && !M21.act && t && t.closest && t.closest('input,textarea,select')) return; if (e.cancelable) e.preventDefault() }, { passive: false, capture: true });
 document.addEventListener('touchstart', e => { if (m21Pad(e.target) && e.cancelable) e.preventDefault() }, { passive: false, capture: true });
-['selectstart', 'contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, e => { if (!m21Open()) return; const t = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target; if (t && t.closest && t.closest('input,textarea,[contenteditable]')) return; if (type === 'contextmenu' && !(m21Pad(t) || M21.act || m21PenNear())) return; e.preventDefault() }, true));
+['selectstart', 'contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, e => { if (!m21Open()) return; const t = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target; if (t && t.closest && t.closest('input,textarea,[contenteditable]')) return; if (type === 'contextmenu' && !(m21Pad(t) || M21.act || m21PenNear())) return; e.preventDefault() }, true));});

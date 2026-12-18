@@ -62,12 +62,12 @@ function rcmLayout() { const s = $('pcSheet'); if (!s || s.hidden || !PC) return
 const rcmCt = i => (PC && PC.cts && PC.cts[i]) || (PC && PC.ctype) || '';
 { const _r = pcRender; pcRender = function () { const r = _r.apply(this, arguments); try { rcmLayout() } catch (e) { console.error('rcm1 layout', e) } return r } }
 { const _p = pl11Part; pl11Part = function () { const r = _p.apply(this, arguments); try { rcmLayout() } catch (e) { } return r } }
-document.addEventListener('change', e => { const t = e.target; if (!t || !PC || !t.dataset || t.dataset.rcmct === undefined) return; PC.cts = PC.cts || {}; PC.cts[+t.dataset.rcmct] = t.value });
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !PC || !t.dataset || t.dataset.rcmct === undefined) return; PC.cts = PC.cts || {}; PC.cts[+t.dataset.rcmct] = t.value });
 /* the kind chips set every cheque; a cheque removed / added keeps the others' kinds */
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !PC) return;
   if (t.dataset.pcct !== undefined) { PC.cts = {}; setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }
   if (t.dataset.m12x !== undefined) { const k = +t.dataset.m12x, o = PC.cts || {}, n = {}; Object.keys(o).forEach(i => { const j = +i; if (j < k) n[j] = o[i]; else if (j > k) n[j - 1] = o[i] }); PC.cts = n }
-  if (t.dataset.pcpos !== undefined || t.dataset.m12add !== undefined) setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }, true);
+  if (t.dataset.pcpos !== undefined || t.dataset.m12add !== undefined) setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }, true);});
 { const _a = api; api = function (action, payload, opt) { try { if (action === 'payAdd' && PC && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && /^cq-/.test(payload.pid || '')) { const i = Number(String(payload.pid).replace(/^.*-[sp](\d+)$/, '$1')); if (Number.isFinite(i)) { const v = rcmCt(i); if (v) payload.pay.ctype = v } } } catch (e) { } return _a.apply(this, arguments) } }
 
 /* ---- the sheet: 6, 4, 9, 8 and the joint button (reception) ---- */
@@ -107,7 +107,7 @@ function rcmDiffHTML(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle
     <p class="note">طبق طرح ${fa(Number(sg.planned) || 0)} · ثبت‌شده در روز جراحی ${fa(Number(sg.actual) || 0)}${Number(sg.settledDiff) ? ` · قبلاً تسویه‌شده ${fa(Number(sg.settledDiff))}` : ''}</p>
     ${L.length ? `<span class="note">بابت:</span><ul class="rcmwhy">${L.join('')}</ul>` : ''}${warn}
     <div class="btns"><button type="button" class="btn sm" data-settle="${esc(j.id)}" data-rcmset="1">${d > 0 ? 'تسویه‌ی اختلاف (دریافت نقد / چک یا بخشش)' : 'تسویه‌ی اختلاف (از مانده کم شود یا برگشت پول)'}</button></div></div>` }
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rcmset]'); if (!t) return; const s = $('pcSheet'); if (s) s.hidden = true; PC = null }, true);
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rcmset]'); if (!t) return; const s = $('pcSheet'); if (s) s.hidden = true; PC = null }, true);});
 
 /* 8: re-implant tariff per tooth */
 function rcmRedoL(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const im = ss.imp || {}, sel = ((ss.s || {}).imp || {}).sel, has = k => Array.isArray(sel) ? sel.includes(k) : !!(sel && sel[k]);
@@ -118,13 +118,13 @@ function rcmRedoHTML(j) { const L = rcmRedoL(j); if (!L.length) return ''; const
       <div class="seg" role="group" aria-label="رایگان یا دریافت"><button type="button" data-rcmrf="0" aria-pressed="${!x.rp}"${ed ? '' : ' disabled'}>رایگان</button><button type="button" data-rcmrf="1" aria-pressed="${!!x.rp}"${ed ? '' : ' disabled'}>دریافت شود</button></div>
       <label class="f">مبلغ (تومان)<input class="price" inputmode="numeric" data-rcmrp value="${x.rp ? fmtInput(String(x.rp)) : '0'}"${ed && x.rp ? '' : ' disabled'}></label>
       ${ed ? '<button type="button" class="btn sm" data-rcmrs>ثبت مبلغ</button>' : '<small class="note">فقط همان روز جراحی؛ بعد از آن با مدیر.</small>'}</div>` }).join('')}<div class="msg" id="rcmRMsg"></div></div>` }
-window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const row = t.closest('[data-rcmr]'); if (!row) return;
+__onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const row = t.closest('[data-rcmr]'); if (!row) return;
   if (t.dataset.rcmrf !== undefined) { e.preventDefault(); row.querySelectorAll('[data-rcmrf]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = row.querySelector('[data-rcmrp]'); if (i) { i.disabled = t.dataset.rcmrf === '0'; if (i.disabled) i.value = '0'; else { if (!rcmN(i.value)) i.value = ''; i.focus() } } return }
   if (t.dataset.rcmrs !== undefined) { e.preventDefault(); const [n, k] = row.dataset.rcmr.split('|'), m = $('rcmRMsg'), free = row.querySelector('[data-rcmrf="0"]').getAttribute('aria-pressed') === 'true', rp = free ? 0 : rcmN(row.querySelector('[data-rcmrp]').value);
     if (!free && !rp) { m.className = 'msg err'; m.textContent = 'مبلغ را بنویسید یا «رایگان» را بزنید.'; return }
     const id = RCM.id, delta = rcmRedoDelta(Number(n), k, rp); if (delta === null) { m.className = 'msg err'; m.textContent = 'هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را دوباره باز کنید.'; return }
     t.disabled = true; try { const r = await api('rcmRedo', { id, n: Number(n), k, rp, delta, by: rcmWho(), sendId: uuid() }); m.className = 'msg ok'; m.textContent = r.same ? 'مبلغ همان بود؛ تغییری نکرد.' : `مبلغ کاشت مجدد دندان ${k}: ${rp ? fa(rp) + ' تومان' : 'رایگان'} — در هزینه‌ی پرونده نشست.`; toast(m.textContent);
-      try { delete PL10_GET[id] } catch (x) { } pollQ(true); setTimeout(() => rcmReopen(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);
+      try { delete PL10_GET[id] } catch (x) { } pollQ(true); setTimeout(() => rcmReopen(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);});
 /* the change of the surgery-day cost when one re-implant tariff changes: the same formula as the surgery day (surgActual, 5% cash discount) */
 function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1.find(s => Number(s.n) === n); if (!x || !x.imp || !x.imp[k]) return null; x.imp[k].rp = String(rp);
   const c = S => { const a0 = surgActual(rec, S); return Math.round(cl15Net(rec, a0)) }; const d = c(S1) - c(S0); return Number.isFinite(d) ? d : null } catch (e) { return null } }
@@ -146,7 +146,7 @@ function rcmHistHTML(j) { const P = (j.pays || []).filter(p => p.st !== 'del'), 
 
 /* ---- 1. joint settlement with another file ---- */
 let RJ = null;
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !RCM.j) return; e.preventDefault(); rcmJOpen(RCM.j) });
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !RCM.j) return; e.preventDefault(); rcmJOpen(RCM.j) });});
 function rcmJOpen(j) { RJ = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof CPS !== 'undefined' && CPS.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
   const s = mkSheet('rcmJSheet', `<h3>تسویه‌ی هم‌زمان دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(RJ.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده یا موبایل پیدا کنید.</p>
     <div class="fields"><label class="f">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
@@ -154,7 +154,7 @@ function rcmJOpen(j) { RJ = { a: { id: j.id, name: ((j.data || {}).h || {}).name
     <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
   s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
 let RJ_T = 0;
-document.addEventListener('input', e => { const t = e.target; if (!t || !RJ) return;
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !RJ) return;
   if (t.id === 'rjQ') { clearTimeout(RJ_T); RJ_T = setTimeout(() => rcmJFind(t.value), 250); return }
   const d = t.dataset || {};
   if (d.rjam !== undefined) { const r = RJ.rows[+d.rjam]; if (r) { r.amount = rcmN(t.value); r.man = false; rcmJAuto(); rcmJShares() } return }
@@ -164,11 +164,11 @@ document.addEventListener('input', e => { const t = e.target; if (!t || !RJ) ret
   if (t.id === 'rjPeO') RJ.peo = t.value });
 document.addEventListener('change', e => { const t = e.target; if (!t || !RJ) return; const d = t.dataset || {};
   if (d.rjct !== undefined) { const r = RJ.rows[+d.rjct]; if (r) r.ctype = t.value; return }
-  if (d.rjbk !== undefined) { const r = RJ.rows[+d.rjbk]; if (r) { r.bank = t.value; RJ.bank = t.value; try { CPS.set('bank', t.value) } catch (x) { } } return } });
+  if (d.rjbk !== undefined) { const r = RJ.rows[+d.rjbk]; if (r) { r.bank = t.value; RJ.bank = t.value; try { CPS.set('bank', t.value) } catch (x) { } } return } });});
 async function rcmJFind(q) { const box = $('rjFound'); if (!box || !RJ) return; q = String(q || '').trim(); if (q.length < 2) { box.innerHTML = ''; return }
   let L = []; try { L = (await api('rcmJoint', { op: 'find', q, ids: [RJ.a.id, RJ.a.id] })).items || [] } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   box.innerHTML = L.length ? L.map(x => `<button type="button" class="item rjpick" data-rjpick="${esc(x.id)}" data-rjn="${esc(x.name)}"><span class="nm">${esc(x.name || '—')}</span><span class="meta">${x.file ? 'پرونده ' + esc(faD(x.file)) : ''}${x.phone ? ' · ' + esc(faD(x.phone)) : ''}</span></button>`).join('') : '<div class="empty">پرونده‌ی تأییدشده‌ای با این مشخصات نیست.</div>' }
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !RJ) return; const d = t.dataset;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !RJ) return; const d = t.dataset;
   if (t.id === 'rjClose') { $('rcmJSheet').hidden = true; RJ = null; return }
   if (d.rjpick) { RJ.b = { id: d.rjpick, name: d.rjn || '' }; $('rjFound').innerHTML = ''; $('rjQ').value = RJ.b.name; await rcmJBal(); return }
   if (d.rjpos !== undefined) { RJ.via = posPick(t, 'rjpos'); const w = document.querySelector('[data-fin1w="rjacct"]'); if (w) w.hidden = RJ.via !== 'xfer'; return }
@@ -176,7 +176,7 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
   if (d.rjpe !== undefined) { RJ.payee = fin1Pick(t, 'rjpe'); const w = $('rjPeW'); if (w) w.hidden = RJ.payee !== '*'; return }
   if (d.rjadd !== undefined) { const last = RJ.rows.filter(r => r.kind === 'chq').pop(), iso = last && parseJ(last.due || ''); RJ.rows.push({ kind: 'chq', amount: 0, sa: 0, man: false, due: iso ? jDay(jAddM(iso, 1)) : '', no: '', bank: (last && last.bank) || RJ.bank || BANKS[0], ctype: (last && last.ctype) || '' }); rcmJDraw(); return }
   if (d.rjx !== undefined) { RJ.rows.splice(+d.rjx, 1); rcmJAuto(); rcmJDraw(); return }
-  if (t.id === 'rjSave') { await rcmJSave(t); return } });
+  if (t.id === 'rjSave') { await rcmJSave(t); return } });});
 async function rcmJBal() { const m = $('rjMsg'); try { const r = await api('rcmJoint', { op: 'bal', ids: [RJ.a.id, RJ.b.id] }); RJ.files = r.files; if (!RJ.rows.length) RJ.rows.push({ kind: 'cash', amount: 0, sa: 0, man: false }); rcmJDraw(); m.className = 'msg'; m.textContent = '' } catch (err) { m.className = 'msg err'; m.textContent = err.message } }
 const rcmJRest = f => Math.max(0, Number(f && f.rest) || 0);
 /* default shares: the first file's rest first, the rest to the second file; a share typed by hand stays */
@@ -216,4 +216,4 @@ async function rcmJSave(btn) { const m = $('rjMsg'), bad = x => { m.className = 
     const tx = `${fa(r.n || 0)} سهم در دو پرونده ثبت شد.` + (r.dup ? ` ${fa(r.dup)} سهم قبلاً ثبت شده بود و تکرار نشد.` : ''); toast(tx); const ida = RJ.a.id; $('rcmJSheet').hidden = true; RJ = null; try { delete PL10_GET[ida] } catch (x) { } pollQ(true); if (PC && PC.id === ida) rcmReopen(ida) }
   catch (err) { bad(err.message); btn.disabled = false } }
 /* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
-document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof M50 === 'undefined' || !M50) return; const c = M50.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });});

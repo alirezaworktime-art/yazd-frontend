@@ -13,12 +13,12 @@ function q5Block(){const g=q5Get(),ro=!q5Can(),on=j=>g.j==='B'||g.j===j,chip=(v,
     <p class="note q5sum">${q5Txt(F.h)?'<b class="q5kv">'+esc(q5Txt(F.h))+'</b>':''}</p></section>`}
 function q5Mount(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const tc=$('totalsCard');if(!tc)return;const old=$('q5Card');if(old)old.outerHTML=q5Block();else tc.insertAdjacentHTML('beforebegin',q5Block())}catch(e){}}
 {const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);q5Mount();return r}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-q5j],[data-q5t]');if(!t||!F||!F.h||t.disabled)return;e.preventDefault();const g=q5Get();
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-q5j],[data-q5t]');if(!t||!F||!F.h||t.disabled)return;e.preventDefault();const g=q5Get();
   if(t.dataset.q5j!==undefined){g.j=Q5_J[t.dataset.q5j]?t.dataset.q5j:'';g.t=g.t.filter(k=>g.j==='B'||k[0]===g.j);if(!g.j){g.t=[];g.note=''}
     if(ROLE==='consultant'&&F.pay){F.pay.sgdj=g.j;if(g.j&&!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}if(!g.j)F.pay.sgda=''}}
   else{const k=t.dataset.q5t;const i=g.t.indexOf(k);if(i>=0)g.t.splice(i,1);else g.t.push(k)}
   touch();q5Mount();try{recalc()}catch(x){}},true);
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.h){q5Get().note=e.target.value.slice(0,200);touch();const s=document.querySelector('#q5Card .q5sum');if(s)s.innerHTML=q5Txt(F.h)?'<b class="q5kv">'+esc(q5Txt(F.h))+'</b>':''}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.h){q5Get().note=e.target.value.slice(0,200);touch();const s=document.querySelector('#q5Card .q5sum');if(s)s.innerHTML=q5Txt(F.h)?'<b class="q5kv">'+esc(q5Txt(F.h))+'</b>':''}});});
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 {const _o=openForm;openForm=function(){const r=_o.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}}
 /* patient file head + surgery-day meta */

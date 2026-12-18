@@ -17,11 +17,11 @@ function tick(){let d=document.getElementById('m41Dock');const row=find();let sh
   const s=B.map(b=>b.className+'|'+b.textContent.trim()+'|'+b.disabled).join('~');
   if(s!==sig||cur!==row){sig=s;cur=row;d.innerHTML=B.map((b,i)=>`<button type="button" class="${esc(b.className)}" data-m41i="${i}"${b.disabled?' disabled':''}>${esc(b.textContent.trim())}</button>`).join('')}
   d.hidden=false;document.body.classList.add('m41dock')}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();
-  const b=[...cur.querySelectorAll('button')].filter(x=>x.offsetParent!==null)[Number(t.dataset.m41i)];if(b&&!b.disabled)b.click();setTimeout(tick,60)});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();
+  const b=[...cur.querySelectorAll('button')].filter(x=>x.offsetParent!==null)[Number(t.dataset.m41i)];if(b&&!b.disabled)b.click();setTimeout(tick,60)});});
 let T=0;const later=()=>{clearTimeout(T);T=setTimeout(()=>{try{tick()}catch(e){console.error('m41',e)}},80)};
-addEventListener('scroll',later,{passive:true});addEventListener('resize',later);
+__onReady(()=>{addEventListener('scroll',later,{passive:true});addEventListener('resize',later);});
 const start=()=>{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});later()};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+__onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();});
 window.m41={tick};
 })();

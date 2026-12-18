@@ -5,7 +5,7 @@
    A focused note box shows a microphone button in its top-left corner (or Alt+M): press = listen, press again (or leave the box) = stop;
    each finished sentence is put at the cursor. Hidden where it cannot work (no microphone API, no secure page, the old Android app shell,
    a copy of the site that does not serve /stt/). */
-(function(){
+__onReady(()=>{(function(){
   'use strict';
   var LIB='/stt/vosk-0.0.8.js', MODEL='/stt/fa-0.42.tar.gz', MB=53, KEY='stt1.fa-0.42', OKK='stt1.ok';
   var AC=window.AudioContext||window.webkitAudioContext;
@@ -268,4 +268,4 @@
   });
   doc.addEventListener('visibilitychange',function(){if(doc.hidden&&sess)stop(true)});
   window.addEventListener('pagehide',function(){if(sess)stop(false)});
-})();
+})();});

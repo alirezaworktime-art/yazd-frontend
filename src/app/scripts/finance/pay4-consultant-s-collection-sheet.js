@@ -7,12 +7,12 @@ function p4Mode(dep){if(PC){PC.dep=!!dep;document.querySelectorAll('#p4Mode .chi
   const sv=$('pcSave');if(sv)sv.textContent=PC.dep?'ثبت بیعانه':'ثبت دریافت‌ها در پرونده';const m=$('pcMsg');if(m){m.className='msg';m.textContent=PC.dep?'بیعانه به حساب پارت جراحی ثبت می‌شود؛ مانده‌ی نقد و چک‌ها را بعداً از «پرداخت‌ها»ی پرونده‌ی بیمار بگیرید.':''}}
   const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(PC&&PC.chq&&PC.chq.length)}
 (function(){const _o=openPostConfirm;openPostConfirm=function(snap){const r=_o.apply(this,arguments);try{if(PC){PC.dep=false;const f=$('pcSheet').querySelector('.fields');if(f&&!$('p4Mode'))f.insertAdjacentHTML('beforebegin','<div class="chips" id="p4Mode" style="margin:6px 0"><button type="button" class="chip" data-p4mode="full" aria-pressed="true">دریافت کامل</button><button type="button" class="chip" data-p4mode="dep" aria-pressed="false">فقط بیعانه</button></div>')}}catch(e){}return r}})();
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.p4mode&&PC){e.stopImmediatePropagation();p4Mode(t.dataset.p4mode==='dep');return}
   if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&PC&&PC.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=num(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!PC.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}
     t.disabled=true;try{const q=await api('payAdd',{id:PC.id,pid:'dep-'+PC.id.slice(0,36)+'-'+PC.k,pay:{kind:posKind(PC.via),pos:posId(PC.via),part:'s',amount:a,by:ROLE_LBL[ROLE],note:'بیعانه',acct:PC.via==='xfer'?PC.acct||'':''}});
       m.className='msg ok';m.textContent=(q&&q.dup?'این بیعانه قبلاً ثبت شده بود.':'بیعانه‌ی '+fa(a)+' تومان در پرونده ثبت شد.');toast(m.textContent);setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;PC=null},800)}
-    catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
+    catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);});
 

@@ -38,7 +38,7 @@ function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='
   if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
   el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}
 const AST_L={done:'انجام شد',noshow:'نیامد',cancel:'نوبت لغو شد'};
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const aid=t.dataset.aid,st=t.dataset.ast;t.disabled=true;
   try{const rj=await api('apptSet',{aid,st});toastUndo(AST_L[st]||'ثبت شد',async()=>{if(rj&&rj.ev)await api('evUndo',{eid:rj.ev,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]||''});else await api('apptSet',{aid,st:'set'});pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile();try{if(!$('viewCal').hidden)loadCal()}catch(x){}});
     try{if(!$('viewCal').hidden)await loadCal()}catch(x){}pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
@@ -47,13 +47,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   try{await api('bookLost',{id,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]});toastUndo('انصراف ثبت شد و به بایگانی رفت.',async()=>{await api('bookUndo',{id});pollQ(true)});pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-tdone]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const id=t.dataset.tdone;t.disabled=true;
-  try{await api('taskDone',{id,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]});const x=(typeof TASKS!=='undefined'?TASKS:[]).find(v=>v.id===id);if(x){x.done=1;try{renderTasks()}catch(y){}}toastUndo('انجام شد.',async()=>{await api('taskDone',{id,undo:1});if(x){x.done=0;try{renderTasks()}catch(y){}}pollQ(true)});pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
+  try{await api('taskDone',{id,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]});const x=(typeof TASKS!=='undefined'?TASKS:[]).find(v=>v.id===id);if(x){x.done=1;try{renderTasks()}catch(y){}}toastUndo('انجام شد.',async()=>{await api('taskDone',{id,undo:1});if(x){x.done=0;try{renderTasks()}catch(y){}}pollQ(true)});pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);});
 /* 4. one tap: prescription + discharge */
 let RX_DIS='';
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;RX_DIS=t.dataset.sdall;rxOpen(t.dataset.sdall,t.dataset.sdn)},true);
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;RX_DIS=t.dataset.sdall;rxOpen(t.dataset.sdall,t.dataset.sdn)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!RX_DIS||!RX.give||RX.give.pid!==RX_DIS)return;const pid=RX_DIS;
   setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=SDC[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});RX_DIS='';delete SDC[pid];toast('تحویل نسخه ثبت شد و بیمار ترخیص شد.');rcpDone('rxSheet');pollQ(true)}catch(err){RX_DIS='';const mm=$('rxMsg');if(mm){mm.className='msg err';mm.textContent='تحویل نسخه ثبت شد ولی ترخیص انجام نشد: '+err.message}else toast(err.message,1)}return}
-    if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});
+    if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});});
 /* 5. tomorrow's reminders on one sheet */
 function remSheet(){const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time).sort((a,b)=>a.time<b.time?-1:1);
   const nums=tm.filter(a=>a.phone).map(a=>toEn(a.phone));
@@ -61,20 +61,20 @@ function remSheet(){const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st=
     <div class="list" id="remL">${tm.map(a=>{const sms=a.phone?smsLink(a.phone,apptMsg(a)):'';return `<div class="rmrow${a.sms?' ok':''}"><span class="tm">${faD(a.time)}</span><span class="nm">${esc(a.name)}<small>${esc(AKL[a.kind]||'')}</small></span>${sms?`<a class="btn sm${a.sms?' ghost':''}" href="${sms}" data-asms="${esc(a.id)}">${a.sms?'دوباره':'پیامک'}</a>`:'<span class="pill settle">بدون شماره</span>'}</div>`}).join('')||'<div class="empty">برای فردا نوبتی نیست.</div>'}</div>
     <div class="btns" style="flex-wrap:wrap">${nums.length?`<button class="btn ghost" type="button" id="remCopy">کپی همه‌ی شماره‌ها</button><button class="btn ghost" type="button" id="remAll">علامت «فرستاده شد» برای همه</button>`:''}<button class="btn ghost" type="button" id="remClose">بستن</button></div>`);
   s.hidden=false;s.dataset.nums=nums.join(',')}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-remgo')){e.preventDefault();e.stopImmediatePropagation();remSheet();return}
   if(t.id==='remClose'){$('remSheet').hidden=true;return}
   if(t.id==='remCopy'){try{await navigator.clipboard.writeText($('remSheet').dataset.nums.split(',').join('\n'));toast('شماره‌ها کپی شد.')}catch(x){toast('کپی ممکن نشد.',1)}return}
   if(t.id==='remAll'){t.disabled=true;const td=tDay(),tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'&&a.time&&!a.sms&&a.phone);let bad=0,er='';for(const a of tm){try{await api('apptSet',{aid:a.id,sms:1})}catch(x){bad++;er=x.message}}pollQ(true);if(bad){t.disabled=false;toast('علامت '+fa(bad)+' نوبت ثبت نشد: '+er,1);return}toast('همه علامت خوردند.');rcpDone('remSheet')}},true);
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#remL a[data-asms]');if(a){const r=a.closest('.rmrow');if(r)r.classList.add('ok')}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#remL a[data-asms]');if(a){const r=a.closest('.rmrow');if(r)r.classList.add('ok')}});});
 /* 6. sound + browser notification when new work arrives */
 let MQ_N=-1;const SND=()=>{try{return localStorage.getItem('implantSnd')!=='0'}catch(e){return true}};
 function mqNotify(n){if(MQ_N>=0&&n>MQ_N&&SND()){try{beep()}catch(e){}try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification('طرح درمان ایمپلنت',{body:'کار تازه در صف شما ('+fa(n)+')',tag:'implant-q'})}catch(e){}}MQ_N=n}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sndBtn');if(!t)return;const on=!SND();try{localStorage.setItem('implantSnd',on?'1':'0')}catch(x){}
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sndBtn');if(!t)return;const on=!SND();try{localStorage.setItem('implantSnd',on?'1':'0')}catch(x){}
   if(on&&'Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(x){}}t.textContent=on?'🔔':'🔕';t.title=on?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';if(on)try{beep()}catch(x){}});
 /* 7. save / connection status */
 /* netPill is declared once, in ui/ux5-usability-round.js (A16); that declaration was already the one in use here */
-setInterval(netPill,1500);window.addEventListener('online',netPill);window.addEventListener('offline',netPill);
+setInterval(netPill,1500);window.addEventListener('online',netPill);window.addEventListener('offline',netPill);});
 /* 8. first-run hints */
 const HINTS={staff:['«صف من» یعنی کارهایی که الان با شماست؛ هر سطر یک دکمه‌ی اصلی دارد.','مربع‌های بالا بخش‌ها هستند؛ عددشان یعنی چند کار منتظر است.','با جست‌وجوی بالای صفحه هر بیمار را پیدا کنید و همان‌جا نوبت، تماس یا PDF بگیرید.'],
   doctor:['بیمارانی که پذیرش فرستاده اینجا هستند؛ «نوشتن طرح» را بزنید.','بعد از پایان طرح، «ارسال به مشاور» بیمار را به صف مشاور می‌برد.'],
@@ -85,7 +85,7 @@ function hintHTML(){let h='';
   try{const H=HINTS[ROLE];let seen=false;if(H){try{seen=!!localStorage.getItem('implantHint:'+ROLE)}catch(e){seen=true}}
     if(H&&!seen)h=`<div class="hintc"><b>راهنمای سریع</b><ul>${H.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn sm" type="button" id="hintOk">متوجه شدم</button></div>`}catch(e){}
   return h+p5NoteHTML()}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#hintOk');if(!t)return;try{localStorage.setItem('implantHint:'+ROLE,'1')}catch(x){}const c=t.closest('.hintc');if(c)c.remove()});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#hintOk');if(!t)return;try{localStorage.setItem('implantHint:'+ROLE,'1')}catch(x){}const c=t.closest('.hintc');if(c)c.remove()});});
 /* renderMyQ: this layer (count notice, sound button, quick hint) is merged into surgery/queue.js */
 /* 9. reception form: live ✓/✗ (the previous-file banner already exists: rcDupCheck) */
 function rcLive(){const ni=$('rc_nid'),ph=$('rc_phone');if(!ni||!ph)return;
@@ -94,6 +94,6 @@ function rcLive(){const ni=$('rc_nid'),ph=$('rc_phone');if(!ni||!ph)return;
   ni.classList.remove('vok','vbad');void nidOk;
   const phOk=/^09\d{9}$/.test(pv);ph.classList.toggle('vok',phOk);ph.classList.remove('vbad');
 }
-document.addEventListener('input',e=>{if(e.target&&(e.target.id==='rc_nid'||e.target.id==='rc_phone'))rcLive()});
+__onReady(()=>{document.addEventListener('input',e=>{if(e.target&&(e.target.id==='rc_nid'||e.target.id==='rc_phone'))rcLive()});
 
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-qsappt]');if(t)openAppt({plan:t.dataset.qsappt,name:t.dataset.qsn,phone:t.dataset.qsp,kind:'other'})});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-qsappt]');if(t)openAppt({plan:t.dataset.qsappt,name:t.dataset.qsn,phone:t.dataset.qsp,kind:'other'})});});

@@ -1,5 +1,5 @@
 /* ---------- events ---------- */
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabFin'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('fin');return}
   if(t.dataset.fsec){FIN.sec=t.dataset.fsec;finRender();return}
   if(t.dataset.perk){const [id,k]=t.dataset.perk.split(':');FIN.per[id]=perRange(k);finRender();return}
@@ -36,9 +36,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='costSave'){const rows=[...document.querySelectorAll('[data-cost]')].map(i=>({k:i.dataset.cost,cost:mvv(i.value)}));try{await api('finCatSave',{t:'cost',x:{rows}});finMsg('ذخیره شد.')}catch(err){finMsg(err.message,1)}return}
   if(t.id==='gsSave'){const x={};['vatRate','insEmp','insEr','taxRate','stdHours','otRate'].forEach(k=>x[k]=toEn($('gs_'+k).value));['taxFree','labUnit'].forEach(k=>x[k]=mv('gs_'+k));['posAcc','bankAcc','cashAcc'].forEach(k=>x[k]=$('gs_'+k).value);
     x.vatCats=[...document.querySelectorAll('[data-gvc]')].filter(i=>i.checked).map(i=>i.dataset.gvc);const ld=$('gs_lockDay').value.trim();x.lockDay=ld?parseJ(ld):'';if(ld&&!x.lockDay)return finMsg('تاریخ بستن دوره را درست بنویسید.',1);
-    try{await api('finCatSave',{t:'set',x});finMsg('تنظیمات ذخیره شد.');await finCat(true)}catch(err){finMsg(err.message,1)}return}});
+    try{await api('finCatSave',{t:'set',x});finMsg('تنظیمات ذخیره شد.');await finCat(true)}catch(err){finMsg(err.message,1)}return}});});
 function vRead(){FIN.vday=($('vf_day')||{}).value||FIN.vday;FIN.vdesc=($('vf_desc')||{}).value||'';FIN.vopen=!!($('vf_open')&&$('vf_open').checked);document.querySelectorAll('[data-vl]').forEach(i=>{const l=FIN.vl[+i.dataset.i];if(!l)return;const k=i.dataset.vl;if(k==='dr'||k==='cr')l[k]=mvv(i.value);else if(k==='party')l.pname=i.value.trim();else l[k]=i.value})}
-document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.dataset)return;
+__onReady(()=>{document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.dataset)return;
   if(t.id==='py_how'){payHow();return}
   if(t.id==='fiQ'){FIN.invq=t.value.trim();finRender();return}
   if(t.id==='jr_src'){FIN.jsrc=t.value;finRender();return}if(t.id==='jr_void'){FIN.jvoid=t.checked;finRender();return}
@@ -46,5 +46,5 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.d
   if(t.id==='rc_acc'){FIN.rec.acc=t.value;finRender();return}if(t.id==='rc_stm'){FIN.rec.stm=mvv(t.value);finRender();return}
   if(t.dataset&&t.dataset.frec){try{await api('finRec',{lid:t.dataset.frec,on:t.checked})}catch(err){finMsg(err.message,1)}return}
   if(t.dataset&&t.dataset.vl){vRead();t.closest('section').innerHTML='<h3>سند دستی</h3>'+vForm();return}
-  if(t.dataset&&t.dataset.pr){const x=FIN.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(toEn(t.value))||0:mvv(t.value)}});
+  if(t.dataset&&t.dataset.pr){const x=FIN.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(toEn(t.value))||0:mvv(t.value)}});});
 

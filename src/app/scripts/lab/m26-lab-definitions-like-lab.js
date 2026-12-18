@@ -17,8 +17,8 @@ function m26AcctDeco(){try{if(L5.sec!=='d/acct')return;const A=((L5.boot||{}).ac
   L.querySelectorAll('.l8bx:not(.on)').forEach(x=>{const h=x.querySelector('.l8bxh'),ed=x.querySelector('[data-l5box]');if(!h||!ed||h.querySelector('.m26bc'))return;h.insertAdjacentHTML('afterbegin',`<input type="checkbox" class="m26bc" value="${esc(ed.dataset.l5box)}" aria-label="انتخاب جعبه ${esc(fa(ed.dataset.l5box))}">`)})}catch(e){}return r}}
 const m26Sel=()=>[...document.querySelectorAll('#viewLab .m26bc:checked')].filter(c=>!c.closest('.l8bx').hidden).map(c=>c.value);
 const m26Btn=()=>{const b=document.querySelector('#viewLab [data-m26bd]');if(b){const n=m26Sel().length;b.disabled=!n;b.textContent=n?`حذف انتخاب‌شده‌ها (${fa(n)})`:'حذف انتخاب‌شده‌ها'}};
-document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('m26bc'))m26Btn()});
+__onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('m26bc'))m26Btn()});
 document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m26ba],[data-m26bd]');if(!t)return;
   if(t.dataset.m26ba){const C=[...document.querySelectorAll('#viewLab .m26bc')].filter(c=>!c.closest('.l8bx').hidden),all=C.length&&C.every(c=>c.checked);C.forEach(c=>c.checked=!all);m26Btn();return}
   const nos=m26Sel();if(!nos.length)return;const ok=await uxAsk({title:'حذف جعبه‌ها',msg:fa(nos.length)+' جعبه‌ی خالی از فهرست حذف شود؟',ok:'بله، حذف شود',cancel:'نه',danger:1});if(!ok)return;
-  try{const j=await api('lab5',{op:'boxDelMany',nos});toast(fa(j.n)+' جعبه حذف شد.'+((j.busy||[]).length?' '+fa(j.busy.length)+' جعبه کار باز داشت و ماند.':''));renderLab()}catch(e2){toast(e2.message,1)}});
+  try{const j=await api('lab5',{op:'boxDelMany',nos});toast(fa(j.n)+' جعبه حذف شد.'+((j.busy||[]).length?' '+fa(j.busy.length)+' جعبه کار باز داشت و ماند.':''));renderLab()}catch(e2){toast(e2.message,1)}});});

@@ -20,13 +20,13 @@ function pk4Block(){try{if(L5&&L5.work==='deliv2')L5.redo=false}catch(e){}
 const pk4Ex=s=>[s.pt&&Object.keys(s.pt).length?pk4Roles(s.pt):'',s.redo?(s.re2?'بار دوم به بعد':'مجدد (رایگان)'):'',s.cem?'چسب '+(PK4_CEM[s.cem]||s.cem):'',s.amt?'مبلغ '+fa(s.amt)+' تومان':''].filter(Boolean).join(' · ');
 function pk4Prev(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&pk4Ex(s)?`<div class="meta pk4x">${esc(pk4Ex(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
 {const _r=l5Render;l5Render=function(){const r=_r.apply(this,arguments);try{if(!L5)return r;if(!L5.pk4)pk4Reset();const w=document.querySelector('#pfBody .l5work');if(!w)return r;const ch=w.querySelector('.chips');if(ch&&!w.querySelector('.pk4b'))ch.insertAdjacentHTML('afterend',pk4Block());if(!document.querySelector('#pfBody .pk4h')){const pv=pk4Prev(PF.j);if(pv)w.insertAdjacentHTML('beforebegin',pv)}}catch(e){}return r}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk4t],[data-pk4redo],[data-pk4cem]');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();l5Read();
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk4t],[data-pk4redo],[data-pk4cem]');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();l5Read();
   if(t.dataset.pk4t){const k=t.dataset.pk4t,r=L5.pt[k]||'';if(!r)L5.pt[k]='a';else if(r==='a')L5.pt[k]='p';else delete L5.pt[k]}
   else if(t.dataset.pk4redo!==undefined){L5.redo=t.dataset.pk4redo==='1';if(L5.redo)L5.amt=''}else L5.cem=t.dataset.pk4cem;
   renderFile()},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||i.id!=='pk4_amt'||!L5)return;const v=fmtInput(i.value);if(v!==i.value)i.value=v;L5.amt=pk4N(i.value)||''},true);
 /* a new work type: the redo / cement choices start over (teeth stay) */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5w]');if(!t||!L5||!PF||PF.sess!==L5)return;L5.redo=false;L5.cem='';L5.amt='';setTimeout(()=>{try{if(L5&&PF&&PF.sess===L5)renderFile()}catch(x){}},0)},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5w]');if(!t||!L5||!PF||PF.sess!==L5)return;L5.redo=false;L5.cem='';L5.amt='';setTimeout(()=>{try{if(L5&&PF&&PF.sess===L5)renderFile()}catch(x){}},0)},true);});
 /* checks + the extra fields go with the session */
 {const _s=l5Submit;l5Submit=async function(withLab,b){try{l5Read();const s=L5,m=$('l5Msg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
   if(s&&s.work){if(PK4_TEETH[s.work]&&!Object.keys(s.pt||{}).length)return err('دندان‌های پایه / پونتیک این جلسه را روی شکل بزنید.');if(s.work==='cem'&&!s.cem)return err('نوع چسب را انتخاب کنید (Kerr / GC / PC).');

@@ -36,7 +36,7 @@ function fx2VisitsHtml(A){const V=A.visits||[];const C=V.reduce((s,x)=>s+fx2Num(
    <p class="note" id="fx2Sum">جمع هزینه ${fa(C)} · جمع پرداختی ${fa(P)} · مانده ${fa(C-P)} تومان</p>`}
 function fx2VisitsRead(){return [...document.querySelectorAll('#fxArcSheet .fx2v')].map(r=>{const v=k=>(r.querySelector('[data-v="'+k+'"]')||{}).value||'';
   return {dayJ:v('day').trim(),day:parseJ(v('day')),svc:v('svc').trim(),teeth:v('teeth').trim(),doc:v('doc').trim(),cost:fx2Num(v('cost')),paid:fx2Num(v('paid')),method:v('method')||'cash',no:v('no').trim(),note:v('note').trim()}})}
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#fx2Vis'))return;const el=$('fx2Sum');if(!el)return;const V=fx2VisitsRead(),C=V.reduce((s,x)=>s+x.cost,0),P=V.reduce((s,x)=>s+x.paid,0);el.textContent=`جمع هزینه ${fa(C)} · جمع پرداختی ${fa(P)} · مانده ${fa(C-P)} تومان`});
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#fx2Vis'))return;const el=$('fx2Sum');if(!el)return;const V=fx2VisitsRead(),C=V.reduce((s,x)=>s+x.cost,0),P=V.reduce((s,x)=>s+x.paid,0);el.textContent=`جمع هزینه ${fa(C)} · جمع پرداختی ${fa(P)} · مانده ${fa(C-P)} تومان`});});
 /* ---- 3. reception: each section has its own week / month calendar ---- */
 var FX2CV=(()=>{try{return JSON.parse(localStorage.getItem('implantFx2Cv')||'{}')}catch(e){return {}}})(),FX2A={};
 const FX2T={plan:{ap:a=>a.kind==='visit'||kGrp(a.kind)==='ot',tk:[]},fol:{ap:()=>false,tk:['fol1','fol4','fol3','numb','week','pweek']},surg:{ap:a=>SG_K.includes(a.kind),tk:['book']},sdone:{ap:a=>SG_K.includes(a.kind)&&a.st==='done',tk:[]},chk:{ap:a=>kGrp(a.kind)==='ck',tk:['suture']},unc:{ap:a=>a.kind==='uncover',tk:['uncover','recall']},pros:{ap:a=>kGrp(a.kind)==='pr',tk:['labready','impr','pcall','pfail','repair']},/* cv3: */bkd:{ap:()=>true,tk:[]}};
@@ -90,7 +90,7 @@ function fx2DpDraw(){const S=FX2DP,[f,t]=jMonth(S.anc),P=jParts(S.anc),td=tDay()
   try { const y = FX2DP && FX2DP.el.querySelector('.fx2dpy'); if (y && !y.querySelector('[data-dpc]')) y.insertAdjacentHTML('beforeend', '<button type="button" data-dpc="1">پاک کردن</button>') } catch (e) {}}
 function fx2DpPick(d){const S=FX2DP;if(!S)return;S.inp.value=jDay(d);S.inp.dispatchEvent(new Event('input',{bubbles:true}));S.inp.dispatchEvent(new Event('change',{bubbles:true}));fx2DpClose()}
 const fx2JAdd=(d,mo)=>{const P=jParts(d);let y=P[0],m=P[1]+mo;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return parseJ(y+'/'+m+'/1')||d};
-document.addEventListener('focusin',e=>{const t=e.target;if(fx2IsDate(t))fx2DpOpen(t)});
+__onReady(()=>{document.addEventListener('focusin',e=>{const t=e.target;if(fx2IsDate(t))fx2DpOpen(t)});
 document.addEventListener('click',e=>{const t=e.target;if(fx2IsDate(t)){fx2DpOpen(t);return}if(!FX2DP)return;const b=t.closest&&t.closest('.fx2dp button');
   if(b){e.preventDefault();e.stopPropagation();const d=b.dataset;if(d.dpd){fx2DpPick(d.dpd);return}if(d.dpn){FX2DP.anc=fx2JAdd(FX2DP.anc,Number(d.dpn));fx2DpDraw();return}if(d.dpy){FX2DP.anc=fx2JAdd(FX2DP.anc,12*Number(d.dpy));fx2DpDraw();return}if(d.dpt){FX2DP.anc=tDay();fx2DpDraw();return}return}
   if(!(t.closest&&t.closest('.fx2dp')))fx2DpClose()},true);
@@ -105,6 +105,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(d.fx2sel!==undefined){const cur=(FX2CV[TILE]||{}).sel;fx2Set({sel:d.fx2sel&&d.fx2sel!==cur?d.fx2sel:''});if(d.fx2sel&&d.fx2sel!==cur)setTimeout(()=>{const p=$('cv2P');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'})},80);return}
   if(t.id==='fx2VAdd'){fxArcRead();FXA.visits=(FXA.visits||[]).concat([{}]);fxArcRender();return}
   if(d.fx2vrm!==undefined){fxArcRead();FXA.visits.splice(Number(d.fx2vrm),1);fxArcRender();return}},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.closest&&e.target.closest('[data-fx2day]');if(t){e.preventDefault();fx2Set({m:'week',a:t.dataset.fx2day})}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.closest&&e.target.closest('[data-fx2day]');if(t){e.preventDefault();fx2Set({m:'week',a:t.dataset.fx2day})}});});
 Object.assign(PAY_K,{arc:'پرداخت قبلی (پرونده‌ی کاغذی)'});try{Object.assign(PAYM,{arc:'پرداخت قبلی'});Object.assign(MRPK,{arc:'قبلی'})}catch(e){}
 

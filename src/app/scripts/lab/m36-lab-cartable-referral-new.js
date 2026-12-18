@@ -72,7 +72,7 @@ l6BenchHTML = function () { const R = m36Rows(), me = L2.me || {}, rec = l8Rec()
   const warn = me.id ? '' : '<div class="qwarn">با رمز مشترک لابراتوار وارد شده‌اید. هر مرحله باید به یک کارمند ارجاع شود؛ با این حساب می‌توانید به نام او شروع و پایان را ثبت کنید.</div>';
   return `<div class="m36">${head}${warn}<div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(ttl)} <span class="meta">— ${fa(P.length)} سفارش</span>${!q && tile !== 'all' && rec ? ` <button type="button" class="btn sm ghost" data-m36tile="all">نمایش همه</button>` : ''}</h3>${P.slice(0, 200).map(m36Card).join('') || '<div class="empty m36empty">موردی نیست.</div>'}</div>` };
 (function () { const _r = renderLab; renderLab = function () { try { const on = ROLE === 'lab' && L5.sec === 'bench'; if (on) L6.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { } return _r.apply(this, arguments) } })();
-document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLab() } catch (x) { } }, 300) } });
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLab() } catch (x) { } }, 300) } });});
 
 /* ===== actions ===== */
 function m36Find(lid, sid) { let x = (LB.items || []).find(i => i.id === lid); if ((!x || !(x.steps || []).some(v => v.id === sid)) && L2.ord && L2.ord.order && L2.ord.order.id === lid) x = Object.assign({}, L2.ord.order, { steps: L2.ord.steps || [] }); const S = x ? (x.steps || []).slice().sort((a, b) => a.idx - b.idx) : [], s = S.find(v => v.id === sid); return { x, S, s } }
@@ -102,13 +102,13 @@ async function m36Done(lid, sid) { const { x, S, s } = m36Find(lid, sid); if (!s
       const j = await api('lab5', { op: 'perf', lid, sid, n: Math.max(1, tot - dc), day: '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
       sh.hidden = true; l6Done(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;
   if (t.dataset.m36tile) { M36.tile = t.dataset.m36tile; M36.q = ''; renderLab(); return }
   const lid = t.dataset.lid, sid = t.dataset.sid, op = t.dataset.m36; if (t.disabled) return;
   try { if (op === 'ref') await m36Ref(lid, sid); else if (op === 'back') await m36Back(lid, sid); else if (op === 'done') await m36Done(lid, sid);
     else if (op === 'acc') { t.disabled = true; await api('labStep', { lid, sid, op: 'accept' }); l6Done('کار شروع شد.') }
     else if (op === 'accfor') { const { s } = m36Find(lid, sid); if (!s) return; t.disabled = true; await api('lab5', { op: 'acceptFor', lid, sid, uid: s.asg }); l6Done('به نام ' + (s.asg_name || '') + ' شروع شد.') } }
-  catch (x) { t.disabled = false; alertMsg(x.message) } });
+  catch (x) { t.disabled = false; alertMsg(x.message) } });});
 
 
 /* ===== label 90 × 15 mm ===== */
@@ -123,7 +123,7 @@ l2Label = async function (lid) { let J; try { J = await l2PrintData(lid) } catch
   $('l8LbX').onclick = () => sh.hidden = true; $('l8LbP').onclick = () => printHTML(html) };
 
 /* ===== «ایجاد کار جدید» ===== */
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m36pk]'); if (!t || !L4N) return; L4N.m36pk = t.dataset.m36pk; document.querySelectorAll('[data-m36pk]').forEach(b => b.setAttribute('aria-pressed', b === t)) });
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m36pk]'); if (!t || !L4N) return; L4N.m36pk = t.dataset.m36pk; document.querySelectorAll('[data-m36pk]').forEach(b => b.setAttribute('aria-pressed', b === t)) });});
 async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center' }) };
   if (typeof V9 !== 'undefined' && V9 && V9.on) return err('اول ضبط صدا را تمام کنید.');
   l4nRead(); try { h9Read(); h9Apply() } catch (e) { } const H = LO.h9, N = L4N; try { const s = $('l5nac'); if (s) N.acct = s.value } catch (e) { }

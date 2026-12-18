@@ -16,17 +16,17 @@ function l15DocSel() { const N = L4N, s = $('l5nac'); if (!N || !s) return; cons
     const old = s.onchange; s.onchange = function () { const x = old ? old.apply(this, arguments) : undefined; l15DocSel(); return x };
     const h = $('l8acH'); if (h) h.hidden = true; l15DocSel() } } catch (e) { console.error('lab15 new order', e) } return r } }
 { const _u = l8DocUI; l8DocUI = function () { const r = _u.apply(this, arguments); try { l15DocSel() } catch (e) { } return r } }
-document.addEventListener('change', e => { if (!e.target || e.target.id !== 'l15doc' || !LO || !LO.h9) return; const v = e.target.value, i = l8DocInp(); LO.h9.doc = v; if (i) i.value = v; if (L4N) L4N.autoDoc = '' });
+__onReady(()=>{document.addEventListener('change', e => { if (!e.target || e.target.id !== 'l15doc' || !LO || !LO.h9) return; const v = e.target.value, i = l8DocInp(); LO.h9.doc = v; if (i) i.value = v; if (L4N) L4N.autoDoc = '' });
 document.addEventListener('click', async e => { if (!e.target || e.target.id !== 'l15docAdd') return; const N = L4N, a = N && l5Acct(N.acct); if (!a) return;
   const name = await uxPrompt('نام پزشک', '', 'text', 'افزودن', 'پزشک تازه برای «' + a.name + '»'); if (!name || String(name).trim().length < 2) return;
   try { await api('lab5', { op: 'acctSave', x: { name: String(name).trim(), kind: 'doctor', clinic: a.name, parent: a.id, active: 1 } }); await l5Boot(true) } catch (er) { toast(er.message || 'ثبت نشد'); return }
-  if (LO && LO.h9) LO.h9.doc = String(name).trim(); const i = l8DocInp(); if (i) i.value = LO.h9.doc; l15DocSel() });
+  if (LO && LO.h9) LO.h9.doc = String(name).trim(); const i = l8DocInp(); if (i) i.value = LO.h9.doc; l15DocSel() });});
 /* ---------- lab15 #9: «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
    own work type and stages, all at the same time (lab/036 parts; the start sheet opens with these groups). ---------- */
 function l15SplitBtn() { const sh = $('l4nSheet'); if (!sh || sh.hidden || sh.querySelector('#l15split')) return; const at = sh.querySelector('.h9charts') || sh.querySelector('.l15nb'); if (!at) return;
   at.insertAdjacentHTML('afterend', '<div class="acts l15sp"><button type="button" class="btn sm ghost" id="l15split">جدا کردن دندان‌ها</button><span class="meta" id="l15splitT"></span></div>'); l15SplitTxt() }
 function l15SplitTxt() { const t = $('l15splitT'), S = L4N && L4N.split; if (t) t.textContent = S && S.length > 1 ? S.map(g => g.label + ': ' + fa(g.teeth.length) + ' دندان').join(' · ') : 'همه‌ی دندان‌ها یک کار' }
-document.addEventListener('click', e => { if (!e.target || e.target.id !== 'l15split' || !L4N) return; try { h9Read() } catch (x) { } try { h9Apply() } catch (x) { }
+__onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.target.id !== 'l15split' || !L4N) return; try { h9Read() } catch (x) { } try { h9Apply() } catch (x) { }
   const T = ((LO && LO.teeth) || []).slice(); if (T.length < 2) { alertMsg('برای جدا کردن، دست‌کم دو دندان در دستور کار انتخاب کنید.'); return }
   const G = {}; (L4N.split || []).forEach((g, i) => g.teeth.forEach(k => { G[k] = i + 1 })); T.forEach(k => { if (!G[k]) G[k] = 1 });
   const sh = mkSheet('l15SpSh', `<h3>جدا کردن دندان‌ها</h3><p class="note">هر دندان را بزنید تا به گروه بعد برود. هر گروه در لابراتوار نوع کار و مراحل خودش را می‌گیرد و گروه‌ها هم‌زمان جلو می‌روند.</p><div class="l15sg" id="l15SpG"></div><div class="msg" id="l15SpM"></div>
@@ -38,6 +38,6 @@ document.addEventListener('click', e => { if (!e.target || e.target.id !== 'l15s
   $('l15SpOne').onclick = () => { L4N.split = null; sh.hidden = true; l15SplitTxt() };
   $('l15SpOk').onclick = () => { const g = [1, 2, 3, 4].map(n => ({ label: 'گروه ' + fa(n), teeth: T.filter(k => G[k] === n) })).filter(x => x.teeth.length); if (g.length < 2) { const m = $('l15SpM'); m.className = 'msg err'; m.textContent = 'دست‌کم دو گروه لازم است؛ یا «همه یک کار» را بزنید.'; return }
     L4N.split = g; sh.hidden = true; l15SplitTxt() };
-  draw() });
+  draw() });});
 { const _o = l4nRender; l4nRender = function () { const r = _o.apply(this, arguments); try { l15SplitBtn() } catch (e) { } return r } }
 { const _a = api; api = function (action, body) { try { if (action === 'lab4New' && body && body.order && typeof L4N !== 'undefined' && L4N && Array.isArray(L4N.split) && L4N.split.length > 1) { const T = body.order.teeth || []; const g = L4N.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } return _a.apply(this, arguments) } }

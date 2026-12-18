@@ -17,7 +17,7 @@ const m34Act = l => { const g = m34G(l), sib = m34Sib(l); let a = M34A[g]; if (a
       if (sib.length > 1) h = h.replace(/(data-a6del="[^"]*">)حذف این جلسه(<\/button>)/, '$1حذف «' + esc(A13_RI[mine] || '') + '»$2') }
     if (mine !== act) h = h.replace(/^(\s*)<div class="a6l/, '$1<div hidden class="m34off a6l'); } catch (e) {}
   return h } }
-window.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m34ri]'); if (!t || !A6) return; const l = a6L(t.dataset.l); if (!l || l.k !== 'imp') return;
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m34ri]'); if (!t || !A6) return; const l = a6L(t.dataset.l); if (!l || l.k !== 'imp') return;
   e.preventDefault(); e.stopImmediatePropagation(); const v = +t.dataset.m34ri, g = m34G(l), sib = m34Sib(l);
   let x = sib.find(s => (+s.ri || 0) === v);
   if (!x) { const cur = sib.find(s => (+s.ri || 0) === m34Act(l)) || l;
@@ -25,7 +25,7 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
     else { x = a6NewLine('imp'); A6.lines.splice(A6.lines.indexOf(x), 1); A6.lines.splice(A6.lines.indexOf(sib[sib.length - 1]) + 1, 0, x);
       Object.assign(x, { ri: v, grp: g, day: cur.day || '', dayJ: cur.dayJ || '', doc: cur.doc || '', teeth: [], imp: {}, n: 0, b: '' }); x.price = v ? 0 : (A6C.imp.p(x) || 0);
       if (!l.grp) sib.forEach(s => { s.grp = g }) } }
-  M34A[g] = v; A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); try { a6MoneyLite() } catch (x2) {} }, true);
+  M34A[g] = v; A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); try { a6MoneyLite() } catch (x2) {} }, true);});
 /* save: an empty tab next to a filled one is dropped; the error for an empty tab opens that tab */
 { const _s = a6Save; a6Save = function () { try { if (A6) { const G = {}; A6.lines.filter(x => x.k === 'imp' && !x.ax).forEach(x => (G[m34G(x)] = G[m34G(x)] || []).push(x));
     for (const g of Object.keys(G)) { const L = G[g]; if (L.length > 1 && L.some(x => (x.teeth || []).length)) { const drop = L.filter(x => !(x.teeth || []).length); if (drop.length) { A6.lines = A6.lines.filter(x => !drop.includes(x)); if (drop.some(x => (+x.ri || 0) === M34A[g])) delete M34A[g] } }

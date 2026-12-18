@@ -12,6 +12,6 @@ async function m51Check() { const v = m51Vals(); if (!v) return; const my = ++M5
   box.innerHTML = '<b>⚠ تکراری</b>' + L.map(x => `<div class="m51r"><span>${x.h}</span>${x.id ? `<button type="button" class="btn sm ghost" data-file="${esc(x.id)}" data-fname="${esc(x.name || '')}">پرونده</button>` : ''}</div>`).join(''); box.hidden = false;
   const fresh = L.filter(x => !M51.told[x.k]); if (fresh.length) { fresh.forEach(x => { M51.told[x.k] = 1 }); try { toast('تکراری: ' + fresh.map(x => x.h.replace(/<[^>]+>/g, '')).join(' · '), 1) } catch (e) { } try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } catch (e) { } } }
 const m51Later = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { m51Check().catch(() => { }) }, ms) };
-document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
-document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });});
 { const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { } return r } }

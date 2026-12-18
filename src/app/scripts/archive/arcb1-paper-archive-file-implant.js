@@ -54,7 +54,7 @@ function arbDraw(){const P=ARB.p;if(!P)return;const C=catM()||[],c=P.c,chip=(on,
 function arbClose(){try { const P = ARB.p; if (P && P.m3) { const l = a6L(P.lid), m = l && l.imp && l.imp[P.t]; if (m && m !== P.orig) { if (P.f) m.f = 1; else delete m.f } } } catch (e) {}
   const s=$('arbSh');if(s)s.hidden=true;ARB.p=null}
 function arbRe(){const sc=window.scrollY;a6Render();window.scrollTo(0,sc)}
-window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
+__onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.a6t||d.arbt){const l=a6L(d.l);if(!l||l.k!=='imp')return;e.preventDefault();e.stopImmediatePropagation();arbOpen(l,d.a6t||d.arbt);return}
   if(d.arbdef){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.gp=l.gp||{};delete l.gp[d.arbdef];A6.dirty=true;arbRe();return}
   if(!t.closest('#arbSh'))return;const P=ARB.p;if(!P)return;e.preventDefault();e.stopImmediatePropagation();
@@ -72,7 +72,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(!P)return;if(d.arbbi){P.ob=i.value.trim();P.b=P.ob;P.c=arbCat(P.b);const n=$('arbSh').querySelector('.note');if(n)n.innerHTML=P.b?'برند: <b>'+esc(P.b)+'</b> · گروه '+(ARB_GL[arbG(P.b)]||'')+' · تعرفه '+fa(arbDef(arbG(P.b)))+' تومان':'برند را انتخاب کنید.';$('arbSh').querySelectorAll('[data-arbb]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
   if(d.arbdi){P.d=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbd]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
 {const _s=a6Save;a6Save=async function(btn){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];

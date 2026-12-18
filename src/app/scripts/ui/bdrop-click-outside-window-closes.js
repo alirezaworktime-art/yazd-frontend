@@ -18,10 +18,10 @@ function bdSaveDraft(sh){const s=BD.snap.get(sh);if(!s)return false;const now=bd
   for(const k in now)if(now[k]!==(s.vals[k]??'')&&String(now[k]).trim()!==''){v[k]={from:s.vals[k]??'',to:now[k]};n++}
   if(sh.id==='pfSheet'&&typeof PF!=='undefined'&&PF&&typeof LO!=='undefined'&&LO){try{loRead()}catch(e){}BD.lo.set(PF.id,{LO,LOF:(typeof LOF!=='undefined'?LOF.slice():[]),at:Date.now()});n++}
   if(n)BD.drafts.set(s.head,{v,at:Date.now()});return n>0}
-new MutationObserver(M=>M.forEach(m=>{const sh=m.target;if(!sh.classList||!sh.classList.contains('sheet'))return;if(!sh.hidden&&m.oldValue!==null)setTimeout(()=>{if(!sh.hidden)bdOpened(sh)},80)})).observe(document.body,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true,subtree:true});
+__onReady(()=>{new MutationObserver(M=>M.forEach(m=>{const sh=m.target;if(!sh.classList||!sh.classList.contains('sheet'))return;if(!sh.hidden&&m.oldValue!==null)setTimeout(()=>{if(!sh.hidden)bdOpened(sh)},80)})).observe(document.body,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true,subtree:true});
 document.addEventListener('pointerdown',e=>{BD.down=e.target&&e.target.classList&&e.target.classList.contains('sheet')?e.target:null},true);
 document.addEventListener('click',e=>{const sh=e.target;if(!sh||!sh.classList||!sh.classList.contains('sheet')||sh.hidden||BD.down!==sh)return;BD.down=null;
-  const kept=bdSaveDraft(sh);bdClose(sh);if(kept)toast('پنجره بسته شد؛ نوشته‌ها موقت نگه داشته شد و با باز کردن دوباره برمی‌گردد.')});
+  const kept=bdSaveDraft(sh);bdClose(sh);if(kept)toast('پنجره بسته شد؛ نوشته‌ها موقت نگه داشته شد و با باز کردن دوباره برمی‌گردد.')});});
 /* the lab order form inside the patient file */
 /* (its restore when the file opens: in openFile, finance/patient-file-timeline.js) */
 

@@ -278,7 +278,7 @@ async function i2PoPdf(){const j=INV2.poCur;if(!j)return;const p=j.po,it=x=>(INV
   const tab={title:'اقلام سفارش',cols:[{k:'i',l:'ردیف',t:'n'},{k:'l',l:'شرح کالا'},{k:'qty',l:'تعداد',t:'n'},{k:'price',l:'قیمت واحد',t:'m'},{k:'tot',l:'جمع',t:'m'}],rows:j.lines.map((l,i)=>({i:i+1,l:i2Lbl(it(l.item)),qty:l.qty,price:l.price||0,tot:(l.price||0)*l.qty})),sum:['qty','tot']};
   const b=await i2PdfBuild('سفارش خرید شماره '+fa(p.no),['تأمین‌کننده: '+(sup.name||'')+(sup.phone?' · '+faD(sup.phone):''),'تاریخ سفارش: '+jDay(p.day)+(p.due?' · موعد تحویل: '+jDay(p.due):''),'سفارش‌دهنده: '+(p.by||USERNAME||'')],[tab]);downloadBlob(b,i2Fn('سفارش خرید '+p.no)+'.pdf')}
 /* ---- events ---- */
-document.addEventListener('click',e=>{if(!INV2.pick)return;const t=e.target.closest&&e.target.closest('#inSave,#inClose');if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+__onReady(()=>{document.addEventListener('click',e=>{if(!INV2.pick)return;const t=e.target.closest&&e.target.closest('#inSave,#inClose');if(!t)return;e.stopImmediatePropagation();e.preventDefault();
   if(t.id==='inClose'){INV2.pick=false;$('invMvSheet').hidden=true;$('inSave').textContent='ثبت ورود';return}
   const m=$('inMsg'),k=INV.kind,c=catM()[$('in_cat').value],pv=(S,I)=>S.hidden?toEn(I.value).trim():S.value;
   const spec={kind:k,b:c?c.b:$('in_b').value.trim(),sys:c?c.sys:$('in_sys').value.trim(),d:k==='fix'?pv($('in_dS'),$('in_d')):pv($('in_hS'),$('in_hs')),l:pv($('in_lS'),$('in_l')),name:$('in_name').value.trim(),unit:$('in_unit').value.trim()};
@@ -315,5 +315,5 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='i2bAmt'||t.id==='ivPrice'){const n=mnum(t.value);t.value=n?fa(n):''}
   if(t.id==='i2From'||t.id==='i2To'){INV2.pk='c';document.querySelectorAll('[data-i2pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i2pre==='c'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('.i2bar')){e.preventDefault();i2Run()}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='i2Sel')i2SetRep(e.target.value)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='i2Sel')i2SetRep(e.target.value)});});
 
