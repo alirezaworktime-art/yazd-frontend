@@ -7,7 +7,8 @@ function statusPill(d){if(d.queue&&d.queue!=='done'&&QLBL[d.queue])return qPill(
   return '<span class="pill mod">ثبت شد</span>'}
 let listLoaded=false;
 let LPAGE=150,LKEY='';document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lmore]');if(!t)return;LPAGE+=300;renderList()});
-function renderList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$('list');
+var __fl_renderList_2=false,__fl_renderList_3=false;
+function renderList__0(){const q=toEn($('q').value.trim()).toLowerCase();const el=$('list');
   if(!listLoaded){el.innerHTML='<div class="empty">در حال بارگذاری بایگانی…</div>';return}
   if(!ARCHIVE.length){el.innerHTML='<div class="empty">هنوز فرمی ثبت نشده. از «فرم جدید» اولین طرح درمان را پر کنید.</div>';return}
   renderFilt();const rows=ARCHIVE.filter(d=>(LFILT==='all'||fx2Key(d)===LFILT)&&(!q||(String(d.name||'').toLowerCase().includes(q)||toEn(d.nid||'').includes(q)||(d.fno!=null&&d.fno!==''&&toEn(String(d.fno)).toLowerCase().includes(q)))));
@@ -21,6 +22,12 @@ function renderList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$
     ${CF_ON&&ROLE!=='surgery'&&ROLE!=='manager'&&ROLE!=='accountant'&&(d.status==='confirmed'||d.status==='modified')&&d.queue!=='surgery'&&d.queue!=='lost'?`<button class="btn sm ghost" data-tosurg="${esc(d.id)}" type="button">${Number(d.surgN)?'ارسال دوباره به جراحی':'ارسال به جراحی'}</button>`:''}
     ${Number(d.surgN)?`<button class="btn sm ghost" data-srep="${esc(d.id)}" type="button">گزارش جراحی</button><button class="btn sm ghost" data-scard="${esc(d.id)}" type="button">کارت ایمپلنت</button>`:''}
     ${d.settle==='pending'&&ROLE==='consultant'?`<button class="btn sm" data-settle="${esc(d.id)}" type="button">تسویه اختلاف</button>`:''}</div></div>`).join('')+(more>0?`<button class="btn ghost" type="button" data-lmore="1" style="width:100%;margin-top:8px">نمایش ${fa(Math.min(300,more))} پرونده‌ی دیگر (${fa(more)} مانده) — یا نام را جستجو کنید</button>`:'')}
+/* renderList layer 1 (was archive/fx1-file-number-after-surgery.js) */
+function renderList__1(){try{fxArcBar()}catch(e){}if(!FXARC)return renderList__0();const all=ARCHIVE;ARCHIVE=all.filter(d=>d.arc);try{return renderList__0()}finally{ARCHIVE=all}}
+/* renderList layer 2 (was archive/m33-paper-files-clearer-question.js) */
+function renderList__2() {if(!__fl_renderList_2)return renderList__1.apply(this,arguments); const r = renderList__1.apply(this, arguments); try { if (ROLE === 'manager') m33Bar(false) } catch (e) {} return r }
+/* renderList layer 3 (was finance/m52a.js) */
+function renderList() {if(!__fl_renderList_3)return renderList__2.apply(this,arguments); const r = renderList__2.apply(this, arguments); try { m52Cnt() } catch (e) { } return r }
 async function loadList(){try{const j=await api('list');ARCHIVE=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
 /* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, read with a second «get» as before) */

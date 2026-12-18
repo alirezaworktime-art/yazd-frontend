@@ -122,7 +122,7 @@ async function fxArcSave(btn){if(SURG&&SURG.arc)return arcSave(btn);const A=fxAr
     visits:(A.visits||[]).filter(x=>x.day).map(x=>({day:x.day,svc:x.svc,teeth:x.teeth,doc:x.doc,cost:x.cost,paid:x.paid,method:x.method,no:x.no,note:x.note})),imps:A.imps.filter(x=>x.t).map(x=>{const c=(SET.catalog||[]).find(c=>c.b===x.b);return {t:x.t,b:x.b,sys:c?c.sys||'':'',g:c?c.g||'':'',d:x.d,l:x.l,day:x.day,by:x.by}})};
   btn.disabled=true;try{const r=await api('fxArc',{id:A.id||'',arc,by:fxBy()},{timeout:20000});fxClose('fxArcSheet');toast(A.id?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی کاغذی ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
     FXA=null;try{loadList()}catch(e){}pollQ(true);openFile(r.id,arc.name,A.id?'tl':'img')}catch(e){err(e.message)}finally{btn.disabled=false}}
-{const _rl=renderList;renderList=function(){try{fxArcBar()}catch(e){}if(!FXARC)return _rl();const all=ARCHIVE;ARCHIVE=all.filter(d=>d.arc);try{return _rl()}finally{ARCHIVE=all}}}
+
 /* fxArcInfo — layers: archive/fx1 (older paper files) + archive/arc6 (v6 paper files) + ui/m30 (sub-stage and re-implant months, before the table).
    h = the box html; the v6 branch has its own h (= d.h) inside its block. */
 function fxArcInfo(id,j){let h=(()=>{const d=j.data||{},a=d.arc;

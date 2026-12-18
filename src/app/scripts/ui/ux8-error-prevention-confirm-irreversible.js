@@ -28,7 +28,7 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
 /* (the 10 s undo toast is merged into toastUndo in reception/patch-ux.js) */
 /* toast: the second message line under a live undo button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
 /* (2) accuracy: Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
-{const _p=parseJ;parseJ=function(s){const r=_p.apply(this,arguments);if(!r)return r;const y=+String(r).slice(0,4);if(y&&(y<1971||y>2052))return '';return r}}
+__fl_parseJ_1=true; /* parseJ layer 1 (folded into surgery/consultant-plain-language-summary-patient.js) is live from here */
 /* more money fields take digits only (same check and message as the fx7 ones) */
 const UX8_AMT='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
 __onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);

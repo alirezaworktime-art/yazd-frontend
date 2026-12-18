@@ -12,12 +12,7 @@ for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t)
   const i = L.findIndex(t => H.includes(t.k)); const hid = L.filter(t => H.includes(t.k)); L = L.filter(t => !H.includes(t.k)); L.splice(i < 0 ? 0 : Math.min(i, L.length), 0, T);
   if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
   return L } }
-{ const _g = goTile; goTile = function (k, opt = {}) { const t = tileList().find(x => x.k === k); if (!t) return _g.apply(this, arguments);
-  if (t.m1more) { M1.more = !M1.more; renderTiles(); return }
-  if (!t.m1) return _g.apply(this, arguments);
-  if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
-  TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
-  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); m1Render(); m1Load() } }
+__fl_goTile_6=true; /* goTile layer 6 (folded into archive/ui.js) is live from here */
 function m1Per() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
 /* m1Load: base, replaced by m49a: the last request wins (an older answer that comes later is dropped) */
 let m1Seq = 0;
@@ -94,4 +89,4 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e
   if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; m1Render(); m1Load() } });});
 /* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
 const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];
-{ const _r = i2RepView; i2RepView = function (B) { const r = _r.apply(this, arguments); try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} return r } }
+__fl_i2RepView_1=true; /* i2RepView layer 1 (folded into inventory/inv2-inventory-v2-receipts-supplier.js) is live from here */

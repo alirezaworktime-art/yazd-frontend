@@ -23,7 +23,7 @@ const used=v=>{if(!v||typeof v!=='object')return false;const sel=Array.isArray(v
 const mark=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tmp.ip.es=fmtInput(String(PRT('tmp_es')||''));if(!s.tmp.ip.dn)s.tmp.ip.dn=fmtInput(String(PRT('tmp_dn')||''))}}catch(e){}};
 {const _b=blankSections;blankSections=function(){const S=_b.apply(this,arguments);mark(S);return S}}
 /* a stored plan keeps its own mark; a stored plan without the mark stays on the old single price */
-{const _f=secFrom;secFrom=function(d){const S=_f.apply(this,arguments);try{const v=d&&d.tmp;if(v&&typeof v==='object'&&!(v.ip&&v.ip.m43d)){S.tmp.ip.m43d='';S.tmp.ip.es='';S.tmp.ip.dn=''}}catch(e){}return S}}
+__fl_secFrom_2=true; /* secFrom layer 2 (folded into plan/serialization-db-stores-selections-arrays.js) is live from here */
 /* a plan that is not finally approved and has nothing in «روکش موقت» yet moves to the new way */
 {const _d=fromDoc;fromDoc=function(id,d){const r=_d.apply(this,arguments);try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!NEWM(S.tmp)&&!used(S.tmp))mark(S)})}catch(e){}return r}}
 {const _r=rowTotals;rowTotals=function(r,x){const o=_r.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}return o}}

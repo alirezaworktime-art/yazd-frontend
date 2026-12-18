@@ -35,4 +35,4 @@ function m52Cnt() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !==
   const P = ARCHIVE.filter(d => !d.arc && d.consultAt); let n1 = 0, n2 = 0; P.forEach(d => { const x = day(d.consultAt); if (x === td) n1++; if (x && jDay(x).slice(0, 7) === jm) n2++ });
   if (!b) { L.insertAdjacentHTML('beforebegin', '<div class="m52cnt" id="m52Cnt"></div>'); b = $('m52Cnt') }
   b.innerHTML = `طرح درمان‌های ثبت‌شده (فرستاده‌شده برای مشاور): <b>${fa(P.length)}</b> · این ماه <b>${fa(n2)}</b> · امروز <b>${fa(n1)}</b>` }
-{ const _r = renderList; renderList = function () { const r = _r.apply(this, arguments); try { m52Cnt() } catch (e) { } return r } }
+__fl_renderList_3=true; /* renderList layer 3 (folded into surgery/archive.js) is live from here */

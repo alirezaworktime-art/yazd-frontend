@@ -25,7 +25,7 @@ function td2FromOld(s, who, extra, sur) { const g = { n: td2Cl(extra), s: 0, by:
   g.n += num((s.jc || {}).U) + num((s.jc || {}).L) + num(s.cnt); return td2Fix(g, sur) }
 /* serialization: the totals travel with the section (drafts, the session, its copies in the file) */
 { const _d = secDoc; secDoc = function (S) { const o = _d.apply(this, arguments); try { const g = S && td2Gt(S.gbr); if (g && o.gbr && td2Cl(g.n) + td2Cl(g.s) > 0) o.gbr.gt = td2Copy(g) } catch (e) { } return o } }
-{ const _f = secFrom; secFrom = function (d) { const S = _f.apply(this, arguments); try { const g = d && d.gbr && td2Gt(d.gbr); if (g && S.gbr) S.gbr.gt = td2Copy(g) } catch (e) { } return S } }
+__fl_secFrom_4=true; /* secFrom layer 4 (folded into plan/serialization-db-stores-selections-arrays.js) is live from here */
 /* what is left of the plan: the totals of the sessions take plan GBR units — first the plan's total count, then its jaw counts, then its teeth */
 { const _r = remainingS; remainingS = function (planS, sessions) { let D = 0;
   const S2 = (sessions || []).map(ss => { const x = ss && ss.s && ss.s.gbr, g = td2Gt(x); if (!g) return ss; D += td2Cl(g.n) + td2Cl(g.s); return Object.assign({}, ss, { s: Object.assign({}, ss.s, { gbr: Object.assign({}, x, { cnt: '' }) }) }) });

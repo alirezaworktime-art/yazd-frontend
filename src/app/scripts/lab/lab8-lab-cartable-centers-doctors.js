@@ -265,6 +265,6 @@ async function l8EvView(L,force){if(!force&&L.querySelector('#l8eOut'))return;co
   run()}
 (function(){const _r=renderLab;renderLab=function(){if(ROLE==='lab'&&L5.sec==='ev'){const r=_r.apply(this,arguments);const L=$('lbList');if(L)l8EvView(L);return r}return _r.apply(this,arguments)}})();
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
-(function(){const _g=goTile;goTile=function(k){if(k==='lev'&&ROLE==='manager'){l8EvSheet();return}return _g.apply(this,arguments)}})();
+
 function l8EvSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;l8EvView($('l8EvIn'),true)}
 

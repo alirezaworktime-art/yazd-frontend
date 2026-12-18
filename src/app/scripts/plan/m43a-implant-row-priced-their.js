@@ -11,7 +11,7 @@ function mix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;c
 /* which plans use the new rule: every new form and every plan that is not finally approved yet; an approved plan keeps the price it was approved with
    (the mark travels with the plan in imp.ip.m43) */
 {const _b=blankSections;blankSections=function(){const S=_b.apply(this,arguments);try{S.imp.ip.m43='1'}catch(e){}return S}}
-{const _f=secFrom;secFrom=function(d){const S=_f.apply(this,arguments);try{S.imp.ip.m43=(d&&d.imp&&d.imp.ip&&d.imp.ip.m43)?'1':''}catch(e){}return S}}
+__fl_secFrom_1=true; /* secFrom layer 1 (folded into plan/serialization-db-stores-selections-arrays.js) is live from here */
 {const _d=fromDoc;fromDoc=function(id,d){const r=_d.apply(this,arguments);try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}return r}}
 const parts=(s,M)=>Object.keys(M.by).map(g=>`${GN(g)} ${fa(M.by[g])} × ${fa(num(s.bp[g]))}`);
 {const _r=rowTotals;rowTotals=function(r,x){const o=_r.apply(this,arguments);try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=mix(s);

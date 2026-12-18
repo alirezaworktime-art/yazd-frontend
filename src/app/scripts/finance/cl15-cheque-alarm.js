@@ -32,5 +32,4 @@ __onReady(()=>{document.addEventListener('click', async e => { const b = e.targe
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await cl15CqFile(); try { pollQ(true) } catch (x) { } }
   catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });});
 /* the patient came: the server answers with cl15Chq */
-{ const _q = rqCall; rqCall = async function () { const j = await _q.apply(this, arguments); try { if ((ROLE === 'staff' || ROLE === 'consultant') && j && j.ok !== false && j.cl15Chq && (j.cl15Chq.b || j.cl15Chq.u)) { const x = j.cl15Chq;
-      setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } return j } }
+__fl_rqCall_2=true; /* rqCall layer 2 (folded into reception/firestore-backend-fast-path-apps.js) is live from here */

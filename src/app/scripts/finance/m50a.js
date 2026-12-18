@@ -15,7 +15,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* (B) */
 function m50Sd() { if (ROLE !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = QITEMS.find(v => v.id === c.dataset.sd); if (!x || !(x.owe > 0) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
   sdc.insertAdjacentHTML('beforeend', `<div class="sdr m50owe"><span class="ck"></span><div class="tx">مانده‌ی حساب بیمار: <b>${fa(x.owe)}</b> تومان<small>اگر بیمار بعد از جراحی پرداخت می‌کند، از همین‌جا نقد و چک‌ها را ثبت کنید.</small></div><button class="btn sm main" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button></div>`) }) }
-{ const _s = renderSd; renderSd = function () { const r = _s.apply(this, arguments); try { m50Sd() } catch (e) { console.error('m50a sd', e) } return r } }
+__fl_renderSd_2=true; /* renderSd layer 2 (folded into archive/ui.js) is live from here */
 { const _l = pcPrevLoad; pcPrevLoad = async function () { const r = await _l.apply(this, arguments); try { if (PC && PC._o && PC.part === 'p') { const o = PC._o, cq = PC.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0);
   const rs = Math.max(0, (o.cashS || 0) - (PC.paidS || 0)) + (cq.s ? 0 : sum('s')), rp = Math.max(0, (o.cashP || 0) - (PC.paidP || 0)) + (cq.p ? 0 : sum('p')); if (rs > 0) pl11Part(rp > 0 ? 'b' : 's') } } catch (e) { } return r } }
 /* (C) */

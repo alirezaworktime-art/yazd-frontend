@@ -16,4 +16,4 @@ let M23_E0=0;
       if(!ok)throw new Error(due?'ثبت نشد؛ تاریخ تحویل را اصلاح کنید.':'ثبت نشد.');
       p=Object.assign({},p||{},due?{duePast:1}:{sameDay:1})}}
   throw new Error('ثبت نشد؛ دوباره تلاش کنید.')}}
-{const _t=toast;toast=function(t,bad){if(M23_E0&&Date.now()-M23_E0<5000&&!bad&&/^وضعیت سفارش/.test(String(t||''))){M23_E0=0;t='لابراتوار هنوز این سفارش را شروع نکرده بود؛ اصلاح به‌عنوان ویرایش سفارش ثبت شد و برگشتی حساب نمی‌شود.'}return _t.call(this,t,bad)}}
+__fl_toast_1=true; /* toast layer 1 (folded into pdf/background-send-queue-doctor-never.js) is live from here */

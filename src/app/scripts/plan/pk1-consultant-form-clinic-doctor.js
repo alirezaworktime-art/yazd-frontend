@@ -39,6 +39,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`);
   if(!L.length)return b;const e=textBlock('',L);return {h:b.h+e.h,keep:b.keep,draw(cx,top){b.draw(cx,top);e.draw(cx,top+b.h)}}}catch(e){return b}}}
 /* patient file summary (consultant / reception): one line */
-{const _s=typeof pSumRender==='function'?pSumRender:null;if(_s)pSumRender=function(){const r=_s.apply(this,arguments);try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}return r}}
+__fl_pSumRender_1=true; /* pSumRender layer 1 (folded into finance/manager-dashboard.js) is live from here */
 /* thousands separators while typing (toman boxes) */
 __onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i||!F||!F.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(F.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);});

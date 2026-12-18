@@ -117,9 +117,15 @@ async function rqRun(job){const o=Object.assign({},RQ_OPT[job.prio],job.opt||{})
     catch(e){last=e;if(job.aborted)throw new Error('aborted')}
     finally{clearTimeout(tm)}}
   throw last||new Error('fail')}
-function rqCall(body,prio,opt){return new Promise((ok,no)=>{const job={body,prio,opt,rank:prio==='user'?0:prio==='bg'?1:2,ok,no,aborted:false};
+var __fl_rqCall_1=false,__fl_rqCall_2=false;
+function rqCall__0(body,prio,opt){return new Promise((ok,no)=>{const job={body,prio,opt,rank:prio==='user'?0:prio==='bg'?1:2,ok,no,aborted:false};
   if(prio==='user'&&RQ.cur&&RQ.cur.prio==='poll'){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}
   RQ.list.push(job);rqPump()})}
+/* rqCall layer 1 (was core/cl15-gone.js) */
+function rqCall__1(){if(!__fl_rqCall_1)return rqCall__0.apply(this,arguments);return (async function () { const j = await rqCall__0.apply(this, arguments); try { if (j && j.gone && j.id) { cl15Drop(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } return j }).apply(this,arguments)}
+/* rqCall layer 2 (was finance/cl15-cheque-alarm.js) */
+function rqCall(){if(!__fl_rqCall_2)return rqCall__1.apply(this,arguments);return (async function () { const j = await rqCall__1.apply(this, arguments); try { if ((ROLE === 'staff' || ROLE === 'consultant') && j && j.ok !== false && j.cl15Chq && (j.cl15Chq.b || j.cl15Chq.u)) { const x = j.cl15Chq;
+      setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } return j }).apply(this,arguments)}
 async function gasApi(action,payload={},opt={}){const prio=opt.prio||'user';
   if(IN_GAS){const j=await gasCall(JSON.stringify({action,password:API.pw,...payload}));
     if(!j.ok){if(j.error==='auth'){logout();throw new Error('رمز عبور اشتباه است.')}throw new Error(j.error||'خطای سرور')}return j}

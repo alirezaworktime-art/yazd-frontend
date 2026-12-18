@@ -3,5 +3,5 @@
    What stays from m54a: «بستن پرونده» (the card now shows only the closed banner and the close / open button), the result of follow-up calls,
    and the automatic tasks. ---------- */
 /* (m54Card: this version replaced the m54a one in finance/m54a-second-audit.js) */
-function m54Mounts() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
+__fl_m54Mounts_1=true; /* m54Mounts layer 1 (folded into finance/m54a-second-audit.js) is live from here */
 __onReady(()=>{m54Mounts();});

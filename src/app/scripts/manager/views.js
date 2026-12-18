@@ -132,7 +132,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.opt){F.pay.opt=t.dataset.opt;touch();recalc();return}
 });
 ['cSheet','sSheet','aSheet'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id&&!busy)e.target.hidden=true}));
-$('q').addEventListener('input',renderList);$('qS').addEventListener('input',()=>{if(ROLE==='surgery')renderSurgQ()});
+$('q').addEventListener('input',renderList__0);$('qS').addEventListener('input',()=>{if(ROLE==='surgery')renderSurgQ()});
 $('lgForm').addEventListener('submit',e=>{e.preventDefault();login()});
 $('lgSave').addEventListener('change',e=>{try{localStorage.setItem('implantPwOn',e.target.checked?'1':'0')}catch(x){}if(!e.target.checked){const sv=PWS();delete sv[LROLE];try{localStorage.setItem('implantPw',JSON.stringify(sv))}catch(x){}}});
 pwPrefill();
