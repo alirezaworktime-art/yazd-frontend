@@ -11,4 +11,4 @@ function cl15Drop(id) { id = String(id || ''); if (!id) return;
   try { if (typeof renderList === 'function' && !$('viewList').hidden) renderList() } catch (e) { } }
 { const _f = rqCall; rqCall = async function () { const j = await _f.apply(this, arguments); try { if (j && j.gone && j.id) { cl15Drop(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } return j } }
 /* the manager's own device: drop it at once after «حذف کامل» */
-{ const _d = m33Del; m33Del = async function (id) { const r = await _d.apply(this, arguments); try { if (!(ARCHIVE || []).some(d => d.id === id)) cl15Drop(id) } catch (e) { } return r } }
+

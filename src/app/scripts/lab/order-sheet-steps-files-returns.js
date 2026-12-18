@@ -4,7 +4,7 @@ async function l2Open(lid){l5Seen(lid);L2.ord={id:lid};const s=mkSheet('l2Sheet'
   $('l2Close').onclick=()=>{s.hidden=true;L2.ord=null};await l2Load(lid)}
 async function l2Load(lid,quiet){try{const [j]=await Promise.all([api('labOrder',{lid}),l2Defs().catch(()=>null)]);if(!L2.ord||L2.ord.id!==lid)return;if(j.me)L2.me=j.me;j.id=lid;L2.ord=j;l2Render()}catch(e){if(!quiet)$('l2In').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 /* l2Render: base + lab4 + lab6 + lab7 + lab8 (each added part has its own try/catch, as before). arc10 (pdf), pk3 (plan) and m36 still wrap it. */
-function l2Render(){const J=L2.ord,o=J.order,d=o.data||{},me=L2.me||{},lab=ROLE==='lab',steps=J.steps||[],rec=lab&&(me.recep||me.sup);
+function l2Render__0(){const J=L2.ord,o=J.order,d=o.data||{},me=L2.me||{},lab=ROLE==='lab',steps=J.steps||[],rec=lab&&(me.recep||me.sup);
   const info=[['پزشک',d.doc||o.doc],['نوع کار',d.wt],['پروسه',d.procName],['طراح',d.designer&&d.designer.name],['جعبه',d.box&&faD(d.box)],['تحویل',jDay(o.due)],['ثبت',jd(o.created)],['رنگ',d.shade],['اولویت',d.prio==='urgent'?'فوری':'']].filter(r=>r[1]);
   const xo=Object.assign({},o,{steps});
   let h=`<div class="row1"><h3 style="margin:0">${esc(o.name)} <span class="meta tnum">#${l2No(o.no)}</span></h3>${o.st==='making'&&l2All(xo)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LSTC[o.st]||''}">${esc(LST[o.st]||o.st)}</span>`}</div>
@@ -47,6 +47,38 @@ function l2Render(){const J=L2.ord,o=J.order,d=o.data||{},me=L2.me||{},lab=ROLE=
   /* lab8: implant and implant crown in the info, step buttons */
   try{const d=((L2.ord||{}).order||{}).data||{},el=$('l2In');if(el&&(d.implant||(d.ctype||[]).length)){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>ایمپلنت</small><b>${esc(d.implant||'—')}</b></div><div><small>روکش ایمپلنت</small><b dir="auto">${esc([(d.ctype||[]).join('، '),(d.cmat||[]).join('، ')].filter(Boolean).join(' · ')||'—')}</b></div>`)}
   l8StepBtns()}catch(e){}}
+/* l2Render layer 1 (was app/scripts/pdf/arc10-pdf-pdf-js.js) */
+function l2Render__1() { const r = l2Render__0.apply(this, arguments); try { const J = L2.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = a10Box(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } return r }
+/* l2Render layer 2 (was app/scripts/plan/pk3-notes-date-author-recipient.js) */
+function l2Render__2(){const r=l2Render__1.apply(this,arguments);try{const o=L2&&L2.ord&&L2.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',pk3Panel(o.plan,'lab',{name:o.name||'',lab:ROLE==='lab'}));pk3Fill(box.querySelector('.pk3n'))}}catch(e){}return r}
+/* l2Render layer 3 (was app/scripts/lab/m36-lab-cartable-referral-new.js) */
+function l2Render__3() { const r = l2Render__2.apply(this, arguments);
+  try { const J = L2.ord, box = $('l2In'); if (!J || !box || ROLE !== 'lab') return r; const o = J.order, d = o.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
+    const tb = box.querySelector('table.l2st'); if (!tb) return r; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return r;
+    S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && l2Av(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = m36Fin(s);
+      const mP = me.id && av && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
+      if (!fin && o.st === 'making') {
+        if (mP) B.push(`<button class="btn sm main" type="button" data-m36="acc" ${a}>شروع کار</button>`);
+        if (mA) B.push(`<button class="btn sm main" type="button" data-m36="done" ${a}>پایان و فرستادن به نفر بعد</button>`);
+        if (mP || mA) B.push(`<button class="btn sm ghost" type="button" data-m36="back" ${a}>برگشت به پذیرش</button>`);
+        if (sup && !mP && av && s.asg) B.push(`<button class="btn sm ghost" type="button" data-m36="accfor" ${a}>شروع به نام ${esc(s.asg_name || '')}</button>`);
+        if (sup && !mA && s.st === 'acc') B.push(`<button class="btn sm ghost" type="button" data-m36="done" ${a}>ثبت پایان</button>`);
+        if (rec && !l2Done(s)) B.push(`<button class="btn sm ${cur && !s.asg ? 'main' : 'ghost'}" type="button" data-m36="ref" ${a}>${s.asg ? 'تغییر انجام‌دهنده' : 'ارجاع'}</button>`);
+        if (mP || mA || sup) B.push(`<button class="btn sm ghost" type="button" data-l2step="note" ${a}>یادداشت</button>`);
+        if (sup && !l2Done(s)) B.push(`<button class="btn sm ghost" type="button" data-l2step="skip" ${a}>رد شدن</button>`);
+        if (sup && s.st !== 'pend') B.push(`<button class="btn sm ghost danger" type="button" data-l2step="reopen" ${a}>باز کردن دوباره از این مرحله</button>`) }
+      const keep = [...acts.querySelectorAll('[data-l8dc]')].map(x => x.outerHTML).join('');
+      acts.innerHTML = B.join('') + keep;
+      const pill = tr.querySelector('td:nth-child(3) .pill'); if (pill && s.st === 'pend') { if (fin) pill.textContent = 'با پذیرش'; else if (av && !s.asg) { pill.textContent = 'منتظر ارجاع'; pill.className = 'pill wait' } else if (av) pill.textContent = 'ارجاع به ' + (s.asg_name || '') } });
+    if (d.back && !box.querySelector('.m36bk')) { const h3 = [...box.querySelectorAll('h3')].find(h => /مراحل ساخت/.test(h.textContent)); if (h3) h3.insertAdjacentHTML('afterend', `<div class="m36bk"><b>برگشت از ${esc(d.back.from || '')} (${esc(d.back.dname || '')}):</b> ${esc(d.back.text || '')}</div>`) }
+  } catch (e) { console.error('m36 sheet', e) } return r }
+/* l2Render layer 4 (was app/scripts/lab/lab15-file-boxes.js) */
+function l2Render__4() { const r = l2Render__3.apply(this, arguments); try { const J = L2.ord, o = J && J.order, up = document.querySelector('#l2In .l2up'); if (!o || !up) return r;
+    l15Reset('l2f:'); up.outerHTML = `<div class="l15boxes" data-l15auto="${esc(o.id)}">${L15_KINDS.map(([k, l]) => l15Box('l2f:' + k, k, l, l15Have(J.files, k))).join('')}</div><span class="meta" id="l2upM"></span>`;
+    document.querySelectorAll('#l2In [data-l15drop]').forEach(b => { b.dataset.have = l15Have(J.files, b.dataset.kind) }) } catch (e) { console.error('lab15 boxes', e) } return r }
+/* l2Render layer 5 (was app/scripts/lab/lab15-pontic.js) */
+function l2Render() { const r = l2Render__4.apply(this, arguments); try { const J = L2.ord, o = J && J.order, d = (o && o.data) || {}; if (!o || !l15PonCan() || d.del || ['cancel'].includes(o.st) || !(d.teeth || []).length) return r;
+    const box = document.querySelector('#l2In .acts'); if (box && !box.querySelector('[data-l15pon]')) box.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm ghost" data-l15pon="${esc(o.id)}">پایه و پونتیک</button>`) } catch (e) { } return r }
 /* l2UpFiles: earlier versions replaced by the layer below (dead at run time), folded away */
 /* l2UpFiles layer 1 (was app/scripts/lab/up2.js) */
 async function l2UpFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];

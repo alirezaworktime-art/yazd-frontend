@@ -135,26 +135,7 @@ async function m36SaveExt__0(b) { const m = $('l4nMsg'), err = t => { m.classNam
 async function m36SaveExt() { l15NewTake(); return m36SaveExt__0.apply(this, arguments) }
 
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
-(function () { const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments);
-  try { const J = L2.ord, box = $('l2In'); if (!J || !box || ROLE !== 'lab') return r; const o = J.order, d = o.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
-    const tb = box.querySelector('table.l2st'); if (!tb) return r; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return r;
-    S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && l2Av(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = m36Fin(s);
-      const mP = me.id && av && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
-      if (!fin && o.st === 'making') {
-        if (mP) B.push(`<button class="btn sm main" type="button" data-m36="acc" ${a}>شروع کار</button>`);
-        if (mA) B.push(`<button class="btn sm main" type="button" data-m36="done" ${a}>پایان و فرستادن به نفر بعد</button>`);
-        if (mP || mA) B.push(`<button class="btn sm ghost" type="button" data-m36="back" ${a}>برگشت به پذیرش</button>`);
-        if (sup && !mP && av && s.asg) B.push(`<button class="btn sm ghost" type="button" data-m36="accfor" ${a}>شروع به نام ${esc(s.asg_name || '')}</button>`);
-        if (sup && !mA && s.st === 'acc') B.push(`<button class="btn sm ghost" type="button" data-m36="done" ${a}>ثبت پایان</button>`);
-        if (rec && !l2Done(s)) B.push(`<button class="btn sm ${cur && !s.asg ? 'main' : 'ghost'}" type="button" data-m36="ref" ${a}>${s.asg ? 'تغییر انجام‌دهنده' : 'ارجاع'}</button>`);
-        if (mP || mA || sup) B.push(`<button class="btn sm ghost" type="button" data-l2step="note" ${a}>یادداشت</button>`);
-        if (sup && !l2Done(s)) B.push(`<button class="btn sm ghost" type="button" data-l2step="skip" ${a}>رد شدن</button>`);
-        if (sup && s.st !== 'pend') B.push(`<button class="btn sm ghost danger" type="button" data-l2step="reopen" ${a}>باز کردن دوباره از این مرحله</button>`) }
-      const keep = [...acts.querySelectorAll('[data-l8dc]')].map(x => x.outerHTML).join('');
-      acts.innerHTML = B.join('') + keep;
-      const pill = tr.querySelector('td:nth-child(3) .pill'); if (pill && s.st === 'pend') { if (fin) pill.textContent = 'با پذیرش'; else if (av && !s.asg) { pill.textContent = 'منتظر ارجاع'; pill.className = 'pill wait' } else if (av) pill.textContent = 'ارجاع به ' + (s.asg_name || '') } });
-    if (d.back && !box.querySelector('.m36bk')) { const h3 = [...box.querySelectorAll('h3')].find(h => /مراحل ساخت/.test(h.textContent)); if (h3) h3.insertAdjacentHTML('afterend', `<div class="m36bk"><b>برگشت از ${esc(d.back.from || '')} (${esc(d.back.dname || '')}):</b> ${esc(d.back.text || '')}</div>`) }
-  } catch (e) { console.error('m36 sheet', e) } return r } })();
+
 
 /* ===== «همه‌ی سفارش‌ها»: our own column names and order ===== */
 try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: 'مشتری', doc: 'پزشک', wt: 'نوع کار', teeth: 'دندان‌ها', dept: 'مرحله‌ی فعلی', st: 'وضعیت', due: 'تحویل', enter: 'ورود', box: 'جعبه', color: 'رنگ', stage: 'مرحله‌ی کار', inv: 'صورت‌حساب', act: 'کارها', code: 'کد مشتری', wo: 'شماره دستورکار', note: 'توضیح', created: 'ثبت در سایت', last: 'آخرین مرحله‌ی انجام‌شده', time: 'مدت', file: 'شماره پرونده', sys: 'سیستم ایمپلنت' },

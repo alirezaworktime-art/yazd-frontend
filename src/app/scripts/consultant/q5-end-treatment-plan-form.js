@@ -20,7 +20,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   touch();q5Mount();try{recalc()}catch(x){}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.h){q5Get().note=e.target.value.slice(0,200);touch();const s=document.querySelector('#q5Card .q5sum');if(s)s.innerHTML=q5Txt(F.h)?'<b class="q5kv">'+esc(q5Txt(F.h))+'</b>':''}});});
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
-{const _o=openForm;openForm=function(){const r=_o.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}}
+
 /* patient file head + surgery-day meta */
 {const _f=renderFile;renderFile=function(){const r=_f.apply(this,arguments);try{const h=fromDoc(PF.id,PF.j.data||{}).h,t=q5Txt(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}catch(e){}return r}}
 {const _s=openSurg;openSurg=function(x){const r=_s.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=q5Txt(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}}

@@ -28,9 +28,7 @@ document.addEventListener('dragleave', e => { const b = e.target.closest && e.ta
 document.addEventListener('drop', e => { const b = e.target.closest && e.target.closest('[data-l15drop]'); if (!b) return; e.preventDefault(); e.stopPropagation(); b.classList.remove('l15on'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) l15Add(b, e.dataTransfer.files) }, true);});
 /* order sheet: the kind dropdown + «افزودن فایل» become one box per kind with the count of the order's files of that kind; a file dropped is uploaded at once */
 const l15Have = (F, k) => (F || []).filter(f => f.done !== 0 && (f.kind === k || (k === 'ophoto' && f.kind === 'photo'))).length;
-{ const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments); try { const J = L2.ord, o = J && J.order, up = document.querySelector('#l2In .l2up'); if (!o || !up) return r;
-    l15Reset('l2f:'); up.outerHTML = `<div class="l15boxes" data-l15auto="${esc(o.id)}">${L15_KINDS.map(([k, l]) => l15Box('l2f:' + k, k, l, l15Have(J.files, k))).join('')}</div><span class="meta" id="l2upM"></span>`;
-    document.querySelectorAll('#l2In [data-l15drop]').forEach(b => { b.dataset.have = l15Have(J.files, b.dataset.kind) }) } catch (e) { console.error('lab15 boxes', e) } return r } }
+
 __onReady(()=>{document.addEventListener('l15change', async e => { const root = e.target.closest && e.target.closest('[data-l15auto]'); if (!root || root.dataset.busy) return; const lid = root.dataset.l15auto, m = $('l2upM');
   root.dataset.busy = '1'; try { const n = await l15UploadAll(root, lid, (nm, q) => { if (m) m.textContent = 'بارگذاری «' + nm + '» — ' + fa(Math.round(q * 100)) + '٪' }); if (n) { toast(fa(n) + ' فایل بارگذاری شد.'); l2Open(lid) } }
   catch (er) { if (m) m.textContent = er.message; alertMsg('بارگذاری کامل نشد: ' + er.message) } finally { delete root.dataset.busy } });});

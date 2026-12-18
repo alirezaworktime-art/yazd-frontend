@@ -16,11 +16,9 @@ function cl15CqBadges() { if (ROLE !== 'staff') return; const root = $('viewRece
     const x = pid && CL15CQ[pid], key = x ? x.b + '|' + x.u : '', old = it.querySelector('.cl15cb');
     if (old && old.dataset.k === key) return; if (old) old.remove(); if (!x || !(x.b || x.u)) return;
     nm.insertAdjacentHTML('afterend', `<span class="cl15cb" data-k="${key}" title="${esc(cl15CqTxt(x))}">⚠ ${x.b ? 'چک برگشتی' : 'چک ثبت‌نشده'}${x.b && x.u ? ' + ثبت‌نشده' : ''}</span>`) }) }
-{ const _b = rcmBadges; rcmBadges = function () { const r = _b.apply(this, arguments); try { cl15CqBadges() } catch (e) { } return r } }
+
 /* patient file: «ثبت‌نشده» on every waiting cheque + the banner */
-{ const _p = pfPays; pfPays = function (j, r) { let h = _p.apply(this, arguments); try { if (!(ROLE === 'consultant' || ROLE === 'accountant' || ROLE === 'staff' || ROLE === 'manager')) return h;
-    h = h.replace(/(<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="([^"]+)">[^<]*<\/button>)/g, (m, b, id) => b + `<button class="btn sm ghost cl15u" type="button" data-cl15u="${id}" aria-pressed="false">ثبت‌نشده</button>`);
-    setTimeout(() => cl15CqFile(), 0) } catch (e) { } return h } }
+
 async function cl15CqFile() { if (!PF || !PF.id) return; const id = PF.id; let j; try { j = await api('cl15ChqGet', { plan: id }, { prio: 'bg' }) } catch (e) { return } if (!PF || PF.id !== id) return;
   const on = new Set(j.ids || []); document.querySelectorAll('[data-cl15u]').forEach(b => { const v = on.has(b.dataset.cl15u); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'ثبت شد (برداشتن هشدار)' : 'ثبت‌نشده';
     const row = b.closest('.prow'), pill = row && row.querySelector('.pill'); if (pill) { const o = row.querySelector('.cl15up'); if (v && !o) pill.insertAdjacentHTML('afterend', '<span class="pill bad cl15up">ثبت‌نشده</span>'); if (!v && o) o.remove() } });

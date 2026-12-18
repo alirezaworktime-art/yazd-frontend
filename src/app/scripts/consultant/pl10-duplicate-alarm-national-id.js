@@ -70,11 +70,7 @@ function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = sna
     catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } }
   try { const S = PV(snap, 1).s; if (m11Aox(S)) { const sh = $('pl10BrSh'); if (sh) M11_NB.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { m57Tit($('pl10BrSh')) } catch (e) { } }
-{ const _o = openPostConfirm; openPostConfirm = function (snap) {
-  /* audit2 M2 review: only the first confirm queues the deposit (snap._dep1st); a later reopen (m50b, m52a, q7, brand) never sends it again */
-  if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { if (snap && snap._dep1st) pl10Dep(snap); return }
-  if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { pl10BrandSheet(snap); return }
-  return _o.apply(this, arguments) } }
+
 /* (10) reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
 /* (pfPays: the «allow referral without settlement» button — merged into finance/patient-file-extra-tabs.js) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();

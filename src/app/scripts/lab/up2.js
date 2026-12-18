@@ -42,4 +42,4 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if ((action === 'labNew' || action === 'prosSess') && payload && payload.order && payload.lid && UP2.sel.size) { const sel = [...UP2.sel], lid = payload.lid;
     return Promise.resolve(p).then(async r => { if (r && r.ok !== false) { UP2.sel.clear(); const bad = []; for (const fid of sel) { try { await _a('labFile', { op: 'attach', fid, lid }) } catch (e) { const f = up2F(fid); bad.push((f ? f.name : '') + ': ' + e.message) } } if (bad.length) alertMsg('این اسکن‌ها به سفارش نرفتند:\n' + bad.join('\n')) } return r }) }
   return p } }
-{ const _o = openFile; openFile = function () { UP2.sel.clear(); return _o.apply(this, arguments) } }
+

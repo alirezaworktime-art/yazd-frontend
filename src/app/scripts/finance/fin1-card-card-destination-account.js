@@ -20,11 +20,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   /* «مالی بیماران»: a patient picked from the list opens on his payments */
   if(d.file!==undefined&&TILE==='pay'&&['staff','consultant'].includes(ROLE)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openFile(d.file,d.fname,'pay');return}},true);
 /* consultant: the collection sheet after confirmation takes only the deposit (reception collects the rest) */
-{const _o=openPostConfirm;openPostConfirm=function(){const r=_o.apply(this,arguments);try{if(PC){PC.acct='';PC.ctype='';PC.payee='';
-  const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',fin1AcctHTML('pcacct',PC.via==='xfer',''));
-  const pl=$('pcList');if(pl&&PC.chq&&PC.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${fin1ChqHTML('pc',PC)}</div>`);
-  if(ROLE==='consultant'){p4Mode(true);const b=document.querySelector('#p4Mode [data-p4mode="full"]');if(b)b.hidden=true;const c=$('fin1PcChq');if(c)c.hidden=true;
-    const m=$('pcMsg');if(m){m.className='msg';m.textContent='مبلغ بیعانه و روش دریافت را مشخص کنید، بعد «ثبت بیعانه» را بزنید. بقیه‌ی پول را پذیرش دریافت می‌کند.'}}}}catch(e){}return r}}
+
 /* the deposit / full collection need the account (card-to-card) and the cheque kind and payee */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcSave');if(!t||!PC)return;const m=$('pcMsg'),bad=x=>{e.preventDefault();e.stopImmediatePropagation();m.className='msg err';m.textContent=x};
   const cash=PC.dep?num(($('pc_cash')||{}).value):PC.rcash;

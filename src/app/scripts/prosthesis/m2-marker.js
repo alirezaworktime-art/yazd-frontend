@@ -41,10 +41,7 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
 /* the «پایه ایمپلنت» panel never shows the companions */
 /* two layers in one: (1) the implant panel draws without the companion lines (empty when only those are left), (2) All on X / overdenture:
    the tariff line of the panel head */
-{ const _p = a6Panel; a6Panel = function (k) { let h; if (k !== 'imp' || !A6) h = _p.apply(this, arguments); else { const keep = A6.lines; const own = keep.filter(l => !l.ax);
-  if (!own.some(l => l.k === 'imp' || l.k === 'reimp')) h = ''; else { A6.lines = own; try { h = _p.apply(this, arguments) } finally { A6.lines = keep } } }
-  if (!M2_AX[k]) return h;
-  return h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/, `$1تعرفه‌ی پروتز ${fa((A6C[k].p({}) || 0))} تومان ${k === 'aox' ? 'برای هر پایه' : 'برای هر فک'} + ایمپلنت‌ها با تعرفه‌ی برندشان$2`) } }
+
 /* one All on X / overdenture session */
 function m2Tot() { if (!A6) return; for (const l of A6.lines.filter(x => M2_AX[x.k])) { const o = m2Only(), i = m2ImpAmt(l), p = o === 'i' ? 0 : a6Amt(l);
   const s = (k, v) => { const e = document.querySelector(`[data-${k}="${l.id}"]`); if (e) e.textContent = fa(v) }; s('m2ia', i); s('m2pa', p); s('m2ta', i + p) } }

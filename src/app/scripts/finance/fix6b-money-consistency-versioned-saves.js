@@ -14,7 +14,7 @@ function fx6bStaleGet(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)
   if(e&&e.message===FX6_STALE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){fx6bKeep(payload.record,true);
     try{toast(FX6_STALE+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
   throw e}}}
-{const _pc=openPostConfirm;openPostConfirm=function(snap){try{if(snap&&snap.id&&fx6bStaleGet(snap.id))return}catch(e){}return _pc.apply(this,arguments)}}
+
 /* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
 function fx6bBar(){let b=$('fx6Stale');if(b)b.remove();if(!F||!F.id)return;const s=fx6bStaleGet(F.id);if(!s)return;
   let when='';try{when=new Date(s.at).toLocaleString('fa-IR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){}
