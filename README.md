@@ -11,13 +11,14 @@ Plain HTML/CSS/JavaScript, no framework. Persian, right-to-left, Jalali dates.
 | `src/pages/intake/` | Patient intake form (link sent before the visit) → `f.html` |
 | `src/pages/probe/` | Network / back-end speed test → `probe.html` |
 | `public/` | Served as they are: `sw.js`, `manifest.webmanifest`, `icons/`, `vendor/pdfjs/` (Mozilla PDF.js, Apache-2.0) |
-| `tools/` | `build.mjs` (build / `--check`), `assets.mjs` (the site files for the server bundle), `structure.mjs` (writes `docs/STRUCTURE.md`), `split.mjs` (one-time split, history) |
+| `tools/` | `build.mjs` (build / `--check`), `assets.mjs` (the site files for the server bundle), `structure.mjs` (writes `docs/STRUCTURE.md`), `redef.mjs` / `layers.mjs` / `scope-check.mjs` / `fold/` (code checks) |
 | `index.html`, `p.html`, `f.html`, `probe.html` | **Generated** by `node tools/build.mjs` — committed so the server build can take them; never edit or hand-merge them |
 | `docs/STRUCTURE.md` | Every folder and file in run order (generated) |
-| `history/page-layers/` | The page parts of the old patches m17 … m61a (history only, not built) |
+| `trash/` | Old material (page parts of the old patches, one-time split tool) — not built or used, scheduled for deletion (see `trash/README.md`) |
 
 Features: `appointments`, `archive`, `consultant`, `core`, `finance`, `inventory`, `lab`, `manager`, `pdf`,
 `plan`, `prosthesis`, `reception`, `surgery`, `ui` — the same names under `scripts/` and `styles/`.
+File names are kebab-case and say what the file does (no ticket ids or numbers); the run order lives only in `page.json`.
 
 ## Change something
 1. Edit the file under `src/` (find it in `docs/STRUCTURE.md` or by search).

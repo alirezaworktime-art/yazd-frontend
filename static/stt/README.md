@@ -1,6 +1,6 @@
 # static/stt — voice to text files (stt1, 2026-12-04)
 
-The page's voice-to-text (every note box, `src/app/scripts/ui/stt1-voice-to-text.js`) runs **on the device itself**: the
+The page's voice-to-text (every note box, `src/app/scripts/ui/voice-to-text.js`) runs **on the device itself**: the
 browser downloads these two files once, from the clinic's own server (`/stt/…`), and turns speech into Persian text locally.
 No voice ever leaves the device; nothing is stored on the server.
 

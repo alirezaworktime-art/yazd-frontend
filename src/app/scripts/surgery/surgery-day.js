@@ -25,7 +25,7 @@ function secDesc__0(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Obj
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gn:' + k]) > 1).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gn:' + k])) + ' عدد'); if (L.length) t += (t ? ' — ' : '') + 'تعداد GBR: ' + L.join('، ') } } catch (e) { }
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gs:' + k]) > 0).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gs:' + k]))); if (L.length) t += (t ? ' — ' : '') + '★ GBR ستاره‌دار (سهم جراح): ' + L.join('، ') } } catch (e) { } /* td1 */
   return t}
-/* secDesc layer 1 (was app/scripts/surgery/td2-gbr.js) */
+/* secDesc layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function secDesc(S, x) { let t = secDesc__0.apply(this, arguments); try { const g = x && x.id === 'gbr' && S && td2Gt(S.gbr); if (g && (td2Cl(g.n) + td2Cl(g.s))) { const p = [];
   if (td2Cl(g.n)) p.push('GBR: ' + fa(td2Cl(g.n)) + ' عدد'); if (td2Cl(g.s)) p.push('GBR ستاره‌دار: ' + fa(td2Cl(g.s)) + ' عدد'); t = p.join(' — ') + (t ? ' — ' + t : '') } } catch (e) { } return t }
 function secLines(S){return SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).map(x=>({t:x.t,d:secDesc(S,x)||'—'}))}
@@ -42,7 +42,7 @@ function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS));const done
     (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
       if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&num(r.icnt[k]))r.isel[k]=true})})});
   return R}
-/* remainingS layer 1 (was app/scripts/surgery/td2-gbr.js) */
+/* remainingS layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function remainingS(planS, sessions) { let D = 0;
   const S2 = (sessions || []).map(ss => { const x = ss && ss.s && ss.s.gbr, g = td2Gt(x); if (!g) return ss; D += td2Cl(g.n) + td2Cl(g.s); return Object.assign({}, ss, { s: Object.assign({}, ss.s, { gbr: Object.assign({}, x, { cnt: '' }) }) }) });
   const R = remainingS__0.call(this, planS, S2); try { const r = R.gbr; if (r && D) { const take = v => { const n = num(v), t = Math.min(n, D); D -= t; return n - t ? String(n - t) : '' };
@@ -50,7 +50,7 @@ function remainingS(planS, sessions) { let D = 0;
 function sessionStart__0(planS,sessions){const R=remainingS(planS,sessions),need={};
   SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&num(r.cnt))(need[x.id]=need[x.id]||{}).B=num(r.cnt);r.jc={U:'',L:''};r.cnt=''});
   return {R,need}}
-/* sessionStart layer 1 (was app/scripts/surgery/td2-gbr.js) */
+/* sessionStart layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function sessionStart() { const o = sessionStart__0.apply(this, arguments); TD2_W = 0; try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
   if (r && !td2Gt(r)) { const g = td2FromOld(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); td2Set(r, g); TD2_W = g.n + g.s; if (o.need) delete o.need.gbr } } catch (e) { } return o }
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
@@ -261,7 +261,7 @@ function impTable__0(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],['
   return {h,draw(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
     cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
     rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1];let fs=19;while(Wd(cx,v,{s:fs})>w-20&&fs>12)fs--;T(cx,v,xx-12,yy+rh/2,{s:fs});xx-=w})})}}}
-/* impTable layer 1 (was app/scripts/core/who1-recorder.js) */
+/* impTable layer 1 (was app/scripts/core/row-recorder-stamp.js) */
 function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
   if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
   const rh=44,cols=cols0,W=C.R-C.L;

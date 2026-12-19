@@ -7,13 +7,13 @@ async function openFile__0(id,name,tab,lab){if(tab==='pay'&&id)UX6.pay[id]=Objec
   try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}})();
   const d=BD.lo.get(id);
   if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}return r}
-/* openFile layer 1 (was app/scripts/lab/up2.js) */
+/* openFile layer 1 (was app/scripts/lab/file-upload.js) */
 function openFile__1() { UP2.sel.clear(); return openFile__0.apply(this, arguments) }
-/* openFile layer 2 (was app/scripts/plan/pk3-notes-date-author-recipient.js) */
+/* openFile layer 2 (was app/scripts/plan/stage-notes.js) */
 async function openFile__2(){PK3.tag={st:'',t:[]};PK3.filt='';return openFile__1.apply(this,arguments)}
-/* openFile layer 3 (was app/scripts/finance/m54a-second-audit.js) */
+/* openFile layer 3 (was app/scripts/finance/patient-file-extra-details.js) */
 function openFile__3(id) { const r = openFile__2.apply(this, arguments); try { if (id) m54Load(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
-/* openFile layer 4 (was app/scripts/lab/m58b-prosthesis-card-no-field.js) */
+/* openFile layer 4 (was app/scripts/lab/lab-order-from-prosthesis-card.js) */
 function openFile(){M58L='';return openFile__3.apply(this,arguments)}
 function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
