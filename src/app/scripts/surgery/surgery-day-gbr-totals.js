@@ -12,10 +12,15 @@ const td2Cur = s => td2Gt(s) || { n: 0, s: 0, by: {}, sby: {} };
 const td2Sur = () => { try { return td1Surg() || SURGEON() } catch (e) { return '' } };
 const td2Cl = v => Math.max(0, Math.min(TD2_GMAX, Math.round(num(v))));
 /* whole numbers; another doctor keeps at most what is left of the total; the surgeon gets the rest */
-function normalizeGbrTotals(g, sur) { g = g || {}; const n = td2Cl(g.n), s = td2Cl(g.s);
+/* re-implant (owner, 2026-12-20): r = how many of the session's GBR units are a re-implanted tooth's (half tariff); not typed yet = all of them when every
+   implant of the session is a re-implant, else none. fin: write the value (the session saved) */
+const gbrAllRedo = () => { try { const I = Object.keys((SURG && SURG.s && SURG.s.imp && SURG.s.imp.sel) || {}).filter(k => SURG.s.imp.sel[k] && isTooth(k)); return I.length > 0 && I.every(k => SURG.imp[k] && SURG.imp[k].rs === 'redo') } catch (e) { return false } };
+const gbrAnyRedo = () => { try { return Object.keys((SURG && SURG.s && SURG.s.imp && SURG.s.imp.sel) || {}).some(k => SURG.s.imp.sel[k] && SURG.imp[k] && SURG.imp[k].rs === 'redo') } catch (e) { return false } };
+const gbrRedoUnits = g => { const t = td2Cl(g.n) + td2Cl(g.s); return g.r === undefined || g.r === null || g.r === '' ? (gbrAllRedo() ? t : 0) : Math.min(t, td2Cl(g.r)) };
+function normalizeGbrTotals(g, sur, fin) { g = g || {}; const n = td2Cl(g.n), s = td2Cl(g.s), r = g.r === undefined || g.r === null || g.r === '' ? undefined : Math.min(n + s, td2Cl(g.r));
   const fix = (m, tot) => { const o = {}; let left = tot; Object.entries(m && typeof m === 'object' ? m : {}).forEach(([k, v]) => { if (!k || k === sur) return; const q = Math.min(left, td2Cl(v)); if (q > 0) { o[k] = (o[k] || 0) + q; left -= q } }); if (left > 0 && sur) o[sur] = left; return o };
-  return { n, s, by: fix(g.by, n), sby: fix(g.sby, s) } }
-const td2Copy = g => ({ n: td2Cl(g.n), s: td2Cl(g.s), by: Object.assign({}, g.by || {}), sby: Object.assign({}, g.sby || {}) });
+  const o = { n, s, by: fix(g.by, n), sby: fix(g.sby, s) }; if (r !== undefined) o.r = r; if (fin) { const v = gbrAnyRedo() ? gbrRedoUnits(o) : 0; if (v) o.r = v; else delete o.r } return o }
+const td2Copy = g => Object.assign({ n: td2Cl(g.n), s: td2Cl(g.s), by: Object.assign({}, g.by || {}), sby: Object.assign({}, g.sby || {}) }, g.r === undefined ? {} : { r: td2Cl(g.r) });
 /* the section in the totals shape: no teeth, no jaw counts, no per-tooth counts; cnt = n + s */
 function applyGbrTotals(s, g) { s.gt = g; s.cnt = g.n + g.s ? String(g.n + g.s) : ''; s.sel = {}; s.jc = { U: '', L: '' }; if (s.icnt) Object.keys(s.icnt).forEach(k => { if (/^g[ns]:/.test(k)) delete s.icnt[k] }) }
 /* an old-shape section (teeth with their GBR units / stars, jaw counts, a total) → the totals; who[tooth] = that tooth's doctor */
@@ -44,17 +49,19 @@ function gbrKindSplitHtml(g, k, sur, D) { const tot = g[k], m = k === 'n' ? g.by
     <small class="td2sum" data-td2sum="${k}">${(W => W.length === 1 ? `هر ${fa(tot)} عدد با ${esc(W[0])} ✓` : `جمع پزشک‌ها: ${W.map(d => fa(d === sur ? rest : num(m[d]))).join(' + ')} = ${fa(tot)} ✓`)(D.filter(d => d === sur ? rest > 0 : num(m[d]) > 0))}</small></div>` : '';
   return `<div class="td2k${st ? ' star' : ''}" data-td2k="${k}"><div class="td2kh"><b>${lbl}</b>${step('', tot, tot > 0, tot < TD2_GMAX, 'تعداد کل ' + nm)}<small>تعداد کل این جلسه${st ? ' · پول از بیمار مثل GBR؛ در حسابداری خدمت جدا' : ''}</small></div>${rows}</div>` }
 function surgeryGbrTotalsHtml() { const s = SURG.s.gbr, sur = td2Sur(), g = normalizeGbrTotals(td2Cur(s), sur), D = gbrDoctorList(g, sur);
-  return `<div class="td2g" id="td2g"><p class="note">نمودار دندان لازم نیست: تعداد کل GBR و GBR ستاره‌دار این جلسه را بزنید، بعد بگویید چند تا را کدام پزشک انجام داد.</p><div class="td2gw">${gbrKindSplitHtml(g, 'n', sur, D)}${gbrKindSplitHtml(g, 's', sur, D)}</div></div>` }
+  return `<div class="td2g" id="td2g"><p class="note">نمودار دندان لازم نیست: تعداد کل GBR و GBR ستاره‌دار این جلسه را بزنید، بعد بگویید چند تا را کدام پزشک انجام داد.</p><div class="td2gw">${gbrKindSplitHtml(g, 'n', sur, D)}${gbrKindSplitHtml(g, 's', sur, D)}</div>${gbrAnyRedo() && g.n + g.s ? (r => `<div class="td2k td2rh" data-td2k="r"><div class="td2kh"><b>کاشت مجدد</b><span class="td2st"><button type="button" data-td2="r||-1" aria-label="GBR کاشت مجدد کمتر"${r > 0 ? '' : ' disabled'}>−</button><b class="n">${fa(r)}</b><button type="button" data-td2="r||1" aria-label="GBR کاشت مجدد بیشتر"${r < g.n + g.s ? '' : ' disabled'}>+</button></span><small>چند تا از این GBRها برای دندان کاشت مجدد است؟ نصف تعرفه</small></div></div>`)(gbrRedoUnits(g)) : ''}</div>` }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-td2]'); if (!t || !SURG || SURG.arc) return; e.preventDefault(); e.stopPropagation(); if (t.disabled) return;
-  const [k, i, d] = t.dataset.td2.split('|'), s = SURG.s.gbr, sur = td2Sur(), g = normalizeGbrTotals(td2Cur(s), sur), m = k === 'n' ? g.by : g.sby, dd = Number(d) || 0; if (k !== 'n' && k !== 's') return;
+  const [k, i, d] = t.dataset.td2.split('|'), s = SURG.s.gbr, sur = td2Sur(), g = normalizeGbrTotals(td2Cur(s), sur), m = k === 'n' ? g.by : g.sby, dd = Number(d) || 0;
+  if (k === 'r') { g.r = Math.max(0, Math.min(g.n + g.s, gbrRedoUnits(g) + dd)); applyGbrTotals(s, normalizeGbrTotals(g, sur)); SURG.dirty = true; reSec('gbr'); try { renderPick() } catch (x) { } return }
+  if (k !== 'n' && k !== 's') return;
   if (i === '') g[k] = td2Cl(g[k] + dd);
   else { const doc = gbrDoctorList(g, sur)[Number(i)]; if (!doc || doc === sur) return; const cur = num(m[doc]), others = Object.entries(m).filter(([x]) => x !== sur).reduce((a, [, q]) => a + q, 0);
     const q = Math.max(0, Math.min(cur + dd, g[k] - (others - cur))); if (q) m[doc] = q; else delete m[doc]; delete m[sur] }
   applyGbrTotals(s, normalizeGbrTotals(g, sur)); SURG.dirty = true; reSec('gbr'); try { renderPick() } catch (x) { } }, true);
 /* the surgeon's name changes: the rest moves to the new name */
 ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!SURG || SURG.arc || !e.target || e.target.id !== 'sg_by') return; try { const s = SURG.s.gbr; if (td2Gt(s)) { applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())); if (document.querySelector('[data-sec="gbr"]')) reSec('gbr') } } catch (x) { } }));});
-{ const _v = surgSave; surgSave = function () { try { if (SURG && !SURG.arc) { const s = SURG.s.gbr; if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())) } } catch (e) { } return _v.apply(this, arguments) } }
+{ const _v = surgSave; surgSave = function () { try { if (SURG && !SURG.arc) { const s = SURG.s.gbr; if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur(), true)) } } catch (e) { } return _v.apply(this, arguments) } }
 /* the line of the section (file, review, PDF, report) and the doctors of it */
 
 
