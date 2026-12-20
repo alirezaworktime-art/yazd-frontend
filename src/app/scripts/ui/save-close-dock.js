@@ -12,11 +12,13 @@ function find(){if([...document.querySelectorAll('.sheet')].some(s=>!s.hidden))r
   const pad=document.body.classList.contains('m41dock')?84:0;if(by<document.documentElement.scrollHeight-pad-Math.max(700,innerHeight)-400)return null;return best}
 function tick(){let d=document.getElementById('m41Dock');const row=find();let show=false,B=[];
   if(row){const r=row.getBoundingClientRect();show=r.top>innerHeight-8||r.bottom<0;B=[...row.querySelectorAll('button')].filter(b=>b.offsetParent!==null)}
-  if(!show){if(d&&!d.hidden){d.hidden=true;document.body.classList.remove('m41dock')}cur=null;sig='';return}
+  if(!show){if(d&&!d.hidden){d.hidden=true;document.body.classList.remove('m41dock');fitSideLists()}cur=null;sig='';return}
   if(!d){d=document.createElement('div');d.id='m41Dock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','دکمه‌های ثبت');document.body.appendChild(d)}
   const s=B.map(b=>b.className+'|'+b.textContent.trim()+'|'+b.disabled).join('~');
   if(s!==sig||cur!==row){sig=s;cur=row;d.innerHTML=B.map((b,i)=>`<button type="button" class="${esc(b.className)}" data-m41i="${i}"${b.disabled?' disabled':''}>${esc(b.textContent.trim())}</button>`).join('')}
-  d.hidden=false;document.body.classList.add('m41dock')}
+  if(d.hidden||!document.body.classList.contains('m41dock')){d.hidden=false;document.body.classList.add('m41dock');fitSideLists()}}
+/* the surgery-day side lists end above the dock: refit them when it shows or hides */
+function fitSideLists(){try{if(typeof sgPickTop==='function')sgPickTop()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();
   const b=[...cur.querySelectorAll('button')].filter(x=>x.offsetParent!==null)[Number(t.dataset.m41i)];if(b&&!b.disabled)b.click();setTimeout(tick,60)});});
 let T=0;const later=()=>{clearTimeout(T);T=setTimeout(()=>{try{tick()}catch(e){console.error('m41',e)}},80)};
