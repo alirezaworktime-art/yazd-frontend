@@ -11,5 +11,7 @@
 #rc_nid.cl15bad{border-color:#a3261b;box-shadow:0 0 0 2px color-mix(in srgb,#a3261b 20%,transparent)}
 /* #14 healing */
 #cl15Heal{margin:8px 0}
+#cl15Heal{line-height:2.2}#cl15Heal input.cl15n,#cl15Heal input.cl15p{display:inline-block;vertical-align:middle;margin:2px 4px;min-height:36px;padding:4px 8px;text-align:center}
+#cl15Heal input.cl15n{width:4.5em}#cl15Heal input.cl15p{width:9.5em;max-width:45%}#cl15Heal .cl15t{white-space:nowrap}#cl15Heal .cl15w{display:block;color:var(--warn);font-size:.85rem;line-height:1.6}
 #cl15Heal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 #cl15Heal label.f{flex:1 1 140px;min-width:0}
