@@ -140,7 +140,7 @@ async function rcSend(t){{
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
     m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
