@@ -58,19 +58,22 @@ function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0
     redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : num(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* cl15 #12: the same price the tooth was charged */ if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) }
-    if (redo.length && Number(ss.rh)) adj += reimplantHalfAdj(P, S, redo) });
+    if (redo.length && Number(ss.rh)) adj += reimplantHalfAdj(rec, ss, S, redo) });
   adj = Math.round(adj);
   /* pk2 */
   try{(sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}return Math.round(adj) }
 /* re-implant (owner, 2026-12-20), sessions saved with rh: 1 — the rest of the surgery of that tooth at half tariff too, as the invoice books it
    (server finance/reimplant-half-tariff.js): its extraction / EXT IMPLANT, the alveoloplasty of its quadrant, the sinus of its side, and in the GBR
-   totals shape the units typed as re-implant (gt.r) */
+   totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit and its ticked healing */
 const RH_Q = { UR: 'q1', UL: 'q2', LR: 'q4', LL: 'q3' }, RH_SIDE = { UR: 'راست', UL: 'چپ' };
-function reimplantHalfAdj(P, S, redo) { let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += 0.5 * num(P[id].price) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
+function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += 0.5 * num(P[id].price) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
   ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, redo.filter(k => x.sel[k]).length) });
   if (S.alv && S.alv.sel) half('alv', Q.filter(q => S.alv.sel[RH_Q[q]]).length);
   if (S.sin && S.sin.isel && P.sin) Q.filter(q => RH_SIDE[q]).forEach(q => ['o', 'c'].forEach(t => { if (S.sin.isel[t + ':' + RH_SIDE[q]]) a += 0.5 * num((P.sin.ip || {})[t]) }));
-  const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(num(g.r), num(g.n) + num(g.s)));
+  const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(num(g.r), num(g.n)) + Math.min(num(g.rs), num(g.s)));
+  /* its uncovery unit (plan pay.unc) and its healing when ticked (ses.hlk; the healing tariff as surgeryHealingDepositAmount) */
+  const ui = num(((rec.pay || {}).unc)); if (ui) a += 0.5 * ui * redo.length;
+  if (Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '') { const ip = (P.imp && P.imp.ip) || {}, hp = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); a += 0.5 * hp * redo.filter(k => ss.hlk.includes(k)).length }
   return a }
 /* (surgActual − ex1Adj: merged into surgery/surgery-day.js) */
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
