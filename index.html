@@ -4814,7 +4814,7 @@ function impKeys(){return IMPSECS.flatMap(id=>Object.keys(SURG.s[id].sel).filter
 function renderImps(){if(!SURG)return;try{renderPick()}catch(e){}const keys=impKeys();
   $('sgImpW').hidden=!keys.length;
   if(!SURG.uncT){const cov=keys.some(({k})=>SURG.imp[k]&&SURG.imp[k].ht==='cover');$('sg_unc').checked=cov;$('sgUncM').hidden=!cov}
-  $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=SURG.imp[k],hc=!!(m&&isHealingCover(m.ht));return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(impTxt(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}</button>${m&&m.b?`<button type="button" class="hltick" data-hltick="${k}" aria-pressed="${hc}" aria-label="هیلینگ ${esc(toothTxt([k]))}">${hc?'✓ هیلینگ بسته شد':'کاور · آنکاوری'}</button>`:''}</div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
+  $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=SURG.imp[k],hc=!!(m&&isHealingCover(m.ht));return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(impTxt(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}</button>${m&&m.b?`<button type="button" class="hltick" data-hltick="${k}" aria-pressed="${hc}" aria-label="هیلینگ ${esc(toothTxt([k]))}">${hc?'✓ هیلینگ بسته شد':'کاور (آنکاوری)'}</button>`:''}</div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
   IMPSECS.forEach(id=>{const s=SURG.s[id];document.querySelectorAll(`#surgSecs .t[data-sid="${id}"]`).forEach(b=>{b.classList.toggle('hasimp',!!SURG.imp[b.dataset.k]);b.setAttribute('aria-pressed',!!s.sel[b.dataset.k])})});try{paintSurgeryHealingSummary()}catch(e){}needUpd()}
 let IMPK=null,IMPH='',IMPSID='imp';
 function catOpts(){return catM().map((c,i)=>`<option value="${i}">${esc(c.b+(c.sys?' · '+c.sys:''))}${GRPN[c.g]?' ('+GRPN[c.g]+')':''}</option>`).join('')}
@@ -16957,7 +16957,7 @@ function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip)
 function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; const B = SURG ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
   const K = closedHealingBases(), p = td1HlP();
-  w.innerHTML = `<b>هیلینگ امانی</b> · ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' (' + esc(toothTxt(K)) + ')' : ''}${p ? ` × ${fa(p)} = <b>${fa(K.length * p)}</b> تومان` : ''} — پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.`;
+  w.innerHTML = `<b>هیلینگ امانی</b>: ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${fa(p)} تومان · جمع <b>${fa(K.length * p)}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { paintSurgeryHealingSummary() } catch (e) { } return r } }

@@ -16,7 +16,7 @@ function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip)
 function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; const B = SURG ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
   const K = closedHealingBases(), p = td1HlP();
-  w.innerHTML = `<b>هیلینگ امانی</b> · ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' (' + esc(toothTxt(K)) + ')' : ''}${p ? ` × ${fa(p)} = <b>${fa(K.length * p)}</b> تومان` : ''} — پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.`;
+  w.innerHTML = `<b>هیلینگ امانی</b>: ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${fa(p)} تومان · جمع <b>${fa(K.length * p)}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { paintSurgeryHealingSummary() } catch (e) { } return r } }
