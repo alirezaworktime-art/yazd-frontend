@@ -12,7 +12,7 @@ function pdfTableBlock(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.le
 
 /* receipts: the payments recorded in the file (archive PDF) or the deposit taken at the consultation */
 function pdfReceiptsRows(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='tr'&&Number(p.amount)>0);const L=[];
-  const tr=(r.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind==='tr').reduce((a,p)=>a+(Number(p.amount)||0),0);/* credit moved from / to another file (owner 2026-12-20): not money received */
+  const tr=(r.pays||[]).filter(p=>p&&p.st==='ok'&&p.kind==='tr').reduce((a,p)=>a+(Number(p.amount)||0),0);/* credit moved from / to another file (owner 2026-12-20): not money received */
   if(P.length||tr){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
     if(dep)L.push('بیعانه: '+fa(dep)+' تومان');if(cash)L.push('نقد / کارتخوان / واریز: '+fa(cash)+' تومان');if(ok)L.push('چک‌های وصول‌شده: '+fa(ok)+' تومان');if(wait)L.push('چک‌های در جریان: '+fa(wait)+' تومان'+(()=>{const d=P.filter(p=>p.kind==='chq'&&p.st==='wait'&&p.due).map(p=>jDay(p.due));return d.length?' (سررسید: '+d.join('، ')+')':''})());if(bn)L.push('چک برگشتی: '+fa(bn)+' تومان');
     if(tr)L.push((tr>0?'انتقال از پرونده‌ی دیگر: ':'انتقال به پرونده‌ی دیگر: ')+fa(Math.abs(tr))+' تومان');
