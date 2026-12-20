@@ -8,7 +8,7 @@ const secT=k=>{try{const x=SECTIONS.find(s=>s.id===k);return x?x.t:k}catch(e){re
 function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=T(text);if(!text)return;out.push({at:at||'',sec,by:T(by),text,fin:!!fin})};
   try{(j.notes||[]).forEach(n=>add(n.at,(typeof FXST==='object'&&FXST[n.stage])||'سایر',n.by,(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+T(n.text)||(n.kind==='pen'?'(نوشته‌ی دستی)':''),false))}catch(e){}
   const planAt=j.queuedAt||j.createdAt;
-  add(planAt,'طرح درمان',h.doc,d.note);
+  add(j.createdAt||planAt,'پذیرش',h.asst,d.note);/* td3 #4: «توضیحات برای پزشک» is written by reception */
   try{Object.keys(d.s||{}).forEach(k=>add(planAt,'طرح درمان · '+secT(k),h.doc,(d.s[k]||{}).text))}catch(e){}
   if(d.alt&&d.alt.mode==='text')add(planAt,'طرح درمان · طرح دوم',h.doc,d.alt.text);
   if(h.sgd)add(planAt,'طرح درمان · سرجیکال گاید',h.doc,h.sgd.note);
