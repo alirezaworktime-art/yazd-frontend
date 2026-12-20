@@ -26,7 +26,7 @@ function gdDraw(){const s=mkSheet('m45Gd',`<h3>${GT}</h3><p class="note">فکی 
     <div class="btns"><button type="button" class="btn" id="m45GdOk">ثبت</button>${gdRow()?'<button type="button" class="btn ghost danger" id="m45GdDel">حذف گاید از این جلسه</button>':''}<button type="button" class="btn ghost" id="m45GdNo">بستن</button></div>`);s.hidden=false}
 function gdOpen(){const o=gdRow();GD={j:o?gdJaw(o):'U',amt:o?num(o.amt||''):(gdTar()||'')};if(!o&&GD.amt)GD.amt=gdTar();gdDraw()}
 function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().startsWith(GT)&&(String(o.t||'').trim()||String(o.amt||'').trim()));
-  if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{m31Keep()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
+  if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{keepSurgeryOtherTreatments()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
 /* ---- (3) the same tooth again ---- */
 function dups(){const had={};(SURG.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
   return Object.keys(SURG.imp||{}).filter(k=>isTooth(k)&&had[k]&&(SURG.imp[k]||{}).b&&!['redo','fail'].includes((SURG.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}

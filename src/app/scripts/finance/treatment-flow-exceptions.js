@@ -8,7 +8,7 @@ const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; ret
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments);
   /* a) toSurgery / sendDoc / apptSet only */
   if (action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')
-  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await _a('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => pl10BrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e });
+  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await _a('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e });
   /* b) surgStop / prosAct stop only (the step b below; merged from a second layer — the two never act on the same action) */
   if (action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))
   return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return _a(action, Object.assign({}, payload, { ex1: r })) });
@@ -55,7 +55,7 @@ const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچ�
    ex1Adj: ex1 base + pk2 (the typed re-implant tariff comes back; rounded before and after, as the two layers did) */
 function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
   (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
-    redo.forEach(k => { adj += typeof cl15ToothPrice === 'function' ? cl15ToothPrice(P.imp, im[k], b, cl15PlanTy(P.imp, k)) : num(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* cl15 #12: the same price the tooth was charged */ if (P.crw) adj += num(P.crw.price);
+    redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : num(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* cl15 #12: the same price the tooth was charged */ if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) } });
   adj = Math.round(adj);

@@ -3,15 +3,15 @@ var L7={stage:'all'};
 (function(){const _r=renderLab;renderLab=function(){const r=_r.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench'||L6.bv!=='cards')return r;const L=$('lbList');if(!L)return r;
   const rows=LB.items.filter(x=>l4Act(x)&&(L7.stage==='all'||l4F(x)===L7.stage)).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
   const cnt=k=>LB.items.filter(x=>l4Act(x)&&(k==='all'||l4F(x)===k)).length;
-  L.innerHTML=l6BenchSeg()+`<div class="l7st"><label class="f">مرحله<select id="l7stage"><option value="all">همه‌ی مراحل (${fa(cnt('all'))})</option>${L4T.map(([k,l])=>`<option value="${k}"${L7.stage===k?' selected':''}>${esc(l)} (${fa(cnt(k))})</option>`).join('')}</select></label><small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></div>`+(rows.length?rows.map(l4Card).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}catch(e){}return r}})();
+  L.innerHTML=labBenchViewToggle()+`<div class="l7st"><label class="f">مرحله<select id="l7stage"><option value="all">همه‌ی مراحل (${fa(cnt('all'))})</option>${L4T.map(([k,l])=>`<option value="${k}"${L7.stage===k?' selected':''}>${esc(l)} (${fa(cnt(k))})</option>`).join('')}</select></label><small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></div>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}catch(e){}return r}})();
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='l7stage'){L7.stage=e.target.value;renderLab()}});
 /* W4: the lateness of a waiting step counts only its own part */
-function l2Late(x,s){const f=l2Dept(s.dept).flags||{},now=Date.now(),pt=s.part||'';
+function isLabStepLate(x,s){const f=l2Dept(s.dept).flags||{},now=Date.now(),pt=s.part||'';
   if(s.st==='pend'){const lim=(+f.acceptMin||0)*6e4+(+f.acceptDay||0)*864e5;if(!lim)return false;const prev=(x.steps||[]).filter(t=>t.idx<s.idx&&(t.part||'')===pt&&t.done_at&&!(t.grp&&t.grp===s.grp)).map(t=>t.done_at).sort().pop()||(x.data||{}).startAt||x.upd;return prev&&now-Date.parse(prev)>lim}
   if(s.st==='acc'){const lim=(+f.doneMin||0)*6e4+(+f.doneDay||0)*864e5;return !!lim&&s.acc_at&&now-Date.parse(s.acc_at)>lim}return false}
 /* A3: actions plain staff cannot do are not shown */
 const l7Rec=()=>{const me=L2.me||{};return l5Sup()||!!me.recep};
-function l7Trim(root){if(!root||l7Rec())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
+function hideLabEditButtons(root){if(!root||l7Rec())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
 
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.fx2sel&&t.classList.contains('fx2d')){e.preventDefault();t.click()}});
 /* fix6a: prosthesis path in the owner's order; after an approved test the order form opens for the next piece */
@@ -22,7 +22,7 @@ async function f6OpenOrder(id){try{if(!PF||PF.id!==id||$('pfSheet').hidden){awai
 /* fix6a: «سفارش لاب ثبت نشده» — reception (prosthesis tile) and the doctor («پروتز») */
 let QF6=[];
 {const _a=applyQueue;applyQueue=function(j){if(j&&!j.same&&j.items){QF6=Array.isArray(j.f6no)?j.f6no:[];if(Array.isArray(j.pidle)&&QF6.length){const ids=new Set(QF6.map(x=>x.id));j.pidle=j.pidle.filter(x=>!(x.stage==='lab'&&ids.has(x.id)))}}const r=_a.apply(this,arguments);try{f6RenderStaff();f6RenderSurg()}catch(e){}return r}}
-function f6Row(x,act){return `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(x.name||'')}</div><div class="meta">${pr2LabNeedWhy(x)}${x.days?' · '+fa(x.days)+' روز':''}</div></div><span class="pill wait">سفارش لاب ثبت نشده</span></div><div class="acts">${act}</div></div>`}
+function f6Row(x,act){return `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(x.name||'')}</div><div class="meta">${prosthesisLabOrderNeedReason(x)}${x.days?' · '+fa(x.days)+' روز':''}</div></div><span class="pill wait">سفارش لاب ثبت نشده</span></div><div class="acts">${act}</div></div>`}
 function f6RenderStaff(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('f6Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='f6Sec';b.innerHTML='<h3 class="rsh k-pr">سفارش لاب ثبت نشده</h3><p class="note">مرحله‌ی قبل تأیید شده ولی سفارش مرحله‌ی بعد به لابراتوار نرفته است؛ به پزشک پروتز یادآوری کنید.</p><div class="list" id="f6List"></div>';sec.parentNode.insertBefore(b,sec)}
   $('f6List').innerHTML=QF6.length?QF6.map(x=>f6Row(x,(x.phone?tel(x.phone):'')+fileBtn(x.id,x.name,'pros'))).join(''):'<div class="empty">موردی نیست.</div>'}

@@ -52,7 +52,7 @@ function sessionStart__0(planS,sessions){const R=remainingS(planS,sessions),need
   return {R,need}}
 /* sessionStart layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function sessionStart() { const o = sessionStart__0.apply(this, arguments); TD2_W = 0; try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
-  if (r && !td2Gt(r)) { const g = td2FromOld(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); td2Set(r, g); TD2_W = g.n + g.s; if (o.need) delete o.need.gbr } } catch (e) { } return o }
+  if (r && !td2Gt(r)) { const g = gbrTotalsFromLegacy(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); applyGbrTotals(r, g); TD2_W = g.n + g.s; if (o.need) delete o.need.gbr } } catch (e) { } return o }
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
    base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
    ex1 (finance/ex1.js) — minus the re-implant adjustment ex1Adj, never below 0 (on an error: the base amount); PK1.off is on during base + ex1;
@@ -71,18 +71,18 @@ function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = 
   (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=P[x.id].price;S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
     const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
-    Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=cl15ToothPrice(P.imp,im[k],b,cl15PlanTy(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
+    Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=num(S.imp.jc[j])*num(P.imp.bp[b]));
     tot+=t-impRow+imp+td2AoxKo(rec,S,im,b)});
   t0=tot}finally{PL11_IOG = false}
   try { t = Math.max(0, t0 - ex1Adj(rec, sessions)) } catch (e) { t = t0 }}finally{PK1.off=false}
   try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
-  try{t+=cl15HealSurg(rec,sessions)}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
-  /* cl15 #12: the old m55a layer (plan-marked زایگوما / نازال / تریگوئید teeth) is part of cl15ToothPrice above */
+  try{t+=surgeryHealingDepositAmount(rec,sessions)}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
+  /* cl15 #12: the old m55a layer (plan-marked زایگوما / نازال / تریگوئید teeth) is part of surgeryToothImplantPrice above */
   surgActual.pr=pr;return t}
 /* cl15 #9: the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
-function cl15Net(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0;return a0-discAmt(rec,Math.max(0,a0-pr))}
+function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0;return a0-discAmt(rec,Math.max(0,a0-pr))}
 
 function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
@@ -205,13 +205,13 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=SECTIONS.filter(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SOLO.includes(x.id))return;if(SURG.sa[x.id]&&SURG.sa[x.id]!==SURG.asst)sa[x.id]=SURG.sa[x.id];if(SURG.sa2[x.id])sa2[x.id]=SURG.sa2[x.id]});
   const unc=$('sg_unc').checked?SURG.unc:0;
-  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:p5St(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...td1HlSes(),note:'',s:secDoc(SURG.s),imp};
+  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),note:'',s:secDoc(SURG.s),imp};
   const fin=$('sg_fin').checked,all=SURG.prev.concat([ses]);
   const left=fin?secLines(remainingS(SURG.plan,all)):[];
   SGP={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
-  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+td1AsstWarnHTML(ses)+
-    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(p5WhoTxt({s:SURG.s,sa,sa2,st:p5St(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
+  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+surgeryAssistantWarningHtml(ses)+
+    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:SURG.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${fa(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${esc(impTxt(SURG.imp[k]))}</li>`).join('')}</ul>`:'')+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[(unc===4?'چهار':'سه')+' ماه بعد: آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>SURG.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
@@ -219,10 +219,10 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
-  const a0=surgActual(SURG.rec,all),actual=cl15Net(SURG.rec,a0),planned=planTotal(SURG.rec);
+  const a0=surgActual(SURG.rec,all),actual=surgeryNetAfterCashDiscount(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
-    sgDraftDrop(SURG.id);try{m57Drop(SURG.id)}catch(e){}SURG.dirty=false;
+    sgDraftDrop(SURG.id);try{dropConsultantPatientTab(SURG.id)}catch(e){}SURG.dirty=false;
     const RXID=SURG.id,rec=SURG.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};SGP=null;$('sgRev').hidden=true;
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     show('queue');pollQ(true);if(fin){openDone(rec,sg,false);SD.pid=RXID}}
@@ -241,7 +241,7 @@ function openDone(rec,sg,settle){M50 = null;SD={rec,sg};const d=(sg.actual||0)-(
   $('sdSettle').textContent=d>0?'ثبت تسویه':'تأیید تسویه';ST={k:'',d,n:1,first:'',bank:''};stRender();
   $('sdRx').hidden=!!settle||!CF_ON||(ROLE!=='surgery'&&ROLE!=='doctor');$('sdSettle').hidden=!settle;$('sdNoteW').hidden=!settle;$('sd_note').value='';$('sdMsg').textContent='';$('sgDone').hidden=false;
   try{const L=[];(sg.sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach(o=>L.push(`<li>جلسه‌ی ${fa(ss.n||0)}: <b>${esc(o.t)}</b>${o.amt?' — '+fa(o.amt)+' تومان':''}</li>`)));const b=$('sdBody');if(L.length&&b&&!b.querySelector('.m31d'))b.insertAdjacentHTML('beforeend',`<div class="m31d"><h4 style="margin:8px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.join('')}</ul></div>`)}catch(e){}
-  try { if (settle && ROLE === 'staff' && ST && ST.d > 0) m50Mount() } catch (e) { console.error('m50a settle', e) }}
+  try { if (settle && ROLE === 'staff' && ST && ST.d > 0) mountSettlementPaymentForm() } catch (e) { console.error('m50a settle', e) }}
 function openSettle(x){const rec=fromDoc(x.id,x.data||{});if(!rec.h.name)rec.h.name=x.name;openDone(rec,x.surg||{},true)}
 async function surgRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});['status','jalali'].forEach(k=>{if(j[k])r[k]=j[k]});return {r,sg:j.surg||{sessions:[]},settle:j.settle}}
 
@@ -260,7 +260,7 @@ async function docPDF(r,meta,blocks,withMed){
 function impTable__0(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],['برند و سیستم',0.34],['قطر × طول',0.2],['کاور / هیلینگ',0.24]],W=C.R-C.L,h=rh*(rows.length+1)+16;
   return {h,draw(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
     cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
-    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1];let fs=19;while(Wd(cx,v,{s:fs})>w-20&&fs>12)fs--;T(cx,v,xx-12,yy+rh/2,{s:fs});xx-=w})})}}}
+    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1];let fs=19;while(measurePdfTextWidth(cx,v,{s:fs})>w-20&&fs>12)fs--;T(cx,v,xx-12,yy+rh/2,{s:fs});xx-=w})})}}}
 /* impTable layer 1 (was app/scripts/core/row-recorder-stamp.js) */
 function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
   if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
@@ -268,18 +268,18 @@ function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
   o.draw=function(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
     cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
     rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1],L=String(v).split('\n').slice(0,2);
-      if(L.length<2){let fs=19;while(Wd(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
-      else L.forEach((s,k)=>{let fs=k?13:15;while(Wd(cx,s,{s:fs})>w-20&&fs>9)fs--;while(Wd(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
+      if(L.length<2){let fs=19;while(measurePdfTextWidth(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
+      else L.forEach((s,k)=>{let fs=k?13:15;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&fs>9)fs--;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
       xx-=w})})};
   return o}
 const impRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?(({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور'))+(m.hs?' '+m.hs:''):'—']});
 /* surgBlocks: base + m31 (other treatments of every session) */
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(bigTitle(`جلسه‌ی ${fa(ss.n||0)} جراحی — ${ss.jalali||jd(ss.at||ss.savedAt)||''}`));
-    const S0=secFrom(ss.s||{}),ll=SECTIONS.filter(x=>rowUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SOLO.includes(x.id)?(ss.by||SURGEON()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,secDesc(S0,x)||'—',(SOLO.includes(x.id)?'':p5WhoTxt(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
+    const S0=secFrom(ss.s||{}),ll=SECTIONS.filter(x=>rowUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SOLO.includes(x.id)?(ss.by||SURGEON()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,secDesc(S0,x)||'—',(SOLO.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
     blocks.push(textBlock('کارهای انجام‌شده',[]));blocks.push(impTable(ll.length?ll:[['—','—','—']],[['کار',0.3],['شرح',0.4],['پزشک انجام‌دهنده',0.3]]));
     const rows=impRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(impTable(rows))}
-    const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(SEC[id])o.push('دستیار '+SEC[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(SEC[id])o.push('دستیار دوم '+SEC[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(SEC[id])o.push('تفکیک '+SEC[id].t+': '+p5WhoTxt(Object.assign({},ss,{s:S0}),SEC[id]))});if(o.length)blocks.push(textBlock('',o))});
+    const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(SEC[id])o.push('دستیار '+SEC[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(SEC[id])o.push('دستیار دوم '+SEC[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(SEC[id])o.push('تفکیک '+SEC[id].t+': '+surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),SEC[id]))});if(o.length)blocks.push(textBlock('',o))});
   if(sg.finished)blocks.push(textBlock('',['درمان جراحی به پایان رسید.']));
   /* m31: «سایر درمان‌ها» of every session */
   try{const L=[];((sg||{}).sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach(o=>L.push(`جلسه‌ی ${fa(ss.n||0)}: ${o.t}${o.amt?' — '+fa(o.amt)+' تومان':''}`)));if(L.length&&Array.isArray(blocks))blocks.push(textBlock('سایر درمان‌ها',L))}catch(e){}

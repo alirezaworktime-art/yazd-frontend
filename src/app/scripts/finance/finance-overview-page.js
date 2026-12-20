@@ -13,17 +13,17 @@ for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t)
   if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
   return L } }
 __fl_goTile_6=true; /* goTile layer 6 (folded into archive/ui.js) is live from here */
-function m1Per() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
-/* m1Load: base, replaced by m49a: the last request wins (an older answer that comes later is dropped) */
+function financeOverviewPeriod() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
+/* loadFinanceOverview: base, replaced by m49a: the last request wins (an older answer that comes later is dropped) */
 let m1Seq = 0;
-async function m1Load() { const my = ++m1Seq, p = m1Per(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1Seq) return; M1.d = j } catch (e) { if (my !== m1Seq) return; M1.d = { error: e.message } } finally { if (my === m1Seq) M1.busy = false } m1Render() }
-function m1Head() { const p = m1Per(), c = M1.pk === 'c';
+async function loadFinanceOverview() { const my = ++m1Seq, p = financeOverviewPeriod(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1Seq) return; M1.d = j } catch (e) { if (my !== m1Seq) return; M1.d = { error: e.message } } finally { if (my === m1Seq) M1.busy = false } renderFinanceOverview() }
+function financeOverviewHeaderHtml() { const p = financeOverviewPeriod(), c = M1.pk === 'c';
   return `<div class="card m1top"><div class="m1per"><span class="chips">${M1_PRE.map(([k, l]) => `<button type="button" class="chip" data-m1pre="${k}" aria-pressed="${M1.pk === k}">${l}</button>`).join('')}</span>
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="m1From" inputmode="numeric" value="${esc(jDay(p.from))}"></label><label class="f">تا<input id="m1To" inputmode="numeric" value="${esc(jDay(p.to))}"></label><button type="button" class="btn sm" id="m1Go">نمایش</button></div>
     <small class="note">بازه: ${esc(jDay(p.from))} تا ${esc(jDay(p.to))}</small></div>
     <div class="m1links">${ROLE === 'manager' ? '<button type="button" class="btn sm ghost" data-m1go="acc">ثبت هزینه / صندوق</button><button type="button" class="btn sm ghost" data-m1go="dash">داشبورد</button>' : '<button type="button" class="btn sm ghost" data-m1go="xl">دفتر اکسل</button><button type="button" class="btn sm ghost" data-m1go="chq">چک‌های سررسید</button>'}<button type="button" class="btn sm ghost" data-m1go="fin">حسابداری کامل</button></div></div>` }
-/* m1Cards: base + m5 (fifth card) */
-function m1Cards() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) : '—';
+/* financeOverviewCardsHtml: base + m5 (fifth card) */
+function financeOverviewCardsHtml() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) : '—';
   const C = [['rcv', 'دریافتی از بیماران', ok ? d.rcv.total : 0, ok ? `نقد ${nf(d.rcv.by.cash)} · کارت ${nf(d.rcv.by.card)} · چک ${nf(d.rcv.by.chq)}` : 'در حال بارگذاری…'],
     ['debt', 'بدهی بیماران (تا امروز)', ok ? d.debt.total : 0, ok ? `${fa(d.debt.n)} بیمار` : ''],
     ['docs', 'سهم پزشکان', ok ? d.docs.total : 0, ok ? `${fa(d.docs.by.length)} پزشک / همکار` : ''],
@@ -32,8 +32,8 @@ function m1Cards() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) :
   /* m5: a fifth card «ایمپلنت‌های مصرفی» */
   { const d = M1.d || {}, ok = d && d.ok && d.imp;
   return h.replace(/<\/div>$/, `<button type="button" class="kpi" data-m1sec="imp" aria-pressed="${M1.sec === 'imp'}"><span>ایمپلنت‌های مصرفی</span><b>${ok ? fa(d.imp.n) : '—'}</b><span>${ok ? 'به تفکیک سایز و بیمار' : ''}</span></button></div>`) } }
-/* m1Sec: base + m5 («سهم پزشکان»: one doctor's detail) + m49a («ایمپلنت‌های مصرفی»). m5 also had an «ایمپلنت‌های مصرفی» layer; m49a always answered that tab before it, so it is not repeated. */
-function m1Sec() { const d = M1.d; if (!d) return '<div class="card"><p class="note">در حال بارگذاری…</p></div>'; if (!d.ok) return `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>`;
+/* financeOverviewSectionHtml: base + m5 («سهم پزشکان»: one doctor's detail) + m49a («ایمپلنت‌های مصرفی»). m5 also had an «ایمپلنت‌های مصرفی» layer; m49a always answered that tab before it, so it is not repeated. */
+function financeOverviewSectionHtml() { const d = M1.d; if (!d) return '<div class="card"><p class="note">در حال بارگذاری…</p></div>'; if (!d.ok) return `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>`;
   /* m49a: «ایمپلنت‌های مصرفی» by brand and size, the files of the chosen ones (it replaced the first version of m5) */
   if (M1.sec === 'imp') {
   const I = d.imp || { rows: [] }, sub = `${jDay(d.from)} تا ${jDay(d.to)}`;
@@ -76,17 +76,17 @@ function m1Sec() { const d = M1.d; if (!d) return '<div class="card"><p class="n
     ${FT('m1exp', 'هزینه‌ها به تفکیک', [{ k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'amount', l: 'مبلغ', t: 'm' }], d.exp.by, { sum: ['amount'], sub })}
     ${FT('m1expr', 'ریز هزینه‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'note', l: 'شرح' }, { k: 'pay', l: 'پرداخت', v: r => M1_KIND[r.pay] || r.pay }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.exp.rows, { sum: ['amount'], sub, cap: 500 })}
     ${FT('m1mat', 'ایمپلنت و مواد مصرف‌شده', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'item', l: 'قلم' }, { k: 'pat', l: 'بیمار' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'cost', l: 'بها', t: 'm' }], d.mat.rows, { sum: ['n', 'cost'], sub, cap: 500 })}</div>` }
-/* m1Render: base + m5 (rows of «جمع سهم هر پزشک» open that doctor; rows of «به تفکیک سایز» pick a size) + m49a (brand rows, the chosen brand / size marked).
+/* renderFinanceOverview: base + m5 (rows of «جمع سهم هر پزشک» open that doctor; rows of «به تفکیک سایز» pick a size) + m49a (brand rows, the chosen brand / size marked).
    The three added passes run after every draw, also when nothing was drawn (so the draw has no early return). */
-function m1Render() { { const el = $('m1Root'); if (el && !$('viewM1').hidden) el.innerHTML = m1Head() + m1Cards() + m1Sec() }
+function renderFinanceOverview() { { const el = $('m1Root'); if (el && !$('viewM1').hidden) el.innerHTML = financeOverviewHeaderHtml() + financeOverviewCardsHtml() + financeOverviewSectionHtml() }
   try { if (M1.sec === 'docs' && M1.d && M1.d.ok) { const t = document.querySelector('[data-ft="m1docs"] tbody'); if (t) [...t.querySelectorAll('tr')].forEach(tr => { const td = tr.querySelector('td'); if (!td) return; const n = td.textContent.trim(); if (!M1.d.docs.by.some(x => x.name === n)) return; tr.classList.add('m5pick'); tr.dataset.m5n = n; tr.title = 'ریز سهم ' + n; tr.setAttribute('tabindex', '0') }) } } catch (e) {}
   try { if (M1.sec === 'imp') document.querySelectorAll('[data-ft="m5isz"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m5s = td.textContent.trim(); tr.setAttribute('tabindex', '0') }) } catch (e) {}
   try { if (M1.sec === 'imp') { document.querySelectorAll('[data-ft="m49br"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m49b = td.textContent.trim(); tr.setAttribute('tabindex', '0'); if (tr.dataset.m49b === M1.ibr) tr.classList.add('m49on') }); document.querySelectorAll('[data-ft="m5isz"] tbody tr[data-m5s]').forEach(tr => { if (tr.dataset.m5s === M1.isz) tr.classList.add('m49on') }) } } catch (e) { } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m1pre],[data-m1sec],[data-m1go],#m1Go'); if (!t) return;
-  if (t.dataset.m1pre) { const k = t.dataset.m1pre; M1.pk = k; if (k !== 'c') { M1.per = i2Range(k); m1Render(); m1Load() } else m1Render(); return }
-  if (t.dataset.m1sec) { M1.sec = t.dataset.m1sec; m1Render(); return }
+  if (t.dataset.m1pre) { const k = t.dataset.m1pre; M1.pk = k; if (k !== 'c') { M1.per = i2Range(k); renderFinanceOverview(); loadFinanceOverview() } else renderFinanceOverview(); return }
+  if (t.dataset.m1sec) { M1.sec = t.dataset.m1sec; renderFinanceOverview(); return }
   if (t.dataset.m1go) { M1.more = true; goTile(t.dataset.m1go); return }
-  if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; m1Render(); m1Load() } });});
+  if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; renderFinanceOverview(); loadFinanceOverview() } });});
 /* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
 const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];
 __fl_i2RepView_1=true; /* i2RepView layer 1 (folded into inventory/inv2-inventory-v2-receipts-supplier.js) is live from here */

@@ -2,16 +2,16 @@
    Texts: the owner's Word files (REV.4 قرارداد ایمپلنت, رضایت‌نامه‌ی دندان سالم / نزدیک به عصب / بیهوشی), word for word except the blanks.
    - the contract: for every plan (it is signed when the patient accepts); the payment lines come from this patient's own terms (payText).
    - healthy tooth: the plan doctor's chip «دندان سالم» (section رضایت‌نامه).
-   - near the nerve: the chip «نزدیک به عصب» or an impacted-tooth surgery (cons2Keys 'nerve'); replaces the short cons2 clause.
-   - anesthesia: the chip «بیهوشی» or the plan's anesthesia time (cons2Keys 'sed'); replaces the short cons2 clause.
+   - near the nerve: the chip «نزدیک به عصب» or an impacted-tooth surgery (consentClauseKeys 'nerve'); replaces the short cons2 clause.
+   - anesthesia: the chip «بیهوشی» or the plan's anesthesia time (consentClauseKeys 'sed'); replaces the short cons2 clause.
    Blanks are filled from the file (name, national id, paper / site file number); what the file does not have stays a blank line. */
 const CL15_BL = '……………………';
-function cl15Who(r) { const h = (r && r.h) || {}; return { name: String(h.name || '').trim() || CL15_BL, nid: h.nid ? faD(String(h.nid)) : CL15_BL, file: h.file ? faD(String(h.file)) : CL15_BL } }
-function cl15Chip(r, re) { const s = ((r && r.s) || {}).cons || {}, sel = s.sel || {}; return Object.keys(sel).some(k => sel[k] && re.test(k)) }
-function cl15Keys(r) { const K = []; let c2 = []; try { c2 = cons2Keys(r) } catch (e) { }
-  if (cl15Chip(r, /سالم/)) K.push('healthy'); if (c2.includes('nerve') || cl15Chip(r, /عصب/)) K.push('nerve'); if (c2.includes('sed') || cl15Chip(r, /بیهوشی/)) K.push('anes'); return K }
-function cl15Pay(r) { let t = {}; try { t = payText(PV(r, 1), effBrand(r)) || {} } catch (e) { } return { s: t.surg || CL15_BL, p: t.pros || 'این طرح پارت پروتز ندارد.' } }
-function cl15Contract(r) { const w = cl15Who(r), p = cl15Pay(r);
+function consentPatientIdentity(r) { const h = (r && r.h) || {}; return { name: String(h.name || '').trim() || CL15_BL, nid: h.nid ? faD(String(h.nid)) : CL15_BL, file: h.file ? faD(String(h.file)) : CL15_BL } }
+function hasConsultChipMatch(r, re) { const s = ((r && r.s) || {}).cons || {}, sel = s.sel || {}; return Object.keys(sel).some(k => sel[k] && re.test(k)) }
+function consentFormKeys(r) { const K = []; let c2 = []; try { c2 = consentClauseKeys(r) } catch (e) { }
+  if (hasConsultChipMatch(r, /سالم/)) K.push('healthy'); if (c2.includes('nerve') || hasConsultChipMatch(r, /عصب/)) K.push('nerve'); if (c2.includes('sed') || hasConsultChipMatch(r, /بیهوشی/)) K.push('anes'); return K }
+function consentPaymentTerms(r) { let t = {}; try { t = payText(PV(r, 1), effBrand(r)) || {} } catch (e) { } return { s: t.surg || CL15_BL, p: t.pros || 'این طرح پارت پروتز ندارد.' } }
+function implantContractText(r) { const w = consentPatientIdentity(r), p = consentPaymentTerms(r);
   return `قرارداد ایمپلنت
 این قرارداد فی مابین بیمار و کلینیک دندانپزشکی شهید رهنمون (علوی) منعقد میگردد. که از این پس طرف اول قرارداد با نام کلینیک و طرف دوم قرارداد با نام بیمار ذکر خواهد شد.
 این قرارداد در 12 بند تنظیم شده است و بیمار با مطالعه دقیق قرارداد و با امضاء و اثر انگشت در پایان قرارداد موافقت خود را با کلیه بندهای موجود در قرارداد تایید مینماید.
@@ -39,7 +39,7 @@ function cl15Contract(r) { const w = cl15Who(r), p = cl15Pay(r);
 داروهای تجویز شده و همچنین مراقبتها و دستورالعملهای تجویز شده بعد از جراحی و بعد از تحویل روکش برای بیمار لازم الاجرا میباشد و در صورت عدم رعایت دستورالعملها عواقب و عوارض بجا مانده بر عهده بیمار میباشد.
 گرافی های (OPG، CBCT) بیمار تا دوهفته بعد از تاریخ جراحی در کلینیک نگهداری خواهد شد لذا بیمارانی که نیاز به گرافی خود دارند یک هفته بعد از تاریخ جراحی جهت تحویل گرافی ها به کلینیک مراجعه بفرمایند.
 اینجانب ${w.name} با کد ملی ${w.nid} و شماره پرونده ${w.file} ضمن پذیرش طرح درمان پیشنهادی پزشک معالج و همچنین مطالعه دقیق کلیه بندهای قرارداد ایمپلنت موافقت خود را با انجام درمان پیشنهادی اعلام می دارم و پزشکان و کادر درمان این مرکز را از کلیه اقدامات درمانی که در مورد نامبرده به اجرا خواهند گذاشت بری الذمه و بری الدیه میدانم.` }
-function cl15Form(k, r) { const w = cl15Who(r), head = 'اینجانب ' + w.name + ' فرزند ' + CL15_BL + ' به شماره ملی ' + w.nid;
+function consentFormText(k, r) { const w = consentPatientIdentity(r), head = 'اینجانب ' + w.name + ' فرزند ' + CL15_BL + ' به شماره ملی ' + w.nid;
   if (k === 'healthy') return `رضایت‌نامه‌ی دندان سالم
 موضوع: رضایت درمان
 ${head} با توجه به اینکه نظر پزشک معالج به آن است که دندانهایم قابلیت نگهداری دارد لذا با علم به این موضوع رضایت کامل خود را از کشیدن کلیه دندانهایم اعلام میدارم و پزشکان و کادر درمان را از کلیه اقدامات درمانی که در مورد اینجانب به اجرا خواهند گذاشت را بری الذمه و بری الدیه میدانم.`;
@@ -52,4 +52,4 @@ ${head} با توجه به اینکه دندان ${CL15_BL} نیاز به جرا
 شاهد: ${CL15_BL}`;
   return '' }
 /* everything added after the clinic's consent text: the contract, then each form this plan needs (consentText, consultant/consent-signature.js) */
-function cl15ConsentText(r) { try { return '\n\n' + cl15Contract(r) + cl15Keys(r).map(k => '\n\n' + cl15Form(k, r)).join('') } catch (e) { console.error('cl15 consents', e); return '' } }
+function buildConsentDocumentsText(r) { try { return '\n\n' + implantContractText(r) + consentFormKeys(r).map(k => '\n\n' + consentFormText(k, r)).join('') } catch (e) { console.error('cl15 consents', e); return '' } }

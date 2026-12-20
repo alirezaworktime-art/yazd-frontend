@@ -10,11 +10,11 @@ const m50Clone = (r, pay) => Object.assign({}, r, { pay });
 const m50Nums = r => { const T = totals(PV(r, 1)), b = effBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
 /* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then m52 «نقد جراحی با تخفیف»). The same rule as the server:
    any surgery session, except — on a paper file with a new confirmed plan (data.fx4c) — the paper course's sessions (s.arc). null = not known yet. */
-function m50Surged(id) { const j = PL10_GET[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
+function patientHasSurgery(id) { const j = PL10_GET[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
 const M50_SG = 'بعد از روز جراحی تخفیف نقدی فقط روی پارت جراحی است.';
-function m50PmSync() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = PC && PC.m50r; if (!b || !r || r.pay.m50o || !m50Surged(PC.id)) return; b.disabled = true; const n = $('m50PmN'); if (n) n.textContent = M50_SG }
-function m50PmMount(snap) { if (ROLE !== 'staff' || !PC || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
-  PC.m50r = snap; const cashOn = !!snap.pay.m50o, sg = !cashOn && !!m50Surged(PC.id), own = !cashOn && !sg && (() => { try { return discOn(snap) } catch (e) { return false } })();
+function syncCashDiscountButton() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = PC && PC.m50r; if (!b || !r || r.pay.m50o || !patientHasSurgery(PC.id)) return; b.disabled = true; const n = $('m50PmN'); if (n) n.textContent = M50_SG }
+function mountPaymentModeChips(snap) { if (ROLE !== 'staff' || !PC || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
+  PC.m50r = snap; const cashOn = !!snap.pay.m50o, sg = !cashOn && !!patientHasSurgery(PC.id), own = !cashOn && !sg && (() => { try { return discOn(snap) } catch (e) { return false } })();
   let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(discPct(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (sg) note = M50_SG; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
   h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own || sg ? ' disabled' : ''}>نقدی کامل (۵٪ تخفیف پارت جراحی)</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
 
@@ -30,7 +30,7 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 /* (3) */
 const M50_RT = 'ارجاع به پزشک دیگر';
-/* m48GenMount: the «ارجاع به پزشک دیگر» part is in its single definition (consultant/m48a-page-only.js) */
-__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'm50RdC' || !F || !F.h || !m48GenCan()) return; if (t.checked) F.h.rdoc = 1; else { delete F.h.rdoc; delete F.h.rdocN } touch(); m48GenMount(); if (t.checked) setTimeout(() => { try { $('m50RdN').focus() } catch (x) { } }, 30) });
-document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'm50RdN' || !F || !F.h || !m48GenCan()) return; F.h.rdocN = t.value.slice(0, 80); touch(); const s = document.querySelector('#m50RdB .m50rn'); if (s) s.textContent = F.h.rdocN });});
-/* m48File: the «ارجاع به پزشک دیگر» banner is in its single definition (consultant/m48a-page-only.js) */
+/* mountGeneralAnesthesiaCard: the «ارجاع به پزشک دیگر» part is in its single definition (consultant/m48a-page-only.js) */
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'm50RdC' || !F || !F.h || !canEditGeneralAnesthesia()) return; if (t.checked) F.h.rdoc = 1; else { delete F.h.rdoc; delete F.h.rdocN } touch(); mountGeneralAnesthesiaCard(); if (t.checked) setTimeout(() => { try { $('m50RdN').focus() } catch (x) { } }, 30) });
+document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'm50RdN' || !F || !F.h || !canEditGeneralAnesthesia()) return; F.h.rdocN = t.value.slice(0, 80); touch(); const s = document.querySelector('#m50RdB .m50rn'); if (s) s.textContent = F.h.rdocN });});
+/* renderFileGeneralAnesthesiaBadge: the «ارجاع به پزشک دیگر» banner is in its single definition (consultant/m48a-page-only.js) */

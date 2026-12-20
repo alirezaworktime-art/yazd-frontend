@@ -17,45 +17,45 @@ const l5Acct=id=>((L5.boot||{}).accts||[]).find(a=>a.id===id);
 const l5AcctOpts=(sel,all)=>((L5.boot||{}).accts||[]).filter(a=>a.active||a.id===sel||all).map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(a.name)}${a.clinic?' — '+esc(a.clinic):''}</option>`).join('');
 const l5JDate=iso=>iso?jDay(iso):'';
 const l5Csv=(name,rows)=>{const s='﻿'+rows.map(r=>r.map(c=>{const v=String(c??'');const v2=/^[=+\-@\t\r]/.test(v)?"'"+v:v;return /[",\n]/.test(v2)?'"'+v2.replace(/"/g,'""')+'"':v2}).join(',')).join('\n');downloadBlob(new Blob([s],{type:'text/csv;charset=utf-8'}),name+'.csv')};
-async function l5Boot(force){if(L5.boot&&!force)return L5.boot;L5.boot=await api('lab5',{op:'boot'});return L5.boot}
+async function loadLabBootData(force){if(L5.boot&&!force)return L5.boot;L5.boot=await api('lab5',{op:'boot'});return L5.boot}
 /* side menu */
 function l5Nav(){let n=$('l5Nav');const v=$('viewLab');if(!v)return;if(!n){n=document.createElement('nav');n.id='l5Nav';n.setAttribute('aria-label','منوی لابراتوار');v.insertBefore(n,v.firstChild)}
   const sup=l5Sup(),cur=L5.sec,cnt={bench:LB.items.filter(x=>['new','recv','making','redo'].includes(x.st)).length,'o/active':LB.items.filter(x=>['recv','making'].includes(x.st)).length,'o/renewed':LB.items.filter(x=>x.st==='redo').length};
   const wide=matchMedia('(min-width:1000px)').matches,open=wide||L5.navOpen;
   document.body.classList.toggle('l5navo',!wide&&!!open);const _nb=n.querySelector('.l5navb'),_st=_nb?_nb.scrollTop:0;n.innerHTML=`<button type="button" class="l5navt" id="l5NavT" aria-expanded="${open}">☰ منوی لابراتوار <small>${esc(L5T[cur]||'')}</small></button><div class="l5navb"${open?'':' hidden'}>${L5MENU.filter(g=>!g.sup||sup).map(g=>`<div class="l5g">${g.g?`<div class="l5gh">${esc(g.g)}</div>`:''}${g.items.map(([k,l])=>`<button type="button" class="l5it" data-l5sec="${k}" aria-current="${cur===k}">${esc(l)}${cnt[k]?`<span class="l5c">${fa(cnt[k])}</span>`:''}</button>`).join('')}</div>`).join('')}</div>`;const _nb2=n.querySelector('.l5navb');if(_nb2&&_st)_nb2.scrollTop=_st}
-/* l5Go: base + lab6 (the ledger opens on the accounts list) */
-function l5Go(k){if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){l4New();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
+/* goToLabSection: base + lab6 (the ledger opens on the accounts list) */
+function goToLabSection(k){if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){openNewLabOrder();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
 /* notices: new files and changed tooth counts */
-function l5Notices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){try{S=JSON.parse(localStorage.getItem('l5nf')||'null')}catch(e){S=null}
+function showLabNewFileNotices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){try{S=JSON.parse(localStorage.getItem('l5nf')||'null')}catch(e){S=null}
     if(!S){S={};LB.items.forEach(x=>S[x.id]=x.nf||0);try{localStorage.setItem('l5nf',JSON.stringify(S))}catch(e){}}L5.seenNf=S}
   const fresh=[];LB.items.forEach(x=>{if(S[x.id]===undefined){S[x.id]=x.nf||0;return}const k=x.id+':'+(x.nf||0),c=(x.data||{}).cntChange;
     if((x.nf||0)>S[x.id]&&!L5.notified[k]){L5.notified[k]=1;fresh.push(`فایل تازه برای #${l2No(x.no)} ${x.name}`)}
     if(c&&!c.seen&&!L5.notified[x.id+':c'+c.at]){L5.notified[x.id+':c'+c.at]=1;fresh.push(`تعداد دندان #${l2No(x.no)} ${x.name}: ${fa(c.from)} ← ${fa(c.to)}`)}});
   if(fresh.length){try{beep()}catch(e){}toast(fresh.slice(0,2).join(' · ')+(fresh.length>2?` (+${fa(fresh.length-2)})`:''))}}
-function l5Badges(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
+function labOrderChangeBadges(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
   return (nf>0?`<span class="l5bd">فایل تازه +${fa(nf)}</span>`:'')+(c&&!c.seen?`<span class="l5bd warn">تعداد دندان: ${fa(c.from)} ← ${fa(c.to)}</span>`:'')+((Number(d.edits)||0)>0?`<span class="l5bd soft">ویرایش‌شده</span>`:'')}
-function l5Seen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf&&x){L5.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(L5.seenNf))}catch(e){}}
+function markLabOrderSeen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf&&x){L5.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(L5.seenNf))}catch(e){}}
   const c=x&&(x.data||{}).cntChange;if(c&&!c.seen){c.seen=1;api('lab5',{op:'seen',lid}).catch(()=>{})}}
 /* download with the work's name: «شماره-بیمار-نام فایل» */
-/* l2Dl — single definition (fe2): base core/3d-viewer-stl-ply-scans.js (download with the file name) replaced by lab5 (download as «شماره-بیمار-نام فایل»); the base never ran after load */
-async function l2Dl(fid,b){const f=l2File(fid);if(!f)return;const o=(L2.ord&&L2.ord.order)||{};if(b)b.disabled=true;
-  try{const bl=await l2Fetch(f,p=>{if(b)b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(o.no,o.name,f.name))}catch(e){alertMsg(e.message)}finally{if(b){b.disabled=false;b.textContent='دانلود'}}}
+/* downloadLabOrderFile — single definition (fe2): base core/3d-viewer-stl-ply-scans.js (download with the file name) replaced by lab5 (download as «شماره-بیمار-نام فایل»); the base never ran after load */
+async function downloadLabOrderFile(fid,b){const f=l2File(fid);if(!f)return;const o=(L2.ord&&L2.ord.order)||{};if(b)b.disabled=true;
+  try{const bl=await fetchLabFileBlob(f,p=>{if(b)b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(o.no,o.name,f.name))}catch(e){alertMsg(e.message)}finally{if(b){b.disabled=false;b.textContent='دانلود'}}}
 const l5DlName=(no,pn,fn)=>[no?String(no):'',String(pn||'').replace(/[\\/:*?"<>|]/g,'').trim(),fn].filter(Boolean).join('-');
 /* main render */
 (function(){const _r=renderLab;renderLab=function(){if(ROLE!=='lab')return _r.apply(this,arguments);
-  l5Notices();l5Nav();const h=document.querySelector('#viewLab .qhead h2');if(h)h.textContent=L5T[L5.sec]||'سفارش‌های لابراتوار';
+  showLabNewFileNotices();l5Nav();const h=document.querySelector('#viewLab .qhead h2');if(h)h.textContent=L5T[L5.sec]||'سفارش‌های لابراتوار';
   const tiles=$('tiles');document.body.dataset.l5=L5.sec==='bench'?'bench':'sec';
   if(L5.sec==='bench'){_r.apply(this,arguments);const L=$('lbList');L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
-    if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+l2Bench()}return}
+    if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+renderLabBench()}return}
   try{renderTiles()}catch(e){}l4Fab();const L=$('lbList'),s=L5.sec;
-  if(s.startsWith('o/'))return l5Orders(L,s.slice(2));
-  if(s==='d/wt'||s==='d/col'||s==='d/dept'||s==='d/proc'){L2.dseg={'d/wt':'wt','d/col':'col','d/dept':'dept','d/proc':'proc'}[s];return l2DefsView(L)}
-  if(s==='d/staff')return l5Staff(L);if(s==='d/acct')return l5Accts(L);if(s==='d/box')return l5Boxes(L);if(s==='d/plist')return l5Plists(L);
-  if(s==='a/ledger')return l5Ledger(L);if(s==='rep')return l5Report(L);if(s==='set')return l5Settings(L);if(s==='files')return l5Files(L)}})();
+  if(s.startsWith('o/'))return renderLabOrdersList(L,s.slice(2));
+  if(s==='d/wt'||s==='d/col'||s==='d/dept'||s==='d/proc'){L2.dseg={'d/wt':'wt','d/col':'col','d/dept':'dept','d/proc':'proc'}[s];return renderLabDefinitionsView(L)}
+  if(s==='d/staff')return renderLabStaffList(L);if(s==='d/acct')return l5Accts(L);if(s==='d/box')return renderLabBoxes(L);if(s==='d/plist')return renderLabPriceLists(L);
+  if(s==='a/ledger')return l5Ledger(L);if(s==='rep')return l5Report(L);if(s==='set')return renderLabSettings(L);if(s==='files')return l5Files(L)}})();
 /* edit order */
 const l5FdiKey=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};
 /* invoice */
-async function l5InvOpen(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=l5Sup();let lines=I.lines.map(x=>Object.assign({},x));
+async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=l5Sup();let lines=I.lines.map(x=>Object.assign({},x));
   const s=mkSheet('l5InvSh','');s.style.zIndex=66;
   const draw=()=>{const sum=lines.reduce((a,x)=>a+Math.round(l5N(x.q)*l5N(x.p)),0);
     s.querySelector('.in').innerHTML=`<div class="l5inv" id="l5InvP"><div class="row1"><h3 style="margin:0">فاکتور ${fa(I.no)}${I.st==='void'?' <span class="pill late">باطل</span>':''}</h3><div class="meta">${esc(S.lab_name||'')}${S.phone1?' · '+esc(faD(S.phone1)):''}</div></div>
@@ -71,16 +71,16 @@ async function l5InvOpen(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id
     if(b.id==='l5iPrt'){const w=window.open('','_blank');if(!w){alertMsg('پنجره‌ی چاپ باز نشد.');return}w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>فاکتور ${I.no}</title><style>body{font-family:Vazirmatn,Tahoma,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px}input{border:0;font:inherit}.btns,.msg,button{display:none}</style></head><body>${$('l5InvP').outerHTML}</body></html>`);w.document.close();setTimeout(()=>w.print(),300);return}
     try{if(b.id==='l5iSave'){await api('lab5',{op:'invSet',id:I.id,lines,disc:l5N(($('l5disc')||{}).value),note:($('l5inote')||{}).value||''});toast('فاکتور ذخیره شد.')}
       else if(b.id==='l5iRe'){await api('lab5',{op:'inv',lid:I.lab,force:1});toast('از لیست قیمت دوباره محاسبه شد.')}
-      else if(b.id==='l5iVoid'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='دوباره بزنید تا باطل شود';return}await api('lab5',{op:'invSet',id:I.id,void:1});toast('فاکتور باطل شد.');s.hidden=true;l5Refresh();return}
-      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);lines=I.lines.map(x=>Object.assign({},x));draw();l5Refresh()}catch(x){m.className='msg err';m.textContent=x.message}};
+      else if(b.id==='l5iVoid'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='دوباره بزنید تا باطل شود';return}await api('lab5',{op:'invSet',id:I.id,void:1});toast('فاکتور باطل شد.');s.hidden=true;refreshLabView();return}
+      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);lines=I.lines.map(x=>Object.assign({},x));draw();refreshLabView()}catch(x){m.className='msg err';m.textContent=x.message}};
   draw();s.hidden=false}
-function l5Refresh(){if(ROLE==='lab'&&!$('viewLab').hidden&&L5.sec!=='bench')renderLab()}
+function refreshLabView(){if(ROLE==='lab'&&!$('viewLab').hidden&&L5.sec!=='bench')renderLab()}
 /* definitions: staff */
-async function l5Staff(L){let D;try{D=await l2Defs(true)}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}const dn=id=>(D.depts.find(d=>d.id===Number(id))||{}).name||'؟';
+async function renderLabStaffList(L){let D;try{D=await l2Defs(true)}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}const dn=id=>(D.depts.find(d=>d.id===Number(id))||{}).name||'؟';
   const S=D.staff.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name,'fa'));
   L.innerHTML=`<div class="acts"><button type="button" class="btn sm main" data-l5st="">＋ کارمند تازه</button><input type="search" id="l5sq" placeholder="جست‌وجوی نام یا دپارتمان"></div><div class="list" id="l5sl">${S.map(s=>`<div class="item${s.active?'':' off'}" data-l5sn="${esc(s.name+' '+s.depts.map(dn).join(' '))}"><div class="row1"><div><b>${esc(s.name)}</b><div class="meta">${[s.sup&&'سرپرست',s.recep&&'پذیرش',s.designer&&'طراح',s.nw&&'پذیرش کار تازه'].filter(Boolean).join(' · ')||'کارمند'}${s.hp?'':' · <b class="late">بدون رمز</b>'}${s.active?'':' · غیرفعال'}</div><div class="meta">${s.depts.length?s.depts.map(dn).map(esc).join('، '):'بدون دپارتمان'}</div></div><button type="button" class="btn sm ghost" data-l5st="${esc(s.id)}">ویرایش</button></div></div>`).join('')}</div>`;
   $('l5sq').oninput=e=>{const q=e.target.value.trim();L.querySelectorAll('[data-l5sn]').forEach(i=>i.hidden=!!q&&!i.dataset.l5sn.includes(q))}}
-async function l5StaffEdit(id){const D=await l2Defs(),s=D.staff.find(x=>x.id===id)||{depts:[],active:1};const dep=new Set(s.depts.map(Number));
+async function editLabStaffMember(id){const D=await l2Defs(),s=D.staff.find(x=>x.id===id)||{depts:[],active:1};const dep=new Set(s.depts.map(Number));
   const sh=mkSheet('l5StSh',`<h3>${s.id?'ویرایش کارمند':'کارمند تازه'}</h3><div class="fields"><label class="f">نام<input id="l5sn" value="${esc(s.name||'')}"></label><label class="f">رمز ورود${s.id?' (خالی = بدون تغییر)':''}<input id="l5sp" type="password" autocomplete="new-password"></label>
     <label class="f">وضعیت<select id="l5sa"><option value="1"${s.active?' selected':''}>فعال</option><option value="0"${s.active?'':' selected'}>غیرفعال</option></select></label></div>
     <div class="grp"><span>نقش</span><div class="chips"><label class="chk"><input type="checkbox" id="l5s_sup"${s.sup?' checked':''}> سرپرست</label><label class="chk"><input type="checkbox" id="l5s_rec"${s.recep?' checked':''}> پذیرش</label><label class="chk"><input type="checkbox" id="l5s_des"${s.designer?' checked':''}> طراح</label><label class="chk"><input type="checkbox" id="l5s_nw"${s.nw?' checked':''}> پذیرش کار تازه</label></div></div>
@@ -90,13 +90,13 @@ async function l5StaffEdit(id){const D=await l2Defs(),s=D.staff.find(x=>x.id===i
   $('l5sOk').onclick=async()=>{const m=$('l5sM'),b=$('l5sOk');b.disabled=true;try{await api('lab5',{op:'staffSave',x:{id:s.id||'',name:$('l5sn').value,pw:$('l5sp').value,active:$('l5sa').value==='1'?1:0,sup:$('l5s_sup').checked,recep:$('l5s_rec').checked,designer:$('l5s_des').checked,nw:$('l5s_nw').checked,depts:[...sh.querySelectorAll('[data-l5sd]:checked')].map(e=>Number(e.dataset.l5sd))}});sh.hidden=true;toast('ذخیره شد.');await l2Defs(true);renderLab()}catch(e){m.className='msg err';m.textContent=e.message}finally{b.disabled=false}}}
 /* definitions: accounts */
 /* definitions: boxes */
-async function l5BoxEdit(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
-  const r=await l2Ask('جعبه‌ی '+fa(no)+(b.used?' — سفارش #'+fa(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;
+async function editLabBox(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
+  const r=await labAskDialog('جعبه‌ی '+fa(no)+(b.used?' — سفارش #'+fa(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;
   try{await api('lab5',r.active==='0'?{op:'boxDel',no}:{op:'boxSave',no,note:r.note});renderLab()}catch(e){alertMsg(e.message)}}
 /* definitions: price lists */
-async function l5Plists(L){await l5Boot(true).catch(()=>{});const B=L5.boot;if(!B)return;const used=id=>B.accts.filter(a=>a.plist===id).map(a=>a.name);
+async function renderLabPriceLists(L){await loadLabBootData(true).catch(()=>{});const B=L5.boot;if(!B)return;const used=id=>B.accts.filter(a=>a.plist===id).map(a=>a.name);
   L.innerHTML=`<div class="acts"><button type="button" class="btn sm main" data-l5pl="">＋ لیست قیمت تازه</button></div><div class="list">${B.plists.map(p=>`<div class="item"><div class="row1"><div><b>${esc(p.name)}</b><div class="meta">${fa(p.items.length)} ردیف · ${esc(p.cur)}${used(p.id).length?' · '+esc(used(p.id).join('، ')):''}</div></div><button type="button" class="btn sm ghost" data-l5pl="${p.id}">ویرایش</button></div></div>`).join('')}</div>`}
-async function l5PlistEdit(id){const B=await l5Boot();let D;try{D=await l2Defs()}catch(e){D={wts:[]}}const p=B.plists.find(x=>x.id===Number(id))||{name:'',cur:'ریال',items:[]};let items=p.items.map(i=>Object.assign({},i,{w:(i.w||[]).slice()}));
+async function editLabPriceList(id){const B=await loadLabBootData();let D;try{D=await l2Defs()}catch(e){D={wts:[]}}const p=B.plists.find(x=>x.id===Number(id))||{name:'',cur:'ریال',items:[]};let items=p.items.map(i=>Object.assign({},i,{w:(i.w||[]).slice()}));
   const sh=mkSheet('l5PlSh','');sh.style.zIndex=66;const wn=id=>(D.wts.find(w=>w.id===id)||{}).name||('#'+id);
   const draw=()=>{sh.querySelector('.in').innerHTML=`<h3>${p.id?'ویرایش لیست قیمت':'لیست قیمت تازه'}</h3><div class="fields"><label class="f">نام<input id="l5pn" value="${esc(p.name)}"></label><label class="f">واحد پول<select id="l5pc"><option${p.cur==='ریال'?' selected':''}>ریال</option><option${p.cur==='تومان'?' selected':''}>تومان</option></select></label></div>
     <div class="l5tw"><table class="tbl"><thead><tr><th>شرح</th><th>واحد</th><th>قیمت</th><th>پایه</th><th>نوع کارها</th><th></th></tr></thead><tbody>${items.map((i,k)=>`<tr><td><input data-pi="${k}" data-f="n" value="${esc(i.n)}"><input data-pi="${k}" data-f="v" value="${esc(i.v||'')}" placeholder="توضیح" style="margin-top:4px"></td><td><select data-pi="${k}" data-f="u">${Object.entries(l5Unit).map(([u,l])=>`<option value="${u}"${i.u===u?' selected':''}>${l}</option>`).join('')}</select></td><td><input data-pi="${k}" data-f="p" inputmode="numeric" value="${esc(fa(i.p))}" style="width:9em"></td><td><input data-pi="${k}" data-f="b" inputmode="numeric" value="${esc(fa(i.b||0))}" style="width:7em"></td>
@@ -107,7 +107,7 @@ async function l5PlistEdit(id){const B=await l5Boot();let D;try{D=await l2Defs()
   sh.onclick=async e=>{const b=e.target.closest('button');if(!b)return;sync();
     if(b.id==='l5pX'){sh.hidden=true;return}if(b.id==='l5pAdd'){items.push({n:'',v:'',u:'tooth',p:0,b:0,w:[]});draw();return}
     if(b.dataset.pix!==undefined){items.splice(+b.dataset.pix,1);draw();return}if(b.dataset.pwx){const [k,w]=b.dataset.pwx.split(':').map(Number);items[k].w=items[k].w.filter(x=>x!==w);draw();return}
-    if(b.id==='l5pOk'){try{await api('lab5',{op:'plistSave',x:{id:p.id||'',name:p.name,cur:p.cur,items}});sh.hidden=true;toast('ذخیره شد.');await l5Boot(true);renderLab()}catch(x){$('l5pM').className='msg err';$('l5pM').textContent=x.message}}};
+    if(b.id==='l5pOk'){try{await api('lab5',{op:'plistSave',x:{id:p.id||'',name:p.name,cur:p.cur,items}});sh.hidden=true;toast('ذخیره شد.');await loadLabBootData(true);renderLab()}catch(x){$('l5pM').className='msg err';$('l5pM').textContent=x.message}}};
   draw();sh.hidden=false}
 /* accounting: «دفتر معین فاکتورها» */
 /* comprehensive reports */
@@ -128,9 +128,9 @@ async function l5Report(L){const F=L5.repF=L5.repF||{};
 const L5SET=[['مشخصات لابراتوار',[['lab_name','نام لابراتوار'],['phone1','تلفن ۱','ltr'],['phone2','تلفن ۲','ltr'],['address','آدرس'],['national_id','شناسه ملی','ltr'],['economic_code','کد اقتصادی','ltr'],['work_start','شروع ساعت کاری','time'],['work_end','پایان ساعت کاری','time']]],
   ['فاکتور و مالی',[['currency','واحد پول',[['ریال','ریال'],['تومان','تومان']]],['vat','ارزش افزوده (درصد)','num'],['auto_invoice','صدور خودکار فاکتور بعد از «ارسال به کلینیک»',[['1','بله'],['0','خیر']]],['def_acct','طرف حساب سفارش‌های کلینیک خودمان','acct']]],
   ['فرم سفارش',[['color_required','ثبت رنگ در سفارش الزامی باشد',[['0','خیر'],['1','بله']]],['box_required','شماره جعبه هنگام شروع کار الزامی باشد',[['0','خیر'],['1','بله']]]]]];
-async function l5Settings(L){await l5Boot(true).catch(()=>{});const S=(L5.boot||{}).set||{};
+async function renderLabSettings(L){await loadLabBootData(true).catch(()=>{});const S=(L5.boot||{}).set||{};
   L.innerHTML=L5SET.map(([g,F])=>`<section class="card l5set"><h3 class="pf-h">${g}</h3><div class="fields">${F.map(([k,l,t])=>`<label class="f${k==='address'||k==='def_acct'?' full':''}">${l}${Array.isArray(t)?`<select data-l5s="${k}">${t.map(([v,x])=>`<option value="${v}"${String(S[k])===v?' selected':''}>${x}</option>`).join('')}</select>`:t==='acct'?`<select data-l5s="${k}"><option value="">—</option>${l5AcctOpts(S[k])}</select>`:`<input data-l5s="${k}"${t==='ltr'?' class="ltr"':''}${t==='time'?' type="time"':''}${t==='num'?' inputmode="numeric"':''} value="${esc(t==='num'?fa(S[k]??''):S[k]??'')}">`}</label>`).join('')}</div></section>`).join('')+`<div class="msg" id="l5setM"></div><div class="btns"><button type="button" class="btn" id="l5setOk">ذخیره‌ی تنظیمات</button></div>`;
-  $('l5setOk').onclick=async()=>{const x={};L.querySelectorAll('[data-l5s]').forEach(e=>{const k=e.dataset.l5s;x[k]=['vat','auto_invoice','color_required','box_required'].includes(k)?l5N(e.value):e.value});try{await api('lab5',{op:'setSave',x});toast('تنظیمات ذخیره شد.');await l5Boot(true)}catch(e){const m=$('l5setM');m.className='msg err';m.textContent=e.message}}}
+  $('l5setOk').onclick=async()=>{const x={};L.querySelectorAll('[data-l5s]').forEach(e=>{const k=e.dataset.l5s;x[k]=['vat','auto_invoice','color_required','box_required'].includes(k)?l5N(e.value):e.value});try{await api('lab5',{op:'setSave',x});toast('تنظیمات ذخیره شد.');await loadLabBootData(true)}catch(e){const m=$('l5setM');m.className='msg err';m.textContent=e.message}}}
 /* file management */
 const L5K={scan:'اسکن',photo:'عکس',design:'طرح',other:'سایر'};
 async function l5Files(L){const F=L5.fm;const MB=b=>fa((b/1048576).toFixed(1))+' MB';
@@ -143,24 +143,24 @@ async function l5Files(L){const F=L5.fm;const MB=b=>fa((b/1048576).toFixed(1))+'
   $('l5fgo').onclick=()=>run();$('l5fq').onkeydown=e=>{if(e.key==='Enter')run()};
   const d=$('l5fdel');if(d)d.onclick=async()=>{const ids=[...L.querySelectorAll('.l5fs:checked')].map(c=>c.value);if(!ids.length){toast('فایلی انتخاب نشده.');return}if(!d.dataset.armed){d.dataset.armed=1;d.textContent=fa(ids.length)+' فایل حذف شود؟ دوباره بزنید';setTimeout(()=>{if(d.isConnected){delete d.dataset.armed;d.textContent='حذف انتخاب‌شده‌ها'}},4000);return}
     try{const j=await api('lab5',{op:'fileDel',ids});toast(fa(j.n)+' فایل از فهرست برداشته شد.');delete d.dataset.armed;d.textContent='حذف انتخاب‌شده‌ها';run()}catch(e){alertMsg(e.message)}};run()}
-async function l5FileDl(fid,b){const f=(L5.fm.files||[]).find(x=>x.id===fid);if(!f)return;b.disabled=true;
-  try{const j=await api('labOrder',{lid:f.lab}),m=(j.files||[]).find(x=>x.id===fid);if(!m)throw new Error('فایل پیدا نشد.');const bl=await l2Fetch(m,p=>{b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(f.no,f.pname,f.name))}catch(e){alertMsg(e.message)}finally{b.disabled=false;b.textContent='دانلود'}}
+async function downloadLabManagedFile(fid,b){const f=(L5.fm.files||[]).find(x=>x.id===fid);if(!f)return;b.disabled=true;
+  try{const j=await api('labOrder',{lid:f.lab}),m=(j.files||[]).find(x=>x.id===fid);if(!m)throw new Error('فایل پیدا نشد.');const bl=await fetchLabFileBlob(m,p=>{b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(f.no,f.pname,f.name))}catch(e){alertMsg(e.message)}finally{b.disabled=false;b.textContent='دانلود'}}
 /* new order: account + colour rule */
 (function(){const _a=api;api=function(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct;if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())return Promise.reject(new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).'));return _a.apply(this,arguments)}})();
 /* clicks */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;
   if(t.id==='l5NavT'){L5.navOpen=!L5.navOpen;l5Nav();return}
-  if(t.dataset.l5sec){l5Go(t.dataset.l5sec);return}
+  if(t.dataset.l5sec){goToLabSection(t.dataset.l5sec);return}
   if(t.dataset.l5mine!==undefined){L5.mine=t.dataset.l5mine==='1'?1:0;renderLab();return}
-  if(t.dataset.l5edit){e.stopPropagation();l5EditOpen(t.dataset.l5edit);return}
-  if(t.dataset.l5inv){l5InvOpen(t.dataset.l5inv);return}
-  if(t.dataset.l5mkinv){t.disabled=true;api('lab5',{op:'inv',lid:t.dataset.l5mkinv}).then(j=>{l5InvOpen(j.id);l5Refresh()}).catch(x=>{alertMsg(x.message);t.disabled=false});return}
-  if(t.dataset.l5st!==undefined){l5StaffEdit(t.dataset.l5st);return}
-  if(t.dataset.l5ac!==undefined){l5AcctEdit(t.dataset.l5ac);return}
-  if(t.dataset.l5led){L5.led.acct=t.dataset.l5led;if(L5.sec==='a/ledger')renderLab();else l5Go('a/ledger');return}
-  if(t.dataset.l5box){l5BoxEdit(t.dataset.l5box);return}
-  if(t.dataset.l5pl!==undefined){l5PlistEdit(t.dataset.l5pl);return}
+  if(t.dataset.l5edit){e.stopPropagation();openLabOrderEditor(t.dataset.l5edit);return}
+  if(t.dataset.l5inv){openLabInvoice(t.dataset.l5inv);return}
+  if(t.dataset.l5mkinv){t.disabled=true;api('lab5',{op:'inv',lid:t.dataset.l5mkinv}).then(j=>{openLabInvoice(j.id);refreshLabView()}).catch(x=>{alertMsg(x.message);t.disabled=false});return}
+  if(t.dataset.l5st!==undefined){editLabStaffMember(t.dataset.l5st);return}
+  if(t.dataset.l5ac!==undefined){editLabAccount(t.dataset.l5ac);return}
+  if(t.dataset.l5led){L5.led.acct=t.dataset.l5led;if(L5.sec==='a/ledger')renderLab();else goToLabSection('a/ledger');return}
+  if(t.dataset.l5box){editLabBox(t.dataset.l5box);return}
+  if(t.dataset.l5pl!==undefined){editLabPriceList(t.dataset.l5pl);return}
   if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
-  if(t.dataset.l5fdl){l5FileDl(t.dataset.l5fdl,t);return}});
+  if(t.dataset.l5fdl){downloadLabManagedFile(t.dataset.l5fdl,t);return}});
 window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});
 

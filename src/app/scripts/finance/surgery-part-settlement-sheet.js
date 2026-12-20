@@ -6,15 +6,15 @@
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 /* (1) */
 
-async function m52Sheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !m50Surged(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
+async function openSurgeryPartSettlementSheet() { if (!PC || !PC._o || !$('pl11Pt')) return; const id = PC.id, j = PL10_GET[id]; if (!j || !patientHasSurgery(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
   const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (ROLE === 'staff' || ROLE === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!PC || PC.id !== id) return }
   PC.m52 = inf; const o = PC._o, snap = PC.m52r;
   if (inf && inf.on && !o.m52 && snap) { let S = 0; try { S = chqFor(snap).S || 0 } catch (e) { } o.m52 = 1; o.chq = (o.chq || []).filter(c => c.part !== 's'); o.cashS = Math.max(0, S - (Number(inf.amt) || 0)); o.cash = o.cashS + (o.cashP || 0) }
   const cq = PC.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), rs = Math.max(0, (o.cashS || 0) - (PC.paidS || 0)) + (cq.s ? 0 : sum('s'));
-  pl11Part(rs > 0 ? 's' : 'p'); m52Chips() }
-function m52Chips() { const box = $('m50Pm'), inf = PC && PC.m52, snap = PC && PC.m52r; if (!box || !inf || !snap || (snap.pay || {}).m50o) return; const c = box.querySelector('.chips'), n = $('m50PmN'); if (!c) return;
+  selectPaymentPart(rs > 0 ? 's' : 'p'); renderSurgeryPartSettlementChips() }
+function renderSurgeryPartSettlementChips() { const box = $('m50Pm'), inf = PC && PC.m52, snap = PC && PC.m52r; if (!box || !inf || !snap || (snap.pay || {}).m50o) return; const c = box.querySelector('.chips'), n = $('m50PmN'); if (!c) return;
   let own = false; try { own = discOn(snap) } catch (e) { }
   c.innerHTML = `<button type="button" class="chip" data-m52pm="off" aria-pressed="${!inf.on}">طبق طرح مشاور</button><button type="button" class="chip" data-m52pm="on" aria-pressed="${!!inf.on}"${!inf.on && (own || !inf.can) ? ' disabled' : ''}>نقد جراحی با ${fa(inf.pct || 5)}٪ تخفیف</button>`;
   if (n) n.textContent = inf.on ? `پارت جراحی نقد با ${fa(inf.pct || 5)}٪ تخفیف: ${fa(inf.amt)} تومان از حساب بیمار کم شده است. پارت پروتز جدا و طبق طرح مشاور.` : own ? 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.' : inf.can ? `بعد از جراحی تخفیف نقدی فقط روی پارت جراحی است: اگر بیمار جراحی را نقد بدهد ${fa(inf.amt)} تومان کم می‌شود. پارت پروتز جدا و طبق طرح مشاور.` : (inf.why || '') }

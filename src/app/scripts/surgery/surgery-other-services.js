@@ -12,11 +12,11 @@ function rename(){try{const c=document.querySelector('#sgPick2 [data-m31oth]');i
 function extras(){try{if(!SURG||!SURG.oth)return;const D=docs();document.querySelectorAll('#m31Oth .m31or').forEach((r,i)=>{const o=SURG.oth[i];if(!o||(r.nextElementSibling&&r.nextElementSibling.classList.contains('m46x')))return;const x=X(o);
     r.insertAdjacentHTML('afterend',`<div class="m46x"><button type="button" class="btn sm ghost" data-m46t="${i}">${x.teeth.length?'دندان‌ها: '+esc(toothTxt(x.teeth)):'انتخاب دندان‌ها (اختیاری)'}</button><input data-m46n="${i}" inputmode="numeric" placeholder="تعداد" value="${esc(x.n?fa(Number(x.n)):'')}" aria-label="تعداد ${fa(i+1)}"><select data-m46d="${i}" aria-label="پزشک انجام‌دهنده ${fa(i+1)}"><option value="">پزشک انجام‌دهنده…</option>${D.concat(x.doc&&!D.includes(x.doc)?[x.doc]:[]).map(d=>`<option${d===x.doc?' selected':''}>${esc(d)}</option>`).join('')}</select></div>`)})}catch(e){console.error('m46c',e)}}
 const stash=()=>{try{if(!SURG)return;const m={};rows().forEach(o=>{const x=o.x||{};if((x.teeth&&x.teeth.length)||x.n||x.doc)m[String(o.t).trim()]={teeth:(x.teeth||[]).slice(),n:x.n||'',doc:x.doc||''}});if(Object.keys(m).length)localStorage.setItem(XK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,m}));else localStorage.removeItem(XK(SURG.id))}catch(e){}};
-const keep=()=>{try{if(typeof m31Keep==='function')m31Keep()}catch(e){}stash()};
-{const _c=m31Cards;m31Cards=function(){const r=_c.apply(this,arguments);rename();extras();return r}}
-{const _h=m31Chips;m31Chips=function(){const r=_h.apply(this,arguments);rename();return r}}
+const keep=()=>{try{if(typeof keepSurgeryOtherTreatments==='function')keepSurgeryOtherTreatments()}catch(e){}stash()};
+{const _c=renderSurgeryFailureCards;renderSurgeryFailureCards=function(){const r=_c.apply(this,arguments);rename();extras();return r}}
+{const _h=renderSurgeryFailureChips;renderSurgeryFailureChips=function(){const r=_h.apply(this,arguments);rename();return r}}
 /* extras typed today come back when the same session is opened again on this tablet (draft, same-day edit) */
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK(SURG.id))||'null');if(d&&d.m)SURG.oth.forEach(o=>{const k=String(o.t||'').trim();const e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(k&&d.m[k]&&e0)o.x={teeth:(d.m[k].teeth||[]).slice(),n:d.m[k].n||'',doc:d.m[k].doc||''}});try{m31Cards()}catch(e){}}}catch(e){}return r}}
+{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK(SURG.id))||'null');if(d&&d.m)SURG.oth.forEach(o=>{const k=String(o.t||'').trim();const e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(k&&d.m[k]&&e0)o.x={teeth:(d.m[k].teeth||[]).slice(),n:d.m[k].n||'',doc:d.m[k].doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}return r}}
 /* tooth chart */
 let TI=-1;
 function chart(){const o=SURG.oth[TI];if(!o)return;const x=X(o),tb=(k,n)=>`<button type="button" class="t" data-m46k="${k}" aria-pressed="${x.teeth.includes(k)}">${n}</button>`,half=(q,rev)=>(rev?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8]).map(n=>tb(q+n,n)).join('');
@@ -25,7 +25,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   if(d.m46t!==undefined){TI=Number(d.m46t);chart();return}
   if(d.m46k){const o=SURG.oth[TI];if(!o)return;const x=X(o),i=x.teeth.indexOf(d.m46k),auto=!x.n||Number(x.n)===x.teeth.length;if(i>=0)x.teeth.splice(i,1);else x.teeth.push(d.m46k);x.teeth.sort();if(auto)x.n=x.teeth.length?String(x.teeth.length):'';SURG.dirty=true;t.setAttribute('aria-pressed',String(i<0));const n=$('m46TN');if(n)n.textContent=x.teeth.length?toothTxt(x.teeth):'دندانی انتخاب نشده.';return}
   if(t.id==='m46TClr'){const o=SURG.oth[TI];if(o){const x=X(o);if(Number(x.n)===x.teeth.length)x.n='';x.teeth=[]}chart();return}
-  if(t.id==='m46TOk'){$('m46T').hidden=true;keep();try{m31Cards()}catch(x){}return}});
+  if(t.id==='m46TOk'){$('m46T').hidden=true;keep();try{renderSurgeryFailureCards()}catch(x){}return}});
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.m46n===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(i.dataset.m46n)];if(!o)return;const n=Math.min(99,num(i.value));X(o).n=n?String(n):'';i.value=n?fa(n):'';SURG.dirty=true;keep()});
 document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.m31on!==undefined&&SURG)setTimeout(stash,0)});
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dataset.m46d===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(s.dataset.m46d)];if(!o)return;X(o).doc=s.value;SURG.dirty=true;keep()});});

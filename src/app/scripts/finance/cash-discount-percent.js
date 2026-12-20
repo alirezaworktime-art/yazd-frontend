@@ -29,7 +29,7 @@ function openPostConfirm__0(snap){if(!snap||!snap.id)return;const c=chqFor(snap)
 /* openPostConfirm layer 1 (was app/scripts/finance/deposit-collection-sheet.js) */
 function openPostConfirm__1(snap){const r=openPostConfirm__0.apply(this,arguments);try{if(PC){PC.dep=false;const f=$('pcSheet').querySelector('.fields');if(f&&!$('p4Mode'))f.insertAdjacentHTML('beforebegin','<div class="chips" id="p4Mode" style="margin:6px 0"><button type="button" class="chip" data-p4mode="full" aria-pressed="true">دریافت کامل</button><button type="button" class="chip" data-p4mode="dep" aria-pressed="false">فقط بیعانه</button></div>')}}catch(e){}return r}
 /* openPostConfirm layer 2 (was app/scripts/finance/versioned-money-saves.js) */
-function openPostConfirm__2(snap){try{if(snap&&snap.id&&fx6bStaleGet(snap.id))return}catch(e){}return openPostConfirm__1.apply(this,arguments)}
+function openPostConfirm__2(snap){try{if(snap&&snap.id&&getStashedPlanDraft(snap.id))return}catch(e){}return openPostConfirm__1.apply(this,arguments)}
 /* openPostConfirm layer 3 (was app/scripts/finance/card-transfer-destination.js) */
 function openPostConfirm__3(){const r=openPostConfirm__2.apply(this,arguments);try{if(PC){PC.acct='';PC.ctype='';PC.payee='';
   const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',fin1AcctHTML('pcacct',PC.via==='xfer',''));
@@ -44,15 +44,15 @@ function openPostConfirm__4(snap) { const r = openPostConfirm__3.apply(this, arg
 function openPostConfirm__5(snap) {
   /* audit2 M2 review: only the first confirm queues the deposit (snap._dep1st); a later reopen (m50b, m52a, q7, brand) never sends it again */
   if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { if (snap && snap._dep1st) pl10Dep(snap); return }
-  if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { pl10BrandSheet(snap); return }
+  if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { openPatientBrandSheet(snap); return }
   return openPostConfirm__4.apply(this, arguments) }
 /* openPostConfirm layer 6 (was app/scripts/finance/surgery-teeth-chart-toggle.js) */
 function openPostConfirm__6() { const r = openPostConfirm__5.apply(this, arguments); try { if (PC && !PC.first && PC.chq && PC.chq.length) { PC.first = jDay(jAddM(tDay(), 1)); const i = $('pc_first'); if (i) i.value = PC.first; pcRender() }
   if (PC && Date.now() - M10PP < 4000) { M10PP = 0; setTimeout(() => { const b = document.querySelector('#pcSheet [data-pl11pt="p"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click() }, 60) } } catch (e) { } return r }
 /* openPostConfirm layer 7 (was app/scripts/consultant/money-input-and-notes.js) */
-function openPostConfirm__7(){const r=openPostConfirm__6.apply(this,arguments);try{setTimeout(()=>{m48Hint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(m48Hint)},60)}catch(e){}return r}
+function openPostConfirm__7(){const r=openPostConfirm__6.apply(this,arguments);try{setTimeout(()=>{showMoneyWordsHint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(showMoneyWordsHint)},60)}catch(e){}return r}
 /* openPostConfirm layer 8 (was app/scripts/finance/cash-discount-settlement.js) */
-function openPostConfirm__8(snap) { const r = openPostConfirm__7.apply(this, arguments); try { m50PmMount(snap) } catch (e) { console.error('m50b', e) } return r }
+function openPostConfirm__8(snap) { const r = openPostConfirm__7.apply(this, arguments); try { mountPaymentModeChips(snap) } catch (e) { console.error('m50b', e) } return r }
 /* openPostConfirm layer 9 (was app/scripts/finance/surgery-part-settlement-sheet.js) */
 function openPostConfirm__9(snap) { const r = openPostConfirm__8.apply(this, arguments); try { if (PC && snap && PC.id === snap.id) PC.m52r = snap } catch (e) { } return r }
 /* openPostConfirm layer 10 (was app/scripts/finance/reception-money-requests.js) */
@@ -74,7 +74,7 @@ function pcRender__0 () { const R = pcRows(), PN = { s: 'جراحی', p: 'پرو
   if (st.L.length) { try { if (!$('pc_first')) { const f = $('pcSheet').querySelector('.fields'); if (f) f.insertAdjacentHTML('beforeend', `<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(PC.first || '')}"></label><label class="f">بانک<select id="pc_bank">${BANKS.map(b => `<option${b === PC.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`) }
     if (!$('fin1PcChq') && ROLE !== 'consultant') box.insertAdjacentHTML('beforebegin', `<div id="fin1PcChq">${fin1ChqHTML('pc', PC)}</div>`) } catch (e) { } }
   const parts = [...new Set(st.L.map(x => x.part))]; if (!parts.length) parts.push('s'); const PN = { s: 'جراحی', p: 'پروتز' };
-  box.insertAdjacentHTML('beforeend', `<div class="btns m12add">${parts.map(p => `<button type="button" class="btn sm ghost" data-m12add="${p}">+ افزودن چک${parts.length > 1 ? ' ' + PN[p] : ''}</button>`).join('')}</div><div id="m12Sum" class="m12sum"></div>`); m12SumUI() } catch (e) { console.error('m12', e) } }
+  box.insertAdjacentHTML('beforeend', `<div class="btns m12add">${parts.map(p => `<button type="button" class="btn sm ghost" data-m12add="${p}">+ افزودن چک${parts.length > 1 ? ' ' + PN[p] : ''}</button>`).join('')}</div><div id="m12Sum" class="m12sum"></div>`); renderChequeAmountsSum() } catch (e) { console.error('m12', e) } }
 /* pcRender layer 1 (was app/scripts/finance/reception-money-requests.js) */
 function pcRender() { const r = pcRender__0.apply(this, arguments); try { rcmLayout() } catch (e) { console.error('rcm1 layout', e) } return r }
 document.addEventListener('input',e=>{const t=e.target;if(!PC||!t)return;if(t.id==='pc_first'){PC.first=t.value;const pos=t.selectionStart;pcRender();try{t.setSelectionRange(pos,pos)}catch(x){}}else if(t.id==='pc_cash')PC.rcash=num(t.value);else if(t.id==='pc_bank'){PC.bank=t.value;CPS.set('bank',t.value)}});

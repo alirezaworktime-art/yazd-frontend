@@ -5,7 +5,7 @@ const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر
 /* (chqFor: merged into finance/fin2.js) */
 /* (cashFor and payText: merged into prosthesis/calc.js) */
 /* the consultant's form: the % field and its note */
-/* pl10PayUI: the % field label and note are set in its single definition (consultant/pl10-duplicate-alarm-national-id.js) */
-/* patient PDF: cash column = pct% of the surgery part, nothing in the prosthesis column, no cheques (in q8Cash / q8Chq); the «other brands» line */
+/* updatePlanPaymentOptionsUI: the % field label and note are set in its single definition (consultant/pl10-duplicate-alarm-national-id.js) */
+/* patient PDF: cash column = pct% of the surgery part, nothing in the prosthesis column, no cheques (in pdfCashAmount / pdfChequeCellText); the «other brands» line */
 
 /* reception: suggested payments (two rows for the rest: surgery part s, prosthesis part p) and no cheque plan — in paySugs and chqGen */

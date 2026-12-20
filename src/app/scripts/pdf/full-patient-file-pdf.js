@@ -110,7 +110,7 @@ async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.dat
   ffProsBlocks(j).forEach(b=>blocks.push(b));
   blocks.push(ffBreak());ffTimeBlocks(j,td).forEach(b=>blocks.push(b));
   {const nb=await ntPdfBlocks(j);if(nb.length){blocks.push(ffBreak());nb.forEach(b=>blocks.push(b))}}
-  {const cb=await fx3CmpPdf(j);if(cb.length){blocks.push(ffGap(20));cb.forEach(b=>blocks.push(b))}}
+  {const cb=await photoComparePdfImages(j);if(cb.length){blocks.push(ffGap(20));cb.forEach(b=>blocks.push(b))}}
   const flat=[];blocks.forEach(b=>{if(b.parts)b.parts.forEach(x=>flat.push(x));else flat.push(b)});
   const pages=[];let pg,y;const bottom=PH-M-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;

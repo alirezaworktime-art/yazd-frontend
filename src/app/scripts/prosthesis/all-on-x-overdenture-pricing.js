@@ -11,7 +11,7 @@ const m2Units = l => !l.teeth || !l.teeth.length ? num(l.n) : l.k === 'ovd' ? (n
 const m2ImpAmt = l => m2Only() === 'p' ? 0 : arbAmt(Object.assign({}, l, { k: 'imp' }));
 try { A6C.aox.m = 't'; A6C.ovd.m = 't'; A6C.aox.u = 'پایه'; A6C.ovd.u = 'فک' } catch (e) {}
 /* keep the companions in step with their parent (same teeth / imp / gp objects) */
-function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
+function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2Only();
   S.lines = S.lines.filter(l => !(l.ax && !S.lines.some(p => p.id === l.ax && M2_AX[p.k])));
   for (const p of S.lines.filter(l => M2_AX[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {};
     if (p.teeth && p.teeth.length) p.n = m2Units(p);
@@ -43,15 +43,15 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
    the tariff line of the panel head */
 
 /* one All on X / overdenture session */
-function m2Tot() { if (!A6) return; for (const l of A6.lines.filter(x => M2_AX[x.k])) { const o = m2Only(), i = m2ImpAmt(l), p = o === 'i' ? 0 : a6Amt(l);
+function updateAllOnXOverdentureTotals() { if (!A6) return; for (const l of A6.lines.filter(x => M2_AX[x.k])) { const o = m2Only(), i = m2ImpAmt(l), p = o === 'i' ? 0 : a6Amt(l);
   const s = (k, v) => { const e = document.querySelector(`[data-${k}="${l.id}"]`); if (e) e.textContent = fa(v) }; s('m2ia', i); s('m2pa', p); s('m2ta', i + p) } }
-__onReady(()=>{document.addEventListener('input', () => { try { if (A6 && !$('viewArc6').hidden) m2Tot() } catch (e) {} });
+__onReady(()=>{document.addEventListener('input', () => { try { if (A6 && !$('viewArc6').hidden) updateAllOnXOverdentureTotals() } catch (e) {} });
 /* teeth: brand + size window (not for «فقط پروتز»), chips of the kind */
 window.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('button'); if (!t || !A6) return; const d = t.dataset;
-  if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; m2Sync(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
+  if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; syncAllOnXOverdentureLines(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
   if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);});
 /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
-{ const _s = a6Save; a6Save = function (btn) { try { m2Sync(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+{ const _s = a6Save; a6Save = function (btn) { try { syncAllOnXOverdentureLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
     if (o) { const N = o === 'i' ? M2_NO_I : M2_NO_P, bad = S.lines.filter(l => !l.ax && N[l.k]); if (bad.length) return err(M2_ONLY[o] + ': «' + a6Lab(bad[0]) + '» در این نوع درمان نیست؛ آن را حذف کنید یا نوع درمان را عوض کنید.', `.a6l[data-l="${bad[0].id}"]`) }
     for (const l of S.lines.filter(x => M2_AX[x.k])) { if (!l.teeth.length && !num(l.n)) return err(a6Lab(l) + ': دندان‌های پایه را بزنید.', `.a6l[data-l="${l.id}"]`);
       if (o !== 'p') { const miss = arbMiss(l); if (miss.length) return err(a6Lab(l) + ': برای پایه‌ی ' + toothTxt(miss) + ' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).', `[data-arbt="${miss[0]}"][data-l="${l.id}"]`) } } } catch (e) {}
@@ -63,11 +63,11 @@ const m3Nf = l => (l.teeth || []).filter(t => m3F(l, t)).length;
 __onReady(()=>{document.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);});
 /* tooth buttons say «فیل اولیه»; a tariff box for the failed ones */
-/* two layers in one: (1) an All on X / overdenture session (m2Sync first): base chips, implant tariffs per brand group, totals;
+/* two layers in one: (1) an All on X / overdenture session (syncAllOnXOverdentureLines first): base chips, implant tariffs per brand group, totals;
    (2) the initial-failure marks on the tooth buttons and the tariff box for the failed fixtures (implant lines too) */
 { const _l = a6Line; a6Line = function (l) { let h;
   if (!l || !M2_AX[l.k]) h = _l.apply(this, arguments);
-  else { try { m2Sync() } catch (e) {} h = _l.apply(this, arguments); try {
+  else { try { syncAllOnXOverdentureLines() } catch (e) {} h = _l.apply(this, arguments); try {
   const o = m2Only(), money = a6Money0(), G = arbGroups(l), miss = o === 'p' ? [] : arbMiss(l), u = m2Units(l), uL = l.k === 'aox' ? 'پایه' : 'فک';
   h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, `<p class="note a6tn">${l.teeth.length ? 'پایه‌ها: ' + esc(toothTxt(l.teeth)) + ' · ' + fa(l.teeth.length) + ' ایمپلنت' + (l.k === 'ovd' ? ' · ' + fa(u) + ' فک' : '') : 'دندان‌های پایه را بزنید'}</p>`);
   const chips = l.teeth.length && o !== 'p' ? `<div class="arbl">${l.teeth.map(t => { const m = (l.imp || {})[t] || {}, ok = m.b && m.d && m.l; return `<button type="button" class="arbc${ok ? '' : ' bad'}" data-arbt="${t}" data-l="${l.id}"><b>${esc(toothTxt([t]))}</b> ${ok ? esc(m.b) + ' · ' + faD(String(m.d)) + '×' + faD(String(m.l)) : 'برند و سایز را بزنید'}</button>` }).join('')}</div>${miss.length ? '<p class="note arbm">برای ' + fa(miss.length) + ' پایه برند و سایز ثبت نشده؛ روی آن بزنید.</p>' : ''}` : '';
@@ -82,7 +82,7 @@ document.addEventListener('keydown', e => { const b = e.target && e.target.close
   const nf = m3Nf(l); if (nf && a6Money0() && !(M2_AX[l.k] && m2Only() === 'p')) { const box = `<label class="f m3fp">تعرفه‌ی ایمپلنت فیل اولیه (هر عدد، تومان)<input data-m3fp="${l.id}" inputmode="numeric" class="price" placeholder="مثل تعرفه‌ی برند" value="${l.fp != null && l.fp !== '' ? (+l.fp === 0 ? '0' : esc(fmtInput(String(l.fp)))) : ''}"><small class="a6def">${fa(nf)} عدد فیل اولیه${l.fp != null && l.fp !== '' ? '' : ' — خالی = همان تعرفه‌ی برند'}</small></label>`;
     if (h.includes('<div class="a6amt"><span>مبلغ</span><b data-arbamt')) h = h.replace('<div class="a6amt"><span>مبلغ</span><b data-arbamt', box + '<div class="a6amt"><span>مبلغ</span><b data-arbamt'); else h = h.replace('<div class="m2tot">', box + '<div class="m2tot">') } } catch (e) {} return h } }
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m3fp || !A6) return; const l = a6L(i.dataset.m3fp); if (!l) return; const raw = toEn(i.value).replace(/[^\d]/g, ''); l.fp = raw === '' ? '' : Number(raw); i.value = raw === '' ? '' : +raw === 0 ? '0' : fmtInput(i.value); A6.dirty = true;
-  try { m2Sync() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { m2Tot() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
+  try { syncAllOnXOverdentureLines() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { updateAllOnXOverdentureTotals() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
 /* file box and PDF */
 /* arbBr «فیل اولیه» (m3): merged into archive/arcb1-paper-archive-file-implant.js */
 /* api, fxArc of a paper file only (m2, two layers in one): first the failed-implant tariff (fp) goes with its line, then the session «only» flag and the All on X / overdenture lines (teeth, implants, units, price) */

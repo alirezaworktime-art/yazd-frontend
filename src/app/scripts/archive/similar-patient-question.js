@@ -12,7 +12,7 @@ const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e
 { const _r = renderFile; renderFile = function () { const r = _r.apply(this, arguments);
   try { if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } } catch (e) {}
   return r } }
-async function m33Del__0(id, btn) {
+async function deleteArchivePatientBase(id, btn) {
   if (btn) btn.disabled = true;
   try { const j = await api('m1Rep', { op: 'ptInfo', id }); const I = j.info || {};
     const y = await uxAsk({ title: 'حذف کامل پرونده', danger: true, ok: 'حذف کامل', cancel: 'انصراف',
@@ -24,26 +24,26 @@ async function m33Del__0(id, btn) {
     try { ARCHIVE = ARCHIVE.filter(d => d.id !== id); renderList() } catch (e) {}
     try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} m33Bar(true) }
   catch (e) { toast(e.message || 'حذف انجام نشد.', true) } finally { if (btn && btn.isConnected) btn.disabled = false } }
-/* m33Del layer 1 (was app/scripts/core/deleted-file-cleanup.js) */
-async function m33Del(id) { const r = await m33Del__0.apply(this, arguments); try { if (!(ARCHIVE || []).some(d => d.id === id)) cl15Drop(id) } catch (e) { } return r }
+/* deleteArchivePatient layer 1 (was app/scripts/core/deleted-file-cleanup.js) */
+async function deleteArchivePatient(id) { const r = await deleteArchivePatientBase.apply(this, arguments); try { if (!(ARCHIVE || []).some(d => d.id === id)) dropDeletedFileLocally(id) } catch (e) { } return r }
 async function m33Bar(force) { if (ROLE !== 'manager') return; const bar = $('fxArcBar'); if (!bar) return;
   try { if (force || !M33T) { const j = await api('m1Rep', { op: 'ptTrash' }); M33T = j.items || []; M33L = j.log || [] } } catch (e) { return }
   let el = $('m33Bar'); if (!el) { el = document.createElement('div'); el.id = 'm33Bar'; el.className = 'm33bar'; bar.insertAdjacentElement('afterend', el) }
   /* fa1 I: after the 30 days the trash is empty but the permanent record must stay reachable */
   el.hidden = !M33T.length && !M33L.length; el.innerHTML = M33T.length ? `<button type="button" class="btn sm ghost" data-m33trash="1">پرونده‌های حذف‌شده (${fa(M33T.length)})</button>` : M33L.length ? '<button type="button" class="btn sm ghost" data-m33trash="1">سابقه‌ی حذف پرونده‌ها</button>' : '' }
-function m33Trash() { const L = M33T || [];
+function showDeletedPatientsSheet() { const L = M33T || [];
   const s = mkSheet('m33Sh', `<h3>پرونده‌های حذف‌شده</h3><p class="note">هر پرونده ${fa(30)} روز بعد از حذف برای همیشه پاک می‌شود.</p>
     <div class="m33list">${L.length ? L.map(x => `<div class="m33row"><div><b>${esc(x.name || 'بی‌نام')}</b>${x.file ? ' · پرونده ' + esc(faD(x.file)) : ''}<small>حذف ${esc(m33Day(x.at))} · ${esc(x.by || '')}${(x.info && x.info.txt || []).length ? ' · ' + esc(x.info.txt.map(t => faD(t)).join('، ')) : ''}</small></div><button type="button" class="btn sm" data-m33rest="${esc(x.id)}">بازگردانی</button></div>`).join('') : '<p class="empty">' + (M33L.length ? 'پرونده‌ای برای بازگردانی نیست.' : 'پرونده‌ی حذف‌شده‌ای نیست.') + '</p>'}</div>
     ${M33L.length ? `<div class="m33logh">سابقه‌ی حذف کامل (همیشه می‌ماند)</div><div class="m33log">${M33L.map(m33LogLine).join('')}</div>` : ''}
     <div class="msg" id="m33Msg"></div><div class="btns"><button type="button" class="btn ghost" data-m33x="1">بستن</button></div>`);
   s.hidden = false }
-async function m33Rest(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
+async function restoreDeletedPatient(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
   const y = await uxAsk({ title: 'بازگردانی پرونده', ok: 'بازگردانی', cancel: 'انصراف', msg: `پرونده‌ی «${x.name || ''}» با همه‌ی اطلاعاتش به بایگانی و کارتابل‌ها برمی‌گردد${x.info && x.info.stock ? ' و ' + fa(x.info.stock) + ' فیکسچر دوباره از انبار کم می‌شود' : ''}.` });
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
   try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); { const RN = { labs: 'کار لابراتوار', fin_inv: 'صورتحساب', fin_doc: 'سند حسابداری', lab_inv: 'ردیف معین لابراتوار' }, rn = (r.renum || []).map(x => (RN[x.t] || x.t) + ' ' + faD(String(x.old)) + ' شد ' + faD(String(x.no)));
     toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); } /* audit2 #13 */
-    await m33Bar(true); m33Trash(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
+    await m33Bar(true); showDeletedPatientsSheet(); try { loadList() } catch (e) {} try { pollQ(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
-  if (d.m33del) m33Del(d.m33del, t); else if (d.m33trash) m33Bar(true).then(m33Trash); else if (d.m33rest) m33Rest(d.m33rest, t); else if (d.m33x) { const s = $('m33Sh'); if (s) s.hidden = true } }, true);});
+  if (d.m33del) deleteArchivePatient(d.m33del, t); else if (d.m33trash) m33Bar(true).then(showDeletedPatientsSheet); else if (d.m33rest) restoreDeletedPatient(d.m33rest, t); else if (d.m33x) { const s = $('m33Sh'); if (s) s.hidden = true } }, true);});
 __fl_renderList_2=true; /* renderList layer 2 (folded into surgery/archive.js) is live from here */

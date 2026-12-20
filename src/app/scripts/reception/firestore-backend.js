@@ -122,7 +122,7 @@ function rqCall__0(body,prio,opt){return new Promise((ok,no)=>{const job={body,p
   if(prio==='user'&&RQ.cur&&RQ.cur.prio==='poll'){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}
   RQ.list.push(job);rqPump()})}
 /* rqCall layer 1 (was core/cl15-gone.js) */
-function rqCall__1(){if(!__fl_rqCall_1)return rqCall__0.apply(this,arguments);return (async function () { const j = await rqCall__0.apply(this, arguments); try { if (j && j.gone && j.id) { cl15Drop(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } return j }).apply(this,arguments)}
+function rqCall__1(){if(!__fl_rqCall_1)return rqCall__0.apply(this,arguments);return (async function () { const j = await rqCall__0.apply(this, arguments); try { if (j && j.gone && j.id) { dropDeletedFileLocally(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } return j }).apply(this,arguments)}
 /* rqCall layer 2 (was finance/cl15-cheque-alarm.js) */
 function rqCall(){if(!__fl_rqCall_2)return rqCall__1.apply(this,arguments);return (async function () { const j = await rqCall__1.apply(this, arguments); try { if ((ROLE === 'staff' || ROLE === 'consultant') && j && j.ok !== false && j.cl15Chq && (j.cl15Chq.b || j.cl15Chq.u)) { const x = j.cl15Chq;
       setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } return j }).apply(this,arguments)}

@@ -5,7 +5,7 @@ const F7C_FOR={fix:['tryin','rabt','deliv','abut'],tmp1:['tryin','rabt','deliv',
 ['tmp','frame','bite','jig'].forEach(k=>{if(!LFOR[k])LFOR[k]=F7C_L[k]});LFOR_DEF.tmpx='tmp';
 function f7cAllowed(j){const pr=(j&&j.pros)||{};if(!pr.stage)return ['tryin','rabt','deliv','abut'];const t=pr2T(pr),a=(F7C_FOR[t]||F7C_FOR.fix).slice();return pr.stage==='tmpx'?['tmp']:pr.stage==='tmpd'?['tmp'].concat(a):a}
 function f7cLF(fn){return function(j){const keep=Object.assign({},LFOR),al=f7cAllowed(j);try{Object.keys(LFOR).forEach(k=>delete LFOR[k]);al.forEach(k=>{LFOR[k]=keep[k]||F7C_L[k]||k});return fn.apply(this,arguments)}finally{Object.keys(LFOR).forEach(k=>delete LFOR[k]);Object.assign(LFOR,keep)}}}
-h9HTML=f7cLF(h9HTML);loForm=f7cLF(loForm);
+workOrderSheetHtml=f7cLF(workOrderSheetHtml);loForm=f7cLF(loForm);
 {const _i=loInit;loInit=function(j){const r=_i.apply(this,arguments);try{const al=f7cAllowed(j);if(LO&&al.length===1)LO.for=al[0];else if(LO&&LO.for&&!al.includes(LO.for))LO.for=''}catch(e){}return r}}
 function f7cDocs(){const n=v=>String(v||'').replace('سید مجتبی ','').trim();return [PROSDOC(),SURGEON(),...ASSTS(),...docList()].filter((v,i,a)=>v&&a.findIndex(x=>n(x)===n(v))===i)}
 function f7cDocPick(){return new Promise(res=>{const docs=f7cDocs();let pick='';

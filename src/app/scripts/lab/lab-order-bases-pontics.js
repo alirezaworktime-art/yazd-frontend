@@ -2,8 +2,8 @@
    (none → پایه → پونتیک). The server re-makes the open invoice (the amount follows the teeth) and keeps the change in the order's history; a
    delivered or invoiced order only by the supervisor. Left of the chart = the patient's right. ---------- */
 const L15_Q = [['UR', 1], ['UL', 2], ['LR', 4], ['LL', 3]];
-function l15PonCan() { const me = L2.me || {}; return ROLE === 'lab' && !!(me.sup || me.recep) }
-function l15PonSheet(lid) { const J = L2.ord, o = J && J.order; if (!o || o.id !== lid) return; const d = o.data || {}, T = d.teeth || [], P = d.pon || [], num = T.some(k => /^\d/.test(k));
+function canEditLabPontics() { const me = L2.me || {}; return ROLE === 'lab' && !!(me.sup || me.recep) }
+function openLabPonticsSheet(lid) { const J = L2.ord, o = J && J.order; if (!o || o.id !== lid) return; const d = o.data || {}, T = d.teeth || [], P = d.pon || [], num = T.some(k => /^\d/.test(k));
   const key = (q, n) => num ? String(L15_Q.find(x => x[0] === q)[1]) + n : q + n, M = {}; T.forEach(k => M[k] = P.includes(k) ? 'p' : 'a');
   const row = (ql, qr) => `<div class="l15tr">${[8, 7, 6, 5, 4, 3, 2, 1].map(n => btn(key(ql, n), n)).join('')}<i class="l15mid"></i>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => btn(key(qr, n), n)).join('')}</div>`;
   const btn = (k, n) => `<button type="button" class="l15t" data-l15t="${k}" aria-label="دندان ${esc(k)}">${fa(n)}</button>`;
@@ -17,9 +17,9 @@ function l15PonSheet(lid) { const J = L2.ord, o = J && J.order; if (!o || o.id !
   $('l15PonNo').onclick = () => sh.hidden = true;
   $('l15PonOk').onclick = async () => { const b = $('l15PonOk'), m = $('l15PonM'), ks = Object.keys(M); if (!ks.length) { m.className = 'msg err'; m.textContent = 'دست‌کم یک دندان لازم است.'; return }
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد؛ مبلغ از نو حساب شد.'); await pollLab(true); l2Open(lid) }
+    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد؛ مبلغ از نو حساب شد.'); await pollLab(true); openLabOrderSheet(lid) }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } };
   paint() }
 let L15PON = null;
 
-__onReady(()=>{document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l15pon]'); if (b) l15PonSheet(b.dataset.l15pon) });});
+__onReady(()=>{document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l15pon]'); if (b) openLabPonticsSheet(b.dataset.l15pon) });});

@@ -4,7 +4,7 @@ MRR.push(['نوبت‌دهی', [['cl15wait', 'واحدهای ایمپلنت من
 MRR[MRR.length - 1][1].forEach(([k, t, rg, f, p]) => { MRD[k] = { k, t, g: 'نوبت‌دهی', rg, f, p: p || [] } });
 MRG.cd = [10, 15, 20, 25, 30, 40, 45, 60, 90].map(n => [String(n), 'بیش از ' + fa(n) + ' روز']).sort((a, b) => (a[0] === '20' ? -1 : b[0] === '20' ? 1 : 0)); MRPL.cd = 'از اولین قالب‌گیری';
 const CL15R = k => /^cl15/.test(k);
-function cl15MoOpts() { const t = toEn(jDay(tDay())).split('/').map(Number), L = []; for (let i = -3; i <= 8; i++) { let y = t[0], m = t[1] + i; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } L.push(y + '-' + String(m).padStart(2, '0')) } return L }
+function bookingReportMonthOptions() { const t = toEn(jDay(tDay())).split('/').map(Number), L = []; for (let i = -3; i <= 8; i++) { let y = t[0], m = t[1] + i; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } L.push(y + '-' + String(m).padStart(2, '0')) } return L }
 const cl15MoNow = () => { const t = toEn(jDay(tDay())).split('/').map(Number); return t[0] + '-' + String(t[1]).padStart(2, '0') };
 __fl_mrFiltHTML_1=true; /* mrFiltHTML layer 1 (folded into plan/mgr2-management-reports-manager-only.js) is live from here */
 

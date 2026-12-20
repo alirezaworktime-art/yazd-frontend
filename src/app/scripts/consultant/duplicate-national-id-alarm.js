@@ -7,10 +7,10 @@
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-mx]'); if (t && /^L:/.test(t.dataset.mx)) { e.preventDefault(); e.stopImmediatePropagation() } }, true);
 /* (3) consultant form: Enter confirms the field and moves to the next one */
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing || ROLE !== 'consultant') return; const t = e.target, R = $('viewForm'); if (!R || R.hidden || !t || !R.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])')) return;
-  e.preventDefault(); const L = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x => x.offsetParent !== null); const n = L[L.indexOf(t) + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { try { cl15FocusSave(R, t) } catch (x) { t.blur() } } }, true);}); /* cl15 #7: after the last field, the save button */
+  e.preventDefault(); const L = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x => x.offsetParent !== null); const n = L[L.indexOf(t) + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { try { focusSheetSaveButton(R, t) } catch (x) { t.blur() } } }, true);}); /* cl15 #7: after the last field, the save button */
 /* (4) brand later: a fifth choice in the treatment total */
 const pl10BL = () => !!(F && F.pay && F.pay.blater && F.brand === 'ref');
-function pl10BrandBtn() { const bt = $('brandTotals'); if (!bt || ROLE === 'doctor' || !bt.querySelector('[data-brand]')) return; if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
+function addPlanBrandButton() { const bt = $('brandTotals'); if (!bt || ROLE === 'doctor' || !bt.querySelector('[data-brand]')) return; if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
   const on = pl10BL(); bt.querySelector('[data-pl10bl]').setAttribute('aria-pressed', String(on)); const rf = bt.querySelector('[data-brand="ref"]'); if (rf && on) rf.setAttribute('aria-pressed', 'false') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10bl],#brandTotals [data-brand]'); if (!t || !F || !F.pay) return; if (t.dataset.pl10bl) { e.preventDefault(); e.stopImmediatePropagation(); F.brand = 'ref'; F.pay.blater = 1; touch(); recalc(); return } F.pay.blater = 0 }, true);});
 /* (6) opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری» — % of the whole plan before surgery, the rest cash at the impression, no cheque */
@@ -31,21 +31,21 @@ function pl10Via() { const el = $('pl10Via'); if (!el || !F || !F.pay) return; c
   if (p.mt === 'pos') { h = POSL ? `<div class="f"><span>کدام کارتخوان؟ *</span>${posChips('pl10pos', p.pos || '', {}).replace(/<button[^>]*data-pl10pos="xfer"[^>]*>[^<]*<\/button>/, '')}</div>` : '<p class="note">در حال خواندن فهرست کارتخوان‌ها…</p>'; if (!POSL) ensurePos().then(() => { try { pl10Via() } catch (e) { } }) }
   else if (p.mt === 'xfer') h = `<div class="f"><span>به کدام حساب؟ *</span>${fin1Chips('pl10acct', FIN1_ACC, p.acct || '')}</div>`;
   if (el.innerHTML !== h) el.innerHTML = h }
-/* pl10PayUI = base + the o3s layer (finance/o3s-option-agreed-default-surgery.js: option 3 label and note from the surgery part);
+/* updatePlanPaymentOptionsUI = base + the o3s layer (finance/o3s-option-agreed-default-surgery.js: option 3 label and note from the surgery part);
    the o3s part runs after the base part, also when the base part has nothing to do */
-function pl10PayUI() { if ($('pl9Pm') && F && F.pay) { const p = F.pay, o3 = String(p.opt) === '3', cash = pl9Mode() === 'cash';
+function updatePlanPaymentOptionsUI() { if ($('pl9Pm') && F && F.pay) { const p = F.pay, o3 = String(p.opt) === '3', cash = pl9Mode() === 'cash';
   document.querySelectorAll('#payOpt [data-opt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.opt === String(p.opt || '1'))));
   const L = id => { const x = $(id); return x && x.closest('label') }; pl9Hide(L('p_chq1'), true);
   const c3 = $('pl10C3'), c3n = $('pl10C3N'); if (c3) c3.hidden = cash || !o3; if (c3n) c3n.hidden = cash || !o3;
   if (!cash && o3) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => pl9Hide(x, true)); const ps = $('paySurg'), pg = ps && ps.nextElementSibling; if (pg && pg.classList.contains('grp')) pg.hidden = true; pl9Hide($('p_cp') && $('p_cp').closest('.fields'), true); pl9Hide(L('p_cash'), true);
     const ci = $('p_c3'); if (ci && document.activeElement !== ci) ci.value = p.c3 || ''; try { const T = totals({ s: AS(), brand: F.brand, pay: p }), b = effBrand(F), S = T.surg[b] || 0, P = T.pros || 0, C = pl10Cash(F, S, P); if (c3n) c3n.textContent = `${fa(pl10Pct(F))}٪ کل طرح (${fa(S + P)}) = ${fa(C)} نقد قبل از جراحی · مانده ${fa(Math.max(0, S + P - C))} نقد روز قالب‌گیری` } catch (e) { } }
   else if (!cash) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => pl9Hide(x, false)) }
-  const rk = $('pl9Rk'); if (rk) rk.hidden = true; if (num(p.rcv) > 0 && p.rk !== 'dep') { p.rk = 'dep'; try { pl9PayUI() } catch (e) { } }
-  pl10Via(); pl10BrandBtn() }
+  const rk = $('pl9Rk'); if (rk) rk.hidden = true; if (num(p.rcv) > 0 && p.rk !== 'dep') { p.rk = 'dep'; try { updatePlanPaymentModeUI() } catch (e) { } }
+  pl10Via(); addPlanBrandButton() }
   /* o3s: o3sCash / o3sRest come from finance/o3s (a later script); until that script has run this part does nothing, as before */
   try{o3sCash;const p=F&&F.pay;if(p&&String(p.opt)==='3'){const ci=$('p_c3'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='درصد نقد قبل از جراحی (از پارت جراحی)';
   const n=$('pl10C3N');if(n&&!n.hidden){const T=totals({s:AS(),brand:F.brand,pay:p}),b=effBrand(F),S=T.surg[b]||0,P=T.pros||0,C=o3sCash(F,S);n.textContent=`${fa(pl10Pct(F))}٪ پارت جراحی (${fa(S)}) = ${fa(C)} نقد قبل از جراحی · `+o3sRest(S,P,C)}}}catch(e){} }
-{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { pl10PayUI() } catch (e) { } return r } }
+{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { updatePlanPaymentOptionsUI() } catch (e) { } return r } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !F || !F.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) F.pay.pos = posPick(t, 'pl10pos'); else F.pay.acct = fin1Pick(t, 'pl10acct'); touch() }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !F || !F.pay) return; if (t.dataset.opt === '3') { F.pay.n1 = ''; F.pay.n3 = ''; F.pay.cash = '' } else if (String(F.pay.opt) === '3') F.pay.cash = '' }, true);
 /* (9) the consultant's «نتیجه‌ی مشاوره»: the method of the deposit must be complete; the deposit is saved without the collection sheet */
@@ -59,8 +59,8 @@ let PL10_P4 = 0; __onReady(()=>{window.addEventListener('click', e => { if (e.ta
 function pl10Dep(snap) { try { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (!snap || !snap.id || !(a > 0)) return; const via = p.mt === 'cash' ? 'cash' : p.mt === 'xfer' ? 'xfer' : (p.pos || '');
   enqueue({ kind: 'dep', id: snap.id, name: String((snap.h || {}).name || '').trim(), payload: { id: snap.id, pid: 'dep-' + snap.id.slice(0, 36) + '-f', _ux8: 1, rcvAt: new Date().toISOString(), pay: { kind: posKind(via), pos: posId(via), acct: via === 'xfer' ? p.acct || '' : '', part: 's', amount: a, by: ROLE_LBL[ROLE], note: 'بیعانه' } } }) } catch (e) { toast('ثبت بیعانه: ' + e.message, 1) } }
 /* reception: a «brand later» plan first asks the brand; then the same collection sheet with that brand's amounts */
-/* pl10BrandSheet: base + m11 (8) (All on X: Iranian/Swiss chips off) + m57a (1) (title) */
-function pl10BrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = snap.id;
+/* openPatientBrandSheet: base + m11 (8) (All on X: Iranian/Swiss chips off) + m57a (1) (title) */
+function openPatientBrandSheet(snap) { const pv = PV(snap, 1), T = totals(pv), id = snap.id;
   const s = mkSheet('pl10BrSh', `<h3>برند ایمپلنت بیمار · ${esc((snap.h || {}).name || '')}</h3><p class="note">مشاور «بیمار بعداً انتخاب می‌کند» زده است. برندی را که بیمار می‌گوید بزنید؛ مبلغ و نقد و چک‌ها با همان شرایط مشاور حساب می‌شود.</p>
     <div class="brand-totals pl10brs">${brandsFor(PV(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${fa(planTotal(r2))}</b><small>نقد: ${fa(cashFor(PV(r2, 1), T.surg[b.k], T.pros))}</small></button>` }).join('')}</div>
     <div class="msg" id="pl10BrMsg"></div><div class="btns"><button class="btn ghost" type="button" id="pl10BrX">بعداً</button></div>`); s.hidden = false;

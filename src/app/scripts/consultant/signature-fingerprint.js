@@ -25,8 +25,8 @@ function sgfSize(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!SGF.open)retu
 function sgfPt(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*SGF.W,(e.clientY-r.top)/(r.height||1)*SGF.H]}
 function sgfW(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return sgfBase()*(.35+1.3*Math.min(1,p))}return sgfBase()}
 /* sg1has: the pad has a signature (its hint text is hidden); «امضا در صفحه‌ی کامل» is in its own row above the pad, never over the ink */
-function sg1PadMark(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!SG.drawn)}
-function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null;sg1PadMark()}
+function markSignaturePadDrawn(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!SG.drawn)}
+function sgfReset(){SGF.strokes=[];SGF.cur=null;SGF.snap=null;SG.full=null;markSignaturePadDrawn()}
 function sgfOpen(){const o=$('sgnFS');if(!o||SGF.open||$('sgnSheet').hidden)return;const s=sgfSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;
   const m=$('sgfMsg');m.className='msg';m.textContent='';SGF.open=true;SGF.pen=false;SGF.cur=null;SGF.closing=false;SGF.snap=SGF.strokes.slice();o.hidden=false;
   SGF.fs=false;try{if(o.requestFullscreen&&!document.fullscreenElement){const p=o.requestFullscreen({navigationUI:'hide'});SGF.fs=true;if(p&&p.catch)p.catch(()=>{SGF.fs=false})}}catch(e){SGF.fs=false}
@@ -44,7 +44,7 @@ function sgfExport(){const S=SGF.strokes.filter(s=>s.pts.length);if(!S.length)re
 /* the ink in the small pad, centred, with a small margin (no control sits on the pad) */
 function sgfToPad(cv){const c=$('sgnPad'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const m=14,k=Math.min((c.width-2*m)/cv.width,(c.height-2*m)/cv.height);const w=cv.width*k,h=cv.height*k;x.drawImage(cv,(c.width-w)/2,(c.height-h)/2,w,h)}
 function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg err';m.textContent='هنوز امضا نشده.';return}
-  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;sg1PadMark();SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
+  sgfToPad(e.cv);SG.full=e.url;SG.drawn=true;markSignaturePadDrawn();SGF.snap=null;const sm=$('sgnMsg');if(sm&&sm.classList.contains('err')){sm.className='msg';sm.textContent=''}sgfClose()}
 (function(){const c=$('sgnFull'),o=$('sgnFS');if(!c||!o)return;
   const end=e=>{const s=SGF.cur;if(s&&e.pointerId===s.id){s.end=Date.now();SGF.cur=null}};
   c.addEventListener('pointerdown',e=>{if(!SGF.open)return;e.preventDefault();if(e.pointerType==='mouse'&&e.button>0)return;
@@ -73,9 +73,9 @@ function sgfOk(){const e=sgfExport();if(!e){const m=$('sgfMsg');m.className='msg
   sp.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id)d.mv=Math.max(d.mv,Math.hypot(e.clientX-d.x,e.clientY-d.y))});
   sp.addEventListener('pointerup',e=>{const q=d;d=null;if(!q||e.pointerId!==q.id||!e.isTrusted||q.mv>=6||Date.now()-q.t>700)return;
     try{if(q.im)sp.getContext('2d').putImageData(q.im,0,0)}catch(x){}SG.drawn=q.drawn;SG.full=q.full;setTimeout(sgfOpen,0)});
-  ['pointerup','pointercancel'].forEach(t=>sp.addEventListener(t,()=>setTimeout(sg1PadMark,0)))})();
+  ['pointerup','pointercancel'].forEach(t=>sp.addEventListener(t,()=>setTimeout(markSignaturePadDrawn,0)))})();
 /* a signature drawn on the small pad itself: the ink cropped at the pad's own resolution (up to 900 x 300), not shrunk to 600 x 200 */
-function sg1PadInk(){const c=$('sgnPad');if(!c||!c.width)return null;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+function signaturePadInkBounds(){const c=$('sgnPad');if(!c||!c.width)return null;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;const m=14;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W-1,x1+m);y1=Math.min(H-1,y1+m);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;
   o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
@@ -140,19 +140,19 @@ function fpCommit(){if(!F)return;const f=(($('fpFinger')||{}).value||'').slice(0
 
 /* ---------- the sheet's layout helpers (sig1 fix) ---------- */
 /* --sg1bar: the sticky button bar's height, so a control scrolled into view stops above it; sg1more: the consent text continues below (fade) */
-function sg1Lay(){try{const I=document.querySelector('#sgnSheet>.in'),b=I&&I.querySelector(':scope>.btns:last-child');if(I&&b)I.style.setProperty('--sg1bar',Math.ceil(b.getBoundingClientRect().height)+'px');
+function layoutSignatureSheet(){try{const I=document.querySelector('#sgnSheet>.in'),b=I&&I.querySelector(':scope>.btns:last-child');if(I&&b)I.style.setProperty('--sg1bar',Math.ceil(b.getBoundingClientRect().height)+'px');
   const t=$('sgnTxt'),w=$('sgnTxtW');if(t&&w)w.classList.toggle('sg1more',t.scrollHeight-t.scrollTop-t.clientHeight>1)}catch(e){}}
-(function(){const t=$('sgnTxt'),I=document.querySelector('#sgnSheet>.in');if(!t||!I)return;t.addEventListener('scroll',sg1Lay,{passive:true});window.addEventListener('resize',sg1Lay);
-  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>sg1Lay());ro.observe(t);ro.observe(I);const b=I.querySelector(':scope>.btns:last-child');if(b)ro.observe(b)}})();
+(function(){const t=$('sgnTxt'),I=document.querySelector('#sgnSheet>.in');if(!t||!I)return;t.addEventListener('scroll',layoutSignatureSheet,{passive:true});window.addEventListener('resize',layoutSignatureSheet);
+  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>layoutSignatureSheet());ro.observe(t);ro.observe(I);const b=I.querySelector(':scope>.btns:last-child');if(b)ro.observe(b)}})();
 /* a message of the sheet («بیمار هنوز امضا نکرده.», the guardian name, …) is scrolled into view above the sticky button bar whenever it gets text:
    the empty line takes no room, so a message can make the sheet scroll, or appear below the part in view (sig1 fix) */
-function sg1MsgShow(){try{const sh=$('sgnSheet'),m=$('sgnMsg'),I=sh&&sh.querySelector(':scope>.in'),b=I&&I.querySelector(':scope>.btns:last-child');
+function showSignatureSheetMessage(){try{const sh=$('sgnSheet'),m=$('sgnMsg'),I=sh&&sh.querySelector(':scope>.in'),b=I&&I.querySelector(':scope>.btns:last-child');
   if(!m||!I||!b||sh.hidden||!(m.textContent||'').trim())return;const r=m.getBoundingClientRect();if(!r.height)return;const ir=I.getBoundingClientRect(),bt=b.getBoundingClientRect().top;
   if(r.bottom>bt-8)I.scrollTop+=Math.ceil(r.bottom-(bt-8));else if(r.top<ir.top+8)I.scrollTop-=Math.ceil(ir.top+8-r.top)}catch(e){}}
 (function(){const m=$('sgnMsg');if(!m||typeof MutationObserver!=='function')return;
-  new MutationObserver(()=>{sg1MsgShow();requestAnimationFrame(sg1MsgShow)}).observe(m,{childList:true,characterData:true,subtree:true})})();
+  new MutationObserver(()=>{showSignatureSheetMessage();requestAnimationFrame(showSignatureSheetMessage)}).observe(m,{childList:true,characterData:true,subtree:true})})();
 /* the patient PDF of a re-finalize: the signature and fingerprint already saved for the plan (a record opened from the queue carries neither) are
    drawn into the PDF; they are only lent to buildPDF and never sent back with the confirm (the server keeps them anyway) */
-function sg1WithSaved(r,g,fn){const K=['sign','fprint','fprintF'],old={};K.forEach(k=>{old[k]=Object.prototype.hasOwnProperty.call(r,k)?{v:r[k]}:null});
+function withSavedSignatureFields(r,g,fn){const K=['sign','fprint','fprintF'],old={};K.forEach(k=>{old[k]=Object.prototype.hasOwnProperty.call(r,k)?{v:r[k]}:null});
   if(g&&g.ok!==false){if(!r.sign&&g.sign)r.sign=g.sign;if(!r.fprint&&g.fprint){r.fprint=g.fprint;r.fprintF=g.fprintF||''}}
   return Promise.resolve().then(fn).finally(()=>K.forEach(k=>{if(old[k])r[k]=old[k].v;else delete r[k]}))}

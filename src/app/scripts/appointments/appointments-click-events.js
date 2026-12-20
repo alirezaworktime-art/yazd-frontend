@@ -27,7 +27,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.id==='apChg'){AP.free=false;AP.plan='';AP.name='';AP.phone='';renderApWho();return}
   if(t.id==='apSave'){apSave(t);return}
   if(t.id==='apClose'){$('apSheet').hidden=true;return}
-  if(t.dataset.tbook){const k=TASKS.find(x=>x.id===t.dataset.tbook);if(k)openAppt({plan:k.plan,name:k.name,phone:k.phone,note:pr2TaskNote(k),kind:{pfail:'rmv',repair:'rpr',uncover:'uncover',recall:'check',aexam:'check',labready:(k.info&&k.info.split('|')[1])||'tryin',suture:'suture',book:'surg',impr:'impr',reno:(APPT_K_OK.includes(k.info)?k.info:'other')}[k.kind]||'other',task:k.id,lock:1});return}
+  if(t.dataset.tbook){const k=TASKS.find(x=>x.id===t.dataset.tbook);if(k)openAppt({plan:k.plan,name:k.name,phone:k.phone,note:prosthesisTaskNote(k),kind:{pfail:'rmv',repair:'rpr',uncover:'uncover',recall:'check',aexam:'check',labready:(k.info&&k.info.split('|')[1])||'tryin',suture:'suture',book:'surg',impr:'impr',reno:(APPT_K_OK.includes(k.info)?k.info:'other')}[k.kind]||'other',task:k.id,lock:1});return}
   /* prosthesis */
   if(t.dataset.prf){PR.f=t.dataset.prf;renderPros();return}
   if(t.dataset.pnext){if(t.dataset.pst==='done'&&!t.dataset.armed){t.dataset.armed='1';const o=t.textContent;t.textContent='تحویل شد؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}prosSet(t.dataset.pnext,t.dataset.pst,'',t);return}

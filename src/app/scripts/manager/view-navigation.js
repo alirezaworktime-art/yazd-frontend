@@ -6,13 +6,13 @@ function show(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catc
   if(v==='queue'||v==='recep')renderQ();window.scrollTo(0,0)}
 /* openForm layers merged here: ux5 (compact form reset), base, fix6b (stale-save bar). Later layers (q5, consultant/layer, m57a)
    follow below as layers 1-3 (boot.js does not open the form at load time). */
-function openForm__0(r){UXCF.all=false;F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();try{fx6bBar()}catch(e){}}
+function openForm__0(r){UXCF.all=false;F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();try{showStalePlanDraftBar()}catch(e){}}
 /* openForm layer 1 (was app/scripts/consultant/surgical-guide-field.js) */
 function openForm__1(){const r=openForm__0.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}
 /* openForm layer 2 (was app/scripts/consultant/plan-form-prep.js) */
-function openForm__2(r) { try { m11Prep(r) } catch (e) { } M11_SHOW = false; return openForm__1.apply(this, arguments) }
+function openForm__2(r) { try { preparePlanFormDefaults(r) } catch (e) { } M11_SHOW = false; return openForm__1.apply(this, arguments) }
 /* openForm layer 3 (was app/scripts/consultant/all-on-x-korean-sms.js) */
-function openForm() { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = openForm__2.apply(this, arguments); try { if (ROLE === 'consultant' && F) m57Add(F.id, F.h && F.h.name); m57Bar() } catch (e) { } return r }
+function openForm() { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = openForm__2.apply(this, arguments); try { if (ROLE === 'consultant' && F) addConsultantPatientTab(F.id, F.h && F.h.name); m57Bar() } catch (e) { } return r }
 /* consultant adds a patient photo (shown on the surgery-day page) */
 function loadPhoto(){const card=$('photoCard'),img=$('fPhoto');card.hidden=!(ROLE==='consultant'&&CF_ON&&F.id);img.hidden=true;img.removeAttribute('src');$('photoDel').hidden=true;$('photoMsg').textContent='';
   if(card.hidden)return;const id=F.id;api('get',{id},{prio:'bg'}).then(j=>{if(F.id===id&&j.photo){img.src=j.photo;img.hidden=false;$('photoDel').hidden=false}}).catch(()=>{})}
@@ -26,10 +26,10 @@ document.addEventListener('click',async e=>{if(e.target.id!=='photoDel')return;c
 function logout(){TILE='';delete document.body.dataset.tile;const el=$('tiles');if(el)el.hidden=true;API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;pwPrefill();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||''}
 /* applySettings layers merged here: base, ux6 (attendance button by account type, at the end) */
 function applySettings(s){if(s)SET={...DEFAULT_SET,...s};SET.prices=SET.prices||{};try{fillRecep()}catch(e){}try{$('lgClinic').textContent=SET.clinic||'';if(ROLE)$('whoami').textContent=(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:'')}catch(e){}try{localStorage.setItem('implantPlanSettings',JSON.stringify(SET))}catch(e){}
-  if(F.status==='new'&&!dirty){F=blankForm();renderForm()}ux6Att()}
+  if(F.status==='new'&&!dirty){F=blankForm();renderForm()}markNoUserBodyClass()}
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('implant|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 const AUTHC=()=>{try{return JSON.parse(localStorage.getItem('implantAuth')||'{}')}catch(e){return {}}};
-function enter(j){ROLE=j.role;if(j.user!==undefined)USERNAME=j.user||'';API.role=ROLE;saveApi();if(j.settings)applySettings(j.settings);if(j.queue)applyQueue(j.queue);if(j.sender)$('cFrom').textContent=j.sender;$('lgMsg').textContent='';applyRole();home();startPoll();beep0();processOutbox()}
+function enter(j){ROLE=j.role;if(j.user!==undefined)USERNAME=j.user||'';API.role=ROLE;saveApi();if(j.settings)applySettings(j.settings);if(j.queue)applyQueue(j.queue);if(j.sender)$('cFrom').textContent=j.sender;$('lgMsg').textContent='';applyRole();home();startPoll();initBeepAudioContext();processOutbox()}
 /* remembered passwords (per role, this device only) + the browser/phone password manager */
 const PWS=()=>{try{return JSON.parse(localStorage.getItem('implantPw')||'{}')}catch(e){return {}}};
 function pwPrefill(){const sv=PWS();$('lg_user').value=LROLE;$('lg_pw').value=sv[LROLE]||'';let on=true;try{on=localStorage.getItem('implantPwOn')!=='0'}catch(e){}$('lgSave').checked=on}
@@ -48,7 +48,7 @@ async function login(){const m=$('lgMsg');m.className='msg';m.textContent='در 
     if(h){const c=AUTHC();c[j.role]=h;try{localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}
     pwRemember(j.role,API.pw);enter(j)}
   catch(e){m.className='msg err';m.textContent=e.message}}
-function beep0(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function initBeepAudioContext(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 
 /* audit2 #14: a re-confirm of a patient who came back through a cartable (reception's «ارسال به پزشک», «بیمار برگشت», the archive after انصراف) and has
    no surgery, no open booking and no coming surgery appointment yet gets the outcome sheet as on the first confirm (prosthesis only: no impression yet).
@@ -87,7 +87,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='saveBtn'){
     t.disabled=true;try{if(F.status==='new')F.status='draft';await saveRecord(F);t.textContent='ذخیره شد';setTimeout(()=>t.textContent='ذخیره پیش‌نویس',1600)}catch(err){alertMsg('ذخیره نشد: '+err.message)}finally{t.disabled=false}return}
   if(t.dataset.pick){const n=Number(t.dataset.pick),b=PK.btn;PK.undo={s:F.s,s2:F.s2,sx:F.sx,alt:F.alt,status:F.status,_dirty:dirty};if(n>=2){if(F.alt.mode!=='full'||!F.sx||!F.sx[n-2]){$('pkMsg').className='msg err';$('pkMsg').textContent='این طرح فقط توضیحی است؛ پزشک باید آن را به‌صورت طرح کامل (جای طرح ۱) بنویسد.';return}F.s=F.sx[n-2]}
-    q7Archive(n);CUR=1;touch();renderForm();$('pkSheet').hidden=true;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}return}
+    archiveConsultantPlanChoice(n);CUR=1;touch();renderForm();$('pkSheet').hidden=true;if(b){b.dataset.picked='1';b.click();delete b.dataset.picked}return}
   if(t.id==='pkClose'){$('pkSheet').hidden=true;delete F._next;return}
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&!(F.status==='confirmed'||F.status==='modified')){a2OutAll(1);$('outSheet').hidden=false;return}
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&F.id&&!t.dataset.picked&&!t.dataset.signed){if(t.dataset.a2q)return;t.dataset.a2q='1';let need=false;try{need=await a2ReOut(F.id)}finally{delete t.dataset.a2q}if(need){a2OutAll(!need.s);$('outSheet').hidden=false;return}}
@@ -177,13 +177,13 @@ document.addEventListener('pointermove',e=>{if(!DRAG)return;if(e.pointerType==='
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(DRAG){if(e.type==='pointercancel'&&DRAG.path.length===1)dragSet(DRAG.path[0],DRAG.orig[DRAG.path[0]]);DRAGCLICK=Date.now();const sid=DRAG.sid;DRAG=null;exRefresh(sid);if(e.type==='pointercancel'){touch();recalc()}}}));
 function reSec__0(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(SEC[id]);recalc()}
 /* reSec layer 1 (was app/scripts/finance/reception-surgery-only-buttons.js) */
-function reSec__1() { const r = reSec__0.apply(this, arguments); try { pl11Form() } catch (e) { } return r }
+function reSec__1() { const r = reSec__0.apply(this, arguments); try { markSurgeryOrProsthesisOnlyForm() } catch (e) { } return r }
 /* reSec layer 2 (was app/scripts/plan/brand-sum-display.js) */
-function reSec__2(){const r=reSec__1.apply(this,arguments);q2Paint();return r}
+function reSec__2(){const r=reSec__1.apply(this,arguments);paintSectionBrandSums();return r}
 /* reSec layer 3 (was app/scripts/prosthesis/implant-only-plan-form.js) */
-function reSec__3(){const r=reSec__2.apply(this,arguments);q4Apply();return r}
+function reSec__3(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
 /* reSec layer 4 (was app/scripts/surgery/surgery-doctor-chart-assignment.js) */
-function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) m9Bar() } catch (e) { } return r }
+function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) renderSurgeryDoctorBar() } catch (e) { } return r }
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEn(i.value);touch()}e.stopPropagation()}},true);

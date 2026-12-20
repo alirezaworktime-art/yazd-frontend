@@ -13,7 +13,7 @@ function paySugs(r){try{if(pl10O3(r)){const T=totals(PV(r,1)),b=effBrand(r),S=T.
   if(S){const n=r.pay.opt==='1'?num(r.pay.n1)||1:1,x=splitPay(S,fracS(r),n);out.push(['cash','s',discOn(r)?S-discAmt(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=num(r.pay.n3)||1,x=splitPay(P,fracP(r),n);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
 let PYF={kind:'cash',part:'s'};
-/* pfPays: base + arc6 (payment date) + ux6 (ux6PayWrap) + pl10 (referral without settlement) + m12 («مغایرت» banner) */
+/* pfPays: base + arc6 (payment date) + ux6 (wrapPaymentFormHeader) + pl10 (referral without settlement) + m12 («مغایرت» banner) */
 function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=ROLE==='consultant'||ROLE==='accountant'||ROLE==='staff',td=tDay();let pt={};try{pt=payText(PV(r,1),effBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${fa(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
   let dsc=0;try{const T0=totals(PV(r,1)),sg=T0.surg[effBrand(PV(r,1))];dsc=discAmt(r,sg)}catch(e){}/* cl15 #9: surgery part only */
@@ -42,7 +42,7 @@ function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'
   /* arc6: the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(jDay(tDay()))}" value="${esc(A6PDV||jDay(tDay()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
   /* ux6 */
-  try{h=ux6PayWrap(h,j,r)}catch(e){console.error('ux6 pay',e)}
+  try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
   /* pl10 (10): the consultant / manager can allow a referral without settlement */
   try { if ((ROLE === 'consultant' || ROLE === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && payNums(j).rest > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
   /* m12: «مغایرت» banner */
@@ -51,7 +51,7 @@ function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'
 /* pfPays layer 1 (was app/scripts/finance/cheque-alarm.js) */
 function pfPays(j, r) { let h = pfPays__0.apply(this, arguments); try { if (!(ROLE === 'consultant' || ROLE === 'accountant' || ROLE === 'staff' || ROLE === 'manager')) return h;
     h = h.replace(/(<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="([^"]+)">[^<]*<\/button>)/g, (m, b, id) => b + `<button class="btn sm ghost cl15u" type="button" data-cl15u="${id}" aria-pressed="false">ثبت‌نشده</button>`);
-    setTimeout(() => cl15CqFile(), 0) } catch (e) { } return h }
+    setTimeout(() => loadPatientChequeAlarm(), 0) } catch (e) { } return h }
 let IC={open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part:'s'};
 function jmAdd(iso,n){const p=jParts(iso);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}const key=(a,b,c)=>a*600+b*40+c;let d=dAdd(iso,Math.round(n*30.44));
   for(let i=0;i<40;i++){const q=jParts(d);if(q[0]===y&&q[1]===m&&(q[2]===p[2]||(q[2]<p[2]&&jParts(dAdd(d,1))[1]!==m)))return d;d=dAdd(d,key(q[0],q[1],q[2])<key(y,m,p[2])?1:-1)}return d}
@@ -119,8 +119,8 @@ function implantsOf(j){const out={};((j.surg||{}).sessions||[]).forEach(s=>Objec
 /* (pfPros: the one in use is in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copy here never ran — the later declaration of the same script wins) */
 const LO_OPT={type:['روکش تک','بریج','اوردنچر','All-on-X','موقت'],mat:['زیرکونیا','PFM','E.max','PMMA'],abut:['استوک','کاستوم','مولتی‌یونیت','Ti-base'],ret:['پیچی','سمانی']};
 /* (loInit, loForm: the ones in use are in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copies here never ran) */
-/* loRead: base + hani (lab/hani-lab-work-order-sheet.js: the work-order sheet fields, h9Read + h9Apply — they run also when there is no LO) */
-function loRead(){if(LO){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});const d=g('lo_due');if(d!==undefined){const iso=parseJ(d);LO.dueTxt=d;if(iso)LO.due=iso;else LO.due=''}}try{h9Read();h9Apply()}catch(e){}}
+/* loRead: base + hani (lab/hani-lab-work-order-sheet.js: the work-order sheet fields, readWorkOrderFields + applyWorkOrderTeeth — they run also when there is no LO) */
+function loRead(){if(LO){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});const d=g('lo_due');if(d!==undefined){const iso=parseJ(d);LO.dueTxt=d;if(iso)LO.due=iso;else LO.due=''}}try{readWorkOrderFields();applyWorkOrderTeeth()}catch(e){}}
 /* (loSend: the one in use is in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copy here never ran — the later declaration of the same script wins) */
 /* appointments in the file */
 function pfAppts(j){const A=(j.appts||[]).slice().sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time)),td=tDay(),C=a=>apptCard(a,{date:1,nofile:1});

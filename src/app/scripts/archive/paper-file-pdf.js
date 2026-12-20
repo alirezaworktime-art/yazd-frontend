@@ -15,7 +15,7 @@ B.push(ffTitle('درمان‌های انجام‌شده'));
     if(a.imp)sum.push(['تسویه‌ی قبلی طبق پرونده',money(a.imp)]);sum.push(['جمع پرداخت‌ها',money(paid)]);const bal=(Number(j.total)||0)-paid;sum.push([bal<0?'بستانکاری بیمار':'مانده',money(Math.abs(bal))]);
     B.push(ffGap(16));B.push(ffTitle('هزینه‌ها'));B.push(impTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
     if(P.length){B.push(ffGap(16));B.push(ffTitle('پرداخت‌ها'));B.push(ffTbl(P.slice().sort((x,y)=>String(x.at).localeCompare(String(y.at))).map(p=>[jd(p.at),a6PayK(p)+(p.pos&&posName(p.pos)?' · '+posName(p.pos):''),fa(p.amount||0),ffCut([p.kind==='chq'&&p.no?'شماره '+faD(p.no):'',p.kind==='chq'&&p.due?'سررسید '+ffDay(p.due):'',p.bank||'',a6NoteOf(p.note)].filter(Boolean).join(' · '),46)]),[['تاریخ',0.16],['نوع دریافت',0.3],['مبلغ (تومان)',0.18],['توضیح',0.36]]))}}
-  try{(await m48NoteBlocks(j)).forEach(b=>B.push(b))}catch(e){}
+  try{(await buildNotesPdfBlocks(j)).forEach(b=>B.push(b))}catch(e){}
   const flat=[];B.forEach(b=>{if(b.parts)b.parts.forEach(x=>flat.push(x));else flat.push(b)});
   const pages=[];let pg,y;const bottom=PH-M-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};

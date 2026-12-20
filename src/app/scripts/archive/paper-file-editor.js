@@ -152,7 +152,7 @@ function a6Calc(){try { a8Sync() } catch (e) { }
    (what «remaining debt» means; the amount added to the file) + finance/m41b (the patient in credit). Each hint calls a6Calc() again. */
 function a6MoneyHTML(){const C=a6Calc(),S=A6,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?faD(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${fa(w==='c'?C.dc:C.dd)}</b></div>`};
   let h=`<h2>هزینه‌ها، تخفیف و پرداخت‌ها</h2>${S.warn?`<div class="banner info">${esc(S.warn)}</div>`:''}
-   <div id="a6Tab">${a6TabHTML(C)}</div>${ARC9_GD()}
+   <div id="a6Tab">${a6TabHTML(C)}</div>${archiveGlobalDiscountHtml()}
    <div class="a6disc">${dm('c')}${dm('d')}<div class="a6dr a6dt"><span>تخفیف کل</span><b>${fa(C.dc+C.dd)}</b></div></div>
    <div class="a6sum"><span>هزینه پس از تخفیف</span><b>${fa(C.net)} تومان</b></div>
    <h3>پرداخت‌های قبلی (با تاریخ)</h3><p class="note">پرداخت‌هایی که قبل از امروز انجام شده. این پرداخت‌ها در صندوق امروز نمی‌آیند. پرداخت امروز را در «مالی بیماران» ثبت کنید.</p>
@@ -197,13 +197,13 @@ function a6DueDef(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop
   if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();
   try { if (A6 && A6.stage === 'imprw') { const u = A6.lines.filter(l => l.k === 'unc' && l.day).map(l => l.day).sort().pop(); if (u) { let d = dAdd(u, 14); const clamp = d < tDay(); if (clamp) d = tDay(); return { d, clamp } } } } catch (e) { }
   return {d,clamp}}
-/* a6Render — layers: archive/arc6 base + finance/m34 (forget the shown tab of a removed session) + prosthesis/m2 (m2Sync first; the
+/* a6Render — layers: archive/arc6 base + finance/m34 (forget the shown tab of a removed session) + prosthesis/m2 (syncAllOnXOverdentureLines first; the
    treatment-kind chips) + archive/arc11 (re-implant lines open the implant card; uncover months) + pdf/arc10 (notes for the next departments)
    + prosthesis/arc13 (prosthesis teeth: base / pontic). The parts after the form also run when the editor is not on screen.
    prosthesis/m43d (it needs its local fill()) and archive/m51a still wrap it. */
 function a6Render(){
   try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
-  try { m2Sync() } catch (e) {}
+  try { syncAllOnXOverdentureLines() } catch (e) {}
   if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
   const R=$('a6Root');if(R&&A6){const S=A6,keys=[];
   A6CAT.forEach(x=>{const key=x.g||x.k;if(!keys.includes(key)&&S.op.has(key))keys.push(key)});
@@ -216,7 +216,7 @@ function a6Render(){
     <div class="a6g2"><label class="f">نام و نام خانوادگی *<input data-a6h="name" value="${esc(S.name)}"></label><label class="f">شماره پرونده‌ی کاغذی<input data-a6h="pfile" maxlength="20" value="${esc(faD(S.pfile||''))}"><small class="a6def">همین شماره، شماره پرونده‌ی سایت می‌شود؛ تکراری قبول نمی‌شود.</small></label>
      <label class="f">موبایل<input data-a6h="phone" inputmode="tel" value="${esc(faD(S.phone))}"></label><label class="f">کد ملی<input data-a6h="nid" inputmode="numeric" value="${esc(faD(S.nid))}"></label>
      <label class="f">سن<input data-a6h="age" inputmode="numeric" value="${esc(faD(S.age))}"></label><label class="f">شهر<input data-a6h="city" value="${esc(S.city)}"></label>
-     </div>${ARC9_XR()}
+     </div>${archiveXrayFilesHtml()}
     ${S.legacy?'<div class="banner info">این پرونده با فرم قبلی ثبت شده بود؛ درمان‌ها با تاریخ و تعرفه‌ی همان زمان به فهرست تازه آمده‌اند. پیش از ذخیره بررسی کنید.</div>':''}</section>
    <div id="a6Secs">${keys.map(k=>A6G[k]?a6Group(k):a6Panel(k)).join('')||'<section class="card"><p class="note">هنوز درمانی باز نشده. از فهرست «جراحی‌ها» (راست) یا «سایر» (چپ) درمان را بزنید.</p></section>'}</div>
    ${mo?`<section class="card" id="a6Money">${a6MoneyHTML()}</section>`:''}

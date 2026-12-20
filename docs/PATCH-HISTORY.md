@@ -63,7 +63,7 @@ Files that held only comments after the patch layers were folded (refactor-patch
 
 ```js
 /* ---------- m13: every «leave without saving?» dialog is just «تغییرات ذخیره شوند؟» بله / نه — بله saves, نه drops the changes and the record stays as it was (owner, 2026-11-11) ---------- */
-/* (m4Ask: this dialog replaced the m4 one; merged into surgery/what-unsaved-screen-now-who.js) */
+/* (askUnsavedDataAction: this dialog replaced the m4 one; merged into surgery/what-unsaved-screen-now-who.js) */
 ```
 
 ## app/scripts/ui/m30-test-published-version-lab.js
@@ -112,7 +112,7 @@ Files that held only comments after the patch layers were folded (refactor-patch
 ```js
 /* ---------- m46b (owner, 2026-11-17): reception — the «طرح درمان بیمار» sheet (which plan did the patient choose?) now shows what every plan
    contains: its treatments with the tooth chart, the same summary the surgeon sees, under each plan's name. Before, only the cost stood there. ---------- */
-/* merged into q7PlanSheet (plan/q7-when-consultant-picks-one.js) */
+/* merged into alternativePlansPrintSheet (plan/q7-when-consultant-picks-one.js) */
 ```
 
 ## app/scripts/reception/m53b-server-only-reception-tasks.js

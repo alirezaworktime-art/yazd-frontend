@@ -13,36 +13,36 @@ function m50Gen() { if (ROLE !== 'staff') return; const host = $('bkList'); if (
 { const _r = renderTasks; renderTasks = function () { const r = _r.apply(this, arguments); try { m50Gen() } catch (e) { console.error('m50a gen', e) } return r } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m50ga]'); if (!t) return; e.preventDefault(); const k = (TASKS || []).find(x => x.id === t.dataset.m50ga); if (!k) return; openAppt({ plan: k.plan, name: k.name, phone: k.phone || '', kind: 'other', task: k.id, note: 'ویزیت دندانپزشک عمومی' + (k.info ? ' — ' + k.info : '') }) });});
 /* (B) */
-function m50Sd() { if (ROLE !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = QITEMS.find(v => v.id === c.dataset.sd); if (!x || !(x.owe > 0) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
+function markSurgeryDoneOwing() { if (ROLE !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = QITEMS.find(v => v.id === c.dataset.sd); if (!x || !(x.owe > 0) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
   sdc.insertAdjacentHTML('beforeend', `<div class="sdr m50owe"><span class="ck"></span><div class="tx">مانده‌ی حساب بیمار: <b>${fa(x.owe)}</b> تومان<small>اگر بیمار بعد از جراحی پرداخت می‌کند، از همین‌جا نقد و چک‌ها را ثبت کنید.</small></div><button class="btn sm main" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button></div>`) }) }
 __fl_renderSd_2=true; /* renderSd layer 2 (folded into archive/ui.js) is live from here */
 
 /* (C) */
 let M50 = null;
-function m50Row(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${fa(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><label class="f">نوع چک *<select data-m50ck="${i}"><option value=""${(c.ct || M50.ctype) ? '' : ' selected'}>انتخاب</option><option value="sayad"${(c.ct || M50.ctype) === 'sayad' ? ' selected' : ''}>صیادی</option><option value="digi"${(c.ct || M50.ctype) === 'digi' ? ' selected' : ''}>دیجیتال</option></select></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${fa(i + 1)}">×</button></div>` }
-function m50Draw() { const w = $('m50Chq'); if (!w || !M50) return; w.innerHTML = M50.chq.map(m50Row).join(''); const x = $('m50ChqX'); if (x) x.hidden = !M50.chq.length; m50Sum() }
+function renderSettlementChequeRow(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${fa(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><label class="f">نوع چک *<select data-m50ck="${i}"><option value=""${(c.ct || M50.ctype) ? '' : ' selected'}>انتخاب</option><option value="sayad"${(c.ct || M50.ctype) === 'sayad' ? ' selected' : ''}>صیادی</option><option value="digi"${(c.ct || M50.ctype) === 'digi' ? ' selected' : ''}>دیجیتال</option></select></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${fa(i + 1)}">×</button></div>` }
+function drawSettlementCheques() { const w = $('m50Chq'); if (!w || !M50) return; w.innerHTML = M50.chq.map(renderSettlementChequeRow).join(''); const x = $('m50ChqX'); if (x) x.hidden = !M50.chq.length; m50Sum() }
 function m50Sum() { const s = $('m50Sum'); if (!s || !M50) return; const a = num(($('m50Cash') || {}).value), b = M50.chq.reduce((t, c) => t + (Number(c.amount) || 0), 0), tot = a + b, rest = M50.d - tot;
   s.className = tot > M50.d ? 'msg err' : 'note'; s.textContent = `نقد ${fa(a)} + چک ${fa(b)} = ${fa(tot)} تومان از ${fa(M50.d)} تومان اختلاف` + (tot > M50.d ? ' — از اختلاف بیشتر است.' : rest > 0 ? ` · ${fa(rest)} تومان به مانده‌ی پرونده اضافه می‌شود.` : ' · کامل.');
   const b2 = $('sdSettle'); if (b2) b2.textContent = tot > 0 ? 'ثبت تسویه و دریافت' : 'ثبت تسویه بدون دریافت (به مانده اضافه شود)' }
-function m50Mount() { const f = $('stForm'); if (!f || !ST || !(ST.d > 0)) return; try { ensurePos() } catch (e) { } M50 = { d: ST.d, via: '', acct: '', ctype: '', payee: '', bank: (typeof CPS !== 'undefined' && CPS.get('bank', '')) || '', chq: [] };
+function mountSettlementPaymentForm() { const f = $('stForm'); if (!f || !ST || !(ST.d > 0)) return; try { ensurePos() } catch (e) { } M50 = { d: ST.d, via: '', acct: '', ctype: '', payee: '', bank: (typeof CPS !== 'undefined' && CPS.get('bank', '')) || '', chq: [] };
   f.outerHTML = `<div class="payform" id="m50F"><b>دریافت اختلاف حساب: ${fa(M50.d)} تومان</b><p class="note">مثل «تعیین تکلیف مالی»: نقد و چک را با هم می‌شود ثبت کرد. هرچه امروز دریافت نشود به مانده‌ی پرونده اضافه می‌شود.</p>
     <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="m50Cash" class="price" inputmode="numeric" value="${fmtInput(String(M50.d))}"></label></div>
     <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="m50Pos">${posChips('m50pos', '', { cash: 1 })}</div></div>${fin1AcctHTML('m50acct', false, '')}
     <div class="grp" style="margin-top:10px"><span>چک‌ها</span></div><div id="m50Chq"></div><div class="btns"><button type="button" class="btn sm ghost" id="m50AddC">+ چک</button></div>
     <div id="m50ChqX" hidden><div class="fields"><label class="f">بانک *<select id="m50Bank">${BANKS.map(b => `<option${b === M50.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label></div>${fin1ChqHTML('m50', M50)}<label class="f" id="m50PeW" hidden>نام گیرنده‌ی چک *<input id="m50PeO" maxlength="60"></label></div>
     <p class="note" id="m50Sum"></p></div>`;
-  if (!M50.bank) M50.bank = ($('m50Bank') || {}).value || ''; m50Draw(); try { m48Hint($('m50Cash')) } catch (e) { }
+  if (!M50.bank) M50.bank = ($('m50Bank') || {}).value || ''; drawSettlementCheques(); try { showMoneyWordsHint($('m50Cash')) } catch (e) { }
   ensurePos().then(() => { if (M50 && $('m50Pos')) $('m50Pos').innerHTML = posChips('m50pos', M50.via, { cash: 1 }) }).catch(() => { }) }
-/* (openDone: M50 reset + m50Mount merged into surgery/surgery-day.js) */
+/* (openDone: M50 reset + mountSettlementPaymentForm merged into surgery/surgery-day.js) */
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !M50 || !$('m50F')) return; const d = t.dataset;
   if (d.m50pos !== undefined) { M50.via = posPick(t, 'm50pos'); fin1Show('m50acct', M50.via === 'xfer'); return }
   if (d.m50acct !== undefined) { M50.acct = fin1Pick(t, 'm50acct'); return }
   if (d.m50ct !== undefined) { M50.ctype = fin1Pick(t, 'm50ct'); M50.chq.forEach(c => { c.ct = M50.ctype }); document.querySelectorAll('[data-m50ck]').forEach(x => { x.value = M50.ctype }); return } /* rcm1: the chips set every cheque; each cheque can still be changed in its row */
   if (d.m50pe !== undefined) { M50.payee = fin1Pick(t, 'm50pe'); const w = $('m50PeW'); if (w) w.hidden = M50.payee !== '*'; return }
   if (t.id === 'm50AddC') { e.preventDefault(); const cash = num(($('m50Cash') || {}).value), used = M50.chq.reduce((a, c) => a + (Number(c.amount) || 0), 0); let amt = Math.max(0, M50.d - cash - used);
-    if (!amt && !M50.chq.length && cash >= M50.d) { amt = M50.d; const ci = $('m50Cash'); if (ci) { ci.value = '0'; try { m48Hint(ci) } catch (x) { } } }
-    const last = M50.chq[M50.chq.length - 1], iso = last && parseJ(last.due || ''); M50.chq.push({ amount: amt, due: iso ? jDay(jAddM(iso, 1)) : '', no: '' }); m50Draw(); return }
-  if (d.m50cx !== undefined) { e.preventDefault(); M50.chq.splice(+d.m50cx, 1); m50Draw(); return } }, true);
+    if (!amt && !M50.chq.length && cash >= M50.d) { amt = M50.d; const ci = $('m50Cash'); if (ci) { ci.value = '0'; try { showMoneyWordsHint(ci) } catch (x) { } } }
+    const last = M50.chq[M50.chq.length - 1], iso = last && parseJ(last.due || ''); M50.chq.push({ amount: amt, due: iso ? jDay(jAddM(iso, 1)) : '', no: '' }); drawSettlementCheques(); return }
+  if (d.m50cx !== undefined) { e.preventDefault(); M50.chq.splice(+d.m50cx, 1); drawSettlementCheques(); return } }, true);
 document.addEventListener('input', e => { const t = e.target; if (!t || !M50 || !$('m50F')) return; const d = t.dataset || {};
   if (d.m50ca !== undefined) { const c = M50.chq[+d.m50ca]; if (c) c.amount = num(t.value); m50Sum(); return }
   if (d.m50cd !== undefined) { const c = M50.chq[+d.m50cd]; if (c) c.due = t.value; return }

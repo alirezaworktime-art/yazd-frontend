@@ -34,11 +34,11 @@ __fl_secFrom_2=true; /* secFrom layer 2 (folded into plan/serialization-db-store
     h=h.replace('قیمت هر واحد','قیمت PMMA هر واحد');
     h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}return h}}
 const parts=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c.pd,'دنچر','فک']].filter(a=>a[0]>0);
-{const _c=pl9Calc;pl9Calc=function(){const out=_c.apply(this,arguments);try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(NEWM(s)){const c=tcalc(s),P=parts(c);
+{const _c=recalcPlanSectionTotals;recalcPlanSectionTotals=function(){const out=_c.apply(this,arguments);try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(NEWM(s)){const c=tcalc(s),P=parts(c);
     el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}return out}}
 {const _p=priceLines;priceLines=function(r,x){let L=_p.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync(r.s.tmp),P=parts(c);L=[];
     P.forEach(a=>{if(a[1])L.push({t:`${a[2]}: ${LRM}${fa(a[0])} ${a[3]} × ${fa(a[1])}`,c:'#444',s:17})});if(c.sum)L.push({t:fa(c.sum),b:1});
-    try{const cx=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&Wd(cx,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}catch(e){console.error('m43d pdf',e)}return L}}
+    try{const cx=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&measurePdfTextWidth(cx,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}catch(e){console.error('m43d pdf',e)}return L}}
 /* PDF: a plan on the old price shows only the old «نوع» line */
 {const _s=sectionRow;sectionRow=function(r,x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!NEWM(r.s.tmp))return _s.call(this,r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return _s.apply(this,arguments)}}
 

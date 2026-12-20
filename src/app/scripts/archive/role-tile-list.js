@@ -88,7 +88,7 @@ function tileHead(){const L=tileList(),t=L.find(x=>x.k===TILE);document.querySel
   if(ROLE==='staff'){const h=document.querySelector('.tilehd');if(h){
   if(TILE==='surg'){const a=h.querySelector('.acts');if(a)a.innerHTML='<button class="btn main bkbig" type="button" data-rfab="book">📅 نوبت‌دهی</button>'}
   if(TILE==='bkd'){const a=h.querySelector('.acts');if(a)a.innerHTML='<button class="btn sm" type="button" data-rfab="book">📅 نوبت‌دهی</button><button class="btn sm ghost" type="button" data-bkdre="1">به‌روزرسانی</button>'}}}
-  try{fx2Head()}catch(e){console.error('fx2',e)}}
+  try{renderTileCalendarHeader()}catch(e){console.error('fx2',e)}}
 var __fl_goTile_6=false,__fl_goTile_7=false;
 function goTile__0(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||L[0];if(!t)return;if(t.act){const b=$(t.tab);if(b)b.click();return}if(dirty&&!$('viewForm').hidden&&t.tab){$(t.tab).click();if(dirty&&!$('viewForm').hidden)return}TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}
   document.body.dataset.tile=TILE;
@@ -109,14 +109,14 @@ function goTile__4(k,opt){const t=tileList().find(x=>x.k===k);if(t&&t.a6){fxArcO
   const v=$('viewArc6');if(A6&&A6.dirty&&v&&!v.hidden){uxAsk({title:'خروج بدون ذخیره',msg:'اطلاعاتی که در پرونده‌ی جا مانده وارد کرده‌اید ذخیره نمی‌شود.',ok:'خروج',danger:true}).then(y=>{if(y){A6=null;goTile__3(k,opt)}});return}
   return goTile__3.apply(this,arguments)}
 /* goTile layer 5 (was lab/lab8-lab-cartable-centers-doctors.js) */
-function goTile__5(k){if(k==='lev'&&ROLE==='manager'){l8EvSheet();return}return goTile__4.apply(this,arguments)}
+function goTile__5(k){if(k==='lev'&&ROLE==='manager'){openLabEventMonitorSheet();return}return goTile__4.apply(this,arguments)}
 /* goTile layer 6 (was finance/inventory-manager-accountant-only-two.js) */
 function goTile__6(k, opt = {}) {if(!__fl_goTile_6)return goTile__5.apply(this,arguments); const t = tileList().find(x => x.k === k); if (!t) return goTile__5.apply(this, arguments);
   if (t.m1more) { M1.more = !M1.more; renderTiles(); return }
   if (!t.m1) return goTile__5.apply(this, arguments);
   if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
   TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
-  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); m1Render(); m1Load() }
+  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); renderFinanceOverview(); loadFinanceOverview() }
 /* goTile layer 7 (was finance/m35-manager-daily-sheet-like.js) */
 function goTile(k, opt = {}) {if(!__fl_goTile_7)return goTile__6.apply(this,arguments); const t = (tileList() || []).find(x => x.k === k); if (!t || !t.dr) return goTile__6.apply(this, arguments);
   if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
@@ -160,7 +160,7 @@ var __fl_renderSd_1=false,__fl_renderSd_2=false,__fl_renderSd_3=false;
 function renderSd__0(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=document.activeElement;if(ae&&L.contains(ae)&&ae.dataset&&(ae.dataset.sdnote||ae.dataset.fxsdin))return;const R0=sdItems(),td=tDay();L.dataset.n=R0.length;SD_TOT=R0.length;const R=R0.slice(0,rsqOn()?1e9:SDCAP);
   L.innerHTML=R.length?R.map(x=>{const sg=x.sg||{},rx=!!sg.rxAt&&tDay(new Date(sg.rxAt))>=(sg.lastDay||td),st=x.settle==='pending',nx=SDNX().has(x.id),cont=x.queue==='surgpart',care=!!(SDC[x.id]||{}).care;
     const row=(ok,tx,sub,act)=>`<div class="sdr${ok?' ok':''}"><span class="ck">${ok?'✓':''}</span><div class="tx">${tx}${sub?`<small>${sub}</small>`:''}</div>${act||''}</div>`;
-    return `<div class="item sdone" data-sd="${esc(x.id)}"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${fa(x.surgN||0)} جلسه · ${cont?'<b class="late">جراحی ناتمام؛ جلسه‌ی بعد لازم است</b>':'پایان درمان جراحی'}</div>${x.fx4w?`<div class="meta">${fx4wB(x)}</div>`:''}</div><span class="pill ${cont?'cont':'done'}">${cont?'ادامه دارد':'جراحی انجام شد'}</span></div>
+    return `<div class="item sdone" data-sd="${esc(x.id)}"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${fa(x.surgN||0)} جلسه · ${cont?'<b class="late">جراحی ناتمام؛ جلسه‌ی بعد لازم است</b>':'پایان درمان جراحی'}</div>${x.fx4w?`<div class="meta">${planChangedWaitBadge(x)}</div>`:''}</div><span class="pill ${cont?'cont':'done'}">${cont?'ادامه دارد':'جراحی انجام شد'}</span></div>
       <div class="sdc">
       ${row(rx,'نسخه و دستورات بعد از جراحی به بیمار داده شد',rx?'':'از قالب پزشک، داروها و دستورات داده‌شده را تیک بزنید و ثبت کنید؛ چاپ لازم نیست.',`<button class="btn sm${rx?' ghost':''}" type="button" data-sdrx="${esc(x.id)}" data-sdn="${esc(x.name)}">${rx?'ثبت دوباره':'ثبت تحویل نسخه'}</button>`)}
       ${row(care,'مراقبت‌ها شفاهی توضیح داده شد',`<label class="pwshow" style="margin:0"><input type="checkbox" data-sdcare="${esc(x.id)}"${care?' checked':''}> توضیح دادم</label>`)}
@@ -175,7 +175,7 @@ function renderSd__0(){SD_TOT=0;try{const L=$('sdList');if(!L)return;const ae=do
 function renderSd__1() {if(!__fl_renderSd_1)return renderSd__0.apply(this,arguments); const r = renderSd__0.apply(this, arguments); try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
   const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {} return r }
 /* renderSd layer 2 (was finance/m50a.js) */
-function renderSd__2() {if(!__fl_renderSd_2)return renderSd__1.apply(this,arguments); const r = renderSd__1.apply(this, arguments); try { m50Sd() } catch (e) { console.error('m50a sd', e) } return r }
+function renderSd__2() {if(!__fl_renderSd_2)return renderSd__1.apply(this,arguments); const r = renderSd__1.apply(this, arguments); try { markSurgeryDoneOwing() } catch (e) { console.error('m50a sd', e) } return r }
 /* renderSd layer 3 (was finance/rcm1-reception-money.js) */
 function renderSd() {if(!__fl_renderSd_3)return renderSd__2.apply(this,arguments); const r = renderSd__2.apply(this, arguments); try { if (ROLE === 'staff') rcmSd() } catch (e) { console.error('rcm1 sd', e) } return r }
 const SDC={};
@@ -187,7 +187,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.sdgo){t.disabled=true;try{const c=SDC[t.dataset.sdgo]||{};await api('discharge',{id:t.dataset.sdgo,care:!!c.care,note:c.note||'',by:$('rc_asst').value||''});toast('بیمار ترخیص شد.');delete SDC[t.dataset.sdgo];pollQ(true)}catch(err){toast(err.message);t.disabled=false}return}});
 /* (the refresh after a printed prescription is merged into rxOpen in reception/p5-online-intake-post-op.js) */
 /* surgery role («پزشک»): today's checkups and uncoverings, recorded with the doctor who did them */
-function renderSurgAppts2(){const el=$('qAppt');if(!el||ROLE!=='surgery')return;
+function renderSurgeryTodayAppointments(){const el=$('qAppt');if(!el||ROLE!=='surgery')return;
   const A=QAPPT.filter(a=>a.day===tDay()&&a.st==='set').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);
   const card=(a,sg)=>{const x=QITEMS.find(v=>v.id===a.plan);return `<div class="item appt st-${a.st} kg-${kGrp(a.kind)}"><div class="row1"><div><span class="tm">${a.time?faD(a.time):'بدون ساعت'}</span><span class="nm">${esc(a.name)}</span><div class="meta">${esc(AKL[a.kind]||a.kind)}${a.doc?' · '+esc(a.doc):''}${a.note?' · '+esc(a.note):''}</div></div>${a.st==='done'?'<span class="pill done">انجام شد'+(a.doc?' · '+esc(a.doc):'')+'</span>':a.st==='noshow'?'<span class="pill settle">نیامد</span>':''}</div>
     <div class="acts">${sg?(x?`<button class="btn sm" type="button" data-qopen="${esc(x.id)}">${x.queue==='surgery'?'ادامه‌ی ثبت جراحی':'شروع ثبت جراحی'}</button>`:'<span class="note">منتظر ارجاع پذیرش</span>'):a.st==='set'?`<button class="btn sm" type="button" data-adoc="${esc(a.id)}" data-adn="${esc(a.name)}" data-adp="${esc(a.plan||'')}" data-adk="${esc(a.kind||'')}">ثبت انجام</button><button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`:''}${a.plan?`<button class="btn sm ghost" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}">پرونده</button>`:''}</div></div>`};
@@ -198,13 +198,13 @@ let ADOC=null;
 function docPick(aid,name){ADOC={aid};const docs=[SURGEON(),...ASSTS()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=mkSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;
-  try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){q6Files(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',q6StripHTML(files,pid))})}}catch(e){}}
+  try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){loadPatientRadiographFiles(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',radiographStripHtml(files,pid))})}}catch(e){}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.dataset.adoc){docPick(t.dataset.adoc,t.dataset.adn);p5DocFail(t.dataset.adp,t.dataset.adk);return}
+  if(t.dataset.adoc){docPick(t.dataset.adoc,t.dataset.adn);openImplantFailureBox(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}
   if(t.id==='dpkClose'){$('dpkSheet').hidden=true;return}
   if(t.id==='dpkGo'&&ADOC){const sel=document.querySelector('[data-dpk][aria-pressed="true"]'),doc=($('dpk_other').value||'').trim()||(sel?sel.dataset.dpk:'');if(!doc){$('dpkMsg').className='msg err';$('dpkMsg').textContent='پزشک را انتخاب کنید.';return}
-    t.disabled=true;try{await api('apptSet',Object.assign({aid:ADOC.aid,st:'done',doc},P5.kind==='uncover'&&P5.plan?{unc:P5.unc}:{}));await p5FailGo(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQ(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
+    t.disabled=true;try{await api('apptSet',Object.assign({aid:ADOC.aid,st:'done',doc},P5.kind==='uncover'&&P5.plan?{unc:P5.unc}:{}));await submitImplantFailure(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQ(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
 /* consultant and surgery: tag the sections of the queue view */
 function tileInitQueue(){const v=$('viewQueue');if(!v||v.dataset.tiled)return;v.dataset.tiled='1';
   const wrap=(ids,tile)=>{const first=$(ids[0]);if(!first)return;const w=document.createElement('div');w.dataset.tile=tile;first.parentNode.insertBefore(w,first);ids.forEach(id=>{const n=$(id);if(n)w.appendChild(n)})};

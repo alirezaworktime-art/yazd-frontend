@@ -1,5 +1,5 @@
 /* ===== definitions: search, click a card to edit, delete a process ===== */
-function l8DefsPost(L){if(!L)return;const seg=L2.dseg;
+function enhanceLabDefinitionsList(L){if(!L)return;const seg=L2.dseg;
   if(['dept','proc','wt'].includes(seg)&&!L.querySelector('.l8dq')){const a=L.querySelector('.acts');if(a){a.insertAdjacentHTML('beforeend',`<input type="search" class="l8dq" placeholder="جست‌وجو در ${seg==='dept'?'دپارتمان‌ها':seg==='proc'?'پروسه‌ها':'نوع کارها'}" aria-label="جست‌وجو">`);
     L.querySelector('.l8dq').oninput=e=>{const v=l8N(e.target.value);L.querySelectorAll('.list>.item').forEach(it=>it.hidden=!!v&&!l8N(it.textContent).includes(v))}}}
   L.querySelectorAll('.list>.item').forEach(it=>{const b=it.querySelector('[data-l2de]');if(!b)return;it.classList.add('l8click');it.tabIndex=0;it.setAttribute('aria-label','ویرایش '+((it.querySelector('b')||{}).textContent||''))});
@@ -9,12 +9,12 @@ async function l8ProcDel(id){let u,D;try{u=await api('lab5',{op:'procUse',id});D
   if(u.builtin){await uxAsk({title:'حذف پروسه',msg:'«'+p.name+'» پروسه‌ی پایه‌ی کارهای رزین است و حذف نمی‌شود؛ مراحلش را می‌توانید ویرایش کنید.',ok:'باشه',cancel:'بستن'});return}
   const used=u.wts.length||u.orders,msg=used?`«${p.name}» ${u.wts.length?'پروسه‌ی پیش‌فرض این نوع کارهاست: '+u.wts.map(w=>w.name).join('، ')+'. ':''}${u.orders?'در '+fa(u.orders)+' سفارش به کار رفته است. ':''}حذف کامل ممکن نیست؛ از نوع کارها برداشته و غیرفعال می‌شود. سفارش‌های قبلی دست نمی‌خورند.`:`«${p.name}» جایی استفاده نشده و کامل حذف می‌شود.`;
   if(!await uxConfirm(msg,used?'برداشتن و غیرفعال کردن':'حذف کامل',true,'حذف پروسه'))return;
-  try{const j=await api('lab5',{op:'procDel',id,force:used?1:0});toast(j.hard?'پروسه حذف شد.':'پروسه غیرفعال شد'+(j.wts?' و از '+fa(j.wts)+' نوع کار برداشته شد.':'.'));await l2Defs(true);const L=ROLE==='lab'?$('lbList'):$('l2DefIn');if(L)l2DefsView(L)}catch(e){alertMsg(e.message)}}
+  try{const j=await api('lab5',{op:'procDel',id,force:used?1:0});toast(j.hard?'پروسه حذف شد.':'پروسه غیرفعال شد'+(j.wts?' و از '+fa(j.wts)+' نوع کار برداشته شد.':'.'));await l2Defs(true);const L=ROLE==='lab'?$('lbList'):$('l2DefIn');if(L)renderLabDefinitionsView(L)}catch(e){alertMsg(e.message)}}
 
 /* ===== «نظارت»: who did what in the lab, when ===== */
 const L8_ACT={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
 try{const g=L5MENU.find(x=>x.items.some(i=>i[0]==='rep'));if(g)g.items.unshift(['ev','نظارت']);L5T.ev='نظارت';const ga=L5MENU.find(x=>x.items.some(i=>i[0]==='d/acct'));if(ga)ga.items.forEach(i=>{if(i[0]==='d/acct')i[1]='طرف حساب (مراکز و پزشکان)'});L5T['d/acct']='طرف حساب (مراکز و پزشکان)'}catch(e){}
-async function l8EvView(L,force){if(!force&&L.querySelector('#l8eOut'))return;const F=L8.evF;if(!F.from)F.from=dAdd(tDay(),-6);
+async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOut'))return;const F=L8.evF;if(!F.from)F.from=dAdd(tDay(),-6);
   L.innerHTML=`<section class="card l8ev"><div class="l8evf"><label class="f">از تاریخ<input id="l8eFrom" inputmode="numeric" value="${esc(jDay(F.from))}"></label><label class="f">تا تاریخ<input id="l8eTo" inputmode="numeric" placeholder="امروز" value="${esc(F.to?jDay(F.to):'')}"></label>
     <label class="f">شخص<select id="l8ePer"><option value="">همه</option></select></label><label class="f">کار<select id="l8eAct"><option value="">همه</option>${Object.entries(L8_ACT).map(([k,l])=>`<option value="${k}"${F.act===k?' selected':''}>${l}</option>`).join('')}</select></label>
     <label class="f">سفارش / بیمار<input id="l8eQ" type="search" value="${esc(F.q)}" placeholder="شماره، بیمار، مرکز"></label><div class="btns"><button class="btn sm" type="button" id="l8eGo">نمایش</button><button class="btn sm ghost" type="button" id="l8eXl">⬇ اکسل</button></div></div><div id="l8eOut"><div class="empty">در حال بارگذاری…</div></div></section>`;
@@ -25,8 +25,8 @@ async function l8EvView(L,force){if(!force&&L.querySelector('#l8eOut'))return;co
   $('l8eGo').onclick=run;$('l8eQ').onkeydown=e=>{if(e.key==='Enter')run()};$('l8eAct').onchange=run;$('l8ePer').onchange=run;
   $('l8eXl').onclick=()=>{const j=L8.evJ;if(!j)return;xlsx([{name:'نظارت',title:'نظارت لابراتوار',sub:(F.from?jDay(F.from):'')+' تا '+(F.to?jDay(F.to):jDay(tDay())),head:['تاریخ و ساعت','شخص','نقش','کار','شماره سفارش','بیمار','مرکز','پزشک','مرحله','جزئیات'],rows:j.items.map(x=>[jt(x.at),x.uname,ROLE_LBL[x.role]||x.role,L8_ACT[x.act]||x.act,x.no||'',x.pname,x.acctName,x.doc,x.step,x.detail])}],'نظارت-لابراتوار.xlsx')};
   run()}
-(function(){const _r=renderLab;renderLab=function(){if(ROLE==='lab'&&L5.sec==='ev'){const r=_r.apply(this,arguments);const L=$('lbList');if(L)l8EvView(L);return r}return _r.apply(this,arguments)}})();
+(function(){const _r=renderLab;renderLab=function(){if(ROLE==='lab'&&L5.sec==='ev'){const r=_r.apply(this,arguments);const L=$('lbList');if(L)renderLabEventMonitor(L);return r}return _r.apply(this,arguments)}})();
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
 
-function l8EvSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;l8EvView($('l8EvIn'),true)}
+function openLabEventMonitorSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;renderLabEventMonitor($('l8EvIn'),true)}
 

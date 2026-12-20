@@ -5,12 +5,12 @@
    #9 the patient file header shows «بدهکار» / «بستانکار» for the money roles (the server sends j.owe only to them) ---------- */
 
 /* #8: the cash discount an invoice holds (server column cd = {a, b, p}) */
-function td2Cd(v) { try { const c = v && v.cd ? (typeof v.cd === 'string' ? JSON.parse(v.cd) : v.cd) : null; return c && typeof c === 'object' && Number(c.a) > 0 ? c : null } catch (e) { return null } }
-function td2CdA(v) { const c = td2Cd(v); return c ? Number(c.a) || 0 : 0 }
-function td2CdRow(v) { const c = td2Cd(v); if (!c) return ''; return `<tr class="td2cd"><td>تخفیف نقدی ${fa(c.p || 5)}٪ <small>(پرداخت نقدی کامل پارت جراحی؛ از سهم کلینیک)</small></td><td class="num">${nf(-c.a)}</td></tr>` }
+function invoiceCashDiscount(v) { try { const c = v && v.cd ? (typeof v.cd === 'string' ? JSON.parse(v.cd) : v.cd) : null; return c && typeof c === 'object' && Number(c.a) > 0 ? c : null } catch (e) { return null } }
+function td2CdA(v) { const c = invoiceCashDiscount(v); return c ? Number(c.a) || 0 : 0 }
+function invoiceCashDiscountRow(v) { const c = invoiceCashDiscount(v); if (!c) return ''; return `<tr class="td2cd"><td>تخفیف نقدی ${fa(c.p || 5)}٪ <small>(پرداخت نقدی کامل پارت جراحی؛ از سهم کلینیک)</small></td><td class="num">${nf(-c.a)}</td></tr>` }
 
 /* #9: the file header — owed now / credit (the same amount as the «بدهکار» / «بستانکار» badge of the cards) */
-function td2OweKV(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(ROLE)) return ''; const w = j.owe, b = j.bal || {};
+function patientBalanceSummaryHtml(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(ROLE)) return ''; const w = j.owe, b = j.bal || {};
   let v = '';
   if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${fa(w.c)} تومان</span></b>`;
   else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${fa(w.d)} تومان</span></b>`;
@@ -20,7 +20,7 @@ function td2OweKV(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manag
 
 /* #7: option 3 in «تعیین تکلیف مالی» */
 
-function td2O3(k) { const q = PC && PC._o3; if (!q || PC.dep) return; const pS = PC.paidS || 0, pP = PC.paidP || 0, rS = Math.max(0, q.S - pS), rP = Math.max(0, q.P - pP), mS = Math.max(0, q.C - pS);
+function showSurgeryPartRemaining(k) { const q = PC && PC._o3; if (!q || PC.dep) return; const pS = PC.paidS || 0, pP = PC.paidP || 0, rS = Math.max(0, q.S - pS), rP = Math.max(0, q.P - pP), mS = Math.max(0, q.C - pS);
   if (k === 's') { PC.cashS = rS; PC.cashP = 0; PC.cash = rS; PC.rcash = mS > 0 ? mS : rS }
   else if (k === 'p') { PC.cashS = 0; PC.cashP = rP; PC.cash = rP; PC.rcash = rP }
   else { PC.cashS = rS; PC.cashP = rP; PC.cash = rS + rP; PC.rcash = rS + rP }

@@ -3,7 +3,7 @@
    payments and the file status stay at the bottom ---------- */
 const ARC_DOC='پزشک کلینیک';
 let ARCT=null; // where the surgery-day team box lives normally
-function arcSes0(c){return {dayJ:'',by:c?c.by||'':'',asst:c?c.asst||'':'',sa:{},sa2:{},st:{},s:blankSections(),imp:{}}}
+function blankArchiveSurgerySession(c){return {dayJ:'',by:c?c.by||'':'',asst:c?c.asst||'':'',sa:{},sa2:{},st:{},s:blankSections(),imp:{}}}
 /* arcStash: base + arc4 (uncovering count) */
 function arcStash(){const A=SURG&&SURG.arc;if(!A)return;const c=A.ses[A.cur];if(!c)return;
   Object.assign(c,{s:SURG.s,imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,by:$('sg_by').value.trim(),dayJ:$('arc_day').value.trim()});if($('arc_unc'))c.uncN=Math.min(40,num(toEn($('arc_unc').value)))}
@@ -35,7 +35,7 @@ function arcRender(){const A=FXA,docs=arcDocs();
    <label class="f">سن<input id="fxa_age" inputmode="numeric" value="${esc(faD(A.age||''))}"></label><label class="f">شهر<input id="fxa_city" value="${esc(A.city||'')}"></label>
    <label class="f">پزشک پرونده<input id="fxa_doc" list="fxDocs" value="${esc(A.doc||'')}"></label><label class="f">تاریخ اولین مراجعه<input id="fxa_day" placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(A.dayJ||'')}"></label></div>`;
   fxSheet('fxArcSheet',`<h2>هزینه‌ها، پرداخت‌های قبلی و وضعیت پرونده</h2>
-  ${fx2VisitsHtml(A)}
+  ${archiveVisitsHtml(A)}
   <label class="f">درمان‌های دیگر (اگر در جلسه‌های بالا نیامده)<textarea id="fxa_other" rows="2" maxlength="2000">${esc(A.other||'')}</textarea></label>
   <label class="f">توضیحات<textarea id="fxa_note" rows="2" maxlength="3000">${esc(A.note||'')}</textarea></label>
   ${A.id?'':`<div class="grp"><span>وضعیت پرونده</span><div class="chips" role="group"><button class="chip" type="button" data-fxaopen="0" aria-pressed="${!A.open}">بسته — درمان تمام شده</button><button class="chip" type="button" data-fxaopen="1" aria-pressed="${!!A.open}">باز — ادامه‌ی درمان</button></div></div>
@@ -57,7 +57,7 @@ const arcWant=(S,id,j)=>Object.keys(S[id].sel).filter(k=>S[id].sel[k]&&!isTooth(
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!SURG||!SURG.arc)return;const d=t.dataset;
   const stop=()=>{e.preventDefault();e.stopPropagation();['sgArcMsg','fxaMsg'].forEach(k=>{const el=$(k);if(el&&el.classList.contains('err'))el.textContent=''})};
   if(d.arcses!==undefined){stop();arcStash();arcLoad(Number(d.arcses));return}
-  if(t.id==='arcSesAdd'){stop();arcStash();const A=SURG.arc;A.ses.push(arcSes0(A.ses[A.cur]));arcLoad(A.ses.length-1);$('arc_day').focus();return}
+  if(t.id==='arcSesAdd'){stop();arcStash();const A=SURG.arc;A.ses.push(blankArchiveSurgerySession(A.ses[A.cur]));arcLoad(A.ses.length-1);$('arc_day').focus();return}
   if(t.id==='arcSesDel'){stop();const A=SURG.arc,n=A.cur;arcAsk({title:'حذف جلسه‌ی '+fa(n+1),msg:'کارها و ایمپلنت‌های این جلسه از این فرم پاک می‌شود.',ok:'حذف جلسه',danger:true}).then(y=>{if(!y||!SURG||SURG.arc!==A)return;A.ses.splice(n,1);arcLoad(Math.max(0,n-1))});return}
   if(d.arcby!==undefined){stop();$('sg_by').value=ARC_DOC;arcStash();renderSurg();return}
   if(d.sgas!==undefined){stop();SURG.asst=d.sgas;renderAsst();renderSurg();return} /* the archive never changes «today's assistant» of the real surgery day */

@@ -12,14 +12,14 @@ function openFile__1() { UP2.sel.clear(); return openFile__0.apply(this, argumen
 /* openFile layer 2 (was app/scripts/plan/stage-notes.js) */
 async function openFile__2(){PK3.tag={st:'',t:[]};PK3.filt='';return openFile__1.apply(this,arguments)}
 /* openFile layer 3 (was app/scripts/finance/patient-file-extra-details.js) */
-function openFile__3(id) { const r = openFile__2.apply(this, arguments); try { if (id) m54Load(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
+function openFile__3(id) { const r = openFile__2.apply(this, arguments); try { if (id) loadPatientExtraDetails(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
 /* openFile layer 4 (was app/scripts/lab/lab-order-from-prosthesis-card.js) */
 function openFile(){M58L='';return openFile__3.apply(this,arguments)}
 function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(faD(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(faD(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(faD(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}
-    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof td2OweKV==='function'?td2OweKV(j):''}</div></div>`;
+    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j):''}</div></div>`;
   const ms=medShort(r.med);
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
   if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?'جمع '+fa(Number(j.total)||0)+' تومان':'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
@@ -44,7 +44,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   if(CF_ON&&['staff','accountant','consultant','surgery'].includes(ROLE))A.unshift(`<button class="btn sm ghost" data-xlwork="${esc(id)}" data-xwn="${esc(h.name||'')}" type="button">کار امروز</button>`);if(CF_ON&&['staff','accountant','consultant'].includes(ROLE))A.unshift(`<button class="btn sm" data-finv="${esc(id)}" type="button">فرم ثبت</button>`);$('pfActs').innerHTML=A.join('')+`<button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
 /* pdf2: the works of one surgery session, one line each — the same works, descriptions and doctors as the surgery report (surgBlocks) */
 function pdf2SesLines(ss){const S=secFrom(ss.s||{}),L=[],im=ss.imp||{},ik=Object.keys(im).sort();
-  SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SOLO.includes(x.id)?'':p5WhoTxt(Object.assign({},ss,{s:S}),x))||(SOLO.includes(x.id)?(ss.by||SURGEON()):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SOLO.includes(x.id)?' و '+ss.sa2[x.id]:'');
+  SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SOLO.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S}),x))||(SOLO.includes(x.id)?(ss.by||SURGEON()):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SOLO.includes(x.id)?' و '+ss.sa2[x.id]:'');
     if(x.id==='imp'&&ik.length){ik.forEach(k=>L.push(x.t+' — '+toothTxt([k])+' · '+pdf2ImpTxt(im[k])+(who?' · '+who:'')));const rest=Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)&&!im[k]);if(rest.length)L.push(x.t+' — '+toothTxt(rest)+(who?' · '+who:''));return}
     L.push(x.t+' — '+(secDesc(S,x)||'—')+(who?' · '+who:''))});
   if(!SECTIONS.some(x=>x.id==='imp'&&rowUsed({s:S,brand:'ko',pay:{}},x)))ik.forEach(k=>L.push('ایمپلنت — '+toothTxt([k])+' · '+pdf2ImpTxt(im[k])));

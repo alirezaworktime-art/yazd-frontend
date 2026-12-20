@@ -25,16 +25,16 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { surgDrop: 'حذف جلسه‌ی تکراری جراحی (مدیر)' }) } catch (e) { }
 /* (3) item 8: a session with an assistant doctor but no unit of theirs (no «قلم پزشک» mark) is booked to the surgeon in
    accounting — said in the review before recording it (implants, All on X, overdenture and subperiosteal always stay with the surgeon) */
-function td1AsstMiss__0(ses) { try { if (!ses) return ''; const S = ses.s || {}, by = ses.by || '';
+function _baseSurgeryAssistantMissing(ses) { try { if (!ses) return ''; const S = ses.s || {}, by = ses.by || '';
   const A = new Set(); if (ses.asst) A.add(ses.asst); Object.entries(ses.sa || {}).forEach(([id, v]) => { const x = S[id]; if (v && x && !SOLO.includes(id) && (((x.sel || []).length) || ((x.isel || []).length))) A.add(v) });
   A.delete(by); A.delete('پزشک کلینیک'); if (!A.size) return '';
   const used = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(v => used.add(v)));
   return [...A].filter(a => !used.has(a)).join('، ') } catch (e) { return '' } }
-/* td1AsstMiss layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
-function td1AsstMiss(ses) { let a = td1AsstMiss__0.apply(this, arguments); try { const g = ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = td2Fix(g, ses.by || ''), used = new Set(Object.keys(f.by).concat(Object.keys(f.sby)));
+/* surgeryAssistantMissingWork layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
+function surgeryAssistantMissingWork(ses) { let a = _baseSurgeryAssistantMissing.apply(this, arguments); try { const g = ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), used = new Set(Object.keys(f.by).concat(Object.keys(f.sby)));
   const pen = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(n => pen.add(n)));
   const L = a ? String(a).split('، ') : [], v = (ses.sa || {}).gbr || ses.asst || ''; if (v && v !== ses.by && v !== 'پزشک کلینیک' && !used.has(v) && !pen.has(v) && !L.includes(v)) L.push(v); a = L.filter(n => n && !used.has(n)).join('، ') } } catch (e) { } return a }
-function td1AsstWarnHTML(ses) { const a = td1AsstMiss(ses); return a ? `<p class="msg warn td1aw">⚠ برای پزشک دستیار «${esc(a)}» هیچ کاری با «قلم پزشک» زده نشده است؛ کارهای بدون قلم در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر دستیار کاری انجام داده، «برگشت» را بزنید و با قلم پزشک دندان‌های او را بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
+function surgeryAssistantWarningHtml(ses) { const a = surgeryAssistantMissingWork(ses); return a ? `<p class="msg warn td1aw">⚠ برای پزشک دستیار «${esc(a)}» هیچ کاری با «قلم پزشک» زده نشده است؛ کارهای بدون قلم در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر دستیار کاری انجام داده، «برگشت» را بزنید و با قلم پزشک دندان‌های او را بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
 /* (4) item 8, the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
   l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که با «قلم پزشک» زده شده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });

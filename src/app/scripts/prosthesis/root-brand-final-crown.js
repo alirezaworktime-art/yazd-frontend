@@ -14,7 +14,7 @@ try { if (!A6C.heal2) { const i = A6CAT.findIndex(x => x.k === 'heal'), e = { k:
 /* 3: hand the prosthesis over to another doctor */
 const m22Doc = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };
 
-function m22DocSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let L = []; try { L = arcDocs() } catch (e) { L = (SET.docs || []).slice() } L = [...new Set(L.filter(x => x && x !== cur && x !== (typeof ARC_DOC !== 'undefined' ? ARC_DOC : '')))];
+function showFinalCrownDoctorSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let L = []; try { L = arcDocs() } catch (e) { L = (SET.docs || []).slice() } L = [...new Set(L.filter(x => x && x !== cur && x !== (typeof ARC_DOC !== 'undefined' ? ARC_DOC : '')))];
   fxSheet('m22DocSh', `<h3>واگذاری ادامه‌ی پروتز به پزشک دیگر</h3><p class="note">بیمار: <b>${esc(PF.name || '')}</b> · پزشک فعلی پروتز: <b>${esc(cur || '—')}</b>. جلسه‌ها و مرحله‌های قبلی به نام پزشک قبلی می‌ماند؛ از این به بعد بیمار در فهرست پروتز با نام پزشک تازه دیده می‌شود.</p>
   <label class="f">پزشک تازه *<select id="m22DocSel"><option value="">انتخاب کنید</option>${L.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__o">پزشک دیگر (نام را بنویسید)</option></select></label>
   <label class="f" id="m22DocOW" hidden>نام پزشک<input id="m22DocO" maxlength="80"></label>
@@ -22,7 +22,7 @@ function m22DocSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let
   <div class="msg" id="m22DocMsg"></div><div class="btns"><button class="btn" type="button" id="m22DocGo">ثبت واگذاری</button><button class="btn ghost" type="button" id="m22DocNo">انصراف</button></div>`) }
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'm22DocSel') { const w = $('m22DocOW'); if (w) w.hidden = t.value !== '__o' } });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return;
-  if (t.dataset.m22doc) { e.preventDefault(); m22DocSheet(); return }
+  if (t.dataset.m22doc) { e.preventDefault(); showFinalCrownDoctorSheet(); return }
   if (t.id === 'm22DocNo') { fxClose('m22DocSh'); return }
   if (t.id === 'm22DocGo') { const m = $('m22DocMsg'), sel = $('m22DocSel').value, doc = (sel === '__o' ? $('m22DocO').value : sel).trim(), why = $('m22DocWhy').value.trim(); const err = x => { m.className = 'msg err'; m.textContent = x };
     if (doc.length < 2) return err('پزشک تازه را انتخاب کنید.'); if (why.length < 3) return err('دلیل واگذاری را بنویسید.');

@@ -6,7 +6,7 @@ const M11_OVD = 45000000, M11_UNC = 500000, M11_UX = ['imp', 'aox', 'ovd'];
 try { SEC.ovd.prosJaw = true; SEC.ovd.def = String(M11_OVD) } catch (e) { }
 const m11P = (k, d) => { try { return num(((SET.prices || {})[k] || {}).price) || d } catch (e) { return d } };
 const m11Open = r => !!r && !['confirmed', 'modified'].includes(r.status);
-function m11Prep(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
+function preparePlanFormDefaults(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
   if (r.pay.unc === undefined || r.pay.unc === '') r.pay.unc = m11P('arc_unc', M11_UNC);
   [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !num(o.price)) o.price = fmtInput(m11P('ovd', M11_OVD)) });
   if (ROLE === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
@@ -23,8 +23,8 @@ const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری
 /* 9 */
 
 /* 4: consultant — only the chosen treatments */
-/* m11Vis: base + m48a (3) (m48More after every call, also after an early exit) */
-function m11Vis(init) { vis: { if (ROLE !== 'consultant' || SURG || !F) break vis; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) break vis;
+/* updateConsultantSectionVisibility: base + m48a (3) (mountConsultantMoreButton after every call, also after an early exit) */
+function updateConsultantSectionVisibility(init) { vis: { if (ROLE !== 'consultant' || SURG || !F) break vis; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) break vis;
   const used = c => { try { return !!rowUsed(pv, SEC[c.dataset.sec]) } catch (e) { return true } };
   if (init) cards.forEach(c => c.classList.toggle('m11hide', !used(c)));
   else cards.forEach(c => { if (used(c)) c.classList.remove('m11hide') });
@@ -35,22 +35,22 @@ function m11Vis(init) { vis: { if (ROLE !== 'consultant' || SURG || !F) break vi
   if (!b) { last.insertAdjacentHTML('afterend', '<div class="btns" id="m11More"><button type="button" class="btn sm ghost" data-m11more="1"></button></div>'); b = $('m11More') }
   document.querySelectorAll('#viewForm .m11hide').forEach(c => c.classList.toggle('m11show', M11_SHOW));
   b.querySelector('button').textContent = M11_SHOW ? 'پنهان کردن درمان‌های انتخاب نشده' : 'درمان‌های انتخاب نشده در طرح درمان' }
-  try { m48More() } catch (e) { } }
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11more]'); if (!t) return; e.preventDefault(); M11_SHOW = !M11_SHOW; m11Vis(false) });});
+  try { mountConsultantMoreButton() } catch (e) { } }
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11more]'); if (!t) return; e.preventDefault(); M11_SHOW = !M11_SHOW; updateConsultantSectionVisibility(false) });});
 /* 10: consultant — «کامل / فقط پایه ایمپلنت / فقط پروتز» */
 function m11Mode() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x = $('m11Mode'); if (x) x.remove(); return } let w = $('m11Mode'); const sn = $('staffNote');
   if (!w) { if (!sn) return; sn.insertAdjacentHTML('afterend', '<div class="chips m11mode" id="m11Mode"></div>'); w = $('m11Mode') }
   const m = F.h.iOnly ? 'i' : F.h.pOnly ? 'p' : '';
   w.innerHTML = '<span class="sgh">نوع درمان:</span>' + [['', 'کامل (ایمپلنت + پروتز)'], ['i', 'فقط پایه ایمپلنت'], ['p', 'فقط پروتز']].map(([k, l]) => `<button type="button" class="chip" data-m11m="${k}" aria-pressed="${k === m}">${l}</button>`).join('') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11m]'); if (!t || !F || !F.h || ROLE !== 'consultant') return; e.preventDefault(); const m = t.dataset.m11m;
-  F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { pl11Form() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });});
-{ const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { m11Mode(); m11Vis(true) } catch (e) { } return r } }
+  F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { markSurgeryOrProsthesisOnlyForm() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });});
+{ const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { m11Mode(); updateConsultantSectionVisibility(true) } catch (e) { } return r } }
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
 const M11_NB = ['ir', 'ko', 'sw', 'rt'];
-/* m11Brands: base + m57a (1) (m57Tit after every call, also after an early exit) */
-function m11Brands() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
+/* updateConsultantBrandTotals: base + m57a (1) (m57Tit after every call, also after an early exit) */
+function updateConsultantBrandTotals() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
   try { m57Tit($('brandTotals')) } catch (e) { } }
-{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { m11Brands(); m11Vis(false);
+{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { updateConsultantBrandTotals(); updateConsultantSectionVisibility(false);
   if (!SURG && F) M11_UX.forEach(id => { const el = document.getElementById('calc_' + id); if (!el) return; el.querySelectorAll('.m11unc').forEach(z => z.remove()); const t = m11UncTxt({ s: AS(), pay: F.pay }, SEC[id]); if (t) el.insertAdjacentHTML('beforeend', `<div class="m11unc">${esc(t)}</div>`) }) } catch (e) { } return r } }

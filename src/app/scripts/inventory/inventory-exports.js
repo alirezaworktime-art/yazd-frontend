@@ -3,7 +3,7 @@ function i2Title(){return I2D[INV2.rep].t}
 function i2Info(){const j=INV2.res;return ['بازه: '+i2RangeTxt(j),'فیلترها: '+i2FiltSum(),'تهیه: '+(USERNAME||ROLE_LBL[ROLE]||'')+' · '+jalali(new Date()).slash+' '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})]}
 function i2Excel(){const S=I2TB.map(id=>ftSheet('i2'+id)).filter(Boolean);if(!S.length)return false;const inf=i2Info();S.forEach(s=>{s.sub=inf.join(' · ')});xlsx(S,i2Fn(i2Title()+' '+toEn(jalali(new Date()).dash)));return true}
 function i2Print(){if(!I2TB.length)return false;printHTML(ftPrintDoc(I2TB.map(id=>'i2'+id),i2Title()));return true}
-function i2Fit(c,s,w,o){s=String(s??'');if(Wd(c,s,o)<=w)return s;while(s.length>1&&Wd(c,s+'…',o)>w)s=s.slice(0,-1);return s+'…'}
+function i2Fit(c,s,w,o){s=String(s??'');if(measurePdfTextWidth(c,s,o)<=w)return s;while(s.length>1&&measurePdfTextWidth(c,s+'…',o)>w)s=s.slice(0,-1);return s+'…'}
 async function i2PdfBuild(title,info,tabs,chart){
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(z=>setTimeout(z,1200))])}catch(e){}
   const land=tabs.some(t=>t.cols.length>7),W=land?PH:PW,H=land?PW:PH,L=M,R=W-M,pages=[];let pg,y;const bottom=H-M-40,mc=mctx();
@@ -11,7 +11,7 @@ async function i2PdfBuild(title,info,tabs,chart){
     if(first){const lw=drawLogo(cx,L,y-4,80);T(cx,SET.clinic||'',R,y+18,{s:24,w:800});T(cx,title,W/2,y+62,{s:34,w:800,a:'center'});y+=96;info.forEach(l=>{T(cx,l,R,y,{s:17,c:'#333'});y+=28});box(cx,L,y,R-L,2,'#0a7680');y+=16;void lw}
     else{drawLogo(cx,L,y,34);T(cx,title+(SET.clinic?' · '+SET.clinic:''),R,y+18,{s:19,w:800});y+=50}};
   start(true);
-  for(const t of tabs){const fs=15,rh=30,cols=t.cols.map((c,i)=>{const num=c.t==='m'||c.t==='n'||c.t==='p',vals=t.rows.slice(0,300).map(r=>String(ftCell(c,r)));const w=Math.max(Wd(mc,c.l,{s:fs,w:800}),...vals.map(v=>Wd(mc,v,{s:fs})));return {c,num,w:Math.min(num?220:420,w+18)}});
+  for(const t of tabs){const fs=15,rh=30,cols=t.cols.map((c,i)=>{const num=c.t==='m'||c.t==='n'||c.t==='p',vals=t.rows.slice(0,300).map(r=>String(ftCell(c,r)));const w=Math.max(measurePdfTextWidth(mc,c.l,{s:fs,w:800}),...vals.map(v=>measurePdfTextWidth(mc,v,{s:fs})));return {c,num,w:Math.min(num?220:420,w+18)}});
     const tot=cols.reduce((a,x)=>a+x.w,0),sc=(R-L)/tot;cols.forEach(x=>{x.w*=sc});
     const head=()=>{let x=R;box(pg.cx,L,y,R-L,rh+6,'#e6f1f1','#999',1);cols.forEach(cc=>{T(pg.cx,i2Fit(pg.cx,cc.c.l,cc.w-8,{s:fs,w:800}),cc.num?x-cc.w+6:x-5,y+(rh+6)/2,{s:fs,w:800,a:cc.num?'left':'right'});x-=cc.w});y+=rh+6};
     if(y+80>bottom)start(false);T(pg.cx,t.title+(t.sub?' — '+t.sub:''),R,y+14,{s:19,w:800});y+=34;head();

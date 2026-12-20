@@ -20,12 +20,12 @@ function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost';
    m57a (consultant/m57a.js): M57.think is on while saving, so buildPDF adds the SMS block to the «think» PDF;
    m17 (pdf/not-saved-no-pdf.js): after a successful save the plan PDF downloads (not when the save did not happen);
    fx3 (finance/fx3-payment-warning-reason-collection.js): the reason «استعلام قیمت» stores F.quote before the save;
-   base: the save itself. M57, m57SmsNo and FX3QW come from those files and are read only when the button is clicked.
+   base: the save itself. M57, loadKoreanSmsNumber and FX3QW come from those files and are read only when the button is clicked.
    The m57a and m17 parts run only once their file has run (flags M57_SU, M17_SU set where their layer used to be installed). */
 async function sendUndecided(t){
   const m57 = typeof M57_SU !== 'undefined', m17 = typeof M17_SU !== 'undefined';
   /* m57a */
-  if (m57) { M57.think = !(UN && UN.mode === 'lost'); try { if (M57.think) await m57SmsNo(true) } catch (e) { } }
+  if (m57) { M57.think = !(UN && UN.mode === 'lost'); try { if (M57.think) await loadKoreanSmsNumber(true) } catch (e) { } }
   try {
     /* m17: what the plan was before the save */
     const F0 = F, nm = String((F0 && F0.h && F0.h.name) || '').trim();

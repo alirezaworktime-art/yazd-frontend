@@ -53,7 +53,7 @@ function planEmpty(r){const has=S=>S&&Object.values(S).some(v=>Object.values(v.s
   return !has(r.s)&&!(r.alt.mode==='full'&&(r.sx||[]).some(has))&&!(r.alt.mode==='text'&&(r.alt.text||'').trim())}
 /* prefer the newest of: server copy, unsent outbox copy, local safety copy
    (layers: base + fix6b — a local draft based on an older version is kept aside first, not restored over the newer file) */
-function newestDoc(id,serverDoc){try{const l=ldGet(id);if(l&&serverDoc&&typeof l._v==='string'&&typeof serverDoc._v==='string'&&l._v!==serverDoc._v)fx6bKeep({id,data:l},false)}catch(e){}
+function newestDoc(id,serverDoc){try{const l=ldGet(id);if(l&&serverDoc&&typeof l._v==='string'&&typeof serverDoc._v==='string'&&l._v!==serverDoc._v)stashPlanDraftLocally({id,data:l},false)}catch(e){}
   let best=serverDoc,bt=serverDoc&&serverDoc.updatedAt||'';
   OUTBOX.filter(o=>o.id===id&&o.payload&&o.payload.record).forEach(o=>{const d=o.payload.record.data;if(d&&(d.updatedAt||'')>bt){best=d;bt=d.updatedAt}});
   const l=ldGet(id);if(l&&(l.updatedAt||'')>bt){best=l;bt=l.updatedAt}
