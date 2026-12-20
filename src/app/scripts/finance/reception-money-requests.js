@@ -18,7 +18,7 @@ const RCM_ST = { ok: 'وصول‌شده', wait: 'در انتظار', bounce: 'ب
 
 /* ---- 2. badges on reception cards (td2 #9, owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
    those roles too — never to the surgery / doctor logins) ---- */
-const RCM_BR = { staff: 1, consultant: 1, manager: 1 };
+const RCM_BR = { staff: 1, consultant: 1, manager: 1, accountant: 1 }; /* td3 #9: the accountant's cartable too */
 { const _a = applyQueue; applyQueue = function (j) { try { if (j && !j.same && j.items && RCM_BR[ROLE]) RCM.bal = j.rcmBal || {} } catch (e) { } const r = _a.apply(this, arguments); try { rcmBadgeSoon() } catch (e) { } return r } }
 let RCM_BT = 0;
 function rcmBadgeSoon() { if (!RCM_BR[ROLE]) return; clearTimeout(RCM_BT); RCM_BT = setTimeout(rcmBadges, 120) }
@@ -30,9 +30,12 @@ function rcmBadges__0() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I 
   root.querySelectorAll(ROLE === 'staff' ? '.item, .mqi' : '.item, .qitem, .mqi').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
     const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; const p = I[a.value]; if (p) { pid = p; return true } } return false };
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
-    const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : 'c' + b.c) : '', old = it.querySelector('.rcmb');
-    if (old && old.dataset.k === key) return; if (old) old.remove(); if (!b) return;
-    nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${b.d ? 'مانده‌ی پرداخت بیمار' : 'بیمار بستانکار است'}">${b.d ? 'بدهکار' : 'بستانکار'} ${fa(b.d || b.c)}</span>`) }) }
+    const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : b.c ? 'c' + b.c : '') + (b.l ? 'l' + b.l : '') : '', olds = it.querySelectorAll('.rcmb'), old = olds[0];
+    if (old && old.dataset.k === key) return; olds.forEach(x => x.remove()); if (!b) return;
+    /* td3 #14: «بدهکار» says what for (title); an amount owed later (next surgery session, option 3's remaining %) is its own soft badge, never «بدهکار» */
+    const h = (b.d || b.c ? `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${esc(b.d ? 'بابت ' + (b.w || 'مانده‌ی پرداخت بیمار') : 'بیمار بستانکار است')}">${b.d ? 'بدهکار' : 'بستانکار'} ${fa(b.d || b.c)}</span>` : '')
+      + (b.l ? `<span class="rcmb l" data-k="${b.d || b.c ? 'x' : key}" title="${esc((b.lw || '') + ' — بدهی امروز نیست')}">بعداً ${fa(b.l)}</span>` : '');
+    nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', h) }) }
 /* rcmBadges layer 1 (was app/scripts/finance/cheque-alarm.js) */
 function rcmBadges() { const r = rcmBadges__0.apply(this, arguments); try { renderReceptionChequeBadges() } catch (e) { } return r }
 { let mo = null; const on = () => { if (mo || typeof MutationObserver === 'undefined') return; const v = ROLE === 'staff' ? $('viewRecep') : document.querySelector('main') || document.body; if (!v) return; mo = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo.observe(v, { childList: true, subtree: true }) };
@@ -87,7 +90,7 @@ function rcmTop() { const s = $('pcSheet'), j = RCM.j; if (!s || !j || !PC || PC
     <div><span>کل هزینه‌ی پرونده</span><b>${fa(b.total || 0)}</b></div>
     <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${fa((b.paid || 0) + (b.wait || 0))}</b></div>
     <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${fa(cr ? b.credit : Math.max(0, b.rest || 0))}</b></div></div>
-    ${rcmDepHTML(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">تسویه‌ی هم‌زمان با پرونده‌ی دیگر (مثلاً همسر)</button></div>`;
+    ${owedTodaySheetHtml(j.owe)}${rcmDepHTML(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">تسویه‌ی هم‌زمان با پرونده‌ی دیگر (مثلاً همسر)</button></div>`;
   h += rcmDiffHTML(j) + rcmRedoHTML(j) + rcmHistHTML(j) + '</div>';
   const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h) }
 

@@ -30,6 +30,7 @@ function selectPaymentPartBase(k) { if (!PC || !PC._o) return; const o = PC._o, 
   if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
   else if (k === 'p') { PC.cashS = 0; PC.cashP = o.cashP; PC.cash = o.cashP; PC.rcash = Math.max(0, o.cashP - pP) }
   else { PC.cashS = o.cashS; PC.cashP = o.cashP; PC.cash = o.cash; PC.rcash = Math.max(0, o.cash - pS - pP) }
+  { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') PC.rcash = Math.min(Math.max(0, o.cashS - pS), cap) + (k === 'b' ? Math.max(0, o.cashP - pP) : 0) } /* td3 #12 */
   PC.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
   const ci = $('pc_cash'); if (ci && !PC.dep) ci.value = PC.rcash ? fa(PC.rcash) : '۰'; try { pcRender() } catch (e) { }
