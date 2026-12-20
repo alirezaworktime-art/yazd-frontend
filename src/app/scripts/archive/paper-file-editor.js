@@ -333,4 +333,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='py_day')A6PDV=e.target.value.trim()});
 {const _a=api;api=function(action,payload){if(action==='payAdd'&&A6PD&&payload&&payload.pay&&typeof payload.pay==='object'){payload.pay.day=A6PD;A6PD='';A6PDV=''}return _a.apply(this,arguments)}}
 /* payment kind with the card reader's name in the PDF table */
-const a6PayK=p=>p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');
+const a6PayK=p=>p.kind==='tr'?pcxKindL(p):p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');

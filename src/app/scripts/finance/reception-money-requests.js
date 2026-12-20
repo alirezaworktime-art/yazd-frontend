@@ -133,10 +133,10 @@ function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.d
 function rcmReopen(id) { try { const s = $('pcSheet'); if (s) s.hidden = true; PC = null; const b = document.createElement('button'); b.type = 'button'; b.dataset.p4rest = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove() } catch (e) { } }
 
 /* 4: money history + the surgery sessions' extra work */
-function rcmPayL(p) { const k = p.kind === 'chq' ? 'چک' + (RCM_CT[p.ctype] ? ' ' + RCM_CT[p.ctype] : '') : p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' + (p.acct ? ' (' + p.acct + ')' : '') : 'کارتخوان' + (p.pos && posName(p.pos) ? ' ' + posName(p.pos) : '')) : p.kind === 'arc' ? 'پرداخت پرونده‌ی کاغذی' : 'نقد';
+function rcmPayL(p) { if (p.kind === 'tr') return pcxKindL(p); const k = p.kind === 'chq' ? 'چک' + (RCM_CT[p.ctype] ? ' ' + RCM_CT[p.ctype] : '') : p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' + (p.acct ? ' (' + p.acct + ')' : '') : 'کارتخوان' + (p.pos && posName(p.pos) ? ' ' + posName(p.pos) : '')) : p.kind === 'arc' ? 'پرداخت پرونده‌ی کاغذی' : 'نقد';
   return k + (p.kind === 'chq' ? (p.no ? ' · ش ' + faD(String(p.no)) : '') + (p.due ? ' · سررسید ' + jDay(p.due) : '') + ' · ' + (RCM_ST[p.st] || p.st) : '') }
 function rcmHistHTML(j) { const P = (j.pays || []).filter(p => p.st !== 'del'), R = j.refunds || [], sg = j.surg || {}, ses = sg.sessions || [];
-  const rows = P.map(p => `<tr${p.st === 'bounce' ? ' class="bad"' : ''}><td>${esc(jDay(rcmTDay(p.at)))}</td><td>${esc(rcmPayL(p))}${p.grp ? ' <span class="rcmg">مشترک</span>' : ''}</td><td>${p.part === 'p' ? 'پروتز' : 'جراحی'}</td><td class="tnum">${fa(Number(p.amount) || 0)}</td><td class="rcmnt">${esc(p.note || '')}</td></tr>`)
+  const rows = P.map(p => `<tr${p.st === 'bounce' ? ' class="bad"' : ''}><td>${esc(jDay(rcmTDay(p.at)))}</td><td>${esc(rcmPayL(p))}${p.grp && p.kind !== 'tr' ? ' <span class="rcmg">مشترک</span>' : ''}</td><td>${p.part === 'p' ? 'پروتز' : 'جراحی'}</td><td class="tnum">${fa(Number(p.amount) || 0)}</td><td class="rcmnt">${esc(p.note || '')}</td></tr>`)
     .concat(R.map(r => `<tr class="rf"><td>${esc(jDay(rcmTDay(r.at)))}</td><td>برگشت پول ${r.st === 'paid' ? '(پرداخت‌شده)' : '(باز)'}</td><td>—</td><td class="tnum">−${fa(Number(r.amount) || 0)}</td><td class="rcmnt">${esc(r.note || r.why || '')}</td></tr>`));
   const S = ses.map(ss => { const day = ss.jalali || jDay(rcmTDay(ss.at || ss.savedAt)), X = [];
     (ss.oth || []).forEach(o => { if (o && (o.t || o.amt)) X.push(`${esc(o.t || 'سایر')}: <b>${fa(rcmN(o.amt))}</b>`) });

@@ -13,4 +13,5 @@
 .prow.void .amt{text-decoration:line-through;opacity:.7}
 #pcxSheet .seg,#pmvSheet .seg{margin:8px 0}
 #pcxSheet .f.full,#pmvSheet .f.full{flex-basis:100%}
-@media (max-width:600px){.pcxt th:nth-child(2),.pcxt td:nth-child(2){display:none}.pcxt{font-size:12px}}
+.pcxt th,.pcxt td:nth-child(-n+3){white-space:nowrap}
+@media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}

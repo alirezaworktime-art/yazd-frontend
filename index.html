@@ -2571,7 +2571,8 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .prow.void .amt{text-decoration:line-through;opacity:.7}
 #pcxSheet .seg,#pmvSheet .seg{margin:8px 0}
 #pcxSheet .f.full,#pmvSheet .f.full{flex-basis:100%}
-@media (max-width:600px){.pcxt th:nth-child(2),.pcxt td:nth-child(2){display:none}.pcxt{font-size:12px}}
+.pcxt th,.pcxt td:nth-child(-n+3){white-space:nowrap}
+@media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}
 /* td2 (owner, 2026-12-17): the patient file header balance, the option-3 rest in «تعیین تکلیف مالی», the cash discount row of an invoice */
 .td2ow{display:inline-block;max-width:100%;padding:1px 10px;border-radius:12px;font-size:13px;line-height:1.8;white-space:normal;font-variant-numeric:tabular-nums}
 .td2ow.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
@@ -5444,8 +5445,8 @@ function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'
   let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+fa(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
   if(N.bounce)h+=`<div class="banner">چک برگشتی: ${money(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${money(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
-  h+=P.length?P.map(p=>{const s=PAY_ST[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
-    return `<div class="prow"><div><span class="amt">${pcxAmt(p.amount)}</span> <span class="note">${esc(pcxKindL(p))}${p.part&&p.kind!=='tr'?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
+  h+=P.length?P.map(p=>{const s=p.kind==='tr'?['','انتقال']:PAY_ST[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
+    return `<div class="prow"><div><span class="amt">${p.kind==='tr'?pcxAmt(p.amount):fa(p.amount)}</span> <span class="note">${esc(pcxKindL(p))}${p.part&&p.kind!=='tr'?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
       <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(jDay(p.due))}</span>${p.no?' · شماره '+esc(faD(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(jd(p.at))+(p.pos?' · کارتخوان '+esc(posName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}${wrN(p.wrec)?' · ثبت: '+esc(wrN(p.wrec)):''}${pcxRowMark(p)}</div></div>
       <div class="acts"><span class="pill ${s[0]}">${s[1]}${late?' (گذشته)':''}</span>${ed&&p.kind==='chq'&&p.st!=='ok'?`<button class="btn sm" type="button" data-pyst="ok" data-pid="${esc(p.id)}">وصول شد</button>`:''}${ed&&p.kind==='chq'&&p.st==='wait'?`<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="${esc(p.id)}">برگشت خورد</button>`:''}${ed&&p.kind==='chq'?`<button class="btn sm ghost" type="button" data-chqp="${esc(p.id)}">🖨 چاپ چک</button>`:''}${pcxRowBtns(p)}${ed&&p.kind!=='tr'?`<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>`:''}</div></div>`}).join(''):'<div class="empty">هنوز پرداختی ثبت نشده.</div>';
   (j.refunds||[]).forEach(x=>{h+=`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">استرداد به بیمار</span><div class="meta">${x.st==='paid'?'پرداخت شد '+esc(jt(x.paidAt))+' · '+(RF_M[x.method]||'')+(x.paidBy?' · '+esc(x.paidBy):''):'ثبت '+esc(jt(x.at))+(wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):'')}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${x.st==='paid'?'<span class="pill done">پرداخت شد</span>':(ROLE==='consultant'||ROLE==='accountant')?rfBtns(x.id):'<span class="pill wait">در انتظار پرداخت</span>'}</div></div>`});
@@ -11624,7 +11625,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='py_day')A6PDV=e.target.value.trim()});
 {const _a=api;api=function(action,payload){if(action==='payAdd'&&A6PD&&payload&&payload.pay&&typeof payload.pay==='object'){payload.pay.day=A6PD;A6PD='';A6PDV=''}return _a.apply(this,arguments)}}
 /* payment kind with the card reader's name in the PDF table */
-const a6PayK=p=>p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');
+const a6PayK=p=>p.kind==='tr'?pcxKindL(p):p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');
 /* ---- PDF of a paper file: patient, performed treatments, costs (with discount), payments ---- */
 /* (the paper-file branch of fullFilePDF: in finance/patch-pdf-pdf.js) */
 async function a6Pdf(j){
@@ -13256,10 +13257,12 @@ function pdfTableBlock(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.le
 /* the text block under the tables keeps only what the tables do not show (other-brand prepayment, cheque dates, guide, global discount) */
 
 /* receipts: the payments recorded in the file (archive PDF) or the deposit taken at the consultation */
-function pdfReceiptsRows(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&Number(p.amount)>0);const L=[];
-  if(P.length){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
+function pdfReceiptsRows(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='tr'&&Number(p.amount)>0);const L=[];
+  const tr=(r.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind==='tr').reduce((a,p)=>a+(Number(p.amount)||0),0);/* credit moved from / to another file (owner 2026-12-20): not money received */
+  if(P.length||tr){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
     if(dep)L.push('بیعانه: '+fa(dep)+' تومان');if(cash)L.push('نقد / کارتخوان / واریز: '+fa(cash)+' تومان');if(ok)L.push('چک‌های وصول‌شده: '+fa(ok)+' تومان');if(wait)L.push('چک‌های در جریان: '+fa(wait)+' تومان'+(()=>{const d=P.filter(p=>p.kind==='chq'&&p.st==='wait'&&p.due).map(p=>jDay(p.due));return d.length?' (سررسید: '+d.join('، ')+')':''})());if(bn)L.push('چک برگشتی: '+fa(bn)+' تومان');
-    L.push('جمع دریافتی: '+fa(dep+cash+ok)+' تومان'+(wait?' + '+fa(wait)+' چک در جریان':''))}
+    if(tr)L.push((tr>0?'انتقال از پرونده‌ی دیگر: ':'انتقال به پرونده‌ی دیگر: ')+fa(Math.abs(tr))+' تومان');
+    L.push('جمع دریافتی: '+fa(dep+cash+ok+tr)+' تومان'+(wait?' + '+fa(wait)+' چک در جریان':''))}
   else{const rcv=num((r.pay||{}).rcv);if(rcv>0)L.push('بیعانه‌ی روز مشاوره: '+fa(rcv)+' تومان'+((r.pay||{}).via?' ('+({cash:'اسکناس',pos:'کارتخوان',xfer:'کارت‌به‌کارت / واریز'})[r.pay.via]+')':''))}
   if(!L.length)return null;return textBlock('دریافتی‌ها از بیمار',L)}catch(e){return null}}
 /* fetchRecord (payments): merged into surgery/archive.js */
@@ -16379,10 +16382,10 @@ function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.d
 function rcmReopen(id) { try { const s = $('pcSheet'); if (s) s.hidden = true; PC = null; const b = document.createElement('button'); b.type = 'button'; b.dataset.p4rest = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove() } catch (e) { } }
 
 /* 4: money history + the surgery sessions' extra work */
-function rcmPayL(p) { const k = p.kind === 'chq' ? 'چک' + (RCM_CT[p.ctype] ? ' ' + RCM_CT[p.ctype] : '') : p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' + (p.acct ? ' (' + p.acct + ')' : '') : 'کارتخوان' + (p.pos && posName(p.pos) ? ' ' + posName(p.pos) : '')) : p.kind === 'arc' ? 'پرداخت پرونده‌ی کاغذی' : 'نقد';
+function rcmPayL(p) { if (p.kind === 'tr') return pcxKindL(p); const k = p.kind === 'chq' ? 'چک' + (RCM_CT[p.ctype] ? ' ' + RCM_CT[p.ctype] : '') : p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' + (p.acct ? ' (' + p.acct + ')' : '') : 'کارتخوان' + (p.pos && posName(p.pos) ? ' ' + posName(p.pos) : '')) : p.kind === 'arc' ? 'پرداخت پرونده‌ی کاغذی' : 'نقد';
   return k + (p.kind === 'chq' ? (p.no ? ' · ش ' + faD(String(p.no)) : '') + (p.due ? ' · سررسید ' + jDay(p.due) : '') + ' · ' + (RCM_ST[p.st] || p.st) : '') }
 function rcmHistHTML(j) { const P = (j.pays || []).filter(p => p.st !== 'del'), R = j.refunds || [], sg = j.surg || {}, ses = sg.sessions || [];
-  const rows = P.map(p => `<tr${p.st === 'bounce' ? ' class="bad"' : ''}><td>${esc(jDay(rcmTDay(p.at)))}</td><td>${esc(rcmPayL(p))}${p.grp ? ' <span class="rcmg">مشترک</span>' : ''}</td><td>${p.part === 'p' ? 'پروتز' : 'جراحی'}</td><td class="tnum">${fa(Number(p.amount) || 0)}</td><td class="rcmnt">${esc(p.note || '')}</td></tr>`)
+  const rows = P.map(p => `<tr${p.st === 'bounce' ? ' class="bad"' : ''}><td>${esc(jDay(rcmTDay(p.at)))}</td><td>${esc(rcmPayL(p))}${p.grp && p.kind !== 'tr' ? ' <span class="rcmg">مشترک</span>' : ''}</td><td>${p.part === 'p' ? 'پروتز' : 'جراحی'}</td><td class="tnum">${fa(Number(p.amount) || 0)}</td><td class="rcmnt">${esc(p.note || '')}</td></tr>`)
     .concat(R.map(r => `<tr class="rf"><td>${esc(jDay(rcmTDay(r.at)))}</td><td>برگشت پول ${r.st === 'paid' ? '(پرداخت‌شده)' : '(باز)'}</td><td>—</td><td class="tnum">−${fa(Number(r.amount) || 0)}</td><td class="rcmnt">${esc(r.note || r.why || '')}</td></tr>`));
   const S = ses.map(ss => { const day = ss.jalali || jDay(rcmTDay(ss.at || ss.savedAt)), X = [];
     (ss.oth || []).forEach(o => { if (o && (o.t || o.amt)) X.push(`${esc(o.t || 'سایر')}: <b>${fa(rcmN(o.amt))}</b>`) });
@@ -16475,7 +16478,7 @@ const pcxCan = () => PCX_ROLES.includes(ROLE);
 const PCX_K = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
 const pcxTyped = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
 const pcxKindL = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAY_K[p.kind] || p.kind);
-const pcxAmt = v => (Number(v) < 0 ? '−' : '') + fa(Math.abs(Number(v) || 0));
+const pcxAmt = v => fa(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
 function pcxRowBtns(p) { if (!pcxCan() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';
   return `<button class="btn sm ghost" type="button" data-pcxed="${esc(p.id)}">اصلاح</button>` }
@@ -16489,8 +16492,8 @@ function pcxSection(j, r) { let h = '';
   if (pcxCan() && (cr || T.length)) h += `<div class="pcxbox"><b>انتقال بستانکاری</b>${cr ? `<p class="note">این پرونده ${money(cr)} بستانکار است؛ می‌شود آن را از پرونده‌ی دیگری (مثلاً برادر بیمار) کم کرد.</p><div class="btns"><button class="btn sm" type="button" data-pcxmv="${esc(j.id)}">انتقال بستانکاری به پرونده‌ی دیگر…</button></div>` : ''}
     ${T.map(p => `<div class="prow"><div><span class="amt">${pcxAmt(p.amount)}</span> <span class="note">${esc(pcxKindL(p))}</span><div class="meta">${esc(jd(p.at))} · ${esc(p.note || '')}</div></div><div class="acts"><button class="btn sm ghost" type="button" data-pcxundo="${esc(p.grp)}">برگرداندن انتقال</button></div></div>`).join('')}</div>`;
   const H = j.payHist || [], V = (j.pays || []).filter(p => p.st === 'del');
-  if (H.length) h += `<details class="pcxh"><summary>سابقه‌ی اصلاح و باطل کردن پرداخت‌ها (${fa(H.length)})</summary><div class="tblw"><table class="pcxt"><thead><tr><th>زمان</th><th>چه کسی</th><th>کار</th><th>قبل</th><th>بعد</th><th>دلیل</th></tr></thead><tbody>${H.slice().reverse().map(x => `<tr><td>${esc(jt(x.at))}</td><td>${esc(x.by || ROLE_LBL[x.role] || '')}</td><td>${esc(PCX_ACT[x.act] || x.act)}</td><td>${pcxSnap(x.old)}</td><td>${x.act === 'edit' ? pcxSnap(x.nw) : '—'}</td><td>${esc(x.reason || '')}</td></tr>`).join('')}</tbody></table></div></details>`;
-  if (V.length) h += `<details class="pcxh"><summary>پرداخت‌های باطل‌شده (${fa(V.length)})</summary>${V.map(p => `<div class="prow void"><div><span class="amt">${pcxAmt(p.amount)}</span> <span class="note">${esc(pcxKindL(p))}</span><div class="meta">${esc(jd(p.at))}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="acts"><span class="pill">باطل‌شده</span></div></div>`).join('')}</details>`;
+  if (H.length) h += `<details class="pcxh"><summary>سابقه‌ی اصلاح و باطل کردن پرداخت‌ها (${fa(H.length)})</summary><div class="tblw"><table class="pcxt"><thead><tr><th>زمان</th><th>چه کسی</th><th>کار</th><th>قبل</th><th>بعد</th><th>دلیل</th></tr></thead><tbody>${H.slice().reverse().map(x => `<tr><td data-l="زمان">${esc(jt(x.at))}</td><td data-l="چه کسی">${esc(x.by || ROLE_LBL[x.role] || '')}</td><td data-l="کار">${esc(PCX_ACT[x.act] || x.act)}</td><td data-l="قبل">${pcxSnap(x.old)}</td><td data-l="بعد">${x.act === 'edit' ? pcxSnap(x.nw) : '—'}</td><td data-l="دلیل">${esc(x.reason || '')}</td></tr>`).join('')}</tbody></table></div></details>`;
+  if (V.length) h += `<details class="pcxh"><summary>پرداخت‌های باطل‌شده (${fa(V.length)})</summary>${V.map(p => `<div class="prow void"><div><span class="amt">${fa(p.amount)}</span> <span class="note">${esc(pcxKindL(p))}</span><div class="meta">${esc(jd(p.at))}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="acts"><span class="pill">باطل‌شده</span></div></div>`).join('')}</details>`;
   return h }
 const PCX_ACT = { edit: 'اصلاح', del: 'باطل', ok: 'وصول', bounce: 'برگشت', wait: 'در انتظار' };
 function pcxSnap(s) { if (!s) return '—'; return esc([fa(s.amount || 0), PCX_K[s.kind] || s.kind, s.day ? jDay(s.day) : '', s.kind === 'chq' && s.due ? 'سررسید ' + jDay(s.due) : '', s.kind === 'chq' && s.no ? 'ش ' + faD(String(s.no)) : '', pcxTyped(s.note)].filter(Boolean).join(' · ')) }
