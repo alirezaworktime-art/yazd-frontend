@@ -4,7 +4,7 @@
 (function(){
 const XK=id=>'implantSurgOthX:'+id,LBL='سایر خدمات';
 const X=o=>o.x||(o.x={teeth:[],n:'',doc:''});
-const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());ASSTS().forEach(put);(SET.docs||[]).forEach(put)}catch(e){}return L};
+const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());SURG_ASSTS().forEach(put);clinicalNames(SET.docs).forEach(put)}catch(e){}return L};
 const rows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());
 const xTxt=x=>{const P=[];if(x&&x.teeth&&x.teeth.length)P.push('دندان '+toothTxt(x.teeth));if(x&&Number(x.n))P.push(fa(Number(x.n))+' عدد');if(x&&x.doc)P.push(x.doc);return P.join(' · ')};
 function rename(){try{const c=document.querySelector('#sgPick2 [data-m31oth]');if(c)c.firstChild.nodeValue=c.firstChild.nodeValue.replace('سایر درمان‌ها',LBL);const h=document.querySelector('#m31Oth .h2t');if(h)h.textContent=LBL;const s=document.querySelector('#m31Oth .sgdoc');if(s)s.textContent='کاری که انتظارش نبود یا در فهرست نیست';

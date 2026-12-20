@@ -39,7 +39,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* (8) GBR units per tooth of the sessions recorded before td2 (s.icnt['gn:UR4']; default 1) — td2 (surgery/td2-gbr.js): the surgery day now records only the session's totals */
 __fl_qty_1=true; /* qty layer 1 (folded into prosthesis/calc.js) is live from here */
 /* (5) surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
-const PL9D = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
+const PL9D = () => { const L = SURG_ASSTS(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
 /* sectionHTML, the three pl9 layers in one wrapper (run order kept): (5) keep the per-tooth doctors across a redraw (before + after the call),
    (9) anesthesia / sedation chips and prices (only x.id 'anes'); the old (8) GBR counter per tooth: replaced by td2 (surgery/td2-gbr.js) */
 { const _s = sectionHTML; sectionHTML = function (x) { try { if (SURG) { SURG.pl9st = SURG.pl9st || {}; if (SURG.st && SURG.st[x.id] && !SURG.pl9st[x.id]) SURG.pl9st[x.id] = Object.assign({}, SURG.st[x.id]) } } catch (e) { }

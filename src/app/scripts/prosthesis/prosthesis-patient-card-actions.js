@@ -48,7 +48,7 @@ function drawProsthesisCard(){const S=M61,b=$('m61Body');if(!S||!b)return;const 
   h+=`</div><div class="m61c"><div class="m61q">امروز <small>${S.wt.length?'برای '+esc(toothTxt(S.wt)):'دندانی انتخاب نشده'}</small></div><div class="chips">${renderProsthesisChips(M61W,S.work,'work')}</div>${S.work?`<div class="chips">${renderProsthesisChips(M61R,S.res,'res')}</div>`:''}
     <div class="chips">${renderProsthesisChips({none:'اتفاق خاصی نیفتاد',prob:'مشکل دیگر (پیچ، شکستگی، درد…)'},S.ev,'ev')}</div>${S.ev==='prob'?`<textarea id="m61prob" placeholder="مشکل">${esc(S.prob)}</textarea>`:''}
     <textarea id="m61note" placeholder="توضیح (اختیاری) — در پرونده و PDF ثبت می‌شود">${esc(S.note)}</textarea></div>
-    <div class="m61c"><div class="m61q">مرحله‌ی بعد</div>${renderProsthesisNextStep()}<div class="m61q">دستیار <small>اختیاری · پزشک: ${esc(USERNAME||'')}</small></div><div class="chips">${renderProsthesisChips(Object.fromEntries(ASSTS().filter(n=>n!=='پزشک کلینیک').map(n=>[n,esc(n)])),S.asst,'asst')}</div></div>`;
+    <div class="m61c"><div class="m61q">مرحله‌ی بعد</div>${renderProsthesisNextStep()}<div class="m61q">دستیار <small>اختیاری · پزشک: ${esc(USERNAME||'')}</small></div><div class="chips">${renderProsthesisChips(Object.fromEntries(SURG_ASSTS(S.asst).filter(n=>n!=='پزشک کلینیک').map(n=>[n,esc(n)])),S.asst,'asst')}</div></div>`;
   b.innerHTML=h}
 function prosthesisWorkLabel(w){return ({impr:'قالب‌گیری',rscr:'تست رزین',rabt:'تست اباتمنت',deliv:'تحویل روکش',other:'سایر'})[w]||w||''}
 function readProsthesisSheetFields(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.value;const p=$('m61prob');if(p)S.prob=p.value;const d=$('m61day');if(d){const v=parseJ(d.value);S.day=v||'';}}

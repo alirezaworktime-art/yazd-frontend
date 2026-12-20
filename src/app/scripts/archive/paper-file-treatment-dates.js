@@ -7,7 +7,7 @@ const ARCU='__unc';
 function arcMeta(id){const A=SURG.arc;A.meta=A.meta||{};if(!A.meta[id])A.meta[id]=Object.assign({dayJ:'',by:'',asst:''},A.last||{});return A.meta[id]}
 function arcSecHead(x){const m=arcMeta(x.id),solo=SOLO.includes(x.id);
   const who=solo?`<input class="arcsb" data-arcsb="${x.id}" list="dlSgDoc" placeholder="جراح *" value="${esc(m.by||'')}" aria-label="جراح ${esc(x.t)}">`
-    :`<select class="sgas" data-arcsa="${x.id}" aria-label="پزشک انجام‌دهنده ${esc(x.t)}"><option value="">پزشک انجام‌دهنده *</option>${ASSTS().map(n=>`<option value="${esc(n)}"${n===m.asst?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+    :`<select class="sgas" data-arcsa="${x.id}" aria-label="پزشک انجام‌دهنده ${esc(x.t)}"><option value="">پزشک انجام‌دهنده *</option>${SURG_ASSTS(m.asst).map(n=>`<option value="${esc(n)}"${n===m.asst?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
   return `<span class="arcsh"><input class="arcsd" data-arcsd="${x.id}" placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(m.dayJ||'')}" aria-label="تاریخ ${esc(x.t)}" autocomplete="off">${who}</span>`}
 /* asstSel: the arc5 layer (paper file → arcSecHead) is merged into surgery/form-render.js */
 function arcUncHTML(){const u=SURG.arc.unc||(SURG.arc.unc={n:'',dayJ:'',by:''});
