@@ -19,13 +19,17 @@ function apptCard(a,o={}){const n=dDiff(a.day,tDay()),st=a.st||'set',can=canAppt
       ${moreMenu((st==='set'&&can&&n<=0?`<button class="btn sm ghost" data-ast="noshow" data-aid="${esc(a.id)}" type="button">نیامد</button>`:'')
       +(st==='set'&&can?`<button class="btn sm ghost" data-aedit="${esc(a.id)}" type="button">جابه‌جایی / ویرایش</button><button class="btn sm ghost danger" data-ast="cancel" data-aid="${esc(a.id)}" type="button">لغو نوبت</button>`:'')
       +(st!=='set'&&can?`<button class="btn sm ghost" data-ast="set" data-aid="${esc(a.id)}" type="button">برگرداندن</button>`:'')
-      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:''))}</div></div>`;
+      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+(st==='set'?settleMenuItem(a.plan):''))}</div></div>`;
+  const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
   /* pl10: the remaining 30 % (option 3) shows on the impression appointment card for reception */
-  try { if (a && a.owe > 0 && a.kind === 'impr' && ROLE === 'staff' && a.plan && (a.st || 'set') === 'set' && h.indexOf('data-p4rest') < 0) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${fa(a.owe)} مانده)</button>`) } catch (e) { }
+  try { if (a && a.owe > 0 && a.kind === 'impr' && ROLE === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${fa(a.owe)} مانده)</button>`) } catch (e) { }
   /* chart-teeth §4: the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by chart-teeth's click listener) */
-  try { if (a && a.owe > 0 && a.oweP && ROLE === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && h.indexOf('data-p4rest') < 0)
+  try { if (a && a.owe > 0 && a.oweP && ROLE === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
   h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${fa(a.owe)} مانده)</button>`) } catch (e) { }
   return h}
+/* td3 #3 (owner, 2026-12-20): «تعیین تکلیف مالی» in the «بیشتر» menu of every reception card (tasks, appointments, «صف من», the queue, discharge,
+   settlement) and in the patient file header — all open the same sheet (data-p4rest) */
+function settleMenuItem(plan){return plan&&ROLE==='staff'?`<button class="btn sm ghost" type="button" data-p4rest="${esc(plan)}" data-settlemenu="1">تعیین تکلیف مالی</button>`:''}
 function moreMenu(h){return h?`<details class="more"><summary class="btn sm ghost">⋯ بیشتر</summary><div class="menu">${h}</div></details>`:''}
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('details.more');document.querySelectorAll('details.more[open]').forEach(x=>{if(x!==d)x.open=false});if(d&&e.target.closest('.menu'))setTimeout(()=>{d.open=false},0)});
 function renderCal(){const td=tDay(),cap=Number(SET.cap)||0,days=[...Array(7)].map((_,i)=>dAdd(CAL.start,i));

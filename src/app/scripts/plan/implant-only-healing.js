@@ -6,20 +6,24 @@
 const CL15_HP = () => num(((SET && SET.prices) || {}).io_heal && SET.prices.io_heal.price);
 function planImplantCount(S) { try { return ['imp', 'aox', 'ovd'].reduce((a, k) => a + (S && S[k] && SEC[k] ? qty(S[k], SEC[k]) : 0), 0) } catch (e) { return 0 } }
 /* the healing line of a plan view {s} (only on «فقط پایه ایمپلنت» plans): { n, p, amt } or null */
-function cl15Heal(r) { const S = r && r.s; if (!S || !S._io || !S.imp) return null; const ip = S.imp.ip || {};
-  const n0 = planImplantCount(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? num(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP();
+/* td3 #5 (owner, 2026-12-20): overdenture healings are a deposit too — a plan with overdenture bases shows the estimate by the number of those bases */
+function planOverdentureBases(S) { try { return S && S.ovd && SEC.ovd ? qty(S.ovd, SEC.ovd) : 0 } catch (e) { return 0 } }
+function cl15Heal(r) { const S = r && r.s; if (!S || !S.imp || !(S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
+  const n0 = S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? num(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP();
   return n ? { n, n0, p, amt: n * p } : null }
 function implantOnlyHealingAmount(r) { const h = cl15Heal(r); return h ? h.amt : 0 }
 /* surgery day: implants placed in the sessions × the plan's healing tariff */
-function surgeryHealingDepositAmount(rec, sessions) { const S = rec && rec.s; if (!S || !S._io || !S.imp) return 0; const ip = S.imp.ip || {}, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); if (!p) return 0;
-  let n = 0; (sessions || []).forEach(ss => { try { n += ss && ss.hl != null && ss.hl !== '' ? num(ss.hl) : planImplantCount(secFrom(ss.s || {})) } catch (e) { } }); return n * p } /* td1 #16: the healings closed that day (ses.hl); a session saved before it: its implants */
+/* td3: a session that recorded its healings (ses.hl, any patient: «فقط پایه» or overdenture bases) is charged that count; an older «فقط پایه» session
+   without it, its implants */
+function surgeryHealingDepositAmount(rec, sessions) { const S = rec && rec.s; if (!S || !S.imp || !(S._io || (sessions || []).some(ss => ss && ss.hl != null && ss.hl !== ''))) return 0; const ip = S.imp.ip || {}, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); if (!p) return 0;
+  let n = 0; (sessions || []).forEach(ss => { try { n += ss && ss.hl != null && ss.hl !== '' ? num(ss.hl) : planImplantCount(secFrom(ss.s || {})) * (S._io ? 1 : 0) } catch (e) { } }); return n * p } /* td1 #16: the healings closed that day (ses.hl); a session saved before it: its implants */
 /* the consultant's form: a line under the «فقط ایمپلنت» tag with the count and the amount per unit */
-function renderImplantOnlyHealingForm() { const old = $('cl15Heal'); if (!F || !F.h || !F.h.iOnly || !F.s || !F.s.imp || SURG) { if (old) old.remove(); return }
+function renderImplantOnlyHealingForm() { const old = $('cl15Heal'); if (!F || !F.h || !(F.h.iOnly || planOverdentureBases(F.s)) || !F.s || !F.s.imp || SURG) { if (old) old.remove(); return }
   const ip = F.s.imp.ip = F.s.imp.ip || {}; if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && CL15_HP()) ip.ioh = String(CL15_HP());
   const h = cl15Heal(F) || { n: planImplantCount(F.s), p: num(ip.ioh), amt: 0 }, ed = ROLE === 'consultant' || ROLE === 'manager';
-  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> = <b>${fa(h.amt || 0)}</b> تومان${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
+  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> <span class="cl15t">= <b>${fa(h.amt || 0)}</b> تومان</span>${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
   if (old) { if (!old.contains(document.activeElement)) old.outerHTML = html; else old.querySelector('b:last-of-type') && (old.querySelectorAll('b')[1].textContent = fa(h.amt || 0)); return }
-  const t = $('pl11Tag'); if (t) t.insertAdjacentHTML('afterend', html) }
+  const t = $('pl11Tag'), oc = !t && document.querySelector('#viewForm [data-sec="ovd"]'); if (t) t.insertAdjacentHTML('afterend', html); else if (oc) oc.insertAdjacentHTML('beforeend', html) } /* td3: an overdenture plan without the «فقط ...» tag: under the overdenture card */
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
   if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { renderImplantOnlyHealingForm() } catch (x) { } });});
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { renderImplantOnlyHealingForm() } catch (e) { console.error('cl15 heal', e) } return r } }

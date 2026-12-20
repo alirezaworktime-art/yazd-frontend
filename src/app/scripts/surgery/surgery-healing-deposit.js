@@ -1,20 +1,25 @@
 /* ---------- td1 #16 (owner, 2026-12-14): healing deposit of «فقط پایه ایمپلنت» patients
-   (1) surgery day: «تعداد هیلینگ بسته‌شده» (ses.hl; empty = the implants of this session closed with a healing); the surgery amount takes hl × the plan's
-       healing tariff (plan/cl15-healing.js surgeryHealingDepositAmount), so the patient pays it with the surgery difference;
+   (1) surgery day: the bases closed with a healing (ses.hl, ticked per base since td3); the surgery amount takes hl × the plan's
+       healing tariff (plan/implant-only-healing.js surgeryHealingDepositAmount), so the patient pays it with the surgery difference;
    (2) the patient file: «هیلینگ امانی» card — closed / returned / left, and «ثبت عودت هیلینگ» (reception, consultant, accountant, manager): the file's
        cost falls by the returned healings and what was paid for them becomes an open refund (server: surgery/196). ---------- */
+/* td3 (owner, 2026-12-20): the surgery day ticks, base by base, which ones were closed with a healing (surgery/surgery-day.js toggleBaseHealing); the
+   healing deposit is the ticked bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
+   healings are a deposit too). ses.hl = their number, ses.hlk = their teeth. */
 const td1HlOn = () => !!(SURG && SURG.rec && ((SURG.rec.h && SURG.rec.h.iOnly) || (SURG.rec.s && SURG.rec.s._io)));
-function suggestedHealingCount() { try { return Object.values(SURG.imp || {}).filter(m => m && (m.ht || 'heal') === 'heal').length } catch (e) { return 0 } }
-function surgeryHealingSessionFields() { if (!td1HlOn()) return {}; const i = $('sg_hl'), v = i ? String(i.value || '').trim() : ''; return { hl: v === '' ? suggestedHealingCount() : Math.max(0, Math.min(99, num(v))) } }
+function healingDepositBases() { if (!SURG) return []; const io = td1HlOn(); return impKeys().filter(o => io || o.id === 'ovd').map(o => o.k) }
+function closedHealingBases() { return healingDepositBases().filter(k => SURG.imp[k] && isHealingCover(SURG.imp[k].ht)) }
+function surgeryHealingSessionFields() { const B = healingDepositBases(); if (!B.length && !td1HlOn()) return {}; const K = closedHealingBases(); return { hl: K.length, hlk: K } }
 /* td2 (owner, 2026-12-17): the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
-   count says so clearly — the healings are then charged nothing */
+   summary says so clearly — the healings are then charged nothing */
 function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip) || {}; return (String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : 0) || CL15_HP() } catch (e) { return 0 } }
-function paintSurgeryHealingInput() { const w = $('sgHlW'), i = $('sg_hl'); if (!w || !i) return; w.hidden = !td1HlOn(); if (!w.hidden) i.placeholder = fa(suggestedHealingCount());
-  let m = $('td2HlW'); const need = !w.hidden && !td1HlP(); if (!need) { if (m) m.remove(); return }
+function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; const B = SURG ? healingDepositBases() : []; w.hidden = !B.length;
+  let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
+  const K = closedHealingBases(), p = td1HlP();
+  w.innerHTML = `<b>هیلینگ امانی</b>: ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${fa(p)} تومان · جمع <b>${fa(K.length * p)}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
+  if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
-{ const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { const i = $('sg_hl'); if (i) i.value = ''; paintSurgeryHealingInput() } catch (e) { } return r } }
-__onReady(()=>{document.addEventListener('click', e => { if (SURG && e.target.closest && e.target.closest('#sgSheet,#sgBody,[data-imp],[data-ht]')) setTimeout(() => { try { paintSurgeryHealingInput() } catch (x) { } }, 0) }, true);
-document.addEventListener('input', e => { if (e.target && e.target.id === 'sg_hl') { e.target.value = String(e.target.value).replace(/[^0-9۰-۹]/g, '').slice(0, 2); } });});
+{ const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { paintSurgeryHealingSummary() } catch (e) { } return r } }
 /* (2) the patient file */
 var TD1HL = {};
 const td1HlCan = () => ['staff', 'consultant', 'accountant', 'manager'].includes(ROLE);

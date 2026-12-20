@@ -19,7 +19,7 @@ function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   if(sg.finished&&sg.finishedAt)L.push('پایان جراحی: '+jt(sg.finishedAt));
   if(j.lost&&j.lost.at)L.push('تصمیم نگرفت ('+jt(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
   if(j.lost&&j.lost.closed)L.push('انصراف قطعی ('+jt(j.lost.closed)+')'+(j.lost.cr?': '+j.lost.cr:''));
-  if(h.ref)L.push('معرف: '+h.ref);if(h.note)L.push('یادداشت پذیرش: '+h.note);
+  if(h.ref)L.push('معرف: '+h.ref);{const n=String(((j.data||{}).note)||h.note||'').trim();if(n)L.push('توضیحات پذیرش: '+n)}/* td3 #4: the note is stored in data.note */
   if((j.files||[]).length)L.push('پیوست‌ها: '+fa(j.files.length)+' فایل ('+j.files.map(f=>ffCut(f.name||f.kind||'',25)).slice(0,6).join('، ')+(j.files.length>6?'، …':'')+')');
   return L}
 function ffPlanBlocksNP(r){const B=[];let plans=[PV(r,1)];if(r.alt&&r.alt.mode==='full'&&(r.sx||r.s2))plans=plans.concat((r.sx||[r.s2]).map((_,i)=>PV(r,i+2)));
