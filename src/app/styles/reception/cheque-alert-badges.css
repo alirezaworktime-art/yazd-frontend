@@ -1,0 +1,17 @@
+/* cl15 (owner, 2026-12-12) */
+/* #1 cheque alarm */
+.cl15cb{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:middle;background:#a3261b;color:#fff;border:1px solid #7f1d15}
+.cl15cqb{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1;font-weight:700}
+.btn.cl15u[aria-pressed="true"]{border-color:#a3261b;color:#a3261b}
+/* #10 per-section assistant on the surgery day */
+.cl15as .sgas{max-width:100%}
+.cl15as.cl15need .sgas{border-color:#c2410c;color:#c2410c}
+/* #15 repeated national id */
+#rcDup.cl15dup{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1;border-radius:10px;padding:6px 10px}
+#rc_nid.cl15bad{border-color:#a3261b;box-shadow:0 0 0 2px color-mix(in srgb,#a3261b 20%,transparent)}
+/* #14 healing */
+#cl15Heal{margin:8px 0}
+#cl15Heal{line-height:2.2}#cl15Heal input.cl15n,#cl15Heal input.cl15p{display:inline-block;vertical-align:middle;margin:2px 4px;min-height:36px;padding:4px 8px;text-align:center}
+#cl15Heal input.cl15n{width:4.5em}#cl15Heal input.cl15p{width:9.5em;max-width:45%}#cl15Heal .cl15t{white-space:nowrap}#cl15Heal .cl15w{display:block;color:var(--warn);font-size:.85rem;line-height:1.6}
+#cl15Heal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+#cl15Heal label.f{flex:1 1 140px;min-width:0}

@@ -1,0 +1,17 @@
+/* payment corrections, credit transfer, joint payments in the patient file «پرداخت‌ها» */
+.pcxbox{margin:12px 0;padding:10px 12px;border:1px solid var(--line,#e3e3e3);border-radius:10px;background:var(--card,#fff)}
+.pcxbox>b{display:block;margin-bottom:6px}
+.pcxbox .prow:last-child{border-bottom:0}
+.pcxj p{margin:4px 0;line-height:1.8;overflow-wrap:anywhere}
+.pcxask{margin:8px 0 4px;line-height:1.9}
+.pcxask .btns{margin-top:6px;flex-wrap:wrap}
+.pcxmk{color:#8a5a00;font-weight:600}
+.pcxh{margin:10px 0}
+.pcxh summary{cursor:pointer;font-weight:600;padding:4px 0}
+.pcxt{width:100%;border-collapse:collapse;font-size:13px}
+.pcxt th,.pcxt td{padding:5px 6px;border-bottom:1px solid var(--line,#eee);text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.prow.void .amt{text-decoration:line-through;opacity:.7}
+#pcxSheet .seg,#pmvSheet .seg{margin:8px 0}
+#pcxSheet .f.full,#pmvSheet .f.full{flex-basis:100%}
+.pcxt th,.pcxt td:nth-child(-n+3){white-space:nowrap}
+@media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}
