@@ -11,10 +11,12 @@ function pdfTableBlock(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.le
 /* the text block under the tables keeps only what the tables do not show (other-brand prepayment, cheque dates, guide, global discount) */
 
 /* receipts: the payments recorded in the file (archive PDF) or the deposit taken at the consultation */
-function pdfReceiptsRows(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&Number(p.amount)>0);const L=[];
-  if(P.length){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
+function pdfReceiptsRows(r){try{const P=(r.pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='tr'&&Number(p.amount)>0);const L=[];
+  const tr=(r.pays||[]).filter(p=>p&&p.st==='ok'&&p.kind==='tr').reduce((a,p)=>a+(Number(p.amount)||0),0);/* credit moved from / to another file (owner 2026-12-20): not money received */
+  if(P.length||tr){const sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);const dep=sum(p=>p.kind!=='chq'&&/بیعانه/.test(p.note||'')),cash=sum(p=>p.kind!=='chq'&&!/بیعانه/.test(p.note||'')),ok=sum(p=>p.kind==='chq'&&p.st==='ok'),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bn=sum(p=>p.kind==='chq'&&p.st==='bounce');
     if(dep)L.push('بیعانه: '+fa(dep)+' تومان');if(cash)L.push('نقد / کارتخوان / واریز: '+fa(cash)+' تومان');if(ok)L.push('چک‌های وصول‌شده: '+fa(ok)+' تومان');if(wait)L.push('چک‌های در جریان: '+fa(wait)+' تومان'+(()=>{const d=P.filter(p=>p.kind==='chq'&&p.st==='wait'&&p.due).map(p=>jDay(p.due));return d.length?' (سررسید: '+d.join('، ')+')':''})());if(bn)L.push('چک برگشتی: '+fa(bn)+' تومان');
-    L.push('جمع دریافتی: '+fa(dep+cash+ok)+' تومان'+(wait?' + '+fa(wait)+' چک در جریان':''))}
+    if(tr)L.push((tr>0?'انتقال از پرونده‌ی دیگر: ':'انتقال به پرونده‌ی دیگر: ')+fa(Math.abs(tr))+' تومان');
+    L.push('جمع دریافتی: '+fa(dep+cash+ok+tr)+' تومان'+(wait?' + '+fa(wait)+' چک در جریان':''))}
   else{const rcv=num((r.pay||{}).rcv);if(rcv>0)L.push('بیعانه‌ی روز مشاوره: '+fa(rcv)+' تومان'+((r.pay||{}).via?' ('+({cash:'اسکناس',pos:'کارتخوان',xfer:'کارت‌به‌کارت / واریز'})[r.pay.via]+')':''))}
   if(!L.length)return null;return textBlock('دریافتی‌ها از بیمار',L)}catch(e){return null}}
 /* fetchRecord (payments): merged into surgery/archive.js */
