@@ -115,9 +115,11 @@ function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,a
 const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||''])}catch(e){return ''}};
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
+/* td4 #11: a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
+function sgEditedUcv(){const e=[window.m43b,window.m42d].map(x=>x&&x.state().edit).find(x=>x&&x.id===SURG.id&&x.old);return e?(Number(e.old.ucv)?1:0):1}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
   if(!dr||dr.n!==SURG.prev.length){sgDraftDrop(SURG.id);return}
-  SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.ucv=dr.ucv===0?0:1;SURG.dirty=true;
+  SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.ucv=dr.ucv===0||dr.ucv===1?dr.ucv:sgEditedUcv();SURG.dirty=true;
   if(dr.pl9st)SURG.pl9st=dr.pl9st;if(dr.pl9b)SURG.pl9b=dr.pl9b;if(dr.m9pen)SURG.m9pen=dr.m9pen;if(Array.isArray(dr.os))SURG.openSecs=new Set(dr.os.filter(id=>SEC[id]));if(dr.pf)SURG.m31pf=true;if(dr.lc!=null)SURG.lastCat=dr.lc;
   if(dr.fin!==undefined){$('sg_fin').checked=!!dr.fin;SURG.dfin=true}if(dr.tmp!==undefined&&$('sg_tmp'))$('sg_tmp').checked=!!dr.tmp;
   if(SURG.uncT){$('sg_unc').checked=!!dr.uc;$('sgUncM').hidden=!dr.uc}document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.unc)===SURG.unc));
