@@ -1879,14 +1879,13 @@ tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
 .fx2dpy button[data-dpc]{color:var(--danger,#b42318)}
 /* ---------- m7: ---------- */
 #cpSheet .m7n{font-size:12px}
-/* ---------- m9: ---------- */
-.m9pen{position:sticky;top:calc(var(--abh,64px) + 4px);z-index:5;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.m9pen small{display:block;color:var(--muted);margin-bottom:6px}
-.m9pen .chip{border-width:2px}.m9pen .chip i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:5px;vertical-align:middle}
-.m9pen .chip[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface,#fff));color:var(--c);font-weight:700}
+/* ---------- surgery day: doctor per tooth / area («پزشک انجام‌دهنده» of each card) ---------- */
 button .m9d{position:absolute;top:-6px;inset-inline-start:-5px;min-width:15px;height:15px;padding:0 2px;border-radius:8px;background:var(--c);color:#fff;font-size:10px;line-height:15px;font-style:normal;font-weight:700;text-align:center;pointer-events:none}
 .t.m9w,.qd.m9w,.chip.m9w{position:relative;outline:2px solid var(--c);outline-offset:1px}
 .m9who{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.8}
+.m9hint{display:block;margin-top:2px;color:var(--c);font-weight:600}
+.cl15as .sgdl{display:inline-flex;align-items:center;gap:8px;margin:0}.cl15as .sgdl small{font-size:.72rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.cl15as .sgas{border-inline-start:4px solid var(--c)}
 /* ---------- m10: ---------- */
 .m10doc{margin:10px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}
 .m10doc>span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px}
@@ -3572,9 +3571,12 @@ const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].c
 const SURG_ASSTS=keep=>clinicalNames(ASSTS(),keep);
 const SOLO=['imp','ovd','aox','sub'];
 /* asstSel: base + arc5 (archive/arc5-paper-file-each-treatment.js: a paper file gets its date / performer head) + m9 (surgery/no-per-section-assistant-menu.js: no per-section menu on the surgery day) */
-/* cl15 #10 (owner, 2026-12-12): no «پزشک دستیار امروز» on the surgery day; every treatment section (not implants / All on X / overdenture /
-   subperiosteal) has its own assistant menu, chosen by the assistants, required on save. Paper files (SURG.arc) keep their old head. */
-function renderSurgerySectionAssistantSelect(x){const v=(SURG.sa||{})[x.id]||'';return `<span class="sgasw cl15as"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش (خالی = جراح)"><option value="">بدون دستیار (جراح)</option>${SURG_ASSTS(v).map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>دستیار: ${esc(n)}</option>`).join('')}</select></span>`}
+/* cl15 #10 (owner, 2026-12-12): no «پزشک دستیار امروز» on the surgery day; paper files (SURG.arc) keep their old head.
+   td4 (owner, 2026-12-21): every treatment card (not implants / All on X / overdenture / subperiosteal) has its «پزشک انجام‌دهنده» menu: on a card
+   with a chart it is the doctor a tap on the chart marks (several doctors per card; unmarked = the surgeon); on a card without one (e.g. anaesthesia)
+   it is the doctor of that service. GBR on the surgery day splits its counts per doctor inside the card (surgery-day-gbr-totals.js), so no menu there. */
+function renderSurgerySectionAssistantSelect(x){if(x.id==='gbr'&&!SURG.arc)return '';const v=(SURG.sa||{})[x.id]||'',sur=td1Surg(),cur=v||sur;
+  return `<span class="sgasw cl15as" style="--c:${m9Col(cur)}"><label class="sgdl"><small>پزشک انجام‌دهنده</small><select class="sgas" data-sgasst="${x.id}" title="پزشک را انتخاب کنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار همین کارت بزنید (بقیه با جراح)"><option value="">${esc(sur)} (جراح)</option>${SURG_ASSTS(v).filter(n=>n!==sur).map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label></span>`}
 function asstSel(x){if (x && m9On(x.id)) return renderSurgerySectionAssistantSelect(x);if(SURG&&SURG.arc)return arcSecHead(x);if(!SURG)return '';if(SOLO.includes(x.id))return `<span class="sgdoc">جراح: ${esc(SURG.arc?($('sg_by').value.trim()||'—'):SURGEON())}</span>`;if(!SURG.asst)return renderSurgerySectionAssistantSelect(x);const v=SURG.sa[x.id]||SURG.asst,v2=SURG.sa2[x.id];
   const opts=(cur,lbl)=>SURG_ASSTS(cur).map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${lbl}${esc(n)}</option>`).join('');
   return `<span class="sgasw"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش">${opts(v,'دستیار: ')}</select>${v2!==undefined?`<select class="sgas" data-sgasst2="${x.id}" title="دستیار دوم"><option value="">✕ حذف دستیار دوم</option>${opts(v2,'دستیار ۲: ')}</select>`:`<button type="button" class="sgadd" data-sga2="${x.id}" title="افزودن دستیار دوم">+</button>`}</span>`}
@@ -4680,9 +4682,7 @@ function reSec__1() { const r = reSec__0.apply(this, arguments); try { markSurge
 /* reSec layer 2 (was app/scripts/plan/brand-sum-display.js) */
 function reSec__2(){const r=reSec__1.apply(this,arguments);paintSectionBrandSums();return r}
 /* reSec layer 3 (was app/scripts/prosthesis/implant-only-plan-form.js) */
-function reSec__3(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
-/* reSec layer 4 (was app/scripts/surgery/surgery-doctor-chart-assignment.js) */
-function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) renderSurgeryDoctorBar() } catch (e) { } return r }
+function reSec(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEn(i.value);touch()}e.stopPropagation()}},true);
@@ -4820,14 +4820,14 @@ const SGDK=id=>'implantSurgDraft:'+id;
 const SGSIDE=id=>['implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>p+id);
 function sgDraftDrop(id){if(!id)return;[SGDK(id)].concat(SGSIDE(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
 /* what the sheet holds now (without the date): equal to the state right after opening = nothing to keep */
-function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,pl9st:SURG.pl9st||null,pl9b:SURG.pl9b||null,m9pen:SURG.m9pen||'',unc:SURG.unc,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('#viewSurg [data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value,fin:$('sg_fin').checked,tmp:!!($('sg_tmp')&&$('sg_tmp').checked),os:[...(SURG.openSecs||[])],pf:!!SURG.m31pf,lc:SURG.lastCat==null?null:SURG.lastCat}}
+function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,pl9st:SURG.pl9st||null,pl9b:SURG.pl9b||null,unc:SURG.unc,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('#viewSurg [data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value,fin:$('sg_fin').checked,tmp:!!($('sg_tmp')&&$('sg_tmp').checked),os:[...(SURG.openSecs||[])],pf:!!SURG.m31pf,lc:SURG.lastCat==null?null:SURG.lastCat}}
 const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||''])}catch(e){return ''}};
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
   if(!dr||dr.n!==SURG.prev.length){sgDraftDrop(SURG.id);return}
   SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.dirty=true;
-  if(dr.pl9st)SURG.pl9st=dr.pl9st;if(dr.pl9b)SURG.pl9b=dr.pl9b;if(dr.m9pen)SURG.m9pen=dr.m9pen;if(Array.isArray(dr.os))SURG.openSecs=new Set(dr.os.filter(id=>SEC[id]));if(dr.pf)SURG.m31pf=true;if(dr.lc!=null)SURG.lastCat=dr.lc;
+  if(dr.pl9st)SURG.pl9st=dr.pl9st;if(dr.pl9b)SURG.pl9b=dr.pl9b;if(Array.isArray(dr.os))SURG.openSecs=new Set(dr.os.filter(id=>SEC[id]));if(dr.pf)SURG.m31pf=true;if(dr.lc!=null)SURG.lastCat=dr.lc;
   if(dr.fin!==undefined){$('sg_fin').checked=!!dr.fin;SURG.dfin=true}if(dr.tmp!==undefined&&$('sg_tmp'))$('sg_tmp').checked=!!dr.tmp;
   if(SURG.uncT){$('sg_unc').checked=!!dr.uc;$('sgUncM').hidden=!dr.uc}document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.unc)===SURG.unc));
   document.querySelectorAll('[data-fu]').forEach(c=>c.checked=c.disabled||!(dr.off||[]).includes(c.dataset.fu));if(dr.by)$('sg_by').value=dr.by;renderAsst();
@@ -4920,14 +4920,14 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   m.textContent='';
   const imp={};sel.forEach(k=>imp[k]=SURG.imp[k]);
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
-  const usedX=SECTIONS.filter(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SOLO.includes(x.id))return;if(SURG.sa[x.id]&&SURG.sa[x.id]!==SURG.asst)sa[x.id]=SURG.sa[x.id];if(SURG.sa2[x.id])sa2[x.id]=SURG.sa2[x.id]});
+  const usedX=SECTIONS.filter(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SOLO.includes(x.id))return;if(SURG.sa[x.id]&&SURG.sa[x.id]!==SURG.asst&&(SURG.arc||!p5Units(SURG.s[x.id]).length))sa[x.id]=SURG.sa[x.id];/* td4: a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(SURG.sa2[x.id])sa2[x.id]=SURG.sa2[x.id]});
   const unc=$('sg_unc').checked?SURG.unc:0;
   const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),note:'',s:secDoc(SURG.s),imp,...(sel.some(k=>SURG.imp[k]&&SURG.imp[k].rs==='redo')?{rh:1}:{})/* re-implant: the surgery of that tooth at half tariff (finance/treatment-flow-exceptions.js reimplantHalfAdj) */};
   const fin=$('sg_fin').checked,all=SURG.prev.concat([ses]);
   const left=fin?secLines(remainingS(SURG.plan,all)):[];
   SGP={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
-  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+surgeryAssistantWarningHtml(ses)+
+  $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},SURG.sa,sa)}))/* td4: a doctor picked in a card with none of his teeth / areas marked */+
     `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:SURG.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${fa(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${esc(impTxt(SURG.imp[k]))}</li>`).join('')}</ul>`:'')+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[(unc===4?'چهار':'سه')+' ماه بعد: آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
@@ -4996,7 +4996,7 @@ function surgBlocks(sg){const blocks=[];
     const S0=secFrom(ss.s||{}),ll=SECTIONS.filter(x=>rowUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SOLO.includes(x.id)?(ss.by||SURGEON()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,secDesc(S0,x)||'—',(SOLO.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
     blocks.push(textBlock('کارهای انجام‌شده',[]));blocks.push(impTable(ll.length?ll:[['—','—','—']],[['کار',0.3],['شرح',0.4],['پزشک انجام‌دهنده',0.3]]));
     const rows=impRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(impTable(rows))}
-    const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(SEC[id])o.push('دستیار '+SEC[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(SEC[id])o.push('دستیار دوم '+SEC[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(SEC[id])o.push('تفکیک '+SEC[id].t+': '+surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),SEC[id]))});if(o.length)blocks.push(textBlock('',o))});
+    const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(SEC[id])o.push('پزشک انجام‌دهنده '+SEC[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(SEC[id])o.push('دستیار دوم '+SEC[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(SEC[id])o.push('تفکیک '+SEC[id].t+': '+surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),SEC[id]))});if(o.length)blocks.push(textBlock('',o))});
   if(sg.finished)blocks.push(textBlock('',['درمان جراحی به پایان رسید.']));
   /* m31: «سایر درمان‌ها» of every session */
   try{const L=[];((sg||{}).sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach(o=>L.push(`جلسه‌ی ${fa(ss.n||0)}: ${o.t}${o.amt?' — '+fa(o.amt)+' تومان':''}`)));if(L.length&&Array.isArray(blocks))blocks.push(textBlock('سایر درمان‌ها',L))}catch(e){}
@@ -5029,7 +5029,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.srep||t.dataset.scard||t.dataset.settle){const id=t.dataset.srep||t.dataset.scard||t.dataset.settle;t.disabled=true;
     try{const o=await surgRecord(id);if(t.dataset.settle)openDone(o.r,o.sg,true);else await surgDownload(t.dataset.scard?'card':'rep',o.r,o.sg)}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}});
 document.addEventListener('change',e=>{if(SURG&&e.target.dataset&&e.target.dataset.sgasst2){const id=e.target.dataset.sgasst2;if(!e.target.value)delete SURG.sa2[id];else SURG.sa2[id]=e.target.value;if(!e.target.value)reSec(id);return}
-  if(SURG&&e.target.dataset&&e.target.dataset.sgasst){const id=e.target.dataset.sgasst;if(!e.target.value||e.target.value===SURG.asst)delete SURG.sa[id];else SURG.sa[id]=e.target.value;try{if(!SURG.arc)reSec(id)}catch(x){}return}
+  if(SURG&&e.target.dataset&&e.target.dataset.sgasst){const id=e.target.dataset.sgasst;if(!e.target.value||e.target.value===SURG.asst||(!SURG.arc&&e.target.value===td1Surg()))delete SURG.sa[id];/* td4: the card's «پزشک انجام‌دهنده»; the surgeon = no mark */else SURG.sa[id]=e.target.value;try{if(!SURG.arc)reSec(id)}catch(x){}return}
   if(SURG&&e.target.id==='sg_unc'){SURG.uncT=true;$('sgUncM').hidden=!e.target.checked;return}});
 document.addEventListener('change',e=>{if(e.target.id==='imp_dS'&&e.target.value!=='__')setTimeout(impSync,0);if(e.target.id==='in_dS'&&e.target.value!=='__')setTimeout(invNewSync,0)});
 document.addEventListener('change',e=>{if(['imp_dS','imp_lS'].includes(e.target.id))impStock();if(e.target.id==='imp_cat'){impSync();return}
@@ -8790,9 +8790,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- pa5: assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
 const P5={teeth:[],unc:[],imp:{},plan:'',kind:''};
 const p5Units=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
-function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
+function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',q1:'بالا راست',q2:'بالا چپ',q4:'پایین راست',q3:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live SURG */
-function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit without a «قلم پزشک» mark is the surgeon's (server: surgery/024) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
+function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit not marked for another doctor is the surgeon's (server: surgery/assistant-per-tooth.js) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
 function surgeryUnitDoctorsTextBase(ses,x){const w=p5Who(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>surgeryUnitLabel(x,k)).join('، ')).join(' — ')}
 /* surgeryUnitDoctorsText layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function surgeryUnitDoctorsText(ses, x) { try { const g = x && x.id === 'gbr' && ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), N = {};
@@ -8801,8 +8801,10 @@ function surgeryUnitDoctorsText(ses, x) { try { const g = x && x.id === 'gbr' &&
 /* surgery form, per-tooth doctor row. renderSurgeryDoctorSplit: the pa5 base was replaced by pl9 (consultant/pl9-implant-pontic-never-same.js, (5) doctor per tooth)
    and wrapped by m9 (surgery/no-per-section-assistant-menu.js: on the surgery day, sections m9On() shows one short line «کدام پزشک کدام دندان» instead) */
 function renderSurgeryDoctorSplit(x) {
-  if (x && m9On(x.id)) { const U = p5Units(SURG.s[x.id]); if (!U.length) return ''; const w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(surgeryUnitLabel(x, k)) });
-  return `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}</div>` }
+  if (x && m9On(x.id)) { if (x.kind === 'none' || x.id === 'gbr') return ''; const U = p5Units(SURG.s[x.id]), pen = surgerySectionPen(x.id), w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(surgeryUnitLabel(x, k)) });
+    /* td4: the card's legend — who did which tooth/area; with another doctor picked in the menu and none of his units marked yet, one line says what to do */
+    const hint = pen !== m9A1(x.id) && !w[pen] ? `<small class="m9hint" style="--c:${m9Col(pen)}">دندان‌ها/ناحیه‌هایی را که <b>${esc(pen)}</b> انجام داد روی نمودار همین کارت بزنید؛ بقیه با جراح.</small>` : '';
+    return U.length || hint ? `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}${hint}</div>` : '' }
   if (!SURG || SURG.arc || SOLO.includes(x.id)) return ''; const s = SURG.s[x.id], U = p5Units(s); if (U.length < 2) return '';
   const a1 = SURG.sa[x.id] || SURG.asst || '', st = (SURG.pl9st || {})[x.id] || {}, B = (SURG.pl9b || {})[x.id] || '';
   return `<div class="p5split pl9pt"><small>پزشک هر دندان: اول پزشک را بزنید، بعد دندان‌هایی که انجام داد (بقیه: ${esc(a1 || 'دستیار این بخش')})</small><div class="chips pl9dr">${PL9D().map(n => `<button type="button" class="chip" data-pl9b="${esc(x.id)}" data-n="${esc(n)}" aria-pressed="${B === n}">${esc(n)}</button>`).join('')}</div>
@@ -13673,47 +13675,40 @@ function chqDoc(list) {
 .pg{position:relative;width:175mm;height:80mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}</style></head><body>${pages.join('')}</body></html>`
 }
 </script>
-<script>/* ---------- m9: (1) VIP/GBR/CGF quadrants and sinus «راست/چپ» back to the chart's view: patient's right on the LEFT of the screen (q1 reverted) · (2) surgery day «قلم پزشک»: one doctor row at the top of the treatments, tap the doctor, then tap teeth/areas on the chart → that unit is his/hers (badge with his initial); the per-section assistant menu, «+» second assistant and the separate «پزشک هر دندان» row are gone. Implants / All on X / overdenture / subperiosteal stay with the surgeon ---------- */
+<script>/* ---------- surgery day «پزشک انجام‌دهنده» (td4, owner 2026-12-21; was m9's «قلم پزشک» row on top): every treatment card has its own doctor menu; pick a doctor, then tap the teeth/areas he/she did on that card's chart → those units are his/hers (badge with the initial, colour per doctor); switch the menu to mark another doctor's units. Unmarked units = the surgeon. Implants / All on X / overdenture / subperiosteal stay with the surgeon. Also: VIP/GBR/CGF quadrants and sinus «راست/چپ» in the chart's view: patient's right on the LEFT of the screen ---------- */
 const M9C = ['#0f766e', '#b45309', '#7c3aed', '#be123c', '#1d4ed8', '#4d7c0f', '#0e7490'];
 const m9Docs = () => PL9D();
 const m9Col = n => { const i = m9Docs().indexOf(n); return M9C[(i < 0 ? 6 : i) % M9C.length] };
 const m9Ini = n => (String(n || '').replace(/^(دکتر|د\.)\s*/, '').trim()[0] || '?');
 const m9On = id => !!(SURG && !SURG.arc && !SOLO.includes(id) && SEC[id]);
-const m9A1 = id => td1Surg(); /* td1 (owner, 2026-12-14): a unit without a «قلم پزشک» mark is the surgeon's (session pv 2), whoever assisted */
+const m9A1 = id => td1Surg(); /* td1 (owner, 2026-12-14): a unit without a doctor mark is the surgeon's (session pv 2), whoever assisted */
 const m9Who = (id, k) => (((SURG.pl9st || {})[id] || {})[k]) || m9A1(id);
-const m9Pen = () => SURG.m9pen || SURG.asst || '';
+/* the doctor a tap on this card's chart marks: the card's «پزشک انجام‌دهنده» menu (SURG.sa[id]); empty = the surgeon */
+const surgerySectionPen = id => ((SURG && SURG.sa) || {})[id] || m9A1(id);
 function setSurgerySectionDoctor(id, k, who) { const a1 = m9A1(id); SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; SURG.st = SURG.st || {}; SURG.st[id] = m }
 const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
-/* no per-section assistant menu / «+» on the surgery day: merged into asstSel (surgery/form-render.js) */
-/* the separate «پزشک هر دندان» row → one short line «کدام پزشک کدام دندان»: merged into renderSurgeryDoctorSplit (surgery/pa5-assistant-per-tooth-non.js) */
+/* the card's doctor menu: renderSurgerySectionAssistantSelect (surgery/plan-form-render.js); the short legend «کدام پزشک کدام دندان» inside the card: renderSurgeryDoctorSplit (surgery/assistant-per-tooth.js) */
 /* badge on every chosen tooth / area */
 { const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (!x || !m9On(x.id)) return h;
   h = h.replace(/(<button\b[^>]*>)([\s\S]*?)(<\/button>)/g, (m, o, inner, c) => { const sid = /data-(?:sid|isid)="([^"]+)"/.exec(o), k = /data-(?:k|ik)="([^"]+)"/.exec(o); if (!sid || !k || sid[1] !== x.id || !/aria-pressed="true"/.test(o) || / disabled[\s>=]/.test(o)) return m;
     const n = m9Who(x.id, k[1]); if (!n) return m; const col = m9Col(n); return o.replace(/class="/, 'class="m9w ').replace(/^<button\b/, `<button style="--c:${col}"`).replace(/title="[^"]*"/, '') .replace(/>$/, ` title="${esc(n)}">`) + inner + `<i class="m9d">${esc(m9Ini(n))}</i>` + c }) } catch (e) { } return h } }
-/* the pen row on top of the open treatments */
-function renderSurgeryDoctorBar() { const box = $('surgSecs'); if (!box || !SURG) return; const old = $('m9Pen'); if (old) old.remove(); if (SURG.arc) return; /* cl15 #10: shown without «پزشک دستیار امروز» too */
-  const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id) && x.id !== 'gbr'); /* td2: GBR has its own «چند تا با کدام پزشک» */ if (!any) return; const p = m9Pen();
-  box.insertAdjacentHTML('afterbegin', `<div class="m9pen" id="m9Pen"><small>قلم پزشک: پزشک را بزنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار بزنید (پیش‌فرض: ${esc(SURG.asst || 'دستیار همان بخش')})</small><div class="chips">${m9Docs().map(n => `<button type="button" class="chip" data-m9pen="${esc(n)}" style="--c:${m9Col(n)}" aria-pressed="${n === p}"><i></i>${esc(n)}</button>`).join('')}</div></div>`) }
-{ const _r = renderSurg; renderSurg = function () { const r = _r.apply(this, arguments); try { renderSurgeryDoctorBar() } catch (e) { } return r } }
-
 __onReady(()=>{document.addEventListener('click', e => { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
-  if (t.dataset.m9pen) { e.preventDefault(); e.stopImmediatePropagation(); SURG.m9pen = t.dataset.m9pen; document.querySelectorAll('[data-m9pen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m9pen === SURG.m9pen))); return }
-  if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;
+  if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = surgerySectionPen(id);
   if (m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); setSurgerySectionDoctor(id, k, pen); SURG.dirty = true; reSec(id); return }
   setTimeout(() => { try { if (!SURG) return; if (m9Sel(id, k)) setSurgerySectionDoctor(id, k, pen); else setSurgerySectionDoctor(id, k, ''); reSec(id) } catch (x) { } }, 0) }, true);});
 </script>
-<script>/* ---------- m10: full-flow check fixes (owner, 2026-11-11) — (1) surgery «قلم پزشک»: tapping a tooth already chosen (e.g. from the plan) with another doctor's pen now gives it to that doctor instead of dropping it · (2) cheques printed from «تعیین تکلیف مالی» carry the chosen «در وجه» · (3) first cheque date defaults to one month from today; the lab work-order sheet takes the file number · (4) «تعیین تکلیف مالی پروتز» on try-in / delivery appointment cards · (5) «پزشک این جلسه» in every prosthesis session (share goes to him/her; default = last pick) · (6) prosthesis sections («فقط روکش»، «روکش موقت») are not pre-ticked on the surgery day ---------- */
+<script>/* ---------- m10: full-flow check fixes (owner, 2026-11-11) — (1) surgery card doctor («پزشک انجام‌دهنده»): tapping a tooth already chosen (e.g. from the plan) with another doctor picked now gives it to that doctor instead of dropping it · (2) cheques printed from «تعیین تکلیف مالی» carry the chosen «در وجه» · (3) first cheque date defaults to one month from today; the lab work-order sheet takes the file number · (4) «تعیین تکلیف مالی پروتز» on try-in / delivery appointment cards · (5) «پزشک این جلسه» in every prosthesis session (share goes to him/her; default = last pick) · (6) prosthesis sections («فقط روکش»، «روکش موقت») are not pre-ticked on the surgery day ---------- */
 /* 1 — chart teeth toggle on pointerdown (drag-select), so the pen works there too */
 let M10SW = null;
 const m10Pt = e => { const t = e.target.closest && e.target.closest('#surgSecs .chart .t[data-sid]'); if (!t || t.disabled) return null; const id = t.dataset.sid, k = t.dataset.k; return (id && k && m9On(id)) ? { t, id, k } : null };
-__onReady(()=>{window.addEventListener('pointerdown', e => { try { if (!SURG || e.button > 0) return; const o = m10Pt(e); if (!o) return; const pen = m9Pen(); if (!pen) return;
+__onReady(()=>{window.addEventListener('pointerdown', e => { try { if (!SURG || e.button > 0) return; const o = m10Pt(e); if (!o) return; const pen = surgerySectionPen(o.id);
   if (m9Sel(o.id, o.k) && m9Who(o.id, o.k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); M10SW = { t: o.t, at: Date.now() }; setSurgerySectionDoctor(o.id, o.k, pen); SURG.dirty = true; reSec(o.id) } } catch (x) { } }, true);
-['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { try { if (!SURG || typeof DRAG === 'undefined' || !DRAG || !m9On(DRAG.sid)) return; const id = DRAG.sid, P = (DRAG.path || []).slice(), pen = m9Pen(); if (!pen || !P.length) return;
+['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { try { if (!SURG || typeof DRAG === 'undefined' || !DRAG || !m9On(DRAG.sid)) return; const id = DRAG.sid, P = (DRAG.path || []).slice(), pen = surgerySectionPen(id); if (!P.length) return;
   setTimeout(() => { try { P.forEach(k => setSurgerySectionDoctor(id, k, m9Sel(id, k) ? pen : '')); reSec(id) } catch (x) { } }, 0) } catch (x) { } }, true));
 window.addEventListener('click', e => { try { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (M10SW && Date.now() - M10SW.at < 900 && (t === M10SW.t || (t.dataset.sid && t.dataset.sid === M10SW.t.dataset.sid && t.dataset.k === M10SW.t.dataset.k))) { e.preventDefault(); e.stopImmediatePropagation(); M10SW = null; return }
-  if (t.dataset.m9pen !== undefined || t.disabled || !t.closest('#surgSecs')) return;
-  const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;
+  if (t.disabled || !t.closest('#surgSecs')) return;
+  const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = surgerySectionPen(id);
   if (t.dataset.isid && m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); setSurgerySectionDoctor(id, k, pen); SURG.dirty = true; reSec(id) } } catch (x) { } }, true);});
 /* 2 — selectedPaymentPayee is read by chqDoc (m8) */
 function selectedPaymentPayee() { if (!PC || !PC.payee) return ''; if (PC.payee !== '*') return PC.payee; const i = document.querySelector('#pcSheet input.q10other'); return i ? i.value.trim() : '' }
@@ -17106,21 +17101,22 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   t.disabled = true; try { await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { surgDrop: 'حذف جلسه‌ی تکراری جراحی (مدیر)' }) } catch (e) { }
-/* (3) item 8: a session with an assistant doctor but no unit of theirs (no «قلم پزشک» mark) is booked to the surgeon in
+/* (3) item 8: a doctor picked in a card's «پزشک انجام‌دهنده» but with no tooth / area of theirs marked: that work is booked to the surgeon in
    accounting — said in the review before recording it (implants, All on X, overdenture and subperiosteal always stay with the surgeon) */
 function _baseSurgeryAssistantMissing(ses) { try { if (!ses) return ''; const S = ses.s || {}, by = ses.by || '';
-  const A = new Set(); if (ses.asst) A.add(ses.asst); Object.entries(ses.sa || {}).forEach(([id, v]) => { const x = S[id]; if (v && x && !SOLO.includes(id) && (((x.sel || []).length) || ((x.isel || []).length))) A.add(v) });
-  A.delete(by); A.delete('پزشک کلینیک'); if (!A.size) return '';
-  const used = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(v => used.add(v)));
-  return [...A].filter(a => !used.has(a)).join('، ') } catch (e) { return '' } }
+  const used = new Set(), skip = n => !n || n === by || n === 'پزشک کلینیک'; Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(v => used.add(v)));
+  const A = new Set(); if (ses.asst && !skip(ses.asst) && !used.has(ses.asst)) A.add(ses.asst);
+  /* td4: each card on its own — the doctor picked in a card with units must have some of that card's units marked */
+  Object.entries(ses.sa || {}).forEach(([id, v]) => { const x = S[id]; if (skip(v) || !x || SOLO.includes(id) || !p5Units(x).length) return; if (!Object.values((ses.st || {})[id] || {}).includes(v)) A.add(v) });
+  return [...A].join('، ') } catch (e) { return '' } }
 /* surgeryAssistantMissingWork layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function surgeryAssistantMissingWork(ses) { let a = _baseSurgeryAssistantMissing.apply(this, arguments); try { const g = ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), used = new Set(Object.keys(f.by).concat(Object.keys(f.sby)));
   const pen = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(n => pen.add(n)));
   const L = a ? String(a).split('، ') : [], v = (ses.sa || {}).gbr || ses.asst || ''; if (v && v !== ses.by && v !== 'پزشک کلینیک' && !used.has(v) && !pen.has(v) && !L.includes(v)) L.push(v); a = L.filter(n => n && !used.has(n)).join('، ') } } catch (e) { } return a }
-function surgeryAssistantWarningHtml(ses) { const a = surgeryAssistantMissingWork(ses); return a ? `<p class="msg warn td1aw">⚠ برای پزشک دستیار «${esc(a)}» هیچ کاری با «قلم پزشک» زده نشده است؛ کارهای بدون قلم در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر دستیار کاری انجام داده، «برگشت» را بزنید و با قلم پزشک دندان‌های او را بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
+function surgeryAssistantWarningHtml(ses) { const a = surgeryAssistantMissingWork(ses); return a ? `<p class="msg warn td1aw">⚠ برای «${esc(a)}» هیچ دندان یا ناحیه‌ای علامت نخورده است؛ کارهای بی‌علامت در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر او کاری انجام داده، «برگشت» را بزنید، در همان کارت او را در «پزشک انجام‌دهنده» انتخاب کنید و دندان‌ها/ناحیه‌هایش را روی نمودار بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
 /* (4) item 8, the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
-  l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که با «قلم پزشک» زده شده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
+  l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که در کارت آن درمان («پزشک انجام‌دهنده») برایش علامت خورده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1Rs'); if (!t || t.disabled) return; e.preventDefault(); t.disabled = true;
   try { const d = await api('td1Reshare', { op: 'dry' }, { timeout: 120000 });
     if (!d.change) { alertMsg(`همه‌ی ${fa(d.days)} روز جراحی درست است؛ تغییری لازم نیست.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و باید حسابدار خودش بررسی کند.` : '')); return }

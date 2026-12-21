@@ -181,9 +181,7 @@ function reSec__1() { const r = reSec__0.apply(this, arguments); try { markSurge
 /* reSec layer 2 (was app/scripts/plan/brand-sum-display.js) */
 function reSec__2(){const r=reSec__1.apply(this,arguments);paintSectionBrandSums();return r}
 /* reSec layer 3 (was app/scripts/prosthesis/implant-only-plan-form.js) */
-function reSec__3(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
-/* reSec layer 4 (was app/scripts/surgery/surgery-doctor-chart-assignment.js) */
-function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) renderSurgeryDoctorBar() } catch (e) { } return r }
+function reSec(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEn(i.value);touch()}e.stopPropagation()}},true);

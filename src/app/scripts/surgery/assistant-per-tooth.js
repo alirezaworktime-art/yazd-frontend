@@ -1,9 +1,9 @@
 /* ---------- pa5: assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
 const P5={teeth:[],unc:[],imp:{},plan:'',kind:''};
 const p5Units=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
-function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
+function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',q1:'بالا راست',q2:'بالا چپ',q4:'پایین راست',q3:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live SURG */
-function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit without a «قلم پزشک» mark is the surgeon's (server: surgery/024) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
+function p5Who(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SOLO.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||SURGEON()/* td2: nobody named = the default surgeon; td1: a unit not marked for another doctor is the surgeon's (server: surgery/assistant-per-tooth.js) */,st=(ses.st||{})[id]||{},out={};p5Units(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
 function surgeryUnitDoctorsTextBase(ses,x){const w=p5Who(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>surgeryUnitLabel(x,k)).join('، ')).join(' — ')}
 /* surgeryUnitDoctorsText layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function surgeryUnitDoctorsText(ses, x) { try { const g = x && x.id === 'gbr' && ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), N = {};
@@ -12,8 +12,10 @@ function surgeryUnitDoctorsText(ses, x) { try { const g = x && x.id === 'gbr' &&
 /* surgery form, per-tooth doctor row. renderSurgeryDoctorSplit: the pa5 base was replaced by pl9 (consultant/pl9-implant-pontic-never-same.js, (5) doctor per tooth)
    and wrapped by m9 (surgery/no-per-section-assistant-menu.js: on the surgery day, sections m9On() shows one short line «کدام پزشک کدام دندان» instead) */
 function renderSurgeryDoctorSplit(x) {
-  if (x && m9On(x.id)) { const U = p5Units(SURG.s[x.id]); if (!U.length) return ''; const w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(surgeryUnitLabel(x, k)) });
-  return `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}</div>` }
+  if (x && m9On(x.id)) { if (x.kind === 'none' || x.id === 'gbr') return ''; const U = p5Units(SURG.s[x.id]), pen = surgerySectionPen(x.id), w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(surgeryUnitLabel(x, k)) });
+    /* td4: the card's legend — who did which tooth/area; with another doctor picked in the menu and none of his units marked yet, one line says what to do */
+    const hint = pen !== m9A1(x.id) && !w[pen] ? `<small class="m9hint" style="--c:${m9Col(pen)}">دندان‌ها/ناحیه‌هایی را که <b>${esc(pen)}</b> انجام داد روی نمودار همین کارت بزنید؛ بقیه با جراح.</small>` : '';
+    return U.length || hint ? `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}${hint}</div>` : '' }
   if (!SURG || SURG.arc || SOLO.includes(x.id)) return ''; const s = SURG.s[x.id], U = p5Units(s); if (U.length < 2) return '';
   const a1 = SURG.sa[x.id] || SURG.asst || '', st = (SURG.pl9st || {})[x.id] || {}, B = (SURG.pl9b || {})[x.id] || '';
   return `<div class="p5split pl9pt"><small>پزشک هر دندان: اول پزشک را بزنید، بعد دندان‌هایی که انجام داد (بقیه: ${esc(a1 || 'دستیار این بخش')})</small><div class="chips pl9dr">${PL9D().map(n => `<button type="button" class="chip" data-pl9b="${esc(x.id)}" data-n="${esc(n)}" aria-pressed="${B === n}">${esc(n)}</button>`).join('')}</div>
