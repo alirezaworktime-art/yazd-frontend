@@ -37,6 +37,7 @@ async function buildPDF(r,meta){
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
   try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}

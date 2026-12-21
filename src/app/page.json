@@ -1538,6 +1538,12 @@
    "raw": "</script>\n<script>"
   },
   {
+   "file": "app/scripts/pdf/anesthesia-instructions.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
    "file": "app/scripts/consultant/consent-forms.js"
   },
   {

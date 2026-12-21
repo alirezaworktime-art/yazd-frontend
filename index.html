@@ -1870,6 +1870,8 @@ body[data-role="manager"] #viewInv [data-iseg]:not([data-iseg="rep"]):not([data-
 .m3fp input{max-width:220px}
 /* ---------- m4: ---------- */
 #m4Sh{z-index:40}#m4Sh .m4in{max-width:460px}
+/* the question is short: its buttons sit right under the text, without the sticky bar shadow; no empty message line */
+#m4Sh .m4in>.btns:last-child{position:static;box-shadow:none}#m4Sh #m4Msg:empty{display:none}
 /* ---------- m5: ---------- */
 .m5bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.m5bar .f{min-width:220px}
 tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
@@ -3096,6 +3098,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
       <button type="button" class="outb" data-out="book"><b>پذیرفت؛ نوبت روزهای بعد</b><small>ثبت نهایی طرح و رفتن به صف نوبت‌دهی پذیرش</small></button>
       <button type="button" class="outb" data-out="today"><b>پذیرفت؛ جراحی همین امروز</b><small>ثبت نهایی و نوبت امروز با عنوان «جراحی خارج نوبت»</small></button>
       <button type="button" class="outb" data-out="think"><b>می‌خواهد فکر کند</b><small>به «پیگیری‌ها»ی پذیرش می‌رود تا روزهای بعد تماس بگیرند</small></button>
+      <button type="button" class="outb" data-out="other"><b>سایر</b><small>متن را می‌نویسید؛ به «پیگیری‌ها»ی پذیرش می‌رود</small></button>
       <button type="button" class="outb bad" data-out="lost"><b>پشیمان شد و رفت</b><small>انصراف بیمار ثبت می‌شود</small></button>
     </div>
     <div class="btns"><button class="btn ghost" id="outClose" type="button">بستن</button></div>
@@ -3105,8 +3108,8 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
   <div class="in">
     <h3 id="unTitle">بیمار هنوز تصمیم نگرفته</h3>
     <p class="note" id="unNote">طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری طرح‌های تأییدنشده» یادآوری می‌شود تا با بیمار تماس بگیرید.</p>
-    <div class="grp"><span>دلیل اصلی</span><div class="chips" id="unWhy"></div></div>
-    <label class="f">توضیح (اختیاری)<input id="un_note" placeholder="مثلاً: بعد از عید تماس بگیریم"></label>
+    <div class="grp" id="unWhyG"><span>دلیل اصلی</span><div class="chips" id="unWhy"></div></div>
+    <label class="f"><span id="unNoteL">توضیح (اختیاری)</span><input id="un_note" placeholder="مثلاً: بعد از عید تماس بگیریم" maxlength="500"></label>
     <label class="f" id="fx3QW" hidden>اعتبار قیمت‌ها تا<input id="fx3_until" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۲"></label>
     <div class="btns" id="fx3QB" hidden><button class="btn sm ghost" type="button" id="fx3QPdf">📄 PDF استعلام قیمت (همه‌ی برندها)</button></div>
     <div class="msg" id="unMsg"></div>
@@ -3287,6 +3290,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <label class="f">متن رضایت‌نامه (بیمار هنگام ثبت نهایی مشاور امضا می‌کند و در PDF می‌آید)<textarea id="set_consent" rows="8"></textarea></label>
     <div id="set_cons2"></div>
     <p class="note">به‌جای {name} نام بیمار و به‌جای {clinic} نام کلینیک نوشته می‌شود. این متن یک پیش‌نویس عمومی است؛ آن را با مشاور حقوقی یا نظام پزشکی بازبینی کنید.</p>
+    <label class="f">متن بیهوشی (برگه‌ی جدا در PDF طرح درمان، وقتی بیهوشی عمومی یا سدیشن تیک خورده باشد)<textarea id="set_anes" rows="8"></textarea></label>
     <label class="f">برندها و سایزهای ایمپلنت (هر سطر یک سیستم؛ برای روز جراحی و جدول انبار)<textarea id="set_cat" rows="6" class="ltr" style="direction:rtl" placeholder="کره‌ای | Dentium | SuperLine | 3.6, 4.0, 4.5, 5.0 | 8, 10, 12, 14 | 4.5×3, 4.5×4"></textarea></label>
     <p class="note">ترتیب هر سطر: گروه قیمتی (ایرانی / کره‌ای / ایتالیایی / سوئیسی / Root) | برند | سیستم | قطرها | طول‌ها | سایزهای کاور و هیلینگ (اختیاری). عددها را با کاما جدا کنید.</p>
     <div class="msg" id="sMsg"></div>
@@ -3624,7 +3628,10 @@ function recalc(){if(SURG)setTimeout(needUpd,0);const pv={s:AS(),brand:F.brand,p
     const T=totals(pv),b=F.brand,REF=b==='ref',bn=REF?'ارجاع به مشاور':BRANDS.find(x=>x.k===b).n,mn=Math.min(...BR.map(x=>T.surg[x.k])),mx=Math.max(...BR.map(x=>T.surg[x.k])),rng=(a,c)=>a===c?fa(a):fa(a)+' تا '+fa(c);
     document.getElementById('totTitle').textContent=CUR>=2?'جمع کل طرح '+fa(CUR):'جمع کل درمان';
     const NB=needBrand(F);{const nt=document.querySelector('#totalsCard .note');nt.hidden=!NB;if(NB)nt.textContent=(BR.length===BRANDS.length?'هزینه‌ی هر پنج برند':'هزینه‌ی هر دو برند ('+BR.map(x=>x.n).join(' و ')+')')+' در PDF می‌آید. برند انتخابی بیمار را بزنید تا در PDF پررنگ شود و شرایط پرداخت بر اساس آن نوشته شود.'}/* td2 #3 */
-    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${aoxIn(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${fa(mn+T.pros)}</b><small>نقد: ${fa(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`:BR.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${fa(T.surg[x.k]+T.pros)}</b><small>نقد: ${fa(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>انتخاب برند</small><b>ارجاع به مشاور</b><small>مشاور برند را انتخاب می‌کند</small></button>`;
+    /* td4 #2: «ارجاع به مشاور» is always offered in the plan (no brand to choose → the consultant sets the cost and payment); the consultant's own
+       totals keep their tiles (consultant/plan-choice: the card is «ارجاع به پذیرش» there, only when a brand is to be chosen) */
+    const refCard=`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>${NB?'انتخاب برند':'هزینه و پرداخت'}</small><b>ارجاع به مشاور</b><small>${NB?'مشاور برند را انتخاب می‌کند':'مشاور هزینه و شرایط پرداخت را تعیین می‌کند'}</small></button>`;
+    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${aoxIn(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${fa(mn+T.pros)}</b><small>نقد: ${fa(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`+(ROLE!=='consultant'?refCard:''):BR.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${fa(T.surg[x.k]+T.pros)}</b><small>نقد: ${fa(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+refCard;
     const bn2=NB?' · '+bn:'';
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):fa(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=fa(T.pros);
@@ -3914,6 +3921,7 @@ async function buildPDF(r,meta){
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
   try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
@@ -4360,7 +4368,7 @@ let TDV='',TDT=0;const tDay=(d)=>{try{if(!d){const n=Date.now();if(n-TDT<1000)re
 const dDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5);
 function dueLbl(due){const n=dDiff(due,tDay());const j=jalali(new Date(due+'T12:00:00Z')).slash;return n===0?'امروز':n===1?'فردا':n<0?`${fa(-n)} روز گذشته (${j})`:`${j} (${fa(n)} روز دیگر)`}
 function renderTasks(){if(ROLE!=='staff')return;try{renderSetl()}catch(e){}const today=tDay();const one=(t,uc)=>{const L=t.kind==='uncover'&&!t.done&&t.note==='تعیین انکاوری'?['تعیین انکاوری','ایمپلنت با کاور بسته شده ولی نوبت آنکاوری زده نشده؛ با جراح هماهنگ کنید و نوبت آنکاوری بدهید.']:t.kind==='book'&&t.info==='reimp'?['کاشت دوباره‌ی ایمپلنت'+(/^کاشت دوباره — /.test(t.note||'')&&!t.done?' — '+String(t.note).slice(14):''),'ایمپلنت شکست‌خورده؛ برای کاشت دوباره نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='tnd'?['جراحی امروز انجام نشد','بیمار «جراحی امروز» داشت ولی جراحی نشد؛ تماس بگیرید و نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='cont'?['ادامه‌ی جراحی','جراحی این بیمار ناتمام مانده؛ برای جلسه‌ی بعد نوبت بدهید.']:t.kind==='book'&&dDiff(today,t.due)>30?['بیش از ۳۰ روز نوبت جراحی نگرفته','تماس بگیرید؛ یا نوبت بدهید یا انصرافش را ثبت کنید.']:((t.kind==='payok'?[TLBL.payok[0]+' · '+(FX3SL[t.info]||''),TLBL.payok[1]]:t.kind==='collect'&&t.info?[TLBL.collect[0],'دلیل ادامه‌ی درمان: '+t.info+' — مانده را وصول کنید.']:TLBL[t.kind]||[t.kind,''])),n=dDiff(t.due,today),late=!t.done&&n<0;
-    return `<div class="item task kg-${TGRP[t.kind]||'fl'}${t.done?' done':''}${late?' late':''}${t.kind==='book'&&t.info==='cont'?' cont':''}"><div class="row1"><div><div class="nm">${esc(t.name||'')}</div><div class="meta">${esc(L[0])}${uc&&t.info&&t.kind==='uncover'?' — '+esc(t.info.split(',').map(k=>toothTxt([k])).join('، ')):''}</div><div class="meta">${t.done?'انجام شد':esc(L[1])}</div>${!t.done&&t.fx4w?`<div class="meta">${planChangedWaitBadge(t)}</div>`:''}${!t.done&&t.m54cl?'<div class="meta">پرونده بسته است؛ این کار مالی باز می‌ماند.</div>':''}</div>
+    return `<div class="item task kg-${TGRP[t.kind]||'fl'}${t.done?' done':''}${late?' late':''}${t.kind==='book'&&t.info==='cont'?' cont':''}"><div class="row1"><div><div class="nm">${esc(t.name||'')}</div><div class="meta">${esc(L[0])}${['fol1','fol4'].includes(t.kind)&&/^سایر/.test(t.info||'')?' — <b>'+esc(t.info)+'</b>':''}${uc&&t.info&&t.kind==='uncover'?' — '+esc(t.info.split(',').map(k=>toothTxt([k])).join('، ')):''}</div><div class="meta">${t.done?'انجام شد':esc(L[1])}</div>${!t.done&&t.fx4w?`<div class="meta">${planChangedWaitBadge(t)}</div>`:''}${!t.done&&t.m54cl?'<div class="meta">پرونده بسته است؛ این کار مالی باز می‌ماند.</div>':''}</div>
       <span class="pill ${t.done?'done':late?'settle':n===0?'wait':''}">${dueLbl(t.due)}</span></div>
       <div class="acts">${t.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(t.phone))}">تماس ${esc(faD(t.phone))}</a>`:''}${!t.done&&(t.kind==='fol1'||t.kind==='fol4'||t.kind==='fol3')?`<button class="btn sm" data-undto="back" data-uid="${esc(t.plan)}" type="button">پذیرفت؛ نوبت جراحی</button><button class="btn sm ghost" data-undto="lost" data-uid="${esc(t.plan)}" type="button">انصراف قطعی</button>`:''}${!t.done&&t.kind==='book'&&t.owe>0&&ROLE==='staff'?`<b class="late pl9owe">پرداخت پارت جراحی کامل نیست: ${fa(t.owe)} تومان مانده</b><button class="btn sm main" type="button" data-p4rest="${esc(t.plan||'')}">تعیین تکلیف مالی</button>`:''}${!t.done&&ROLE==='staff'&&(t.oweL||[]).length?`<span class="owel pl9owe">${t.oweL.map(l=>`<span class="owel1">${esc(l.t)}: <b class="td2n">${fa(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span>`:''}${!t.done&&ROLE==='staff'&&t.cred>0?`<b class="pl9owe td2ow c">بستانکار ${fa(t.cred)} تومان</b>`:''}${!t.done&&t.kind==='book'&&t.info!=='cont'&&t.info!=='reimp'?`<button class="btn sm ghost" data-booklost="${esc(t.plan)}" data-tid="${esc(t.id)}" type="button">انصراف داد؛ بایگانی</button>`:''}${!t.done&&t.kind==='pcall'?pr2CallBtns(t):''}${!t.done&&ROLE==='staff'&&['numb','week','pweek','afup'].includes(t.kind)?`<button class="btn sm ghost" data-bk1v="${esc(t.id)}" type="button">نوبت ویزیت</button>`:''}${!t.done&&['uncover','recall','labready','suture','book','reno','impr','pfail','repair','aexam'].includes(t.kind)&&CF_ON?`<button class="btn sm" data-tbook="${esc(t.id)}" type="button">تعیین نوبت</button>`:''}${!t.done&&t.kind==='payok'&&ROLE==='staff'?`<button class="btn sm main" type="button" data-fx4allow="${esc(t.plan||'')}" data-fx4step="${esc(t.info||'')}">تأیید ادامه با ثبت دلیل</button>`:''}${!t.done&&ROLE==='staff'?`<button data-ux6plan="1" class="btn sm ghost" data-todoc="${esc(t.plan||'')}" data-tdn="${esc(t.name||'')}" data-tdp="${esc(t.phone||'')}" type="button">طرح درمان دوباره</button>`:''}${t.done?(t.note==='انصراف؛ نوبت نگرفت'?`<button class="btn sm ghost" data-bkundo="${esc(t.plan)}" type="button">برگرداندن انصراف</button>`:t.note==='انصراف قطعی'?'':`<button class="btn sm ghost" data-tundo="${esc(t.id)}" type="button">برگرداندن</button>`):t.kind==='pcall'?'':`<button class="btn sm" data-tdone="${esc(t.id)}" type="button">انجام شد</button>`}${moreMenu((t.phone&&waLink(t.phone)?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(t.phone,msgFor(t.kind,t.name))}">واتس‌اپ</a><a class="btn sm ghost" href="${smsLink(t.phone,msgFor(t.kind,t.name))}">پیامک</a>`:'')+`<button class="btn sm ghost" data-file="${esc(t.plan)}" data-fname="${esc(t.name||'')}" type="button">پرونده</button>`+(!t.done?settleMenuItem(t.plan):''))}</div></div>`};/* td2 #11 (owner, 2026-12-17): «تعیین تکلیف مالی» in «بیشتر» of every booking card (the same sheet as the main button) */
   const list=(el,arr,horizon,key,uc)=>{const dn=arr.filter(t=>t.done),op=arr.filter(t=>!t.done),sh=op.filter(t=>TASK_ALL[key]||rsqOn()||dDiff(t.due,today)<=horizon),show=sh.concat(TASK_DONE[key]?dn:[]),more=op.length-sh.length;
@@ -4555,7 +4563,7 @@ function initBeepAudioContext(){try{AC=AC||new (window.AudioContext||window.webk
    no surgery, no open booking and no coming surgery appointment yet gets the outcome sheet as on the first confirm (prosthesis only: no impression yet).
    G1 review: impression work fix7c puts back after the confirm of a lost prosthesis-only patient (tasks closed «انصراف بیمار (فقط پروتز)», appointments in
    pros.f7cCa) counts as booked, as on the server. Answer: false = no sheet; {s:1} = a signed plan (the server refuses «فکر کند» / «پشیمان شد»: those two are hidden) */
-function a2OutAll(on){document.querySelectorAll('#outSheet [data-out=think],#outSheet [data-out=lost]').forEach(b=>b.hidden=!on)}
+function a2OutAll(on){document.querySelectorAll('#outSheet [data-out=think],#outSheet [data-out=other],#outSheet [data-out=lost]').forEach(b=>b.hidden=!on)}
 async function a2ReOut(id){try{const g=await api('get',{id},{timeout:8000});if(!g||!['consult','consulting','undecided','lost'].includes(g.queue||''))return false;
   const td=tDay(),ap=g.appts||[],tk=g.tasks||[];
   const out=()=>({s:g.status==='confirmed'||(g.status==='modified'&&!(g.data||{}).fx4chg)?1:0});
@@ -4582,7 +4590,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='sSave'){const to=$('set_to').value.trim(),m=$('sMsg');
     if(to&&!validEmail(to)){m.className='msg err';m.textContent='ایمیل گیرنده درست نیست.';return}
     const s={recipient:to,clinic:$('set_clinic').value.trim(),doctor:$('set_doctor').value.trim(),phone:$('set_phone').value.trim(),prices:readPriceSettings(),recep:$('set_recep').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30),holidays:$('set_hol').value.split(/\n+/).map(x=>parseJ(x.trim())).filter(Boolean).slice(0,60)};
-    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
+    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();if($('set_anes')){const a=$('set_anes').value.trim();s2.anesText=a===DEFAULT_ANES_TEXT.trim()?'':a}const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
     t.disabled=true;try{const j=await api('settings',{settings:CF_ON?s2:s});applySettings(j.settings||s);$('set_surgpw').value='';$('set_invpw').value='';$('set_labpw').value='';$('set_mgrpw').value='';if(FS_ON||CF_ON)api('gasSettings',{settings:s},{prio:'bg'}).catch(()=>{});m.className='msg ok';m.textContent='ذخیره شد. روی هر دو لپ‌تاپ اعمال می‌شود.'}
     catch(err){m.className='msg err';m.textContent='ذخیره نشد: '+err.message}finally{t.disabled=false}return}
   if(t.id==='saveBtn'){
@@ -4593,7 +4601,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&!(F.status==='confirmed'||F.status==='modified')){a2OutAll(1);$('outSheet').hidden=false;return}
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&F.id&&!t.dataset.picked&&!t.dataset.signed){if(t.dataset.a2q)return;t.dataset.a2q='1';let need=false;try{need=await a2ReOut(F.id)}finally{delete t.dataset.a2q}if(need){a2OutAll(!need.s);$('outSheet').hidden=false;return}}
   if(t.id==='outClose'){$('outSheet').hidden=true;a2OutAll(1);return}
-  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'){openUndecided(o==='lost'?'lost':'');return}F._next=o;$('confirmBtn').click();return}
+  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'||o==='other'){openUndecided(o==='think'?'':o);return}F._next=o;$('confirmBtn').click();return}
   if(t.id==='confirmBtn'&&ROLE!=='doctor'&&F.alt&&F.alt.mode!=='none'&&!t.dataset.picked&&!t.dataset.signed){PK.btn=t;$('pkMsg').textContent='';pkRender();$('pkSheet').hidden=false;return}
   if(t.id==='confirmBtn'){if(ROLE==='doctor')sendToConsult(t);else if(ROLE==='consultant'&&CF_ON&&!t.dataset.signed)openSign(t);else finalize(t);return}
   if(t.id==='cGo'){doConfirm();return}
@@ -5216,7 +5224,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?'اختلاف هزینه '+(sg.diff>0?'+':'−')+fa(Math.abs(sg.diff)):''});
   if(j.settle==='pending')tl.push({d:sg.finishedAt,t:'منتظر تسویه‌ی اختلاف',s:'',w:1});if(j.settle==='done')tl.push({d:sg.settledAt,t:'تسویه شد',s:sg.settleNote||''});
   tasks.forEach(t=>{const L=TLBL[t.kind]||[t.kind,''];tl.push({d:t.due+'T08:00:00Z',j:jd(t.due+'T12:00:00Z'),t:L[0],s:t.done?'انجام شد':(dDiff(t.due,tDay())<0?'عقب‌افتاده':'برنامه‌ریزی‌شده'),fut:!t.done,w:!t.done&&dDiff(t.due,tDay())<0})});
-  if(j.lost&&j.lost.at)tl.push({d:j.lost.at,t:'بیمار تصمیم نگرفت',s:(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''),w:1});if(j.lost&&j.lost.closed)tl.push({d:j.lost.closed,t:'انصراف قطعی',s:j.lost.cr||'',w:1});
+  if(j.lost&&j.lost.at)tl.push({d:j.lost.at,t:j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر':'بیمار تصمیم نگرفت',s:(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''),w:1});if(j.lost&&j.lost.closed)tl.push({d:j.lost.closed,t:'انصراف قطعی',s:j.lost.cr||'',w:1});
   if(j.pros)(j.pros.log||[]).forEach(g=>tl.push({d:g.at,t:'پروتز: '+(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),s:g.note||''}));
   (j.appts||[]).filter(a=>a.st!=='cancel').forEach(a=>tl.push({d:a.day+'T'+(a.time||'08:00')+':00',j:jDay(a.day)+' '+faD(a.time),t:'نوبت '+(AKL[a.kind]||''),s:a.st==='done'?'انجام شد':a.st==='noshow'?'نیامد':'',fut:a.st==='set'&&a.day>=tDay(),w:a.st==='noshow'}));
   (j.notes||[]).forEach(n=>tl.push({d:n.at,t:'توضیح · '+(FXST[n.stage]||'سایر'),s:(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+(n.text||'')+(n.by?' — '+n.by:'')}));
@@ -5625,7 +5633,10 @@ function renderConx(){const w=$('conxW');w.hidden=ROLE!=='consultant'||!CF_ON;if
   const rows=UND_ALL?QUND.map(u=>card(u,T.find(t=>t.plan===u.id&&dDiff(t.due,td)<=0))):due.filter(t=>und[t.plan]).map(t=>card(und[t.plan],t));
   $('folList').innerHTML=rows.length?rows.join(''):`<div class="empty">${QUND.length?'امروز پیگیری‌ای سررسید نشده.':'طرح تأییدنشده‌ای در انتظار نیست. اگر بیمار تصمیم نگرفت، در فرم «تصمیم نگرفت» را بزنید.'}</div>`;
   const b=$('undAll');b.hidden=!QUND.length;b.textContent=UND_ALL?'فقط پیگیری‌های امروز':`همه‌ی تصمیم‌نگرفته‌ها (${fa(QUND.length)})`}
-function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
+/* mode: '' = «می‌خواهد فکر کند», 'lost' = «پشیمان شد و رفت», 'other' = «سایر» (the typed text is required; it goes to reception's follow-ups like «فکر کند») */
+function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost',O=UN.mode==='other';if(O)UN.why='سایر';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':O?'نتیجه‌ی مشاوره: سایر':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':(O?'متن را بنویسید. ':'')+'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';{const g=$('unWhyG');if(g)g.hidden=O;const l=$('unNoteL');if(l)l.textContent=O?'متن «سایر» (الزامی)':'توضیح (اختیاری)';$('un_note').placeholder=O?'مثلاً: منتظر جواب بیمه است':'مثلاً: بعد از عید تماس بگیریم'}$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
+/* typing the text clears the «write the text» message */
+__onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='un_note'){const m=$('unMsg');if(m&&m.textContent)m.textContent=''}})});
 /* sendUndecided = one definition of its former patch layers, in their run order (outermost first):
    m57a (consultant/m57a.js): M57.think is on while saving, so buildPDF adds the SMS block to the «think» PDF;
    m17 (pdf/not-saved-no-pdf.js): after a successful save the plan PDF downloads (not when the save did not happen);
@@ -5642,9 +5653,9 @@ async function sendUndecided(t){
     /* fx3 */
     if(UN&&UN.why===FX3QW){const u=parseJ(($('fx3_until')||{}).value||'');F.quote={at:tDay(),until:u&&u>=tDay()?u:dAdd(tDay(),30)}}
     /* base */
-    const m=$('unMsg');if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
+    const m=$('unMsg'),O=UN.mode==='other';if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else if(O&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus()}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
-    const uj=await api('undecided',{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)},reason:UN.why,note:$('un_note').value.trim(),sendId:t.dataset.sid});delete t.dataset.sid;
+    const uj=await api('undecided',{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)},reason:UN.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(UN.mode==='lost')await api('undecidedSet',{id:uj.id||F.id,to:'lost',reason:UN.why,note:$('un_note').value.trim()});
     $('unSheet').hidden=true;leaveForm(UN.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
@@ -7273,7 +7284,7 @@ document.addEventListener('input',e=>{const i=e.target;if(i.id==='ap_q'){apSearc
 document.addEventListener('change',e=>{if(['ap_time','ap_dur','ap_doc'].includes(e.target.id))apConflicts()});
 /* settings: extra fields */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.id!=='tabSet')return;
-  $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');if($('set_nonclin'))$('set_nonclin').value=(SET.nonClin||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
+  $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');if($('set_nonclin'))$('set_nonclin').value=(SET.nonClin||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;if($('set_anes'))$('set_anes').value=SET.anesText||DEFAULT_ANES_TEXT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
   $('set_labpwN').textContent=SET.labPwSet?'رمز لابراتوار تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای لابراتوار تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).';
   $('sSheet').dataset.mgr=(SET.mgrAny||SET.mgrPwSet)?'1':''; /* stgpw: fix7a.css */
   $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});
@@ -7706,7 +7717,7 @@ function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   if(j.jalali)L.push('تأیید طرح درمان: '+j.jalali+(j.edits?' · '+fa(j.edits)+' بار ویرایش':''));
   if(j.surgAt)L.push('ارجاع به جراحی: '+jt(j.surgAt));
   if(sg.finished&&sg.finishedAt)L.push('پایان جراحی: '+jt(sg.finishedAt));
-  if(j.lost&&j.lost.at)L.push('تصمیم نگرفت ('+jt(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
+  if(j.lost&&j.lost.at)L.push((j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر (':'تصمیم نگرفت (')+jt(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
   if(j.lost&&j.lost.closed)L.push('انصراف قطعی ('+jt(j.lost.closed)+')'+(j.lost.cr?': '+j.lost.cr:''));
   if(h.ref)L.push('معرف: '+h.ref);{const n=String(((j.data||{}).note)||h.note||'').trim();if(n)L.push('توضیحات پذیرش: '+n)}/* td3 #4: the note is stored in data.note */
   if((j.files||[]).length)L.push('پیوست‌ها: '+fa(j.files.length)+' فایل ('+j.files.map(f=>ffCut(f.name||f.kind||'',25)).slice(0,6).join('، ')+(j.files.length>6?'، …':'')+')');
@@ -10221,12 +10232,14 @@ const CONS2_DEF={
  sed:'درمان تحت بیهوشی یا آرام‌بخشی: به اطلاع من رسیده که درمان نیاز به بیهوشی یا آرام‌بخشی (سدیشن) دارد و کادر درمان اطلاعات کافی در خصوص آن و عوارض احتمالی‌اش را در اختیار من گذاشته‌اند. بدین وسیله رضایت کامل خود را از انجام بیهوشی یا آرام‌بخشی اعلام می‌دارم.',
  minor:'بیمار زیر ۱۸ سال است. اینجانب ……………………… به عنوان ولی یا قیم قانونی بیمار، این رضایت‌نامه را خوانده و با آگاهی کامل امضا می‌کنم.'};
 const CONS2_L={ext:'کشیدن دندان‌ها (کشیدن کامل یا ۸ دندان و بیشتر)',nerve:'جراحی نزدیک به عصب (دندان نهفته یا تیک «نزدیک به عصب»)',sed:'بیهوشی یا سدیشن (بخش «زمان بیهوشی»)',minor:'ولی یا قیم برای بیمار زیر ۱۸ سال'};
+/* anesthesia in a plan: «بیهوشی عمومی» or «سدیشن» ticked, or the old anesthesia time (text / count) */
+function planHasAnesthesia(S){const an=(S&&S.anes)||{},ai=an.isel||{};return !!((an.text&&String(an.text).trim())||num(an.cnt)||ai['ga:on']||ai['sd:on'])}
 function consentClauseKeys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.sel:{};
   const ext=S.ext||{};const nExt=Object.keys(sel(ext)).filter(k=>sel(ext)[k]).length,jc=ext.jc||{};
   if(nExt>=8||num(jc.U)>=8||num(jc.L)>=8||(num(jc.U)&&num(jc.L)))K.push('ext');
   const sg=S.surg||{},cs=S.cons||{};
   const isel=sg.isel||{};if(Object.keys(sel(sg)).some(k=>sel(sg)[k])||Object.keys(isel).some(k=>isel[k])||Object.keys(sel(cs)).some(k=>sel(cs)[k]&&/عصب/.test(k)))K.push('nerve');
-  const an=S.anes||{};if((an.text&&String(an.text).trim())||num(an.cnt))K.push('sed');
+  if(planHasAnesthesia(S))K.push('sed');
   const age=num((r&&r.h&&r.h.age)||'');if(age&&age<18)K.push('minor');
   return K}
 /* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */
@@ -12475,7 +12488,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey 
   e.preventDefault(); const L = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x => x.offsetParent !== null); const n = L[L.indexOf(t) + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { try { focusSheetSaveButton(R, t) } catch (x) { t.blur() } } }, true);}); /* cl15 #7: after the last field, the save button */
 /* (4) brand later: a fifth choice in the treatment total */
 const pl10BL = () => !!(F && F.pay && F.pay.blater && F.brand === 'ref');
-function addPlanBrandButton() { const bt = $('brandTotals'); if (!bt || ROLE === 'doctor' || !bt.querySelector('[data-brand]')) return; if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
+function addPlanBrandButton() { const bt = $('brandTotals'); if (!bt || ROLE === 'doctor' || !bt.querySelector('[data-brand]') || !needBrand(F)) return; /* no brand to choose: no «later» choice (the «ارجاع به مشاور» card alone) */ if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
   const on = pl10BL(); bt.querySelector('[data-pl10bl]').setAttribute('aria-pressed', String(on)); const rf = bt.querySelector('[data-brand="ref"]'); if (rf && on) rf.setAttribute('aria-pressed', 'false') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10bl],#brandTotals [data-brand]'); if (!t || !F || !F.pay) return; if (t.dataset.pl10bl) { e.preventDefault(); e.stopImmediatePropagation(); F.brand = 'ref'; F.pay.blater = 1; touch(); recalc(); return } F.pay.blater = 0 }, true);});
 /* (6) opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری» — % of the whole plan before surgery, the rest cash at the impression, no cheque */
@@ -13532,7 +13545,10 @@ __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if 
     payload.arc.lines = (payload.arc.lines || []).map(x => { const l = M2_AX[x.k] && A6.lines.find(y => y.id === x.id); if (!l) return x;
       return Object.assign({}, x, { teeth: l.teeth.slice(), imp: Object.fromEntries(l.teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) } } catch (e) {} return _a.apply(this, arguments) } }
 </script>
-<script>/* ---------- m4: leaving with unsaved patient data asks «اطلاعات موقت پاک شود یا ذخیره شود؟» (ذخیره / پاک شود / برگشت) — plan form, paper file, surgery day, reception and the patient file (prosthesis session, lab order); a closed tab or a power cut keeps a draft on the device and the next opening offers it back ---------- */
+<script>/* ---------- leaving a file form with unsaved changes asks «آیا تغییرات ذخیره شوند؟» بله / خیر / انصراف (owner, 2026-12-21) — plan form (doctor,
+   consultant), paper file, surgery day, reception and the patient file (prosthesis session, lab order), and closing a patient's tab in the open-patients bar.
+   بله = the form's own save (with its checks; a failed save stays); خیر = leave, the file stays as last saved and the device draft is deleted; انصراف = stay.
+   A closed browser tab or a power cut still keeps a draft on the device and the next opening offers it back ---------- */
 var M4 = { by: false, busy: false };
 const m4Vis = id => { const e = $(id); return !!e && !e.hidden };
 function dirtyOpenSheets() { return ['rcSheet', 'pfSheet'].map(id => $(id)).filter(sh => sh && !sh.hidden && isSheetDirty(sh)) }
@@ -13540,33 +13556,52 @@ const M4T = new WeakSet();
 __onReady(()=>{document.addEventListener('input', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);
 document.addEventListener('change', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);});
 function isSheetDirty(sh) { try { if (!M4T.has(sh)) return false; const s = BD.snap.get(sh); if (!s) return false; const now = bdVals(sh); for (const k in now) if (now[k] !== (s.vals[k] ?? '') && String(now[k]).trim() !== '') return true; return sh.id === 'pfSheet' && typeof LO !== 'undefined' && !!LO && !!(LO.teeth || []).length } catch (e) { return false } }
-/* what is unsaved on screen now: { who, keep (device draft or real save), save(), drop() } */
+/* what is unsaved on screen now: { who, what, save(), drop() } */
 function findUnsavedFormData() {
   try { if (typeof dirty !== 'undefined' && dirty && m4Vis('viewForm') && F) return { who: (F.h && F.h.name) || F.name || '', what: 'فرم طرح درمان', save: async () => { if (F.status === 'new') F.status = 'draft'; await saveRecord(F); dirty = false; return true }, drop: () => { try { if (F.id) ldDel(F.id) } catch (e) {} dirty = false } } } catch (e) {}
   try { if (A6 && A6.dirty && m4Vis('viewArc6')) return { who: A6.name || '', what: 'پرونده‌ی جا مانده', save: async () => { const b = $('a6Save'); await a6Save(b); for (let i = 0; i < 40; i++) { if (!A6 || !m4Vis('viewArc6')) return true; if ($('a6Msg') && /err/.test($('a6Msg').className) && $('a6Msg').textContent.trim()) return false; await new Promise(r => setTimeout(r, 200)) } return !A6 }, drop: () => { deleteArchiveFormDraft(A6); A6.dirty = false } } } catch (e) {}
-  /* surgery day (sgo1): never asks and never drops — the device draft is kept silently and comes back with the patient (open-patients bar) */
-  try { if (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) sgDraftSave() } catch (e) {}
+  /* surgery day: «بله» runs «ثبت جلسه» (its checks, then the session review where the session is recorded); the page stays so nothing is recorded unseen */
+  try { if (surgeryDayChanged()) return { who: (SURG.rec && SURG.rec.h && SURG.rec.h.name) || '', what: 'روز جراحی', save: async () => { surgSave($('sgSave')); return 'stay' }, drop: () => { sgDraftDrop(SURG.id); SURG.dirty = false } } } catch (e) {}
   return null }
-/* askUnsavedDataAction: the m4 dialog («پاک شود یا ذخیره شود؟») was replaced by m13 (archive/m13-every-leave-without-saving.js): just «تغییرات ذخیره شوند؟» بله / نه, Escape = back */
+/* the surgery sheet differs from how it was opened (a click alone sets SURG.dirty; sgSig / SURG.b0 compare the content) */
+function surgeryDayChanged() { return !!(typeof SURG !== 'undefined' && SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg') && !(SURG.b0 && sgSig() === SURG.b0)) }
+/* askUnsavedDataAction(d): the one dialog for every file form — «آیا تغییرات ذخیره شوند؟» بله / خیر / انصراف; Escape or a click outside = انصراف.
+   d.save() → true (saved: go on), false (not saved: stay, with a toast) or 'stay' (the form shows its own next step: stay quietly). Resolves 'save' / 'drop' / 'back'. */
 function askUnsavedDataAction(d) { return new Promise(res => { let s = $('m4Sh'); if (!s) { s = document.createElement('div'); s.className = 'sheet'; s.id = 'm4Sh'; document.body.appendChild(s) }
-  s.innerHTML = `<div class="in m4in m13in" role="dialog" aria-modal="true" aria-labelledby="m4T"><h3 id="m4T">تغییرات ذخیره شوند؟</h3><div class="msg" id="m4Msg" role="alert"></div>
-    <div class="btns"><button type="button" class="btn" data-m4a="save">بله</button><button type="button" class="btn ghost" data-m4a="drop">نه</button></div></div>`;
+  s.innerHTML = `<div class="in m4in m13in" role="dialog" aria-modal="true" aria-labelledby="m4T"><h3 id="m4T">آیا تغییرات ذخیره شوند؟</h3>${d.who || d.what ? `<p class="note">${esc([d.what, d.who].filter(Boolean).join(' · '))}</p>` : ''}<div class="msg" id="m4Msg" role="alert"></div>
+    <div class="btns"><button type="button" class="btn" data-m4a="save">بله</button><button type="button" class="btn ghost" data-m4a="drop">خیر</button><button type="button" class="btn ghost" data-m4a="back">انصراف</button></div></div>`;
   s.hidden = false; const done = v => { s.hidden = true; s.onclick = null; document.removeEventListener('keydown', esc1, true); res(v) };
   const esc1 = e => { if (e.key === 'Escape' && !s.hidden) { e.preventDefault(); done('back') } }; document.addEventListener('keydown', esc1, true);
   s.onclick = async e => { const b = e.target.closest && e.target.closest('[data-m4a]'); if (e.target === s) { done('back'); return } if (!b) return; e.stopPropagation(); const a = b.dataset.m4a; if (a !== 'save') { done(a); return }
     b.disabled = true; const m = $('m4Msg'); m.className = 'msg'; m.textContent = 'در حال ذخیره…'; let ok = false; try { ok = await d.save() } catch (er) { m.className = 'msg err'; m.textContent = 'ذخیره نشد: ' + er.message; b.disabled = false; return }
-    if (ok) done('save'); else { done('back'); toast('ذخیره نشد؛ پیام قرمز صفحه را ببینید و کامل کنید.', true) } };
+    if (ok === 'stay') done('back'); else if (ok) done('save'); else { done('back'); toast('ذخیره نشد؛ پیام قرمز صفحه را ببینید و کامل کنید.', true) } };
   setTimeout(() => { const b = s.querySelector('[data-m4a="save"]'); if (b) b.focus() }, 50) }) }
-/* navigation: tiles, top tabs, logout, «انصراف» of the paper file */
-const m4Nav = t => t && (t.matches('#tiles .htile[data-tile]') && !t.matches('[data-tile="m1more"]') || /^tab[A-Z]/.test(t.id || '') || t.id === 'a6Cancel' || t.hasAttribute('data-gocal'));
+/* navigation: tiles, top tabs, logout, «انصراف» of the paper file, «بازگشت به کارتابل» of the surgery day */
+const m4Nav = t => t && (t.matches('#tiles .htile[data-tile]') && !t.matches('[data-tile="m1more"]') || /^tab[A-Z]/.test(t.id || '') || t.id === 'a6Cancel' || t.id === 'sgBack' || t.hasAttribute('data-gocal'));
 __onReady(()=>{window.addEventListener('click', async e => { if (M4.by) return; const t = e.target && e.target.closest && e.target.closest('button,a'); if (!m4Nav(t)) return;
   const d = findUnsavedFormData(); if (!d) return; e.preventDefault(); e.stopImmediatePropagation(); if (M4.busy) return; M4.busy = true;
-  try { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop(); M4.by = true; try { t.click() } finally { M4.by = false } } finally { M4.busy = false } }, true);});
+  try { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop(); await new Promise(r => setTimeout(r, 0)); M4.by = true; try { continueNavigation(t) } finally { M4.by = false } } finally { M4.busy = false } }, true);});
+/* go on with what the user pressed, after the answer's own click has finished (a save can answer within that click): a tile goes straight to its
+   section (a save may have folded the tiles, and a tap on the folded current tile only unfolds them); a tab or button is pressed again as it is on the page now */
+function continueNavigation(t) { const k = t.dataset && t.dataset.tile; if (k && t.matches('.htile')) { goTile(k); return } (t.isConnected ? t : (t.id && $(t.id)) || t).click() }
 /* patient-file / reception windows: closing with typed text asks the same question */
 async function askSaveDirtySheet(sh, go) { if (M4.busy) return; M4.busy = true; try { const head = (sh.querySelector('h2,h3') || {}).textContent || '';
-    const a = await askUnsavedDataAction({ what: head.trim().slice(0, 60) || 'پنجره', who: '', keep: 1, save: async () => { bdSaveDraft(sh); persistSheetDrafts(); M4T.delete(sh); return true } });
+    const a = await askUnsavedDataAction({ what: head.trim().slice(0, 60) || 'پنجره', who: '', save: () => saveSheetForm(sh) });
     if (a === 'back') return; if (a === 'drop') { try { const S0 = BD.snap.get(sh); BD.drafts.delete(S0.head); bdFields(sh).forEach((el, i) => { const k = bdKey(el, i); if (!(k in S0.vals)) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = S0.vals[k] === '1'; else el.value = S0.vals[k]; el.dispatchEvent(new Event('input', { bubbles: true })) }) } catch (x) {} try { if (sh.id === 'pfSheet' && typeof PF !== 'undefined' && PF) BD.lo.delete(PF.id) } catch (x) {} M4T.delete(sh); persistSheetDrafts(); const L = m4Get('live'); try { delete L[BD.snap.get(sh).head] } catch (x) {} m4Put('live', L) }
+    if (sh.hidden) return; /* the save closed the window itself */
     M4.by = true; try { go() } finally { M4.by = false } } finally { M4.busy = false } }
+/* «بله» in a window: press the save button of the form that holds the changed field (nearest one up from the field: «ثبت …» / «ذخیره …» / «ارسال …»),
+   then wait for its answer: the window closed or no new error = saved (the window's start state is taken again); a new red message = not saved (stay).
+   Without a changed field or a save button (e.g. only the lab-order teeth) the text is kept on the device as before. */
+function changedSheetField(sh) { const s = BD.snap.get(sh); if (!s) return null; return bdFields(sh).find((e, i) => { const k = bdKey(e, i), v = bdVal(e); return v !== (s.vals[k] ?? '') && String(v).trim() !== '' }) || null }
+function sheetSaveButton(sh, f) { const ok = b => !b.disabled && !b.hidden && b.offsetParent !== null && !b.classList.contains('ghost') && /^(ثبت|ذخیره|ارسال)/.test((b.textContent || '').trim());
+  for (let n = f && f.parentElement; n && n !== sh.parentElement; n = n.parentElement) { const b = [...n.querySelectorAll('button')].find(ok); if (b) return b } return null }
+async function saveSheetForm(sh) { const b = sheetSaveButton(sh, changedSheetField(sh));
+  if (!b) { bdSaveDraft(sh); persistSheetDrafts(); M4T.delete(sh); return true }
+  const errs = () => [...sh.querySelectorAll('.msg.err')].filter(m => m.offsetParent !== null && m.textContent.trim()).map(m => m.textContent.trim()).join('|'), e0 = errs();
+  b.click(); for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); if (sh.hidden) return true; const e1 = errs(); if (e1 && e1 !== e0) return false; if (i >= 5 && (!b.isConnected || !b.disabled)) break }
+  if (sh.hidden) return true; if (errs() && errs() !== e0) return false;
+  BD.snap.set(sh, { vals: bdVals(sh), head: bdHead(sh) }); M4T.delete(sh); persistSheetDrafts(); return true }
 __onReady(()=>{window.addEventListener('click', e => { if (M4.by) return; const t = e.target; if (!t || !t.closest) return;
   const sh = t.classList && t.classList.contains('sheet') ? t : null, btn = !sh && t.closest('button'), host = sh || (btn && btn.closest('.sheet'));
   if (!host || !['rcSheet', 'pfSheet'].includes(host.id) || host.hidden) return;
@@ -14934,7 +14969,7 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   if(h.sgd)add(planAt,'طرح درمان · سرجیکال گاید',h.doc,h.sgd.note);
   if(d.arc)add(d.arc.at||j.createdAt,'پرونده‌ی کاغذی',d.arc.by,d.arc.note);
   if(d.pay)add(j.doneAt||j.updatedAt,'مشاوره · شرایط پرداخت','',d.pay.note,true);
-  if(j.lost&&j.lost.at)add(j.lost.at,'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
+  if(j.lost&&j.lost.at)add(j.lost.at,j.lost.o==='other'?'مشاوره · نتیجه: سایر':'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
   if(j.lost&&j.lost.closed)add(j.lost.closed,'انصراف قطعی','',j.lost.cr);
   const sg=j.surg||{};
   (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
@@ -15938,8 +15973,12 @@ async function openConsultantPatientTab(id) { if (m57Cur() === id) return; m57St
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m57q) { show('queue'); return }
   if (t.dataset.m57c) { const id = t.dataset.m57c, open = m57Cur() === id;
-    if (m57Draft(id) || (open && m57Dirty())) { const y = await uxConfirm('تغییرات ذخیره‌نشده‌ی این بیمار روی این دستگاه می‌ماند و با باز کردن دوباره‌اش برمی‌گردد. از نوار برداشته شود؟', 'بله', false, 'بستن'); if (!y) return }
-    if (open) m57Stash(); dropConsultantPatientTab(id); if (open) show('queue'); else m57Bar(); return }
+    /* unsaved changes: the one question «آیا تغییرات ذخیره شوند؟» (surgery/unsaved-data-guard.js). The patient on screen: بله = the form's save; another
+       patient's device draft: بله = open that patient to save it there; خیر = the draft is deleted and the tab closes; انصراف = nothing changes */
+    const tab = M57.tabs.find(x => x.id === id) || {}, d = open ? findUnsavedFormData() : (m57Draft(id) ? { who: tab.name || '', what: ROLE === 'surgery' ? 'روز جراحی' : 'فرم طرح درمان', save: async () => { await openConsultantPatientTab(id); return 'stay' }, drop: () => { try { if (ROLE === 'surgery') sgDraftDrop(id); else ldDel(id) } catch (x) { } } } : null);
+    if (d) { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop() }
+    else if (open) m57Stash();
+    dropConsultantPatientTab(id); if (open) show('queue'); else m57Bar(); return }
   t.disabled = true; try { await openConsultantPatientTab(t.dataset.m57o) } finally { t.disabled = false; m57Bar() } }, true);
 /* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
 try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }});
@@ -16717,6 +16756,40 @@ function shouldPrintReceptionCallNote(r, meta) { return !!(cl15TelSet('r') && cl
 function receptionCallNoteLines() {
   return [`سلام و عرض ادب، واحد پذیرش از طریق شماره‌ی ${receptionCallPhone('r')} جهت اخذ نوبت ایمپلنت با شما تماس خواهند گرفت؛ لطفاً پاسخگو باشید. چنانچه تا سه هفته‌ی آینده با شما تماس گرفته نشد، به پشتیبانی خود به شماره‌ی ${receptionCallPhone('s')} اطلاع دهید.`,
     'زمان پاسخگویی: هر روز به‌جز روزهای تعطیل، از ساعت ۷:۳۰ صبح الی ۱۵.']
+}
+</script>
+<script>/* ---------- Anesthesia instructions for the patient (owner, 2026-12-21) ----------
+   Printed on its own page of the plan PDF when the plan has «بیهوشی عمومی» or «سدیشن» ticked (or the old anesthesia time).
+   The text is the manager's setting «متن بیهوشی» (SET.anesText); empty = the clinic's paper note below. The Eitaa number is a
+   build-time value (tools/assets.mjs PHONES, from the private secrets file); while it is not set, the number is left out of the
+   line instead of printing the placeholder. */
+const DEFAULT_ANES_TEXT = `اقدامات لازم جهت بیهوشی:
+موارد ذیل در پیام‌رسان ایتا به شماره‌ی ۰۹۱۲۰۰۰۰۰۰۵ ارسال گردد:
+۱) نام و نام خانوادگی بیمار
+۲) کد ملی بیمار
+۳) سن بیمار
+۴) در صورتی که به بیماری خاصی مبتلا می‌باشید نام بیماری و داروهای مصرفی را ارسال بفرمایید
+۵) نوع بیمه پایه (بیمه تأمین اجتماعی، بیمه سلامت و یا آزاد)
+۶) عکس طرح درمان
+۷) شماره تماس جهت ارتباط با شما
+۸) بعد از ارسال موارد بالا آزمایشات در سیستم برای شما ثبت و کد رهگیری آزمایشات در ایتا برای شما ارسال خواهد شد (انجام آزمایشات نیازی به ناشتا بودن نمی‌باشد و در کلیه آزمایشگاه‌ها انجام خواهد شد). آزمایشات را انجام داده و عکس جواب آزمایشات در ایتا ارسال گردد
+۹) چنانچه سن بیمار بالاتر از ۴۰ می‌باشد مشاوره قلب و داخلی انجام شود و عکس جواب مشاوره‌ها در ایتا ارسال گردد
+۱۰) منتظر تماس ما جهت اعلام تاریخ و ساعت درمان باشید`;
+/* the placeholder is written in two parts here so the build does not replace this copy of it */
+const ANES_PHONE_PLACEHOLDER = '۰۹۱۲۰۰۰۰۰۰' + '۵';
+function anesthesiaInstructionText() {
+  let t = String(SET.anesText || '').trim() || DEFAULT_ANES_TEXT;
+  if (t.includes(ANES_PHONE_PLACEHOLDER)) t = t.replace(new RegExp('\\s*به\\s*شماره‌?ی?\\s*' + ANES_PHONE_PLACEHOLDER, 'g'), '').split(ANES_PHONE_PLACEHOLDER).join('');
+  return t
+}
+/* any of the plan's treatment plans (the chosen one and the alternatives) */
+function shouldPrintAnesthesiaInstructions(r, meta) {
+  if (!r || (meta && meta.quote)) return false;
+  return [r.s, r.s2, ...(Array.isArray(r.sx) ? r.sx : [])].some(s => planHasAnesthesia(s))
+}
+function anesthesiaInstructionBlocks() {
+  const L = anesthesiaInstructionText().split(/\n/), head = L[0] && /:\s*$/.test(L[0]) ? L.shift().replace(/:\s*$/, '') : 'اقدامات لازم جهت بیهوشی';
+  return [{ h: 0, pageBreak: true, draw() { } }, bigTitle(head), textBlock('', L.filter(x => x.trim()), { c: '#111' })]
 }
 </script>
 <script>/* ---------- cl15 #13 (owner, 2026-12-12): the clinic's implant contract and its three consent forms join the consent ----------

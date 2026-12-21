@@ -1,2 +1,4 @@
 /* ---------- m4: ---------- */
 #m4Sh{z-index:40}#m4Sh .m4in{max-width:460px}
+/* the question is short: its buttons sit right under the text, without the sticky bar shadow; no empty message line */
+#m4Sh .m4in>.btns:last-child{position:static;box-shadow:none}#m4Sh #m4Msg:empty{display:none}
