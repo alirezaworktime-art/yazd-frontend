@@ -2624,6 +2624,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 #cl15Heal{line-height:2.2}#cl15Heal input.cl15n,#cl15Heal input.cl15p{display:inline-block;vertical-align:middle;margin:2px 4px;min-height:36px;padding:4px 8px;text-align:center}
 #cl15Heal input.cl15n{width:4.5em}#cl15Heal input.cl15p{width:9.5em;max-width:45%}#cl15Heal .cl15t{white-space:nowrap}#cl15Heal .cl15w{display:block;color:var(--warn);font-size:.85rem;line-height:1.6}
 #cl15Heal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+#cl15Heal .cl15on{display:inline-flex;align-items:center;gap:6px;margin:0;vertical-align:middle;min-height:36px}#cl15Heal .cl15m{display:block;font-size:.85rem;line-height:1.7;color:var(--muted)}
 #cl15Heal label.f{flex:1 1 140px;min-width:0}
 /* lab15 (owner, 2026-12-13): lab file boxes, search, pontic chart, teeth groups */
 .l15boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
@@ -3413,8 +3414,9 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
    PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
 function totals(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
-  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/cl15-healing.js) */
-  const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
+  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/implant-only-healing.js).
+     td4 #4 (owner, 2026-12-21): a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (PK1.off, surgActual) never take it */
+  const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=readConsultantGuideDiscount(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}return T}
@@ -16797,10 +16799,17 @@ function planImplantCount(S) { try { return ['imp', 'aox', 'ovd'].reduce((a, k) 
 /* the healing line of a plan view {s} (only on «فقط پایه ایمپلنت» plans): { n, p, amt } or null */
 /* td3 #5 (owner, 2026-12-20): overdenture healings are a deposit too — a plan with overdenture bases shows the estimate by the number of those bases */
 function planOverdentureBases(S) { try { return S && S.ovd && SEC.ovd ? qty(S.ovd, SEC.ovd) : 0 } catch (e) { return 0 } }
+/* td4 #4 (owner, 2026-12-21): a tick «هزینه هیلینگ» in the plan (doctor and consultant), kept as imp.ip.hlc: '1' = ticked — healing tariff × bases is in
+   the plan's surgery part (totals, PDF, down payment) and the surgery day charges the healings actually closed (still a returnable deposit); '0' = not
+   ticked — no healing is charged, in the plan or on the surgery day. A plan saved before td4 has no mark: it keeps td3 (estimate outside the plan, the
+   surgery day charges the closed healings). */
+const planHealingMark = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlc; return v === '1' || v === '0' ? v : '' };
 function cl15Heal(r) { const S = r && r.s; if (!S || !S.imp || !(S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
   const n0 = S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? num(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP();
-  return n ? { n, n0, p, amt: n * p } : null }
+  return n ? { n, n0, p, amt: n * p, on: planHealingMark(S) } : null }
 function implantOnlyHealingAmount(r) { const h = cl15Heal(r); return h ? h.amt : 0 }
+/* the healing amount inside the plan's surgery part (totals): only a ticked plan */
+function planHealingInTotal(r) { const h = cl15Heal(r); return h && h.on === '1' ? h.amt : 0 }
 /* surgery day: implants placed in the sessions × the plan's healing tariff */
 /* td3: a session that recorded its healings (ses.hl, any patient: «فقط پایه» or overdenture bases) is charged that count; an older «فقط پایه» session
    without it, its implants */
@@ -16809,16 +16818,20 @@ function surgeryHealingDepositAmount(rec, sessions) { const S = rec && rec.s; if
 /* the consultant's form: a line under the «فقط ایمپلنت» tag with the count and the amount per unit */
 function renderImplantOnlyHealingForm() { const old = $('cl15Heal'); if (!F || !F.h || !(F.h.iOnly || planOverdentureBases(F.s)) || !F.s || !F.s.imp || SURG) { if (old) old.remove(); return }
   const ip = F.s.imp.ip = F.s.imp.ip || {}; if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && CL15_HP()) ip.ioh = String(CL15_HP());
-  const h = cl15Heal(F) || { n: planImplantCount(F.s), p: num(ip.ioh), amt: 0 }, ed = ROLE === 'consultant' || ROLE === 'manager';
-  const html = `<div class="banner info cl15heal" id="cl15Heal"><b>امانت هیلینگ (برآورد؛ جدا از هزینه‌ی درمان)</b> · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> <span class="cl15t">= <b>${fa(h.amt || 0)}</b> تومان</span>${h.p ? '' : ' <span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
-  if (old) { if (!old.contains(document.activeElement)) old.outerHTML = html; else old.querySelector('b:last-of-type') && (old.querySelectorAll('b')[1].textContent = fa(h.amt || 0)); return }
+  /* td4 #4: a plan not agreed with the patient yet starts unticked; an agreed plan from before keeps no mark (td3) until someone ticks or unticks it */
+  if (!planHealingMark(F.s) && !['confirmed', 'modified'].includes(F.status || '')) ip.hlc = '0';
+  const h = cl15Heal(F) || { n: planImplantCount(F.s), p: num(ip.ioh), amt: 0, on: planHealingMark(F.s) }, ed = ROLE === 'consultant' || ROLE === 'manager', et = ed || ROLE === 'doctor', on = h.on === '1';
+  const note = on ? 'جزو هزینه‌ی درمان (پارت جراحی)؛ امانی: روز جراحی به تعداد هیلینگ بسته‌شده حساب و با برگرداندن هیلینگ پس داده می‌شود' : h.on === '0' ? 'هیلینگ حساب نمی‌شود' : 'طرح قدیمی: برآورد، جدا از هزینه‌ی درمان؛ روز جراحی به تعداد هیلینگ بسته‌شده گرفته می‌شود';
+  const html = `<div class="banner info cl15heal" id="cl15Heal"><label class="pwshow cl15on"><input type="checkbox" data-cl15h="on"${on ? ' checked' : ''}${et ? '' : ' disabled'}> <b>هزینه هیلینگ</b></label>${h.on === '0' ? '' : ` · تعداد <input class="cl15n" inputmode="numeric" data-cl15h="n" value="${esc(String(ip.iohn == null || ip.iohn === '' ? '' : ip.iohn))}" placeholder="${fa(h.n0 == null ? h.n : h.n0)}"${ed ? '' : ' disabled'}> × <input class="price cl15p" inputmode="numeric" data-cl15h="p" value="${esc(fmtInput(ip.ioh || ''))}" placeholder="تعرفه"${ed ? '' : ' disabled'}> <span class="cl15t">= <b>${fa(h.amt || 0)}</b> تومان</span>`}<span class="cl15m">${note}</span>${h.on === '0' || h.p ? '' : '<span class="cl15w">تعرفه‌ی هیلینگ در تنظیمات خالی است</span>'}</div>`;
+  if (old) { if (!old.contains(document.activeElement) || document.activeElement.dataset.cl15h === 'on') old.outerHTML = html; else { const t = old.querySelector('.cl15t b'); if (t) t.textContent = fa(h.amt || 0) } return }
   const t = $('pl11Tag'), oc = !t && document.querySelector('#viewForm [data-sec="ovd"]'); if (t) t.insertAdjacentHTML('afterend', html); else if (oc) oc.insertAdjacentHTML('beforeend', html) } /* td3: an overdenture plan without the «فقط ...» tag: under the overdenture card */
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); if (!i || !F || !F.s || !F.s.imp) return; const ip = F.s.imp.ip = F.s.imp.ip || {};
-  if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { renderImplantOnlyHealingForm() } catch (x) { } });});
+  if (i.dataset.cl15h === 'on') ip.hlc = i.checked ? '1' : '0'; else if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { renderImplantOnlyHealingForm() } catch (x) { } });});
 { const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { renderImplantOnlyHealingForm() } catch (e) { console.error('cl15 heal', e) } return r } }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { renderImplantOnlyHealingForm() } catch (e) { } return r } }
 /* the plan PDF / views: one line of what the healing amount is */
-function implantOnlyHealingLine(r) { const h = cl15Heal(r); return h && h.amt ? `امانت هیلینگ (برآورد): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جدا از هزینه‌ی درمان؛ روز جراحی به تعداد هیلینگ بسته‌شده گرفته و با برگرداندن هیلینگ پس داده می‌شود` : '' }
+function implantOnlyHealingLine(r) { const h = cl15Heal(r); if (h && h.on === '0') return ''; if (h && h.amt && h.on === '1') return `هزینه هیلینگ: ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جزو هزینه‌ی درمان (پارت جراحی)؛ امانی: روز جراحی به تعداد هیلینگ بسته‌شده حساب و با برگرداندن هیلینگ پس داده می‌شود`;
+  return h && h.amt ? `امانت هیلینگ (برآورد): ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جدا از هزینه‌ی درمان؛ روز جراحی به تعداد هیلینگ بسته‌شده گرفته و با برگرداندن هیلینگ پس داده می‌شود` : '' }
 </script>
 <script>/* ---------- cl15 #12 (owner, 2026-12-12): on the surgery day every implant is charged for the brand / kind actually placed ----------
    kind of the fixture placed (impSave: catalog group g, brand b, system sys): زایگوما / نازال / تریگوئید by its name → the plan's «موارد خاص» tariff
@@ -17140,18 +17153,21 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
        healing tariff (plan/implant-only-healing.js surgeryHealingDepositAmount), so the patient pays it with the surgery difference;
    (2) the patient file: «هیلینگ امانی» card — closed / returned / left, and «ثبت عودت هیلینگ» (reception, consultant, accountant, manager): the file's
        cost falls by the returned healings and what was paid for them becomes an open refund (server: surgery/196). ---------- */
-/* td3 (owner, 2026-12-20): the surgery day ticks, base by base, which ones were closed with a healing (surgery/surgery-day.js toggleBaseHealing); the
-   healing deposit is the ticked bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
+/* td3 (owner, 2026-12-20), td4: the surgery day records, base by base, which ones were closed with a healing (the base sheet's choice «هیلینگ» /
+   «کاستومایز هیلینگ», surgery/surgery-day.js); the healing deposit is those bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
    healings are a deposit too). ses.hl = their number, ses.hlk = their teeth. */
 const td1HlOn = () => !!(SURG && SURG.rec && ((SURG.rec.h && SURG.rec.h.iOnly) || (SURG.rec.s && SURG.rec.s._io)));
 function healingDepositBases() { if (!SURG) return []; const io = td1HlOn(); return impKeys().filter(o => io || o.id === 'ovd').map(o => o.k) }
 function closedHealingBases() { return healingDepositBases().filter(k => SURG.imp[k] && isHealingCover(SURG.imp[k].ht)) }
-function surgeryHealingSessionFields() { const B = healingDepositBases(); if (!B.length && !td1HlOn()) return {}; const K = closedHealingBases(); return { hl: K.length, hlk: K } }
+/* td4 #4: a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing: the session records none */
+const healingNotCharged = () => !!(SURG && SURG.rec && planHealingMark(SURG.rec.s) === '0');
+function surgeryHealingSessionFields() { const B = healingDepositBases(); if (!B.length && !td1HlOn()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
 /* td2 (owner, 2026-12-17): the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
    summary says so clearly — the healings are then charged nothing */
 function td1HlP() { try { const ip = ((((SURG.rec || {}).s || {}).imp || {}).ip) || {}; return (String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : 0) || CL15_HP() } catch (e) { return 0 } }
 function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; const B = SURG ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
+  if (healingNotCharged()) { if (m) m.remove(); w.innerHTML = `<b>هیلینگ</b>: در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.`; return }
   const K = closedHealingBases(), p = td1HlP();
   w.innerHTML = `<b>هیلینگ امانی</b>: ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${fa(p)} تومان · جمع <b>${fa(K.length * p)}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }

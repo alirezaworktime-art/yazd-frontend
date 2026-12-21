@@ -14,4 +14,5 @@
 #cl15Heal{line-height:2.2}#cl15Heal input.cl15n,#cl15Heal input.cl15p{display:inline-block;vertical-align:middle;margin:2px 4px;min-height:36px;padding:4px 8px;text-align:center}
 #cl15Heal input.cl15n{width:4.5em}#cl15Heal input.cl15p{width:9.5em;max-width:45%}#cl15Heal .cl15t{white-space:nowrap}#cl15Heal .cl15w{display:block;color:var(--warn);font-size:.85rem;line-height:1.6}
 #cl15Heal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+#cl15Heal .cl15on{display:inline-flex;align-items:center;gap:6px;margin:0;vertical-align:middle;min-height:36px}#cl15Heal .cl15m{display:block;font-size:.85rem;line-height:1.7;color:var(--muted)}
 #cl15Heal label.f{flex:1 1 140px;min-width:0}
