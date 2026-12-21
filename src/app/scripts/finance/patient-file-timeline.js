@@ -56,4 +56,4 @@ function pdf2SesLines(ss){const S=secFrom(ss.s||{}),L=[],im=ss.imp||{},ik=Object
   return L}
 /* impTxt with the Latin parts (brand, Ø × L) isolated, so they read in place inside the Persian line */
 function pdf2ImpTxt(m){if(!m)return '';const I=t=>'⁦'+t+'⁩',b=[m.b,m.sys].filter(Boolean).join(' '),d=(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?'L'+m.l:'');
-  return [b?I(b):'',d?I(d):'',m.ht?({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور')+(m.hs?' '+m.hs:''):'',m.rs&&m.rs!=='new'?XL_RS[m.rs]:''].filter(Boolean).join(' · ')}
+  return [b?I(b):'',d?I(d):'',m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'',m.rs&&m.rs!=='new'?XL_RS[m.rs]:''].filter(Boolean).join(' · ')}

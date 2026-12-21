@@ -1,5 +1,5 @@
 /* ---------- patch-pay3: جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
-const cashTot=r=>{const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=num(v);/* fix6b: the discounted total typed = 100% cash */try{const S=partS(r),G=S+partP(r),d=discPct(r),dS=rnd(S*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cl15 #9: cash that covers the surgery part after its discount */
+const cashTot=r=>{const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=num(v);/* fix6b: the discounted total typed = 100% cash */try{const S=partS(r),G=S+partP(r),d=discPct(r),dS=rnd(cashDiscBase(r,S)*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cl15 #9: cash that covers the surgery part after its discount */
 const partS=r=>{try{const T=totals(r);return T.surg[effBrand(r)]||0}catch(e){return 0}};
 const partP=r=>{try{return totals(r).pros||0}catch(e){return 0}};
 /* the cash is taken from the surgery part first; what is left goes to the prosthesis part */
