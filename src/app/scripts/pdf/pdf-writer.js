@@ -45,7 +45,10 @@ async function buildPDF(r,meta){
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
   start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
-  blocks.forEach(b=>{if(b.pageBreak){start(false);return}if(y+b.h>bottom){start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}b.draw(pg.cx,y);y+=b.h});
+  /* a block that does not fit goes to the next page; a long text (cut) fills this page and goes on on the next; a title (keep) goes with the start of what follows */
+  const put=b=>{if(y+b.h>bottom){const p=b.cut&&b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);start(false);put(p[1]);return}start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}
+      const q=y+b.h>bottom&&b.cut&&b.cut(bottom-y);if(q){q[0].draw(pg.cx,y);start(false);put(q[1]);return}}b.draw(pg.cx,y);y+=b.h};
+  blocks.forEach((b,i)=>{if(b.pageBreak){start(false);return}const nx=blocks[i+1];if(b.keep&&nx&&!nx.pageBreak&&y+b.h+Math.min(nx.h,100)>bottom)start(false);put(b)});
   pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
   const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));

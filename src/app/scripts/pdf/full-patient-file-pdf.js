@@ -120,7 +120,9 @@ async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.dat
      the page and goes on on the next; a hard break (the consent) always starts a page */
   let fresh=true;const top0=()=>{start(false);fresh=true};
   const place=b=>{if(y+b.h>bottom&&!fresh){if(b.rows){const cap=Math.floor((bottom-y-16)/44)-1;if(cap>=3&&cap<b.rows.length){const t1=impTable(b.rows.slice(0,cap),b.cols);t1.draw(pg.cx,y);y+=t1.h;top0();const rest=b.rows.slice(cap);place(Object.assign(impTable(rest,b.cols),{rows:rest,cols:b.cols}));return}}
+      if(b.cut){const p=b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);top0();place(p[1]);return}}
       top0();if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}
+    if(b.cut&&y+b.h>bottom){const p=b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);fresh=false;top0();place(p[1]);return}}
     if(b.rows&&y+b.h>bottom){const cap=Math.max(3,Math.floor((bottom-y-16)/44)-1);if(cap<b.rows.length){const t1=impTable(b.rows.slice(0,cap),b.cols);t1.draw(pg.cx,y);y+=t1.h;top0();const rest=b.rows.slice(cap);place(Object.assign(impTable(rest,b.cols),{rows:rest,cols:b.cols}));return}}
     b.draw(pg.cx,y);y+=b.h;if(b.h)fresh=false};
   flat.forEach((b,i)=>{if(b.pageBreak){if(!fresh&&(b.hard||y>bottom-500))top0();return}
