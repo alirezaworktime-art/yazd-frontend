@@ -6,7 +6,6 @@
    session the manager reopens is turned into the totals (each tooth's doctor kept, its stars the surgeon's as they were billed). Paper course
    (SURG.arc): unchanged. ---------- */
 const TD2_GMAX = 40;
-let TD2_W = 0; /* GBR units left of the plan when the sheet opened (sessionStart → openSurg) */
 const td2Gt = s => (s && s.gt && typeof s.gt === 'object') ? s.gt : null;
 const td2Cur = s => td2Gt(s) || { n: 0, s: 0, by: {}, sby: {} };
 const td2Sur = () => { try { return td1Surg() || SURGEON() } catch (e) { return '' } };
@@ -36,7 +35,7 @@ __fl_secFrom_4=true; /* secFrom layer 4 (folded into plan/serialization-db-store
 
 /* the surgery day starts with what is left of the plan as the GBR total (all the surgeon's); the plan's «تعداد کل» note no longer asks for teeth */
 
-{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { if (SURG && !SURG.arc && x && SURG.id === x.id) { if (SURG.td2W === undefined) SURG.td2W = TD2_W; const s = SURG.s.gbr;
+{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { if (SURG && !SURG.arc && x && SURG.id === x.id) { const s = SURG.s.gbr;
   if (s && !td2Gt(s) && (teethSel(s) || num((s.jc || {}).U) || num((s.jc || {}).L) || num(s.cnt))) { /* an old-shape draft / reopened session */
     const who = Object.assign({}, (SURG.st || {}).gbr || {}, (SURG.pl9st || {}).gbr || {}); applyGbrTotals(s, gbrTotalsFromLegacy(s, who, 0, td2Sur())); if (SURG.st) delete SURG.st.gbr; if (SURG.pl9st) delete SURG.pl9st.gbr; if (SURG.need) delete SURG.need.gbr }
   if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())); if (SURG.openSecs && SURG.openSecs.has('gbr')) reSec('gbr') } } catch (e) { console.error('td2 open', e) } return r } }
