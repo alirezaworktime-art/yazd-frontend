@@ -54,8 +54,12 @@ async function openConsultantPatientTab(id) { if (m57Cur() === id) return; m57St
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m57q) { show('queue'); return }
   if (t.dataset.m57c) { const id = t.dataset.m57c, open = m57Cur() === id;
-    if (m57Draft(id) || (open && m57Dirty())) { const y = await uxConfirm('تغییرات ذخیره‌نشده‌ی این بیمار روی این دستگاه می‌ماند و با باز کردن دوباره‌اش برمی‌گردد. از نوار برداشته شود؟', 'بله', false, 'بستن'); if (!y) return }
-    if (open) m57Stash(); dropConsultantPatientTab(id); if (open) show('queue'); else m57Bar(); return }
+    /* unsaved changes: the one question «آیا تغییرات ذخیره شوند؟» (surgery/unsaved-data-guard.js). The patient on screen: بله = the form's save; another
+       patient's device draft: بله = open that patient to save it there; خیر = the draft is deleted and the tab closes; انصراف = nothing changes */
+    const tab = M57.tabs.find(x => x.id === id) || {}, d = open ? findUnsavedFormData() : (m57Draft(id) ? { who: tab.name || '', what: ROLE === 'surgery' ? 'روز جراحی' : 'فرم طرح درمان', save: async () => { await openConsultantPatientTab(id); return 'stay' }, drop: () => { try { if (ROLE === 'surgery') sgDraftDrop(id); else ldDel(id) } catch (x) { } } } : null);
+    if (d) { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop() }
+    else if (open) m57Stash();
+    dropConsultantPatientTab(id); if (open) show('queue'); else m57Bar(); return }
   t.disabled = true; try { await openConsultantPatientTab(t.dataset.m57o) } finally { t.disabled = false; m57Bar() } }, true);
 /* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
 try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }});
