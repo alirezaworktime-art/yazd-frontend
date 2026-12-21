@@ -12794,8 +12794,13 @@ async function a10Expand(files, max, msg, all) { const out = []; let more = 0;
 const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sgd' ? ' (' + A9.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: num(l.n), p: num(l.price), a: a8Base(l) }];
   const G = arbGroups(l), ks = Object.keys(G).sort((a, b) => (ARB_GO.indexOf(a) + 1 || 99) - (ARB_GO.indexOf(b) + 1 || 99));
   if (!ks.length) return [{ lab: a6Lab(l), n: 0, p: 0, a: 0 }];
-  return ks.map(g => { const t = G[g], br = [...new Set(t.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? arbPr(l, g) : 0;
-    return { lab: a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
+  /* a «فیل اولیه» fixture is billed at the line's failed-fixture tariff (l.fp), as in arbAmt: its own row, so every row matches what is charged */
+  const fp = l.fp != null && l.fp !== '' ? num(l.fp) : null, failed = k => fp !== null && !!((l.imp || {})[k] || {}).f;
+  return ks.flatMap(g => { const all = G[g], br = [...new Set(all.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? arbPr(l, g) : 0, head = a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ';
+    const t = all.filter(k => !failed(k)), tf = all.filter(failed), out = [];
+    if (t.length) out.push({ lab: head + toothTxt(t), n: t.length, p, a: t.length * p });
+    if (tf.length) out.push({ lab: head + toothTxt(tf) + ' (فیل اولیه)', n: tf.length, p: fp, a: tf.length * fp });
+    return out }) };
 /* (3) a doctor change refreshes the table at once */
 __onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));});
 /* (4) pontic + uncover: «پزشک کلینیک» only */
