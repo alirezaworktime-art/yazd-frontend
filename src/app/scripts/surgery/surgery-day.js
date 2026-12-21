@@ -80,6 +80,7 @@ function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = 
   try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
   let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
   /* cl15 #12: the old m55a layer (plan-marked زایگوما / نازال / تریگوئید teeth) is part of surgeryToothImplantPrice above */
+  try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}/* td4: the prosthesis charged (a re-implanted tooth's crown is not, ex1Adj) */
   surgActual.pr=pr;surgActual.hl=hd;return t}
 /* td3 #12 (owner, 2026-12-20): the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
