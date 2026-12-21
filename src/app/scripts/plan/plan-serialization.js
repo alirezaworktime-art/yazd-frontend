@@ -63,7 +63,7 @@ const BRAND_SEC=['imp','ovd'];
 const needBrand=r=>[PV(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>PV(r,i+2)):[]).some(p=>brandsFor(p).length>1&&(BRAND_SEC.some(id=>rowUsed(p,SEC[id]))||aoxIn(p)));
 /* td2 #3: a brand the plan no longer offers (e.g. «ایرانی» kept on an All on X plan) is never used: the cheapest offered brand instead */
 const effBrand=r=>{const B=brandsFor(r);if(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand))return r.brand;const T0=totals(r);return B.reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,B[0].k)};
-const planTotal=r=>{const T0=totals(PV(r,1)),S=T0.surg[effBrand(PV(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,S)}catch(e){}return g-d};/* cl15 #9: the cash discount of the surgery part only */
+const planTotal=r=>{const T0=totals(PV(r,1)),S=T0.surg[effBrand(PV(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,cashDiscBase(PV(r,1),S))}catch(e){}return g-d};/* cl15 #9: the cash discount of the surgery part only */
 /* layers: base + fix6b (the version the server returns travels with the form and its queue item) */
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
   const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});

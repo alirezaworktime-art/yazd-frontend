@@ -1,7 +1,7 @@
 /* ---------- fix6b: money consistency, versioned saves, surgery difference choice, inventory ↔ surgery catalog ---------- */
 const FX6_STALE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',FX6_SK='implantStale:';
 /* A2: parts stored at confirm = what the signed texts ask for */
-function splitSurgeryProsthesisPaid(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-discAmt(r,S0));return {S,P:Math.max(0,T-S)}}}catch(e){}return {S:S0+P0>0?Math.round(S0*T/(S0+P0)):0,P:S0+P0>0?T-Math.round(S0*T/(S0+P0)):0}}
+function splitSurgeryProsthesisPaid(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-planCashDisc(r,S0));return {S,P:Math.max(0,T-S)}}}catch(e){}return {S:S0+P0>0?Math.round(S0*T/(S0+P0)):0,P:S0+P0>0?T-Math.round(S0*T/(S0+P0)):0}}
 /* A9: the cash note says what the typed amount means (in cashNoteRender) */
 /* A4: the version the form was opened with travels with every save / confirm */
 function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;

@@ -51,13 +51,13 @@ const pctP=r=>{const C=cashTot(r);if(C!==null){const S=partS(r),P=partP(r),cP=Ma
    pl10 (consultant/pl10-duplicate-alarm-national-id.js: pct% of the whole plan) only if o3s fails; each is a no-op until its script has loaded */
 function cashFor(r,S,P){try{if(pl10O3(r))return o3sCash(r,S)}catch(e){}
   try { if (pl10O3(r)) return pl10Cash(r, S, P) } catch (e) { }
-  const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return discOn(r)?c-discAmt(r,S):c}
+  const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return discOn(r)?c-planCashDisc(r,S):c}
 /* payText: base (on fx7N1(rIn): fix7d, finance/fix7d-money-rv4-m3-settle.js — an empty cheque count is one cheque)
    + pl10 (consultant/pl10-duplicate-alarm-national-id.js: option 3 = pct% of the whole plan) + o3s (finance/o3s-option-agreed-default-surgery.js:
    option 3 = pct% of the surgery part; wins over pl10). pl10 and o3s read the caller's rIn; each is a no-op until its script has loaded (caught ReferenceError) */
 function payText(rIn,brand){const r=fx7N1(rIn),T=totals(r),b=brand||effBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=pctS(r),pp=pctP(r);
   {const chk=x=>{const g=[];(x.am||[x.per]).forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.length===1?`هر چک ${fa(g[0][0])}`:g.map(([v,k])=>k>1?`${fa(k)} چک هر کدام ${fa(v)}`:`یک چک ${fa(v)}`).join(' و ')};
-  if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-discAmt(r,S))} (به جای ${fa(S)})`}
+  if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-planCashDisc(r,S))} (به جای ${fa(S)})`}
   else if(S){if(p.opt==='1'){const n=num(p.n1),x=splitPay(S,fracS(r),n);out.surg=`${fa(ps)}٪ نقد: ${fa(x.c)}`+(n&&x.rest?` · مانده در ${fa(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${fa(x.rest)}`:'')}
     else{const m=num(p.m2),x=splitPay(S,fracS(r),1);out.surg=`${fa(ps)}٪ نقد: ${fa(x.c)}`+(x.rest?` · مانده در یک فقره چک ${fa(x.rest)}`:'')+(m?` برای ${fa(m)} ماه بعد از تاریخ جراحی`:'')}}
   if(T.pros){const n=num(p.n3),x=splitPay(T.pros,fracP(r),n);out.pros=`${fa(pp)}٪ نقد: ${fa(x.c)}`+(n&&x.rest?` · مانده در ${fa(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${fa(x.rest)}`:'')}}
