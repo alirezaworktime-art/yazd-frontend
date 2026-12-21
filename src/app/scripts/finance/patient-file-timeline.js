@@ -28,7 +28,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?'اختلاف هزینه '+(sg.diff>0?'+':'−')+fa(Math.abs(sg.diff)):''});
   if(j.settle==='pending')tl.push({d:sg.finishedAt,t:'منتظر تسویه‌ی اختلاف',s:'',w:1});if(j.settle==='done')tl.push({d:sg.settledAt,t:'تسویه شد',s:sg.settleNote||''});
   tasks.forEach(t=>{const L=TLBL[t.kind]||[t.kind,''];tl.push({d:t.due+'T08:00:00Z',j:jd(t.due+'T12:00:00Z'),t:L[0],s:t.done?'انجام شد':(dDiff(t.due,tDay())<0?'عقب‌افتاده':'برنامه‌ریزی‌شده'),fut:!t.done,w:!t.done&&dDiff(t.due,tDay())<0})});
-  if(j.lost&&j.lost.at)tl.push({d:j.lost.at,t:'بیمار تصمیم نگرفت',s:(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''),w:1});if(j.lost&&j.lost.closed)tl.push({d:j.lost.closed,t:'انصراف قطعی',s:j.lost.cr||'',w:1});
+  if(j.lost&&j.lost.at)tl.push({d:j.lost.at,t:j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر':'بیمار تصمیم نگرفت',s:(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''),w:1});if(j.lost&&j.lost.closed)tl.push({d:j.lost.closed,t:'انصراف قطعی',s:j.lost.cr||'',w:1});
   if(j.pros)(j.pros.log||[]).forEach(g=>tl.push({d:g.at,t:'پروتز: '+(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),s:g.note||''}));
   (j.appts||[]).filter(a=>a.st!=='cancel').forEach(a=>tl.push({d:a.day+'T'+(a.time||'08:00')+':00',j:jDay(a.day)+' '+faD(a.time),t:'نوبت '+(AKL[a.kind]||''),s:a.st==='done'?'انجام شد':a.st==='noshow'?'نیامد':'',fut:a.st==='set'&&a.day>=tDay(),w:a.st==='noshow'}));
   (j.notes||[]).forEach(n=>tl.push({d:n.at,t:'توضیح · '+(FXST[n.stage]||'سایر'),s:(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+(n.text||'')+(n.by?' — '+n.by:'')}));

@@ -14,7 +14,7 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   if(h.sgd)add(planAt,'طرح درمان · سرجیکال گاید',h.doc,h.sgd.note);
   if(d.arc)add(d.arc.at||j.createdAt,'پرونده‌ی کاغذی',d.arc.by,d.arc.note);
   if(d.pay)add(j.doneAt||j.updatedAt,'مشاوره · شرایط پرداخت','',d.pay.note,true);
-  if(j.lost&&j.lost.at)add(j.lost.at,'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
+  if(j.lost&&j.lost.at)add(j.lost.at,j.lost.o==='other'?'مشاوره · نتیجه: سایر':'مشاوره · بیمار تصمیم نگرفت',j.lost.by,[T(j.lost.r),T(j.lost.note)].filter(Boolean).join(' — '));
   if(j.lost&&j.lost.closed)add(j.lost.closed,'انصراف قطعی','',j.lost.cr);
   const sg=j.surg||{};
   (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
