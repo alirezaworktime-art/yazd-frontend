@@ -190,9 +190,10 @@ const isHealingCover=ht=>ht==='heal'||ht==='chl';
 /* td4 #9: every view (session list, review, implant card / report PDF, file timeline) names the choice exactly; never «اباتمنت» for a healing */
 const BASE_COVER_LBL={cover:'کاور',heal:'هیلینگ',chl:'کاستومایز هیلینگ',none:'بدون کاور و هیلینگ'};
 const baseCoverLabel=ht=>BASE_COVER_LBL[ht]||'کاور';
-/* the implant units of a session view S (sections imp / aox / ovd) that take no uncovery: bases recorded with a healing, a custom healing or neither */
-function uncoveryFreeBases(ss,S){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
-  ['imp','aox','ovd'].forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&m.ht&&m.ht!=='cover')n++})});return n}
+/* the implant units of a session view S (sections imp / aox / ovd, or only the section «only») that take no uncovery: bases recorded with a healing,
+   a custom healing or neither — surgActual and reception's «بابت» breakdown (rcmSessCost) count it the same way */
+function uncoveryFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
+  ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&m.ht&&m.ht!=='cover')n++})});return n}
 function impDel(){delete SURG.imp[IMPK];SURG.s[IMPSID].sel[IMPK]=false;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
 /* surgery day: check the session, show it for one review, then save */
 let SGP=null;
