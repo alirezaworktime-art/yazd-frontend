@@ -7,6 +7,8 @@
 .a10box small{color:var(--muted);display:block}
 .a10box p{margin:2px 0 0;white-space:pre-wrap;color:var(--ink)}
 .a9ct td:nth-child(4),.a9ct td:nth-child(5){white-space:nowrap}
+/* phone: «تعداد × تعرفه» may break at its spaces and the cells get tighter, so the table stays inside the screen */
+@media (max-width:520px){.a9ct td:nth-child(4){white-space:normal}.a6ct{font-size:.78rem}.a6ct th,.a6ct td{padding:5px 2px}}
 #set_prices .a10ph{margin:10px 0 2px}
 #a6Root select[data-a6f="doc"]:disabled{opacity:1;background:var(--sunk);color:var(--ink)}
 
