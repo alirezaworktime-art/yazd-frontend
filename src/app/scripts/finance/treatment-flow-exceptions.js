@@ -72,7 +72,8 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   if (S.sin && S.sin.isel && P.sin) Q.filter(q => RH_SIDE[q]).forEach(q => ['o', 'c'].forEach(t => { if (S.sin.isel[t + ':' + RH_SIDE[q]]) a += 0.5 * num((P.sin.ip || {})[t]) }));
   const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(num(g.r), num(g.n)) + Math.min(num(g.rs), num(g.s)));
   /* its uncovery unit (plan pay.unc) and its healing when ticked (ses.hlk; the healing tariff as surgeryHealingDepositAmount) */
-  const ui = num(((rec.pay || {}).unc)); if (ui) a += 0.5 * ui * redo.length;
+  /* td4: a session saved with ucv: 1 has uncovery only on its cover bases (surgery/surgery-day.js uncoveryFreeBases) */
+  const ui = num(((rec.pay || {}).unc)), ru = Number(ss.ucv) ? redo.filter(k => { const m = (ss.imp || {})[k]; return !(m && m.ht && m.ht !== 'cover') }).length : redo.length; if (ui) a += 0.5 * ui * ru;
   if (Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '') { const ip = (P.imp && P.imp.ip) || {}, hp = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); a += 0.5 * hp * redo.filter(k => ss.hlk.includes(k)).length }
   return a }
 /* (surgActual − ex1Adj: merged into surgery/surgery-day.js) */
