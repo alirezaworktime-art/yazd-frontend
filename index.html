@@ -3288,6 +3288,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <label class="f">متن رضایت‌نامه (بیمار هنگام ثبت نهایی مشاور امضا می‌کند و در PDF می‌آید)<textarea id="set_consent" rows="8"></textarea></label>
     <div id="set_cons2"></div>
     <p class="note">به‌جای {name} نام بیمار و به‌جای {clinic} نام کلینیک نوشته می‌شود. این متن یک پیش‌نویس عمومی است؛ آن را با مشاور حقوقی یا نظام پزشکی بازبینی کنید.</p>
+    <label class="f">متن بیهوشی (برگه‌ی جدا در PDF طرح درمان، وقتی بیهوشی عمومی یا سدیشن تیک خورده باشد)<textarea id="set_anes" rows="8"></textarea></label>
     <label class="f">برندها و سایزهای ایمپلنت (هر سطر یک سیستم؛ برای روز جراحی و جدول انبار)<textarea id="set_cat" rows="6" class="ltr" style="direction:rtl" placeholder="کره‌ای | Dentium | SuperLine | 3.6, 4.0, 4.5, 5.0 | 8, 10, 12, 14 | 4.5×3, 4.5×4"></textarea></label>
     <p class="note">ترتیب هر سطر: گروه قیمتی (ایرانی / کره‌ای / ایتالیایی / سوئیسی / Root) | برند | سیستم | قطرها | طول‌ها | سایزهای کاور و هیلینگ (اختیاری). عددها را با کاما جدا کنید.</p>
     <div class="msg" id="sMsg"></div>
@@ -3912,6 +3913,7 @@ async function buildPDF(r,meta){
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
   try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
@@ -4580,7 +4582,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='sSave'){const to=$('set_to').value.trim(),m=$('sMsg');
     if(to&&!validEmail(to)){m.className='msg err';m.textContent='ایمیل گیرنده درست نیست.';return}
     const s={recipient:to,clinic:$('set_clinic').value.trim(),doctor:$('set_doctor').value.trim(),phone:$('set_phone').value.trim(),prices:readPriceSettings(),recep:$('set_recep').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30),holidays:$('set_hol').value.split(/\n+/).map(x=>parseJ(x.trim())).filter(Boolean).slice(0,60)};
-    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
+    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();if($('set_anes')){const a=$('set_anes').value.trim();s2.anesText=a===DEFAULT_ANES_TEXT.trim()?'':a}const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
     t.disabled=true;try{const j=await api('settings',{settings:CF_ON?s2:s});applySettings(j.settings||s);$('set_surgpw').value='';$('set_invpw').value='';$('set_labpw').value='';$('set_mgrpw').value='';if(FS_ON||CF_ON)api('gasSettings',{settings:s},{prio:'bg'}).catch(()=>{});m.className='msg ok';m.textContent='ذخیره شد. روی هر دو لپ‌تاپ اعمال می‌شود.'}
     catch(err){m.className='msg err';m.textContent='ذخیره نشد: '+err.message}finally{t.disabled=false}return}
   if(t.id==='saveBtn'){
@@ -7273,7 +7275,7 @@ document.addEventListener('input',e=>{const i=e.target;if(i.id==='ap_q'){apSearc
 document.addEventListener('change',e=>{if(['ap_time','ap_dur','ap_doc'].includes(e.target.id))apConflicts()});
 /* settings: extra fields */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.id!=='tabSet')return;
-  $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');if($('set_nonclin'))$('set_nonclin').value=(SET.nonClin||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
+  $('set_docs').value=(SET.docs||[]).join('\n');$('set_surgeon').value=SET.surgeon||'';if($('set_prosdoc'))$('set_prosdoc').value=SET.prosDoc||'';$('set_assts').value=(SET.assts||[]).join('\n');if($('set_nonclin'))$('set_nonclin').value=(SET.nonClin||[]).join('\n');$('set_cap').value=SET.cap?String(SET.cap):'';$('set_consent').value=SET.consent||DEFAULT_CONSENT;if($('set_anes'))$('set_anes').value=SET.anesText||DEFAULT_ANES_TEXT;{const w=$('set_cons2');if(w){const C=Object.assign({},CONS2_DEF,SET.cons2||{});w.innerHTML='<p class="note">بندهای تکمیلی رضایت‌نامه — هر بند فقط وقتی به متن امضا اضافه می‌شود که خدمت مربوط در طرح باشد:</p>'+Object.keys(CONS2_DEF).map(k=>`<label class="f">${esc(CONS2_L[k])}<textarea data-cons2="${k}" rows="3">${esc(C[k]||'')}</textarea></label>`).join('')}}$('set_labpw').value='';$('set_mgrpw').value='';
   $('set_labpwN').textContent=SET.labPwSet?'رمز لابراتوار تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای لابراتوار تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).';
   $('sSheet').dataset.mgr=(SET.mgrAny||SET.mgrPwSet)?'1':''; /* stgpw: fix7a.css */
   $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});
@@ -10219,12 +10221,14 @@ const CONS2_DEF={
  sed:'درمان تحت بیهوشی یا آرام‌بخشی: به اطلاع من رسیده که درمان نیاز به بیهوشی یا آرام‌بخشی (سدیشن) دارد و کادر درمان اطلاعات کافی در خصوص آن و عوارض احتمالی‌اش را در اختیار من گذاشته‌اند. بدین وسیله رضایت کامل خود را از انجام بیهوشی یا آرام‌بخشی اعلام می‌دارم.',
  minor:'بیمار زیر ۱۸ سال است. اینجانب ……………………… به عنوان ولی یا قیم قانونی بیمار، این رضایت‌نامه را خوانده و با آگاهی کامل امضا می‌کنم.'};
 const CONS2_L={ext:'کشیدن دندان‌ها (کشیدن کامل یا ۸ دندان و بیشتر)',nerve:'جراحی نزدیک به عصب (دندان نهفته یا تیک «نزدیک به عصب»)',sed:'بیهوشی یا سدیشن (بخش «زمان بیهوشی»)',minor:'ولی یا قیم برای بیمار زیر ۱۸ سال'};
+/* anesthesia in a plan: «بیهوشی عمومی» or «سدیشن» ticked, or the old anesthesia time (text / count) */
+function planHasAnesthesia(S){const an=(S&&S.anes)||{},ai=an.isel||{};return !!((an.text&&String(an.text).trim())||num(an.cnt)||ai['ga:on']||ai['sd:on'])}
 function consentClauseKeys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.sel:{};
   const ext=S.ext||{};const nExt=Object.keys(sel(ext)).filter(k=>sel(ext)[k]).length,jc=ext.jc||{};
   if(nExt>=8||num(jc.U)>=8||num(jc.L)>=8||(num(jc.U)&&num(jc.L)))K.push('ext');
   const sg=S.surg||{},cs=S.cons||{};
   const isel=sg.isel||{};if(Object.keys(sel(sg)).some(k=>sel(sg)[k])||Object.keys(isel).some(k=>isel[k])||Object.keys(sel(cs)).some(k=>sel(cs)[k]&&/عصب/.test(k)))K.push('nerve');
-  const an=S.anes||{};if((an.text&&String(an.text).trim())||num(an.cnt))K.push('sed');
+  if(planHasAnesthesia(S))K.push('sed');
   const age=num((r&&r.h&&r.h.age)||'');if(age&&age<18)K.push('minor');
   return K}
 /* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */
@@ -16722,6 +16726,40 @@ function shouldPrintReceptionCallNote(r, meta) { return !!(cl15TelSet('r') && cl
 function receptionCallNoteLines() {
   return [`سلام و عرض ادب، واحد پذیرش از طریق شماره‌ی ${receptionCallPhone('r')} جهت اخذ نوبت ایمپلنت با شما تماس خواهند گرفت؛ لطفاً پاسخگو باشید. چنانچه تا سه هفته‌ی آینده با شما تماس گرفته نشد، به پشتیبانی خود به شماره‌ی ${receptionCallPhone('s')} اطلاع دهید.`,
     'زمان پاسخگویی: هر روز به‌جز روزهای تعطیل، از ساعت ۷:۳۰ صبح الی ۱۵.']
+}
+</script>
+<script>/* ---------- Anesthesia instructions for the patient (owner, 2026-12-21) ----------
+   Printed on its own page of the plan PDF when the plan has «بیهوشی عمومی» or «سدیشن» ticked (or the old anesthesia time).
+   The text is the manager's setting «متن بیهوشی» (SET.anesText); empty = the clinic's paper note below. The Eitaa number is a
+   build-time value (tools/assets.mjs PHONES, from the private secrets file); while it is not set, the number is left out of the
+   line instead of printing the placeholder. */
+const DEFAULT_ANES_TEXT = `اقدامات لازم جهت بیهوشی:
+موارد ذیل در پیام‌رسان ایتا به شماره‌ی ۰۹۱۲۰۰۰۰۰۰۵ ارسال گردد:
+۱) نام و نام خانوادگی بیمار
+۲) کد ملی بیمار
+۳) سن بیمار
+۴) در صورتی که به بیماری خاصی مبتلا می‌باشید نام بیماری و داروهای مصرفی را ارسال بفرمایید
+۵) نوع بیمه پایه (بیمه تأمین اجتماعی، بیمه سلامت و یا آزاد)
+۶) عکس طرح درمان
+۷) شماره تماس جهت ارتباط با شما
+۸) بعد از ارسال موارد بالا آزمایشات در سیستم برای شما ثبت و کد رهگیری آزمایشات در ایتا برای شما ارسال خواهد شد (انجام آزمایشات نیازی به ناشتا بودن نمی‌باشد و در کلیه آزمایشگاه‌ها انجام خواهد شد). آزمایشات را انجام داده و عکس جواب آزمایشات در ایتا ارسال گردد
+۹) چنانچه سن بیمار بالاتر از ۴۰ می‌باشد مشاوره قلب و داخلی انجام شود و عکس جواب مشاوره‌ها در ایتا ارسال گردد
+۱۰) منتظر تماس ما جهت اعلام تاریخ و ساعت درمان باشید`;
+/* the placeholder is written in two parts here so the build does not replace this copy of it */
+const ANES_PHONE_PLACEHOLDER = '۰۹۱۲۰۰۰۰۰۰' + '۵';
+function anesthesiaInstructionText() {
+  let t = String(SET.anesText || '').trim() || DEFAULT_ANES_TEXT;
+  if (t.includes(ANES_PHONE_PLACEHOLDER)) t = t.replace(new RegExp('\\s*به\\s*شماره‌?ی?\\s*' + ANES_PHONE_PLACEHOLDER, 'g'), '').split(ANES_PHONE_PLACEHOLDER).join('');
+  return t
+}
+/* any of the plan's treatment plans (the chosen one and the alternatives) */
+function shouldPrintAnesthesiaInstructions(r, meta) {
+  if (!r || (meta && meta.quote)) return false;
+  return [r.s, r.s2, ...(Array.isArray(r.sx) ? r.sx : [])].some(s => planHasAnesthesia(s))
+}
+function anesthesiaInstructionBlocks() {
+  const L = anesthesiaInstructionText().split(/\n/), head = L[0] && /:\s*$/.test(L[0]) ? L.shift().replace(/:\s*$/, '') : 'اقدامات لازم جهت بیهوشی';
+  return [{ h: 0, pageBreak: true, draw() { } }, bigTitle(head), textBlock('', L.filter(x => x.trim()), { c: '#111' })]
 }
 </script>
 <script>/* ---------- cl15 #13 (owner, 2026-12-12): the clinic's implant contract and its three consent forms join the consent ----------
