@@ -4736,7 +4736,7 @@ function secDesc__0(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Obj
 function secDesc(S, x) { let t = secDesc__0.apply(this, arguments); try { const g = x && x.id === 'gbr' && S && td2Gt(S.gbr); if (g && (td2Cl(g.n) + td2Cl(g.s))) { const p = [];
   if (td2Cl(g.n)) p.push('GBR: ' + fa(td2Cl(g.n)) + ' عدد'); if (td2Cl(g.s)) p.push('GBR ستاره‌دار: ' + fa(td2Cl(g.s)) + ' عدد'); t = p.join(' — ') + (t ? ' — ' + t : '') } } catch (e) { } return t }
 function secLines(S){return SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).map(x=>({t:x.t,d:secDesc(S,x)||'—'}))}
-const impTxt=m=>m?[m.b,m.sys].filter(Boolean).join(' ')+(m.d||m.l?` · ${m.d?'Ø'+m.d:''}${m.d&&m.l?' × ':''}${m.l?'L'+m.l:''}`:'')+(m.ht?` · ${({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور')}${m.hs?' '+m.hs:''}`:'')+(m.rs&&m.rs!=='new'?' · '+XL_RS[m.rs]:''):'';
+const impTxt=m=>m?[m.b,m.sys].filter(Boolean).join(' ')+(m.d||m.l?` · ${m.d?'Ø'+m.d:''}${m.d&&m.l?' × ':''}${m.l?'L'+m.l:''}`:'')+(m.ht?` · ${baseCoverLabel(m.ht)}${m.hs?' '+m.hs:''}`:'')+(m.rs&&m.rs!=='new'?' · '+XL_RS[m.rs]:''):'';
 /* what is still left of the plan after the sessions already recorded */
 function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS));const done=(sessions||[]).map(ss=>secFrom(ss.s||{}));
   SECTIONS.forEach(x=>{const r=R[x.id];done.forEach(D=>{const d=D[x.id];
@@ -4893,6 +4893,9 @@ function impSave(){const ci=$('imp_cat').value,c=catM()[ci];
    بدون هیلینگ» (none), default کاور; replaces td3's separate per-base tick. The healing deposit counts heal / chl (surgery/surgery-healing-deposit.js);
    only cover bases get the uncovery booking. */
 const isHealingCover=ht=>ht==='heal'||ht==='chl';
+/* td4 #9: every view (session list, review, implant card / report PDF, file timeline) names the choice exactly; never «اباتمنت» for a healing */
+const BASE_COVER_LBL={cover:'کاور',heal:'هیلینگ',chl:'کاستومایز هیلینگ',none:'بدون کاور و هیلینگ'};
+const baseCoverLabel=ht=>BASE_COVER_LBL[ht]||'کاور';
 function impDel(){delete SURG.imp[IMPK];SURG.s[IMPSID].sel[IMPK]=false;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
 /* surgery day: check the session, show it for one review, then save */
 let SGP=null;
@@ -4987,7 +4990,7 @@ function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
       else L.forEach((s,k)=>{let fs=k?13:15;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&fs>9)fs--;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
       xx-=w})})};
   return o}
-const impRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?(({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور'))+(m.hs?' '+m.hs:''):'—']});
+const impRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'—']});
 /* surgBlocks: base + m31 (other treatments of every session) */
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(bigTitle(`جلسه‌ی ${fa(ss.n||0)} جراحی — ${ss.jalali||jd(ss.at||ss.savedAt)||''}`));
@@ -5242,7 +5245,7 @@ function pdf2SesLines(ss){const S=secFrom(ss.s||{}),L=[],im=ss.imp||{},ik=Object
   return L}
 /* impTxt with the Latin parts (brand, Ø × L) isolated, so they read in place inside the Persian line */
 function pdf2ImpTxt(m){if(!m)return '';const I=t=>'⁦'+t+'⁩',b=[m.b,m.sys].filter(Boolean).join(' '),d=(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?'L'+m.l:'');
-  return [b?I(b):'',d?I(d):'',m.ht?({heal:'اباتمنت',chl:'کاستومایز هیلینگ'}[m.ht]||'کاور')+(m.hs?' '+m.hs:''):'',m.rs&&m.rs!=='new'?XL_RS[m.rs]:''].filter(Boolean).join(' · ')}
+  return [b?I(b):'',d?I(d):'',m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'',m.rs&&m.rs!=='new'?XL_RS[m.rs]:''].filter(Boolean).join(' · ')}
 /* ---------- archive filters ---------- */
 let LFILT='all';
 const statusKey=d=>d.queue==='undecided'?'und':d.queue==='lost'?'lost':d.settle==='pending'?'settle':d.queue==='surgery'?'surg':d.queue==='surgdone'?'sdone':(d.status==='queued'||['waiting','reviewing','consult','consulting'].includes(d.queue))?'wait':d.status==='draft'?'draft':'conf';
