@@ -4789,14 +4789,14 @@ function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = 
   try { t = Math.max(0, t0 - ex1Adj(rec, sessions)) } catch (e) { t = t0 }}finally{PK1.off=false}
   try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
-  let hd=0;try{hd=surgeryHealingDepositAmount(rec,sessions);t+=hd}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
   /* cl15 #12: the old m55a layer (plan-marked زایگوما / نازال / تریگوئید teeth) is part of surgeryToothImplantPrice above */
   surgActual.pr=pr;surgActual.hl=hd;return t}
 /* td3 #12 (owner, 2026-12-20): the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
 function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0;const T=totals(rec);let d=0;if(T.gd){const P0=T.pros+T.gd.dP;d=pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0)}return Math.max(0,Math.round(pr-d))}catch(e){return 0}}
 /* cl15 #9: the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
-/* td4 (owner, 2026-12-21): nor does the healing deposit of the sessions (surgActual.hl): paid in full, given back in full */
+/* td4 (owner, 2026-12-21): nor does the healing deposit of the sessions (surgActual.hl, as charged: a re-implanted tooth's at half): paid in full, given back in full */
 function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=Number(surgActual.hl)||0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 
 function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
@@ -12674,7 +12674,7 @@ const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچ�
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule)
    ex1Adj: ex1 base + pk2 (the typed re-implant tariff comes back; rounded before and after, as the two layers did) */
 function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
-  (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
+  (sessions || []).forEach(ss => { const { S, im, redo } = reimplantSessionTeeth(ss);
     redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : num(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* cl15 #12: the same price the tooth was charged */ if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) }
@@ -12694,8 +12694,13 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   /* its uncovery unit (plan pay.unc) and its healing when ticked (ses.hlk; the healing tariff as surgeryHealingDepositAmount) */
   /* td4: a session saved with ucv: 1 has uncovery only on its cover bases (surgery/surgery-day.js uncoveryFreeBases) */
   const ui = num(((rec.pay || {}).unc)), ru = Number(ss.ucv) ? redo.filter(k => { const m = (ss.imp || {})[k]; return !(m && m.ht && m.ht !== 'cover') }).length : redo.length; if (ui) a += 0.5 * ui * ru;
-  if (Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '') { const ip = (P.imp && P.imp.ip) || {}, hp = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); a += 0.5 * hp * redo.filter(k => ss.hlk.includes(k)).length }
-  return a }
+  return a + reimplantHealingHalf(rec, ss, redo) }
+/* the session's re-implanted teeth (as ex1Adj counts them) */
+function reimplantSessionTeeth(ss) { const S = secFrom(ss.s || {}), im = ss.imp || {}; return { S, im, redo: Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]) } }
+/* the half of a ticked healing on a re-implanted tooth (the healing tariff as surgeryHealingDepositAmount) */
+function reimplantHealingHalf(rec, ss, redo) { if (!(Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '')) return 0; const P = rec.s, ip = (P.imp && P.imp.ip) || {}, hp = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? num(ip.ioh) : CL15_HP(); return 0.5 * hp * redo.filter(k => ss.hlk.includes(k)).length }
+/* td4: the healing deposit of the sessions as charged (surgeryHealingDepositAmount less the half ex1Adj takes off a re-implanted tooth's healing) */
+function surgeryHealingCharged(rec, sessions) { let a = surgeryHealingDepositAmount(rec, sessions); (sessions || []).forEach(ss => { if (ss && Number(ss.rh)) { const { redo } = reimplantSessionTeeth(ss); if (redo.length) a -= reimplantHealingHalf(rec, ss, redo) } }); return Math.max(0, Math.round(a)) }
 /* (surgActual − ex1Adj: merged into surgery/surgery-day.js) */
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
 /* h) who signs the consent: the patient, or a guardian with name and relation */
