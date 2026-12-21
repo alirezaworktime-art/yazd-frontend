@@ -22,7 +22,7 @@ label.chk.id1np{margin-top:-4px}
 /* ex1 */
 .ex1rep{margin-top:8px}.ex1rep small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
 .ex1sg{margin:8px 0}
-#ex1LoanW{margin-top:6px}
+#ex1LoanW{margin-top:6px;white-space:normal;width:auto;max-width:100%;align-items:flex-start;line-height:1.7}#ex1LoanW input{margin-top:4px}
 .ex1tag{color:var(--muted);font-size:.78rem}
 
 /* arc9 */
