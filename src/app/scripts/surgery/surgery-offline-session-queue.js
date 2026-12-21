@@ -37,7 +37,7 @@ function detail(o){const s=(o.p&&o.p.session)||{},L=[];
   L.push('بیمار: '+(o.name||'—'));L.push('جلسه‌ی '+fa(s.n||0)+' · '+(s.jalali||'')+' · جراح: '+(s.by||'—')+(s.asst?' · دستیار: '+s.asst:''));
   try{const used=SECTIONS.filter(x=>rowUsed({s:s.s||{},brand:'ko',pay:{}},x));if(used.length){L.push('');L.push('کارهای این جلسه:');used.forEach(x=>L.push('• '+x.t+': '+(secDesc(s.s,x)||'—')))}}catch(e){}
   const ks=Object.keys(s.imp||{});if(ks.length){L.push('');L.push('ایمپلنت‌ها:');ks.forEach(k=>{let t=k,d='';try{t=toothTxt([k])}catch(e){}try{d=impTxt(s.imp[k])}catch(e){const m=s.imp[k]||{};d=[m.b,m.d,m.l].filter(Boolean).join(' · ')}L.push('• '+t+' — '+d)})}
-  (Array.isArray(s.oth)?s.oth:[]).forEach(x=>L.push('• سایر: '+x.t+(x.amt?' — '+fa(x.amt)+' تومان':'')));
+  (Array.isArray(s.oth)?s.oth:[]).forEach((x,i)=>L.push('• سایر: '+x.t+(x.amt?' — '+(typeof otherServiceAmountText==='function'?otherServiceAmountText(x,(s.othx||[])[i]):fa(x.amt)+' تومان'):'')));
   L.push('');L.push(o.p.finish?'آخرین جلسه (پایان درمان جراحی)':'جراحی ادامه دارد');if(o.err){L.push('');L.push('پاسخ سرور: '+o.err)}return L.join('\n')}
 function stuck(){const r=role();if(!['staff','surgery','manager'].includes(r))return [];let L=[];try{L=typeof QITEMS!=='undefined'&&Array.isArray(QITEMS)?QITEMS:[]}catch(e){}
   const td=tday();return L.filter(x=>x&&x.queue==='surgery'&&x.surgAt&&tday(Date.parse(x.surgAt))<td&&!Q.some(o=>o.id===x.id))}
