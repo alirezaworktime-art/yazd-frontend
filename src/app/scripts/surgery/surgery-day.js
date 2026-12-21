@@ -51,8 +51,8 @@ function sessionStart__0(planS,sessions){const R=remainingS(planS,sessions),need
   SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&num(r.cnt))(need[x.id]=need[x.id]||{}).B=num(r.cnt);r.jc={U:'',L:''};r.cnt=''});
   return {R,need}}
 /* sessionStart layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
-function sessionStart() { const o = sessionStart__0.apply(this, arguments); TD2_W = 0; try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
-  if (r && !td2Gt(r)) { const g = gbrTotalsFromLegacy(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); applyGbrTotals(r, g); TD2_W = g.n + g.s; if (o.need) delete o.need.gbr } } catch (e) { } return o }
+function sessionStart() { const o = sessionStart__0.apply(this, arguments); try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
+  if (r && !td2Gt(r)) { const g = gbrTotalsFromLegacy(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); applyGbrTotals(r, g); if (o.need) delete o.need.gbr } } catch (e) { } return o }
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
    base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
    ex1 (finance/ex1.js) — minus the re-implant adjustment ex1Adj, never below 0 (on an error: the base amount); PK1.off is on during base + ex1;
@@ -212,13 +212,10 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const miss=sel.filter(k=>!(SURG.imp[k]&&SURG.imp[k].b&&SURG.imp[k].d&&SURG.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
   /* tooth counts: plan «total count» and All on X / overdenture fixtures must match the teeth picked */
-  const bad=[],over=[];SECTIONS.forEach(x=>{const st=SURG.s[x.id];['U','L'].forEach(j=>{const want=sgWant(x.id,j),got=td1Got(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
-    if(x.sgt){if(want!==got)bad.push(`${x.t} ${jl}: ${fa(want)} پایه، ولی ${fa(got)} دندان زده شده`)}
-    else if(want&&got>want)over.push(`${x.t} ${jl}: در طرح ${fa(want)} عدد، امروز ${fa(got)} ${x.id==='gbr'?'واحد':'دندان'}`)})});
-  try{const g=td2Gt(SURG.s.gbr),w=num(SURG.td2W);if(g&&w&&g.n+g.s>w)over.push(`${SEC.gbr.t}: در طرح ${fa(w)} عدد، امروز ${fa(g.n+g.s)} عدد (GBR و GBR ستاره‌دار)`)}catch(e){}/* td2: the session's GBR totals against what is left of the plan */
+  const bad=[];SECTIONS.forEach(x=>{const st=SURG.s[x.id];['U','L'].forEach(j=>{const want=sgWant(x.id,j),got=td1Got(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
+    if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${fa(want)} پایه، ولی ${fa(got)} دندان زده شده`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
-  /* cl15 #6 (owner, 2026-12-12): more work than the plan is allowed after one question; its cost goes into the surgery difference */
-  const ovk=over.join('|');if(over.length&&SURG.cl15Over!==ovk){uxAsk({title:'کار بیشتر از طرح',msg:over.join(' · ')+' — هزینه‌ی کار اضافه در «اختلاف هزینه‌ی جراحی» می‌آید تا پذیرش تسویه کند. ثبت شود؟',ok:'بله، ثبت شود',no:'برگشت'}).then(y=>{if(y&&SURG){SURG.cl15Over=ovk;surgSave(t)}});return}
+  /* cl15 #6 + td4 #7 (owner, 2026-12-21): more work than the plan is recorded without a question; its cost goes into the surgery difference («تسویه اختلاف») */
   const used=SECTIONS.some(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(!used&&!(typeof m31OthAny==='function'&&m31OthAny())){m.textContent='هیچ کاری برای این جلسه علامت نخورده. از فهرست‌های کناری درمان انجام‌شده را باز کنید و علامت بزنید.';return}
   m.textContent='';
