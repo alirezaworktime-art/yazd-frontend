@@ -60,6 +60,7 @@ function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
+  /* the same text sent again after a lost answer is stored once */const sb=JSON.stringify([b,NT2&&NT2.to,($('nt2By')||{}).value]);if(NT.sb!==sb){NT.sb=sb;NT.sid=uuid()}b.sendId=NT.sid;
   btn.disabled=true;try{await api('fxNote',b,{timeout:20000});rcpDone('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}

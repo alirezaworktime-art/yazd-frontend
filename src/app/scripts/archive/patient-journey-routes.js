@@ -5,6 +5,8 @@ async function askPatientNameForAppointment(id,msg){const v=await uxAsk({title:'
   try{return await _api7(action,payload,opt)}catch(e){const s=(e&&e.message)||'';
     let m=/^NONAME\|([^|]+)\|([\s\S]*)$/.exec(s);
     if(m){const nm=await askPatientNameForAppointment(m[1],m[2]);if(!nm)throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');const p=Object.assign({},payload);if(p.appt&&typeof p.appt==='object')p.appt=Object.assign({},p.appt,{name:nm});else p.name=nm;return await api(action,p,opt)}
+    m=/^REVIVE\|([\s\S]*)$/.exec(s);
+    if(m){const go=await uxConfirm(m[1],'بله، دوباره برقرار شود',false,'نوبت لغوشده');if(!go)throw new Error('نوبت ثبت نشد.');return await api(action,Object.assign({},payload,{revive:1}),opt)}
     m=/^FORCE\|([\s\S]*)$/.exec(s);
     if(m){const go=await uxConfirm(m[1],'بله، نوبت ثبت شود',false,'هشدار نوبت جراحی');if(!go)throw new Error('نوبت ثبت نشد.');return await _api7(action,Object.assign({},payload,{force:1}),opt)}
     throw e}}}
