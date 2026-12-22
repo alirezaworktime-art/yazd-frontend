@@ -4899,7 +4899,7 @@ const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
 /* td4 #11: a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
-const surgerySessionMarks=S=>(S||[]).map(x=>(x.savedAt||'')+'|'+((x.edited||{}).at||''));/* the recorded sessions a correction sheet was opened from: the server refuses it when they changed since */
+const surgerySessionMarks=S=>(S||[]).map(x=>{const r=Object.values(x.imp||{}).map(m=>(((m&&m.rpLog)||[]).slice(-1)[0]||{}).at||'').filter(Boolean).join();return (x.savedAt||'')+'|'+((x.edited||{}).at||'')+(r?'|'+r:'')});/* the recorded sessions a correction sheet was opened from: the server refuses it when they changed since */
 const sgEditedSession=()=>[window.m43b,window.m42d].map(x=>x&&x.state().edit).find(x=>x&&x.id===SURG.id&&x.old);/* the recorded session being corrected now */
 function sgEditedUcv(){const e=sgEditedSession();return e?(Number(e.old.ucv)?1:0):1}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
