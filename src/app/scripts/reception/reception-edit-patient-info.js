@@ -7,7 +7,6 @@
 (function(){
 const TYPE=['rc_ponly','rc_ionly','rc_oonly'];
 const MG=()=>ROLE==='manager';
-let TYPE_REC=null;/* the file opened in the sheet: { id, data, queue } */
 /* the manager login: mobile / national id rows hidden (never shown to the manager, kept by the server) */
 const mgRows=on=>['rc_nid','rc_phone'].forEach(k=>{const c=$(k),l=c&&c.closest('label.f');if(l)l.hidden=on});
 const lockType=on=>TYPE.forEach(k=>{const c=$(k);if(c){c.disabled=on;const l=c.closest('label');if(l)l.classList.toggle('td2off',on)}});

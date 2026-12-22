@@ -1,5 +1,5 @@
 /* ---------- roles, live queue, reception ---------- */
-let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false;
+let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false,TYPE_REC=null/* the file opened in the reception sheet, for a change of its type: { id, data, queue } */;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
 /* applyRole: base + archive/ui.js (tiles) + ux6 (ui/ux6-duplicate-unused-options-removed.js: «no user name» class). Still wrapped later by m42 and m54a. */
@@ -111,7 +111,7 @@ async function sendToDoctor(pid,name,phone){try{if(ROLE==='staff'&&!RC_EDIT&&(((
       RCF.forEach(k=>{if(!['asst','date','note'].includes(k)&&h[k]!=null)$('rc_'+k).value=h[k]});if(!$('rc_name').value)$('rc_name').value=name||'';
       RC_MED=medNorm(d.med);renderMed('rc');
       if(ex1Done(j)&&(j.status==='confirmed'||j.status==='modified')){RC_PREV=pid;RC_REOPEN=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(q==='surgery'||q==='surgdone'||q==='surgpart')note='طرح قبلی این بیمار در مرحله‌ی جراحی است؛ یک طرح درمان تازه ساخته می‌شود.';
-      else{RC_REOPEN=pid;note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
+      else{RC_REOPEN=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
     catch(e){toast(e.message||'خطا');return}}
   else{$('rc_name').value=name||'';$('rc_phone').value=phone||''}
   try{$('pfSheet').hidden=true}catch(e){}
@@ -140,7 +140,7 @@ async function rcSend(t){{
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_REOPEN):undefined});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
     m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
