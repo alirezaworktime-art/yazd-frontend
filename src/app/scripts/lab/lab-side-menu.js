@@ -160,7 +160,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l5led){L5.led.acct=t.dataset.l5led;if(L5.sec==='a/ledger')renderLab();else goToLabSection('a/ledger');return}
   if(t.dataset.l5box){editLabBox(t.dataset.l5box);return}
   if(t.dataset.l5pl!==undefined){editLabPriceList(t.dataset.l5pl);return}
-  if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
+  if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{forgetLabSends();toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l5fdl){downloadLabManagedFile(t.dataset.l5fdl,t);return}});
 window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});
 

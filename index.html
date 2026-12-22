@@ -9063,6 +9063,8 @@ async function pollLab(force){if(!(ROLE!=='lab'||document.hidden&&!force)){
 /* a lab record that must not be saved twice (payment, manual row, …): the same content sent again after an error keeps its sendId, so the server
    answers with the first result; after a success (or 10 minutes) the same content is a new record */
 const LAB_SENDS={};
+/* a record was deleted or undone: the same content sent now is a new record */
+const forgetLabSends=()=>{for(const k in LAB_SENDS)delete LAB_SENDS[k]};
 async function sendLabOnce(body){const k=JSON.stringify(body);let x=LAB_SENDS[k];if(!x||Date.now()-x.at>6e5)x=LAB_SENDS[k]={id:uuid(),at:Date.now()};const j=await api('lab5',Object.assign({},body,{sendId:x.id}));delete LAB_SENDS[k];return j}
 /* labAskDialog: the in-app dialog of ux5 (uxAsk); the older own sheet was dead (ux5 replaced it). m26 follows below as layer 1 (extra account fields). */
 function labAskDialogBase(title,fields,okL){return uxAsk({title,fields:(fields||[]).map(f=>Object.assign({},f)),ok:okL||'ثبت',danger:/حذف|ابطال|باطل|لغو|برگشت/.test(okL||'')})}
@@ -10251,7 +10253,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l5led){L5.led.acct=t.dataset.l5led;if(L5.sec==='a/ledger')renderLab();else goToLabSection('a/ledger');return}
   if(t.dataset.l5box){editLabBox(t.dataset.l5box);return}
   if(t.dataset.l5pl!==undefined){editLabPriceList(t.dataset.l5pl);return}
-  if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
+  if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{forgetLabSends();toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l5fdl){downloadLabManagedFile(t.dataset.l5fdl,t);return}});
 window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});
 
@@ -10928,7 +10930,7 @@ function bindLabLedgerEvents(run){const M=L6.mo,tot=()=>{const s=(M.rows||[]).fi
     if(t.dataset.l6m){const id=t.dataset.id,f=t.dataset.l6m,tr=t.closest('tr'),g=k=>{const e2=tr.querySelector(`[data-l6m="${k}"]`);return e2?e2.value:undefined};const body={op:'mset',id};
       if(f==='p'||f==='q'||f==='mat'){body.p=l5N(g('p'));body.q=l5N(g('q'));body.mat=l5N(g('mat'));body.dpct=l5N(g('dpct'))}else if(f==='sum'||f==='dpct'){body.sum=l5N(g('sum'));body.dpct=l5N(g('dpct'))}else body[f==='matinfo'?'matinfo':'note']=t.value.trim();
       try{await api('lab5',body);toast('ذخیره شد.');run()}catch(x){alertMsg(x.message)}}});
-  T.addEventListener('click',async e=>{const b=e.target.closest('[data-l6mdel]');if(!b)return;if(!await uxConfirm('این ردیف دستی حذف شود؟','حذف ردیف',true))return;try{await api('lab5',{op:'mdel',id:b.dataset.l6mdel});run()}catch(x){alertMsg(x.message)}});
+  T.addEventListener('click',async e=>{const b=e.target.closest('[data-l6mdel]');if(!b)return;if(!await uxConfirm('این ردیف دستی حذف شود؟','حذف ردیف',true))return;try{await api('lab5',{op:'mdel',id:b.dataset.l6mdel});forgetLabSends();run()}catch(x){alertMsg(x.message)}});
   $('l6fmk').onclick=async()=>{const ids=(M.rows||[]).filter(r=>M.sel[r.id]).map(r=>r.id);const B=$('l6fmk');B.disabled=true;try{const j=await sendLabOnce({op:'facMake',acct:M.acct,ids,title:$('l6ft').value.trim(),disc:l5N($('l6fdisc').value)});M.sel=null;toast('فاکتور صادر شد.');l6Go('fac',{fac:j.id})}catch(x){alertMsg(x.message);B.disabled=false}};
   $('l6aok').onclick=async()=>{const B=$('l6aok');if(B.disabled)return;B.disabled=true;try{let lid=$('l6ao').value;if(!lid){const no=Number(toEn($('l6aon').value.trim()));const x=LB.items.find(i=>Number(i.no)===no);if(!x){try{const j=await api('lab5',{op:'list',view:'all',no:String(no)});lid=(j.items[0]||{}).id}catch(e){}}else lid=x.id}
     if(!lid){alertMsg('سفارش را انتخاب کنید یا شماره‌ی درست بنویسید.');return}await sendLabOnce({op:'madd',lid,acct:M.acct,p:l5N($('l6ap').value),q:l5N($('l6aq2').value),note:$('l6an').value.trim()});toast('ردیف ثبت شد.');run()}catch(x){alertMsg(x.message)}finally{B.disabled=false}}}
@@ -10964,7 +10966,7 @@ async function renderLabInvoiceDetail(L){const M=L6.mo;L.innerHTML='<div class="
   $('l6fprt').onclick=()=>printLabHtml(f.title||('فاکتور '+f.no),$('l6invP').outerHTML,'.np{display:none}.l6invh{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.l6invf>div{margin:4px 0}.l6sig{display:flex;justify-content:space-around;margin-top:40px}.l6sig div{border-top:1px solid #333;padding-top:6px;min-width:180px;text-align:center}h2{margin:0}');
   $('l6fxl').onclick=()=>l5Csv('فاکتور-'+f.no,[['ردیف','عنوان','نام بیمار','نوع کار','دندان‌ها','تعداد','قیمت واحد','بدهکاری','درصد تخفیف','جمع']].concat(j.rows.map((r,i)=>[i+1,r.kind==='manual'?r.t:'سفارش '+r.lno,r.lname,r.wt,l6Teeth(r.teeth),r.q,r.p,r.sum,r.dpct,r.total])).concat([['','','','','','','','','تخفیف کلی',f.disc],['','','','','','','','','قابل پرداخت',f.total]]));
   $('l6fdc').onclick=async()=>{const r=await labAskDialog('تخفیف کلی فاکتور',[{k:'d',l:'مبلغ تخفیف',v:fa(f.disc||0)}],'ثبت');if(!r)return;try{await api('lab5',{op:'facSt',id:f.id,st:f.st,disc:l5N(r.d)});renderLab()}catch(e){alertMsg(e.message)}};
-  $('l6fv').addEventListener('click',async e=>{const b=e.target.closest('[data-l6unrow]');if(!b)return;if(!await uxConfirm('این ردیف از فاکتور برداشته شود و به دفتر معین برگردد؟','برداشتن از فاکتور',true))return;try{await api('lab5',{op:'facUnrow',id:f.id,row:b.dataset.l6unrow});toast('به دفتر معین برگشت.');renderLab()}catch(x){alertMsg(x.message)}});
+  $('l6fv').addEventListener('click',async e=>{const b=e.target.closest('[data-l6unrow]');if(!b)return;if(!await uxConfirm('این ردیف از فاکتور برداشته شود و به دفتر معین برگردد؟','برداشتن از فاکتور',true))return;try{await api('lab5',{op:'facUnrow',id:f.id,row:b.dataset.l6unrow});forgetLabSends();toast('به دفتر معین برگشت.');renderLab()}catch(x){alertMsg(x.message)}});
   if(M.prt){M.prt=0;setTimeout(()=>$('l6fprt').click(),200)}}
 /* delegated clicks */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l6menu],[data-l6a],[data-l6b],[data-l6bv],[data-l6tab],[data-l6pg],[data-l6bfx],[data-l6mo],[data-l6agg],[data-l6fst],[data-l6fdel],[data-l6fpay]');if(!t)return;
@@ -10978,7 +10980,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l6mo){const o={};if(t.dataset.acct)o.acct=t.dataset.acct;if(t.dataset.fac)o.fac=t.dataset.fac;if(t.dataset.prt)o.prt=1;l6Go(t.dataset.l6mo,o);return}
   if(t.dataset.l6agg){l6Agg(t.dataset.acct,t.dataset.l6agg);return}
   if(t.dataset.l6fst){api('lab5',{op:'facSt',id:t.dataset.l6fst,st:t.dataset.st}).then(()=>renderLab()).catch(x=>alertMsg(x.message));return}
-  if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{toast('فاکتور حذف شد.');renderLab()}).catch(x=>alertMsg(x.message))});return}
+  if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{forgetLabSends();toast('فاکتور حذف شد.');renderLab()}).catch(x=>alertMsg(x.message))});return}
   if(t.dataset.l6fpay){recordLabAccountPayment(L6.mo.acct,t.dataset.l6fpay,()=>renderLab());return}});
 
 /* ---------- lab7 (owner, 2026-11-03): 4 stage tabs removed (cards get a stage filter); fixes from the lab sweep ---------- */
@@ -14190,7 +14192,7 @@ async function returnLabOrder(id){const x=m25Find(id);if(!x)return;const d=x.dat
   const r=await labAskDialog('مرجوع سفارش #'+l2No(x.no)+' — '+x.name,[{k:'free',l:'هزینه‌ی بازگشت رایگان',type:'select',v:'0',opts:[['0','خیر — هزینه دارد'],['1','بله — رایگان']]},{k:'cost',l:'هزینه ('+(((L5.boot||{}).set||{}).currency||'ریال')+')',type:'num',v:''},{k:'payer',l:'انتخاب پرداخت‌کننده',type:'select',v:an?'acct':'lab',opts:(an?[['acct',an]]:[]).concat([['lab','لابراتوار']])},{k:'note',l:'توضیح (اختیاری)',type:'textarea',full:1}],'ثبت مرجوعی');if(!r)return;
   try{await sendLabOnce({op:'ret',lid:id,free:r.free==='1'?1:0,cost:toEn(String(r.cost||'')),payer:r.payer,note:r.note||''});l6Done('سفارش مرجوع ثبت شد.')}catch(e){toast(e.message,1)}}
 async function undoLabOrderReturn(id){const x=m25Find(id);if(!x)return;const ms=$('l6MenuSh');if(ms)ms.hidden=true;const ok=await uxAsk({title:'لغو مرجوعی',msg:'مرجوعی سفارش #'+l2No(x.no)+' برداشته شود؟ اگر هزینه‌ای به حساب طرف حساب رفته، آن ردیف هم باطل می‌شود.',ok:'بله، لغو شود',cancel:'نه'});if(!ok)return;
-  try{await api('lab5',{op:'retUndo',lid:id});l6Done('مرجوعی سفارش لغو شد.')}catch(e){toast(e.message,1)}}
+  try{await api('lab5',{op:'retUndo',lid:id});forgetLabSends();l6Done('مرجوعی سفارش لغو شد.')}catch(e){toast(e.message,1)}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m25ret],[data-m25undo],[data-m25go],[data-m25rs]');if(!t)return;
   if(t.dataset.m25ret){returnLabOrder(t.dataset.m25ret);return}if(t.dataset.m25undo){undoLabOrderReturn(t.dataset.m25undo);return}
   if(t.dataset.m25rs){M25R.by='';M25R.from='';M25R.to=''}else{const v=id=>(($(id)||{}).value||'').trim();M25R.by=v('m25by');M25R.from=parseJ(v('m25f'))||'';M25R.to=parseJ(v('m25t'))||''}
