@@ -3,9 +3,6 @@
    breast-feeding; cheque owner / guarantor; warranty; satisfaction; complaint), red alerts for every role, «بستن پرونده» with a reason;
    reception form: the same sheet before the patient is sent to the doctor; surgery day: «ثبت تکمیلی جراحی» (anaesthesia, complication, graft / membrane
    lot, per implant lot / expiry / torque / ISQ / bone) and the medical alerts; follow-up calls (numb / week / pweek) ask for the result; two new tasks. ---------- */
-try { Object.assign(TLBL, { chqdue: ['چک سررسیدگذشته‌ی بی‌تکلیف', 'سررسید چک این بیمار گذشته و «وصول شد» یا «برگشت خورد» ثبت نشده است. از مشاور یا حسابداری بپرسید و وضعیت چک را ثبت کنید.'],
-  payokl: ['«تأیید ادامه با پرداخت ناقص» چند روز مانده', 'پزشک چند روز است منتظر تأیید است. با مدیر هماهنگ کنید و تکلیف را روشن کنید: یا پرداخت کامل شود یا ادامه با دلیل تأیید شود.'] });
-  Object.assign(TGRP, { chqdue: 'fl', payokl: 'fl' }) } catch (e) { }
 const M54 = { c: {}, pend: null, sx: null };
 const M54_F = [['h', 'مشخصات'], ['g', 'جنسیت', 'sel', ['', 'زن', 'مرد']], ['bd', 'تاریخ تولد (شمسی)', 'txt', '۱۳۶۵/۰۴/۱۲'], ['ph2', 'شماره‌ی دوم / تماس اضطراری', 'tel'], ['emn', 'نام همراه یا تماس اضطراری', 'txt'], ['addr', 'آدرس', 'txt'], ['job', 'شغل', 'txt'], ['ins', 'بیمه', 'txt'], ['sms', 'بیمار اجازه‌ی ارسال پیامک داده است', 'chk'],
   ['h', 'سابقه‌ی پزشکی (هشدار برای پزشک و اتاق جراحی)'], ['antic', 'داروی ضد انعقاد خون (وارفارین، آسپرین، …)', 'chk'], ['bis', 'پوکی استخوان / داروی بیس‌فسفونات', 'chk'], ['smoke', 'سیگار یا قلیان', 'chk'], ['bf', 'شیردهی', 'chk'],

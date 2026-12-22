@@ -2,7 +2,6 @@
    confirmation for a delivery with no lab order (R7) ---------- */
 const F7C_L={tryin:'رزین پیچ‌شونده',rabt:'رزین اباتمنت',deliv:'کار نهایی',abut:'اباتمنت',frame:'فریم (برای تست)',bite:'موم و بایت',jig:'جیگ (برای تست)',tmp:'پروتز موقت'};
 const F7C_FOR={fix:['tryin','rabt','deliv','abut'],tmp1:['tryin','rabt','deliv','abut'],aox:['frame','tryin','deliv'],ovd:['bite','tryin','deliv']};
-['tmp','frame','bite','jig'].forEach(k=>{if(!LFOR[k])LFOR[k]=F7C_L[k]});LFOR_DEF.tmpx='tmp';
 function f7cAllowed(j){const pr=(j&&j.pros)||{};if(!pr.stage)return ['tryin','rabt','deliv','abut'];const t=pr2T(pr),a=(F7C_FOR[t]||F7C_FOR.fix).slice();return pr.stage==='tmpx'?['tmp']:pr.stage==='tmpd'?['tmp'].concat(a):a}
 /* key → label of the purposes a lab order of this patient may have, in the order of the path */
 function labOrderPurposes(j){const P={};f7cAllowed(j).forEach(k=>{P[k]=LFOR[k]||F7C_L[k]||k});return P}

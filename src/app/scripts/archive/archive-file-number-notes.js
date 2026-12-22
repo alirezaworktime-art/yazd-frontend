@@ -1,7 +1,7 @@
 /* ---------- fx1: file number after surgery · notes on every stage · archive of paper files ---------- */
 var FXST={reg:'پذیرش',plan:'طرح درمان',cons:'مشاوره',surg:'جراحی',sut:'بخیه و ترخیص',unc:'آنکاوری',impr:'قالب‌گیری',lab:'لابراتوار',try:'امتحان پروتز',deliv:'تحویل پروتز',chk:'چکاپ و پیگیری',arc:'بایگانی (پرونده‌ی کاغذی)',other:'سایر'};
 var FX_PB=['reg','plan','cons','surg','sut','unc','impr','lab','deliv'];
-var FXW={staff:1,doctor:1,consultant:1,surgery:1,accountant:1};
+var FXW={staff:1,doctor:1,consultant:1,surgery:1,accountant:1,lab:1,manager:1,inventory:1};
 var FX_NEXT='',FXSD={},FXARC=false,NT=null,FXPAD=null,FXA=null;
 const fxCanFile=()=>ROLE==='staff'||ROLE==='consultant';
 const fxBy=()=>USERNAME||(($('rc_asst')||{}).value)||ROLE_LBL[ROLE]||'';

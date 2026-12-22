@@ -1,6 +1,7 @@
 /* ---------- pros2: surgery difference settlement (consultant + reception) ---------- */
 let ST=null,QSET=[];
-const ST_K=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['later','بعداً (به مانده اضافه شود)']];
+/* «رایگان» forgives a positive difference, e.g. a warranty re-implant */
+const ST_K=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)'],['later','بعداً (به مانده اضافه شود)']];
 function stFormHTML(d){ensurePos();return `<div class="payform" id="stForm"><b>نحوه‌ی دریافت ${fa(d)} تومان اضافه</b><div class="chips" id="stKind" style="margin-top:6px">${ST_K.map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
 /* stRender: pros2 base + fx4 («رایگان» waive) + fix7d M3 (card-to-card destination) */
 function stRender(){const f=$('stF');if(!f||!ST)return;document.querySelectorAll('[data-stk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stk===ST.k));
