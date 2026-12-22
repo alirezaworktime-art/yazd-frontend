@@ -13,9 +13,9 @@ function arcSecHead(x){const m=arcMeta(x.id),solo=SOLO.includes(x.id);
 function arcUncHTML(){const u=SURG.arc.unc||(SURG.arc.unc={n:'',dayJ:'',by:''});
   return `<section class="card" data-sec="${ARCU}"><h2><span class="h2t">آنکاوری</span><span class="arcsh"><input class="arcsd" data-arcud placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(u.dayJ||'')}" aria-label="تاریخ آنکاوری" autocomplete="off"><input class="arcsb" data-arcub list="dlSgDoc" placeholder="پزشک *" value="${esc(u.by||'')}" aria-label="پزشک آنکاوری"></span></h2>
     <label class="f" style="max-width:220px">تعداد آنکاوری<input data-arcun inputmode="numeric" placeholder="۰" value="${u.n?esc(faD(String(u.n))):''}"></label></section>`}
-function renderSurg__2(){const r=renderSurg__1.apply(this,arguments);if(SURG&&SURG.arc&&SURG.openSecs&&SURG.openSecs.has(ARCU))$('surgSecs').insertAdjacentHTML('afterbegin',arcUncHTML());return r}
+function showUncoveringCardOfPaperFile(){if(SURG&&SURG.arc&&SURG.openSecs&&SURG.openSecs.has(ARCU))$('surgSecs').insertAdjacentHTML('afterbegin',arcUncHTML());}
 
-function renderPick__1(){const r=renderPick__0.apply(this,arguments);if(SURG&&SURG.arc){const h1=$('sgPick').querySelector('.sgh');if(h1)h1.textContent='جراحی‌ها';const h3=$('sgImpW')&&$('sgImpW').querySelector('h3');if(h3)h3.textContent='ایمپلنت‌ها';const u=SURG.arc.unc||{};$('sgPick2').insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${num(u.n)?' marked':''}" data-sgsec="${ARCU}" aria-pressed="${!!(SURG.openSecs&&SURG.openSecs.has(ARCU))}">آنکاوری${num(u.n)?' ✓':''}</button>`)}return r}
+function showPaperFileUncoveringButton(){if(SURG&&SURG.arc){const h1=$('sgPick').querySelector('.sgh');if(h1)h1.textContent='جراحی‌ها';const h3=$('sgImpW')&&$('sgImpW').querySelector('h3');if(h3)h3.textContent='ایمپلنت‌ها';const u=SURG.arc.unc||{};$('sgPick2').insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${num(u.n)?' marked':''}" data-sgsec="${ARCU}" aria-pressed="${!!(SURG.openSecs&&SURG.openSecs.has(ARCU))}">آنکاوری${num(u.n)?' ✓':''}</button>`)}}
 
 /* remembers the last date / doctor so the next treatment starts with them */
 function arcSet(e){const t=e.target,d=t.dataset;if(!SURG||!SURG.arc)return;const A=SURG.arc;A.last=A.last||{};

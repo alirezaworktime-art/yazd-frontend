@@ -21,7 +21,7 @@ function api__48(action,payload){const p=api__47.apply(this,arguments);if(action
 function brandLine(r){try{if(!r||!r.s||!r.s.imp)return '';const used=qty(r.s.imp,SEC.imp)>0||['aox','ovd','zyg','sub'].some(k=>SEC[k]&&r.s[k]&&qty(r.s[k],SEC[k])>0);if(!used)return '';
   const b=r.brand&&r.brand!=='ref'?GN_directSurgeryReferral(r.brand):'هنوز انتخاب نشده';let sp='';try{const L=(r.s.imp.sp||[]).filter(x=>x&&x.k&&r.s.imp.sel[x.k]&&x.b);if(L.length)sp=' · موارد خاص: '+L.map(x=>toothTxt([x.k])+' '+x.b).join('، ')}catch(e){}
   return 'برند ایمپلنت بیمار: '+b+sp}catch(e){return ''}}
-function renderSurg(){const r=renderSurg__4.apply(this,arguments);try{const el=$('sgPlan');if(el&&SURG&&!SURG.arc){const old=el.querySelector('.m46b');if(old)old.remove();const t=brandLine(SURG.rec);if(t)el.insertAdjacentHTML('afterbegin',`<p class="m46b">${esc(t)}</p>`)}}catch(e){console.error('m46a brand',e)}return r}
+function showPlanBrandLine(){try{const el=$('sgPlan');if(el&&SURG&&!SURG.arc){const old=el.querySelector('.m46b');if(old)old.remove();const t=brandLine(SURG.rec);if(t)el.insertAdjacentHTML('afterbegin',`<p class="m46b">${esc(t)}</p>`)}}catch(e){console.error('m46a brand',e)}}
 
 function renderFile__16(){const out=renderFile__15.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&!((PF.j.surg||{}).arc)){const box=document.querySelector('#pfBody .tl');if(box&&!box.querySelector('.m46b')){const el=[...box.querySelectorAll('.tl-i')].find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()==='تأیید طرح درمان'});
     const t=el&&brandLine(fromDoc(PF.id,PF.j.data||{}));if(el&&t)el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46b">${esc(t)}</p>`)}}}catch(e){}return out}

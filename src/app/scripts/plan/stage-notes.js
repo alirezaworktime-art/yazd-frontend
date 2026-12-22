@@ -28,7 +28,7 @@ function renderForm__6(){const r=renderForm__5.apply(this,arguments);try{const p
   if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}return r}
 
 /* (b) surgery day */
-function openSurg__3(x){const r=openSurg__2.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){const old=document.querySelector('#sgMed ~ .pk3n');if(old)old.remove();m.insertAdjacentHTML('afterend',stageNotesPanelHtml(x.id,'surg',{name:x.name||''}));fillStageNotesPanel(document.querySelector('#sgMed ~ .pk3n'))}}catch(e){}return r}
+function showSurgeryStageNotes(x){try{const m=$('sgMed');if(m&&x&&x.id){const old=document.querySelector('#sgMed ~ .pk3n');if(old)old.remove();m.insertAdjacentHTML('afterend',stageNotesPanelHtml(x.id,'surg',{name:x.name||''}));fillStageNotesPanel(document.querySelector('#sgMed ~ .pk3n'))}}catch(e){}}
 
 /* (c) prosthesis session («جلسه‌ی پروتز») + the «پزشک» login's file: the notes block near the top */
 function renderProsthesisSession__1(){const r=renderProsthesisSession__0.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id){const st=PF.j&&PF.j.ntStage||'impr';const ro=b.querySelector('.l5ro');b.insertAdjacentHTML(ro?'afterbegin':'afterbegin',stageNotesPanelHtml(PF.id,st,{name:$('pfTitle').textContent.replace(/^.*·\s*/,'')}));if(ro)ro.insertAdjacentElement('afterend',b.querySelector('.pk3n'));fillStageNotesPanel(b.querySelector('.pk3n'))}}catch(e){}return r}

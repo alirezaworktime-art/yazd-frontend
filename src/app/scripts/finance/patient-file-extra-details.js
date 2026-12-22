@@ -63,8 +63,8 @@ function mountExtraDetailsButtons() {if(!__fl_m54Mounts_1)return mountExtraDetai
 /* the m54a mountExtraDetailsButtons (core/m54c redeclares it in a later script): the one this load-time call ran before */{ const m = mountExtraDetailsButtonsBase; __onReady(()=>{m();}); }
 function applyRole__2() { const r = applyRole__1.apply(this, arguments); mountExtraDetailsButtons(); return r }
 
-function openSurg__12() { const r = openSurg__11.apply(this, arguments); try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
-  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r }
+function refreshSurgeryExtraDetails(){try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
+  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { }}
 
 /* api: extras after queueAdd / surgSave; result of a follow-up call */
 function askFollowUpCallResult(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];

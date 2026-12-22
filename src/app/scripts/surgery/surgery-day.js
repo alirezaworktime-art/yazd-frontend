@@ -96,7 +96,26 @@ function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps the td3 amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
 function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 
-function openSurg__0(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
+/* opens the surgery day of a patient: the sheet, then what each part adds. A patient whose last session still waits on this device for the internet
+   gets no new sheet, but the parts after it are still refreshed for the sheet that is open */
+function openSurg(x){
+  const hadDraft=hasSurgeryDraft(x);
+  if(!warnSessionWaitsForInternet(x)){
+    openSurgerySheet(x);
+    showSurgeryFilesButton(x);
+    showSurgeryDepartmentNotes(x);
+    showSurgeryStageNotes(x);
+    showGuideInSurgeryHeader(x);
+    showSurgeryRadiographs(x);
+    clearProsthesisMarksOfSurgery();
+    restoreOtherServicesDraft()}
+  restoreSutureChoice();
+  restoreOtherServiceDetails();
+  setSurgeryDayDefaults(hadDraft);
+  refreshSurgeryExtraDetails();
+  try{paintSurgeryHealingSummary()}catch(e){}
+  prepareGbrTotals(x)}
+function openSurgerySheet(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
   F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false};
   /* cl15 #10: «پزشک دستیار امروز» is no longer remembered / used on the surgery day (each section has its own) */
@@ -140,11 +159,24 @@ try{new IntersectionObserver(es=>{$('sgGo').hidden=es[0].isIntersecting}).observ
 document.addEventListener('click',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet')&&!e.target.closest('#sgBack'))SURG.dirty=true},true);
 ['change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true));
 const SURG_SECS=()=>SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='cons'&&!(x.id==='crw'&&SURG&&!SURG.arc));
-function renderSurg__0(){if(!SURG)return;SURG.openSecs=SURG.openSecs||new Set();renderPick();
-  $('surgSecs').innerHTML=SURG_SECS().filter(x=>SURG.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
+function renderSurg(){
+  if(SURG){SURG.openSecs=SURG.openSecs||new Set();renderPick();
+    $('surgSecs').innerHTML=SURG_SECS().filter(x=>SURG.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
+  sgPickTop();
+  showUncoveringCardOfPaperFile();
+  renderSurgeryFailureCards();
+  try{sutUI()}catch(e){}
+  showPlanBrandLine()}
 
 /* small treatment picker: open only the tables you need */
-function renderPick__0(){if(!SURG)return;const P=SURG.plan,S=SURG.s,pv={brand:'ko',pay:{}};
+/* the treatment buttons of the surgery day, then the buttons other parts add beside them */
+function renderPick(){
+  drawTreatmentButtons();
+  showPaperFileUncoveringButton();
+  renderSurgeryFailureChips();
+  gdChip();
+  styleInitialFailureChip()}
+function drawTreatmentButtons(){if(!SURG)return;const P=SURG.plan,S=SURG.s,pv={brand:'ko',pay:{}};
   const L=SURG_SECS().filter(x=>!(EXG.includes(x.id)&&jawBlocked(x.id,'U')&&jawBlocked(x.id,'L'))).map(x=>({x,p:rowUsed(Object.assign({s:P},pv),x)}));
   const btn=({x,p})=>{const on=rowUsed(Object.assign({s:S},pv),x);
     return `<button type="button" class="chip sgc${p?' inplan':''}${on?' marked':''}" data-sgsec="${x.id}" aria-pressed="${SURG.openSecs.has(x.id)}">${x.t}${on?' ✓':''}</button>`};
@@ -159,7 +191,16 @@ function planViewHTML(S){const pv={s:S,brand:'ko',pay:{}};const used=SECTIONS.fi
     return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(secDesc(S,x)||'—')}</p></div>`}).join('')}
 /* every fixture of this session: implant, All on X and overdenture teeth */
 function impKeys(){return IMPSECS.flatMap(id=>Object.keys(SURG.s[id].sel).filter(k=>SURG.s[id].sel[k]&&isTooth(k)).sort().map(k=>({k,id})))}
-function renderImps__0(){if(!SURG)return;try{renderPick()}catch(e){}const keys=impKeys();
+/* the implants of this session, then the marks each part adds to them */
+function renderImps(){
+  drawImplantList();
+  hideEmptyImplantCardOfPaperFile();
+  setDefaultUncoveringMonths();
+  tagLoanAndFailedImplants();
+  tagReimplants();
+  redrawInitialFailureCard();
+  tagSecondFixtures()}
+function drawImplantList(){if(!SURG)return;try{renderPick()}catch(e){}const keys=impKeys();
   $('sgImpW').hidden=!keys.length;
   if(!SURG.uncT){const cov=keys.some(({k})=>SURG.imp[k]&&SURG.imp[k].ht==='cover');$('sg_unc').checked=cov;$('sgUncM').hidden=!cov}
   $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=SURG.imp[k];return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(impTxt(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}</button></div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
@@ -177,8 +218,16 @@ function impStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=
   try { ex1ImpUI() } catch (e) { }}
 /* td2 #3: the price group of a fixture allowed for this patient's All on X: Italian, Korean only when the plan allows it; a group the catalog does not name is not blocked */
 const aoxGOk=g=>!BRANDS.some(b=>b.k===g)||g==='it'||(g==='ko'&&aoxKoOk(SURG&&SURG.rec));
-function openImp__0(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.imp[k]||{});const cat=catM();
+/* the implant window of a tooth: brand and size, then the parts for a failed / loaned fixture, a re-implant and a second fixture */
+function openImp(k,sid){
+  openImplantWindow(k,sid);
+  showLoanAndFailureOfImplant(k);
+  showReimplantOfImplant(k);
+  showSecondFixtureOfImplant(k)}
+function openImplantWindow(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.imp[k]||{});const cat=catM();
   /* default brand: the plan's brand group (All on X is always Italian); the last brand picked in this session if it is in that group */
+  /* a tooth without a brand opens on the last brand picked in this session; only then the defaults below */
+  try{if(!m.b){const c=lastSurgeryImplantBrand();if(c&&(IMPSID!=='aox'||aoxGOk(c.g))){m.b=c.b;m.sys=c.sys}}}catch(e){}
   if(!m.b){const g=IMPSID==='aox'?(SURG.rec.brand==='ko'?'ko':'it'):(GRPN[SURG.rec.brand]?SURG.rec.brand:'');const lc=cat[SURG.lastCat];
     const plus=g==='it'&&cat.find(c=>sysKey(c.b,c.sys)==='jd|plus');
     if(plus){m.b=plus.b;m.sys=plus.sys}else if(lc&&(!g||lc.g===g)){m.b=lc.b;m.sys=lc.sys}else if(g){const c=cat.find(c=>c.g===g);if(c){m.b=c.b;m.sys=c.sys}else if(!cat.length)m.b=GRPN[g]}}
@@ -191,7 +240,15 @@ function openImp__0(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SUR
   impSync();$('impDel').hidden=!SURG.s[IMPSID].sel[k];$('impSheet').hidden=false}
 
 function impVal(S,I){return S.hidden||S.value==='__'?toEn(I.value).trim():S.value}
-function impSave__0(){const ci=$('imp_cat').value,c=catM()[ci];
+/* «ثبت» of the implant window. The parts after the tooth is stored look at the closed window, so they do nothing when a check stopped it */
+function impSave(){
+  const second=secondFixtureToSave();if(second===false)return;
+  const k=IMPK;
+  saveImplantOfTooth();
+  saveLoanAndFailureOfImplant();
+  saveReimplantOfImplant();
+  saveSecondFixture(k,second)}
+function saveImplantOfTooth(){const ci=$('imp_cat').value,c=catM()[ci];
   const m={b:c?c.b:$('imp_b').value.trim(),sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:impVal($('imp_dS'),$('imp_d')),l:impVal($('imp_lS'),$('imp_l')),ht:IMPH,hs:'',rs:IMPRS||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(IMPSID==='aox'&&c&&!aoxGOk(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=aoxKoOk(SURG.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
@@ -214,7 +271,15 @@ function uncoveryFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=
 function impDel(){delete SURG.imp[IMPK];SURG.s[IMPSID].sel[IMPK]=false;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
 /* surgery day: check the session, show it for one review, then save */
 let SGP=null;
-function surgSave__0(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
+/* «ثبت جلسه»: the review of the session, then what each part adds to it. The last three also run after a check stopped the review (they work on the
+   last review, if any), the details of the other services even while the question about a repeated implant is open */
+function surgSave(t){
+  settleGbrTotals();
+  if(!askAboutRepeatedImplant(t)){
+    if(otherServicesHaveNames()){reviewSurgerySession();addOtherServicesToReview()}
+    addSutureToReview()}
+  addOtherServiceDetailsToReview()}
+function reviewSurgerySession(){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const by=$('sg_by').value.trim();if(!by){m.textContent='نام جراح را بنویسید.';$('sg_by').focus();return}
   const needA=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(SURG.arc){const needA0=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
@@ -249,7 +314,11 @@ function surgSave__0(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err'
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
-async function surgCommit__0(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
+/* «تأیید و ثبت»: without internet the session stays on this device and is sent later */
+async function surgCommit(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
+  await sendSurgerySession(t);
+  closeSheetOfUnsentSession(id,nm)}
+async function sendSurgerySession(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
   const a0=surgActual(SURG.rec,all),prs=surgeryProsthesisShare(SURG.rec,surgActual.pr),actual=surgeryNetAfterCashDiscount(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
@@ -289,22 +358,14 @@ async function docPDF(r,meta,blocks,withMed){
   pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
   return new Blob([bytes],{type:'application/pdf'})}
-function impTable__0(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],['برند و سیستم',0.34],['قطر × طول',0.2],['کاور / هیلینگ',0.24]],W=C.R-C.L,h=rh*(rows.length+1)+16;
+/* a table of the PDFs; a cell may carry a second line («\n»), drawn smaller under the first */
+function impTable(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],['برند و سیستم',0.34],['قطر × طول',0.2],['کاور / هیلینگ',0.24]],W=C.R-C.L,h=rh*(rows.length+1)+16;
   return {h,draw(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
-    cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
-    rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1];let fs=19;while(measurePdfTextWidth(cx,v,{s:fs})>w-20&&fs>12)fs--;T(cx,v,xx-12,yy+rh/2,{s:fs});xx-=w})})}}}
-
-/* impTable layer 1 (was app/scripts/core/row-recorder-stamp.js) */
-function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
-  if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
-  const rh=44,cols=cols0,W=C.R-C.L;
-  o.draw=function(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
     cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
     rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1],L=String(v).split('\n').slice(0,2);
       if(L.length<2){let fs=19;while(measurePdfTextWidth(cx,L[0],{s:fs})>w-20&&fs>12)fs--;T(cx,L[0],xx-12,yy+rh/2,{s:fs})}
       else L.forEach((s,k)=>{let fs=k?13:15;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&fs>9)fs--;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
-      xx-=w})})};
-  return o}
+      xx-=w})})}}}
 
 const impRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'—']});
 /* surgBlocks: base + m31 (other treatments of every session) */

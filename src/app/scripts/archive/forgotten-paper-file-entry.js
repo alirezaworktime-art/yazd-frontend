@@ -51,7 +51,7 @@ function arcRender(){const A=FXA,docs=arcDocs();
   arcUncPrice().then(arcCostUpd);arcCostUpd()}
 function show__3(v){if(v!=='surg'||(SURG&&!SURG.arc))arcUndo();return show__2.apply(this,arguments)}
 
-function renderImps__1(){const r=renderImps__0.apply(this,arguments);if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}return r}
+function hideEmptyImplantCardOfPaperFile(){if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}}
 
 /* fixtures the All on X / overdenture count asks for in jaw j of sections S */
 const arcAsk=o=>typeof uxAsk==='function'?uxAsk(o):Promise.resolve(window.confirm(o.msg||o.title));

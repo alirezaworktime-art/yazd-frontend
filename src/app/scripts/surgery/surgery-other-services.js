@@ -16,12 +16,9 @@ const extrasList=L=>L.map(([t,x])=>x&&((x.teeth||[]).length||x.n||x.doc)?{t:Stri
 const saveExtras=(id,a)=>{if(a.some(Boolean))localStorage.setItem(XK_surgeryOtherServices(id),JSON.stringify({d:jalali(new Date()).slash,a}));else localStorage.removeItem(XK_surgeryOtherServices(id))};
 const stash=()=>{try{if(!SURG)return;saveExtras(SURG.id,extrasList(rows().map(o=>[o.t,o.x])))}catch(e){}};
 const keep=()=>{try{if(typeof keepSurgeryOtherTreatments==='function')keepSurgeryOtherTreatments()}catch(e){}stash()};
-function renderSurgeryFailureCards(){const r=renderSurgeryFailureCards__0.apply(this,arguments);rename();extras();return r}
-
-function renderSurgeryFailureChips(){const r=renderSurgeryFailureChips__0.apply(this,arguments);rename();return r}
 
 /* extras typed today come back when the same session is opened again on this tablet (draft, same-day edit) */
-function openSurg__10(x){const r=openSurg__9.apply(this,arguments);try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK_surgeryOtherServices(SURG.id))||'null');if(d&&(d.a||d.m))rows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: kept by name before td4 */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}return r}
+function restoreOtherServiceDetails(){try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK_surgeryOtherServices(SURG.id))||'null');if(d&&(d.a||d.m))rows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: kept by name before td4 */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}}
 
 /* tooth chart */
 let TI_surgeryOtherServices=-1;
@@ -36,10 +33,10 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.data
 document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.m31on!==undefined&&SURG)setTimeout(stash,0)});
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dataset.m46d===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(s.dataset.m46d)];if(!o)return;X_surgeryOtherServices(o).doc=s.value;SURG.dirty=true;keep()});});
 /* the session and the review */
-function surgSave__3(t){const r=surgSave__2.apply(this,arguments);try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=rows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
+function addOtherServiceDetailsToReview(){try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=rows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
     if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;stash();
       const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL_surgeryOtherServices;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=xTxt(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
-    else delete SGP.ses.othx}}catch(e){console.error('m46c save',e)}return r}
+    else delete SGP.ses.othx}}catch(e){console.error('m46c save',e)}}
 
 /* patient file: the other services of every session */
 function renderFile__17(){const out=renderFile__16.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(ROLE);

@@ -19,8 +19,7 @@ async function api__43(action,payload,opt){
     JUST=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}}
 
 
-async function surgCommit(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
-  await surgCommit__0.apply(this,arguments);
+function closeSheetOfUnsentSession(id,nm){
   if(!JUST)return;const o=JUST;JUST=null;o.name=nm;save();
   sgDraftDrop(id);try{dropConsultantPatientTab(id)}catch(e){}
   try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
@@ -28,7 +27,7 @@ async function surgCommit(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}}
 
 
-function openSurg__8(x){if(x&&Q_surgeryOfflineSessionQueue.some(o=>o.id===x.id)){try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}return}return openSurg__7.apply(this,arguments)}
+function warnSessionWaitsForInternet(x){if(!(x&&Q_surgeryOfflineSessionQueue.some(o=>o.id===x.id)))return false;try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}return true}
 
 async function run_surgeryOfflineSessionQueue(force){if(RUN_surgeryOfflineSessionQueue||!Q_surgeryOfflineSessionQueue.length)return bar_surgeryOfflineSessionQueue();RUN_surgeryOfflineSessionQueue=true;bar_surgeryOfflineSessionQueue();
   try{for(const o of Q_surgeryOfflineSessionQueue.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
