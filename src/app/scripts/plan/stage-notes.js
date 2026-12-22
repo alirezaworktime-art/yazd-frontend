@@ -5,7 +5,6 @@
 var PK3={cache:{},tag:{st:'',t:[]},filt:''};
 const PK3_TO={doctor:['plan'],surgery:['surg','unc','pros'],consultant:['cons'],staff:['staff'],lab:['lab']};
 const PK3_STAGE={doctor:'plan',consultant:'cons',surgery:'surg',staff:'reg',lab:'lab'};
-if(typeof FXW!=='undefined')FXW.lab=1;
 const pk3Tos=n=>{try{return JSON.parse(n.tos||'[]')}catch(e){return []}};
 const pk3Mine=n=>{const T=PK3_TO[ROLE]||[];return pk3Tos(n).some(k=>T.includes(k))};
 async function loadPlanStageNotes(plan,force){const c=PK3.cache[plan];if(!force&&c&&Date.now()-c.at<45000)return c.n;try{const r=await api('fxNote',{op:'list',id:plan},{prio:'bg',timeout:12000});const n=(r.notes||[]).slice();PK3.cache[plan]={n,at:Date.now(),stage:r.stage||''};return n}catch(e){return c?c.n:[]}}

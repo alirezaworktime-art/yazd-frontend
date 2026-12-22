@@ -5,14 +5,8 @@ const PR2={PATH:{fix:['heal','impr','lab','rabt','frame','tryin','deliv','done']
   REP:{screw:'شل شدن پیچ',chip:'پریدگی یا شکستگی',peri:'التهاب اطراف ایمپلنت',other:'سایر'},
   METH:{open:'تری باز',closed:'تری بسته',scan:'اسکن دیجیتال'},SHADES:['A1','A2','A3','A3.5','B1','B2','C1','D2'],ABUT:['آماده','سفارشی','مولتی‌یونیت','لوکیتور','بار'],RET:['پیچی','سمانی'],
   BK:{tmpx:['deliv','تحویل موقت'],impr:['impr','قالب‌گیری'],jig:['tryin','تست جیگ'],rabt:['rabt','تست اباتمنت'],frame:['tryin','تست فریم'],bite:['tryin','موم و بایت'],tryin:['tryin','تست رزین'],deliv:['deliv','تحویل پروتز'],repair:['rpr','ترمیم بعد از تحویل'],fail:['rmv','برداشتن ایمپلنت'],reimp:['surg','کاشت دوباره'],heal:['uncover','آنکاوری'],tmpd:['uncover','آنکاوری'],lab:['tryin','تست']}};
-(()=>{const add={tmpd:'موقت فوری تحویل شد',tmpx:'موقت فوری All-on-X',jig:'تست جیگ',frame:'تست فریم',bite:'موم و بایت',fail:'شکست ایمپلنت',pause:'توقف به خواست بیمار',repair:'مشکل بعد از تحویل'};
-  const all=Object.assign({},PSTN,add),ORD=['tmpd','tmpx','heal','impr','jig','lab','rabt','frame','bite','tryin','deliv','done','fail','pause'];PST.length=0;ORD.forEach(k=>PST.push([k,all[k]]));Object.assign(PSTN,all);
-  Object.assign(LFOR,{jig:'جیگ (برای تست)',frame:'فریم (برای تست)',bite:'موم و بایت (برای ثبت بایت)'});Object.assign(LFOR_DEF,{tmpd:'tryin',tmpx:'frame'});
-  Object.assign(NEXT_ST,{tmpd:'impr',tmpx:'heal'});Object.assign(NEXT_LBL,{tmpd:'آنکاوری / ترمیم تمام شد؛ آماده‌ی قالب‌گیری',tmpx:'موقت فوری تحویل شد؛ دوره‌ی جوش خوردن'});
-  AKL.rpr='ترمیم / سفت کردن پیچ';AKL.rmv='برداشتن ایمپلنت';if(!AGRP.pr.includes('rpr'))AGRP.pr.push('rpr');if(!AGRP.cs.includes('rmv'))AGRP.cs.push('rmv');['rpr','rmv'].forEach(k=>{if(!APPT_K_OK.includes(k))APPT_K_OK.push(k)});
-  Object.assign(PR_AK,{tmpx:'deliv',tmpd:'uncover',jig:'tryin',frame:'tryin',bite:'tryin',repair:'rpr',fail:'rmv',reimp:'surg'});LO_OPT.abut=PR2.ABUT.slice();
-  Object.assign(TLBL,{pcall:['تماس دوباره (توقف پروتز)','بیمار درمان پروتز را متوقف کرده؛ تماس بگیرید و بپرسید ادامه می‌دهد یا نه.'],pfail:['برداشتن ایمپلنت (شکست ایمپلنت)','برای برداشتن ایمپلنت شکست‌خورده نوبت بدهید.'],repair:['نوبت ترمیم بعد از تحویل','برای ترمیم / سفت کردن پیچ نوبت بدهید.']});
-  Object.assign(TGRP,{pcall:'pr',pfail:'sg',repair:'pr'})})();
+Object.assign(TLBL,{pcall:['تماس دوباره (توقف پروتز)','بیمار درمان پروتز را متوقف کرده؛ تماس بگیرید و بپرسید ادامه می‌دهد یا نه.'],pfail:['برداشتن ایمپلنت (شکست ایمپلنت)','برای برداشتن ایمپلنت شکست‌خورده نوبت بدهید.'],repair:['نوبت ترمیم بعد از تحویل','برای ترمیم / سفت کردن پیچ نوبت بدهید.']});
+Object.assign(TGRP,{pcall:'pr',pfail:'sg',repair:'pr'});
 let QPDEC=[],P2={id:'',f:'',teeth:[],kind:'',meth:'',shade:'',abut:'',ret:'',oth:false};
 // a patient still waiting for «ترخیص» after surgery: prosthesis rows wait until discharge (or day 60)
 const pr2InDis=id=>{try{return sdItems().some(x=>x.id===id)}catch(e){return false}};
