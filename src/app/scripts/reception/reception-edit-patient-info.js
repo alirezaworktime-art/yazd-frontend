@@ -19,7 +19,7 @@ async function td2Intake(id){try{
   RCF.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
-  const W=(j.queue||'')==='waiting';TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG());
+  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG());
   try{$('pfSheet').hidden=true}catch(e){}
   $('rcTitle').textContent='ویرایش مشخصات بیمار';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;
   const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(MG()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
@@ -40,7 +40,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 window.td2Intake=td2Intake;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
    and with the new one (parts); the server keeps the surgery part as stored */
-function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id||TYPE_REC.queue==='waiting')return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
+function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
   const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:partS(r0),P:partP(r0)},parts:{S:partS(r1),P:partP(r1)},total:planTotal(r1)}}catch(e){console.error('type amounts',e);return undefined}}
