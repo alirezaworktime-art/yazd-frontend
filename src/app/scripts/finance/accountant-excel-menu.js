@@ -72,7 +72,7 @@ function xwList(W){$('xwList').innerHTML=W.length?`<table class="tbl"><thead><tr
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.xlwork!==undefined){try{$('pfSheet').hidden=true}catch(x){}try{$('sgDone').hidden=true}catch(x){}xlWorkOpen(t.dataset.xlwork,t.dataset.xwn);return}
   if(t.id==='xwClose'){$('xwSheet').hidden=true;return}
-  if(t.id==='xwAdd'){const m=$('xwMsg');m.className='msg';m.textContent='';try{const j=await api('finXlWork',{plan:t.dataset.plan,op:'add',svc:$('xw_svc').value,doc:$('xw_doc').value,qty:$('xw_qty').value,init:$('xw_init').value,note:$('xw_note').value});xwList(j.works||[]);$('xw_qty').value='۱';$('xw_note').value='';toast('کار امروز ثبت شد و به فرم رفت.')}catch(err){m.className='msg err';m.textContent=err.message}return}
+  if(t.id==='xwAdd'){const m=$('xwMsg');m.className='msg';m.textContent='';t.disabled=true;try{const j=await api('finXlWork',{sendId:uuid(),plan:t.dataset.plan,op:'add',svc:$('xw_svc').value,doc:$('xw_doc').value,qty:$('xw_qty').value,init:$('xw_init').value,note:$('xw_note').value});xwList(j.works||[]);$('xw_qty').value='۱';$('xw_note').value='';toast('کار امروز ثبت شد و به فرم رفت.')}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.xwdel){try{const j=await api('finXlWork',{plan:t.dataset.plan,op:'del',id:t.dataset.xwdel});xwList(j.works||[])}catch(err){toast(err.message,1)}return}
   if(t.id==='xfGo'){finMsg('');xfOpen($('xf_q').value,parseJ($('xf_day').value.trim())||tDay()).catch(err=>finMsg(err.message,1));return}
   if(t.dataset.xfopen){xfOpenId(t.dataset.xfopen,t.dataset.xfday||tDay()).catch(err=>finMsg(err.message,1));return}

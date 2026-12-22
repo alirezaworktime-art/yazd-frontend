@@ -202,7 +202,7 @@ function payHow(){const c=$('py_how')&&$('py_how').value==='chq';document.queryS
 async function payGo(t){const day=parseJ($('py_day').value.trim()),amount=mv('py_amt'),{acc,party,pname}=payTarget(),desc=$('py_desc').value.trim();
   if(!day)return finMsg('تاریخ را درست بنویسید.',1);if(!amount)return finMsg('مبلغ را وارد کنید.',1);if(FIN.pay.t==='vendor'&&!pname)return finMsg('نام تأمین‌کننده را بنویسید.',1);
   t.disabled=true;try{if($('py_how').value==='chq'){const due=parseJ($('py_due').value.trim());if(!due)throw new Error('سررسید چک را درست بنویسید.');const bk=moneyAccs().find(b=>b.acc===$('py_from').value);
-      await api('finChqo',{op:'new',c:{no:$('py_cno').value.trim(),bank:bk?bk.id:'',amount,day,due,acc,party,pname:pname||accN(acc),note:desc}})}
+      await api('finChqo',{sendId:uuid(),op:'new',c:{no:$('py_cno').value.trim(),bank:bk?bk.id:'',amount,day,due,acc,party,pname:pname||accN(acc),note:desc}})}
     else await api('finMove',{sendId:uuid(),m:{t:'pay',day,amount,acc,party,pname,from:$('py_from').value,desc:desc||('پرداخت به '+(pname||accN(acc)))}});finMsg('پرداخت ثبت شد.');finRender()}catch(e){finMsg(e.message,1)}finally{t.disabled=false}}
 /* issued cheques */
 FREND.chq=async B=>{const c=await api('finChqoList'),td=tDay(),st={wait:'در انتظار',paid:'پاس شد',bounce:'برگشتی',void:'باطل'};
