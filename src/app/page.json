@@ -470,6 +470,9 @@
    "file": "app/scripts/surgery/plan-model-and-dates.js"
   },
   {
+   "file": "app/scripts/plan/plan-healing-amount.js"
+  },
+  {
    "file": "app/scripts/prosthesis/plan-price-calculation.js"
   },
   {
@@ -1533,6 +1536,12 @@
   },
   {
    "file": "app/scripts/pdf/reception-call-note.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/pdf/anesthesia-instructions.js"
   },
   {
    "raw": "</script>\n<script>"

@@ -15,7 +15,10 @@ function renderConx(){const w=$('conxW');w.hidden=ROLE!=='consultant'||!CF_ON;if
   const rows=UND_ALL?QUND.map(u=>card(u,T.find(t=>t.plan===u.id&&dDiff(t.due,td)<=0))):due.filter(t=>und[t.plan]).map(t=>card(und[t.plan],t));
   $('folList').innerHTML=rows.length?rows.join(''):`<div class="empty">${QUND.length?'امروز پیگیری‌ای سررسید نشده.':'طرح تأییدنشده‌ای در انتظار نیست. اگر بیمار تصمیم نگرفت، در فرم «تصمیم نگرفت» را بزنید.'}</div>`;
   const b=$('undAll');b.hidden=!QUND.length;b.textContent=UND_ALL?'فقط پیگیری‌های امروز':`همه‌ی تصمیم‌نگرفته‌ها (${fa(QUND.length)})`}
-function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
+/* mode: '' = «می‌خواهد فکر کند», 'lost' = «پشیمان شد و رفت», 'other' = «سایر» (the typed text is required; it goes to reception's follow-ups like «فکر کند») */
+function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost',O=UN.mode==='other';if(O)UN.why='سایر';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':O?'نتیجه‌ی مشاوره: سایر':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':(O?'متن را بنویسید. ':'')+'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';{const g=$('unWhyG');if(g)g.hidden=O;const l=$('unNoteL');if(l)l.textContent=O?'متن «سایر» (الزامی)':'توضیح (اختیاری)';$('un_note').placeholder=O?'مثلاً: منتظر جواب بیمه است':'مثلاً: بعد از عید تماس بگیریم'}$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
+/* typing the text clears the «write the text» message */
+__onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='un_note'){const m=$('unMsg');if(m&&m.textContent)m.textContent=''}})});
 /* sendUndecided = one definition of its former patch layers, in their run order (outermost first):
    m57a (consultant/m57a.js): M57.think is on while saving, so buildPDF adds the SMS block to the «think» PDF;
    m17 (pdf/not-saved-no-pdf.js): after a successful save the plan PDF downloads (not when the save did not happen);
@@ -32,9 +35,9 @@ async function sendUndecided(t){
     /* fx3 */
     if(UN&&UN.why===FX3QW){const u=parseJ(($('fx3_until')||{}).value||'');F.quote={at:tDay(),until:u&&u>=tDay()?u:dAdd(tDay(),30)}}
     /* base */
-    const m=$('unMsg');if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
+    const m=$('unMsg'),O=UN.mode==='other';if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else if(O&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus()}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
-    const uj=await api('undecided',{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)},reason:UN.why,note:$('un_note').value.trim(),sendId:t.dataset.sid});delete t.dataset.sid;
+    const uj=await api('undecided',{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)},reason:UN.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(UN.mode==='lost')await api('undecidedSet',{id:uj.id||F.id,to:'lost',reason:UN.why,note:$('un_note').value.trim()});
     $('unSheet').hidden=true;leaveForm(UN.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}

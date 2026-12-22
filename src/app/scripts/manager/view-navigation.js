@@ -54,7 +54,7 @@ function initBeepAudioContext(){try{AC=AC||new (window.AudioContext||window.webk
    no surgery, no open booking and no coming surgery appointment yet gets the outcome sheet as on the first confirm (prosthesis only: no impression yet).
    G1 review: impression work fix7c puts back after the confirm of a lost prosthesis-only patient (tasks closed «انصراف بیمار (فقط پروتز)», appointments in
    pros.f7cCa) counts as booked, as on the server. Answer: false = no sheet; {s:1} = a signed plan (the server refuses «فکر کند» / «پشیمان شد»: those two are hidden) */
-function a2OutAll(on){document.querySelectorAll('#outSheet [data-out=think],#outSheet [data-out=lost]').forEach(b=>b.hidden=!on)}
+function a2OutAll(on){document.querySelectorAll('#outSheet [data-out=think],#outSheet [data-out=other],#outSheet [data-out=lost]').forEach(b=>b.hidden=!on)}
 async function a2ReOut(id){try{const g=await api('get',{id},{timeout:8000});if(!g||!['consult','consulting','undecided','lost'].includes(g.queue||''))return false;
   const td=tDay(),ap=g.appts||[],tk=g.tasks||[];
   const out=()=>({s:g.status==='confirmed'||(g.status==='modified'&&!(g.data||{}).fx4chg)?1:0});
@@ -81,7 +81,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='sSave'){const to=$('set_to').value.trim(),m=$('sMsg');
     if(to&&!validEmail(to)){m.className='msg err';m.textContent='ایمیل گیرنده درست نیست.';return}
     const s={recipient:to,clinic:$('set_clinic').value.trim(),doctor:$('set_doctor').value.trim(),phone:$('set_phone').value.trim(),prices:readPriceSettings(),recep:$('set_recep').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30),holidays:$('set_hol').value.split(/\n+/).map(x=>parseJ(x.trim())).filter(Boolean).slice(0,60)};
-    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
+    const cat=catFromText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();if($('set_anes')){const a=$('set_anes').value.trim();s2.anesText=a===DEFAULT_ANES_TEXT.trim()?'':a}const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
     t.disabled=true;try{const j=await api('settings',{settings:CF_ON?s2:s});applySettings(j.settings||s);$('set_surgpw').value='';$('set_invpw').value='';$('set_labpw').value='';$('set_mgrpw').value='';if(FS_ON||CF_ON)api('gasSettings',{settings:s},{prio:'bg'}).catch(()=>{});m.className='msg ok';m.textContent='ذخیره شد. روی هر دو لپ‌تاپ اعمال می‌شود.'}
     catch(err){m.className='msg err';m.textContent='ذخیره نشد: '+err.message}finally{t.disabled=false}return}
   if(t.id==='saveBtn'){
@@ -92,7 +92,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&!(F.status==='confirmed'||F.status==='modified')){a2OutAll(1);$('outSheet').hidden=false;return}
   if(t.id==='confirmBtn'&&ROLE==='consultant'&&CF_ON&&!F._next&&F.id&&!t.dataset.picked&&!t.dataset.signed){if(t.dataset.a2q)return;t.dataset.a2q='1';let need=false;try{need=await a2ReOut(F.id)}finally{delete t.dataset.a2q}if(need){a2OutAll(!need.s);$('outSheet').hidden=false;return}}
   if(t.id==='outClose'){$('outSheet').hidden=true;a2OutAll(1);return}
-  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'){openUndecided(o==='lost'?'lost':'');return}F._next=o;$('confirmBtn').click();return}
+  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'||o==='other'){openUndecided(o==='think'?'':o);return}F._next=o;$('confirmBtn').click();return}
   if(t.id==='confirmBtn'&&ROLE!=='doctor'&&F.alt&&F.alt.mode!=='none'&&!t.dataset.picked&&!t.dataset.signed){PK.btn=t;$('pkMsg').textContent='';pkRender();$('pkSheet').hidden=false;return}
   if(t.id==='confirmBtn'){if(ROLE==='doctor')sendToConsult(t);else if(ROLE==='consultant'&&CF_ON&&!t.dataset.signed)openSign(t);else finalize(t);return}
   if(t.id==='cGo'){doConfirm();return}
@@ -181,9 +181,7 @@ function reSec__1() { const r = reSec__0.apply(this, arguments); try { markSurge
 /* reSec layer 2 (was app/scripts/plan/brand-sum-display.js) */
 function reSec__2(){const r=reSec__1.apply(this,arguments);paintSectionBrandSums();return r}
 /* reSec layer 3 (was app/scripts/prosthesis/implant-only-plan-form.js) */
-function reSec__3(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
-/* reSec layer 4 (was app/scripts/surgery/surgery-doctor-chart-assignment.js) */
-function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) renderSurgeryDoctorBar() } catch (e) { } return r }
+function reSec(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEn(i.value);touch()}e.stopPropagation()}},true);

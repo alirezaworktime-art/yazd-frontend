@@ -24,12 +24,14 @@ const CONS2_DEF={
  sed:'درمان تحت بیهوشی یا آرام‌بخشی: به اطلاع من رسیده که درمان نیاز به بیهوشی یا آرام‌بخشی (سدیشن) دارد و کادر درمان اطلاعات کافی در خصوص آن و عوارض احتمالی‌اش را در اختیار من گذاشته‌اند. بدین وسیله رضایت کامل خود را از انجام بیهوشی یا آرام‌بخشی اعلام می‌دارم.',
  minor:'بیمار زیر ۱۸ سال است. اینجانب ……………………… به عنوان ولی یا قیم قانونی بیمار، این رضایت‌نامه را خوانده و با آگاهی کامل امضا می‌کنم.'};
 const CONS2_L={ext:'کشیدن دندان‌ها (کشیدن کامل یا ۸ دندان و بیشتر)',nerve:'جراحی نزدیک به عصب (دندان نهفته یا تیک «نزدیک به عصب»)',sed:'بیهوشی یا سدیشن (بخش «زمان بیهوشی»)',minor:'ولی یا قیم برای بیمار زیر ۱۸ سال'};
+/* anesthesia in a plan: «بیهوشی عمومی» or «سدیشن» ticked, or the old anesthesia time (text / count) */
+function planHasAnesthesia(S){const an=(S&&S.anes)||{},ai=an.isel||{};return !!((an.text&&String(an.text).trim())||num(an.cnt)||ai['ga:on']||ai['sd:on'])}
 function consentClauseKeys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.sel:{};
   const ext=S.ext||{};const nExt=Object.keys(sel(ext)).filter(k=>sel(ext)[k]).length,jc=ext.jc||{};
   if(nExt>=8||num(jc.U)>=8||num(jc.L)>=8||(num(jc.U)&&num(jc.L)))K.push('ext');
   const sg=S.surg||{},cs=S.cons||{};
   const isel=sg.isel||{};if(Object.keys(sel(sg)).some(k=>sel(sg)[k])||Object.keys(isel).some(k=>isel[k])||Object.keys(sel(cs)).some(k=>sel(cs)[k]&&/عصب/.test(k)))K.push('nerve');
-  const an=S.anes||{};if((an.text&&String(an.text).trim())||num(an.cnt))K.push('sed');
+  if(planHasAnesthesia(S))K.push('sed');
   const age=num((r&&r.h&&r.h.age)||'');if(age&&age<18)K.push('minor');
   return K}
 /* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */

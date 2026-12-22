@@ -17,7 +17,7 @@ function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   if(j.jalali)L.push('تأیید طرح درمان: '+j.jalali+(j.edits?' · '+fa(j.edits)+' بار ویرایش':''));
   if(j.surgAt)L.push('ارجاع به جراحی: '+jt(j.surgAt));
   if(sg.finished&&sg.finishedAt)L.push('پایان جراحی: '+jt(sg.finishedAt));
-  if(j.lost&&j.lost.at)L.push('تصمیم نگرفت ('+jt(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
+  if(j.lost&&j.lost.at)L.push((j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر (':'تصمیم نگرفت (')+jt(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
   if(j.lost&&j.lost.closed)L.push('انصراف قطعی ('+jt(j.lost.closed)+')'+(j.lost.cr?': '+j.lost.cr:''));
   if(h.ref)L.push('معرف: '+h.ref);{const n=String(((j.data||{}).note)||h.note||'').trim();if(n)L.push('توضیحات پذیرش: '+n)}/* td3 #4: the note is stored in data.note */
   if((j.files||[]).length)L.push('پیوست‌ها: '+fa(j.files.length)+' فایل ('+j.files.map(f=>ffCut(f.name||f.kind||'',25)).slice(0,6).join('، ')+(j.files.length>6?'، …':'')+')');
@@ -35,7 +35,7 @@ function ffPlanBlocks(r){const B=[];let plans=[PV(r,1)];
 function ffFinBlocks(j,r,sg){const B=[ffTitle('مالی')];const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del');
   const sum=[['مبلغ نهایی طرح',money(N.total)],['دریافت‌شده',money(N.got)],['چک در انتظار سررسید',money(N.wait)],['مانده',money(Math.max(0,N.rest))]];
   if(N.bounce)sum.push(['چک برگشتی',money(N.bounce)]);if(N.rest<0)sum.push(['بستانکاری بیمار',money(-N.rest)]);
-  try{if(discOn(r)){const pv=PV(r,1),T=totals(pv),S=T.surg[effBrand(r)]||0;sum.push(['تخفیف نقدی (پارت جراحی)',fa(discPct(r))+'٪ · '+money(discAmt(r,S))])}}catch(e){}
+  try{if(discOn(r)){const pv=PV(r,1),T=totals(pv),S=T.surg[effBrand(r)]||0;sum.push(['تخفیف نقدی (پارت جراحی)',fa(discPct(r))+'٪ · '+money(discAmt(r,cashDiscBase(pv,S)))])}}catch(e){}
   B.push(impTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
   if(sg.planned||sg.actual||sg.diff){const L=[];if(sg.planned)L.push('هزینه‌ی برآوردی طرح: '+money(sg.planned));if(sg.actual)L.push('هزینه‌ی واقعی جراحی: '+money(sg.actual));
     if(sg.diff)L.push('اختلاف هزینه: '+(sg.diff>0?'+':'−')+money(Math.abs(sg.diff))+(j.settle==='pending'?' · منتظر تسویه':j.settle==='done'?' · تسویه شد'+(sg.settledAt?' ('+jt(sg.settledAt)+')':'')+(sg.settleNote?' — '+sg.settleNote:''):''));
@@ -120,7 +120,9 @@ async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.dat
      the page and goes on on the next; a hard break (the consent) always starts a page */
   let fresh=true;const top0=()=>{start(false);fresh=true};
   const place=b=>{if(y+b.h>bottom&&!fresh){if(b.rows){const cap=Math.floor((bottom-y-16)/44)-1;if(cap>=3&&cap<b.rows.length){const t1=impTable(b.rows.slice(0,cap),b.cols);t1.draw(pg.cx,y);y+=t1.h;top0();const rest=b.rows.slice(cap);place(Object.assign(impTable(rest,b.cols),{rows:rest,cols:b.cols}));return}}
+      if(b.cut){const p=b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);top0();place(p[1]);return}}
       top0();if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}
+    if(b.cut&&y+b.h>bottom){const p=b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);fresh=false;top0();place(p[1]);return}}
     if(b.rows&&y+b.h>bottom){const cap=Math.max(3,Math.floor((bottom-y-16)/44)-1);if(cap<b.rows.length){const t1=impTable(b.rows.slice(0,cap),b.cols);t1.draw(pg.cx,y);y+=t1.h;top0();const rest=b.rows.slice(cap);place(Object.assign(impTable(rest,b.cols),{rows:rest,cols:b.cols}));return}}
     b.draw(pg.cx,y);y+=b.h;if(b.h)fresh=false};
   flat.forEach((b,i)=>{if(b.pageBreak){if(!fresh&&(b.hard||y>bottom-500))top0();return}

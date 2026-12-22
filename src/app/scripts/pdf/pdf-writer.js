@@ -37,6 +37,7 @@ async function buildPDF(r,meta){
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
   try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
+  try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
@@ -44,7 +45,10 @@ async function buildPDF(r,meta){
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
   start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
-  blocks.forEach(b=>{if(b.pageBreak){start(false);return}if(y+b.h>bottom){start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}b.draw(pg.cx,y);y+=b.h});
+  /* a block that does not fit goes to the next page; a long text (cut) fills this page and goes on on the next; a title (keep) goes with the start of what follows */
+  const put=b=>{if(y+b.h>bottom){const p=b.cut&&b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);start(false);put(p[1]);return}start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}
+      const q=y+b.h>bottom&&b.cut&&b.cut(bottom-y);if(q){q[0].draw(pg.cx,y);start(false);put(q[1]);return}}b.draw(pg.cx,y);y+=b.h};
+  blocks.forEach((b,i)=>{if(b.pageBreak){start(false);return}const nx=blocks[i+1];if(b.keep&&nx&&!nx.pageBreak&&y+b.h+Math.min(nx.h,100)>bottom)start(false);put(b)});
   pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
   const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));

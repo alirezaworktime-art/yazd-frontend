@@ -19,8 +19,9 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   let n=S.length;if(S.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(S.length),opts:S.map((s,i)=>[String(i+1),'جلسه‌ی '+fa(i+1)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')])}]});if(!v)return;n=Number(v.n)||S.length}
   const ses=S[n-1],h=(j.data||{}).h||{},today=jalali(new Date()).slash;
-  try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||''}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
+  try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
+  try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
   try{$('pfSheet').hidden=true}catch(e){}
   MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});

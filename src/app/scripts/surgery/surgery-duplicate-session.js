@@ -23,21 +23,22 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   t.disabled = true; try { await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { surgDrop: 'حذف جلسه‌ی تکراری جراحی (مدیر)' }) } catch (e) { }
-/* (3) item 8: a session with an assistant doctor but no unit of theirs (no «قلم پزشک» mark) is booked to the surgeon in
+/* (3) item 8: a doctor picked in a card's «پزشک انجام‌دهنده» but with no tooth / area of theirs marked: that work is booked to the surgeon in
    accounting — said in the review before recording it (implants, All on X, overdenture and subperiosteal always stay with the surgeon) */
 function _baseSurgeryAssistantMissing(ses) { try { if (!ses) return ''; const S = ses.s || {}, by = ses.by || '';
-  const A = new Set(); if (ses.asst) A.add(ses.asst); Object.entries(ses.sa || {}).forEach(([id, v]) => { const x = S[id]; if (v && x && !SOLO.includes(id) && (((x.sel || []).length) || ((x.isel || []).length))) A.add(v) });
-  A.delete(by); A.delete('پزشک کلینیک'); if (!A.size) return '';
-  const used = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(v => used.add(v)));
-  return [...A].filter(a => !used.has(a)).join('، ') } catch (e) { return '' } }
+  const used = new Set(), skip = n => !n || n === by || n === 'پزشک کلینیک'; Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(v => used.add(v)));
+  const A = new Set(); if (ses.asst && !skip(ses.asst) && !used.has(ses.asst)) A.add(ses.asst);
+  /* td4: each card on its own — the doctor picked in a card with units must have some of that card's units marked */
+  Object.entries(ses.sa || {}).forEach(([id, v]) => { const x = S[id]; if (skip(v) || !x || SOLO.includes(id) || !p5Units(x).length) return; if (!Object.values((ses.st || {})[id] || {}).includes(v)) A.add(v) });
+  return [...A].join('، ') } catch (e) { return '' } }
 /* surgeryAssistantMissingWork layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function surgeryAssistantMissingWork(ses) { let a = _baseSurgeryAssistantMissing.apply(this, arguments); try { const g = ses && ses.s && td2Gt(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), used = new Set(Object.keys(f.by).concat(Object.keys(f.sby)));
   const pen = new Set(); Object.values(ses.st || {}).forEach(m => Object.values(m || {}).forEach(n => pen.add(n)));
   const L = a ? String(a).split('، ') : [], v = (ses.sa || {}).gbr || ses.asst || ''; if (v && v !== ses.by && v !== 'پزشک کلینیک' && !used.has(v) && !pen.has(v) && !L.includes(v)) L.push(v); a = L.filter(n => n && !used.has(n)).join('، ') } } catch (e) { } return a }
-function surgeryAssistantWarningHtml(ses) { const a = surgeryAssistantMissingWork(ses); return a ? `<p class="msg warn td1aw">⚠ برای پزشک دستیار «${esc(a)}» هیچ کاری با «قلم پزشک» زده نشده است؛ کارهای بدون قلم در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر دستیار کاری انجام داده، «برگشت» را بزنید و با قلم پزشک دندان‌های او را بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
+function surgeryAssistantWarningHtml(ses) { const a = surgeryAssistantMissingWork(ses); return a ? `<p class="msg warn td1aw">⚠ برای «${esc(a)}» هیچ دندان یا ناحیه‌ای علامت نخورده است؛ کارهای بی‌علامت در حسابداری به نام جراح جلسه «${esc(ses.by || '')}» ثبت می‌شود. اگر او کاری انجام داده، «برگشت» را بزنید، در همان کارت او را در «پزشک انجام‌دهنده» انتخاب کنید و دندان‌ها/ناحیه‌هایش را روی نمودار بزنید.</p>` : '' } /* shown in «مرور جلسه» before «ثبت» — no extra click */
 /* (4) item 8, the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
-  l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که با «قلم پزشک» زده شده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
+  l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که در کارت آن درمان («پزشک انجام‌دهنده») برایش علامت خورده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1Rs'); if (!t || t.disabled) return; e.preventDefault(); t.disabled = true;
   try { const d = await api('td1Reshare', { op: 'dry' }, { timeout: 120000 });
     if (!d.change) { alertMsg(`همه‌ی ${fa(d.days)} روز جراحی درست است؛ تغییری لازم نیست.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و باید حسابدار خودش بررسی کند.` : '')); return }

@@ -35,11 +35,14 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
    PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
 function totals(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
-  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/cl15-healing.js) */
+  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/implant-only-healing.js).
+     td4 #4 (owner, 2026-12-21): a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (PK1.off, surgActual) never take it */
   const T={surg,pros};if(typeof PK1==='undefined'||PK1.off)return T;try{const p=(r&&r.pay)||{};const sg=pk1Sgd(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=readConsultantGuideDiscount(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
-    T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}return T}
+    T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
+  /* td4 #4: the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
+  try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
 const MIL=1e6,rnd=v=>v>=MIL?Math.round(v/MIL)*MIL:Math.round(v);
 function splitPay(T,pct,n){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:rnd(T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const pctS=r=>{const C=cashTot(r);if(C!==null){const S=partS(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=num(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
@@ -48,13 +51,13 @@ const pctP=r=>{const C=cashTot(r);if(C!==null){const S=partS(r),P=partP(r),cP=Ma
    pl10 (consultant/pl10-duplicate-alarm-national-id.js: pct% of the whole plan) only if o3s fails; each is a no-op until its script has loaded */
 function cashFor(r,S,P){try{if(pl10O3(r))return o3sCash(r,S)}catch(e){}
   try { if (pl10O3(r)) return pl10Cash(r, S, P) } catch (e) { }
-  const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return discOn(r)?c-discAmt(r,S):c}
+  const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return discOn(r)?c-planCashDisc(r,S):c}
 /* payText: base (on fx7N1(rIn): fix7d, finance/fix7d-money-rv4-m3-settle.js — an empty cheque count is one cheque)
    + pl10 (consultant/pl10-duplicate-alarm-national-id.js: option 3 = pct% of the whole plan) + o3s (finance/o3s-option-agreed-default-surgery.js:
    option 3 = pct% of the surgery part; wins over pl10). pl10 and o3s read the caller's rIn; each is a no-op until its script has loaded (caught ReferenceError) */
 function payText(rIn,brand){const r=fx7N1(rIn),T=totals(r),b=brand||effBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=pctS(r),pp=pctP(r);
   {const chk=x=>{const g=[];(x.am||[x.per]).forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.length===1?`هر چک ${fa(g[0][0])}`:g.map(([v,k])=>k>1?`${fa(k)} چک هر کدام ${fa(v)}`:`یک چک ${fa(v)}`).join(' و ')};
-  if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-discAmt(r,S))} (به جای ${fa(S)})`}
+  if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-planCashDisc(r,S))} (به جای ${fa(S)})`}
   else if(S){if(p.opt==='1'){const n=num(p.n1),x=splitPay(S,fracS(r),n);out.surg=`${fa(ps)}٪ نقد: ${fa(x.c)}`+(n&&x.rest?` · مانده در ${fa(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${fa(x.rest)}`:'')}
     else{const m=num(p.m2),x=splitPay(S,fracS(r),1);out.surg=`${fa(ps)}٪ نقد: ${fa(x.c)}`+(x.rest?` · مانده در یک فقره چک ${fa(x.rest)}`:'')+(m?` برای ${fa(m)} ماه بعد از تاریخ جراحی`:'')}}
   if(T.pros){const n=num(p.n3),x=splitPay(T.pros,fracP(r),n);out.pros=`${fa(pp)}٪ نقد: ${fa(x.c)}`+(n&&x.rest?` · مانده در ${fa(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${fa(x.rest)}`:'')}}

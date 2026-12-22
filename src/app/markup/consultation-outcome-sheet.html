@@ -7,6 +7,7 @@
       <button type="button" class="outb" data-out="book"><b>پذیرفت؛ نوبت روزهای بعد</b><small>ثبت نهایی طرح و رفتن به صف نوبت‌دهی پذیرش</small></button>
       <button type="button" class="outb" data-out="today"><b>پذیرفت؛ جراحی همین امروز</b><small>ثبت نهایی و نوبت امروز با عنوان «جراحی خارج نوبت»</small></button>
       <button type="button" class="outb" data-out="think"><b>می‌خواهد فکر کند</b><small>به «پیگیری‌ها»ی پذیرش می‌رود تا روزهای بعد تماس بگیرند</small></button>
+      <button type="button" class="outb" data-out="other"><b>سایر</b><small>متن را می‌نویسید؛ به «پیگیری‌ها»ی پذیرش می‌رود</small></button>
       <button type="button" class="outb bad" data-out="lost"><b>پشیمان شد و رفت</b><small>انصراف بیمار ثبت می‌شود</small></button>
     </div>
     <div class="btns"><button class="btn ghost" id="outClose" type="button">بستن</button></div>
@@ -16,8 +17,8 @@
   <div class="in">
     <h3 id="unTitle">بیمار هنوز تصمیم نگرفته</h3>
     <p class="note" id="unNote">طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری طرح‌های تأییدنشده» یادآوری می‌شود تا با بیمار تماس بگیرید.</p>
-    <div class="grp"><span>دلیل اصلی</span><div class="chips" id="unWhy"></div></div>
-    <label class="f">توضیح (اختیاری)<input id="un_note" placeholder="مثلاً: بعد از عید تماس بگیریم"></label>
+    <div class="grp" id="unWhyG"><span>دلیل اصلی</span><div class="chips" id="unWhy"></div></div>
+    <label class="f"><span id="unNoteL">توضیح (اختیاری)</span><input id="un_note" placeholder="مثلاً: بعد از عید تماس بگیریم" maxlength="500"></label>
     <label class="f" id="fx3QW" hidden>اعتبار قیمت‌ها تا<input id="fx3_until" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۲"></label>
     <div class="btns" id="fx3QB" hidden><button class="btn sm ghost" type="button" id="fx3QPdf">📄 PDF استعلام قیمت (همه‌ی برندها)</button></div>
     <div class="msg" id="unMsg"></div>
