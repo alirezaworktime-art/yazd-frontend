@@ -1,13 +1,4 @@
-/* ---------- pl9: owner 2026-11-05 — implant / pontic never on the same tooth, temporary crown in the surgery part, «n × tariff = sum» left to right,
-   payment mode (all cash / instalments), deposit or treatment cash before «نتیجه‌ی مشاوره» + reception «تعیین تکلیف مالی»,
-   doctor per tooth on surgery day, «اباتمنت» / «کاستومایز هیلینگ», GBR units per tooth, «بیهوشی / سدیشن», optional suture, uncover 2–7 months ---------- */
-/* (2) temporary crown → surgery part; (9) anesthesia or sedation, each with its own tariff */
-(function () {
-  if (SEC.tmp) SEC.tmp.pros = false;
-  const a = SEC.anes; if (a) { a.t = 'بیهوشی / سدیشن'; a.items = [{ k: 'ga', l: 'بیهوشی عمومی', type: 'toggle', pk: 'anes_ga' }, { k: 'sd', l: 'سدیشن', type: 'toggle', pk: 'anes_sd' }]; }
-})();
-/* (1) a tooth is either an implant or a pontic: merged into toothBtn and exRefresh (surgery/form-render.js) */
-/* (3) every «count × tariff = sum» reads left to right */
+/* every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;
 const pl9Ltr = h => String(h).replace(PL9_RE, (m, a, b, c) => `<bdi class="pl9m" dir="ltr">${a} × ${b}${c ? ' = ' + c.replace(/^\s*=\s*/, '') : ''}</bdi>`);
 /* the calculation lines under the sections of the plan form; the later lines replace the first one of their own section */

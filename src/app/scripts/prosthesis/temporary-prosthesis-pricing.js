@@ -1,17 +1,16 @@
-/* ---------- m43d (owner, 2026-11-17): temporary prosthesis — PMMA is chosen tooth by tooth, Essix and denture by jaw (upper / lower), each × its own
+/* temporary prosthesis — PMMA is chosen tooth by tooth, Essix and denture by jaw (upper / lower), each × its own
    tariff. The manager defines the tariffs in «تنظیمات»; the consultant can change them for one patient.
    (1) plan form «روکش موقت»: teeth = PMMA × price, «Essix — فک» and «دنچر — فک» chips × price per jaw (new forms; a plan that already has a
        temporary row keeps the old single price);
    (2) paper files: treatments «روکش موقت PMMA» (teeth), «روکش موقت Essix» and «روکش موقت دنچر» (jaw);
    (3) paper files «مراحل پروتز»: PMMA steps ask for the teeth, the Essix step for the jaw; every step has a default amount from the tariffs
-       (per tooth / per jaw / per session) that can be typed over. ---------- */
+       (per tooth / per jaw / per session) that can be typed over. */
 
 const JW_temporaryProsthesisPricing={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},JO_temporaryProsthesisPricing=['بالا','پایین'],LRM_temporaryProsthesisPricing='‎';
 const PRT_temporaryProsthesisPricing=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
 
 /* ===== (1) plan form ===== */
 const T_temporaryProsthesisPricing=SEC.tmp;
-try{if(T_temporaryProsthesisPricing&&T_temporaryProsthesisPricing.groups&&T_temporaryProsthesisPricing.groups.length===1)T_temporaryProsthesisPricing.groups.push({l:'Essix — فک',o:JO_temporaryProsthesisPricing.slice()},{l:'دنچر — فک',o:JO_temporaryProsthesisPricing.slice()})}catch(e){}
 const hasTemporaryJawPrices=s=>!!(s&&s.ip&&s.ip.m43d);
 const jw_temporaryProsthesisPricing=(s,g)=>JO_temporaryProsthesisPricing.filter(o=>s.sel[g+':'+o]).length;
 function temporaryProsthesisTotals(s){const pm=teethQty(s,T_temporaryProsthesisPricing),es=jw_temporaryProsthesisPricing(s,1),dn=jw_temporaryProsthesisPricing(s,2),pp=num(s.price),pe=num(s.ip.es),pd=num(s.ip.dn);return {pm,es,dn,pp,pe,pd,sum:pm*pp+es*pe+dn*pd}}
