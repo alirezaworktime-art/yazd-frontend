@@ -1,5 +1,5 @@
 /* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
-const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false };
+const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, doc: '', isz: '', ibr: '' };
 const M1_PRE = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
 const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'chq', 'fin'] };
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };

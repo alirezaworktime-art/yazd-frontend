@@ -3,7 +3,6 @@
    (2) a table by brand beside the table by size; a tap on a brand or a size lists the files that got it in the chosen period, each with a «پرونده» button;
    (3) the period above the tables: a new period chosen while the report was still loading was dropped (the tables kept the old dates) — now the last request wins,
        and choosing a date in «از / تا» loads without pressing «نمایش». ---------- */
-M1.ibr = '';
 const M49_RS = { new: 'کاشت موفق', redo: 'کاشت مجدد', fail: 'فیل اولیه' };
 const m49K = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
 /* (loadFinanceOverview: the last request wins — in finance/inventory-manager-accountant-only-two.js) */

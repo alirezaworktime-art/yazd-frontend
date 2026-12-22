@@ -7172,7 +7172,9 @@ FREND.rcv=async B=>{const p=FIN.per.rcv||(FIN.per.rcv=perRange('m'));const [c,l]
   B.innerHTML=`<section class="card" id="chqDue">${FT('frD','چک‌های سررسید تا یک هفته‌ی آینده (دریافتنی)',[{k:'due',l:'سررسید',t:'d'},{k:'name',l:'بیمار'},{k:'no',l:'شماره'},{k:'bank',l:'بانک'},{k:'amount',l:'مبلغ',t:'m'},{k:'st',l:'وضعیت',v:r=>st[r.st]||r.st}],DUE,{sum:['amount'],rc:r=>r.due<td?'late':''})}${DUO.length?FT('frDo','چک‌های پرداختنی تا یک هفته‌ی آینده',[{k:'due',l:'سررسید',t:'d'},{k:'party',l:'در وجه',v:r=>r.pname||r.party||''},{k:'no',l:'شماره'},{k:'bank',l:'بانک'},{k:'amount',l:'مبلغ',t:'m'}],DUO,{sum:['amount']}):''}</section>${perHTML('rcv')}<div class="fcols"><section class="card">${FT('frR','دریافت‌ها و بستانکاری بیماران',[{k:'day',l:'تاریخ',t:'d'},{k:'pname',l:'بیمار'},{k:'desc',l:'شرح'},{k:'src',l:'منبع'},{k:'amount',l:'مبلغ',t:'m'}],R,{sum:['amount'],sub:perSub('rcv')})}</section>
     <section class="card"><h3>دریافت متفرقه</h3>${moveForm('rcv')}</section></div>
     <section class="card">${FT('frC','چک‌های دریافتی بیماران',[{k:'due',l:'سررسید',t:'d'},{k:'name',l:'بیمار'},{k:'no',l:'شماره'},{k:'bank',l:'بانک'},{k:'amount',l:'مبلغ',t:'m'},{k:'st',l:'وضعیت',v:r=>st[r.st]||r.st},{k:'by',l:'ثبت‌کننده'}],CH.filter(x=>x.st!=='del'),{sum:['amount'],rc:r=>r.st==='wait'&&r.due<td?'late':r.st==='bounce'?'void':'',
-      act:r=>r.st==='wait'?`<button class="btn sm ghost" data-frc="${esc(r.id)}:ok">وصول شد</button><button class="btn sm ghost" data-frc="${esc(r.id)}:bounce">برگشت</button>`:r.st!=='del'?`<button class="btn sm ghost" data-frc="${esc(r.id)}:wait">برگرداندن به انتظار</button>`:''})}</section>`};
+      act:r=>r.st==='wait'?`<button class="btn sm ghost" data-frc="${esc(r.id)}:ok">وصول شد</button><button class="btn sm ghost" data-frc="${esc(r.id)}:bounce">برگشت</button>`:r.st!=='del'?`<button class="btn sm ghost" data-frc="${esc(r.id)}:wait">برگرداندن به انتظار</button>`:''})}</section>`;
+  /* what the clinic owes to patients, above the receipts */
+  try{const j=await api('refundList'),el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=rfdHTML(j.items||[]);B.prepend(el)}catch(e){}};
 /* generic money forms */
 function moveForm(t){const m=moneyOpts(),A=a=>accOpts(a);
   if(t==='rcv')return `<div class="fields"><label class="f">تاریخ<input id="mv_day" value="${esc(jDay(tDay()))}" inputmode="numeric"></label><label class="f">مبلغ${mnyIn('mv_amt')}</label><label class="f">واریز به<select id="mv_from">${m}</select></label>
@@ -8175,7 +8177,6 @@ async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxCon
     const c=$('rfdCard');if(c){try{const j=await api('refundList');c.innerHTML=rfdHTML(j.items||[])}catch(e){}}if(PF&&!$('pfSheet').hidden)refreshFile();pollQ(true)}
   catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)rfPay(t)});
-if(typeof FREND!=='undefined'&&FREND.rcv){const _rcv0=FREND.rcv;FREND.rcv=async B=>{await _rcv0(B);try{const j=await api('refundList');const el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=rfdHTML(j.items||[]);B.prepend(el)}catch(e){}}}
 /* ---------- patch-tidy: هر بیمار فقط در یک جا دیده می‌شود ---------- */
 const staffOwn=x=>{const q=x.queue||'',td=tDay();
   if((q==='surgdone'||q==='surgpart')&&x.sg&&x.sg.lastDay&&dDiff(td,x.sg.lastDay)<=7&&!x.sg.dis)return true;
@@ -8891,14 +8892,16 @@ const MRR=[
  ['بیمار و فروش',[['funnel','مسیر بیماران (قیف تبدیل)','r',['doc','brand']],['conv','نرخ تأیید طرح به تفکیک','r',['doc','brand'],['g']],['lost','دلیل تأیید نکردن و بازگشت بیماران','r',['doc','brand']],['times','زمان بین مراحل درمان','r',['doc','brand']],['monthly','روند ماهانه‌ی کلینیک','r',['doc','brand']],['svc','خدمات طرح‌های تأییدشده','r',['doc','brand']]]],
  ['مالی',[['rev','درآمد و دریافتی ماهانه','r',['doc','brand']],['paym','روش پرداخت و کارتخوان‌ها','r',[]],['ar','طلب از بیماران و سن بدهی','none',['doc','brand']],['chq','چک‌های دریافتی به تفکیک سررسید','r',[]],['refund','برگشت وجه','r',[]],['settle','اختلاف هزینه‌ی جراحی با طرح','r',['doc','brand']],['pl','هزینه در برابر درآمد','r',[]],['svcrev','درآمد به تفکیک خدمت و پزشک','r',[]],['disc','تخفیف‌ها','r',[]]]],
  ['درمان و کیفیت',[['imp','ایمپلنت‌های کاشته‌شده','r',['doc','brand'],['ig']],['fail','نرخ شکست ایمپلنت','r',['doc'],['fg']],['prost','مدت مراحل پروتز و اصلاحات','r',['doc','brand']],['prosnow','وضعیت فعلی پروتزها','none',['doc','brand']],['lab','عملکرد لابراتوار','r',[]],['rpr','مشکلات بعد از تحویل پروتز','r',['doc','brand']]]],
- ['نوبت‌ها و پرسنل',[['appt','نوبت‌ها و نیامدن بیمار','r',['doc'],['ag']],['heat','شلوغی روزها و ساعت‌ها','r',['doc']],['task','پیگیری‌ها و تماس‌ها','r',[]],['perf','عملکرد افراد','r',[]],['att','حضور و ساعت کار','r',[]]]]];
+ ['نوبت‌ها و پرسنل',[['appt','نوبت‌ها و نیامدن بیمار','r',['doc'],['ag']],['heat','شلوغی روزها و ساعت‌ها','r',['doc']],['task','پیگیری‌ها و تماس‌ها','r',[]],['perf','عملکرد افراد','r',[]],['att','حضور و ساعت کار','r',[]],['asst','کار دستیاران به تفکیک دندان','r',[]]]],
+ ['نوبت‌دهی',[['cl15wait','واحدهای ایمپلنت منتظر نوبت جراحی','none',['doc']],['cl15unc','نوبت آنکاوری: نیمه‌ی اول و دوم ماه','m',['doc']],['cl15impr','آنکاوری‌شده‌ها، منتظر قالب‌گیری','r',['doc']],['cl15crown','قالب‌گیری‌شده، روکش نهایی تحویل نشده','none',[],['cd']]]]];
 const MRD={};MRR.forEach(([g,L])=>L.forEach(([k,t,rg,f,p])=>{MRD[k]={k,t,g,rg,f,p:p||[]}}));
 const MRG={g:[['doc','پزشک'],['ref','معرف'],['city','شهر'],['brand','برند'],['age','گروه سنی'],['cby','تأییدکننده (مشاور)'],['asst','پزشک دستیار']],ig:[['mon','ماه'],['doc','جراح'],['b','برند'],['sys','سیستم'],['size','قطر و طول']],
-  fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']]};
-const MRPL={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک'};
+  fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']],
+  cd:[20,10,15,25,30,40,45,60,90].map(n=>[String(n),'بیش از '+fa(n)+' روز'])};/* the first choice (20 days) is the default */
+const MRPL={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک',cd:'از اولین قالب‌گیری'};
 const MRBR={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'};
 const MRWD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
-const MRPK={cash:'نقد',card:'کارت',chq:'چک'};
+const MRPK={cash:'نقد',card:'کارت',chq:'چک',arc:'قبلی'};
 let MRTB=[];
 const mrOn=()=>ROLE==='manager'&&TILE==='mrep';
 const mrPct=(a,b)=>b?Math.round(a/b*1000)/10:null;
@@ -9041,6 +9044,13 @@ MRV.task=(j,T)=>{const R=j.rows.map(x=>Object.assign({},x,{op:mrPct(x.on,x.done)
   return T('task','پیگیری‌ها و تماس‌ها (موعد در این بازه)',[cS('l','نوع'),cN('n','کل'),cN('done','انجام شد'),cN('on','به‌موقع'),cP('op','درصد به‌موقع'),cN('late','با تأخیر'),{k:'lagA',l:'میانگین روز تأخیر',v:r=>mrDy(r.lagA)},cN('over','عقب‌افتاده‌ی باز'),cN('open','باز (موعد نرسیده)')],R,{sum:['n','done','on','late','over','open'],land:true})};
 MRV.perf=(j,T)=>T('perf','عملکرد افراد (از روی سابقه‌ی تغییرات)',[cS('k','نام'),cS('role','نقش'),cN('n','کل ثبت‌ها'),cN('recv','پذیرش'),cN('save','ذخیره‌ی طرح'),cN('plan','ارسال طرح به مشاور'),cN('conf','تأیید طرح'),cN('pay','ثبت پرداخت'),cM('paysum','مبلغ پرداخت‌ها'),cN('appt','ثبت نوبت'),cN('apd','نوبت انجام‌شده'),cN('apn','نوبت نیامده'),cN('task','پیگیری انجام‌شده'),cN('surg','جلسه‌ی جراحی'),cN('lab','سفارش لابراتوار')],j.rows.sort((a,b)=>b.n-a.n),{sum:['n','recv','save','plan','conf','pay','paysum','appt','apd','apn','task','surg','lab'],land:true});
 MRV.att=(j,T)=>T('att','حضور و ساعت کار',[cS('name','نام'),cS('role','نقش'),cN('days','روز حضور'),{k:'hrs',l:'جمع ساعت',v:r=>mrDy(r.hrs)},{k:'avg',l:'میانگین ساعت در روز',v:r=>mrDy(r.avg)},{k:'inm',l:'میانگین ورود',v:r=>mrHM(r.inm)},{k:'outm',l:'میانگین خروج',v:r=>mrHM(r.outm)},cN('noout','روز بدون ثبت خروج')],j.rows.sort((a,b)=>b.days-a.days),{sum:['days']});
+MRV.asst=(j,T)=>{const F=j.fails||{};return `<div class="kpis">${KP('شکست پایه در انتظار برداشتن',fa(F.wait||0))}${KP('منتظر کاشت دوباره',fa(F.due||0))}${KP('کاشت دوباره انجام شد',fa(F.re||0))}${KP('شکست کامل (پروتز متوقف)',fa(F.open||0))}</div>`+
+  T('asst','کار هر دستیار در جلسه‌های جراحی',[cS('by','دستیار'),cS('sec','بخش',r=>(SEC[r.sec]||{}).t||r.sec),cN('n','تعداد (دندان / مورد)'),cN('ses','جلسه'),cN('pl','بیمار')],(j.rows||[]).sort((a,b)=>String(a.by).localeCompare(b.by,'fa')||b.n-a.n),{sum:['n','ses']})};
+/* booking reports: drawn in plan/booking-reports.js */
+MRV.cl15wait=(j,T)=>waitingForSurgeryReport(j,T);
+MRV.cl15unc=(j,T)=>uncoveringMonthReport(j,T);
+MRV.cl15impr=(j,T)=>waitingForImpressionReport(j,T);
+MRV.cl15crown=(j,T)=>crownNotDeliveredReport(j,T);
 /* exports */
 function mrInfo(){const j=MRS.res;return ['بازه: '+mrRangeTxt(j),'فیلترها: '+mrFiltSum(),'تهیه: '+(USERNAME||ROLE_LBL[ROLE]||'')+' · '+jalali(new Date()).slash+' '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})]}
 function mrExcel(){const S=MRTB.map(id=>ftSheet('mr'+id)).filter(Boolean);if(!S.length)return;const inf=mrInfo();S.forEach(s=>{s.sub=inf.join(' · ')});xlsx(S,i2Fn(MRD[MRS.rep].t+' '+toEn(jalali(new Date()).dash)))}
@@ -9130,10 +9140,6 @@ function uncoverFailureHintHtml(){if(!ROLE||ROLE==='doctor'||$('p5Note'))return 
   const L=T[ROLE]||[];if(!L.length)return '';return `<div class="p5hint" id="p5Note"><b>تغییرهای تازه‌ی سایت (۵ آبان)</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn sm" type="button" id="p5NoteOk">متوجه شدم</button></div>`}
 /* (the one-time notice is added to hintHTML in reception/patch-ux.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#p5NoteOk');if(!t)return;try{localStorage.setItem('p5seen_'+ROLE,'1')}catch(e2){}const n=$('p5Note');if(n)n.remove()});
-/* ---- manager report: work per assistant ---- */
-try{MRR[3][1].push(['asst','کار دستیاران به تفکیک دندان','r',[]]);MRD.asst={k:'asst',t:'کار دستیاران به تفکیک دندان',g:'نوبت‌ها و پرسنل',rg:'r',f:[],p:[]};
-  MRV.asst=(j,T)=>{const F=j.fails||{};return `<div class="kpis">${KP('شکست پایه در انتظار برداشتن',fa(F.wait||0))}${KP('منتظر کاشت دوباره',fa(F.due||0))}${KP('کاشت دوباره انجام شد',fa(F.re||0))}${KP('شکست کامل (پروتز متوقف)',fa(F.open||0))}</div>`+
-    T('asst','کار هر دستیار در جلسه‌های جراحی',[cS('by','دستیار'),cS('sec','بخش',r=>(SEC[r.sec]||{}).t||r.sec),cN('n','تعداد (دندان / مورد)'),cN('ses','جلسه'),cN('pl','بیمار')],(j.rows||[]).sort((a,b)=>String(a.by).localeCompare(b.by,'fa')||b.n-a.n),{sum:['n','ses']})}}catch(e){}
 /* ---------- pa8: «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice (the implant already carries its crown) ---------- */
 function crownImplantDuplicateTeeth(r){try{const S=r&&r.s,c=S&&S.crw,i=S&&S.imp;if(!c||!i)return [];return Object.keys(c.sel).filter(k=>c.sel[k]&&isTooth(k)&&i.sel[k])}catch(e){return []}}
 function deductCrownsOnImplants(r,x,o){if(x&&x.id==='crw'){const d=crownImplantDuplicateTeeth(r).length;if(d&&x.price==='unit')o.flat=Math.max(0,o.flat-d*num(r.s.crw.price))}}
@@ -13694,7 +13700,7 @@ __onReady(()=>{document.addEventListener('click',e=>{if(e.target.closest&&e.targ
 document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.classList&&i.classList.contains('q10other')))return;const w=i.closest('.f,.fin1w')||i.parentElement;const ch=w&&w.querySelector('[data-pype],[data-pcpe]');if(!ch)return;const obj=ch.dataset.pype!==undefined?PYF:PC;if(obj)obj.payee=i.value.trim()||Q10_OTHER});});
 </script>
 <script>/* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
-const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false };
+const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, doc: '', isz: '', ibr: '' };
 const M1_PRE = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
 const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'chq', 'fin'] };
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };
@@ -13962,7 +13968,6 @@ __onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveF
 </script>
 <script>/* ---------- m5: (marker) ---------- */
 /* ---------- m5: «مالی ← سهم پزشکان» — the detail per doctor: pick a doctor (or tap a row of «جمع سهم هر پزشک») → his services table, a per-service summary, Excel / print; «اکسل همه به تفکیک پزشک» (one sheet each) and «چاپ همه» (one page each) ---------- */
-M1.doc = '';
 const m5Rows = (d, n) => d.docs.rows.filter(r => (r.doc || '—') === n);
 const m5Svc = rows => { const o = {}; rows.forEach(r => { const k = r.svc || '—', x = o[k] || (o[k] = { svc: k, qty: 0, amt: 0, fee: 0 }); x.qty += Number(r.qty) || 0; x.amt += Number(r.amt) || 0; x.fee += Number(r.fee) || 0 }); return Object.values(o).sort((a, b) => b.fee - a.fee) };
 const M5_COLS = [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'pat', l: 'بیمار' }, { k: 'file', l: 'پرونده' }, { k: 'svc', l: 'خدمت' }, { k: 'qty', l: 'تعداد', t: 'n' }, { k: 'amt', l: 'مبلغ خدمت', t: 'm' }, { k: 'fee', l: 'سهم', t: 'm' }, { k: 'note', l: 'توضیح' }];
@@ -13982,7 +13987,6 @@ document.addEventListener('click', e => { const tr = e.target && e.target.closes
   printHTML(html) });
 document.addEventListener('keydown', e => { const tr = e.target && e.target.closest && e.target.closest('tr.m5pick'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click() } });});
 /* ---- «ایمپلنت‌های مصرفی»: a fifth card — which sizes went to which patients / file numbers in the period ---- */
-M1.isz = '';
 const m5Sz = r => [r.b, r.sys].filter(Boolean).join(' ') + (r.d ? ' ' + faD(String(r.d)) + (r.l ? '×' + faD(String(r.l)) : '') : '');
 /* (financeOverviewCardsHtml: the fifth card — in finance/inventory-manager-accountant-only-two.js) */
 /* (financeOverviewSectionHtml «ایمپلنت‌های مصرفی»: replaced by m49a, in finance/inventory-manager-accountant-only-two.js) */
@@ -15968,7 +15972,6 @@ async function buildNotesPdfBlocks(j){try{const nb=await ntPdfBlocks(j||{});retu
    (2) a table by brand beside the table by size; a tap on a brand or a size lists the files that got it in the chosen period, each with a «پرونده» button;
    (3) the period above the tables: a new period chosen while the report was still loading was dropped (the tables kept the old dates) — now the last request wins,
        and choosing a date in «از / تا» loads without pressing «نمایش». ---------- */
-M1.ibr = '';
 const M49_RS = { new: 'کاشت موفق', redo: 'کاشت مجدد', fail: 'فیل اولیه' };
 const m49K = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
 /* (loadFinanceOverview: the last request wins — in finance/inventory-manager-accountant-only-two.js) */
@@ -17328,10 +17331,6 @@ function warnAboutPatientCheques(j) { try { if ((ROLE === 'staff' || ROLE === 'c
   setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } }
 </script>
 <script>/* ---------- cl15 #2–#5 (owner, 2026-12-12): «نوبت‌دهی» — four manager reports with the patients' names and file numbers (server: reports/192) ---------- */
-MRR.push(['نوبت‌دهی', [['cl15wait', 'واحدهای ایمپلنت منتظر نوبت جراحی', 'none', ['doc']], ['cl15unc', 'نوبت آنکاوری: نیمه‌ی اول و دوم ماه', 'm', ['doc']],
-  ['cl15impr', 'آنکاوری‌شده‌ها، منتظر قالب‌گیری', 'r', ['doc']], ['cl15crown', 'قالب‌گیری‌شده، روکش نهایی تحویل نشده', 'none', [], ['cd']]]]);
-MRR[MRR.length - 1][1].forEach(([k, t, rg, f, p]) => { MRD[k] = { k, t, g: 'نوبت‌دهی', rg, f, p: p || [] } });
-MRG.cd = [10, 15, 20, 25, 30, 40, 45, 60, 90].map(n => [String(n), 'بیش از ' + fa(n) + ' روز']).sort((a, b) => (a[0] === '20' ? -1 : b[0] === '20' ? 1 : 0)); MRPL.cd = 'از اولین قالب‌گیری';
 const CL15R = k => /^cl15/.test(k);
 function bookingReportMonthOptions() { const t = toEn(jDay(tDay())).split('/').map(Number), L = []; for (let i = -3; i <= 8; i++) { let y = t[0], m = t[1] + i; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } L.push(y + '-' + String(m).padStart(2, '0')) } return L }
 const cl15MoNow = () => { const t = toEn(jDay(tDay())).split('/').map(Number); return t[0] + '-' + String(t[1]).padStart(2, '0') };
@@ -17340,15 +17339,15 @@ function readBookingReportMonth() { try { const d = MRD[MRS.rep]; if (d && d.rg 
 function showBookingReportPrivacyNote() { try { if (CL15R(MRS.rep)) { const n = document.querySelector('#mrBody .i2main > p.note:last-child'); if (n) n.textContent = 'این فهرست برای نوبت‌دهی است و نام و شماره‌ی پرونده‌ی بیماران را دارد؛ تلفن و کد ملی نمی‌آید.' } } catch (e) { } }
 const cl15D = k => ({ k, l: { conf: 'تأیید طرح', due: 'موعد آنکاوری', unc: 'تاریخ آنکاوری', impr: 'اولین قالب‌گیری', ap: 'نوبت', lab: 'سفارش لابراتوار' }[k] || k, v: r => r[k] ? jDay(r[k]) : '—' });
 const cl15RWho = () => [cS('name', 'بیمار', r => r.name || 'بدون نام'), cS('file', 'پرونده', r => r.file ? faD(r.file) : '—')];
-MRV.cl15wait = (j, T) => `<div class="kpis">${KP('واحد منتظر نوبت جراحی', fa(j.units || 0))}${KP('بیمار منتظر نوبت', fa(j.rows.length))}${KP('واحد با نوبت تعیین‌شده', fa(j.bunits || 0))}${KP('بیمار با نوبت', fa((j.booked || []).length))}</div>` +
+const waitingForSurgeryReport = (j, T) => `<div class="kpis">${KP('واحد منتظر نوبت جراحی', fa(j.units || 0))}${KP('بیمار منتظر نوبت', fa(j.rows.length))}${KP('واحد با نوبت تعیین‌شده', fa(j.bunits || 0))}${KP('بیمار با نوبت', fa((j.booked || []).length))}</div>` +
   T('cl15wait', 'منتظر نوبت جراحی (هنوز نوبت ندارند)', cl15RWho().concat([cS('doc', 'پزشک'), cN('plan', 'واحد در طرح'), cN('placed', 'کاشته‌شده'), cN('left', 'منتظر نوبت'), cl15D('conf'), { k: 'days', l: 'روز از تأیید', v: r => mrDy(r.days) }]), j.rows, { sum: ['left'] }) +
   T('cl15waitb', 'نوبت جراحی دارند', cl15RWho().concat([cS('doc', 'پزشک'), cN('left', 'واحد مانده'), cl15D('ap')]), j.booked || [], { sum: ['left'] });
-MRV.cl15unc = (j, T) => { const C = cl15RWho().concat([cS('doc', 'پزشک'), cl15D('due'), cS('teeth', 'دندان‌ها', r => r.teeth ? faD(r.teeth) : '—'), cN('n', 'واحد'), { k: 'ap', l: 'نوبت آنکاوری', v: r => r.ap ? 'دارد · ' + jDay(r.ap) : 'ندارد' }]);
+const uncoveringMonthReport = (j, T) => { const C = cl15RWho().concat([cS('doc', 'پزشک'), cl15D('due'), cS('teeth', 'دندان‌ها', r => r.teeth ? faD(r.teeth) : '—'), cN('n', 'واحد'), { k: 'ap', l: 'نوبت آنکاوری', v: r => r.ap ? 'دارد · ' + jDay(r.ap) : 'ندارد' }]);
   return `<div class="kpis">${KP('نیمه‌ی اول: بیمار', fa(j.rows.length))}${KP('نیمه‌ی اول: واحد', fa(j.u1 || 0))}${KP('نیمه‌ی دوم: بیمار', fa(j.rows2.length))}${KP('نیمه‌ی دوم: واحد', fa(j.u2 || 0))}${KP('جمع واحد ماه', fa((j.u1 || 0) + (j.u2 || 0)))}</div>` +
     T('cl15unc1', 'نیمه‌ی اول ماه (۱ تا ۱۵)', C, j.rows, { sum: ['n'] }) + T('cl15unc2', 'نیمه‌ی دوم ماه (۱۶ تا آخر)', C, j.rows2, { sum: ['n'] }) };
-MRV.cl15impr = (j, T) => `<div class="kpis">${KP('بیمار منتظر قالب‌گیری', fa(j.rows.length))}${KP('واحد', fa(j.units || 0))}${KP('بدون نوبت قالب‌گیری', fa(j.rows.filter(r => !r.ap).length))}</div>` +
+const waitingForImpressionReport = (j, T) => `<div class="kpis">${KP('بیمار منتظر قالب‌گیری', fa(j.rows.length))}${KP('واحد', fa(j.units || 0))}${KP('بدون نوبت قالب‌گیری', fa(j.rows.filter(r => !r.ap).length))}</div>` +
   T('cl15impr', 'آنکاوری‌شده، هنوز قالب‌گیری نشده', cl15RWho().concat([cS('doc', 'پزشک'), cl15D('unc'), cS('teeth', 'دندان‌ها', r => r.teeth ? faD(r.teeth) : '—'), cN('n', 'واحد'), { k: 'days', l: 'روز از آنکاوری', v: r => mrDy(r.days) }, { k: 'ap', l: 'نوبت قالب‌گیری', v: r => r.ap ? 'دارد · ' + jDay(r.ap) : 'ندارد' }]), j.rows, { sum: ['n'] });
-MRV.cl15crown = (j, T) => { const st = k => { try { return (PST.find(x => x[0] === k) || [0, k || '—'])[1] } catch (e) { return k || '—' } };
+const crownNotDeliveredReport = (j, T) => { const st = k => { try { return (PST.find(x => x[0] === k) || [0, k || '—'])[1] } catch (e) { return k || '—' } };
   return `<div class="kpis">${KP('بیمار', fa(j.rows.length))}${KP('بیش از (روز)', fa(j.n || 20))}</div>` +
     T('cl15crown', 'بیش از ' + fa(j.n || 20) + ' روز از اولین قالب‌گیری، روکش نهایی تحویل نشده', cl15RWho().concat([cl15D('impr'), { k: 'days', l: 'روز گذشته', v: r => mrDy(r.days) }, cS('stage', 'مرحله‌ی فعلی', r => st(r.stage)), cS('pdoc', 'پزشک پروتز', r => r.pdoc || '—'), { k: 'lab', l: 'لابراتوار', v: r => r.lab ? 'سفارش ' + jDay(r.lab) : 'سفارش ندارد' }]), j.rows, {}) };
 </script>
