@@ -2,7 +2,6 @@
 /* ---------- m29 (owner, 2026-11-14): paper files («پرونده‌ی جا مانده») — (1) treatment «فیلد شدن ایمپلنت» beside «پایه ایمپلنت», with «کاشت مجدد N ماه بعد» (a reception task
    on that date); (2) «معاینه» and «پیگیری» as the patient's next step (sub-stages with a date; the main stage is not changed); (3) reception finds a paper file by name,
    file number or national id (quick search and archive) and continues it with «ادامه‌ی درمان» ---------- */
-(function(){try{if(A6C.ifail)return;const i=A6CAT.findIndex(x=>x.k==='imp'),e={k:'ifail',t:'فیلد شدن ایمپلنت',s:'R',m:'t',p:()=>0};A6CAT.splice(i>=0?i+1:A6CAT.length,0,e);A6C.ifail=e}catch(e){}})();
 try{TLBL.aexam=['معاینه (پرونده‌ی جا مانده)','برای معاینه‌ی بیمار نوبت بدهید.'];TLBL.afup=['پیگیری (پرونده‌ی جا مانده)','با بیمار تماس بگیرید و پیگیری کنید.'];TGRP.aexam='sg';TGRP.afup='fl'}catch(e){}
 const M29_RM=[1,2,3,4,5,6,7,8,9,10,11,12,18,24],M29_SUB={exam:'معاینه',fup:'پیگیری'};
 /* what was placed on that tooth before the failure (from the «پایه ایمپلنت» lines of this file) */

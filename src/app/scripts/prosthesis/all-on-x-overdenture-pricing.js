@@ -9,7 +9,6 @@ const m2Cid = p => String(p.id).slice(0, 30) + 'x';
 const m2Only = () => (A6 && A6.only) || '';
 const m2Units = l => !l.teeth || !l.teeth.length ? num(l.n) : l.k === 'ovd' ? (new Set(l.teeth.map(t => t.slice(0, 1))).size || 1) : l.teeth.length;
 const m2ImpAmt = l => m2Only() === 'p' ? 0 : arbAmt(Object.assign({}, l, { k: 'imp' }));
-try { A6C.aox.m = 't'; A6C.ovd.m = 't'; A6C.aox.u = 'پایه'; A6C.ovd.u = 'فک' } catch (e) {}
 /* keep the companions in step with their parent (same teeth / imp / gp objects) */
 function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2Only();
   S.lines = S.lines.filter(l => !(l.ax && !S.lines.some(p => p.id === l.ax && M2_AX[p.k])));

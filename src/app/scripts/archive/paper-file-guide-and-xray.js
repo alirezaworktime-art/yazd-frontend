@@ -3,8 +3,7 @@
    → صف نوبت‌دهی جراحی منشی؛ (۵) بخیه در انتهای فرم (دارد/ندارد → جذبی/غیرجذبی)؛ (۶) تخفیف کلی سهم کلینیک (درصد/تومان) روی مانده‌ی بعد از تخفیف هر درمان؛
    (۷) جدول هزینه‌ها: تاریخ، شرح درمان، نام پزشک، تعداد × تعرفه، مبلغ کل (فرم و PDF). ---------- */
 const A9 = { pend: [], scan: { U: 'فک بالا', L: 'فک پایین', B: 'هر دو فک' }, xr: ['opg', 'cbct'] };
-/* (3) surgical guide as a treatment */
-(function () { if (A6C.sgd) return; const i = A6CAT.findIndex(x => x.k === 'pon'); const e = { k: 'sgd', t: 'سرجیکال گاید', s: 'R', m: 't', p: () => A6P('arc_sgd') }; A6CAT.splice(i >= 0 ? i + 1 : A6CAT.length, 0, e); A6C.sgd = e; })();
+/* (3) surgical guide: one amount per scanned jaw */
 const a9Jaws = l => l.scan === 'B' ? 2 : 1;
 function showGuideJawChoice(h, l) { if (!l || l.k !== 'sgd') return h;
   try { h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`) } catch (e) { } return h }

@@ -48,15 +48,11 @@ function isOldPriceTemporaryProsthesisRow(r,x){return !!(x&&x.id==='tmp'&&x.grou
 
 
 /* ===== (2) paper files: PMMA / Essix / denture as treatments ===== */
-try{if(!A6C.esx){const i=A6CAT.findIndex(x=>x.k==='tmp'),t=A6CAT[i];if(t)t.t='روکش موقت PMMA';const side=t?t.s:'L';
-  const e1={k:'esx',t:'روکش موقت Essix',s:side,m:'n',u:'فک',p:()=>A6P('tmp_es')},e2={k:'dnt',t:'روکش موقت دنچر',s:side,m:'n',u:'فک',p:()=>A6P('tmp_dn')};
-  A6CAT.splice(i>=0?i+1:A6CAT.length,0,e1,e2);A6C.esx=e1;A6C.dnt=e2}}catch(e){console.error('m43d cat',e)}
 const isJ_temporaryProsthesisPricing=l=>l&&(l.k==='esx'||l.k==='dnt');
 const jn_temporaryProsthesisPricing=l=>l.scan==='B'?2:1;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
-const stepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
-const stepDef=l=>{if(!l||!l.ty||l.redo)return 0;return PRT_temporaryProsthesisPricing('pr_'+l.ty)*stepN(l)};
-try{A6C.pros.p=l=>stepDef(l)}catch(e){}
+const prosthesisStepUnits=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
+const prosthesisStepDefaultPrice=l=>{if(!l||!l.ty||l.redo)return 0;return PRT_temporaryProsthesisPricing('pr_'+l.ty)*prosthesisStepUnits(l)};
 function readTemporaryProsthesisJaws(S){try{(S.lines||[]).forEach(l=>{if(isJ_temporaryProsthesisPricing(l)){l.scan=JW_temporaryProsthesisPricing[l.scan]?l.scan:(num(l.n)>=2?'B':'U');l.n=jn_temporaryProsthesisPricing(l)}if(l.k==='pros')l.pm=1})}catch(e){}}
 
 const chips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<button type="button" class="chip" data-m43scan="${s}" data-l="${l.id}" aria-pressed="${v===s}">${JW_temporaryProsthesisPricing[s]}</button>`).join('')}</div>`;
@@ -66,7 +62,7 @@ function showTemporaryProsthesisJaw(h,l){try{
 
 
 /* a new step follows the tariff until an amount is typed */
-function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=stepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
+function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=prosthesisStepDefaultPrice(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
 
 const re_temporaryProsthesisPricing=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
@@ -79,4 +75,4 @@ function essixJawsChosen(){try{const m=$('a6Msg');for(const l of (A6&&A6.lines||
 function addPaperFileTemporaryProsthesis(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(isJ_temporaryProsthesisPricing(l)){x.scan=l.scan||'U';x.n=jn_temporaryProsthesisPricing(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW_temporaryProsthesisPricing[l.scan])x.scan=l.scan})}catch(e){}}
 
-window.m43d={tcalc,NEWM,stepDef};
+window.m43d={tcalc,NEWM};

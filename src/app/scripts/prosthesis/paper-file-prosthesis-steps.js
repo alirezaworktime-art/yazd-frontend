@@ -4,7 +4,6 @@
    re-implant box (arc11/arc12) is retired — old re-implant lines open as «کاشت مجدد اول» ---------- */
 const A13_TY=[['impr','قالب‌گیری'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
 const A13_TN=Object.fromEntries(A13_TY),A13_TEETH={impr:1,rscr:1,rabt:1,deliv:1},A13_CEM={kerr:'Kerr',gc:'GC',pc:'PC'},A13_RI={0:'جدید',1:'کاشت مجدد اول',2:'کاشت مجدد دوم'};
-A6CAT.splice(Math.max(0,A6CAT.findIndex(x=>x.k==='crw')),0,{k:'pros',t:'مراحل پروتز',s:'L',m:'n',p:()=>0});A6C.pros=A6CAT.find(x=>x.k==='pros');
 const a13Free=l=>l.k==='pros'?!!(l.redo&&A13_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
 const a13Roles=l=>{const pt=l.pt||{},a=l.teeth.filter(t=>pt[t]!=='p'),p=l.teeth.filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 /* the name of a «پایه ایمپلنت» or «مراحل پروتز» line in the table, the PDF and the messages: kind, teeth, note, Essix jaw */
