@@ -3,16 +3,15 @@ const isTooth=k=>/^[UL][RL]\d$/.test(k);
 const teethSel=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)&&(!j||k[0]===j)).length;
 const chipSel=s=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)).length;
 const teethQty=(s,x)=>x.cnt?['U','L'].reduce((a,j)=>a+(num(s.jc[j])||teethSel(s,j)),0)+(x.both?num(s.cnt):0):teethSel(s);
-var __fl_qty_1=false;
-function qty__0(s,x){
+function selectedQuantity(s,x){
   if(x.kind==='teeth'){
     const t=teethQty(s,x);
     return t||(x.groups&&chipSel(s)?1:0)}
   if(x.price==='implantBrand'||x.price==='aox')return Object.keys(s.sel).filter(k=>s.sel[k]).reduce((a,k)=>a+num(k.split(':')[1]),0);
   return chipSel(s)}
-
-/* qty layer 1 (was consultant/pl9-implant-pontic-never-same.js) */
-function qty(s, x) {if(!__fl_qty_1)return qty__0.apply(this,arguments); const n = qty__0.apply(this, arguments); try { if (x && x.id === 'gbr' && s && s.icnt) { let e = 0; Object.keys(s.sel || {}).forEach(k => { if (s.sel[k] && isTooth(k)) { const c = num(s.icnt['gn:' + k]); if (c > 1) e += c - 1 } }); return n + e } } catch (e) { } return n }
+/* GBR: a tooth can have more than one unit (s.icnt['gn:UR4']); the units above one per tooth */
+function extraGbrUnits(s){let e=0;Object.keys(s.sel||{}).forEach(k=>{if(s.sel[k]&&isTooth(k)){const c=num(s.icnt['gn:'+k]);if(c>1)e+=c-1}});return e}
+function qty(s,x){const n=selectedQuantity(s,x);try{if(x&&x.id==='gbr'&&s&&s.icnt)return n+extraGbrUnits(s)}catch(e){}return n}
 
 function tnTeeth(s,it,q){return Object.keys(s.isel).filter(z=>s.isel[z]&&z.startsWith(it.k+'n:'+q)).map(z=>z.split(':')[1]).sort()}
 const RQD=['UR','UL','LR','LL'];
@@ -21,7 +20,7 @@ const regP=(x,it)=>x.id==='surg'&&it.type==='quad';
 const qPrice=(s,it,q)=>{const v=s.ip[it.k+'@'+q];return num(v!==undefined&&v!==''?v:s.ip[it.k])};
 function itemCost(x,s,it){return regP(x,it)?RQD.reduce((a,q)=>a+itemQ(s,it,q)*qPrice(s,it,q),0):itemQty(s,it)*num(s.ip[it.k])}
 function itemQty(s,it){if(it.type==='count')return num(s.icnt[it.k]);const on=Object.keys(s.isel).filter(k=>s.isel[k]&&k.startsWith(it.k+':'));if(it.tn)return on.reduce((a,k)=>a+(tnTeeth(s,it,k.split(':')[1]).length||1),0);return it.qn?on.reduce((a,k)=>a+(num(s.icnt[k])||1),0):on.length}
-function rowTotals__0(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
+function sectionTariffTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   if(x.price==='unit')o.flat=q*num(s.price);
   else if(x.price==='flat')o.flat=(q||(s.text||'').trim())?num(s.price):0;
   else if(x.price==='brandUnit')BRANDS.forEach(b=>o.brand[b.k]=q*num(s.bp[b.k]));
@@ -31,6 +30,16 @@ function rowTotals__0(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   if(x.prosJaw)o.pros=chipSel(s)*num(s.price);
   else if(x.price==='items')o.flat=x.items.reduce((a,it)=>a+itemCost(x,s,it),0)+(x.base?teethQty(s,x)*num(s.price):0);
   if(x.items&&x.price&&x.price!=='items')o.flat+=x.items.reduce((a,it)=>a+itemQty(s,it)*num(s.ip[it.k]),0);
+  return o}
+/* the amounts of one section: count × tariff, then the pricing rules in this order (each one works on the amounts of the one before) */
+function rowTotals(r,x){const o=sectionTariffTotals(r,x);
+  deductCrownsOnImplants(r,x,o);
+  applyAnesthesiaTariff(r,x,o);
+  dropProsthesisOfImplantOnlyPlan(r,x,o);
+  addUncoveringCharge(r,x,o);
+  applySpecialBrandTotals(r,x,o);
+  applyTemporaryProsthesisTotals(r,x,o);
+  applySpecialImplantTypeTotals(r,x,o);
   return o}
 
 /* totals: base + pk1 (plan/pk1-consultant-form-clinic-doctor.js, skipped while PK1.off): the guide added to the surgery part of every brand;

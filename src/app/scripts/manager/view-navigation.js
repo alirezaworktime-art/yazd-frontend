@@ -16,18 +16,18 @@ function showViewSections(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showE
   $('tabList').setAttribute('aria-current',v==='list');$('tabNew').setAttribute('aria-current',v==='form'&&!F.id);
   if(v==='queue'||v==='recep')renderQ();window.scrollTo(0,0)}
 
-/* openForm layers merged here: ux5 (compact form reset), base, fix6b (stale-save bar). Later layers (q5, consultant/layer, m57a)
-   follow below as layers 1-3 (boot.js does not open the form at load time). */
-function openForm__0(r){UXCF.all=false;F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();try{showStalePlanDraftBar()}catch(e){}}
+/* open a plan in the form; the consultant's unsaved plan of before is kept first */
+function openForm(r){
+  try{if(ROLE==='consultant'&&F&&F.id&&dirty)ldSave()}catch(e){}
+  try{preparePlanFormDefaults(r)}catch(e){}
+  M11_SHOW=false;UXCF.all=false;F=r;CUR=1;dirty=false;PK.undo=null;
+  renderForm();show('form');loadPhoto();
+  try{showStalePlanDraftBar()}catch(e){}
+  fillGuideChargeFromPlan();
+  try{if(ROLE==='consultant'&&F)addConsultantPatientTab(F.id,F.h&&F.h.name);m57Bar()}catch(e){}}
 
-/* openForm layer 1 (was app/scripts/consultant/surgical-guide-field.js) */
-function openForm__1(){const r=openForm__0.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}
-
-/* openForm layer 2 (was app/scripts/consultant/plan-form-prep.js) */
-function openForm__2(r) { try { preparePlanFormDefaults(r) } catch (e) { } M11_SHOW = false; return openForm__1.apply(this, arguments) }
-
-/* openForm layer 3 (was app/scripts/consultant/all-on-x-korean-sms.js) */
-function openForm() { try { if (ROLE === 'consultant' && F && F.id && dirty) ldSave() } catch (e) { } const r = openForm__2.apply(this, arguments); try { if (ROLE === 'consultant' && F) addConsultantPatientTab(F.id, F.h && F.h.name); m57Bar() } catch (e) { } return r }
+/* the surgical guide the doctor asked for goes into the consultant's payment terms with the tariff of the settings */
+function fillGuideChargeFromPlan(){try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}}
 
 /* consultant adds a patient photo (shown on the surgery-day page) */
 function loadPhoto(){const card=$('photoCard'),img=$('fPhoto');card.hidden=!(ROLE==='consultant'&&CF_ON&&F.id);img.hidden=true;img.removeAttribute('src');$('photoDel').hidden=true;$('photoMsg').textContent='';
@@ -198,16 +198,11 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
   DRAG={sid:b.dataset.sid,on:b.getAttribute('aria-pressed')!=='true',path:[],orig:{}};dragApply(b);DRAGCLICK=Date.now()});
 document.addEventListener('pointermove',e=>{if(!DRAG)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){const s0=DRAG.sid;DRAG=null;DRAGCLICK=Date.now();exRefresh(s0);return}const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('.chart .t[data-sid]');if(b)dragApply(b)});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(DRAG){if(e.type==='pointercancel'&&DRAG.path.length===1)dragSet(DRAG.path[0],DRAG.orig[DRAG.path[0]]);DRAGCLICK=Date.now();const sid=DRAG.sid;DRAG=null;exRefresh(sid);if(e.type==='pointercancel'){touch();recalc()}}}));
-function reSec__0(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(SEC[id]);recalc()}
-
-/* reSec layer 1 (was app/scripts/finance/reception-surgery-only-buttons.js) */
-function reSec__1() { const r = reSec__0.apply(this, arguments); try { markSurgeryOrProsthesisOnlyForm() } catch (e) { } return r }
-
-/* reSec layer 2 (was app/scripts/plan/brand-sum-display.js) */
-function reSec__2(){const r=reSec__1.apply(this,arguments);paintSectionBrandSums();return r}
-
-/* reSec layer 3 (was app/scripts/prosthesis/implant-only-plan-form.js) */
-function reSec(){const r=reSec__2.apply(this,arguments);applyImplantOnlyPlanForm();return r}
+/* redraw one section card */
+function reSec(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(SEC[id]);recalc();
+  try{markSurgeryOrProsthesisOnlyForm()}catch(e){}
+  paintSectionBrandSums();
+  applyImplantOnlyPlanForm()}
 
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});

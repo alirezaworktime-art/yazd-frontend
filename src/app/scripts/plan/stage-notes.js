@@ -23,8 +23,8 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   ntOpen(t.dataset.pk3add,{stage:sec.dataset.pk3st||PK3_STAGE[ROLE]||'',name:t.dataset.pk3n2||''})},true);});
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
 /* (a) plan form: doctor / consultant */
-function renderForm__6(){const r=renderForm__5.apply(this,arguments);try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))mountStageNotesPanel(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
-  if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}return r}
+function mountPlanFormStageNotes(){try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))mountStageNotesPanel(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
+  if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}}
 
 /* (b) surgery day */
 function showSurgeryStageNotes(x){try{const m=$('sgMed');if(m&&x&&x.id){const old=document.querySelector('#sgMed ~ .pk3n');if(old)old.remove();m.insertAdjacentHTML('afterend',stageNotesPanelHtml(x.id,'surg',{name:x.name||''}));fillStageNotesPanel(document.querySelector('#sgMed ~ .pk3n'))}}catch(e){}}

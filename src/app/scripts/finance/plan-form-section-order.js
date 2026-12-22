@@ -2,7 +2,7 @@
 /* 1 */
 (function () { const mv = (id, after) => { const i = SECTIONS.findIndex(x => x.id === id); if (i < 0) return; const [x] = SECTIONS.splice(i, 1); const j = SECTIONS.findIndex(y => y.id === after); SECTIONS.splice(j < 0 ? SECTIONS.length : j + 1, 0, x) }; try { mv('pon', 'imp'); mv('sub', 'ram') } catch (e) { } })();
 /* 2 */
-function renderForm__12() { const r = renderForm__11.apply(this, arguments); try { if (ROLE === 'doctor') { const s = document.querySelector('#viewForm .pk3n'), sec = $('sections'); if (s && sec && sec.nextElementSibling !== s) sec.insertAdjacentElement('afterend', s) } } catch (e) { } return r }
+function moveDoctorNotesToFormEnd() { try { if (ROLE === 'doctor') { const s = document.querySelector('#viewForm .pk3n'), sec = $('sections'); if (s && sec && sec.nextElementSibling !== s) sec.insertAdjacentElement('afterend', s) } } catch (e) { } }
 
 /* 4 */
 try { const i = A6CAT.findIndex(x => x.k === 'heal'); if (i >= 0) { const [h] = A6CAT.splice(i, 1); h.s = 'R'; const j = A6CAT.findIndex(x => x.k === 'unc'); A6CAT.splice(j < 0 ? A6CAT.length : j + 1, 0, h) } } catch (e) { }

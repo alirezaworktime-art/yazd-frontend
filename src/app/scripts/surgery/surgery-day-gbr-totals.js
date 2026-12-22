@@ -28,10 +28,6 @@ function gbrTotalsFromLegacy(s, who, extra, sur) { const g = { n: td2Cl(extra), 
   Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k)).forEach(k => { const u = Math.max(1, Math.min(20, num(ic['gn:' + k]))), st = Math.min(u, num(ic['gs:' + k])), d = (who || {})[k] || sur;
     g.n += u - st; g.s += st; add(g.by, d, u - st); add(g.sby, sur, st) });
   g.n += num((s.jc || {}).U) + num((s.jc || {}).L) + num(s.cnt); return normalizeGbrTotals(g, sur) }
-/* serialization: the totals travel with the section (drafts, the session, its copies in the file) */
-
-__fl_secFrom_4=true; /* secFrom layer 4 (folded into plan/serialization-db-stores-selections-arrays.js) is live from here */
-/* what is left of the plan: the totals of the sessions take plan GBR units — first the plan's total count, then its jaw counts, then its teeth */
 
 /* the surgery day starts with what is left of the plan as the GBR total (all the surgeon's); the plan's «تعداد کل» note no longer asks for teeth */
 
