@@ -22,7 +22,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   const why = await uxPrompt(`دلیل حذف جلسه‌ی ${fa(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
   if (!(await uxConfirm(`جلسه‌ی ${fa(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
-  t.disabled = true; try { await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } }
+  t.disabled = true; try { const r = await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) uxAsk({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { surgDrop: 'حذف جلسه‌ی تکراری جراحی (مدیر)' }) } catch (e) { }
 /* (3) item 8: a doctor picked in a card's «پزشک انجام‌دهنده» but with no tooth / area of theirs marked: that work is booked to the surgeon in
