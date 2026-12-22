@@ -2,22 +2,22 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 (function(){
 const MM={edit:null,busy:false};
-{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual;
+{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
     try{const f=L=>{const a0=surgActual(SURG.rec,L);return surgeryNetAfterCashDiscount(SURG.rec,a0)},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
-      actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
+      actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
-    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,seen:E.seen,sendId:payload.sendId},opt);
+    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,seen:E.seen,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
 {const _lo=logout;logout=function(){MM.edit=null;return _lo.apply(this,arguments)}}
 /* the button in the patient file */
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if((ROLE==='manager'||ROLE==='surgery')&&PF&&PF.j){/* td2 #10 (owner, 2026-12-17): the surgery login corrects its own sessions on any day, the manager all */const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');
-    if(S.length&&!(PF.j.surg||{}).arc&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
+    if(S.some(s=>s&&!s.arc)&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
-  const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
-  let n=S.length;if(S.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(S.length),opts:S.map((s,i)=>[String(i+1),'جلسه‌ی '+fa(i+1)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')])}]});if(!v)return;n=Number(v.n)||S.length}
+  const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[],site=S.map((s,i)=>i+1).filter(i=>S[i-1]&&!S[i-1].arc);/* the paper sessions of a paper file are corrected in its own form */if(!site.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
+  const last=site[site.length-1];let n=last;if(site.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(last),opts:site.map(i=>{const s=S[i-1];return [String(i),'جلسه‌ی '+fa(i)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')]})}]});if(!v)return;n=Number(v.n)||last}
   const ses=S[n-1],h=(j.data||{}).h||{},today=jalali(new Date()).slash;
   try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}

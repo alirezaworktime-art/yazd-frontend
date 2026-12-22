@@ -4399,7 +4399,7 @@ function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [
   if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(num(i.value)||'');else P[id].price=String(num(i.value)||'')});return P}
 
 /* ---------- roles, live queue, reception ---------- */
-let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_P0=null,RC_REOPEN=null,BACK_TO_Q=false;
+let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_P0=null,RC_REOPEN=null,BACK_TO_Q=false,TYPE_REC=null/* the file opened in the reception sheet, for a change of its type: { id, data, queue } */;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
 /* applyRole: base + archive/ui.js (tiles) + ux6 (ui/ux6-duplicate-unused-options-removed.js: «no user name» class). Still wrapped later by m42 and m54a. */
@@ -4497,7 +4497,7 @@ function fillRecep(v){const el=$('rc_asst');if(!el)return;const L=(SET.recep||[]
   el.innerHTML=`<option value="">${L.length?'— انتخاب پذیرنده —':'— فهرست پذیرنده‌ها در تنظیمات وارد نشده —'}</option>`+L.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')+(cur&&!L.includes(cur)?`<option selected>${esc(cur)}</option>`:'');
   if(!cur){let last='';try{last=localStorage.getItem('implantRecep')||''}catch(e){}if(L.includes(last))el.value=last}}
 /* rcReset: base + ponly (prosthesis/ponly-prosthesis-only-patients-abutment.js: clear «فقط پروتز»). Still wrapped later by pl11 and ex1. */
-function rcReset(){RC_EDIT=null;RC_P0=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
+function rcReset(){RC_EDIT=null;RC_P0=null;RC_REOPEN=null;TYPE_REC=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
   $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
   const c=$('rc_ponly');if(c)c.checked=false}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
@@ -4511,7 +4511,7 @@ async function sendToDoctor(pid,name,phone){try{if(ROLE==='staff'&&!RC_EDIT&&(((
       RCF.forEach(k=>{if(!['asst','date','note'].includes(k)&&h[k]!=null)$('rc_'+k).value=h[k]});if(!$('rc_name').value)$('rc_name').value=name||'';
       RC_MED=medNorm(d.med);renderMed('rc');
       if(ex1Done(j)&&(j.status==='confirmed'||j.status==='modified')){RC_PREV=pid;RC_REOPEN=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(q==='surgery'||q==='surgdone'||q==='surgpart')note='طرح قبلی این بیمار در مرحله‌ی جراحی است؛ یک طرح درمان تازه ساخته می‌شود.';
-      else{RC_REOPEN=pid;note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
+      else{RC_REOPEN=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
     catch(e){toast(e.message||'خطا');return}}
   else{$('rc_name').value=name||'';$('rc_phone').value=phone||''}
   try{$('pfSheet').hidden=true}catch(e){}
@@ -4522,7 +4522,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    notes panel); the three added parts also run when the patient is not in the queue */
 /* rcLoaded: the values the edit form was filled with; the server compares them, so an old form does not write over a colleague's newer change */
 const rcLoaded=(h,note,med)=>Object.assign(Object.fromEntries(RCF.map(k=>[k,h[k]==null?'':String(h[k])])),{note:note||'',med:medNorm(med),pOnly:h.pOnly?1:0,iOnly:h.iOnly?1:0,oOnly:h.oOnly?1:0});
-function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_P0=rcLoaded(x,x.note,x.med);RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
+function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_P0=rcLoaded(x,x.note,x.med);RC_REOPEN=null;TYPE_REC=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
   $('rcTitle').textContent='ویرایش بیمار در صف';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;$('rcMsg').textContent='';$('rcSheet').hidden=false}
   {const x=QITEMS.find(v=>v.id===id),c=$('rc_ponly');if(c)c.checked=!!(x&&x.pOnly)}
   try { const x = QITEMS.find(v => v.id === id) || {}; if ($('rc_ionly')) $('rc_ionly').checked = !!x.iOnly; if ($('rc_oonly')) $('rc_oonly').checked = !!x.oOnly } catch (e) { }
@@ -4542,7 +4542,10 @@ async function rcSend(t){{
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,p0:RC_P0||undefined,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{/* the id stays for a repeated press of the same patient only */const nk=[p.name,p.nid,p.phone].join('|');if(!t.dataset.nid||t.dataset.nk!==nk){t.dataset.nid=uuid();t.dataset.nk=nk}await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+  const dupOk=t._rcpDup?1:0;try{
+    /* a type changed from the queue: the file is read for its amounts (a confirmed file sent back to the doctor is priced) */
+    if(RC_EDIT&&!TYPE_REC){const id=RC_EDIT,x=QITEMS.find(v=>v.id===id)||{};if([['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].some(([k,f])=>!!($(k)||{}).checked!==!!x[f])){const j=await api('get',{id},{timeout:12000});if(RC_EDIT===id)TYPE_REC={id,data:j.data||{},queue:j.queue||''}}}
+    if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,p0:RC_P0||undefined,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_REOPEN):undefined});else{/* the id stays for a repeated press of the same patient only */const nk=[p.name,p.nid,p.phone].join('|');if(!t.dataset.nid||t.dataset.nk!==nk){t.dataset.nid=uuid();t.dataset.nk=nk}await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
     m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
@@ -15241,22 +15244,22 @@ window.m43a={mix,grpOf};
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 (function(){
 const MM={edit:null,busy:false};
-{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual;
+{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
     try{const f=L=>{const a0=surgActual(SURG.rec,L);return surgeryNetAfterCashDiscount(SURG.rec,a0)},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
-      actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
+      actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
-    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,seen:E.seen,sendId:payload.sendId},opt);
+    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,seen:E.seen,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
 {const _lo=logout;logout=function(){MM.edit=null;return _lo.apply(this,arguments)}}
 /* the button in the patient file */
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if((ROLE==='manager'||ROLE==='surgery')&&PF&&PF.j){/* td2 #10 (owner, 2026-12-17): the surgery login corrects its own sessions on any day, the manager all */const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');
-    if(S.length&&!(PF.j.surg||{}).arc&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
+    if(S.some(s=>s&&!s.arc)&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
-  const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
-  let n=S.length;if(S.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(S.length),opts:S.map((s,i)=>[String(i+1),'جلسه‌ی '+fa(i+1)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')])}]});if(!v)return;n=Number(v.n)||S.length}
+  const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[],site=S.map((s,i)=>i+1).filter(i=>S[i-1]&&!S[i-1].arc);/* the paper sessions of a paper file are corrected in its own form */if(!site.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
+  const last=site[site.length-1];let n=last;if(site.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(last),opts:site.map(i=>{const s=S[i-1];return [String(i),'جلسه‌ی '+fa(i)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')]})}]});if(!v)return;n=Number(v.n)||last}
   const ses=S[n-1],h=(j.data||{}).h||{},today=jalali(new Date()).slash;
   try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
@@ -15542,18 +15545,22 @@ function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data
 /* ---- (2) surgical guide ---- */
 const gdRow=()=>((SURG&&SURG.oth)||[]).find(o=>String(o.t||'').trim().startsWith(GT))||null;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
+/* a guide the plan already charges is not charged again: the jaws of the plan's guide, and those of a choice the plan does not have */
+const gdPlan=()=>{const g=pk1Sgd(SURG&&SURG.rec&&SURG.rec.pay);return g.j==='B'?['U','L']:g.j?[g.j]:[]};
+const gdNew=j=>(j==='B'?['U','L']:[j]).filter(k=>!gdPlan().includes(k));
 const gdTar=()=>{try{return num((((SET&&SET.prices)||{}).arc_sgd||{}).price)}catch(e){return 0}};
-function gdChip(){try{if(!SURG||SURG.arc)return;const B=$('sgPick2');if(!B)return;B.querySelectorAll('[data-m45gd]').forEach(e=>e.remove());const on=!!gdRow(),o=B.querySelector('[data-m31oth]'),h=`<button type="button" class="chip sgc${on?' marked':''}" data-m45gd="1" aria-pressed="${on}">${GT}${on?' ✓':''}</button>`;if(o)o.insertAdjacentHTML('beforebegin',h);else B.insertAdjacentHTML('beforeend',h)}catch(e){}}
+function gdChip(){try{if(!SURG||SURG.arc)return;const B=$('sgPick2');if(!B)return;B.querySelectorAll('[data-m45gd]').forEach(e=>e.remove());const on=!!gdRow(),o=B.querySelector('[data-m31oth]'),h=`<button type="button" class="chip sgc${on?' marked':''}" data-m45gd="1" aria-pressed="${on}">${GT}${on?' ✓':gdPlan().length?' (در طرح)':''}</button>`;if(o)o.insertAdjacentHTML('beforebegin',h);else B.insertAdjacentHTML('beforeend',h)}catch(e){}}
 {const _p=renderPick;renderPick=function(){const r=_p.apply(this,arguments);gdChip();return r}}
 let GD={j:'U',amt:''};
-function gdDraw(){const s=mkSheet('m45Gd',`<h3>${GT}</h3><p class="note">فکی که گاید برایش ساخته شد را انتخاب کنید. این ردیف در «سایر درمان‌ها»ی همین جلسه نوشته می‌شود.</p>
+function gdDraw(){const nw=gdNew(GD.j),had=gdPlan().filter(k=>GD.j==='B'||GD.j===k).map(k=>JW[k]).join(' و ');const s=mkSheet('m45Gd',`<h3>${GT}</h3><p class="note">فکی که گاید برایش ساخته شد را انتخاب کنید. این ردیف در «سایر درمان‌ها»ی همین جلسه نوشته می‌شود.</p>
     <div class="chips" role="group">${Object.keys(JW).map(k=>`<button type="button" class="chip" data-m45j="${k}" aria-pressed="${GD.j===k}">${JW[k]}</button>`).join('')}</div>
-    <label class="f">مبلغ (تومان)<input id="m45GdA" class="price" inputmode="numeric" value="${esc(GD.amt?fmtInput(String(GD.amt)):'')}" placeholder="${gdTar()?'':'خالی = تعرفه‌ی مدیر'}"></label>
-    <small class="note" id="m45GdN">${gdTar()?'تعرفه‌ی مدیر: '+fa(gdTar())+' تومان برای هر فک':'اگر خالی بماند، مبلغ از تعرفه‌ی سرجیکال گاید در تنظیمات مدیر حساب می‌شود.'}</small>
+    ${had?`<p class="note" id="m45GdP">گاید ${had} در طرح درمان هست و هزینه‌اش حساب شده است؛ ${nw.length?'فقط '+JW[nw[0]]+' اضافه می‌شود':'مبلغی اضافه نمی‌شود'}.</p>`:''}
+    ${nw.length?`<label class="f">مبلغ (تومان)<input id="m45GdA" class="price" inputmode="numeric" value="${esc(GD.amt?fmtInput(String(GD.amt)):'')}" placeholder="${gdTar()?'':'خالی = تعرفه‌ی مدیر'}"></label>
+    <small class="note" id="m45GdN">${gdTar()?'تعرفه‌ی مدیر: '+fa(gdTar())+' تومان برای هر فک':'اگر خالی بماند، مبلغ از تعرفه‌ی سرجیکال گاید در تنظیمات مدیر حساب می‌شود.'}</small>`:''}
     <div class="btns"><button type="button" class="btn" id="m45GdOk">ثبت</button>${gdRow()?'<button type="button" class="btn ghost danger" id="m45GdDel">حذف گاید از این جلسه</button>':''}<button type="button" class="btn ghost" id="m45GdNo">بستن</button></div>`);s.hidden=false}
-function gdOpen(){const o=gdRow();GD={j:o?gdJaw(o):'U',amt:o?num(o.amt||''):(gdTar()||'')};if(!o&&GD.amt)GD.amt=gdTar();gdDraw()}
+function gdOpen(){const o=gdRow();const p=gdPlan(),j=o?gdJaw(o):p.length>1?'B':p[0]||'U';GD={j,amt:o?num(o.amt||''):(gdTar()*gdNew(j).length||'')};gdDraw()}
 function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().startsWith(GT)&&(String(o.t||'').trim()||String(o.amt||'').trim()));
-  if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{keepSurgeryOtherTreatments()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
+  if(!del){const nw=gdNew(GD.j);SURG.oth.push({t:GT+' — '+JW[GD.j==='B'&&nw.length===1?nw[0]:GD.j],amt:nw.length&&GD.amt?String(GD.amt):''})}SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{keepSurgeryOtherTreatments()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
 /* ---- (3) the same tooth again ---- */
 function dups(){const had={};(SURG.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
   return Object.keys(SURG.imp||{}).filter(k=>isTooth(k)&&had[k]&&(SURG.imp[k]||{}).b&&!['redo','fail'].includes((SURG.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}
@@ -15564,8 +15571,8 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   if(d.m45sut){SURG.sut=SURG.sut===d.m45sut?'':d.m45sut;SURG.dirty=true;try{if(SURG.sut)localStorage.setItem(SK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,sut:SURG.sut}));else localStorage.removeItem(SK(SURG.id))}catch(x){}
     const c=document.querySelector('#viewSurg [data-fu="suture"]');if(c&&SURG.sut){const want=SURG.sut==='non';if(c.checked!==want){c.checked=want;c.dispatchEvent(new Event('change',{bubbles:true}))}}sutUI();return}
   if(d.m45gd){gdOpen();return}
-  if(d.m45j){GD.j=d.m45j;const i=$('m45GdA');GD.amt=i?num(i.value):GD.amt;const T=gdTar();if(T){const o=gdRow();if(!o||num(o.amt||'')===T*(gdJaw(o)==='B'?2:1)||!GD.amt)GD.amt=T*(GD.j==='B'?2:1)}gdDraw();return}
-  if(t.id==='m45GdOk'){GD.amt=num($('m45GdA').value);gdSet(false);return}
+  if(d.m45j){GD.j=d.m45j;const i=$('m45GdA');GD.amt=i?num(i.value):GD.amt;const T=gdTar();if(T){const o=gdRow();if(!o||num(o.amt||'')===T*gdNew(gdJaw(o)).length||!GD.amt)GD.amt=T*gdNew(GD.j).length}gdDraw();return}
+  if(t.id==='m45GdOk'){const i=$('m45GdA');if(i)GD.amt=num(i.value);gdSet(false);return}
   if(t.id==='m45GdDel'){gdSet(true);return}
   if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});});
 /* the patient file shows the suture kind of each session */
@@ -17536,7 +17543,6 @@ function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; con
 (function(){
 const TYPE=['rc_ponly','rc_ionly','rc_oonly'];
 const MG=()=>ROLE==='manager';
-let TYPE_REC=null;/* the file opened in the sheet: { id, data, queue } */
 /* the manager login: mobile / national id rows hidden (never shown to the manager, kept by the server) */
 const mgRows=on=>['rc_nid','rc_phone'].forEach(k=>{const c=$(k),l=c&&c.closest('label.f');if(l)l.hidden=on});
 const lockType=on=>TYPE.forEach(k=>{const c=$(k);if(c){c.disabled=on;const l=c.closest('label');if(l)l.classList.toggle('td2off',on)}});
@@ -17549,7 +17555,7 @@ async function td2Intake(id){try{
   RCF.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
-  const W=(j.queue||'')==='waiting';TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG());
+  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG());
   try{$('pfSheet').hidden=true}catch(e){}
   $('rcTitle').textContent='ویرایش مشخصات بیمار';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;
   const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(MG()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
@@ -17571,7 +17577,7 @@ window.td2Intake=td2Intake;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
    and with the new one (parts); the server keeps the surgery part as stored;
    q7t: the new amounts of a chosen plan that waits for its brand */
-function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id||TYPE_REC.queue==='waiting')return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
+function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
   const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:partS(r0),P:partP(r0)},parts:{S:partS(r1),P:partP(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1)}}catch(e){console.error('type amounts',e);return undefined}}
