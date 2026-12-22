@@ -1676,6 +1676,10 @@ th .l8ssb{min-height:34px;font-size:.8rem;font-weight:500}
 /* id1: cheque numbers, «موبایل ندارد» */
 input.id1no{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;width:150px;max-width:100%;background:var(--surface);color:var(--ink);direction:ltr}
 .cqt td input.id1no{width:130px}
+/* cheque plan of the file on a phone: each cheque in a block, so its number, state and print button stay in view */
+@media (max-width:600px){#cqSheet table.cqt,#cqSheet table.cqt tbody{display:block}#cqSheet table.cqt thead{display:none}
+  #cqSheet table.cqt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}#cqSheet table.cqt td{border:0;padding:0}
+  #cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
 .id1st{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
 label.chk.id1np{margin-top:-4px}
 
@@ -5023,7 +5027,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
 async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
   const a0=surgActual(SURG.rec,all),prs=surgeryProsthesisShare(SURG.rec,surgActual.pr),actual=surgeryNetAfterCashDiscount(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
+  try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,seen:{s:surgerySessionMarks(SURG.prev)}/* the sessions this amount was worked out from: the server adds what a correction moved since */,sendId:SURG.sid},{timeout:12000,tries:3});
     sgDraftDrop(SURG.id);try{dropConsultantPatientTab(SURG.id)}catch(e){}SURG.dirty=false;
     const RXID=SURG.id,rec=SURG.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};SGP=null;$('sgRev').hidden=true;
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
@@ -5202,6 +5206,7 @@ function refreshInvSheet(){const c=INV.cur;if(!c)return;const i=c.id?INV.items.f
   $('ivHist').innerHTML=(i&&U[i.id]?`<p class="note">مصرف ۳۰ روز اخیر: ${fa(U[i.id])}</p>`:'')+(mv.length?mv.map(m=>{const d=Number(m.delta)||0;return `<div class="mv"><span class="ic ${m.type==='in'?'in':m.type==='adj'?'adj':'use'}">${m.type==='in'?'+':m.type==='adj'?'≈':'−'}</span><div><b>${m.type==='in'?'ورود':m.type==='adj'?'شمارش':m.type==='use'?'مصرف در جراحی':'خروج'}${m.refName?'، '+esc(m.refName):''}</b><small>${esc(invTime(m.at))}${m.note?'، '+invNote(m.note):''}${m.by?'، '+esc(m.by):''}</small></div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${fa(Math.abs(d))}</span></div>`}).join(''):'<p class="note">هنوز ورود یا خروجی برای این قلم ثبت نشده.</p>')}
 async function invSaveMove(t){const c=INV.cur;if(!c)return;const m=$('ivMsg');const n=parseInt(toEn($('ivN').value),10);
   if(!(n>=0)||(INV.mvType!=='adj'&&!n)){m.className='msg err';m.textContent='تعداد را وارد کنید.';return}
+  if(INV.mvType==='ret'&&$('ivSup')&&!$('ivSup').value&&i2Mixed(INV.items.find(x=>x.id===c.id))){m.className='msg err';m.textContent='این قلم هم کالای خودمان دارد و هم امانی؛ تأمین‌کننده را انتخاب کنید.';$('ivSup').focus();return}
   const by=invBy();t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{const p=Object.assign({type:INV.mvType,n,note:$('ivNote').value.trim(),by,sendId:uuid()},i2IvRead());if(c.id)p.item=c.id;else p.spec=Object.assign({kind:'fix'},c.spec);
     const j=await api('invMove',p,{timeout:10000,tries:2});c.id=j.id;
@@ -5648,7 +5653,7 @@ function cpHints(){const a=parseInt(toEn($('cp_amt').value).replace(/[^\d]/g,'')
   document.querySelectorAll('[data-cpu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cpu===u))}
 function printHTML(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(html);d.close();
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){alertMsg('چاپ در این دستگاه پشتیبانی نمی‌شود؛ از کامپیوتر چاپ کنید.')}setTimeout(()=>f.remove(),60000)},400)}
-function printChqReceipt(){if(!PF||!PF.j)return;const r=fromDoc(PF.id,PF.j.data||{}),h=r.h||{},C=(PF.j.pays||[]).filter(p=>p.kind==='chq').sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tot=C.reduce((x,p)=>x+(Number(p.amount)||0),0);
+function printChqReceipt(){if(!PF||!PF.j)return;const r=fromDoc(PF.id,PF.j.data||{}),h=r.h||{},C=(PF.j.pays||[]).filter(p=>p.kind==='chq'&&p.st!=='del').sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tot=C.reduce((x,p)=>x+(Number(p.amount)||0),0);
   if(!C.length){alertMsg('چکی برای این بیمار ثبت نشده.');return}const E=x=>esc(String(x??''));
   printHTML(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید چک‌ها</title><style>@page{size:A5;margin:12mm}body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:10.5pt;color:#000}h1{font-size:14pt;margin:0 0 2mm;text-align:center}.sub{text-align:center;margin:0 0 6mm;color:#333}table{width:100%;border-collapse:collapse;margin:4mm 0}th,td{border:1px solid #555;padding:2mm;text-align:center}th{background:#eee}.tot{font-weight:700}.sig{display:flex;justify-content:space-between;margin-top:16mm}.sig div{width:45%;border-top:1px solid #000;padding-top:2mm;text-align:center}</style></head><body>
 <h1>${E(SET.clinic||'کلینیک')}</h1><p class="sub">رسید دریافت چک — تاریخ ${E(faD(toEn(jDay(tDay()))))}</p>
@@ -6370,29 +6375,32 @@ function chqGen(){const j=PF.j||{},r=fromDoc(PF.id,j.data||{}),pv=PV(r,1),T=tota
   if(S){if(p.opt==='1'){const n=num(p.n1);if(n){const x=splitPay(S,fracS(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'s',amount:x.am[i]})}}else{const x=splitPay(S,fracS(r),1);if(x.rest)out.push({part:'s',amount:x.rest})}}
   if(P){const n=num(p.n3);if(n){const x=splitPay(P,fracP(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
   try{if(r&&pl10O3(r))return {r,out:[]}}catch(e){}return {r,out}}
-function openChqPlan(){if(!PF||!PF.j)return;const {r,out}=chqGen(),rec=(PF.j.pays||[]).filter(p=>p.kind==='chq').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
-  const has=pt=>rec.some(p=>p.part===pt&&!/تسویه/.test(p.note||''));CQ={name:(r.h||{}).name||'',rec,gen:{s:has('s')?[]:out.filter(x=>x.part==='s'),p:has('p')?[]:out.filter(x=>x.part==='p')},first:{s:'',p:''}};
+function openChqPlan(){if(!PF||!PF.j)return;const {r,out}=chqGen(),rec=(PF.j.pays||[]).filter(p=>p.kind==='chq'&&p.st!=='del').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  const has=pt=>rec.some(p=>p.part===pt&&!/تسویه/.test(p.note||''));CQ={name:(r.h||{}).name||'',rec,gen:{s:has('s')?[]:out.filter(x=>x.part==='s'),p:has('p')?[]:out.filter(x=>x.part==='p')},first:{s:'',p:''},nos:{},bank:CPS.get('bank','')};
   mkSheet('cqSheet',`<h3>چک‌های ${esc(CQ.name)}</h3><p class="note">مبلغ‌ها از شرایط پرداخت طرح و چک‌های ثبت‌شده در پرونده می‌آید. برای چک‌هایی که هنوز ثبت نشده‌اند فقط تاریخ چک اول را بنویسید؛ بقیه ماهانه حساب می‌شود. «در وجه»، کد ملی و جابه‌جایی چاپ از تنظیمات «چاپ چک» همین دستگاه خوانده می‌شود.</p><div id="cqBody"></div><div class="msg" id="cqMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="cqAll" style="flex:1">🖨 چاپ همه</button>${ROLE==='consultant'?'<button class="btn ghost" type="button" id="cqReg">ثبت چک‌های تازه در پرونده</button>':''}<button class="btn ghost" type="button" id="cqClose">بستن</button></div>`);
   cqRender();$('cqSheet').hidden=false}
-function cqRows(){const R=CQ.rec.map(p=>({amount:Number(p.amount)||0,due:p.due,part:p.part,rec:1,no:p.no}));['s','p'].forEach(pt=>{const iso=parseJ(CQ.first[pt]||'');CQ.gen[pt].forEach((x,i)=>R.push({amount:x.amount,due:iso?jAddM(iso,i):'',part:pt,rec:0,i}))});return R}
-function cqRender(){const R=cqRows(),PN={s:'جراحی',p:'پروتز','':''},row=(x,ix)=>`<tr><td>${fa(ix+1)}</td><td>${PN[x.part]||''}</td><td><b>${fa(x.amount)}</b></td><td>${x.due?esc(jDay(x.due)):'—'}</td><td>${x.rec?'ثبت‌شده':'تازه'}</td><td><button class="btn sm ghost" type="button" data-cqp="${ix}"${x.due?'':' disabled'}>🖨</button></td></tr>`;
+function cqRows(){const R=CQ.rec.map(p=>({amount:Number(p.amount)||0,due:p.due,part:p.part,rec:1,no:p.no}));['s','p'].forEach(pt=>{const iso=parseJ(CQ.first[pt]||'');CQ.gen[pt].forEach((x,i)=>R.push({amount:x.amount,due:iso?jAddM(iso,i):'',part:pt,rec:0,i,no:CQ.nos[pt+i]||''}))});return R}
+function cqRender(){const R=cqRows(),PN={s:'جراحی',p:'پروتز','':''},NW=ROLE==='consultant'&&R.some(x=>!x.rec),row=(x,ix)=>`<tr><td>${fa(ix+1)}</td><td>${PN[x.part]||''}</td><td><b>${fa(x.amount)}</b></td><td>${x.due?esc(jDay(x.due)):'—'}</td>${NW?`<td class="cqno">${x.rec?esc(faD(x.no||'')):`<input class="id1no" data-cqno="${x.part+x.i}" inputmode="numeric" value="${esc(x.no)}" aria-label="شماره چک ${fa(ix+1)}">`}</td>`:''}<td>${x.rec?'ثبت‌شده':'تازه'}</td><td><button class="btn sm ghost" type="button" data-cqp="${ix}"${x.due?'':' disabled'}>🖨</button></td></tr>`;
   let h='';['s','p'].forEach(pt=>{if(CQ.gen[pt].length)h+=`<label class="f">سررسید چک اول ${PN[pt]} (${fa(CQ.gen[pt].length)} چک تازه)<input data-cqf="${pt}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(CQ.first[pt])}"></label>`});
-  h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${fa(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${fa(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
+  if(NW)h+=`<label class="f">بانک چک‌های تازه<select id="cq_bank"><option value="">— انتخاب کنید —</option>${BANKS.map(b=>`<option${b===CQ.bank?' selected':''}>${b}</option>`).join('')}</select></label>`;
+  h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th>${NW?'<th>شماره چک *</th>':''}<th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${fa(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${fa(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
   $('cqBody').innerHTML=h;const fi=document.activeElement;}
 function cqPrint(list){const m=$('cqMsg');if(!CPS.get('to',SET.clinic||'')){m.className='msg err';m.textContent='یک بار از «چاپ چک» عادی «در وجه» را تنظیم کنید.';return}
   if(!list.length||list.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را برای چک‌های تازه بنویسید.';return}
   printHTML(chqDoc(list,CQ.name?'طرح درمان '+CQ.name:''));m.className='msg ok';m.textContent=`${fa(list.length)} چک به پرینتر فرستاده شد.`}
 async function cqRegister(t){const m=$('cqMsg'),N=cqRows().filter(x=>!x.rec);if(!N.length){m.className='msg err';m.textContent='چک تازه‌ای برای ثبت نیست.';return}if(N.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را بنویسید.';return}
-  t.disabled=true;try{for(const x of N)await api('payAdd',{id:PF.id,pid:'cq-'+PF.id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,by:ROLE_LBL[ROLE],note:'از شرایط پرداخت طرح'}});
-    m.className='msg ok';m.textContent=`${fa(N.length)} چک در پرونده ثبت شد.`;refreshFile();setTimeout(()=>{if(PF&&PF.j)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
+  if(N.some(x=>!x.no)||!CQ.bank){m.className='msg err';m.textContent=N.some(x=>!x.no)?'شماره‌ی چک‌های تازه را بنویسید.':'بانک چک‌های تازه را انتخاب کنید.';return}
+  t.disabled=true;try{let dn=0;for(const x of N){const q=await api('payAdd',{id:PF.id,pid:'cq-'+PF.id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,no:x.no,bank:CQ.bank,by:ROLE_LBL[ROLE],note:'از شرایط پرداخت طرح'}});if(q&&q.dup)dn++}
+    m.className=dn?'msg warn':'msg ok';m.textContent=(N.length>dn?`${fa(N.length-dn)} چک در پرونده ثبت شد.`:'')+(dn?`${N.length>dn?' ':''}${fa(dn)} چک قبلاً ثبت شده بود و تکرار نشد.`:'');if(dn)toast(m.textContent);refreshFile();setTimeout(()=>{if(PF&&PF.j)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.chqplan){openChqPlan();return}if(!CQ)return;
   if(t.id==='cqClose'){$('cqSheet').hidden=true;return}
   if(t.id==='cqAll'){cqPrint(cqRows());return}
   if(t.dataset.cqp!==undefined){const x=cqRows()[+t.dataset.cqp];if(x)cqPrint([x]);return}
   if(t.id==='cqReg'){cqRegister(t);return}});
-document.addEventListener('input',e=>{const t=e.target;if(!CQ||!t||!t.dataset||!t.dataset.cqf)return;CQ.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;cqRender();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
+document.addEventListener('change',e=>{const t=e.target;if(CQ&&t&&t.id==='cq_bank'){CQ.bank=t.value;CPS.set('bank',t.value)}});
+document.addEventListener('input',e=>{const t=e.target;if(CQ&&t&&t.dataset&&t.dataset.cqno){CQ.nos[t.dataset.cqno]=toEn(t.value).trim();return}if(!CQ||!t||!t.dataset||!t.dataset.cqf)return;CQ.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;cqRender();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 
 var USERNAME='';
 /* ---------- p4: patient images / radiographs ---------- */
@@ -8609,10 +8617,11 @@ async function i2RecvSave(t,again){const R=INV2.recv,m=$('i2RMsg'),po=INV2.mode=
     else{const j=await api('invRecv',{r:{sup:R.sup,inv:R.inv,day,note:R.note,po:R.po||'',lines:L,again:again?1:0},by:R.by,sendId:R.sid+(again?'a':'')},{timeout:15000,tries:2});toast(`رسید ثبت شد: ${fa(j.n)} ردیف، ${fa(j.total)} تومان.`);i2Close();INV2.po=null;await pollInv(true);if(INV.seg==='po')i2Render($('invBody'),true)}}
   catch(e){m.className='msg err';m.textContent=e.message;if(/قبلاً ثبت شده/.test(e.message)){m.innerHTML=esc(e.message)+' <button type="button" class="btn sm" id="i2Again">ثبت دوباره</button>'}}finally{t.disabled=false}}
 /* item sheet: receipt details for «ورود», supplier for «برگشت», reason for «ضایعات» */
+const i2Mixed=i=>!!i&&Number(i.cq)>0&&(Number(i.qty)||0)>Number(i.cq);/* our own and consigned units together: a return needs its supplier */
 function i2IvX(i){const x=$('ivX');if(!x)return;const t=INV.mvType,P=!!INV.price;
   if(P&&i&&i.avg!=null){const st=$('ivState');if(st&&!st.dataset.i2)st.textContent+=' · میانگین بها '+fa(i.avg)+' تومان · ارزش '+fa(Math.round(i.avg*(Number(i.qty)||0)))}
   if(t==='in'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور<input id="ivInv" maxlength="40"></label><label class="f">قیمت واحد (تومان)<input id="ivPrice" class="mny" inputmode="numeric"></label><label class="f">تاریخ رسید<input id="ivDay" inputmode="numeric" value="${esc(jDay(tDay()))}"></label>`}
-  else if(t==='ret'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور برگشت<input id="ivInv" maxlength="40"></label>`}
+  else if(t==='ret'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده${i2Mixed(i)?' * (هم کالای خودمان دارد و هم امانی)':''}<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور برگشت<input id="ivInv" maxlength="40"></label>`}
   else{x.hidden=true;x.innerHTML=''}
   const nl=$('ivNLbl');if(nl&&t==='ret')nl.textContent='تعداد برگشتی';if(nl&&t==='waste')nl.textContent='تعداد ضایعات';const no=$('ivNote');if(no)no.placeholder=t==='waste'?'دلیل ضایعات (الزامی): شکسته، آلوده، تاریخ گذشته…':'توضیح'}
 function i2IvRead(){const o={},g=id=>$(id)?$(id).value.trim():'';if(INV.mvType==='in'||INV.mvType==='ret'){o.sup=g('ivSup');o.inv=g('ivInv')}
@@ -12569,7 +12578,7 @@ __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if 
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC || PC.dep) return; const R = pcRows(); if (!R.length) return; { const sel = $('pc_bank'); if (sel && sel.value) PC.bank = sel.value } const miss = R.map((x, i) => (PC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
   if (miss.length) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; const i = document.querySelector(`[data-pcno="${miss[0] - 1}"]`); if (i) i.focus(); return }
   if (!PC.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید.' } }, true);});
-{ const _a = api; api = function (action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && PC && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (PC.nos || {})[i]) payload.pay.no = PC.nos[i] } } catch (e) { } return _a.apply(this, arguments) } }
+{ const _a = api; api = function (action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && PC && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (PC.nos || {})[i] && !payload.pay.no) payload.pay.no = PC.nos[i] } } catch (e) { } return _a.apply(this, arguments) } }
 /* file › one payment: number and bank before sending */
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pyAdd'); if (!t || !PYF || PYF.kind !== 'chq') return; try { pyRead() } catch (x) { } const m = $('pyMsg') || $('pfMsg'); if (!String(PYF.no || '').trim() || !String(PYF.bank || '').trim()) { e.stopImmediatePropagation(); e.preventDefault(); if (m) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک و بانک را بنویسید.' } const i = $(!String(PYF.no || '').trim() ? 'py_no' : 'py_bank'); if (i) i.focus() } }, true);
 /* instalment calculator: a number per cheque */
