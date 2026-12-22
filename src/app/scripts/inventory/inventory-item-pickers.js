@@ -40,10 +40,11 @@ async function i2RecvSave(t,again){const R=INV2.recv,m=$('i2RMsg'),po=INV2.mode=
     else{const j=await api('invRecv',{r:{sup:R.sup,inv:R.inv,day,note:R.note,po:R.po||'',lines:L,again:again?1:0},by:R.by,sendId:R.sid+(again?'a':'')},{timeout:15000,tries:2});toast(`رسید ثبت شد: ${fa(j.n)} ردیف، ${fa(j.total)} تومان.`);i2Close();INV2.po=null;await pollInv(true);if(INV.seg==='po')i2Render($('invBody'),true)}}
   catch(e){m.className='msg err';m.textContent=e.message;if(/قبلاً ثبت شده/.test(e.message)){m.innerHTML=esc(e.message)+' <button type="button" class="btn sm" id="i2Again">ثبت دوباره</button>'}}finally{t.disabled=false}}
 /* item sheet: receipt details for «ورود», supplier for «برگشت», reason for «ضایعات» */
+const i2Mixed=i=>!!i&&Number(i.cq)>0&&(Number(i.qty)||0)>Number(i.cq);/* our own and consigned units together: a return needs its supplier */
 function i2IvX(i){const x=$('ivX');if(!x)return;const t=INV.mvType,P=!!INV.price;
   if(P&&i&&i.avg!=null){const st=$('ivState');if(st&&!st.dataset.i2)st.textContent+=' · میانگین بها '+fa(i.avg)+' تومان · ارزش '+fa(Math.round(i.avg*(Number(i.qty)||0)))}
   if(t==='in'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور<input id="ivInv" maxlength="40"></label><label class="f">قیمت واحد (تومان)<input id="ivPrice" class="mny" inputmode="numeric"></label><label class="f">تاریخ رسید<input id="ivDay" inputmode="numeric" value="${esc(jDay(tDay()))}"></label>`}
-  else if(t==='ret'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور برگشت<input id="ivInv" maxlength="40"></label>`}
+  else if(t==='ret'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده${i2Mixed(i)?' * (هم کالای خودمان دارد و هم امانی)':''}<select id="ivSup">${i2SupOpts('')}</select></label><label class="f">شماره فاکتور برگشت<input id="ivInv" maxlength="40"></label>`}
   else{x.hidden=true;x.innerHTML=''}
   const nl=$('ivNLbl');if(nl&&t==='ret')nl.textContent='تعداد برگشتی';if(nl&&t==='waste')nl.textContent='تعداد ضایعات';const no=$('ivNote');if(no)no.placeholder=t==='waste'?'دلیل ضایعات (الزامی): شکسته، آلوده، تاریخ گذشته…':'توضیح'}
 function i2IvRead(){const o={},g=id=>$(id)?$(id).value.trim():'';if(INV.mvType==='in'||INV.mvType==='ret'){o.sup=g('ivSup');o.inv=g('ivInv')}
