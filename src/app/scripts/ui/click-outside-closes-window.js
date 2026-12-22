@@ -13,6 +13,8 @@ function bdOpened(sh){try { if (['rcSheet', 'pfSheet'].includes(sh.id)) { M4T.de
   BD.snap.set(sh,{vals:bdVals(sh),head:bdHead(sh)});const k=bdHead(sh),d=BD.drafts.get(k);if(!d)return;BD.drafts.delete(k);if(Date.now()-d.at>3*3600e3)return;
   let n=0;bdFields(sh).forEach((e,i)=>{const c=d.v[bdKey(e,i)];if(!c||bdVal(e)!==c.from)return;if(e.type==='checkbox'||e.type==='radio')e.checked=c.to==='1';else e.value=c.to;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));n++});
   if(n)toast('متنی که قبلاً در این پنجره نوشته بودید برگردانده شد.')}
+/* a window with data-asks asks about unsaved values itself: its own «بستن» is pressed and it may stay open */
+function bdPressClose(sh){const b=sh.querySelector('button[id$="Close"]');if(b)b.click();else sh.hidden=true}
 function bdClose(sh){if(sh.id==='cSheet'&&typeof busy!=='undefined'&&busy)return;const B=[...sh.querySelectorAll('button')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null),b=B.find(x=>/(Close|Cancel|No)$/.test(x.id))||B.find(x=>/^(بستن|انصراف|بازگشت)/.test((x.textContent||'').trim()));if(b)b.click();if(!sh.hidden)sh.hidden=true}
 function bdSaveDraft(sh){const s=BD.snap.get(sh);if(!s)return false;const now=bdVals(sh),v={};let n=0;
   for(const k in now)if(now[k]!==(s.vals[k]??'')&&String(now[k]).trim()!==''){v[k]={from:s.vals[k]??'',to:now[k]};n++}
@@ -21,6 +23,7 @@ function bdSaveDraft(sh){const s=BD.snap.get(sh);if(!s)return false;const now=bd
 new MutationObserver(M=>M.forEach(m=>{const sh=m.target;if(!sh.classList||!sh.classList.contains('sheet'))return;if(!sh.hidden&&m.oldValue!==null)setTimeout(()=>{if(!sh.hidden)bdOpened(sh)},80)})).observe(document.body,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true,subtree:true});
 document.addEventListener('pointerdown',e=>{BD.down=e.target&&e.target.classList&&e.target.classList.contains('sheet')?e.target:null},true);
 document.addEventListener('click',e=>{const sh=e.target;if(!sh||!sh.classList||!sh.classList.contains('sheet')||sh.hidden||BD.down!==sh)return;BD.down=null;
+  if(sh.dataset.asks){bdPressClose(sh);return}
   const kept=bdSaveDraft(sh);bdClose(sh);if(kept)toast('پنجره بسته شد؛ نوشته‌ها موقت نگه داشته شد و با باز کردن دوباره برمی‌گردد.')});
 /* the lab order form inside the patient file */
 /* (its restore when the file opens: in openFile, finance/patient-file-timeline.js) */
