@@ -97,7 +97,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;readProsthesisSheet
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
         if(S.fo==='surg')await step('fail','m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by});
         else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
-        else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
+        else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},S.fo==='wo'?{wo:1}:{},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+M61F[S.fo][0])}
       /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
          teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
