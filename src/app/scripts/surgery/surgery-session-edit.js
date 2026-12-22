@@ -7,7 +7,7 @@ const MM={edit:null,busy:false};
     try{const f=L=>{const a0=surgActual(SURG.rec,L);return surgeryNetAfterCashDiscount(SURG.rec,a0)},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
-    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,sendId:payload.sendId},opt);
+    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,seen:E.seen,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
@@ -23,7 +23,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
   try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
   try{$('pfSheet').hidden=true}catch(e){}
-  MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
+  MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){MM.edit=null;return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});

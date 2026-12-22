@@ -4899,6 +4899,7 @@ const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
 /* td4 #11: a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
+const surgerySessionMarks=S=>(S||[]).map(x=>(x.savedAt||'')+'|'+((x.edited||{}).at||''));/* the recorded sessions a correction sheet was opened from: the server refuses it when they changed since */
 const sgEditedSession=()=>[window.m43b,window.m42d].map(x=>x&&x.state().edit).find(x=>x&&x.id===SURG.id&&x.old);/* the recorded session being corrected now */
 function sgEditedUcv(){const e=sgEditedSession();return e?(Number(e.old.ucv)?1:0):1}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
@@ -8319,7 +8320,7 @@ async function runProsthesisAction(op,x,btn){if(!PF&&!(x&&x.id))return;const id=
   try{const id=(x&&x.id)||(PF&&PF.id);if(res&&res.ok&&(op==='ok'||op==='skip')&&res.pros&&res.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await f6OpenOrder(id)}catch(e){}return res}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
   if(D.p2type&&PF){if(t.getAttribute('aria-pressed')==='true')return;runProsthesisAction('type',{type:D.p2type},t);return}
-  if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2op,{},t);return}
+  if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2op,D.teeth?{teeth:D.teeth.split(',')}:{},t);return}
   if(D.p2f!==undefined&&PF){P2.f=P2.f===D.p2f?'':D.p2f;if(P2.f!=='impr'){P2.meth=P2.shade=P2.abut=P2.ret='';P2.oth=false}renderFile();return}
   if(D.p2tooth){const k=D.p2tooth;P2.teeth=P2.teeth.includes(k)?P2.teeth.filter(x=>x!==k):P2.teeth.concat(k);t.setAttribute('aria-pressed',P2.teeth.includes(k));return}
   if(D.p2rk){P2.kind=D.p2rk;document.querySelectorAll('[data-p2rk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2rk===P2.kind));return}
@@ -8922,7 +8923,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='p5_months'||e.target.id==='p5_removed'))p5FailNote()});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='p5_removed')p5FailNote()});
 /* prosthesis card: pending partial failures */
-function implantFailureBannerHtml(pr,ed){const U=Object.keys(pr.unc||{}),L=(pr.fails||[]).filter(f=>f.cont&&!f.end);return (U.length?`<p class="note">آنکاوری‌شده: <b>${esc(toothTxt(U))}</b>${U.map(k=>pr.unc[k].by).filter((v,i,a)=>v&&a.indexOf(v)===i).length?' · '+esc(U.map(k=>pr.unc[k].by).filter((v,i,a)=>v&&a.indexOf(v)===i).join('، ')):''}</p>`:'')+L.map(f=>`<div class="banner p2side"><b>شکست پایه — دندان ${esc(toothTxt(f.teeth||[]))}</b> <small>(${esc(jd(f.at))}${f.by?' · '+esc(f.by):''})</small>${f.note?' — '+esc(f.note):''}<br>${f.removed?`ایمپلنت برداشته شد؛ نوبت کاشت دوباره <b>${esc(jDay(f.due||''))}</b> (${fa(f.months||3)} ماه بعد) در کارتابل پذیرش است. بقیه‌ی پایه‌ها ادامه می‌دهند.`:'منتظر برداشتن ایمپلنت؛ بقیه‌ی پایه‌ها ادامه می‌دهند.'}${!f.removed&&ed?`<div class="btns" style="margin-top:6px"><button class="btn sm main" type="button" data-p2op="reimp">ایمپلنت برداشته شد</button></div>`:''}</div>`).join('')}
+function implantFailureBannerHtml(pr,ed){const U=Object.keys(pr.unc||{}),L=(pr.fails||[]).filter(f=>f.cont&&!f.end);return (U.length?`<p class="note">آنکاوری‌شده: <b>${esc(toothTxt(U))}</b>${U.map(k=>pr.unc[k].by).filter((v,i,a)=>v&&a.indexOf(v)===i).length?' · '+esc(U.map(k=>pr.unc[k].by).filter((v,i,a)=>v&&a.indexOf(v)===i).join('، ')):''}</p>`:'')+L.map(f=>`<div class="banner p2side"><b>شکست پایه — دندان ${esc(toothTxt(f.teeth||[]))}</b> <small>(${esc(jd(f.at))}${f.by?' · '+esc(f.by):''})</small>${f.note?' — '+esc(f.note):''}<br>${f.removed?`ایمپلنت برداشته شد؛ نوبت کاشت دوباره <b>${esc(jDay(f.due||''))}</b> (${fa(f.months||3)} ماه بعد) در کارتابل پذیرش است. بقیه‌ی پایه‌ها ادامه می‌دهند.`:'منتظر برداشتن ایمپلنت؛ بقیه‌ی پایه‌ها ادامه می‌دهند.'}${!f.removed&&ed?`<div class="btns" style="margin-top:6px"><button class="btn sm main" type="button" data-p2op="reimp" data-teeth="${esc((f.teeth||[]).join(','))}">ایمپلنت برداشته شد</button></div>`:''}</div>`).join('')}
 /* ---- one-time notice to every role ---- */
 function uncoverFailureHintHtml(){if(!ROLE||ROLE==='doctor'||$('p5Note'))return '';try{if(localStorage.getItem('p5seen_'+ROLE))return ''}catch(e){return ''}
   const T={surgery:['<b>آنکاوری و شکست پایه:</b> در «ثبت انجام» نوبت آنکاوری (و در کارت پروتز، هر مرحله‌ی بعدی) پایه‌های شکست‌خورده را انتخاب کنید و «کاشت دوباره بعد از … ماه» را تعیین کنید. بقیه‌ی پایه‌ها ادامه می‌دهند؛ نوبت کاشت دوباره خودکار برای پذیرش ساخته می‌شود.','<b>دستیارها:</b> در برگه‌ی جراحی، وقتی برای یک بخش «دستیار دوم» انتخاب می‌کنید، زیر همان بخش هر دندان را با یک لمس بین دو دستیار جابه‌جا کنید.'],
@@ -13385,7 +13386,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    consultant's terms may depend on it, discOn) */
 function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
   const bs=r.brand&&r.brand!=='ref'?[r.brand]:brandsFor(PV(r,1)).map(b=>b.k);
-  return [r.s].concat(r.sx).map(s=>{const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}})}
+  return [r.s].concat(r.sx).map(s=>planBrandAmounts(r,s,bs))}
+function planBrandAmounts(r,s,bs){const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}}
+/* the plan chosen, its brand still open: its amounts per brand, for a change of the treatment type */
+function openBrandAmounts(r){return r&&r.brand==='ref'&&r.pay&&r.pay.blater&&!r.pay.plater?planBrandAmounts(r,r.s,BRANDS.map(b=>b.k)):undefined}
 /* L-old-plan-choice (owner, 2026-12-01: «the amount must follow the final treatment plan»): a plan confirmed before fa1 J has no stored amounts
    (data.q7t); reception's page computes them from the stored plans with the same q7Tot, under the consultant's terms (pay.m50o while «نقدی کامل»),
    and sends them with the choice — the server takes them only for such a row */
@@ -15117,7 +15121,7 @@ window.m42b={cmList};
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 (function(){
 const M={edit:null,items:[],t:0,busy:false};
-{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&M.edit&&payload&&payload.id===M.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M.edit.n})}return _a.call(this,action,payload,opt)}}
+{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&M.edit&&payload&&payload.id===M.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M.edit.n,seen:M.edit.seen})}return _a.call(this,action,payload,opt)}}
 function box(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
@@ -15133,7 +15137,7 @@ async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
   try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
   try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
-  M.edit={id,n,old:ses};
+  M.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S)}};
   openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){M.edit=null;return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
@@ -15188,7 +15192,7 @@ const MM={edit:null,busy:false};
     try{const f=L=>{const a0=surgActual(SURG.rec,L);return surgeryNetAfterCashDiscount(SURG.rec,a0)},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
-    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,sendId:payload.sendId},opt);
+    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,seen:E.seen,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
@@ -15204,7 +15208,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
   try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
   try{$('pfSheet').hidden=true}catch(e){}
-  MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
+  MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){MM.edit=null;return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
@@ -17501,11 +17505,12 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}}
 window.td2Intake=td2Intake;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
-   and with the new one (parts); the server keeps the surgery part as stored */
+   and with the new one (parts); the server keeps the surgery part as stored;
+   q7t: the new amounts of a chosen plan that waits for its brand */
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id||TYPE_REC.queue==='waiting')return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:partS(r0),P:partP(r0)},parts:{S:partS(r1),P:partP(r1)},total:planTotal(r1)}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:partS(r0),P:partP(r0)},parts:{S:partS(r1),P:partP(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1)}}catch(e){console.error('type amounts',e);return undefined}}
 window.treatmentTypeAmounts=treatmentTypeAmounts;
 })();
 </script>
