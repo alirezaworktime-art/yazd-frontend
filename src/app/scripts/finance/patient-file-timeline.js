@@ -3,7 +3,7 @@ let PF=null;
 /* openFile: base + bdrop (a half-written lab order of this file comes back) + psess (no prosthesis session stays open) + ux6 (opening on «pay» opens the payments).
    The base runs as an inner async step that is awaited, as bdrop awaited it. up2, pk3, m54a and m58b follow below as layers 1-4. */
 async function openFile__0(id,name,tab,lab){if(tab==='pay'&&id)UX6.pay[id]=Object.assign({},UX6.pay[id],{open:true});L5=null;
-  const r=await (async()=>{EVF='all';if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';const rx=$('m35Rx');if(rx)rx.remove();sh.hidden=false;
+  const r=await (async()=>{EVF='all';if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};IC=icBlank('s');const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';const rx=$('m35Rx');if(rx)rx.remove();sh.hidden=false;
   try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};pfHistLoad();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}})();
   const d=BD.lo.get(id);
   if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}return r}

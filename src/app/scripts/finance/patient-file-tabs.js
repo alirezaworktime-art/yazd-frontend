@@ -53,7 +53,8 @@ function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'
 function pfPays(j, r) { let h = pfPays__0.apply(this, arguments); try { if (!(ROLE === 'consultant' || ROLE === 'accountant' || ROLE === 'staff' || ROLE === 'manager')) return h;
     h = h.replace(/(<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="([^"]+)">[^<]*<\/button>)/g, (m, b, id) => b + `<button class="btn sm ghost cl15u" type="button" data-cl15u="${id}" aria-pressed="false">ثبت‌نشده</button>`);
     setTimeout(() => loadPatientChequeAlarm(), 0) } catch (e) { } return h }
-let IC={open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part:'s'};
+const icBlank=part=>({open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part});
+let IC=icBlank('s');
 function jmAdd(iso,n){const p=jParts(iso);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}const key=(a,b,c)=>a*600+b*40+c;let d=dAdd(iso,Math.round(n*30.44));
   for(let i=0;i<40;i++){const q=jParts(d);if(q[0]===y&&q[1]===m&&(q[2]===p[2]||(q[2]<p[2]&&jParts(dAdd(d,1))[1]!==m)))return d;d=dAdd(d,key(q[0],q[1],q[2])<key(y,m,p[2])?1:-1)}return d}
 function icPlan(){const tot=num(IC.total),pre=num(IC.pre),n=Math.max(1,Math.min(36,parseInt(toEn(IC.n),10)||1)),rest=tot-pre,first=parseJ(IC.first||'');if(!tot||rest<=0||!first)return {rows:[],rest,n};
@@ -75,9 +76,9 @@ function icRead(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','
 function icRefresh(){icRead();const P=icPlan();$('icPrev').innerHTML=icPrev(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${fa(P.rows.length||0)} چک`}
 /* icGo: id1 version (replaced the base): every cheque needs a number and the bank is required; a cheque counts as recorded only when the server wrote it */
 async function icGo(t) { icRead(); const P = icPlan(), m = $('icMsg'); if (!P.rows.length) return; const miss = P.rows.map((r, i) => (IC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; return } if (!String(IC.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return }
-  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, IC.nos), N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(fa).join('، ')} از قبل در پرونده بود` : '';
-  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[i] || '', bank: IC.bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
-    toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); IC = { open: false, total: '', pre: '', n: '6', gap: 1, first: '', bank: '', part: IC.part }; refreshFile(); pollQ(true) }
+  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, IC.nos), { id } = PF, { part, bank } = IC /* another file may be opened while the cheques are sent */, N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(fa).join('، ')} از قبل در پرونده بود` : '';
+  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id, pay: { kind: 'chq', part, amount: r.amount, due: r.due, no: nos[i] || '', bank: bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
+    toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); if (PF && PF.id === id) IC = icBlank(part); refreshFile(); pollQ(true) }
   catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${fa(ok)} چک ثبت شد؛ ` : '') + (old.length ? was() + '؛ ' : '') + `چک ${fa(i + 1)}${i + 1 < N ? ' تا ' + fa(N) : ''} ثبت نشد: ` + e.message; t.disabled = false; if (ok) refreshFile() } }
 document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);icRefresh()});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('instc'))IC.open=e.target.open},true);
