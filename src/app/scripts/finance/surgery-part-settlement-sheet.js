@@ -11,7 +11,7 @@ async function openSurgeryPartSettlementSheet() { if (!PC || !PC._o || !$('pl11P
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (ROLE === 'staff' || ROLE === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!PC || PC.id !== id) return }
   PC.m52 = inf; const o = PC._o, snap = PC.m52r;
-  if (inf && inf.on && !o.m52 && snap) { let S = 0; try { S = chqFor(snap).S || 0 } catch (e) { } o.m52 = 1; o.chq = (o.chq || []).filter(c => c.part !== 's'); o.cashS = Math.max(0, S - (Number(inf.amt) || 0)); o.cash = o.cashS + (o.cashP || 0) }
+  if (inf && inf.on && !o.m52 && snap) { let S = 0; try { S = chqFor(snap).S || 0 } catch (e) { } o.m52 = 1; o.chq = (o.chq || []).filter(c => c.part !== 's'); o.cashS = Math.max(0, S - (Number(inf.amt) || 0)); o.cash = o.cashS + (o.cashP || 0); if (o.need) o.need.s = o.cashS }
   const cq = PC.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), rs = partCashLeft('s') + (cq.s ? 0 : sum('s'));
   selectPaymentPart(rs > 0 ? 's' : 'p'); renderSurgeryPartSettlementChips() }
 function renderSurgeryPartSettlementChips() { const box = $('m50Pm'), inf = PC && PC.m52, snap = PC && PC.m52r; if (!box || !inf || !snap || (snap.pay || {}).m50o) return; const c = box.querySelector('.chips'), n = $('m50PmN'); if (!c) return;
