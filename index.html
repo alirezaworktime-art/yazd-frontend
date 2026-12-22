@@ -14862,8 +14862,8 @@ try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: '
    connection is back — same operation id, so it is never recorded twice; (2) a patient left in the surgery cartable from an earlier day is shown to
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 (function(){
-const K='implantSgQ',NET=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
-let Q=[];try{Q=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){Q=[]}if(!Array.isArray(Q))Q=[];
+const K='implantSgQ',BUSY=/^هنوز در حال انجام است/,NET=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
+let Q=[];try{Q=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){Q=[]}if(!Array.isArray(Q))Q=[];Q.forEach(o=>{if(o&&BUSY.test(o.err||''))delete o.err});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(Q));return true}catch(e){return false}};
 let RUN=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
@@ -14891,7 +14891,7 @@ async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
     try{await _a('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
       try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQ(true)}catch(e){}}
-    catch(e){const m=(e&&e.message)||'خطا';if(NET.test(m)){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
+    catch(e){const m=(e&&e.message)||'خطا';if(NET.test(m)||BUSY.test(m)/* an attempt cut off by a server stop: free again after a minute */){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
   finally{RUN=false;bar()}}
 function detail(o){const s=(o.p&&o.p.session)||{},L=[];
   L.push('بیمار: '+(o.name||'—'));L.push('جلسه‌ی '+fa(s.n||0)+' · '+(s.jalali||'')+' · جراح: '+(s.by||'—')+(s.asst?' · دستیار: '+s.asst:''));
