@@ -35,7 +35,5 @@ function f6Confirm(msg){return new Promise(res=>{const s=fxSheet('f6LabSheet',`<
 async function api__5(action,payload={},opt={}){try{return await api__4(action,payload,opt)}catch(e){const m=/^F6LAB\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
   if(!(await f6Confirm(m[2])))throw new Error('تحویل ثبت نشد؛ کار لابراتوار هنوز باز است.');return await api__4(action,Object.assign({},payload||{},{labAck:1}),opt)}}
 
-/* fix6a: the order form is pre-filled with the next piece after a test is decided (the first order after an impression is still picked by the doctor) */
-function loInit__2(j){const r=loInit__1.apply(this,arguments);try{const pr=(j&&j.pros)||{};if(LO&&!LO.for&&pr.stage==='lab'&&pr.after&&LFOR[pr.after])LO.for=pr.after}catch(e){}return r}
-
+/* the result of a test sets the purpose of the lab order: the next piece, or the same one again */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5r]');if(!t||typeof L5==='undefined'||!L5||!LO||!PF||!PF.j)return;setTimeout(()=>{try{const pr=PF.j.pros||{};let f='';if(t.dataset.l5r==='ok'){const n=pr2Next(pr2T(pr),pr.stage);f=n&&n.st==='lab'&&LFOR[n.for]?n.for:''}else if(t.dataset.l5r==='redo'&&LFOR[pr.stage])f=pr.stage;if(f&&LO.for!==f){LO.for=f;renderFile()}}catch(x){}},0)});

@@ -19,7 +19,7 @@ function prosthesisStepTypeBlockHtml(){try{if(L5&&L5.work==='deliv2')L5.redo=fal
   return h}
 const pk4Ex=s=>[s.pt&&Object.keys(s.pt).length?pk4Roles(s.pt):'',s.redo?(s.re2?'بار دوم به بعد':'مجدد (رایگان)'):'',s.cem?'چسب '+(PK4_CEM[s.cem]||s.cem):'',s.amt?'مبلغ '+fa(s.amt)+' تومان':''].filter(Boolean).join(' · ');
 function previousProsthesisSessionsHtml(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&pk4Ex(s)?`<div class="meta pk4x">${esc(pk4Ex(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
-function renderProsthesisSession__2(){const r=renderProsthesisSession__1.apply(this,arguments);try{if(!L5)return r;if(!L5.pk4)resetProsthesisSessionStep();const w=document.querySelector('#pfBody .l5work');if(!w)return r;const ch=w.querySelector('.chips');if(ch&&!w.querySelector('.pk4b'))ch.insertAdjacentHTML('afterend',prosthesisStepTypeBlockHtml());if(!document.querySelector('#pfBody .pk4h')){const pv=previousProsthesisSessionsHtml(PF.j);if(pv)w.insertAdjacentHTML('beforebegin',pv)}}catch(e){}return r}
+function addStepTypeToProsthesisSession(){if(!L5)return;if(!L5.pk4)resetProsthesisSessionStep();const w=document.querySelector('#pfBody .l5work');if(!w)return;const ch=w.querySelector('.chips');if(ch&&!w.querySelector('.pk4b'))ch.insertAdjacentHTML('afterend',prosthesisStepTypeBlockHtml());if(!document.querySelector('#pfBody .pk4h')){const pv=previousProsthesisSessionsHtml(PF.j);if(pv)w.insertAdjacentHTML('beforebegin',pv)}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk4t],[data-pk4redo],[data-pk4cem]');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();readProsthesisSessionForm();
   if(t.dataset.pk4t){const k=t.dataset.pk4t,r=L5.pt[k]||'';if(!r)L5.pt[k]='a';else if(r==='a')L5.pt[k]='p';else delete L5.pt[k]}
@@ -28,10 +28,10 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 document.addEventListener('input',e=>{const i=e.target;if(!i||i.id!=='pk4_amt'||!L5)return;const v=fmtInput(i.value);if(v!==i.value)i.value=v;L5.amt=pk4N(i.value)||''},true);
 /* a new work type: the redo / cement choices start over (teeth stay) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5w]');if(!t||!L5||!PF||PF.sess!==L5)return;L5.redo=false;L5.cem='';L5.amt='';setTimeout(()=>{try{if(L5&&PF&&PF.sess===L5)renderFile()}catch(x){}},0)},true);});
-/* checks + the extra fields go with the session */
-async function submitProsthesisSession__5(withLab,b){try{readProsthesisSessionForm();const s=L5,m=$('l5Msg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
+/* the teeth and the cement of the step are needed; the teeth marked here also become the tooth map of the lab order */
+function checkProsthesisStepFields(withLab){try{readProsthesisSessionForm();const s=L5,m=$('l5Msg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'});return false};
   if(s&&s.work){if(PK4_TEETH[s.work]&&!Object.keys(s.pt||{}).length)return err('دندان‌های پایه / پونتیک این جلسه را روی شکل بزنید.');if(s.work==='cem'&&!s.cem)return err('نوع چسب را انتخاب کنید (Kerr / GC / PC).');
-    if(withLab&&PF&&PF.j&&PF.j.pros&&!l4HasA(PF.j)&&Object.values(s.pt||{}).includes('a'))PF.j.pros.map=Object.assign({},s.pt)}}catch(e){}return submitProsthesisSession__4.apply(this,arguments)}
+    if(withLab&&PF&&PF.j&&PF.j.pros&&!l4HasA(PF.j)&&Object.values(s.pt||{}).includes('a'))PF.j.pros.map=Object.assign({},s.pt)}}catch(e){}return true}
 
 function api__27(action,payload){try{if(action==='prosSess'&&payload&&L5&&PF&&PF.sess===L5){payload.ty=L5.work;payload.pt=Object.assign({},L5.pt||{});payload.redo=!!L5.redo&&!!PK4_TEETH[L5.work];payload.cem=L5.work==='cem'?L5.cem:'';payload.amt=L5.redo?0:(pk4N(L5.amt)||'')}}catch(e){}return api__26.apply(this,arguments)}
 

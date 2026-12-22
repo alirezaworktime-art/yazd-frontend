@@ -27,20 +27,13 @@ function fillLabOrderAccountSelect() { const r = fillLabOrderAccountSelectBase.a
     const old = s.onchange; s.onchange = function () { const x = old ? old.apply(this, arguments) : undefined; renderLabClinicDoctorSelect(); return x };
     const h = $('l8acH'); if (h) h.hidden = true; renderLabClinicDoctorSelect() } } catch (e) { console.error('lab15 new order', e) } return r }
 
-/* ===== work-order sheet: «ایمپلنت» (one) and «روکش ایمپلنت» Type + material are required ===== */
-function workOrderSheetHtml(){let h=workOrderSheetHtml__3.apply(this,arguments);const st='';/* lab15 #6: no required marks */
-  h=h.replace('<div class="h9box"><span class="h9bl">ایمپلنت :</span>',`<div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : ${st}<small class="l8rq">یک گزینه</small></span>`)
-    .replace('<div class="h9box h9ic"><span class="h9bl">روکش ایمپلنت :</span>',`<div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : ${st}</span>`)
-    .replace('<b dir="ltr">Type</b>',`<b dir="ltr">Type</b>${st}`).replace('<b dir="ltr">material</b>',`<b dir="ltr">material</b>${st}`);return h}
+/* ===== work-order sheet: only one «ایمپلنت» option; nothing in it is required ===== */
 
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
 function missingLabWorkOrderFields(H){return [];/* lab15 #6: nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
 function labWorkOrderMissingMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
 function markMissingLabWorkOrderFields(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function checkLabWorkOrderComplete(msgId){try{if(typeof readWorkOrderFields==='function')readWorkOrderFields()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=missingLabWorkOrderFields(H);if(!m.length)return true;markMissingLabWorkOrderFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=labWorkOrderMissingMessage(m)}else alertMsg(labWorkOrderMissingMessage(m));return false}
-async function loSend__7(t){if(LO&&LO.h9&&!checkLabWorkOrderComplete('loMsg'))return;return loSend__6.apply(this,arguments)}
-
-async function submitProsthesisSession__4(withLab,b){if(withLab&&LO&&LO.h9&&!checkLabWorkOrderComplete('l5Msg'))return;return submitProsthesisSession__3.apply(this,arguments)}
 
 function api__11(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&LO&&LO.h9){const H=LO.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
   if(action==='lab4New'&&body&&typeof L4N!=='undefined'&&L4N&&L4N.box&&body.box===undefined)body.box=L4N.box}catch(e){}return api__10.apply(this,arguments)}

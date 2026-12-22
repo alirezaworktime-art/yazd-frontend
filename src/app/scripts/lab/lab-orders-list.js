@@ -15,7 +15,7 @@ function labPerToothBrandHtml(H){const b=(H.base||[]).filter(l6IsT);if(b.length<
   return `<div class="h6tb"><label class="chk"><input type="checkbox" id="h6TbOn"${H.tbOn?' checked':''}> برند جدا برای هر دندان</label><div class="h6tbl" id="h6Tbl"${H.tbOn?'':' hidden'}>${b.map(k=>`<label><span dir="ltr">${l6Fdi(k)}</span><input data-h6tb="${k}" list="h6Brands" value="${l6Esc(H.tb[k]||'')}" placeholder="برند"></label>`).join('')}</div><datalist id="h6Brands">${l6BrandList().map(x=>`<option value="${l6Esc(x)}">`).join('')}</datalist></div>`}
 function labOrderExtraData(H){const o={tbrand:{},txt:String((H&&H.txt)||'').trim()};if(!H)return o;const b=(H.base||[]).filter(l6IsT);
   if(H.tbOn&&b.length>1)b.forEach(k=>{const v=String((H.tb||{})[k]||'').trim();if(v)o.tbrand[k]=v});return o}
-function workOrderSheetHtml__2(j){let h=workOrderSheetHtml__1.apply(this,arguments);const H=LO&&LO.h9;if(!H)return h;
+function addTypedNotesAndToothBrands(h,H){
   h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',labPerToothBrandHtml(H)+'<div class="h9notes')}
 

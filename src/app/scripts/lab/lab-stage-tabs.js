@@ -116,9 +116,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l4m){readNewLabOrderInputs();L4N.mode=t.dataset.l4m;renderNewLabOrderForm();return}
   if(t.dataset.l4pick!==undefined){const p=L4N.res[Number(t.dataset.l4pick)];if(p)pickNewLabOrderPatient(p);return}
   if(t.hasAttribute('data-l4unpick')){L4N.pid='';L4N.res=[];L4N.pq='';LO.h9.name='';LO.h9.age='';LO.h9.base=[];LO.h9.pon=[];renderNewLabOrderForm(true);return}});
-/* the prosthesis doctor must pick the stage */
-function loInit__1(){const r=loInit__0.apply(this,arguments);try{if(LO)LO.for=''}catch(e){}return r}
 
-async function loSend__6(t){if(LO&&!LFOR[LO.for]){const m=$('loMsg');if(m){m.className='msg err';m.textContent='«ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.'}return}return loSend__5.apply(this,arguments)}
-
-async function submitProsthesisSession__3(withLab,b){if(withLab&&LO&&!LFOR[LO.for]){const m=$('l5Msg');if(m){m.className='msg err';m.textContent='در برگه‌ی دستورکار «ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.';m.scrollIntoView({block:'center'})}return}return submitProsthesisSession__2.apply(this,arguments)}
