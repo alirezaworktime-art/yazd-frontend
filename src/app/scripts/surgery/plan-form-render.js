@@ -152,7 +152,7 @@ function renderForm(){
   document.getElementById('totalsCard').hidden=textOnly;
   if(!F.h.doc||F.h.doc==='دکتر سید مجتبی علویکیا')F.h.doc=MAIN_DOC;HDOC_O=F.h.doc!==MAIN_DOC;
   document.querySelectorAll('[data-h]').forEach(i=>i.value=F.h[i.dataset.h]||'');hdocSync();try{pSumRender()}catch(e){}
-  ['n1','m2','n3','cs','cp','disc','cash','chq1'].forEach(k=>document.getElementById('p_'+k).value=F.pay[k]||'');
+  ['n1','m2','n3','cs','cp','disc','cash','chq1'].forEach(k=>{const i=document.getElementById('p_'+k);i.value=F.pay[k]||'';if(i.dataset.fx7bad==='1')fx7Mark(i,false)});
   const en=document.getElementById('editNote');
   if(F.status==='confirmed'||F.status==='modified'){en.hidden=false;en.textContent=`این فرم در ${F.jalali||''} ثبت شده است. اگر چیزی را عوض کنید و دوباره «ثبت نهایی» بزنید، PDF تازه ساخته و دوباره ایمیل می‌شود.`}else en.hidden=true;
   document.getElementById('confirmBtn').textContent=ROLE==='doctor'?'ارسال به مشاور':ROLE==='consultant'&&CF_ON&&!(F.status==='confirmed'||F.status==='modified')?'نتیجه‌ی مشاوره':(F.status==='confirmed'||F.status==='modified')?'تأیید ویرایش و دانلود PDF':'تأیید نهایی و دانلود PDF';
