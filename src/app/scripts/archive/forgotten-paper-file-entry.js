@@ -50,7 +50,7 @@ function arcRender(){const A=FXA,docs=arcDocs();
     box.concat([v,$('fx2VAdd'),$('fx2Sum')]).forEach(el=>{if(el&&el.tagName!=='DATALIST')el.hidden=true})}const hh=i&&i.querySelector('h2');if(hh)hh.textContent='وضعیت پرونده'}}catch(e){}
   arcUncPrice().then(arcCostUpd);arcCostUpd()}
 
-function renderImps__1(){const r=renderImps__0.apply(this,arguments);if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}return r}
+function hideEmptyImplantCardOfPaperFile(){if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}}
 
 /* fixtures the All on X / overdenture count asks for in jaw j of sections S */
 const arcAsk=o=>typeof uxAsk==='function'?uxAsk(o):Promise.resolve(window.confirm(o.msg||o.title));

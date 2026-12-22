@@ -11,16 +11,13 @@ const SK_surgerySheetSutureGuide=id=>'implantSurgSut:'+id;
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
   if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT_surgerySheetSutureGuide).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT_surgerySheetSutureGuide[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
   w.hidden=!!SURG.arc;w.querySelectorAll('[data-m45sut]').forEach(b=>b.setAttribute('aria-pressed',String(SURG.sut===b.dataset.m45sut)))}
-function openSurg__9(x){const r=openSurg__8.apply(this,arguments);try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK_surgerySheetSutureGuide(SURG.id))||'null');if(d&&SUT_surgerySheetSutureGuide[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}return r}
-
-function renderSurg__4(){const r=renderSurg__3.apply(this,arguments);try{sutUI()}catch(e){}return r}
+function restoreSutureChoice(){try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK_surgerySheetSutureGuide(SURG.id))||'null');if(d&&SUT_surgerySheetSutureGuide[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}}
 
 /* ---- (2) surgical guide ---- */
 const gdRow=()=>((SURG&&SURG.oth)||[]).find(o=>String(o.t||'').trim().startsWith(GT_surgerySheetSutureGuide))||null;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
 const gdTar=()=>{try{return num((((SET&&SET.prices)||{}).arc_sgd||{}).price)}catch(e){return 0}};
 function gdChip(){try{if(!SURG||SURG.arc)return;const B=$('sgPick2');if(!B)return;B.querySelectorAll('[data-m45gd]').forEach(e=>e.remove());const on=!!gdRow(),o=B.querySelector('[data-m31oth]'),h=`<button type="button" class="chip sgc${on?' marked':''}" data-m45gd="1" aria-pressed="${on}">${GT_surgerySheetSutureGuide}${on?' ✓':''}</button>`;if(o)o.insertAdjacentHTML('beforebegin',h);else B.insertAdjacentHTML('beforeend',h)}catch(e){}}
-function renderPick__3(){const r=renderPick__2.apply(this,arguments);gdChip();return r}
 
 let GD_surgerySheetSutureGuide={j:'U',amt:''};
 function gdDraw(){const s=mkSheet('m45Gd',`<h3>${GT_surgerySheetSutureGuide}</h3><p class="note">فکی که گاید برایش ساخته شد را انتخاب کنید. این ردیف در «سایر درمان‌ها»ی همین جلسه نوشته می‌شود.</p>
@@ -34,9 +31,9 @@ function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().st
 /* ---- (3) the same tooth again ---- */
 function dups(){const had={};(SURG.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
   return Object.keys(SURG.imp||{}).filter(k=>isTooth(k)&&had[k]&&(SURG.imp[k]||{}).b&&!['redo','fail'].includes((SURG.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}
-function surgSave__2(t){try{if(SURG&&!SURG.arc){const D=dups(),key=D.map(d=>d.k).sort().join();
-    if(D.length&&SURG.m45ack!==key){uxAsk({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+fa(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&SURG){SURG.m45ack=key;surgSave(t)}});return}}}catch(e){console.error('m45a dup',e)}
-  const r=surgSave__1.apply(this,arguments);try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){if(SUT_surgerySheetSutureGuide[SURG.sut]){SGP.ses.sut=SURG.sut;const b=$('srBody');if(b&&!b.querySelector('.m45r'))b.insertAdjacentHTML('beforeend',`<p class="m45r" style="margin:6px 0 0"><b>بخیه:</b> ${SUT_surgerySheetSutureGuide[SURG.sut]}</p>`)}else delete SGP.ses.sut}}catch(e){}return r}
+function askAboutRepeatedImplant(t){try{if(SURG&&!SURG.arc){const D=dups(),key=D.map(d=>d.k).sort().join();
+    if(D.length&&SURG.m45ack!==key){uxAsk({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+fa(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&SURG){SURG.m45ack=key;surgSave(t)}});return true}}}catch(e){console.error('m45a dup',e)}return false}
+function addSutureToReview(){try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){if(SUT_surgerySheetSutureGuide[SURG.sut]){SGP.ses.sut=SURG.sut;const b=$('srBody');if(b&&!b.querySelector('.m45r'))b.insertAdjacentHTML('beforeend',`<p class="m45r" style="margin:6px 0 0"><b>بخیه:</b> ${SUT_surgerySheetSutureGuide[SURG.sut]}</p>`)}else delete SGP.ses.sut}}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
   if(d.m45sut){SURG.sut=SURG.sut===d.m45sut?'':d.m45sut;SURG.dirty=true;try{if(SURG.sut)localStorage.setItem(SK_surgerySheetSutureGuide(SURG.id),JSON.stringify({d:jalali(new Date()).slash,sut:SURG.sut}));else localStorage.removeItem(SK_surgerySheetSutureGuide(SURG.id))}catch(x){}

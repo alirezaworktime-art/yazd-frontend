@@ -62,7 +62,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* (10) uncover 2–7 months; default 3, Korean 4 until the assistant picks one */
 const pl9G = m => { if (!m) return ''; if (m.g) return m.g; const c = (SET.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };
 function paintUncoveringButtons() { document.querySelectorAll('[data-unc]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.unc) === Number(SURG && SURG.unc)))) }
-function renderImps__2() { const r = renderImps__1.apply(this, arguments); try { if (SURG && !SURG.arc && !SURG.pl9um) { const ko = Object.values(SURG.imp || {}).some(m => m && m.ht === 'cover' && pl9G(m) === 'ko'); SURG.unc = ko ? 4 : 3; paintUncoveringButtons() } } catch (e) { } return r }
+function setDefaultUncoveringMonths(){try { if (SURG && !SURG.arc && !SURG.pl9um) { const ko = Object.values(SURG.imp || {}).some(m => m && m.ht === 'cover' && pl9G(m) === 'ko'); SURG.unc = ko ? 4 : 3; paintUncoveringButtons() } } catch (e) { }}
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-unc]'); if (t && SURG) SURG.pl9um = true }, true);
 /* (4) payment: «نقد کامل» (amount, method, cash discount) or «اقساط» (cash % and cheques per part); (6) what was received today: deposit or treatment cash */

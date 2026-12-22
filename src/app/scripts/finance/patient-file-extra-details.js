@@ -56,8 +56,8 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
 /* the extra fields are not used any more (owner): their buttons and sheets are taken away wherever they are still on the page */
 function mountExtraDetailsButtons() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
 
-function openSurg__12() { const r = openSurg__11.apply(this, arguments); try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
-  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r }
+function refreshSurgeryExtraDetails(){try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
+  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { }}
 
 /* a follow-up call asks for its result; the answer refreshes a file the server opened again */
 function askFollowUpCallResult(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];

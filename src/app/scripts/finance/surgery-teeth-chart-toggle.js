@@ -31,6 +31,6 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 function addProsthesisSessionDoctor(act, body) { try { if (act === 'prosSess' && body && $('m10Doc')) { const d = pickProsthesisDoctor(); if (d) body.by = d } } catch (e) { } }
 
 /* 6 */
-function openSurg__6() { const r = openSurg__5.apply(this, arguments); try { if (SURG && !SURG.arc) { let ch = 0; SECTIONS.filter(x => x.pros).forEach(x => { const s = SURG.s && SURG.s[x.id]; if (!s) return;
+function clearProsthesisMarksOfSurgery(){try { if (SURG && !SURG.arc) { let ch = 0; SECTIONS.filter(x => x.pros).forEach(x => { const s = SURG.s && SURG.s[x.id]; if (!s) return;
   ['sel', 'isel'].forEach(f => { if (s[f] && typeof s[f] === 'object') Object.keys(s[f]).forEach(k => { if (s[f][k]) { s[f][k] = false; ch = 1 } }) }); if (s.jc) { if (s.jc.U || s.jc.L) ch = 1; s.jc = { U: '', L: '' } } if (s.cnt) { s.cnt = ''; ch = 1 }
-  if (SURG.need) delete SURG.need[x.id]; if (SURG.openSecs) SURG.openSecs.delete(x.id) }); if (ch) renderSurg() } } catch (e) { } return r }
+  if (SURG.need) delete SURG.need[x.id]; if (SURG.openSecs) SURG.openSecs.delete(x.id) }); if (ch) renderSurg() } } catch (e) { }}

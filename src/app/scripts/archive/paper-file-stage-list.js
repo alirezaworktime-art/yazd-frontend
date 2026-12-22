@@ -3,10 +3,10 @@ const A7_ST=[['sut','منتظر کشیدن بخیه'],['unc','منتظر آنک�
 const A7_TYPE={jig:'aox',bite:'ovd'};
 /* the type is chosen for the stage (jig → All-on-X, bite → overdenture, else single/bridge) so the server's path check passes */
 /* reopen restores the saved open-flag and stage (arc6 reset them to closed / imprw on every open) */
-function a6From__3(j){const r=a6From__2.apply(this,arguments);try{const a=(j&&j.data&&j.data.arc)||{};if(a.v6){if(a.open!==undefined)r.open=!!a.open;if(a.stage&&A7_ST.some(x=>x[0]===a.stage))r.stage=a.stage}r.type=A7_TYPE[r.stage]||'fix'}catch(e){}return r}
+function restoreOpenFlagAndStage(r,j){try{const a=(j&&j.data&&j.data.arc)||{};if(a.v6){if(a.open!==undefined)r.open=!!a.open;if(a.stage&&A7_ST.some(x=>x[0]===a.stage))r.stage=a.stage}r.type=A7_TYPE[r.stage]||'fix'}catch(e){}}
 
 __onReady(()=>{document.addEventListener('change',e=>{const i=e.target;if(i&&i.id==='a6Stage'&&A6){A6.type=A7_TYPE[i.value]||'fix'}},true);});
-function a6Save__3(){try{if(A6)A6.type=A7_TYPE[A6.stage]||'fix'}catch(e){}return a6Save__2.apply(this,arguments)}
+function setProsthesisTypeFromStage(){try{if(A6)A6.type=A7_TYPE[A6.stage]||'fix'}catch(e){}}
 
 /* archive row: paper file → paper editor */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('button[data-open][data-a7arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();

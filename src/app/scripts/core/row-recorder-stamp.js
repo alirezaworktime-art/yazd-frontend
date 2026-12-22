@@ -8,6 +8,6 @@ function wrT(w){w=wrP(w);if(!w)return '';return wrN(w)+(w.k==='r'&&w.c?' · اع
 function wrBy(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+' · ثبت: '+n}
 /* the same for cards and lists that showed nothing when nobody was written (old rows: exactly the old text) */
 function wrB(by,w){return wrN(w)?wrBy(by,w):(by||'')}
-/* PDF tables: a cell may carry a second line («\n»: the recorder under the performer / note). A table with no such cell is the old impTable,
-   untouched; otherwise the same drawing, each line of a two-line cell at a smaller size, fitted to its column. */
+/* PDF tables: a cell may carry a second line («\n»: the recorder under the performer / note). impTable draws each line of
+   such a cell at a smaller size, fitted to its column. */
 function wrBy2(by,w){const n=wrN(w),b=String(by||'').trim();if(!n)return b||'—';if(!b||b==='—')return 'ثبت: '+n;if(b===n||(wrP(w).k==='u'&&b===wrP(w).n))return b;return b+'\nثبت: '+n}

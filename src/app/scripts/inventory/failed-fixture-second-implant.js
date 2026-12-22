@@ -4,10 +4,10 @@
    counts a tooth that is in two rows twice). ---------- */
 
 const same=(a,b)=>a.day===b.day&&a.doc===b.doc;
-/* the row that holds the fixture placed after the failed one of row l, tooth t */
-const comp=(l,t)=>(A6&&A6.lines||[]).find(x=>x!==l&&x.k==='imp'&&same(x,l)&&!(+x.ri>0)&&((x.teeth||[]).includes(t)||x.m44of===t+'|'+l.id)&&!(((x.imp||{})[t]||{}).f))||null;
+/* the row that holds the fixture placed after the failed one of row l, tooth t (lines: the rows to look in, default all rows of the form) */
+const comp=(l,t,lines)=>(lines||A6&&A6.lines||[]).find(x=>x!==l&&x.k==='imp'&&same(x,l)&&!(+x.ri>0)&&((x.teeth||[]).includes(t)||x.m44of===t+'|'+l.id)&&!(((x.imp||{})[t]||{}).f))||null;
 /* teeth of row l that are the second fixture of a failed tooth in another row */
-const twins=l=>(l.teeth||[]).filter(t=>!(((l.imp||{})[t]||{}).f)&&(A6.lines||[]).some(x=>x!==l&&x.k==='imp'&&same(x,l)&&(((x.imp||{})[t]||{}).f)));
+const twins=(l,lines)=>(l.teeth||[]).filter(t=>!(((l.imp||{})[t]||{}).f)&&(lines||A6.lines||[]).some(x=>x!==l&&x.k==='imp'&&same(x,l)&&(((x.imp||{})[t]||{}).f)));
 function showSecondFixtureChoice(l,t){try{if(ARB.p&&l&&l.k==='imp'){ARB.p.m44=!!(m3F(l,t)&&comp(l,t));ARB.p.m44l=1;arbDraw()}}catch(e){console.error('m44b open',e)}}
 
 const pick_failedFixtureSecondImplant=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-m44b],[data-m3f]');if(!b||!ARB.p)return false;
@@ -23,8 +23,9 @@ function finishSecondFixture({P,l,saved}){
         if(l.fp==null||l.fp==='')l.fp=0;   /* the failed fixture is not charged unless a tariff is typed */
         A6.dirty=true;arbRe();arbOpen(c,P.t);const h=$('arbSh')&&$('arbSh').querySelector('h3');if(h)h.textContent='فیکسچر دوم — '+h.textContent}catch(e){console.error('m44b second',e)}},0)}}catch(e){console.error('m44b close',e)}}
 
-function a6Line(l){let h=a6Line__15.apply(this,arguments);try{if(l&&l.k==='imp'&&A6){const T=twins(l);
+/* the second fixture of a failed tooth is named in both sessions; the hidden implant lines of All on X / overdenture do not count */
+function markSecondFixture(h,l){try{if(l&&l.k==='imp'&&A6){const own=A6.lines.filter(x=>!x.ax),T=twins(l,own);
     if(T.length)h=h.replace('<div class="a6g2">',`<p class="note m44bn">فیکسچر دوم پس از «فیل اولیه»: ${esc(toothTxt(T))} — فیکسچرِ فیل‌شده در جلسه‌ی دیگرِ همین تاریخ ثبت است.</p><div class="a6g2">`);
-    (l.teeth||[]).filter(t=>m3F(l,t)&&comp(l,t)).forEach(t=>{h=h.replace(new RegExp(`(<button type="button" class="arbc[^"]*" data-arbt="${t}" data-l="${l.id}">[\\s\\S]*?)</button>`),'$1 <i class="m3f">+ فیکسچر دوم</i></button>')})}}catch(e){}return h}
+    (l.teeth||[]).filter(t=>m3F(l,t)&&comp(l,t,own)).forEach(t=>{h=h.replace(new RegExp(`(<button type="button" class="arbc[^"]*" data-arbt="${t}" data-l="${l.id}">[\\s\\S]*?)</button>`),'$1 <i class="m3f">+ فیکسچر دوم</i></button>')})}}catch(e){}return h}
 
 window.m44b={comp,twins};

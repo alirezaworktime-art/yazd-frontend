@@ -25,4 +25,4 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.
 /* patient file head + surgery-day meta */
 function addSurgicalGuideRow(){const h=fromDoc(PF.id,PF.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}
 
-function openSurg__4(x){const r=openSurg__3.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=surgicalGuideText(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}
+function showGuideInSurgeryHeader(x){try{const h=((x&&x.data)||{}).h||{},t=surgicalGuideText(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}}

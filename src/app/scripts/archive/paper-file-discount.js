@@ -23,7 +23,7 @@ function a8LineHTML(l) {
   if (!a6Money0()) return ''; const ds = l.ds || {}, r = a8Line(l);
   return `<div class="a8ds" data-a8l="${l.id}">${A8_K.map(([k, lb]) => { const p = ds[k] || { m: 'a', v: '' }; return `<div class="a8r"><span>${lb}</span><div class="seg" role="group"><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="p" aria-pressed="${p.m === 'p'}">درصد</button><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="a" aria-pressed="${p.m !== 'p'}">مبلغ</button></div><input data-a8v="${k}" data-l="${l.id}" inputmode="numeric" value="${esc(p.v === '' || p.v == null ? '' : p.m === 'p' ? faD(String(p.v)) : fmtInput(String(p.v)))}" placeholder="${p.m === 'p' ? '٪' : 'تومان'}" aria-label="${lb}"><b data-a8o="${k}-${l.id}">${fa(r[k])}</b></div>` }).join('')}<div class="a8r a8net"><span>پس از تخفیف</span><b data-a8o="n-${l.id}">${fa(r.base - r.t)}</b></div></div>`
 }
-function a6Line__2(l) { let h = a6Line__1.apply(this, arguments); try { const blk = a8LineHTML(l); if (blk) { const i = h.lastIndexOf('</div>'); h = h.slice(0, i) + blk + h.slice(i) } } catch (e) { } return h }
+function addLineDiscountBox(h, l) { try { const blk = a8LineHTML(l); if (blk) { const i = h.lastIndexOf('</div>'); h = h.slice(0, i) + blk + h.slice(i) } } catch (e) { } return h }
 
 function a8Paint(lid) { const l = A6 && A6.lines.find(x => x.id === lid); if (!l) return; const r = a8Line(l); [['c', r.c], ['d', r.d], ['t', r.t], ['n', r.base - r.t]].forEach(([k, v]) => { const b = document.querySelector(`[data-a8o="${k}-${CSS.escape(lid)}"]`); if (b) b.textContent = fa(v) }); try { a6MoneyUpd() } catch (e) { } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a8m]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.ds = l.ds || {}; const k = t.dataset.a8m; l.ds[k] = { m: t.dataset.m, v: '' }; A6.dirty = true; t.closest('.seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = t.closest('.a8r').querySelector('input'); if (i) { i.value = ''; i.placeholder = t.dataset.m === 'p' ? '٪' : 'تومان'; i.focus() } a8Paint(l.id) }, true);
@@ -31,8 +31,8 @@ document.addEventListener('input', e => { const i = e.target; if (!i || !i.datas
 /* the per-line discount goes with the save; the file-level discount is their sum */
 function addPaperFileLineDiscounts(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { a8Sync(); const by = {}; A6.lines.forEach(l => by[l.id] = l.ds); (payload.arc.lines || []).forEach(x => { const base = String(x.id || '').replace(/-(ir|ko|it|sw|rt)$/, ''); if (by[base] && !x.ds) x.ds = by[base] }); if (a8Any()) payload.arc.disc = { c: { m: 'a', v: A6.disc.c.v }, d: { m: 'a', v: A6.disc.d.v } } } } catch (e) { } }
 
-/* (3) no «پزشک پرونده»: the file doctor is the doctor of the first treatment */
-function a6Save__4() { try { if (A6) { const f = A6.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)))[0]; A6.doc = (f && f.doc) || A6.doc || '' } } catch (e) { } return a6Save__3.apply(this, arguments) }
+/* no «پزشک پرونده»: the file doctor is the doctor of the first treatment */
+function takeFileDoctorFromFirstTreatment() { try { if (A6) { const f = A6.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)))[0]; A6.doc = (f && f.doc) || A6.doc || '' } } catch (e) { } }
 
 /* (2) Enter moves to the next field (textarea keeps Enter; buttons and selects keep their own Enter) */
 __onReady(()=>{document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing) return; const t = e.target, R = document.getElementById('a6Root'); if (!R || !t || !R.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])')) return;
