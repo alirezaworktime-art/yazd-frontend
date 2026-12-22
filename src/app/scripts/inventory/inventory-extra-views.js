@@ -51,7 +51,7 @@ function i3KitOutForm(kid){const K=INV.i3kits||[],k=K.find(x=>x.id===kid)||K[0];
   <p class="note">چک‌لیست تحویل (تعداد موجود در کیت):</p><div id="i3koChk">${i3ChkHTML(k.parts,null)}</div>`,'i3KoOk','ثبت تحویل')}
 const i3ChkHTML=(parts,had)=>`<table class="tbl"><tbody>${parts.map(p=>{const h=had?had[p.name]:p.n;return `<tr><td>${esc(p.name)}</td><td><input data-i3chk="${esc(p.name)}" inputmode="numeric" value="${fa(h===undefined?p.n:h)}" style="width:60px"> از ${fa(h===undefined?p.n:h)}</td></tr>`}).join('')}</tbody></table>`;
 function i3KitInForm(oid){i3('kits').then(j=>{const o=j.open.find(x=>x.id===oid);if(!o)return toast('تحویل باز پیدا نشد.',1);const k=j.kits.find(x=>x.id===o.kit);
-  i3Sheet('i3KiSheet','برگشت کیت · '+k.name,`<p class="note">نزد <b>${esc(o.asst)}</b> از ${esc(jDay(o.day))}${o.pname?' · '+esc(o.pname):''}. تعداد برگشتی هر قطعه را بنویسید؛ کمتر از تحویل = گم‌شده به نام دستیار.</p><div id="i3kiChk">${i3ChkHTML(k.parts,o.chk)}</div><label class="f full">توضیح<input id="i3ki_note"></label>`,'i3KiOk','ثبت برگشت');$('i3KiOk').dataset.id=o.id})}
+  i3Sheet('i3KiSheet','برگشت کیت · '+k.name,`<p class="note">نزد <b>${esc(o.asst)}</b> از ${esc(jDay(o.day))}${o.pname?' · '+esc(o.pname):''}. تعداد برگشتی هر قطعه را بنویسید؛ کمتر از تحویل = گم‌شده به نام دستیار.</p><div id="i3kiChk">${i3ChkHTML(Object.keys(o.chk).map(n=>({name:n,n:o.chk[n]})),o.chk)}</div><label class="f full">توضیح<input id="i3ki_note"></label>`,'i3KiOk','ثبت برگشت');$('i3KiOk').dataset.id=o.id})}
 const i3ReadChk=root=>{const c={};root.querySelectorAll('[data-i3chk]').forEach(e=>c[e.dataset.i3chk]=Number(toEn(e.value))||0);return c};
 /* مصرفی عمومی */
 async function i3Gen(B){const j=await i3('gen');const w=i3W();
