@@ -59,7 +59,7 @@ function ffFlow(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:ffKey(ss.at||ss.savedAt),ses:ss}));
-  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
+  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(recFa(g.note),40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
   if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
   if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'تحویل نسخه و دستورات بعد از جراحی','—','—','']});
@@ -78,12 +78,12 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   (p.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(p.nxt)L.push('مرحله‌ی بعد: '+(M61N[p.nxt.st]||p.nxt.st)+' — '+jd(p.nxt.day+'T12:00:00Z'));
   if(L.length)B.push(textBlock('ادامه درمان',L))}catch(e){}
-  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(g.note,40)]}));
+  const I=[];prosLogOf(j).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(recFa(g.note),40)]}));
   labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),wrBy2('',l.wrec),LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));ffFlow(I).forEach(b=>B.push(b))}
   /* m58a */
-  try{const lg=((j.pros||{}).log||[]).filter(g=>String(g.note||'').replace(/\s+/g,' ').trim().length>40);
-  if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>jt(g.at)+' · '+(PSTN[g.k]||g.k)+': '+String(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
+  try{const lg=prosLogOf(j).filter(g=>recFa(g.note).replace(/\s+/g,' ').trim().length>40);
+  if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>jt(g.at)+' · '+(PSTN[g.k]||g.k)+': '+recFa(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
   return B}
 /* every appointment (done, no-show, cancelled, future) and every follow-up not made into an appointment, in date order */
 function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter(Boolean));
