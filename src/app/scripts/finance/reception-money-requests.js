@@ -37,7 +37,7 @@ function rcmBadges__0() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I 
       + (b.l ? `<span class="rcmb l" data-k="${b.d || b.c ? 'x' : key}" title="${esc((b.lw || '') + ' — بدهی امروز نیست')}">بعداً ${fa(b.l)}</span>` : '');
     nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', h) }) }
 /* rcmBadges layer 1 (was app/scripts/finance/cheque-alarm.js) */
-function rcmBadges() { const r = rcmBadges__0.apply(this, arguments); try { renderReceptionChequeBadges() } catch (e) { } return r }
+function rcmBadges() { const r = rcmBadges__0.apply(this, arguments); try { if (typeof renderReceptionChequeBadges === 'function') renderReceptionChequeBadges() /* finance/cheque-alarm.js loads later */ } catch (e) { } return r }
 { let mo = null; const on = () => { if (mo || typeof MutationObserver === 'undefined') return; const v = ROLE === 'staff' ? $('viewRecep') : document.querySelector('main') || document.body; if (!v) return; mo = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo.observe(v, { childList: true, subtree: true }) };
   const _r = applyRole; applyRole = function () { const r = _r.apply(this, arguments); try { if (RCM_BR[ROLE]) on() } catch (e) { } return r } }
 
