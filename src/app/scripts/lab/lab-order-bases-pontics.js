@@ -17,7 +17,7 @@ function openLabPonticsSheet(lid) { const J = L2.ord, o = J && J.order; if (!o |
   $('l15PonNo').onclick = () => sh.hidden = true;
   $('l15PonOk').onclick = async () => { const b = $('l15PonOk'), m = $('l15PonM'), ks = Object.keys(M); if (!ks.length) { m.className = 'msg err'; m.textContent = 'دست‌کم یک دندان لازم است.'; return }
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد؛ مبلغ از نو حساب شد.'); await pollLab(true); openLabOrderSheet(lid) }
+    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد' + (j.warn ? '. ' + j.warn : '؛ مبلغ از نو حساب شد.')); await pollLab(true); openLabOrderSheet(lid) }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } };
   paint() }
 let L15PON = null;

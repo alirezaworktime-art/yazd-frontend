@@ -6,9 +6,9 @@ const m25Find=id=>{try{const F=(L5.list||{})[String(L5.sec||'').slice(2)];return
 
 async function returnLabOrder(id){const x=m25Find(id);if(!x)return;const d=x.data||{},an=x.acctName||d.acctName||'';const ms=$('l6MenuSh');if(ms)ms.hidden=true;
   const r=await labAskDialog('مرجوع سفارش #'+l2No(x.no)+' — '+x.name,[{k:'free',l:'هزینه‌ی بازگشت رایگان',type:'select',v:'0',opts:[['0','خیر — هزینه دارد'],['1','بله — رایگان']]},{k:'cost',l:'هزینه ('+(((L5.boot||{}).set||{}).currency||'ریال')+')',type:'num',v:''},{k:'payer',l:'انتخاب پرداخت‌کننده',type:'select',v:an?'acct':'lab',opts:(an?[['acct',an]]:[]).concat([['lab','لابراتوار']])},{k:'note',l:'توضیح (اختیاری)',type:'textarea',full:1}],'ثبت مرجوعی');if(!r)return;
-  try{await api('lab5',{op:'ret',lid:id,free:r.free==='1'?1:0,cost:toEn(String(r.cost||'')),payer:r.payer,note:r.note||''});l6Done('سفارش مرجوع ثبت شد.')}catch(e){toast(e.message,1)}}
+  try{await sendLabOnce({op:'ret',lid:id,free:r.free==='1'?1:0,cost:toEn(String(r.cost||'')),payer:r.payer,note:r.note||''});l6Done('سفارش مرجوع ثبت شد.')}catch(e){toast(e.message,1)}}
 async function undoLabOrderReturn(id){const x=m25Find(id);if(!x)return;const ms=$('l6MenuSh');if(ms)ms.hidden=true;const ok=await uxAsk({title:'لغو مرجوعی',msg:'مرجوعی سفارش #'+l2No(x.no)+' برداشته شود؟ اگر هزینه‌ای به حساب طرف حساب رفته، آن ردیف هم باطل می‌شود.',ok:'بله، لغو شود',cancel:'نه'});if(!ok)return;
-  try{await api('lab5',{op:'retUndo',lid:id});l6Done('مرجوعی سفارش لغو شد.')}catch(e){toast(e.message,1)}}
+  try{await api('lab5',{op:'retUndo',lid:id});forgetLabSends();l6Done('مرجوعی سفارش لغو شد.')}catch(e){toast(e.message,1)}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m25ret],[data-m25undo],[data-m25go],[data-m25rs]');if(!t)return;
   if(t.dataset.m25ret){returnLabOrder(t.dataset.m25ret);return}if(t.dataset.m25undo){undoLabOrderReturn(t.dataset.m25undo);return}
   if(t.dataset.m25rs){M25R.by='';M25R.from='';M25R.to=''}else{const v=id=>(($(id)||{}).value||'').trim();M25R.by=v('m25by');M25R.from=parseJ(v('m25f'))||'';M25R.to=parseJ(v('m25t'))||''}
