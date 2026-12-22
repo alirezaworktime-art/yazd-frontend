@@ -136,7 +136,7 @@ async function runProsthesisAction(op,x,btn){if(!PF&&!(x&&x.id))return;const id=
   try{const id=(x&&x.id)||(PF&&PF.id);if(res&&res.ok&&(op==='ok'||op==='skip')&&res.pros&&res.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await f6OpenOrder(id)}catch(e){}return res}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
   if(D.p2type&&PF){if(t.getAttribute('aria-pressed')==='true')return;runProsthesisAction('type',{type:D.p2type},t);return}
-  if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2op,{},t);return}
+  if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2op,D.teeth?{teeth:D.teeth.split(',')}:{},t);return}
   if(D.p2f!==undefined&&PF){P2.f=P2.f===D.p2f?'':D.p2f;if(P2.f!=='impr'){P2.meth=P2.shade=P2.abut=P2.ret='';P2.oth=false}renderFile();return}
   if(D.p2tooth){const k=D.p2tooth;P2.teeth=P2.teeth.includes(k)?P2.teeth.filter(x=>x!==k):P2.teeth.concat(k);t.setAttribute('aria-pressed',P2.teeth.includes(k));return}
   if(D.p2rk){P2.kind=D.p2rk;document.querySelectorAll('[data-p2rk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2rk===P2.kind));return}
