@@ -3,11 +3,13 @@
    (2) patient file, manager: «حذف جلسه‌ی تکراری» removes the last session with a reason — fixtures back to the store, follow-ups and the surgery
        amount as before that session; payments are not touched. ---------- */
 const TD1_DUPRE = /احتمالاً دوباره ثبت می‌شود/;
+/* also asked by the device queue for a session saved offline (surgery-offline-session-queue.js) */
+function askDuplicateSession(m) { return uxConfirm((m || '') + ' اگر واقعاً جلسه‌ی تازه‌ای است ثبت کنید؛ اگر همان جلسه است «انصراف» را بزنید.', 'جلسه‌ی تازه است، ثبت شود', false, 'جلسه‌ی تکراری؟') }
 { const _a = api; api = async function (action, payload, opt) {
   if (action !== 'surgSave' || !payload || payload.dupOk) return _a.apply(this, arguments);
   try { return await _a.apply(this, arguments) } catch (e) {
     if (!TD1_DUPRE.test((e && e.message) || '')) throw e;
-    const ok = await uxConfirm((e.message || '') + ' اگر واقعاً جلسه‌ی تازه‌ای است ثبت کنید؛ اگر همان جلسه است «انصراف» را بزنید.', 'جلسه‌ی تازه است، ثبت شود', false, 'جلسه‌ی تکراری؟');
+    const ok = await askDuplicateSession(e.message);
     if (!ok) throw new Error('ثبت نشد: همین جلسه امروز ثبت شده بود.');
     return _a.call(this, action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } } }
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
