@@ -159,7 +159,7 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if(i.dataset.tx){AS()[i.dataset.tx].text=i.value;touch();recalc();return}
   if(i.dataset.ip&&isMil(i)){AS()[i.dataset.ip].ip[i.dataset.ik]=milVal(i.value);touch();recalc();return}
   if(i.dataset.ip){i.value=fmtInput(i.value);AS()[i.dataset.ip].ip[i.dataset.ik]=i.value;touch();recalc();return}
-  if(i.dataset.pr||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!SURG)setPlanCrownPrice(AS(),i.value);else AS()[i.dataset.pr].price=i.value}else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
+  if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!SURG)setPlanCrownPrice(AS(),i.value);else AS()[i.dataset.pr].price=i.value}else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);F.pay.cash=i.value;touch();recalc();return}
   if(i.id==='p_cs'||i.id==='p_cp'){F.pay.cash='';const c=$('p_cash');if(c){c.value='';fx7Mark(c,false)}}
   if(i.id&&i.id.startsWith('p_')){F.pay[i.id.slice(2)]=i.value;touch();recalc()}});

@@ -38,7 +38,7 @@ function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.
   // fixed service rows; a service with several lines (different doctors) shows them all + an empty row
   const used=new Set();const rows=SV.map(s=>{const L=v.lines.map((l,i)=>[l,i]).filter(([l])=>l.svc===s.id&&!xlIsImp(l));L.forEach(([l,i])=>used.add(i));
     const r=([l,i])=>`<tr class="${l&&Number(l.qty)>0?'on':''}"><td>${esc(s.name)}${l&&l.why?`<small class="note" style="display:block">${esc(l.why)}</small>`:''}${l?fiWkSel(l,i):''}</td><td>${l?sel('payee',i,l.payee,PYl(l.payee),'— پزشک —'):`<select data-xfnew="${esc(s.id)}" data-xfk="payee"><option value="">— پزشک —</option>${PY.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`}</td>
-      <td><input data-${l?'fil="qty" data-i="'+i+'"':'xfnew="'+esc(s.id)+'" data-xfk="qty"'} inputmode="decimal" value="${l?esc(fa(l.qty||'')):''}" style="width:56px"></td><td>${l?amtIn(l,i):`<span class="note">${s.price?fa(s.price):''}</span>`}</td>
+      <td><input data-${l?'fil="qty" data-i="'+i+'"':'xfnew="'+esc(s.id)+'" data-xfk="qty"'} inputmode="decimal" value="${l?esc(faD(l.qty||'')):''}" style="width:56px"></td><td>${l?amtIn(l,i):`<span class="note">${s.price?fa(s.price):''}</span>`}</td>
       <td>${s.rule==='clinic'?(l?sel('init',i,l.init,DCl(l.init),'— پزشک اولیه —'):'<small class="note">پزشک اولیه لازم</small>'):''}</td>${lite?'':`<td class="num">${l?nf(l._fee):''}</td>`}<td>${l?`<button type="button" class="btn sm ghost" data-fidel="${i}">✕</button>`:''}</td></tr>`;
     return L.length?L.map(r).join(''):s.active?r([null,-1]):''}).join('');
   const total=v.lines.reduce((a,l)=>a+(l._amt||0),0),fees=v.lines.reduce((a,l)=>a+(l._fee||0),0),bal=v.bal||0,prevD=bal>0?bal:0,prevC=bal<0?-bal:0;
@@ -59,7 +59,7 @@ function xfDraw(){const v=FIN.inv,C=FIN.cat,lite=XL_LITE(),SV=C.svc.filter(x=>x.
     <label class="f full">توضیحات 1–3<input id="fi_note" value="${esc(v.note)}"></label></div></div>`}
 /* a new row typed in the fixed grid becomes a line */
 document.addEventListener('change',e=>{const t=e.target;if(!FIN.inv||!t.dataset||!t.dataset.xfnew)return;fiRead();const row=t.closest('tr'),svc=t.dataset.xfnew;
-  const pe=row.querySelector('[data-xfk="payee"]'),q=row.querySelector('[data-xfk="qty"]');const qty=Number(toEn(q.value))||0;if(!qty&&!pe.value)return;
+  const pe=row.querySelector('[data-xfk="payee"]'),q=row.querySelector('[data-xfk="qty"]');const qty=Number(decEn(q.value))||0;if(!qty&&!pe.value)return;
   FIN.inv.lines.push({svc,payee:pe.value,qty:qty||1,init:''});fiDraw()});
 /* day works («کار امروز») — reception, consultant, surgeon, accountant */
 async function xlWorkOpen(plan,name){await finCat();const C=FIN.cat,SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active);const j=await api('finXlWork',{plan,op:'list'});
