@@ -5,7 +5,7 @@ function chqGen(){const j=PF.j||{},r=fromDoc(PF.id,j.data||{}),pv=PV(r,1),T=tota
   if(S){if(p.opt==='1'){const n=num(p.n1);if(n){const x=splitPay(S,fracS(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'s',amount:x.am[i]})}}else{const x=splitPay(S,fracS(r),1);if(x.rest)out.push({part:'s',amount:x.rest})}}
   if(P){const n=num(p.n3);if(n){const x=splitPay(P,fracP(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
   try{if(r&&pl10O3(r))return {r,out:[]}}catch(e){}return {r,out}}
-function openChqPlan(){if(!PF||!PF.j)return;const {r,out}=chqGen(),rec=(PF.j.pays||[]).filter(p=>p.kind==='chq').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+function openChqPlan(){if(!PF||!PF.j)return;const {r,out}=chqGen(),rec=(PF.j.pays||[]).filter(p=>p.kind==='chq'&&p.st!=='del').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
   const has=pt=>rec.some(p=>p.part===pt&&!/تسویه/.test(p.note||''));CQ={name:(r.h||{}).name||'',rec,gen:{s:has('s')?[]:out.filter(x=>x.part==='s'),p:has('p')?[]:out.filter(x=>x.part==='p')},first:{s:'',p:''},nos:{},ctype:'',payee:''};
   const reg=ROLE==='consultant'&&CQ.gen.s.length+CQ.gen.p.length>0,bk=CPS.get('bank','');
   mkSheet('cqSheet',`<h3>چک‌های ${esc(CQ.name)}</h3><p class="note">مبلغ‌ها از شرایط پرداخت طرح و چک‌های ثبت‌شده در پرونده می‌آید. برای چک‌هایی که هنوز ثبت نشده‌اند فقط تاریخ چک اول را بنویسید؛ بقیه ماهانه حساب می‌شود.${ROLE==='consultant'?' برای ثبت در پرونده شماره‌ی هر چک، بانک، نوع چک و «در وجه» هم لازم است.':''} «در وجه»، کد ملی و جابه‌جایی چاپ از تنظیمات «چاپ چک» همین دستگاه خوانده می‌شود.</p><div id="cqBody"></div>${reg?`<div class="fields"><label class="f">بانک چک *<select id="cqBank"><option value="">— انتخاب کنید —</option>${BANKS.map(b=>`<option${b===bk?' selected':''}>${b}</option>`).join('')}</select></label></div>${fin1ChqHTML('cq',CQ)}<label class="f" id="cqPeW" hidden>نام گیرنده‌ی چک *<input id="cqPeO" maxlength="60"></label>`:''}<div class="msg" id="cqMsg"></div>
@@ -22,8 +22,9 @@ function cqPrint(list){const m=$('cqMsg');if(!CPS.get('to',SET.clinic||'')){m.cl
 async function cqRegister(t){const m=$('cqMsg'),N=cqRows().filter(x=>!x.rec);if(!N.length){m.className='msg err';m.textContent='چک تازه‌ای برای ثبت نیست.';return}if(N.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را بنویسید.';return}
   const bad=x=>{m.className='msg err';m.textContent=x},miss=N.map((x,i)=>CQ.nos[x.part+x.i]?'':fa(CQ.rec.length+i+1)).filter(Boolean),bank=$('cqBank').value,payee=CQ.payee==='*'?$('cqPeO').value.trim():CQ.payee;
   if(miss.length)return bad('شماره‌ی چک '+miss.join('، ')+' را بنویسید.');if(!bank)return bad('بانک چک را انتخاب کنید.');if(!CQ.ctype)return bad('نوع چک (صیادی / دیجیتال) را انتخاب کنید.');if(!payee)return bad('«در وجه» چک‌ها را انتخاب کنید.');
-  t.disabled=true;try{for(const x of N)await api('payAdd',{id:PF.id,pid:'cq-'+PF.id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,no:CQ.nos[x.part+x.i],bank,ctype:CQ.ctype,payee,by:ROLE_LBL[ROLE],note:'از شرایط پرداخت طرح'}});
-    m.className='msg ok';m.textContent=`${fa(N.length)} چک در پرونده ثبت شد.`;refreshFile();setTimeout(()=>{if(PF&&PF.j)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
+  const {id}=PF,nos=CQ.nos,ctype=CQ.ctype;/* another file may be opened while the cheques are sent */
+  t.disabled=true;try{for(const x of N)await api('payAdd',{id,pid:'cq-'+id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,no:nos[x.part+x.i],bank,ctype,payee,by:ROLE_LBL[ROLE],note:'از شرایط پرداخت طرح'}});
+    m.className='msg ok';m.textContent=`${fa(N.length)} چک در پرونده ثبت شد.`;refreshFile();setTimeout(()=>{if(PF&&PF.id===id&&PF.j&&!$('cqSheet').hidden)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.chqplan){openChqPlan();return}if(!CQ)return;
   if(t.dataset.cqct!==undefined){CQ.ctype=fin1Pick(t,'cqct');return}
