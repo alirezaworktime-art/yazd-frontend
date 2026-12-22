@@ -6,7 +6,7 @@
    td4 #7 (owner, 2026-12-21): no question when the cost differs from the plan; the difference goes to «تسویه اختلاف» as before. ---------- */
 (function(){
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},GT='سرجیکال گاید';
-const SK=id=>'implantSurgSut:'+id;
+const SK=id=>sgKey('implantSurgSut:',id);
 /* ---- (1) suture ---- */
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
   if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
