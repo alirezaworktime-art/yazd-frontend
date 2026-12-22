@@ -2,9 +2,9 @@
 var QPREF=[],L3={plan:'',aid:''},LOF=[],L3SEEN=null;
 const l3K=k=>AGRP.pr.includes(k)||AGRP.cp.includes(k)||k==='rpr';
 const l3Of=id=>QPREF.find(p=>p.id===id);
-function applyQueue__1(j){if(j&&!j.same&&j.items){QPREF=Array.isArray(j.pref)?j.pref:[];
-    if(ROLE==='surgery'){const ids=new Set(QPREF.map(p=>p.id));if(L3SEEN&&QPREF.some(p=>!L3SEEN.has(p.id))){try{beep()}catch(e){}toast('بیمار تازه برای پروتز ارجاع شد.')}L3SEEN=ids}}
-  const r=applyQueue__0.apply(this,arguments);try{if(ROLE==='surgery'&&$('viewPday')&&!$('viewPday').hidden)renderProsthesisReferralQueue();renderTiles()}catch(e){}return r}
+function readProsthesisReferrals(j){if(j&&!j.same&&j.items){QPREF=Array.isArray(j.pref)?j.pref:[];
+    if(ROLE==='surgery'){const ids=new Set(QPREF.map(p=>p.id));if(L3SEEN&&QPREF.some(p=>!L3SEEN.has(p.id))){try{beep()}catch(e){}toast('بیمار تازه برای پروتز ارجاع شد.')}L3SEEN=ids}}}
+function refreshProsthesisReferralViews(){try{if(ROLE==='surgery'&&$('viewPday')&&!$('viewPday').hidden)renderProsthesisReferralQueue();renderTiles()}catch(e){}}
 
 /* reception: in the patient file (the button on today's appointments is apRefBtn, appointments/appt1) */
 

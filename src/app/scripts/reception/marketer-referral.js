@@ -14,12 +14,11 @@ function syncMarketerReferral() { mountMarketerSelect(); const r = $('rc_ref'), 
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t) return;
   if (t.id === 'rc_mkt') { const r = $('rc_ref'), s = $('rc_mktn'); if (!r || !s) return; if (t.checked) { r.value = ''; loadMarketerList(true).then(() => { fillMarketerOptions(''); s.hidden = false; r.hidden = true; try { s.focus() } catch (x) { } }) } else { r.value = ''; r.hidden = false; s.hidden = true } }
   if (t.id === 'rc_mktn') { const r = $('rc_ref'); if (r) r.value = t.value ? TD1M.P + t.value : '' } });});
-function rcReset__3() { const o = rcReset__2.apply(this, arguments); try { syncMarketerReferral() } catch (e) { } return o }
 
 
-async function rcSend__1(t) { const c = $('rc_mkt'), s = $('rc_mktn');
-  if (c && c.checked && !(s && s.value)) { const m = $('rcMsg'); if (m) { m.className = 'msg err'; m.textContent = 'نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).' } try { s && s.focus() } catch (e) { } return }
-  return rcSend__0.apply(this, arguments) }
+function marketerNameIsMissing() { const c = $('rc_mkt'), s = $('rc_mktn');
+  if (!(c && c.checked && !(s && s.value))) return false;
+  const m = $('rcMsg'); if (m) { m.className = 'msg err'; m.textContent = 'نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).' } try { s && s.focus() } catch (e) { } return true }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabRecep,#tabNewRc,[data-rcnew]'); if (!t) return; setTimeout(() => { try { loadMarketerList().then(syncMarketerReferral) } catch (x) { } }, 60) });
 try { if (typeof ROLE !== 'undefined' && ROLE === 'staff') loadMarketerList().then(syncMarketerReferral) } catch (e) { }});
@@ -27,6 +26,6 @@ try { if (typeof ROLE !== 'undefined' && ROLE === 'staff') loadMarketerList().th
 function mountMarketerSettings() { const p = $('m57sms') || $('set_phone'); if (!p || $('td1mkt')) return; const l = p.closest('label');
   (l || p).insertAdjacentHTML('afterend', '<label class="f full">بازاریاب‌ها (هر خط یک نام؛ در پذیرش «ارجاع توسط بازاریاب»)<textarea id="td1mkt" rows="3" placeholder="مثلاً: آقای ..."></textarea></label>') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || ROLE !== 'manager') return; setTimeout(async () => { try { mountMarketerSettings(); const i = $('td1mkt'); if (!i) return; const L = await loadMarketerList(true); i.dataset.v = L.join('\n'); i.value = i.dataset.v } catch (x) { } }, 80) });});
-async function api__54(action) { const r = await api__53.apply(this, arguments);
-  try { if (action === 'settings' && ROLE === 'manager') { const i = $('td1mkt'); if (i && i.value.trim() !== (i.dataset.v || '').trim()) { const j = await api__53('mktList', { op: 'set', v: i.value.split('\n') }); TD1M.list = j.v || []; i.dataset.v = TD1M.list.join('\n'); i.value = i.dataset.v } } } catch (e) { toast('فهرست بازاریاب‌ها ذخیره نشد: ' + e.message, 1) }
+async function saveMarketerListWithSettings(action, payload, opt, next) { const r = await next(action, payload, opt);
+  try { if (action === 'settings' && ROLE === 'manager') { const i = $('td1mkt'); if (i && i.value.trim() !== (i.dataset.v || '').trim()) { const j = await next('mktList', { op: 'set', v: i.value.split('\n') }); TD1M.list = j.v || []; i.dataset.v = TD1M.list.join('\n'); i.value = i.dataset.v } } } catch (e) { toast('فهرست بازاریاب‌ها ذخیره نشد: ' + e.message, 1) }
   return r }

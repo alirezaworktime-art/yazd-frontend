@@ -19,7 +19,7 @@ const RCM_ST = { ok: 'وصول‌شده', wait: 'در انتظار', bounce: 'ب
 /* ---- 2. badges on reception cards (td2 #9, owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
    those roles too — never to the surgery / doctor logins) ---- */
 const RCM_BR = { staff: 1, consultant: 1, manager: 1, accountant: 1 }; /* td3 #9: the accountant's cartable too */
-function applyQueue__8(j) { try { if (j && !j.same && j.items && RCM_BR[ROLE]) RCM.bal = j.rcmBal || {} } catch (e) { } const r = applyQueue__7.apply(this, arguments); try { rcmBadgeSoon() } catch (e) { } return r }
+function readReceptionBalances(j) { try { if (j && !j.same && j.items && RCM_BR[ROLE]) RCM.bal = j.rcmBal || {} } catch (e) { } }
 
 let RCM_BT = 0;
 function rcmBadgeSoon() { if (!RCM_BR[ROLE]) return; clearTimeout(RCM_BT); RCM_BT = setTimeout(rcmBadges, 120) }
@@ -27,7 +27,8 @@ function rcmBadgeIdx() { const I = {}; Object.keys(RCM.bal || {}).forEach(id => 
   try { (TASKS || []).forEach(t => { if (t && t.id && t.plan && RCM.bal[t.plan]) I[t.id] = t.plan }) } catch (e) { }
   try { (QAPPT || []).forEach(a => { if (a && a.id && a.plan && RCM.bal[a.plan]) I[a.id] = a.plan }) } catch (e) { }
   return I }
-function rcmBadges__0() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = (ROLE === 'staff' && $('viewRecep')) || document.body; if (!root) return;
+function rcmBadges() { showBalanceBadges(); try { renderReceptionChequeBadges() } catch (e) { } }
+function showBalanceBadges() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = (ROLE === 'staff' && $('viewRecep')) || document.body; if (!root) return;
   root.querySelectorAll(ROLE === 'staff' ? '.item, .mqi' : '.item, .qitem, .mqi').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
     const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; const p = I[a.value]; if (p) { pid = p; return true } } return false };
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
@@ -38,15 +39,10 @@ function rcmBadges__0() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I 
       + (b.l ? `<span class="rcmb l" data-k="${b.d || b.c ? 'x' : key}" title="${esc((b.lw || '') + ' — بدهی امروز نیست')}">بعداً ${fa(b.l)}</span>` : '');
     nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', h) }) }
 
-/* rcmBadges layer 1 (was app/scripts/finance/cheque-alarm.js) */
-function rcmBadges() { const r = rcmBadges__0.apply(this, arguments); try { renderReceptionChequeBadges() } catch (e) { } return r }
-
  let mo_receptionMoneyRequests = null; const on_receptionMoneyRequests = () => { if (mo_receptionMoneyRequests || typeof MutationObserver === 'undefined') return; const v = ROLE === 'staff' ? $('viewRecep') : document.querySelector('main') || document.body; if (!v) return; mo_receptionMoneyRequests = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) rcmBadgeSoon() }); mo_receptionMoneyRequests.observe(v, { childList: true, subtree: true }) };
-function applyRole() { const r = applyRole__2.apply(this, arguments); try { if (RCM_BR[ROLE]) on_receptionMoneyRequests() } catch (e) { } return r }
 
 
 /* ---- 9 + 2. discharge card: no settlement row, discharge not held by an open difference (it is in the balance) ---- */
-__fl_renderSd_3=true; /* renderSd layer 3 (folded into archive/ui.js) is live from here */
 function rcmSd() { document.querySelectorAll('#sdList .item.sdone').forEach(c => { const id = c.dataset.sd, x = (QITEMS || []).find(v => v.id === id); if (!x) return;
     const sb = c.querySelector('.sdc [data-settle]'), row = sb && sb.closest('.sdr'); if (row) row.remove();
     const care = !!((SDC[id] || {}).care); c.querySelectorAll('[data-sdgo],[data-sdall]').forEach(b => { b.disabled = !(care && x.fno) }) });
@@ -77,7 +73,7 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
   if (t.dataset.pcct !== undefined) { PC.cts = {}; setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }
   if (t.dataset.m12x !== undefined) { const k = +t.dataset.m12x, o = PC.cts || {}, n = {}; Object.keys(o).forEach(i => { const j = +i; if (j < k) n[j] = o[i]; else if (j > k) n[j - 1] = o[i] }); PC.cts = n }
   if (t.dataset.pcpos !== undefined || t.dataset.m12add !== undefined) setTimeout(() => { try { rcmLayout() } catch (x) { } }, 0) }, true);});
-function api__51(action, payload, opt) { try { if (action === 'payAdd' && PC && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && /^cq-/.test(payload.pid || '')) { const i = Number(String(payload.pid).replace(/^.*-[sp](\d+)$/, '$1')); if (Number.isFinite(i)) { const v = rcmCt(i); if (v) payload.pay.ctype = v } } } catch (e) { } return api__50.apply(this, arguments) }
+function addChequeTypeToPayment(action, payload) { try { if (action === 'payAdd' && PC && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && /^cq-/.test(payload.pid || '')) { const i = Number(String(payload.pid).replace(/^.*-[sp](\d+)$/, '$1')); if (Number.isFinite(i)) { const v = rcmCt(i); if (v) payload.pay.ctype = v } } } catch (e) { } }
 
 
 /* ---- the sheet: 6, 4, 9, 8 and the joint button (reception) ---- */

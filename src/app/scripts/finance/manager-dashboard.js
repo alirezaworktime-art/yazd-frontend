@@ -47,7 +47,7 @@ function barPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);return `M${x-w} 
 
 /* phone / browser Back: close the open window, or go to the previous page of the site, instead of leaving the site */
 const VS_managerDashboard=[],TAB_managerDashboard={queue:'tabQueue',recep:'tabRecep',list:'tabList',cal:'tabCal',pros:'tabPros',pday:'tabPday',users:'tabUsers',wb:'tabWb',acc:'tabAcc',rx:'tabRx',fin:'tabFin',lab:'tabLab',dash:'tabDash',inv:'tabInv'};let cur_managerDashboard=null,skip=false,exitAt=0,dirtyAt=0;
-function show__1(v){if(v==='login')VS_managerDashboard.length=0;else if(!skip&&cur_managerDashboard&&cur_managerDashboard!==v&&cur_managerDashboard!=='login'){VS_managerDashboard.push(cur_managerDashboard);if(VS_managerDashboard.length>30)VS_managerDashboard.shift()}cur_managerDashboard=v;return show__0.apply(this,arguments)}
+function rememberVisitedView(v){if(v==='login')VS_managerDashboard.length=0;else if(!skip&&cur_managerDashboard&&cur_managerDashboard!==v&&cur_managerDashboard!=='login'){VS_managerDashboard.push(cur_managerDashboard);if(VS_managerDashboard.length>30)VS_managerDashboard.shift()}cur_managerDashboard=v}
 
   let armed=false;const arm_managerDashboard=()=>{if(armed||!ROLE)return;try{history.pushState({ipk:Date.now()},'');armed=true}catch(e){}};
   ['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm_managerDashboard,true));
@@ -63,15 +63,12 @@ function show__1(v){if(v==='login')VS_managerDashboard.length=0;else if(!skip&&c
   addEventListener('popstate',()=>{armed=false;back()})
 /* ux2: doctor/consultant see a short patient summary (filled by reception) and go straight to the treatment sections */
 let POPEN=null;
-var __fl_pSumRender_1=false;
-function pSumRender__0(){const c=$('pCard');if(!c)return;const h=F.h||{},on=(ROLE==='doctor'||ROLE==='consultant')&&!!String(h.name||'').trim()&&POPEN!==(F.id||'new');c.classList.toggle('pcol',on);if(!on)return;
+function pSumRender(){renderPatientShortCard();showGuideAndDiscountLine()}
+function renderPatientShortCard(){const c=$('pCard');if(!c)return;const h=F.h||{},on=(ROLE==='doctor'||ROLE==='consultant')&&!!String(h.name||'').trim()&&POPEN!==(F.id||'new');c.classList.toggle('pcol',on);if(!on)return;
   const L=medList(F.med),info=[h.pOnly?'⚑ فقط پروتز (ایمپلنت در جای دیگر)':'',h.age?'سن '+faD(h.age):'',h.phone?faD(h.phone):'',h.nid?'کد ملی '+faD(h.nid):'',h.city||'',h.ref?'معرف: '+h.ref:'',h.date?'مراجعه '+h.date:'',h.asst?'پذیرنده: '+h.asst:''].filter(Boolean);
   $('pSum').innerHTML='<div class="pn">'+esc(h.name)+'</div><div class="pl">'+info.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'+
     (L.length?'<div class="mw">⚠ '+L.map(esc).join(' · ')+'</div>':'<div class="ok">سابقه‌ی پزشکی خاصی ثبت نشده.</div>')+
     '<button type="button" class="btn sm ghost" id="pEdit" style="margin-top:10px">ویرایش مشخصات و سابقه‌ی پزشکی</button>'}
-
-/* pSumRender layer 1 (was plan/pk1-consultant-form-clinic-doctor.js) */
-function pSumRender(){if(!__fl_pSumRender_1)return pSumRender__0.apply(this,arguments);const r=pSumRender__0.apply(this,arguments);try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}return r}
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pEdit');if(!t)return;POPEN=F.id||'new';pSumRender()});
 (function(){const ps=$('planSw'),sec=$('sections');if(ps&&sec&&matchMedia('(max-width:900px)').matches){sec.parentNode.insertBefore(ps,sec);ps.classList.add('inl')}})();

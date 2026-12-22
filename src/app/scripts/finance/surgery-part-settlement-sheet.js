@@ -28,7 +28,6 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 /* (2) */
 QLBL.reviewing = ['wait', 'منتظر پزشک'];
-function waitPill(x) { return waitPill__0.call(this, x && x.queue === 'reviewing' ? Object.assign({}, x, { queue: 'waiting' }) : x) }
 
 /* (3) */
 function m52Cnt() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !== 'doctor' || !listLoaded) { if (b) b.remove(); return }
@@ -36,4 +35,3 @@ function m52Cnt() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !==
   const P = ARCHIVE.filter(d => !d.arc && d.consultAt); let n1 = 0, n2 = 0; P.forEach(d => { const x = day(d.consultAt); if (x === td) n1++; if (x && jDay(x).slice(0, 7) === jm) n2++ });
   if (!b) { L.insertAdjacentHTML('beforebegin', '<div class="m52cnt" id="m52Cnt"></div>'); b = $('m52Cnt') }
   b.innerHTML = `طرح درمان‌های ثبت‌شده (فرستاده‌شده برای مشاور): <b>${fa(P.length)}</b> · این ماه <b>${fa(n2)}</b> · امروز <b>${fa(n1)}</b>` }
-__fl_renderList_3=true; /* renderList layer 3 (folded into surgery/archive.js) is live from here */

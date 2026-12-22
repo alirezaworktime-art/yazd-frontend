@@ -28,7 +28,7 @@ function renderProsthesisDoctorBar() { const sh = $('pfSheet'); if (!sh || sh.hi
   box.insertAdjacentHTML('afterend', `<div class="m10doc" id="m10Doc"><span>پزشک این جلسه (سهم پزشک به نام او ثبت می‌شود)</span><div class="chips">${m10Docs().map(n => `<button type="button" class="chip" data-m10doc="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}</button>`).join('')}</div></div>`) }
 __onReady(()=>{try { new MutationObserver(() => { try { renderProsthesisDoctorBar() } catch (e) { } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) { }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m10doc]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); M10D = t.dataset.m10doc; try { localStorage.setItem('implantM10PDoc', M10D) } catch (x) { } document.querySelectorAll('[data-m10doc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m10doc === M10D))) }, true);});
-function api__31(act, body) { try { if (act === 'prosSess' && body && $('m10Doc')) { const d = pickProsthesisDoctor(); if (d) body.by = d } } catch (e) { } return api__30.apply(this, arguments) }
+function addProsthesisSessionDoctor(act, body) { try { if (act === 'prosSess' && body && $('m10Doc')) { const d = pickProsthesisDoctor(); if (d) body.by = d } } catch (e) { } }
 
 /* 6 */
 function openSurg__6() { const r = openSurg__5.apply(this, arguments); try { if (SURG && !SURG.arc) { let ch = 0; SECTIONS.filter(x => x.pros).forEach(x => { const s = SURG.s && SURG.s[x.id]; if (!s) return;

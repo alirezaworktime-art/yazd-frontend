@@ -32,7 +32,7 @@ function openPatientNotesSheet(plan, name) { if (!plan) return;
   const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; fillStageNotesPanel(sec, true) } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); openPatientNotesSheet(t.dataset.nt3, t.dataset.ntn || '') }, true);});
 /* the count follows a saved / edited / deleted note */
-function api__52(action, payload) { const r = api__51.apply(this, arguments);
+function refreshNoteCountAfterNoteSave(action, payload, opt, next) { const r = next(action, payload, opt);
   try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r }
 
 /* (4) the storekeeper */

@@ -21,7 +21,7 @@ function workOrderSheetHtml__2(j){let h=workOrderSheetHtml__1.apply(this,argumen
 
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='h6TbOn'&&LO&&LO.h9){LO.h9.tbOn=t.checked;const l=$('h6Tbl');if(l)l.hidden=!t.checked}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.h6tb&&LO&&LO.h9)(LO.h9.tb=LO.h9.tb||{})[t.dataset.h6tb]=t.value});
-function api__4(action,body){try{if((action==='labNew'||action==='lab4New')&&body&&body.order&&LO&&LO.h9){const H=LO.h9,X=labOrderExtraData(H);if(Object.keys(X.tbrand).length)body.order.tbrand=X.tbrand;if(X.txt)body.order.txt=X.txt;if(String(H.file||'').trim())body.order.file=toEn(String(H.file).trim())}}catch(e){}return api__3.apply(this,arguments)}
+function addLabOrderSheetFields(action,body){try{if((action==='labNew'||action==='lab4New')&&body&&body.order&&LO&&LO.h9){const H=LO.h9,X=labOrderExtraData(H);if(Object.keys(X.tbrand).length)body.order.tbrand=X.tbrand;if(X.txt)body.order.txt=X.txt;if(String(H.file||'').trim())body.order.file=toEn(String(H.file).trim())}}catch(e){}}
 
 /* ===== side menu: deleted orders ===== */
 try{L5MENU[1].items.push(['o/del','سفارشات حذف‌شده']);L5T['o/del']='سفارشات حذف‌شده';const g=L5SET.find(x=>x[1].some(f=>f[0]==='address'));if(g)g[1].push(['bank','متن حساب بانکی روی فاکتور'])}catch(e){}

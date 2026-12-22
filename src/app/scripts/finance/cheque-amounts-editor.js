@@ -17,14 +17,14 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC) return; const st = m12St(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = pcRows().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${fa(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
   const d = m12Sum().d; PC.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
-function api__32(action, payload) { try { if (action === 'payAdd' && PC && PC.m12d && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && !/مغایرت/.test(payload.pay.note || '')) payload.pay.note = (payload.pay.note || '') + ' (مغایرت)' } catch (e) { } return api__31.apply(this, arguments) }
+function markDiscrepancyCheque(action, payload) { try { if (action === 'payAdd' && PC && PC.m12d && payload && payload.id === PC.id && payload.pay && payload.pay.kind === 'chq' && !/مغایرت/.test(payload.pay.note || '')) payload.pay.note = (payload.pay.note || '') + ' (مغایرت)' } catch (e) { } }
 
 /* the patient card */
 
 
 /* every reception card of that patient (tasks, appointments, lists) and the patient file */
 let M12 = {};
-function applyQueue__6(j) { try { if (j && Array.isArray(j.items)) M12 = j.m12 || {} } catch (e) { } const r = applyQueue__5.apply(this, arguments); decorateChequeAmountItems(); return r }
+function readChequeDiscrepancies(j) { try { if (j && Array.isArray(j.items)) M12 = j.m12 || {} } catch (e) { } }
 
 const m12Pill = v => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست">⚠ مغایرت ${v > 0 ? 'مانده' : 'اضافه'} ${fa(Math.abs(v))}</span>`;
 let M12_T = 0;
@@ -32,7 +32,6 @@ function decorateChequeAmountItems() { clearTimeout(M12_T); M12_T = setTimeout((
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
     if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', m12Pill(M12[id])) }) } catch (e) { } }, 30) }
-function renderQ() { const r = renderQ__0.apply(this, arguments); decorateChequeAmountItems(); return r }
 
 /* (pfPays: the «مغایرت» banner — merged into patient-file-extra-tabs.js) */
 

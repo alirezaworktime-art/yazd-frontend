@@ -55,7 +55,7 @@ document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.clos
   if(t.id==='l5Full'){readProsthesisSessionForm();PF.sess=null;L5=null;PF.tab='pros';renderFile();return}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L5.note=e.target.value});
 /* reception: today's prosthesis sessions */
-function applyQueue__2(j){if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[];return applyQueue__1.apply(this,arguments)}
+function readTodayProsthesisSessions(j){if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[]}
 
 function renderProsthesisStaffSection(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='l5Sec';b.innerHTML='<h3 class="rsh k-pr">جلسه‌های پروتز امروز</h3><div class="list" id="l5List"></div>';sec.parentNode.insertBefore(b,sec)}

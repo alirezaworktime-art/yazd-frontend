@@ -33,10 +33,11 @@ function a6Line__1(l){let h=a6Line__0.apply(this,arguments);if(l.k!=='imp')retur
   h=h.replace('دندان‌ها را بزنید','روی هر دندان بزنید و برند و سایزش را انتخاب کنید')}catch(e){}return h}
 
 /* the small window */
-/* arbOpen — layers: archive/arcb1 base + prosthesis/m2 (m3: the initial-failure state of the tooth); inventory/m44b still wraps it */
-function arbOpen__0(l,t){const m=(l.imp||{})[t]||{},last=ARB.last||{};const b=m.b||last.b||'';const c=arbCat(b);
+/* the small window of one tooth: brand, size, initial failure and the second fixture after a failed one */
+function arbOpen(l,t){const m=(l.imp||{})[t]||{},last=ARB.last||{};const b=m.b||last.b||'';const c=arbCat(b);
   ARB.p={lid:l.id,t,had:l.teeth.includes(t),b,c,d:m.d||'',len:m.l||'',ob:c||!b?'':b};arbDraw();
-  try { if (ARB.p) { ARB.p.f = m3F(l, t); ARB.p.orig = (l.imp || {})[t]; ARB.p.m3 = 1; arbDraw() } } catch (e) {}}
+  try { if (ARB.p) { ARB.p.f = m3F(l, t); ARB.p.orig = (l.imp || {})[t]; ARB.p.m3 = 1; arbDraw() } } catch (e) {}
+  showSecondFixtureChoice(l,t)}
 
 /* arbDraw — layers: archive/arcb1 base + prosthesis/m2 (m3: success / initial failure) + inventory/m44b (second fixture after a failure).
    Both added rows need ARB.p, so the early return without it covers them too. */
@@ -53,9 +54,11 @@ function arbDraw(){const P=ARB.p;if(!P)return;const C=catM()||[],c=P.c,chip=(on,
     if (m) m.insertAdjacentHTML('beforebegin', `<div class="arbg m3row"><span>وضعیت</span><div class="chips"><button type="button" class="chip" data-m3f="0" aria-pressed="${!P.f}">کاشت موفق</button><button type="button" class="chip" data-m3f="1" aria-pressed="${!!P.f}">فیل اولیه</button></div></div>`) } } catch (e) {}
   try{const s=$('arbSh'),P=ARB.p;if(s&&P&&P.m44l&&!s.querySelector('#m44bRow')){const m=s.querySelector('#arbMsg');
     if(m)m.insertAdjacentHTML('beforebegin',`<div class="arbg m44brow" id="m44bRow"${P.f?'':' hidden'}><span>بعد از فیل، روی همین دندان دوباره کاشته شد؟</span><div class="chips"><button type="button" class="chip" data-m44b="0" aria-pressed="${!P.m44}">نه</button><button type="button" class="chip" data-m44b="1" aria-pressed="${!!P.m44}">بله، فیکسچر دوم کاشته شد</button></div><small class="note">با «ثبت»، پنجره‌ی برند و سایز فیکسچر دوم باز می‌شود؛ فیکسچر دوم ردیف جدا با تعرفه‌ی خودش می‌شود.</small></div>`)}}catch(e){}}
-/* arbClose — layers: archive/arcb1 base + prosthesis/m2 (m3: keep the initial-failure mark of a changed tooth); inventory/m44b still wraps it */
-function arbClose__0(){try { const P = ARB.p; if (P && P.m3) { const l = a6L(P.lid), m = l && l.imp && l.imp[P.t]; if (m && m !== P.orig) { if (P.f) m.f = 1; else delete m.f } } } catch (e) {}
-  const s=$('arbSh');if(s)s.hidden=true;ARB.p=null}
+/* closing keeps the initial-failure mark of a changed tooth and opens the window of the second fixture when it was asked for */
+function arbClose(){const closing=readClosingTooth();
+  try { const P = ARB.p; if (P && P.m3) { const l = a6L(P.lid), m = l && l.imp && l.imp[P.t]; if (m && m !== P.orig) { if (P.f) m.f = 1; else delete m.f } } } catch (e) {}
+  const s=$('arbSh');if(s)s.hidden=true;ARB.p=null;
+  finishSecondFixture(closing)}
 
 function arbRe(){const sc=window.scrollY;a6Render();window.scrollTo(0,sc)}
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
@@ -80,11 +83,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}}
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
 async function a6Save__2(btn){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return a6Save__1.apply(this,arguments)}
 
-function api__13(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];
+function splitPaperFileImplantsByBrand(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];
   for(const x of payload.arc.lines||[]){const l=x.k==='imp'&&A6.lines.find(y=>y.id===x.id);if(!l){out.push(x);continue}
     const G=arbGroups(l),gs=Object.keys(G).sort((a,b)=>ARB_GO.indexOf(a)-ARB_GO.indexOf(b));
     gs.forEach((g,i)=>{const T=G[g];out.push(Object.assign({},x,{id:i===0?x.id:(String(x.id).slice(0,36)+'-'+(g||'xx')),teeth:T,n:T.length,price:g?arbPr(l,g):0,imp:Object.fromEntries(T.map(t=>{const m=(l.imp||{})[t]||{};return [t,Object.assign({b:m.b||'',d:m.d||'',l:m.l||''},m.f?{f:1}:{})]}))}))})}
-  payload.arc.lines=out}}catch(e){}return api__12.apply(this,arguments)}
+  payload.arc.lines=out}}catch(e){}}
 
 /* file box and PDF: every tooth with its own brand and size */
 /* arbBr — layers: archive/arcb1 base + prosthesis/m2 (m3: the initial failures); r = the base text (empty without brands) */

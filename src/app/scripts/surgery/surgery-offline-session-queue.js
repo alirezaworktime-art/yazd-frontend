@@ -9,10 +9,10 @@ let RUN_surgeryOfflineSessionQueue=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
 const tday=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
 
-async function api__43(action,payload,opt){
-  if(action!=='surgSave'||!payload||!payload.id)return api__42.apply(this,arguments);
+async function keepSurgerySessionWhenOffline(action,payload,opt,next){
+  if(action!=='surgSave'||!payload||!payload.id)return next(action,payload,opt);
   if(Q_surgeryOfflineSessionQueue.some(o=>o.id===payload.id))throw new Error('یک جلسه‌ی این بیمار روی همین دستگاه منتظر ارسال است؛ اول باید همان ثبت شود.');
-  try{if(navigator.onLine===false)throw new Error('اتصال به سرور برقرار نشد');return await api__42.call(this,action,payload,opt)}
+  try{if(navigator.onLine===false)throw new Error('اتصال به سرور برقرار نشد');return await next(action,payload,opt)}
   catch(e){if(!NET_surgeryOfflineSessionQueue.test((e&&e.message)||''))throw e;
     const o={id:payload.id,name:'',n:(payload.session||{}).n||0,at:Date.now(),role:role(),p:payload};Q_surgeryOfflineSessionQueue.push(o);
     if(!save()){Q_surgeryOfflineSessionQueue=Q_surgeryOfflineSessionQueue.filter(x=>x!==o);throw e}
@@ -32,7 +32,7 @@ function openSurg__8(x){if(x&&Q_surgeryOfflineSessionQueue.some(o=>o.id===x.id))
 
 async function run_surgeryOfflineSessionQueue(force){if(RUN_surgeryOfflineSessionQueue||!Q_surgeryOfflineSessionQueue.length)return bar_surgeryOfflineSessionQueue();RUN_surgeryOfflineSessionQueue=true;bar_surgeryOfflineSessionQueue();
   try{for(const o of Q_surgeryOfflineSessionQueue.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
-    try{await api__42('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q_surgeryOfflineSessionQueue=Q_surgeryOfflineSessionQueue.filter(x=>x!==o);save();
+    try{await sendApiRequestAfterStep(keepSurgerySessionWhenOffline,'surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q_surgeryOfflineSessionQueue=Q_surgeryOfflineSessionQueue.filter(x=>x!==o);save();
       try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQ(true)}catch(e){}}
     catch(e){const m=(e&&e.message)||'خطا';if(NET_surgeryOfflineSessionQueue.test(m)){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
   finally{RUN_surgeryOfflineSessionQueue=false;bar_surgeryOfflineSessionQueue()}}

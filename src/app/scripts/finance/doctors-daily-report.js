@@ -6,10 +6,11 @@ const DR_ORDER = ['GBR 1', 'GBR 2', 'GBR ستاره‌دار', 'اصلاحیه',
 const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 __onReady(()=>{(function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();});
-function show__8(v) { const r = show__7.apply(this, arguments); const el = $('viewDr'); if (el) el.hidden = v !== 'dr'; return r }
 
 { const _t = TILES.manager; if (_t) TILES.manager = () => { const L = _t(); const i = L.findIndex(t => t.k === 'm1'); L.splice(i < 0 ? 0 : i + 1, 0, { k: 'dr', c: 'fin', l: 'گزارش پزشکان', s: 'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک', n: 0, dr: 1 }); return L } }
-__fl_goTile_7=true; /* goTile layer 7 (folded into archive/ui.js) is live from here */
+function openDoctorsReportTile(opt) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
+  TILE = 'dr'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
+  show('dr'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); drRender(); drLoad() }
 function drPer() { if (!DR.per) { DR.per = i2Range(DR.pk) || i2Range('t') } return DR.per }
 async function drLoad() { if (DR.busy) return; DR.busy = true; const p = drPer(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } drRender() }
 const drSub = () => { const d = DR.d || {}; return d.from === d.to ? jDay(d.from) : jDay(d.from) + ' تا ' + jDay(d.to) };
@@ -80,9 +81,10 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; drRender() } });});
 
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
-__fl_renderSd_1=true; /* renderSd layer 1 (folded into archive/ui.js) is live from here */
+function addDrugTrackingCodeFields() { try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
+  const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {} }
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
-function api__41(action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return api__40.apply(this, arguments) }
+function addDrugTrackingCodeToDischarge(action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} }
 
 function renderFile__11() { const r = renderFile__10.apply(this, arguments);
   try { const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A || document.getElementById('m35Rx')) return r;

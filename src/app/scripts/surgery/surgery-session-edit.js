@@ -2,18 +2,18 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const MM_surgerySessionEdit={edit:null,busy:false};
-function api__46(action,payload,opt){if(action==='surgSave'&&MM_surgerySessionEdit.edit&&payload&&payload.id===MM_surgerySessionEdit.edit.id){const E=MM_surgerySessionEdit.edit;let actual=payload.actual;
+function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&MM_surgerySessionEdit.edit&&payload&&payload.id===MM_surgerySessionEdit.edit.id){const E=MM_surgerySessionEdit.edit;let actual=payload.actual;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
     try{const f=L=>{const a0=surgActual(SURG.rec,L);return surgeryNetAfterCashDiscount(SURG.rec,a0)},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
-    let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
-    const p=api__45.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,sendId:payload.sendId},opt);
+    let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}
+    const p=next('surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
-  return api__45.call(this,action,payload,opt)}
+  return next(action,payload,opt)}
 
-function show__10(v){const r=show__9.apply(this,arguments);try{if(v!=='surg'&&MM_surgerySessionEdit.edit){MM_surgerySessionEdit.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}
+function leaveSurgerySessionCorrection(v){try{if(v!=='surg'&&MM_surgerySessionEdit.edit){MM_surgerySessionEdit.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}}
 
-function logout(){MM_surgerySessionEdit.edit=null;return logout__2.apply(this,arguments)}
+function forgetSurgerySessionCorrection(){MM_surgerySessionEdit.edit=null}
 
 /* the button in the patient file */
 function renderFile__13(){const out=renderFile__12.apply(this,arguments);try{if((ROLE==='manager'||ROLE==='surgery')&&PF&&PF.j){/* td2 #10 (owner, 2026-12-17): the surgery login corrects its own sessions on any day, the manager all */const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');

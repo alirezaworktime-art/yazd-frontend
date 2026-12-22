@@ -4,7 +4,7 @@
    when the patient comes (appointment «انجام شد», send to the doctor, a new treatment period). */
 let CL15CQ = {};
 const cl15CqTxt = x => [x.b ? `${fa(x.b)} چک برگشتی (${fa(x.bs)} تومان)` : '', x.u ? `${fa(x.u)} چک ثبت‌نشده (${fa(x.us)} تومان)` : ''].filter(Boolean).join(' و ');
-function applyQueue(j) { try { if (j && !j.same && j.items) { CL15CQ = j.cl15Chq || {}; setTimeout(renderReceptionChequeBadges, 150) } } catch (e) { } return applyQueue__8.apply(this, arguments) }
+function readChequeAlarms(j) { try { if (j && !j.same && j.items) { CL15CQ = j.cl15Chq || {}; setTimeout(renderReceptionChequeBadges, 150) } } catch (e) { } }
 
 /* reception cards: the same way rcm1 finds the patient of a card (data-* = the plan / its task / its appointment) */
 function renderReceptionChequeBadges() { if (ROLE !== 'staff') return; const root = $('viewRecep'); if (!root) return; const I = {};
@@ -32,4 +32,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const b = e.targe
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await loadPatientChequeAlarm(); try { pollQ(true) } catch (x) { } }
   catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });});
 /* the patient came: the server answers with cl15Chq */
-__fl_rqCall_2=true; /* rqCall layer 2 (folded into reception/firestore-backend-fast-path-apps.js) is live from here */
+function warnAboutPatientCheques(j) { try { if ((ROLE === 'staff' || ROLE === 'consultant') && j && j.ok !== false && j.cl15Chq && (j.cl15Chq.b || j.cl15Chq.u)) { const x = j.cl15Chq;
+  setTimeout(() => { try { uxAsk({ title: 'هشدار چک بیمار', msg: 'این بیمار ' + cl15CqTxt(x) + ' دارد. همین حالا با بیمار پیگیری کنید.', ok: 'متوجه شدم', cancel: 'بستن' }) } catch (e) { alert('این بیمار ' + cl15CqTxt(x) + ' دارد.') } }, 50) } } catch (e) { } }

@@ -2,18 +2,17 @@
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 
 const M_surgeryDaySessionList={edit:null,items:[],t:0,busy:false};
-function api__45(action,payload,opt){if(action==='surgSave'&&M_surgeryDaySessionList.edit&&payload&&payload.id===M_surgeryDaySessionList.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M_surgeryDaySessionList.edit.n})}return api__44.call(this,action,payload,opt)}
+function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSave'&&M_surgeryDaySessionList.edit&&payload&&payload.id===M_surgeryDaySessionList.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M_surgeryDaySessionList.edit.n})}return next(action,payload,opt)}
 
 function box_surgeryDaySessionList(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function draw(){const b=box_surgeryDaySessionList();if(!b)return;const on=ROLE==='surgery'&&M_surgeryDaySessionList.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
     M_surgeryDaySessionList.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 async function load_surgeryDaySessionList(force){if(ROLE!=='surgery'){M_surgeryDaySessionList.items=[];draw();return}if(!force&&Date.now()-M_surgeryDaySessionList.t<30000){draw();return}M_surgeryDaySessionList.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M_surgeryDaySessionList.items=r.items||[];draw()}catch(e){}}
-function applyQueue__7(){const r=applyQueue__6.apply(this,arguments);try{if(ROLE==='surgery')load_surgeryDaySessionList(false)}catch(e){}return r}
 
-function show__9(v){const r=show__8.apply(this,arguments);try{if(v!=='surg'&&M_surgeryDaySessionList.edit){M_surgeryDaySessionList.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load_surgeryDaySessionList(true),400)}catch(e){}return r}
+function leaveSurgeryDaySessionEdit(v){try{if(v!=='surg'&&M_surgeryDaySessionList.edit){M_surgeryDaySessionList.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load_surgeryDaySessionList(true),400)}catch(e){}}
 
-function logout__2(){M_surgeryDaySessionList.edit=null;M_surgeryDaySessionList.items=[];M_surgeryDaySessionList.t=0;const r=logout__1.apply(this,arguments);try{draw()}catch(e){}return r}
+function forgetSurgeryDaySessions(){M_surgeryDaySessionList.edit=null;M_surgeryDaySessionList.items=[];M_surgeryDaySessionList.t=0}
 
 async function startEdit(id,n){if(M_surgeryDaySessionList.busy)return;M_surgeryDaySessionList.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];

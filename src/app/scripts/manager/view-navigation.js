@@ -1,5 +1,16 @@
 /* ---------- views ---------- */
-function show__0(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catch(e){}$('viewLogin').hidden=v!=='login';$('nav').hidden=v==='login';$('viewList').hidden=v!=='list';$('viewForm').hidden=v!=='form';$('formBar').hidden=v!=='form';$('planSw').hidden=v!=='form';
+function show(v){keepConsultantDraftOnLeave(v);
+  if(v!=='surg'||(SURG&&!SURG.arc))arcUndo();
+  rememberVisitedView(v);
+  showViewSections(v);
+  syncTilesWithView(v);
+  setTimeout(ttlSet,0);if(v==='login')ttlLoginClean();
+  document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');   /* the tiles strip has its own display rule: it is hidden on the sign-in page through this class */
+  [['viewArc6','arc6'],['viewM1','m1'],['viewDr','dr']].forEach(([id,name])=>{const el=$(id);if(el)el.hidden=v!==name});
+  leaveSurgeryDaySessionEdit(v);
+  leaveSurgerySessionCorrection(v);
+  try{m57Load();m57Bar()}catch(e){}}
+function showViewSections(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catch(e){}$('viewLogin').hidden=v!=='login';$('nav').hidden=v==='login';$('viewList').hidden=v!=='list';$('viewForm').hidden=v!=='form';$('formBar').hidden=v!=='form';$('planSw').hidden=v!=='form';
   $('viewQueue').hidden=v!=='queue';$('viewRecep').hidden=v!=='recep';$('viewSurg').hidden=v!=='surg';$('viewInv').hidden=v!=='inv';$('invAdd').hidden=v!=='inv'||ROLE!=='inventory';$('tabInv').setAttribute('aria-current',v==='inv');if(v!=='surg'){SURG=null;$('surgSecs').innerHTML=''}
   $('tabQueue').setAttribute('aria-current',v==='queue');$('tabRecep').setAttribute('aria-current',v==='recep');
   $('tabList').setAttribute('aria-current',v==='list');$('tabNew').setAttribute('aria-current',v==='form'&&!F.id);
@@ -26,9 +37,12 @@ function shrinkPhoto(file){return new Promise((ok,no)=>{const u=URL.createObject
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files[0];e.target.value='';if(!f||!F.id)return;const m=$('photoMsg');m.className='msg';m.textContent='در حال ذخیره‌ی عکس…';
   try{const d=await shrinkPhoto(f);await api('setPhoto',{id:F.id,photo:d},{timeout:20000});$('fPhoto').src=d;$('fPhoto').hidden=false;$('photoDel').hidden=false;m.className='msg ok';m.textContent='عکس ذخیره شد.'}catch(err){m.className='msg err';m.textContent=err.message}});
 document.addEventListener('click',async e=>{if(e.target.id!=='photoDel')return;const m=$('photoMsg');try{await api('setPhoto',{id:F.id,photo:''});$('fPhoto').hidden=true;$('photoDel').hidden=true;m.className='msg ok';m.textContent='عکس حذف شد.'}catch(err){m.className='msg err';m.textContent=err.message}});
-/* logout layers merged here: archive/ui (tiles reset first), base. Later layers (m42, m42d, m43b) stay wrappers: boot.js calls
-   logout at load time before those scripts run, and they use their own private state. */
-function logout__0(){TILE='';delete document.body.dataset.tile;const el=$('tiles');if(el)el.hidden=true;API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;pwPrefill();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||''}
+/* the open session edits, the working role and the tiles are cleared first, then the page goes back to the sign-in form */
+function logout(){forgetSurgerySessionCorrection();forgetSurgeryDaySessions();forgetWorkingRole();
+  returnToSignIn();
+  try{swShow()}catch(e){}
+  try{draw()}catch(e){}}
+function returnToSignIn(){TILE='';delete document.body.dataset.tile;const el=$('tiles');if(el)el.hidden=true;API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;pwPrefill();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||''}
 
 /* applySettings layers merged here: base, ux6 (attendance button by account type, at the end) */
 function applySettings(s){if(s)SET={...DEFAULT_SET,...s};SET.prices=SET.prices||{};try{fillRecep()}catch(e){}try{$('lgClinic').textContent=SET.clinic||'';if(ROLE)$('whoami').textContent=(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:'')}catch(e){}try{localStorage.setItem('implantPlanSettings',JSON.stringify(SET))}catch(e){}
@@ -42,7 +56,8 @@ function pwPrefill(){const sv=PWS();$('lg_user').value=LROLE;$('lg_pw').value=sv
 function pwRemember(role,pw){const sv=PWS(),on=$('lgSave').checked;if(on&&pw)sv[role]=pw;else delete sv[role];
   try{localStorage.setItem('implantPw',JSON.stringify(sv));localStorage.setItem('implantPwOn',on?'1':'0')}catch(e){}
   if(on&&pw&&window.PasswordCredential&&navigator.credentials&&!IN_APP){try{navigator.credentials.store(new PasswordCredential({id:role,password:pw,name:ROLE_LBL[role]||role})).catch(()=>{})}catch(e){}}}
-async function login__0(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
+/* signs in to the role chosen on the page; login() (manager/multi-role-accounts.js) decides first whether the account has several roles */
+async function loginToChosenRole(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
   if(!API_URL_DEFAULT&&!IN_GAS)API.url=$('lg_url').value.trim();API.pw=$('lg_pw').value;
   // a password that worked on this device before: go straight in with the cached inbox, verify in the background
   const h=await sha(API.pw);
@@ -146,7 +161,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.opt){F.pay.opt=t.dataset.opt;touch();recalc();return}
 });
 ['cSheet','sSheet','aSheet'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id&&!busy)e.target.hidden=true}));
-$('q').addEventListener('input',renderList__0);$('qS').addEventListener('input',()=>{if(ROLE==='surgery')renderSurgQ()});
+$('q').addEventListener('input',()=>renderArchiveRows(ARCHIVE));$('qS').addEventListener('input',()=>{if(ROLE==='surgery')renderSurgQ()});
 $('lgForm').addEventListener('submit',e=>{e.preventDefault();login()});
 $('lgSave').addEventListener('change',e=>{try{localStorage.setItem('implantPwOn',e.target.checked?'1':'0')}catch(x){}if(!e.target.checked){const sv=PWS();delete sv[LROLE];try{localStorage.setItem('implantPw',JSON.stringify(sv))}catch(x){}}});
 pwPrefill();

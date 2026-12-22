@@ -81,7 +81,7 @@ function a13Lab(l){let s=a13Lab__0.apply(this,arguments);try{if(l&&l.k==='pros'&
 
 async function a6Save(btn){try{const m=$('a6Msg');for(const l of (A6&&A6.lines||[])){if(l.k==='pros'&&l.ty==='essix'&&l.m43new&&!JW_temporaryProsthesisPricing[l.scan]){m.className='msg err';m.textContent='مراحل پروتز (قالب‌گیری Essix): فک را انتخاب کنید.';const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return a6Save__10.apply(this,arguments)}
 
-function api__47(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
-  if(isJ_temporaryProsthesisPricing(l)){x.scan=l.scan||'U';x.n=jn_temporaryProsthesisPricing(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW_temporaryProsthesisPricing[l.scan])x.scan=l.scan})}catch(e){}return api__46.apply(this,arguments)}
+function addPaperFileTemporaryProsthesis(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
+  if(isJ_temporaryProsthesisPricing(l)){x.scan=l.scan||'U';x.n=jn_temporaryProsthesisPricing(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW_temporaryProsthesisPricing[l.scan])x.scan=l.scan})}catch(e){}}
 
 window.m43d={tcalc,NEWM,stepDef};

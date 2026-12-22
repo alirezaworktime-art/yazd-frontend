@@ -37,4 +37,4 @@ __onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.targ
   draw() });});
 function renderNewLabOrderForm() { const r = renderNewLabOrderForm__1.apply(this, arguments); try { addLabSplitTeethButton() } catch (e) { } return r }
 
-function api__53(action, body) { try { if (action === 'lab4New' && body && body.order && typeof L4N !== 'undefined' && L4N && Array.isArray(L4N.split) && L4N.split.length > 1) { const T = body.order.teeth || []; const g = L4N.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } return api__52.apply(this, arguments) }
+function addLabOrderTeethGroups(action, body) { try { if (action === 'lab4New' && body && body.order && typeof L4N !== 'undefined' && L4N && Array.isArray(L4N.split) && L4N.split.length > 1) { const T = body.order.teeth || []; const g = L4N.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } }

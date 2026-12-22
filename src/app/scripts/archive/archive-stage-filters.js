@@ -6,8 +6,8 @@ function archiveStageKey(d){const q=d.queue||'',p=d.pst||'';
   if(p){if(p==='done')return 'done';if(p==='deliv')return 'deliv';if(p==='lab')return 'lab';if(p==='impr')return 'impr';if(p==='heal')return 'heal';if(p==='tmpd'||p==='tmpx')return 'tmp';if(p==='fail'||p==='pause')return 'stop';return 'try'}
   if(q==='surgery'||q==='surgpart')return 'surg';if(q==='surgdone')return 'sdone';
   if(q==='consult'||q==='consulting')return 'cons';if(d.status==='queued'||q==='waiting'||q==='reviewing')return 'wait';if(d.status==='draft')return 'draft';return 'conf'}
-/* renderFilt: archive-filters base replaced by fx2 (one filter per stage) */
-function renderFilt(){const el=$('lFilt');if(!el)return;const n={};ARCHIVE.forEach(d=>{const k=archiveStageKey(d);n[k]=(n[k]||0)+1});n.all=ARCHIVE.length;if(LFILT!=='all'&&!n[LFILT])LFILT='all';
+/* one filter per stage, with the number of files in it */
+function renderFilt(files=ARCHIVE){const el=$('lFilt');if(!el)return;const n={};files.forEach(d=>{const k=archiveStageKey(d);n[k]=(n[k]||0)+1});n.all=files.length;if(LFILT!=='all'&&!n[LFILT])LFILT='all';
   el.innerHTML=FX2F.filter(([k])=>k==='all'||n[k]).map(([k,l])=>`<button type="button" class="chip" data-lfilt="${k}" aria-pressed="${LFILT===k}">${l} <span class="cnt">${fa(n[k]||0)}</span></button>`).join('')}
 /* ---- 2. forgotten (paper) files: big button on top of the archive ---- */
 /* fxArcBar: fx1 base replaced by fx2 (big button) */

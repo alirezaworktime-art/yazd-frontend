@@ -17,6 +17,6 @@ function renderFile__14(){const out=renderFile__13.apply(this,arguments);try{if(
       ((j.surg||{}).sessions||[]).forEach(ss=>{const o=sesSplit(r,ss);if(!o)return;const t=txt_patientFileImplantBrandCosts(o.G);add(find(`جلسه‌ی ${fa(ss.n||0)} جراحی`),'ایمپلنت‌های کاشته‌شده به تفکیک برند',t+(o.redo?(t?' · ':'')+`کاشت مجدد ${fa(o.redo)} (رایگان)`:''))})}}}catch(e){console.error('m43g',e)}return out}
 
 /* the text the consultant gives the patient */
-function patientSummary(){let t=patientSummary__0.apply(this,arguments);try{const G=planSplit(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+txt_patientFileImplantBrandCosts(G));t=L.join('\n')}}}catch(e){}return t}
+function addBrandSplitLine(t){try{const G=planSplit(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+txt_patientFileImplantBrandCosts(G));t=L.join('\n')}}}catch(e){}return t}
 
 window.m43g={planSplit,sesSplit,txt:txt_patientFileImplantBrandCosts};

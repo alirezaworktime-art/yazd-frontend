@@ -15,15 +15,15 @@ async function l5Accts(L){await loadLabBootData(true).catch(e=>{L.innerHTML=`<di
     <div class="l5tw"><table class="tbl l5t l8act"><thead><tr><th>نام</th><th>نوع</th><th>پزشک‌ها / مرکز</th><th>تلفن</th><th>لیست قیمت</th><th></th></tr></thead><tbody>${C.map(c=>row(c,0)+l8KidsOf(c.id,1).filter(k=>L8.showHid||!k.hid).map(k=>row(k,1)).join('')).join('')}${orph.map(k=>row(k,1)).join('')}</tbody></table></div>`;
   $('l5aq').oninput=e=>{const q=l8N(e.target.value);const R=[...L.querySelectorAll('[data-l8row]')];const hit=new Set(R.filter(r=>!q||l8N(r.dataset.l5an).includes(q)).map(r=>r.dataset.par));R.forEach(r=>r.hidden=!!q&&!l8N(r.dataset.l5an).includes(q)&&!(r.classList.contains('l8cen')&&hit.has(r.dataset.par)))};
   $('l8hid').onchange=e=>{L8.showHid=e.target.checked?1:0;l5Accts(L)};if($('l8mig'))$('l8mig').onclick=linkDoctorsToLabCenters}
-async function editLabAccountForm(id,parent){const B=await loadLabBootData(),a=B.accts.find(x=>x.id===id)||{active:1,kind:'clinic',parent:parent||''};const kid=!!(a.parent||parent);
+async function editLabAccountForm(id,parent,showError){const B=await loadLabBootData(),a=B.accts.find(x=>x.id===id)||{active:1,kind:'clinic',parent:parent||''};const kid=!!(a.parent||parent);
   const cen=l8Centers(a.parent||parent).filter(c=>c.id!==a.id&&!c.parent).map(c=>[c.id,c.name]);
   const F=kid?[{k:'name',l:'نام پزشک',v:a.name,req:1,full:1},{k:'parent',l:'مرکز',type:'select',v:a.parent||parent||'',opts:cen,full:1},{k:'phone',l:'تلفن',v:a.phone},{k:'active',l:'وضعیت',type:'select',v:a.active?'1':'0',opts:[['1','فعال'],['0','غیرفعال']]},{k:'note',l:'یادداشت',v:a.note,full:1}]
     :[{k:'name',l:'نام',v:a.name,req:1,full:1},{k:'kind',l:'نوع',type:'select',v:a.kind,opts:[['clinic','مرکز / کلینیک'],['doctor','پزشک مستقل (بدون مرکز)']]},{k:'phone',l:'تلفن',v:a.phone},{k:'code',l:'کد',v:a.code},{k:'plist',l:'لیست قیمت',type:'select',v:a.plist||'',opts:[['','— ندارد —']].concat(B.plists.map(p=>[p.id,p.name]))},{k:'active',l:'وضعیت',type:'select',v:a.active?'1':'0',opts:[['1','فعال'],['0','غیرفعال']]},{k:'note',l:'یادداشت',v:a.note,full:1}];
   const r=await labAskDialog(kid?(a.id?'ویرایش پزشک':'پزشک تازه'+(parent?' — '+((l5Acct(parent)||{}).name||''):'')):(a.id?'ویرایش طرف حساب':'مرکز / طرف حساب تازه'),F,'ذخیره');if(!r)return;
   const x=kid?{id:a.id||'',name:r.name,kind:'doctor',parent:r.parent,clinic:(l5Acct(r.parent)||{}).name||'',phone:r.phone,code:a.code||'',plist:a.plist||'',active:r.active,note:r.note}:Object.assign({id:a.id||'',clinic:a.clinic||''},r);
-  try{await api('lab5',{op:'acctSave',x});toast('ذخیره شد.');await loadLabBootData(true);renderLab()}catch(e){alertMsg(e.message)}}
-/* editLabAccount layer 1 (was app/scripts/lab/lab-definition-fields.js) */
-async function editLabAccount(id,parent){M26_AC={id:id||''};const _m=alertMsg;alertMsg=function(m){toast(m,1)};try{return await editLabAccountForm.apply(this,arguments)}finally{M26_AC=null;alertMsg=_m}}
+  try{await api('lab5',{op:'acctSave',x});toast('ذخیره شد.');await loadLabBootData(true);renderLab()}catch(e){showError(e.message)}}
+/* M26_AC marks the account whose extra fields the dialog shows (lab/lab-ask-dialog.js); an error of the save is a red toast */
+async function editLabAccount(id,parent){M26_AC={id:id||''};try{return await editLabAccountForm(id,parent,m=>toast(m,1))}finally{M26_AC=null}}
 async function deleteLabAccount(id){let u;try{u=await api('lab5',{op:'acctUse',id})}catch(e){alertMsg(e.message);return}
   const P=[u.orders&&fa(u.orders)+' سفارش',u.inv&&fa(u.inv)+' ردیف دفتر معین',u.pay&&fa(u.pay)+' دریافتی',u.fac&&fa(u.fac)+' فاکتور',u.kids&&fa(u.kids)+' پزشک زیرمجموعه',u.def&&'طرف حساب پیش‌فرض سفارش‌های کلینیک'].filter(Boolean);
   const msg=u.used?`«${u.name}» استفاده شده است (${P.join('، ')}). حذف کامل ممکن نیست؛ غیرفعال و از فهرست‌ها پنهان می‌شود. سوابق و دفتر معین آن می‌ماند و از «نمایش غیرفعال و پنهان‌ها» برمی‌گردد.`:`«${u.name}» هیچ سفارش، فاکتور، پرداخت یا پزشکی ندارد و کامل حذف می‌شود.`;

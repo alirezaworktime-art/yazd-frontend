@@ -39,6 +39,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 /* PDF: the guide and the discount under «شرایط پرداخت» */
 
 /* patient file summary (consultant / reception): one line */
-__fl_pSumRender_1=true; /* pSumRender layer 1 (folded into finance/manager-dashboard.js) is live from here */
+function showGuideAndDiscountLine(){try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}}
 /* thousands separators while typing (toman boxes) */
 __onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i||!F||!F.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(F.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);});

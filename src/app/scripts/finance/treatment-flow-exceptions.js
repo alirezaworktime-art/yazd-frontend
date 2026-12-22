@@ -5,14 +5,11 @@
 let RC_PREV = null;
 const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
-function api__19(action, payload) { const p = api__18.apply(this, arguments);
-  /* a) toSurgery / sendDoc / apptSet only */
-  if (action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')
-  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await api__18('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e });
-  /* b) surgStop / prosAct stop only (the step b below; merged from a second layer — the two never act on the same action) */
-  if (action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))
-  return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return api__18(action, Object.assign({}, payload, { ex1: r })) });
-  return p }
+function openBrandSheetWhenBrandMissing(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')) return p;
+  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await next('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e }) }
+/* b) stopping the surgery or the prosthesis with an open balance asks what to do with it */
+function askRemainingBalanceOnStop(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))) return p;
+  return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return next(action, Object.assign({}, payload, { ex1: r })) }) }
 
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function ex1Ask(owe, name) { return new Promise(res => {
@@ -29,8 +26,6 @@ function ex1Ask(owe, name) { return new Promise(res => {
       if (mode === 'collect') { due = parseJ($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
-/* c) a finished patient who comes back: a new file (course) linked to the old one */
-function rcReset__2() { RC_PREV = null; return rcReset__1.apply(this, arguments) }
 
 function renderFile__5() { const r = renderFile__4.apply(this, arguments); try { if (!PF || !PF.j) return r; const d = PF.j.data || {}, h = d.h || {}, kv = document.querySelector('#pfSheet .pf-head .kv'); if (!kv) return r;
     const L = []; if (h.prev) L.push(`<span>دوره‌ی قبلی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(h.prev)}">پرونده‌ی قبلی${h.prevJ ? ' (' + esc(h.prevJ) + ')' : ''}</button></span>`);

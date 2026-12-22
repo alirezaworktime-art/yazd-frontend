@@ -149,7 +149,8 @@ async function l5Files(L){const F=L5.fm;const MB=b=>fa((b/1048576).toFixed(1))+'
 async function downloadLabManagedFile(fid,b){const f=(L5.fm.files||[]).find(x=>x.id===fid);if(!f)return;b.disabled=true;
   try{const j=await api('labOrder',{lid:f.lab}),m=(j.files||[]).find(x=>x.id===fid);if(!m)throw new Error('فایل پیدا نشد.');const bl=await fetchLabFileBlob(m,p=>{b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(f.no,f.pname,f.name))}catch(e){alertMsg(e.message)}finally{b.disabled=false;b.textContent='دانلود'}}
 /* new order: account + colour rule */
-function api__1(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct;if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())return Promise.reject(new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).'));return api__0.apply(this,arguments)}
+function addLabAccountToOrder(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct}
+function requireLabBoxNumber(action,body){if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())throw new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).')}
 
 /* clicks */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;

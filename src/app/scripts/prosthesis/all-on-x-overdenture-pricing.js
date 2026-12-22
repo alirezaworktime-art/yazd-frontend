@@ -58,7 +58,6 @@ function a6Save__7(btn) { try { syncAllOnXOverdentureLines(); const S = A6, o = 
       if (o !== 'p') { const miss = arbMiss(l); if (miss.length) return err(a6Lab(l) + ': برای پایه‌ی ' + toothTxt(miss) + ' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).', `[data-arbt="${miss[0]}"][data-l="${l.id}"]`) } } } catch (e) {}
   return a6Save__6.apply(this, arguments) }
 
-/* (fxArc lines of All on X / overdenture: in the api layer further down) */
 /* ---- «فیل اولیه» (owner 2026-11-10): per tooth, in the brand / size window of «پایه ایمپلنت», All on X and overdenture; its tariff is a box of the session (default = the brand tariff) ---- */
 const m3F = (l, t) => !!(((l && l.imp) || {})[t] || {}).f;
 const m3Nf = l => (l.teeth || []).filter(t => m3F(l, t)).length;
@@ -88,8 +87,10 @@ __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if 
   try { syncAllOnXOverdentureLines() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { updateAllOnXOverdentureTotals() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
 /* file box and PDF */
 /* arbBr «فیل اولیه» (m3): merged into archive/arcb1-paper-archive-file-implant.js */
-/* api, fxArc of a paper file only (m2, two layers in one): first the failed-implant tariff (fp) goes with its line, then the session «only» flag and the All on X / overdenture lines (teeth, implants, units, price) */
-function api__30(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = A6.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {}
+/* paper file: the failed-implant tariff (fp) goes with its line */
+function addPaperFileFailedImplantTariff(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = A6.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {} }
+/* the session «only» flag and the All on X / overdenture lines (teeth, implants, units, price) */
+function addPaperFileAllOnXLines(action, payload) {
   try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { payload.arc.only = m2Only();
     payload.arc.lines = (payload.arc.lines || []).map(x => { const l = M2_AX[x.k] && A6.lines.find(y => y.id === x.id); if (!l) return x;
-      return Object.assign({}, x, { teeth: l.teeth.slice(), imp: Object.fromEntries(l.teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) } } catch (e) {} return api__29.apply(this, arguments) }
+      return Object.assign({}, x, { teeth: l.teeth.slice(), imp: Object.fromEntries(l.teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) } } catch (e) {} }
