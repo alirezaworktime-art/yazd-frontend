@@ -11,10 +11,10 @@ function planSplit(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='re
 function sesSplit(r,ss){try{const b=effBrand(r),P=r.s,S=secFrom(ss.s||{}),im=ss.imp||{},G={};let redo=0;
   Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const g=m.g&&num(P.imp.bp[m.g])?m.g:b;G[g]=G[g]||{n:0,p:num(P.imp.bp[g])};G[g].n++});
   const jc=['U','L'].reduce((a,j)=>a+num(S.imp.jc[j]),0);if(jc){G[b]=G[b]||{n:0,p:num(P.imp.bp[b])};G[b].n+=jc}return {G,redo}}catch(e){return null}}
-function renderFile__14(){const out=renderFile__13.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&canSee()&&!((PF.j.surg||{}).arc)){const j=PF.j,r=fromDoc(PF.id,j.data||{}),box=document.querySelector('#pfBody .tl');
+function showImplantsByBrand(){if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&canSee()&&!((PF.j.surg||{}).arc)){const j=PF.j,r=fromDoc(PF.id,j.data||{}),box=document.querySelector('#pfBody .tl');
     if(box){const items=[...box.querySelectorAll('.tl-i')],find=t=>items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===t}),add=(el,label,t)=>{if(el&&t&&!el.querySelector('.m43g'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m43g">${esc(label)}: <bdi dir="ltr">${esc(t)}</bdi></p>`)};
       const G=planSplit(r);if(G)add(find('تأیید طرح درمان'),'ایمپلنت در طرح به تفکیک برند',txt_patientFileImplantBrandCosts(G));
-      ((j.surg||{}).sessions||[]).forEach(ss=>{const o=sesSplit(r,ss);if(!o)return;const t=txt_patientFileImplantBrandCosts(o.G);add(find(`جلسه‌ی ${fa(ss.n||0)} جراحی`),'ایمپلنت‌های کاشته‌شده به تفکیک برند',t+(o.redo?(t?' · ':'')+`کاشت مجدد ${fa(o.redo)} (رایگان)`:''))})}}}catch(e){console.error('m43g',e)}return out}
+      ((j.surg||{}).sessions||[]).forEach(ss=>{const o=sesSplit(r,ss);if(!o)return;const t=txt_patientFileImplantBrandCosts(o.G);add(find(`جلسه‌ی ${fa(ss.n||0)} جراحی`),'ایمپلنت‌های کاشته‌شده به تفکیک برند',t+(o.redo?(t?' · ':'')+`کاشت مجدد ${fa(o.redo)} (رایگان)`:''))})}}}
 
 /* the text the consultant gives the patient */
 function patientSummary(){let t=patientSummary__0.apply(this,arguments);try{const G=planSplit(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+txt_patientFileImplantBrandCosts(G));t=L.join('\n')}}}catch(e){}return t}

@@ -24,7 +24,6 @@ function renderProsthesisSession__0(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.da
   const A=[];if(false)A.push(`<button class="btn main" type="button" id="l5Lab">ثبت جلسه و ارجاع به لابراتوار</button><button class="btn ghost" type="button" id="l5Save">ثبت جلسه بدون سفارش</button>`);else A.push(`<button class="btn main" type="button" id="l5Save">ثبت جلسه</button>`);
   A.push(`<button class="btn ghost sm" type="button" id="l5Full">پرونده‌ی کامل</button><button class="btn ghost sm" id="pfClose" type="button">بستن</button>`);$('pfActs').innerHTML=A.join('')}
 
-function renderFile__1(){if(PF&&PF.sess&&L5&&PF.sess===L5){try{renderProsthesisSession()}catch(e){console.error(e);PF.sess=null;return renderFile__0.apply(this,arguments)}return}return renderFile__0.apply(this,arguments)}
 
 /* (openFile clears L5: finance/patient-file-timeline.js) */
 async function submitProsthesisSession__0(withLab,b){readProsthesisSessionForm();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};

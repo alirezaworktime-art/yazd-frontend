@@ -46,18 +46,14 @@ function renderForm__13(){const r=renderForm__12.apply(this,arguments);mountGene
 
 __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m48GenC'||!F||!F.h||!canEditGeneralAnesthesia())return;if(t.checked)F.h.gen=1;else{delete F.h.gen;delete F.h.genN}touch();mountGeneralAnesthesiaCard()});
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='m48GenN'||!F||!F.h||!canEditGeneralAnesthesia())return;F.h.genN=t.value.slice(0,200);touch();const s=document.querySelector('#m48GenB .m48gn');if(s)s.textContent=F.h.genN});});
-/* file: banner + comments tab (5) */
-function renderFile__18(){const r=renderFile__17.apply(this,arguments);try{renderFileGeneralAnesthesiaBadge()}catch(e){console.error('m48a file',e)}return r}
-
-/* renderFileGeneralAnesthesiaBadge = base + the m50b layer (finance/m50b.js: «ارجاع به پزشک دیگر» banner, inserted above the m48a banner); the m50b part does nothing
-   when there is no file or no #pfBody, and runs after the base part also when the file has no comments list (.m42bl) */
+/* patient file: the «general dentist» banner, «ارجاع به پزشک دیگر» above it, and in the comments tab the handwritten notes and the print button */
 function renderFileGeneralAnesthesiaBadge(){if(!PF||!PF.j||PF.sess)return;const B=$('pfBody');if(!B)return;const j=PF.j,h=(j.data||{}).h||{};
   if(h.gen&&!B.querySelector('.m48genb')){B.insertAdjacentHTML('afterbegin',`<div class="m48genb">⚠ ${M48_GT}${ROLE==='staff'?'<small>یک نوبت «ویزیت» با دندانپزشک عمومی برای بیمار بگذارید.</small>':''}${h.genN?'<small>'+esc(h.genN)+'</small>':''}</div>`)}
   const L=B.querySelector('.m42bl');if(L){
   const pens=(j.notes||[]).filter(n=>n.kind==='pen'&&n.img),used=new Set();
   L.querySelectorAll('.m42bc').forEach(c=>{const p=c.querySelector('p'),sm=c.querySelector('small');if(!p||!/^\(نوشته‌ی دستی\)/.test(p.textContent||'')||c.querySelector('img'))return;const n=pens.find(n=>!used.has(n.id)&&sm&&(sm.textContent||'').indexOf(jt(n.at))===0);if(!n)return;used.add(n.id);const im=document.createElement('img');im.className='fxn-img';im.alt='نوشته‌ی دستی';im.src=n.img;c.appendChild(im)});
   if(!B.querySelector('#m48CmPrint'))L.insertAdjacentHTML('beforebegin','<div class="btns m48cmp"><button class="btn sm" type="button" id="m48CmPrint">🖨 چاپ همه‌ی توضیح‌ها</button></div>')}
-  /* m50b */
+
   try { if (B && h.rdoc && !B.querySelector('.m50rdb')) B.insertAdjacentHTML('afterbegin', `<div class="m48genb m50rdb">↪ ${M50_RT}${h.rdocN ? '<small>' + esc(h.rdocN) + '</small>' : ''}</div>`) } catch (e) { } }
 const M48_PCSS='body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:12pt;color:#111;margin:14mm}h1{font-size:15pt;margin:0 0 4mm}.m42bc{border:1px solid #999;border-radius:6px;padding:3mm 4mm;margin:0 0 3mm;break-inside:avoid}.m42bh{display:flex;justify-content:space-between;gap:6mm;font-size:10.5pt}.m42bh small{color:#444}p{margin:2mm 0 0;white-space:pre-wrap}img{max-width:100%;margin-top:2mm;border:1px solid #bbb}';
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48CmPrint');if(!t||!PF||!PF.j)return;e.preventDefault();const L=document.querySelector('#pfBody .m42bl');if(!L)return;const h=(PF.j.data||{}).h||{};

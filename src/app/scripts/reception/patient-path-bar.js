@@ -5,16 +5,16 @@ TI.rep=TI.dash;TI.pay=TI.chq; /* icons of the tiles «گزارش‌ها» (inven
 const TCOUNT={staff:['plan','fol','surg','sdone','chk','unc','pros','wb'],doctor:['plan'],consultant:['cons','chq'],surgery:['surg','chk','unc','pros'],lab:['new','work','ready']};
 const tIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TI[k]||TI.arch}"/></svg>`;
 /* 2. patient path bar */
-/* pathBar — patch-ux (stages from the file) with the archive/a18 layer (paper files) merged in; finance/m42b still wraps it (its hasPlan/planAt are local to the m42b IIFE) */
-function pathBar__0(j){
-  /* patch-ux: the stages, from the file's own dates */
+/* drawn by pathBar (finance/patient-file-treatment-course.js), which first marks «طرح درمان» done when a plan was already written */
+function drawPathBar(j){
+  /* the stages, from the file's own dates */
   const base=j=>{const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=tDay();
   const lg=k=>{const g=log.filter(x=>x.k===k);return g.length?g[g.length-1].at:''};const apDone=ks=>{const a=ap.filter(x=>ks.includes(x.kind)&&x.st==='done').sort((a,b)=>a.day<b.day?1:-1)[0];return a?a.day+'T12:00:00Z':''};
   const S=[['پذیرش',j.createdAt],['طرح درمان',j.consultAt||((j.status==='confirmed'||j.status==='modified')?j.doneAt:'')],['مشاوره',(j.status==='confirmed'||j.status==='modified')?(j.doneAt||j.updatedAt):''],['جراحی',ses.length?(ses[0].savedAt||ses[0].at):''],['بخیه',apDone(['suture'])],['انکاوری',apDone(['uncover'])||lg('impr')],['قالب',lg('impr')],['لابراتوار',lg('lab')||lg('tryin')],['تحویل',pr.stage==='done'?lg('done'):'']];
   let cur=S.length;for(let i=0;i<S.length;i++){if(!S[i][1]){cur=i;break}}
   const lost=j.queue==='lost'||j.queue==='undecided';
   return `<div class="pbar${lost?' lost':''}">${S.map(([l,d],i)=>`<span class="ps${d?' ok':''}${i===cur?' cur':''}"><i></i><b>${l}</b><small>${d?esc(jd(d)):i===cur?(lost?(j.queue==='lost'?'انصراف':'مردد'):'مرحله‌ی بعدی'):''}</small></span>`).join('')}</div>`};
-  /* a18: a paper file (j.data.arc) — stages before the chosen stage and the paper lines count as done; any error keeps the patch-ux bar */
+  /* a paper file (j.data.arc) — stages before the chosen stage and the paper lines count as done; any error keeps the plain bar */
   const A18_R = { sut: 0, unc: 1, heal: 1, imprw: 2, impr: 2, lab: 3, rabt: 3, frame: 3, jig: 3, bite: 3, tryin: 3, deliv: 4, done: 5 };
   const paper=j=>{ const html = base(j); try {
     const a = j && j.data && j.data.arc; if (!a) return html;

@@ -27,8 +27,8 @@ async function td2Intake(id){try{
   const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(MG_receptionEditPatientInfo()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
   catch(e){toast(e.message||'خطا',1)}}
 /* the button in the patient file */
-function renderFile(){const out=renderFile__22.apply(this,arguments);try{if((ROLE==='staff'||MG_receptionEditPatientInfo())&&PF&&PF.j&&!PF.sess){const a=$('pfActs');
-    if(a&&!a.querySelector('[data-td2int]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-td2int="${esc(PF.id)}">ویرایش مشخصات بیمار</button>`)}}catch(e){console.error('td2 intake btn',e)}return out}
+function addEditPatientInfoButton(){if((ROLE==='staff'||MG_receptionEditPatientInfo())&&PF&&PF.j&&!PF.sess){const a=$('pfActs');
+    if(a&&!a.querySelector('[data-td2int]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-td2int="${esc(PF.id)}">ویرایش مشخصات بیمار</button>`)}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-td2int]');if(!t)return;e.preventDefault();td2Intake(t.dataset.td2int)});});
 /* the manager's save: the sheet's own fields; mobile / national id are not sent (the server keeps the recorded ones) */

@@ -73,7 +73,6 @@ function renderNewLabOrderForm__0(fresh){try { if (L4N && LO && L4N.mode === 'ex
     if (ext) { const n = body.querySelector('.l4mode ~ small.note, .l4mode ~ .note'); const c = $('l4cl'); if (c && !body.querySelector('#m36free')) c.closest('label').insertAdjacentHTML('afterend', '<small class="note" id="m36free">هیچ خانه‌ای الزامی نیست؛ هر چه دارید پر کنید.</small>') }
   } catch (e) { console.error('m36 l4n', e) }}
 
-function renderFile__3(){const s=$('l4nSheet');if(L4N&&s&&!s.hidden){renderNewLabOrderForm();return}return renderFile__2.apply(this,arguments)}
 
 function pickNewLabOrderPatient(p){const H=LO.h9,M=p.map||{},K=Object.keys(M);L4N.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{applyWorkOrderTeeth()}catch(e){}renderNewLabOrderForm(true)}

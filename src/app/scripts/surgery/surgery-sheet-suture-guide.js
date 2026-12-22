@@ -47,7 +47,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   if(t.id==='m45GdDel'){gdSet(true);return}
   if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});});
 /* the patient file shows the suture kind of each session */
-function renderFile__15(){const out=renderFile__14.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')];
-    (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{if(!SUT_surgerySheetSutureGuide[ss.sut])return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(el&&!el.querySelector('.m45s'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m45s">${SUT_surgerySheetSutureGuide[ss.sut]}</p>`)})}}}catch(e){}return out}
+function showSutureOfSessions(){if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')];
+    (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{if(!SUT_surgerySheetSutureGuide[ss.sut])return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(el&&!el.querySelector('.m45s'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m45s">${SUT_surgerySheetSutureGuide[ss.sut]}</p>`)})}}}
 
 window.m45a={dups,gdRow};

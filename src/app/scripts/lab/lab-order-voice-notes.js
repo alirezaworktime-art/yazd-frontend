@@ -23,7 +23,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.id==='v9Rec'){if(V9&&V9.on)v9Stop();else v9Start();return}
   if(b.dataset.v9x!==undefined){const i=+b.dataset.v9x,v=LO.h9.voice[i];if(v)try{URL.revokeObjectURL(v.url)}catch(e){}LO.h9.voice.splice(i,1);renderFile()}},true);
 /* stop a recording if the sheet closes; voice files go with the order (kind «other») */
-function renderFile__2(){if(V9&&V9.on&&!document.getElementById('v9Rec')&&!(LO&&LO.h9))v9Stop();return renderFile__1.apply(this,arguments)}
+function stopVoiceRecordingWhenOrderClosed(){if(V9&&V9.on&&!document.getElementById('v9Rec')&&!(LO&&LO.h9))v9Stop()}
 
 function v9Files(){return ((LO&&LO.h9&&LO.h9.voice)||[]).map(v=>v.file)}
 async function loSend__5(t){if(V9&&V9.on){alertMsg('اول ضبط صدا را تمام کنید.');return}if(LO&&LO.h9){const V=v9Files();LOF=LOF.filter(f=>!V9EXT.test(f.name)).concat(V)}return loSend__4.apply(this,arguments)}

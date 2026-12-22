@@ -69,7 +69,7 @@ __onReady(()=>{(function () { let drag = null, pinch = null, last = 0;
 })();});
 /* in the patient file: an «OPG / CBCT» button in the head; the images tab opens radiographs in the zoom viewer */
 const a9Btn = F => { const X = (F || []).filter(f => A9.xr.includes(f.kind)); return X.length ? `<button type="button" class="btn sm ghost a9b" data-a9pick="1">📷 OPG / CBCT (${fa(X.length)})</button>` : '' };
-function renderFile__6() { const r = renderFile__5.apply(this, arguments); try { if (!PF || !PF.j) return r; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = a9Btn(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) } catch (e) { } return r }
+function addFileRadiographButton() { if (!PF || !PF.j) return; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = a9Btn(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) }
 
 function a9Pick(F) { const X = (F || []).filter(f => A9.xr.includes(f.kind)); if (!X.length) return; if (X.length === 1) return a9View(X[0].id);
   const s = mkSheet('a9pSh', `<h3>عکس‌های گرافی</h3><div class="a9xrl">${X.map(f => `<button type="button" class="a9th" data-a9v="${esc(f.id)}">${f.thumb ? `<img src="${esc(f.thumb)}" alt="">` : '<i>PDF</i>'}<small>${a9Kind(f.kind)} · ${esc(jd(f.at))}</small></button>`).join('')}</div><div class="btns"><button type="button" class="btn ghost" id="a9pX">بستن</button></div>`); s.hidden = false }

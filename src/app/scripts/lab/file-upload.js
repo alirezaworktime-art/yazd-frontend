@@ -24,7 +24,6 @@ async function uploadPatientScans(files) { if (!PF || !PF.id) return; const pid 
   for (let i = 0; i < files.length; i++) { const f = files[i]; try { await uploadScanFile(pid, f, p => { UP2.busy = `${f.name} — ${fa(Math.round(p * 100))}٪ (${fa(i + 1)} از ${fa(files.length)})`; const m = $('up2Msg'); if (m) m.textContent = UP2.busy }); ok.push(f.name) } catch (e) { bad.push(f.name + ': ' + e.message) } }
   UP2.busy = ''; try { await loadPatientScanFiles(pid, true) } catch (e) { } if (PF && PF.id === pid && $('up2Box')) $('up2Box').outerHTML = patientScanFilesHtml(pid);
   if (ok.length) toast(fa(ok.length) + ' فایل اسکن در پرونده ثبت شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')) }
-function renderFile__8() { const r = renderFile__7.apply(this, arguments); try { mountPatientScanBox() } catch (e) { } return r }
 
 /* the photo inputs and the drop box send scans here, pictures/PDF to «تصاویر» as before */
 /* imgUpload: sending scans to uploadPatientScans is now part of the single definition in pdf/p4-patient-images-radiographs.js */

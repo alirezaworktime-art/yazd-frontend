@@ -34,7 +34,6 @@ async function td1HlCard() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF
   const old = $('td1HlCard'); if (old) old.remove(); if (!I || !I.n) return;
   B.insertAdjacentHTML('afterbegin', `<div class="banner info td1hlc" id="td1HlCard"><b>هیلینگ امانی</b> · بسته‌شده ${fa(I.n)} · برگشت‌داده ${fa(I.ret)} · نزد بیمار <b>${fa(I.out)}</b>${I.p ? ` · هر عدد ${fa(I.p)} تومان` : ''}
     ${I.out && td1HlCan() ? `<div class="btns"><label class="f">تعداد برگشتی<input id="td1HlN" inputmode="numeric" maxlength="2" value="${fa(I.out)}"></label><button type="button" class="btn sm" id="td1HlGo">ثبت عودت هیلینگ</button></div>` : ''}</div>`) }
-function renderFile__22() { const r = renderFile__21.apply(this, arguments); try { td1HlCard() } catch (e) { console.error('td1 hl', e) } return r }
 
 __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1HlGo'); if (!t || !PF) return; e.preventDefault();
   const id = PF.id, I = TD1HL[id] || {}, n = num(($('td1HlN') || {}).value); if (!n || n > (I.out || 0)) { toast('تعداد برگشتی باید بین ۱ و ' + fa(I.out || 0) + ' باشد.'); return }
