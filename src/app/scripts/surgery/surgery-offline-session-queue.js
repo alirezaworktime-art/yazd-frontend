@@ -54,7 +54,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(k==='go'){run(true);return}
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';bar();return}
   if(!o)return;
-  if(k==='retry'){delete o.err;save();run(true);return}
+  if(k==='retry'){if(TD1_DUPRE.test(o.err||'')&&!o.p.dupOk){/* the same yes as on the surgery day; the yes is a new operation */if(!await askDuplicateSession(o.err)||!Q.includes(o))return;o.p=Object.assign({},o.p,{dupOk:1,sendId:uuid()})}delete o.err;save();run(true);return}
   if(k==='det'){const s=fxSheet('m38Det',`<h3>جلسه‌ی جراحیِ ثبت‌نشده</h3><pre id="m38DetT"></pre><div class="btns"><button class="btn ghost" type="button" id="m38DetX" style="flex:1">بستن</button></div>`);$('m38DetT').textContent=detail(o);$('m38DetX').onclick=()=>{s.hidden=true};return}
   if(k==='del'){const ok=await uxConfirm('این جلسه از این دستگاه پاک می‌شود و در پرونده ثبت نمی‌شود. اگر جراحی انجام شده، اول «جزئیات» را ببینید و جلسه را دوباره وارد کنید.','پاک شود',true,'حذف جلسه‌ی ثبت‌نشده');if(!ok)return;Q=Q.filter(x=>x!==o);save();bar()}});
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));

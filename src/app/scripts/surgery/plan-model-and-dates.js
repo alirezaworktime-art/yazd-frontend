@@ -40,6 +40,8 @@ let SET={...DEFAULT_SET};
 const FA_NF=new Intl.NumberFormat('fa-IR');const fa=n=>FA_NF.format(Math.round(n));
 const toEn=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const num=s=>Number(toEn(s).replace(/[^\d]/g,''))||0;
+/* a typed percent as plain digits: «۲٫۵», «۲/۵», «۲,۵» and «۲٬۵» are all 2.5 (a percent has no thousands separator) */
+const percentText=s=>toEn(s).replace(/[٫٬\/,،]/g,'.').replace(/[^\d.]/g,'');
 const fmtInput=v=>{const n=num(v);return n?n.toLocaleString('en-US'):''};
 const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
