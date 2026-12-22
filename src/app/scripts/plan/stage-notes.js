@@ -24,8 +24,8 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
 /* (refresh after fxNote: in the api layer near the end of this file) */
 /* (a) plan form: doctor / consultant */
-function renderForm__6(){const r=renderForm__5.apply(this,arguments);try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))mountStageNotesPanel(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
-  if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}return r}
+function mountPlanFormStageNotes(){try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))mountStageNotesPanel(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
+  if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}}
 
 /* (b) surgery day */
 function openSurg__3(x){const r=openSurg__2.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){const old=document.querySelector('#sgMed ~ .pk3n');if(old)old.remove();m.insertAdjacentHTML('afterend',stageNotesPanelHtml(x.id,'surg',{name:x.name||''}));fillStageNotesPanel(document.querySelector('#sgMed ~ .pk3n'))}}catch(e){}return r}

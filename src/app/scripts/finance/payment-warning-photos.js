@@ -25,8 +25,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 async function buildQuotePdf(btn){btn.disabled=true;try{const u=parseJ(($('fx3_until')||{}).value||'')||dAdd(tDay(),30),r=Object.assign({},F,{quote:{at:tDay(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:jalali(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(F.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
 function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(F.s);(F.sx||[]).forEach(doS);F.quote=Object.assign({},F.quote||{},{upd:tDay()});dirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
-function renderForm__1(){const r=renderForm__0.apply(this,arguments);try{showQuoteBanner()}catch(e){}return r}
-
 function showQuoteBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=F&&F.quote;if(!q||!q.at||F.status==='confirmed'||!['consultant','doctor'].includes(ROLE))return;
   const exp=q.until&&q.until<tDay(),b=document.createElement('div');b.id='fx3Ban';b.className='qwarn fx3ban'+(exp?' exp':'');
   b.innerHTML=`<b>استعلام قیمت ${esc(jDay(q.at))}</b> · اعتبار تا ${esc(jDay(q.until||''))}${exp?' — <b>اعتبار تمام شده</b>':''}${q.upd?` · قیمت‌ها ${esc(jDay(q.upd))} به‌روز شد`:''}<button class="btn sm" type="button" id="fx3Ref">به‌روزرسانی قیمت‌ها با تعرفه‌ی امروز</button>`;v.insertBefore(b,v.firstChild)}

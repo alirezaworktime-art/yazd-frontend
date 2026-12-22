@@ -26,7 +26,14 @@ function drawChipLines(draws,lines,mh){lines.forEach((ln,li)=>{const yy=mh+li*36
 function priceFit(L){const c=mctx(),mw=C.priceW-28,out=[];L.forEach(p=>{const o={s:p.s||20,w:p.b?800:400};if(measurePdfTextWidth(c,p.t,o)<=mw){out.push(p);return}
   for(let fs=o.s-1;fs>=15;fs--)if(measurePdfTextWidth(c,p.t,{s:fs,w:o.w})<=mw){out.push(Object.assign({},p,{s:fs}));return}
   wrap(c,p.t,mw,{s:15,w:o.w}).forEach(t=>out.push(Object.assign({},p,{t,s:15})))});return out}
-function priceLines__0(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
+/* the PDF price column of one section */
+function priceLines(r,x){let L=crownsOnImplantsPriceLines(r,x)||sectionPriceLines(r,x);
+  L=layOutPriceLines(r,x,L);
+  L=addUncoveringPriceLine(r,x,L);
+  L=splitSpecialBrandPriceLines(r,x,L);
+  L=temporaryProsthesisPriceLines(r,x,L);
+  return splitSpecialImplantTypePriceLines(r,x,L)}
+function sectionPriceLines(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   if(x.price==='unit'){const u=num(s.price);if(q&&u){L.push({t:`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}}
   else if(x.price==='flat'){const v=rowTotals(r,x).flat;if(v)L.push({t:fa(v),b:1})}
   else if(x.price==='aox'){const t=rowTotals(r,x),Lg=!!s.isel['t:long'];if(Lg){if(t.flat)L.push({t:`پایه‌ها: ${fa(t.flat)}`,c:'#444',s:17});if(t.pros)L.push({t:`پروتز: ${fa(t.pros)}`,c:'#444',s:17})}else{if(q){const m=['U','L'].map(j=>aoxMix(s,j));const tot=k=>m.reduce((a,x)=>a+x[k],0);if(tot('p')){const kp=aoxKoP(r),B=brandsFor(r).filter(b=>b.k==='it'||kp),one=B.length<2||(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand));(one?B.filter(b=>B.length<2||b.k===r.brand):B).forEach(b=>L.push({t:`${B.length>1?b.n+' ':''}${fa(tot('p'))} پلاس × ${fa(b.k==='ko'?kp:num(s.ip.cb))}`,c:'#444',s:17}))}/* td2 #3: Italian; Korean too only when the plan allows it */MXT.forEach(([k,l,pk])=>{if(tot(k))L.push({t:`${fa(tot(k))} ${l} × ${fa(num(s.ip[pk]))}`,c:'#444',s:17})})}if(t.pros)L.push({t:`پروتز: ${fa(qty(s,x))} پایه × ${fa(num(s.price))}`,c:'#444',s:17})}{const KO=brandsFor(r).some(b=>b.k==='ko')&&!Lg,kb=KO&&r.brand==='ko'?(t.brand.ko||0):0,v=t.flat+kb+(t.pros||0);if(KO&&(!r.brand||r.brand==='ref')&&t.brand.ko){L.push({t:`ایتالیایی: ${fa(v)}`,b:1,s:17});L.push({t:`کره‌ای: ${fa(v+t.brand.ko)}`,b:1,s:17})}else if(v)L.push({t:fa(v),b:1})}}
@@ -34,8 +41,8 @@ function priceLines__0(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return
   else{const rt0=rowTotals(r,x),t=rt0.brand;if(x.id==='imp'&&rt0.pros){L.push({t:`روکش: ${fa(q)}×${fa(num(r.s.crw.price))}`,c:'#444',s:16});L.push({t:`= ${fa(rt0.pros)}`,c:'#444',s:16})}if(x.prosJaw&&chipSel(s)&&num(s.price))L.push({t:`پروتز: ${fa(chipSel(s))} فک × ${fa(num(s.price))}`,c:'#444',s:17});if(q)L.push({t:`${fa(q)} ${x.price==='implantBrand'?'پایه':'واحد'}`,c:'#444',s:17});BRANDS.forEach(b=>{if(t[b.k])L.push({t:`${b.n}: ${fa(t[b.k])}`,b:b.k===r.brand,s:b.k===r.brand?19:17,c:b.k===r.brand?INK:'#555'})})}
   return L}
 
-
-function sectionRow__0(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
+function sectionRow(r,x){try{if(isOldPriceTemporaryProsthesisRow(r,x))return sectionRowBlock(r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return sectionRowBlock(r,x)}
+function sectionRowBlock(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
   if(x.n){const n=x.n,jl=60,gap=12;const cw=Math.min(40,Math.floor((C.midW-2*pad-2*jl-gap)/(2*n))),ch=36;
     const gridW=cw*2*n+gap,gx=C.midL+(C.midW-gridW)/2;
     ['U','L'].forEach((j,ri)=>{const yo=ri*(ch+8);draws.push((cx,top)=>{const y=top+pad+yo;
@@ -103,44 +110,32 @@ function headerBlock(r,meta){return {h:340,draw(cx,top){
 function miniHeader(r,meta){return {h:60,draw(cx,top){const lw=drawLogo(cx,C.L,top,40);T(cx,(meta.title||'طرح درمان ایمپلنت')+' · '+(r.h.name||''),C.R,top+20,{s:22,w:800});T(cx,meta.dateLine||('تاریخ تأیید: '+(meta.jalali||'')),C.L+(lw?lw+10:0),top+20,{s:18,a:'left',c:'#444'})}}}
 function tableHead(){return {h:46,draw(cx,top){box(cx,C.L,top,C.R-C.L,46,'#e6e6e6',RULE,1.2);cx.fillStyle=RULE;cx.fillRect(C.labL,top,1.2,46);cx.fillRect(C.priceR,top,1.2,46);
   T(cx,'شرح درمان',C.R-14,top+23,{s:19,w:800});T(cx,'شماره دندان / توضیحات',(C.midL+C.midR)/2,top+23,{s:19,w:800,a:'center'});T(cx,'قیمت (تومان)',C.L+C.priceW/2,top+23,{s:19,w:800,a:'center'})}}}
-function totalsBlock__0(r,title){const T0=totals(r),eb=effBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>({b,s:T0.surg[b.k],p:T0.pros,t:T0.surg[b.k]+T0.pros,c:cashFor(r,T0.surg[b.k],T0.pros)})):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
+/* one table with a row per brand: only when the two tables by part cannot be made */
+function brandTotalsTable(r,title){const T0=totals(r),eb=effBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>({b,s:T0.surg[b.k],p:T0.pros,t:T0.surg[b.k]+T0.pros,c:cashFor(r,T0.surg[b.k],T0.pros)})):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
   return {h,draw(cx,top){T(cx,title||'جمع کل درمان به تفکیک برند ایمپلنت',C.R,top+20,{s:23,w:800});const y0=top+44,cols=[C.R,C.R-250,C.R-470,C.R-690,C.R-900,C.L];
     box(cx,C.L,y0,C.R-C.L,rh,'#e6e6e6');['برند ایمپلنت','پارت جراحی','پارت پروتز','جمع کل','پیش‌پرداخت نقد'].forEach((t,i)=>T(cx,t,cols[i]-14,y0+rh/2,{s:18,w:800}));
     rows.forEach((x,i)=>{const y=y0+rh*(i+1),on=x.b.k===r.brand;if(on)box(cx,C.L,y,C.R-C.L,rh,FAINT);
       T(cx,x.b.n+(on?'  (انتخاب بیمار)':''),cols[0]-14,y+rh/2,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>T(cx,fa(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
     box(cx,C.L,y0,C.R-C.L,rh*(rows.length+1),null,RULE,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
-
-/* totalsBlock layer 1 (was app/scripts/finance/patient-pdf-tables.js) */
-function totalsBlock__1(r,title){const b0=totalsBlock__0.apply(this,arguments);if(!b0||!b0.h)return b0;try{const T0=totals(r),p=r.pay||{},nb=needBrand(r),eb=effBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?num(p.n1):1,n3=num(p.n3)||1;
+/* surgery part per brand, prosthesis part once (the same for every brand) */
+function partTotalsTables(r,title){const T0=totals(r),p=r.pay||{},nb=needBrand(r),eb=effBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?num(p.n1):1,n3=num(p.n3)||1;
   const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* td2 #3: only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
   const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),fa(S),fa(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,fracS(r),n1,p.opt)]}});
   const t1=pdfTableBlock(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
   if(!P)return t1;const S0=T0.surg[eb]||0;
   const t2=pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[fa(P),fa(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,fracP(r),n3,'',1)]}],[300,300],null);
-  return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}catch(e){return totalsBlock__0.apply(this,arguments)}}
+  return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}
+function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } catch (e) { b = brandTotalsTable(r, title) }
+  try { if (b && totals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); T(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', C.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b }
 
-/* totalsBlock layer 2 (was app/scripts/consultant/plan-form-prep.js) */
-function totalsBlock(r) { const b = totalsBlock__1.apply(this, arguments); try { if (b && totals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); T(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', C.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b }
-
-function payBlock__0(r){const pt=payText(r),bn=(BRANDS.find(b=>b.k===r.brand)||{n:''}).n,L=[];
-  if(pt.surg)L.push(`پارت جراحی${bn&&needBrand(r)?' ('+bn+')':''}: ${pt.surg}`);if(pt.pros)L.push(`پارت پروتز: ${pt.pros}`);if(!L.length)L.push('—');
-  if(needBrand(r))L.push(`برای سایر برندها هم پیش‌پرداخت: ${fa(pctS(r))}٪ پارت جراحی + ${fa(pctP(r))}٪ پارت پروتز (ستون آخر جدول).`);
-  {const d=payBlockDates(r);if(d)L.push(d)}
-  return textBlock('شرایط پرداخت',L)}
-
-/* payBlock layer 1 (was app/scripts/plan/consultant-discount-guide.js) */
-function payBlock__1(r){const b=payBlock__0.apply(this,arguments);try{const T=totals(r),L=[];if(T.sgd)L.push(`گاید جراحی: ${PK1_J[T.sgd.j]} — ${fa(T.sgd.n)} × ${fa(T.sgd.a)} = ${fa(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
-  if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`);
-  if(!L.length)return b;const e=textBlock('',L);return {h:b.h+e.h,keep:b.keep,draw(cx,top){b.draw(cx,top);e.draw(cx,top+b.h)}}}catch(e){return b}}
-
-/* payBlock layer 2 (was app/scripts/finance/patient-pdf-tables.js) */
-function payBlock__2(r){const b0=payBlock__1.apply(this,arguments);if(!b0||!b0.h)return b0;const L=[];try{if(needBrand(r))L.push(`برای سایر برندها هم پیش‌پرداخت: ${fa(pctS(r))}٪ پارت جراحی + ${fa(pctP(r))}٪ پارت پروتز (ستون پرداخت نقدی).`);{const d=payBlockDates(r);if(d)L.push(d)}
+/* the cash share of the other brands; with an agreed percent (payment option 3) it is that percent of the surgery part, without cheques */
+function otherBrandsCashLine(r){const t=`برای سایر برندها هم پیش‌پرداخت: ${fa(pctS(r))}٪ پارت جراحی + ${fa(pctP(r))}٪ پارت پروتز (ستون پرداخت نقدی).`;
+  try{return pl10O3(r)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
+/* «شرایط پرداخت»: only what the tables above it do not show */
+function payBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=payBlockDates(r);if(d)L.push(d)}
   const T=totals(r);if(T.sgd)L.push(`گاید جراحی: ${PK1_J[T.sgd.j]} — ${fa(T.sgd.n)} × ${fa(T.sgd.a)} = ${fa(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
   if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
-
-/* payBlock layer 3 (was app/scripts/finance/agreed-cash-percent-option.js) */
-function payBlock(r){if(!(r&&pl10O3(r)))return payBlock__2.apply(this,arguments);const _tb=textBlock;textBlock=function(t,L){try{if(Array.isArray(L))L=L.map(l=>typeof l==='string'&&/^برای سایر برندها هم پیش‌پرداخت/.test(l)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:l)}catch(e){}return _tb.call(this,t,L)};try{return payBlock__2.apply(this,arguments)}finally{textBlock=_tb}}
 
 function medBlock(r){const c=mctx(),L=medList(r.med),pad=14,maxW=C.R-C.L-2*pad,lines=[];
   (L.length?L:['مورد خاصی گزارش نشده است.']).forEach(t=>wrap(c,'• '+t,maxW,{s:19,w:L.length?700:400}).forEach(x=>lines.push(x)));

@@ -21,33 +21,30 @@ function tcalc(s){const pm=teethQty(s,T_temporaryProsthesisPricing),es=jw_tempor
 function sync_temporaryProsthesisPricing(s){const c=tcalc(s);s.sel['0:PMMA']=c.pm>0;s.sel['0:Essix']=c.es>0;s.sel['0:دنچر']=c.dn>0;return c}
 const used=v=>{if(!v||typeof v!=='object')return false;const sel=Array.isArray(v.sel)?v.sel:Object.keys(v.sel||{}).filter(k=>v.sel[k]);return sel.length>0||num((v.jc||{}).U)>0||num((v.jc||{}).L)>0||num(v.cnt)>0};
 const mark_temporaryProsthesisPricing=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tmp.ip.es=fmtInput(String(PRT_temporaryProsthesisPricing('tmp_es')||''));if(!s.tmp.ip.dn)s.tmp.ip.dn=fmtInput(String(PRT_temporaryProsthesisPricing('tmp_dn')||''))}}catch(e){}};
-function blankSections__2(){const S=blankSections__1.apply(this,arguments);mark_temporaryProsthesisPricing(S);return S}
-
-/* a stored plan keeps its own mark; a stored plan without the mark stays on the old single price */
-__fl_secFrom_2=true; /* secFrom layer 2 (folded into plan/serialization-db-stores-selections-arrays.js) is live from here */
 /* a plan that is not finally approved and has nothing in «روکش موقت» yet moves to the new way */
-function fromDoc(id,d){const r=fromDoc__3.apply(this,arguments);try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!NEWM(S.tmp)&&!used(S.tmp))mark_temporaryProsthesisPricing(S)})}catch(e){}return r}
+function markOpenPlanTemporaryProsthesisPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!NEWM(S.tmp)&&!used(S.tmp))mark_temporaryProsthesisPricing(S)})}catch(e){}}
 
-function rowTotals__6(r,x){const o=rowTotals__5.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}return o}
+function applyTemporaryProsthesisTotals(r,x,o){try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}}
 
-function chipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
-    if(!NEWM(s))return chipsHTML__0.call(this,Object.assign({},x,{groups:[x.groups[0]]}));
-    const h=chipsHTML__0.apply(this,arguments),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return chipsHTML__0.apply(this,arguments)}
+/* the plan form's chips of «روکش موقت»; null = the section has nothing special */
+function temporaryProsthesisChipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
+    if(!NEWM(s))return chipGroupsHTML(Object.assign({},x,{groups:[x.groups[0]]}));
+    const h=chipGroupsHTML(x),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return null}
 
-function priceHTML(x){let h=priceHTML__0.apply(this,arguments);try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(NEWM(s)){
+function addTemporaryProsthesisPriceInputs(x,h){try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(NEWM(s)){
     h=h.replace('قیمت هر واحد','قیمت PMMA هر واحد');
     h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}return h}
 
 const parts_temporaryProsthesisPricing=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c.pd,'دنچر','فک']].filter(a=>a[0]>0);
-function recalcPlanSectionTotals__2(){const out=recalcPlanSectionTotals__1.apply(this,arguments);try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(NEWM(s)){const c=tcalc(s),P=parts_temporaryProsthesisPricing(c);
-    el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}return out}
+function showTemporaryProsthesisCalcLine(){try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(NEWM(s)){const c=tcalc(s),P=parts_temporaryProsthesisPricing(c);
+    el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}}
 
-function priceLines__5(r,x){let L=priceLines__4.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp),P=parts_temporaryProsthesisPricing(c);L=[];
+function temporaryProsthesisPriceLines(r,x,L){try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp),P=parts_temporaryProsthesisPricing(c);L=[];
     P.forEach(a=>{if(a[1])L.push({t:`${a[2]}: ${LRM_temporaryProsthesisPricing}${fa(a[0])} ${a[3]} × ${fa(a[1])}`,c:'#444',s:17})});if(c.sum)L.push({t:fa(c.sum),b:1});
     try{const cx=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&measurePdfTextWidth(cx,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}catch(e){console.error('m43d pdf',e)}return L}
 
 /* PDF: a plan on the old price shows only the old «نوع» line */
-function sectionRow(r,x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!NEWM(r.s.tmp))return sectionRow__0.call(this,r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return sectionRow__0.apply(this,arguments)}
+function isOldPriceTemporaryProsthesisRow(r,x){return !!(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!NEWM(r.s.tmp))}
 
 
 /* ===== (2) paper files: PMMA / Essix / denture as treatments ===== */

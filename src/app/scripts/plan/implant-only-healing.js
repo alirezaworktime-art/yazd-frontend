@@ -23,9 +23,6 @@ function renderImplantOnlyHealingForm() { const old = $('cl15Heal'), S = F && !S
   const t = $('pl11Tag'), oc = !t && document.querySelector('#viewForm [data-sec="ovd"]'); if (t) t.insertAdjacentHTML('afterend', html); else if (oc) oc.insertAdjacentHTML('beforeend', html) } /* td3: an overdenture plan without the «فقط ...» tag: under the overdenture card */
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-cl15h]'); const S = i && F && !SURG ? AS() : null; if (!S || !S.imp) return; const ip = S.imp.ip = S.imp.ip || {};
   if (i.dataset.cl15h === 'on') ip.hlc = i.checked ? '1' : '0'; else if (i.dataset.cl15h === 'n') ip.iohn = String(i.value).trim() === '' ? '' : String(num(i.value)); else ip.ioh = String(num(i.value) || ''); touch(); recalc(); try { renderImplantOnlyHealingForm() } catch (x) { } });});
-function renderForm() { const r = renderForm__13.apply(this, arguments); try { renderImplantOnlyHealingForm() } catch (e) { console.error('cl15 heal', e) } return r }
-
-function recalc() { const r = recalc__10.apply(this, arguments); try { renderImplantOnlyHealingForm() } catch (e) { } return r }
 
 /* the plan PDF / views: one line of what the healing amount is */
 function implantOnlyHealingLine(r) { const h = cl15Heal(r); if (h && h.on === '0') return ''; if (h && h.amt && h.on === '1') return `هزینه هیلینگ: ${fa(h.n)} عدد × ${fa(h.p)} = ${fa(h.amt)} تومان — جزو هزینه‌ی درمان (پارت جراحی)؛ امانی: روز جراحی به تعداد هیلینگ بسته‌شده حساب و با برگرداندن هیلینگ پس داده می‌شود`;

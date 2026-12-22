@@ -42,8 +42,6 @@ function mountGeneralAnesthesiaCard(){try{const old=$('m48Gen'),ob=$('m48GenB');
   const on = !!F.h.rdoc, ro = !canEditGeneralAnesthesia(); const h2 = card.querySelector('h2'); if (h2 && h2.firstChild && h2.firstChild.nodeType === 3) h2.firstChild.textContent = 'مشاوره‌ی عمومی و ارجاع ';
   if (!card.querySelector('#m50RdC')) card.insertAdjacentHTML('beforeend', `<label class="chk full" style="margin-top:10px"><input type="checkbox" id="m50RdC"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${M50_RT}</label><label class="f"${on ? '' : ' hidden'}>به کدام پزشک؟<input id="m50RdN" maxlength="80" value="${esc(F.h.rdocN || '')}" placeholder="نام پزشک را بنویسید"${ro ? ' disabled' : ''}></label>`);
   const sn = $('m48GenB') || $('staffNote'); if (on) { const t = `<div class="m48genb" id="m50RdB">↪ ${M50_RT}<small class="m50rn">${esc(F.h.rdocN || '')}</small></div>`; if (ob) ob.outerHTML = t; else if (sn) sn.insertAdjacentHTML('afterend', t) } else if (ob) ob.remove() } catch (e) { console.error('m50b rdoc', e) } }
-function renderForm__13(){const r=renderForm__12.apply(this,arguments);mountGeneralAnesthesiaCard();return r}
-
 __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m48GenC'||!F||!F.h||!canEditGeneralAnesthesia())return;if(t.checked)F.h.gen=1;else{delete F.h.gen;delete F.h.genN}touch();mountGeneralAnesthesiaCard()});
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='m48GenN'||!F||!F.h||!canEditGeneralAnesthesia())return;F.h.genN=t.value.slice(0,200);touch();const s=document.querySelector('#m48GenB .m48gn');if(s)s.textContent=F.h.genN});});
 /* file: banner + comments tab (5) */

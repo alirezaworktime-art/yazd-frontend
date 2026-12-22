@@ -62,11 +62,17 @@ function setAoxLong(S,long){const s=S.aox;if(long){if(!s.isel['t:long'])AOX_WAS_
   if(!SURG&&s.isel['t:long']&&!AOX_WAS_CLASSIC.has(s))setAoxProsPrice(S);delete s.isel['t:long']}
 /* the tariff a new plan / the settings page shows: crown × 1.7; without a crown tariff the old All on X tariff */
 const aoxProsTariff=P=>aoxProsPrice((P.crw||{}).price)||num((P.aox||{}).price)||num(SEC.aox.def);
-function blankSections__0(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+function defaultPlanSections(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:bz(k=>fmtInput(bp[k]||(x.id==='imp'&&k==='rt'?'21000000':''))),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   s.aox.price=fmtInput(aoxProsTariff(P));
   return s}
+/* a new form: the tariffs of the settings and the marks of the pricing rules that only new and open plans follow */
+function blankSections(){const S=defaultPlanSections();
+  markSpecialBrandPricing(S);
+  mark_temporaryProsthesisPricing(S);
+  fillSpecialImplantTariffs(S);
+  return S}
 
 /* medical history (filled at reception; default = No) */
 const MED_Q=[['cur','آیا در حال حاضر مبتلا به بیماری خاصی هستید؟'],['drug','آیا تحت درمان دارویی بوده یا هستید؟'],['dent','آیا در درمان‌های دندانپزشکی دچار مشکل شده‌اید؟'],['alg','آیا به دارو یا غذایی حساسیت داشته‌اید؟'],['hosp','آیا سابقه‌ی بستری در بیمارستان دارید؟']];
