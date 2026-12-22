@@ -1,6 +1,5 @@
 /* ---------- o3s (owner, 2026-11-27): option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part + prosthesis) has no cheque and is paid any time, any amount, until the impression day ---------- */
-const o3sCash=(r,S)=>Math.round((Number(S)||0)*pl10Pct(r)/100/1e5)*1e5;
-const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
+/* o3sCash / o3sRest are in prosthesis/plan-price-calculation.js, before their first use */
 /* reception's collection sheet + everything that reads chqFor: before and after surgery only pct% of the surgery part is asked */
 /* (chqFor: merged into finance/fin2.js) */
 /* (cashFor and payText: merged into prosthesis/calc.js) */

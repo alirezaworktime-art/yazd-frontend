@@ -47,14 +47,20 @@ const MIL=1e6,rnd=v=>v>=MIL?Math.round(v/MIL)*MIL:Math.round(v);
 function splitPay(T,pct,n){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:rnd(T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const pctS=r=>{const C=cashTot(r);if(C!==null){const S=partS(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=num(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
 const pctP=r=>{const C=cashTot(r);if(C!==null){const S=partS(r),P=partP(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=num(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
+/* option 3 («۷۰٪ نقد، بقیه روز قالب‌گیری»): here because the form is priced while the later scripts are still loading */
+const pl10O3 = r => !!(r && r.pay && String(r.pay.opt) === '3');
+const pl10Pct = r => { const v = Number(toEn(String((r && r.pay && r.pay.c3) || '')).replace(/[^\d.]/g, '')); return v > 0 && v <= 100 ? v : 70 };
+const pl10Cash = (r, S, P) => Math.round((S + P) * pl10Pct(r) / 100 / 1e5) * 1e5;
+const o3sCash=(r,S)=>Math.round((Number(S)||0)*pl10Pct(r)/100/1e5)*1e5;
+const o3sRest=(S,P,C)=>`مانده ${fa(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
 /* cashFor: base + option 3 (pl10O3): o3s (finance/o3s-option-agreed-default-surgery.js: pct% of the surgery part) first,
-   pl10 (consultant/pl10-duplicate-alarm-national-id.js: pct% of the whole plan) only if o3s fails; each is a no-op until its script has loaded */
+   pl10 (consultant/pl10-duplicate-alarm-national-id.js: pct% of the whole plan) only if o3s fails */
 function cashFor(r,S,P){try{if(pl10O3(r))return o3sCash(r,S)}catch(e){}
   try { if (pl10O3(r)) return pl10Cash(r, S, P) } catch (e) { }
   const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return discOn(r)?c-planCashDisc(r,S):c}
 /* payText: base (on fx7N1(rIn): fix7d, finance/fix7d-money-rv4-m3-settle.js — an empty cheque count is one cheque)
    + pl10 (consultant/pl10-duplicate-alarm-national-id.js: option 3 = pct% of the whole plan) + o3s (finance/o3s-option-agreed-default-surgery.js:
-   option 3 = pct% of the surgery part; wins over pl10). pl10 and o3s read the caller's rIn; each is a no-op until its script has loaded (caught ReferenceError) */
+   option 3 = pct% of the surgery part; wins over pl10). pl10 and o3s read the caller's rIn */
 function payText(rIn,brand){const r=fx7N1(rIn),T=totals(r),b=brand||effBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=pctS(r),pp=pctP(r);
   {const chk=x=>{const g=[];(x.am||[x.per]).forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.length===1?`هر چک ${fa(g[0][0])}`:g.map(([v,k])=>k>1?`${fa(k)} چک هر کدام ${fa(v)}`:`یک چک ${fa(v)}`).join(' و ')};
   if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-planCashDisc(r,S))} (به جای ${fa(S)})`}

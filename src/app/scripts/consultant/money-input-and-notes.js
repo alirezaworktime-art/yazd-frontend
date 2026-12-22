@@ -19,12 +19,7 @@ document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))showMo
 
 /* (7) a real press on the button always asks the result again */
 __onReady(()=>{window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);});
-/* (3) mountConsultantMoreButton runs at the end of updateConsultantSectionVisibility (consultant/layer.js) */
-function mountConsultantMoreButton(){const b=$('m11More'),bar=document.querySelector('#formBar .btns');let x=$('m48BarMore');
-  if(!b||ROLE!=='consultant'||(typeof SURG!=='undefined'&&SURG)){if(x)x.remove();return}
-  const bt=b.querySelector('button');if(bt){bt.className='m48more';bt.dataset.on=M11_SHOW?'1':'0'}
-  if(!bar)return;if(!x){bar.insertAdjacentHTML('afterbegin','<button class="btn" id="m48BarMore" type="button" data-m11more="1"></button>');x=$('m48BarMore')}
-  x.textContent=M11_SHOW?'پنهان کردن انتخاب‌نشده‌ها':'درمان‌های انتخاب‌نشده'}
+/* (3) mountConsultantMoreButton is in consultant/plan-form-prep.js, beside its caller */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48BarMore');if(!t)return;setTimeout(()=>{try{if(!M11_SHOW)return;const c=document.querySelector('#viewForm .m11hide.m11show');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},60)});});
 /* leaveForm: removing the bar button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
 /* (2) */

@@ -74,9 +74,9 @@ const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نا�
 const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
 /* aoxMix: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: All on X lower jaw = Plus only) */
 function aoxMix(s,j){if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } }const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
-/* td1: number of Plus bases; the Korean price of one Plus base = the plan's Korean implant tariff (else the settings tariff) */
+/* td1: number of Plus bases; the Korean price of one Plus base = the plan's Korean implant tariff */
 const aoxPlusN=s=>['U','L'].reduce((a,j)=>a+aoxMix(s,j).p,0);
-const aoxKoP=r=>{const v=num((((r&&r.s&&r.s.imp)||{}).bp||{}).ko);if(v)return v;try{return num(((P.imp||{}).bp||{}).ko)}catch(e){return 0}};
+const aoxKoP=r=>num((((r&&r.s&&r.s.imp)||{}).bp||{}).ko);
 function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a+m.p*num(s.ip.cb)+MXT.reduce((b,[k,,pk])=>b+m[k]*num(s.ip[pk]),0)},0)}
 function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
 /* aoxMixHTML: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: the lower jaw box shows only Plus and a note; no change for the '' early return) */

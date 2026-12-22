@@ -23,6 +23,13 @@ const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری
 /* 9 */
 
 /* 4: consultant — only the chosen treatments */
+/* m48a (3): the button of the unchosen treatments in the bar below the form. Here (not in a later script) because a plan restored on reload is drawn before
+   the later scripts run */
+function mountConsultantMoreButton(){const b=$('m11More'),bar=document.querySelector('#formBar .btns');let x=$('m48BarMore');
+  if(!b||ROLE!=='consultant'||(typeof SURG!=='undefined'&&SURG)){if(x)x.remove();return}
+  const bt=b.querySelector('button');if(bt){bt.className='m48more';bt.dataset.on=M11_SHOW?'1':'0'}
+  if(!bar)return;if(!x){bar.insertAdjacentHTML('afterbegin','<button class="btn" id="m48BarMore" type="button" data-m11more="1"></button>');x=$('m48BarMore')}
+  x.textContent=M11_SHOW?'پنهان کردن انتخاب‌نشده‌ها':'درمان‌های انتخاب‌نشده'}
 /* updateConsultantSectionVisibility: base + m48a (3) (mountConsultantMoreButton after every call, also after an early exit) */
 function updateConsultantSectionVisibility(init) { vis: { if (ROLE !== 'consultant' || SURG || !F) break vis; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) break vis;
   const used = c => { try { return !!rowUsed(pv, SEC[c.dataset.sec]) } catch (e) { return true } };
@@ -48,6 +55,9 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
 const M11_NB = ['ir', 'ko', 'sw', 'rt'];
+/* m57a (1): the title of a brand not allowed for All on X (here for the same reason) */
+const M57_AT = 'برای All on X فقط برند ایتالیایی یا کره‌ای';
+const m57Tit = root => { try { (root || document).querySelectorAll('.m11off').forEach(b => { if (b.title) b.title = M57_AT }) } catch (e) { } };
 /* updateConsultantBrandTotals: base + m57a (1) (m57Tit after every call, also after an early exit) */
 function updateConsultantBrandTotals() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
