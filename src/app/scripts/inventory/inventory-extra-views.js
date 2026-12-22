@@ -1,6 +1,7 @@
 /* ---------- inv3: امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
 const INV3S={chart:1,cons:1,ast:1,kit:1,gen:1};
-const i3=(op,o={})=>api('inv3',Object.assign({op},o));
+const I3RD={list:1,consign:1,assets:1,assetLog:1,kits:1,kitlog:1,gen:1,chart:1,loans:1}; /* the other operations write: each carries a sendId, so a repeated send is recorded once */
+const i3=(op,o={})=>api('inv3',Object.assign({op},I3RD[op]?{}:{sendId:uuid()},o));
 const i3W=()=>ROLE==='inventory';
 const I3ST={ok:'سالم / در حال استفاده',repair:'در تعمیر',broken:'خراب',retired:'از رده خارج',sold:'فروخته شده'};
 async function inv3Render(B){B.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{await ({chart:i3Chart,cons:i3Cons,ast:i3Assets,kit:i3Kits,gen:i3Gen}[INV.seg])(B)}catch(e){B.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
@@ -85,7 +86,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='i3KiOk'){try{const r=await i3('kitIn',{id:d.id,note:$('i3ki_note').value,chk:i3ReadChk($('i3kiChk'))});$('i3KiSheet').hidden=true;toast(r.lost?'برگشت ثبت شد — '+fa(r.lost)+' قطعه گم شده به نام دستیار ثبت شد.':'کیت کامل برگشت.',!!r.lost);renderInv()}catch(err){$('i3KiSheetMsg').className='msg err';$('i3KiSheetMsg').textContent=err.message}return}
   if(t.id==='i3GenNew'){i3Sheet('i3GenSheet','قلم مصرفی عمومی جدید',`<div class="fields"><label class="f">نام<input id="i3g_name" placeholder="دستکش لاتکس M"></label><label class="f">واحد<input id="i3g_unit" value="بسته"></label><label class="f">حداقل موجودی<input id="i3g_min" inputmode="numeric" value="۰" style="width:80px"></label></div>`,'i3GenOk','ثبت');return}
   if(t.id==='i3GenOk'){try{await i3('genNew',{name:$('i3g_name').value,unit:$('i3g_unit').value,min:$('i3g_min').value});$('i3GenSheet').hidden=true;toast('قلم ثبت شد.');pollInv(true);renderInv()}catch(err){$('i3GenSheetMsg').className='msg err';$('i3GenSheetMsg').textContent=err.message}return}
-  if(d.i3gmv){const type=d.i3gmv;const _ua=await uxAsk({title:type==='in'?'ورود کالا':'خروج کالا',fields:[{k:'n',l:type==='in'?'تعداد ورودی':'تعداد خروجی',type:'num',v:'1',req:1}].concat(type==='in'?[{k:'p',l:'قیمت واحد (تومان)',type:'num',v:'0'}]:[]),ok:type==='in'?'ثبت ورود':'ثبت خروج'});if(!_ua)return;const n=_ua.n;if(!n)return;let price=0;if(type==='in'){price=_ua.p||0}
+  if(d.i3gmv){const type=d.i3gmv;const _ua=await uxAsk({title:type==='in'?'ورود کالا':'خروج کالا',fields:[{k:'n',l:type==='in'?'تعداد ورودی':'تعداد خروجی',type:'num',v:'1',req:1}].concat(type==='in'?[{k:'p',l:'قیمت واحد (تومان)',type:'num',v:'',ph:'نامشخص = خالی'}]:[]),ok:type==='in'?'ثبت ورود':'ثبت خروج'});if(!_ua)return;const n=_ua.n;if(!n)return;const price=Number(_ua.p)||''; /* empty = unknown: the server takes the current average */
     try{await api('invMove',{type,item:d.id,n,price,note:type==='in'?'ورود مصرفی عمومی':'خروج مصرفی عمومی',sendId:uuid()});toast('ثبت شد.');pollInv(true);renderInv()}catch(err){toast(err.message,1)}return}});
 
 const PROSDOC=()=>(SET.prosDoc||'د. مرتضی پور');
