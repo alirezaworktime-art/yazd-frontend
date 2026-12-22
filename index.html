@@ -413,6 +413,7 @@ body[data-role="doctor"] #viewForm .calc,body[data-role="doctor"] #totalsCard,bo
 
 /* surgery day: patient photo, plan view, treatment picker, follow-ups */
 .sgpat{flex-direction:row;align-items:center;gap:16px}
+@media (max-width:600px){#viewSurg .sgpat{flex-wrap:wrap}#viewSurg #m60Top{flex-basis:100%}}
 .sgphoto{width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none;background:var(--sunk)}
 .photo-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pview{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
@@ -888,7 +889,7 @@ body[data-tile="cons"] #viewQueue [data-tile~="cons"]:not([hidden]),body[data-ti
 .mql .tm{font-weight:800;color:var(--ink);min-width:48px;font-variant-numeric:tabular-nums}.mql .nm{color:var(--ink);font-weight:600}.mql .k{font-weight:700}.mql .st{margin-inline-start:auto;font-size:.8rem}
 .mqe{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;font-size:1rem}
 .mqe b{display:block;font-size:1.3rem;color:var(--ink);margin-bottom:4px}
-@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main{flex:1}.mqi.first .nm{font-size:1.3rem}}
+@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main{flex:1 1 auto;white-space:nowrap}.mqi.first .nm{font-size:1.3rem}}
 /* manager board */
 .mb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 @media (max-width:1100px){.mb{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:600px){.mb{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1186,6 +1187,8 @@ body[data-tile="bkd"] #rAll [data-tile~="bkd"]:not([hidden]){display:block}
 @media (max-width:520px){.fx2v{grid-template-columns:1fr 1fr}}
 .fx2vt{width:100%;border-collapse:collapse;font-size:.82rem;margin:4px 0}
 .fx2vt th,.fx2vt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+/* phone: every line of the paper file is a small card, so the amounts are never outside the box */
+@media (max-width:600px){.fx2vt thead{display:none}.fx2vt,.fx2vt tbody,.fx2vt tfoot,.fx2vt tr{display:block;width:100%}.fx2vt tr{border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:6px 0}.fx2vt td{display:block;border:0;padding:3px 0}.fx2vt td[data-l]{position:relative;padding-inline-start:88px;overflow-wrap:anywhere}.fx2vt td[data-l]::before{content:attr(data-l);position:absolute;inset-inline-start:0;color:var(--muted)}.fx2vt td:empty{display:none}}
 .fx2cv{display:inline-flex;margin-inline-end:6px}
 .fx2cv button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;min-height:34px;cursor:pointer}
 .fx2cv button:first-child{border-radius:0 10px 10px 0}.fx2cv button:last-child{border-radius:10px 0 0 10px}
@@ -1438,7 +1441,7 @@ body.ux2cf #ux2FormAll{display:flex;align-items:center;justify-content:space-bet
 #fxArcSheet>.in{display:flex;flex-direction:column;gap:12px}
 #arcBot h2{margin:0}
 #arcBot .btns{display:flex;gap:8px;flex-wrap:wrap}#arcBot .btns #fxaGo{flex:1}
-@media (min-width:720.02px){#viewSurg .sgpick .chip{height:auto;white-space:normal;line-height:1.35;overflow-wrap:anywhere}}
+@media (min-width:720.02px){#viewSurg .sgpick .chip{flex-shrink:0;height:auto;white-space:normal;line-height:1.35;overflow-wrap:anywhere}}
 
 /* fin1: account / cheque chips */
 .fin1w{margin-top:6px}.fin1w>span{display:block;margin-bottom:4px}.fin1w[hidden]{display:none}
@@ -2302,7 +2305,7 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m59fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:560px){.m59fs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .m59f{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
-.m59f small{display:block;color:var(--muted);font-size:.7rem}.m59f b{font-size:.88rem;overflow-wrap:anywhere}
+.m59f small{display:block;color:var(--muted);font-size:.7rem}.m59f b{font-size:.88rem;overflow-wrap:anywhere}.m59f .m59a{margin-inline-start:4px}
 .m59q{display:flex;flex-direction:column;gap:6px}.m59q>span{font-size:.84rem;font-weight:700}
 .m59ch{display:flex;flex-direction:column;align-items:center;gap:4px}
 .m59jw{display:flex;gap:2px}.m59jw+.m59jw{border-top:2px solid var(--line2);padding-top:4px}
@@ -2310,6 +2313,8 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m59t{width:min(30px,calc((100vw / var(--zm,1) - 120px) / 16));height:36px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;padding:0;cursor:pointer}
 .m59t.a{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .m59t.p{background:var(--lapis);border-color:var(--lapis);color:#fff}
+/* phone: two rows per jaw, the patient's right first */
+@media (max-width:520px){.m59ch{align-items:stretch}.m59jw{display:grid;grid-template-columns:30px repeat(8,minmax(0,1fr));gap:3px;align-items:center}.m59jw::before,.m59md::before{content:'راست';font-size:.72rem;color:var(--muted)}.m59md::before{content:'چپ'}.m59md{width:auto;background:none;margin:0}.m59t{width:auto;min-width:0}}
 .m59lg{font-size:.72rem;color:var(--muted);text-align:center}.m59lg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 2px}
 .m59lg i.a{background:var(--accent)}.m59lg i.p{background:var(--lapis)}
 .m59more{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-align:right}
@@ -2343,6 +2348,7 @@ body[data-role="doctor"] #viewForm .m55p{display:none!important}
 .m61jw{display:flex;gap:2px;direction:ltr}.m61jw+.m61jw{border-top:2px solid var(--line2);padding-top:4px}
 .m61md{width:2px;background:var(--line2);margin:0 3px}
 .m61t{width:min(32px,calc((100vw / var(--zm,1) - 110px) / 16));height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);font:inherit;font-size:.8rem;font-weight:700;color:var(--line2);padding:0;cursor:default}
+@media (max-width:520px){.m61ch{align-items:stretch}.m61jw{display:grid;grid-template-columns:30px repeat(8,minmax(0,1fr));gap:3px;align-items:center}.m61jw::before,.m61md::before{content:'راست';font-size:.72rem;color:var(--muted)}.m61md::before{content:'چپ'}.m61md{width:auto;background:none;margin:0}.m61t{width:auto;min-width:0}}
 .m61t.im{cursor:pointer;color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .m61t.po{color:#fff;background:var(--lapis);border-color:var(--lapis)}
 .m61t.fx{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -10567,13 +10573,13 @@ function fxArcInfo(id,j){let h=(()=>{const d=j.data||{},a=d.arc;
   if(a&&a.v6){const h=d.h||{},mo=a6Money0()&&a.cost!=null,can=['staff','consultant','accountant'].includes(ROLE);
   const L=(a.lines||[]).slice().sort((x,y)=>String(x.day).localeCompare(String(y.day)));
   return `<div class="fxarcinfo a6info"><b>پرونده‌ی کاغذی (بایگانی)</b>${h.pfile?' · شماره‌ی کاغذی '+esc(faD(h.pfile)):''}${a.day?' · اولین درمان '+esc(jDay(a.day)):''}
-   <table class="fx2vt"><thead><tr><th>تاریخ</th><th>درمان</th><th>دندان / تعداد</th><th>پزشک</th>${mo?'<th>تعرفه</th><th>مبلغ</th>':''}</tr></thead><tbody>${L.map(l=>`<tr><td>${esc(jDay(l.day))}</td><td>${esc(a6Lab(l))}${l.k==='imp'||l.k==='sub'||l.k==='reimp'?arbBr(l,1):''}</td><td>${l.teeth&&l.teeth.length?esc(toothTxt(l.teeth)):fa(l.n)}</td><td>${esc(l.doc||'')}</td>${mo?`<td>${fa(l.price||0)}</td><td>${fa(l.amt||0)}</td>`:''}</tr>`).join('')}</tbody>
-   ${mo?`<tfoot><tr><td colspan="5">هزینه‌ی کل${a.dc||a.dd?' · تخفیف کلینیک '+fa(a.dc)+' / پزشک '+fa(a.dd)+' · پس از تخفیف '+fa(a.net):''}${a.imp?' · تسویه‌ی قبلی طبق پرونده '+fa(a.imp):''}${a.settled?' · حساب تسویه است':''}</td><td>${fa(a.cost)}</td></tr></tfoot>`:''}</table>
+   <table class="fx2vt"><thead><tr><th>تاریخ</th><th>درمان</th><th>دندان / تعداد</th><th>پزشک</th>${mo?'<th>تعرفه</th><th>مبلغ</th>':''}</tr></thead><tbody>${L.map(l=>`<tr><td data-l="تاریخ">${esc(jDay(l.day))}</td><td data-l="درمان">${esc(a6Lab(l))}${l.k==='imp'||l.k==='sub'||l.k==='reimp'?arbBr(l,1):''}</td><td data-l="دندان / تعداد">${l.teeth&&l.teeth.length?esc(toothTxt(l.teeth)):fa(l.n)}</td><td data-l="پزشک">${esc(l.doc||'')}</td>${mo?`<td data-l="تعرفه">${fa(l.price||0)}</td><td data-l="مبلغ">${fa(l.amt||0)}</td>`:''}</tr>`).join('')}</tbody>
+   ${mo?`<tfoot><tr><td colspan="5">هزینه‌ی کل${a.dc||a.dd?' · تخفیف کلینیک '+fa(a.dc)+' / پزشک '+fa(a.dd)+' · پس از تخفیف '+fa(a.net):''}${a.imp?' · تسویه‌ی قبلی طبق پرونده '+fa(a.imp):''}${a.settled?' · حساب تسویه است':''}</td><td data-l="مبلغ">${fa(a.cost)}</td></tr></tfoot>`:''}</table>
    ${(L.find(l=>l.sut)||{}).sut?'<p>بخیه: '+esc(A6SUT[(L.find(l=>l.sut)||{}).sut]||'')+'</p>':''}${a.other?'<p>درمان‌های دیگر: '+esc(a.other)+'</p>':''}${a.note?'<p>توضیح: '+esc(a.note)+'</p>':''}
    <small>ثبت ${esc(jt(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(jt(a.upd))+(a.updBy?' · '+esc(a.updBy):''):''}</small>${can?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش پرونده‌ی جا مانده</button>`:''}</div>`}
   if(!a)return '';const I=(a.imps||[]).map(x=>toothTxt([x.t])+' '+[x.b,x.d&&x.l?x.d+'×'+x.l:'',x.day?jDay(x.day):'',x.by].filter(Boolean).join(' · '));
   return `<div class="fxarcinfo"><b>پرونده‌ی کاغذی (بایگانی)</b>${(d.h||{}).file?' · شماره '+esc(faD(d.h.file)):''}${a.day?' · اولین مراجعه '+esc(jDay(a.day)):''}
-   ${I.length?'<p>ایمپلنت‌ها: '+esc(I.join(' | '))+'</p>':''}${a.other?'<p>درمان‌های دیگر: '+esc(a.other)+'</p>':''}${a.note?'<p>توضیح: '+esc(a.note)+'</p>':''}${(a.visits||[]).length?(()=>{const mo=['staff','consultant','manager','accountant'].includes(ROLE),V=a.visits;return `<table class="fx2vt"><thead><tr><th>تاریخ</th><th>کار انجام‌شده</th><th>دندان</th><th>پزشک</th>${mo?'<th>هزینه</th><th>پرداختی</th>':''}</tr></thead><tbody>${V.map(v=>`<tr><td>${esc(jDay(v.day))}</td><td>${esc(v.svc||'')}${v.note?' — '+esc(v.note):''}</td><td>${esc(v.teeth||'')}</td><td>${esc(v.doc||'')}</td>${mo?`<td>${v.cost?fa(v.cost):''}</td><td>${v.paid?fa(v.paid)+' ('+esc(FX2M[v.method]||'')+')':''}</td>`:''}</tr>`).join('')}</tbody>${mo?`<tfoot><tr><td colspan="4">جمع · مانده ${fa(V.reduce((s,v)=>s+(v.cost||0)-(v.paid||0),0))}</td><td>${fa(V.reduce((s,v)=>s+(v.cost||0),0))}</td><td>${fa(V.reduce((s,v)=>s+(v.paid||0),0))}</td></tr></tfoot>`:''}</table>`})():''}
+   ${I.length?'<p>ایمپلنت‌ها: '+esc(I.join(' | '))+'</p>':''}${a.other?'<p>درمان‌های دیگر: '+esc(a.other)+'</p>':''}${a.note?'<p>توضیح: '+esc(a.note)+'</p>':''}${(a.visits||[]).length?(()=>{const mo=['staff','consultant','manager','accountant'].includes(ROLE),V=a.visits;return `<table class="fx2vt"><thead><tr><th>تاریخ</th><th>کار انجام‌شده</th><th>دندان</th><th>پزشک</th>${mo?'<th>هزینه</th><th>پرداختی</th>':''}</tr></thead><tbody>${V.map(v=>`<tr><td data-l="تاریخ">${esc(jDay(v.day))}</td><td data-l="کار">${esc(v.svc||'')}${v.note?' — '+esc(v.note):''}</td><td data-l="دندان">${esc(v.teeth||'')}</td><td data-l="پزشک">${esc(v.doc||'')}</td>${mo?`<td data-l="هزینه">${v.cost?fa(v.cost):''}</td><td data-l="پرداختی">${v.paid?fa(v.paid)+' ('+esc(FX2M[v.method]||'')+')':''}</td>`:''}</tr>`).join('')}</tbody>${mo?`<tfoot><tr><td colspan="4">جمع · مانده ${fa(V.reduce((s,v)=>s+(v.cost||0)-(v.paid||0),0))}</td><td data-l="هزینه">${fa(V.reduce((s,v)=>s+(v.cost||0),0))}</td><td data-l="پرداختی">${fa(V.reduce((s,v)=>s+(v.paid||0),0))}</td></tr></tfoot>`:''}</table>`})():''}
    <small>ثبت ${esc(jt(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(jt(a.upd)):''}</small>${fxCanFile()?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش اطلاعات بایگانی</button>`:''}</div>`})();
   try{const a=((j||{}).data||{}).arc||{},sb=a.sub,X=[];
   if(sb&&M29_SUB[sb.k])X.push('مرحله‌ی بعد (فرعی): '+M29_SUB[sb.k]+' — '+jDay(sb.due));

@@ -24,6 +24,7 @@ body[data-role="doctor"] #viewForm .calc,body[data-role="doctor"] #totalsCard,bo
 
 /* surgery day: patient photo, plan view, treatment picker, follow-ups */
 .sgpat{flex-direction:row;align-items:center;gap:16px}
+@media (max-width:600px){#viewSurg .sgpat{flex-wrap:wrap}#viewSurg #m60Top{flex-basis:100%}}
 .sgphoto{width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none;background:var(--sunk)}
 .photo-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pview{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
