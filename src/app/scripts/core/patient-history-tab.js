@@ -1,9 +1,11 @@
 /* ---------- hist: recorded patient history tab ---------- */
 const EV_CATL={all:'همه',plan:'طرح و پذیرش',fin:'مالی',appt:'نوبت و پیگیری',surg:'جراحی',pros:'پروتز و لابراتوار',file:'فایل و لینک'};
-/* recFa: a stored line as the page writes it — dates, times, amounts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
+/* recFa: a stored line as the page writes it — dates, times, amounts, counts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
 const recFa=t=>String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return jDay(m)||m}catch(e){return m}})
   .replace(/\b\d{1,2}:\d{2}\b/g,m=>faD(m))
-  .replace(/\d{1,3}(?:,\d{3})+|(?<=(?:مبلغ|هزینه|کلینیک|پزشک|←) )\d{4,}|\d{4,}(?= تومان)/g,m=>fa(Number(m.replace(/,/g,''))))
+  .replace(/\d{1,3}(?:,\d{3})+|\d+(?= تومان)/g,m=>fa(Number(m.replace(/,/g,''))))
+  .replace(/((?:مبلغ|هزینه|کلینیک|پزشک|طبق پرونده|←) )([1-9]\d{3,}|0)(?![\d\/.,])/g,(m,a,n)=>a+fa(Number(n)))
+  .replace(/جلسه‌ی جراحی \d+|\d+(?= (?:دندان|افزوده|ویرایش|حذف)(?![آ-ی]))/g,m=>faD(m))
   .replace(/\b[UL][RL][1-8]\b(?:\s*[،,]\s*[UL][RL][1-8]\b)*/g,m=>toothTxt(m.match(/[UL][RL][1-8]/g)));
 let EVF='all';const evFa=t=>esc(recFa(t));
 function pfHist(j){const E=(PF&&PF.ev)||null;if(!E)return '<div class="empty">در حال بارگذاری تاریخچه…</div>';

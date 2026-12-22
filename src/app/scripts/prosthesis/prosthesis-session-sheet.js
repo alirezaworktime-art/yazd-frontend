@@ -13,7 +13,7 @@ async function openProsthesisSession(id,name,aid){LOF=[];await openFile(id,name,
   try{if(L5&&!L5.pk4){resetProsthesisSessionStep();renderFile()}}catch(e){}}
 function readProsthesisSessionForm(){if(!L5)return;const n=$('ps_note');if(n)L5.note=n.value;try{if(LO)loRead()}catch(e){}}
 function renderProsthesisSession(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
-  const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
+  const stg=prosStageTxt(j);
   let w=`<section class="l5work"><h3>کار این جلسه</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;

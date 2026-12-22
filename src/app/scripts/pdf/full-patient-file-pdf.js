@@ -11,7 +11,7 @@ const ffTitle=t=>Object.assign(bigTitle(t),{keep:true});
 function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   const q=j.queue||'';let st='';
   if(q&&q!=='done'&&QLBL[q])st=QLBL[q][1];else if(j.status==='draft')st='پیش‌نویس';else if(j.status==='queued')st='در صف پزشک';else if(j.status==='confirmed'||j.status==='modified')st='طرح تأیید شده';else st=j.status||'—';
-  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+(PSTN[j.pros.stage]||j.pros.stage);
+  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+prosStageTxt(j);
   L.push('وضعیت فعلی: '+st);if(h.file)L.push('شماره پرونده: '+faD(h.file));{const a=(j.data||{}).arc;if(a){L.push('ورود از پرونده‌ی کاغذی (بایگانی)'+(a.day?' · اولین مراجعه '+jDay(a.day):''));if(a.other)L.push('درمان‌های دیگر (پرونده‌ی کاغذی): '+a.other);if(a.note)L.push('توضیح بایگانی: '+a.note);(a.visits||[]).forEach(v=>L.push('مراجعه '+jDay(v.day)+': '+[v.svc,v.teeth?'دندان '+v.teeth:'',v.doc,!j.nofin&&v.cost?'هزینه '+fa(v.cost):'',!j.nofin&&v.paid?'پرداخت '+fa(v.paid)+' ('+(FX2M[v.method]||'')+')':'',v.note].filter(Boolean).join(' · ')))}}
   if(j.createdAt)L.push('پذیرش: '+jt(j.createdAt)+(h.asst?' · توسط '+h.asst:''));
   if(j.jalali)L.push('تأیید طرح درمان: '+j.jalali+(j.edits?' · '+fa(j.edits)+' بار ویرایش':''));
@@ -68,7 +68,7 @@ function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
    m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
 function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)return [];
   const B=[ffBreak(),ffTitle('کارهای پروتز')];
-  if(pr){const L=['مرحله‌ی فعلی: '+(PSTN[pr.stage]||pr.stage||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
+  if(pr){const L=['مرحله‌ی فعلی: '+(prosStageTxt(j)||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
     if(pr.map&&Object.keys(pr.map).length){const M=pr.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');L.push('پایه‌ها: '+(toothTxt(A)||'—')+(P.length?' · پونتیک: '+toothTxt(P):'')+(pr.mapBy?' · ثبت '+pr.mapBy:''))}
     B.push(textBlock('',L))}
   /* m61a */

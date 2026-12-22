@@ -7766,7 +7766,7 @@ function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery',
     sdItems().forEach(x=>R.push({pid:x.id,c:'surg',name:x.name,why:(x.sg&&x.sg.lastDay&&dDiff(tDay(),x.sg.lastDay)>0?'<b class="late">ترخیص '+fa(dDiff(tDay(),x.sg.lastDay))+' روز عقب افتاده</b> · ':'')+(x.fno?'':'<b class="late">شماره پرونده داده نشده</b> · ')+(x.queue==='surgpart'?'جراحی ناتمام؛ ':'جراحی تمام شد؛ ')+(x.sg&&x.sg.rxAt?'نسخه چاپ شده':'<b class="late">نسخه چاپ نشده</b>')+(x.settle==='pending'?' · <b class="late">تسویه مانده</b>':'')+(x.fx4w?' · '+planChangedWaitBadge(x):''),w:90,act:`<button class="btn sm main" type="button" data-gotile="sdone">ترخیص</button>`,extra:tel(x.phone)}));
     QSET.forEach(x=>R.push({pid:x.id,c:'fin',name:x.name,why:(x.diff>0?'باید '+fa(x.diff)+' تومان بیشتر بپردازد':fa(-x.diff)+' تومان کمتر از طرح'),w:70,act:`<button class="btn sm main" type="button" data-settle="${esc(x.id)}">تعیین تکلیف</button>`,extra:tel(x.phone)+fileBtn(x.id,x.name,'pay')}));
     A.filter(a=>a.plan&&SG_K.includes(a.kind)&&!inQ.has(a.plan)&&(!a.time||mqLate(a)>=-30)).forEach(a=>R.push({pid:a.plan,c:'surg',name:a.name,why:(a.time?'نوبت جراحی '+faD(a.time):'جراحی امروز بدون ساعت')+(a.note==='جراحی خارج نوبت'?' · خارج نوبت':'')+(a.nosign?' · <b class="late">رضایت‌نامه امضا نشده (مشاور)</b>':'')+(a.nopay?' · <b class="late">پرداختی ثبت نشده</b>':'')+(a.owe>0&&!a.nopay?' · <b class="late">بدهکار '+fa(a.owe)+' تومان</b>':'')+(a.cred>0?' · <b class="cred">بستانکار '+fa(a.cred)+' تومان</b>':'')+((a.oweL||[]).length?' · '+a.oweL.map(l=>esc(l.t)+' '+fa(l.a)+' تومان (بدهی امروز نیست)').join(' · '):''),w:80+(mqLate(a)>0?5:0),act:a.nosign?`<button class="btn sm ghost" type="button" disabled>ارجاع پس از امضا</button>`:`<button class="btn sm main" type="button" data-tosurg="${esc(a.plan)}">ارجاع به جراح</button>`,extra:tel(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));
-    A.filter(a=>!SG_K.includes(a.kind)&&a.time&&mqLate(a)>=15&&!(a.plan&&inQ.has(a.plan))).forEach(a=>R.push({pid:a.plan,c:kGrp(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت ${faD(a.time)} ${AKL[a.kind]||''} · <b class="late">${fa(mqLate(a))} دقیقه گذشته</b>`,w:50,act:`<button class="btn sm main" type="button" data-ast="done" data-aid="${esc(a.id)}">آمد / انجام شد</button>`,extra:tel(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));
+    A.filter(a=>!SG_K.includes(a.kind)&&a.time&&mqLate(a)>=15&&!(a.plan&&inQ.has(a.plan))).forEach(a=>R.push({pid:a.plan,c:kGrp(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت ${faD(a.time)} ${AKL[a.kind]||''} · <b class="late">${waitTxt(mqLate(a))} گذشته</b>`,w:50,act:`<button class="btn sm main" type="button" data-ast="done" data-aid="${esc(a.id)}">آمد / انجام شد</button>`,extra:tel(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));
     A.filter(a=>!a.time).filter(a=>!SG_K.includes(a.kind)).forEach(a=>R.push({pid:a.plan,c:kGrp(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت امروز ${AKL[a.kind]||''} · ساعت تعیین نشده`,w:40,act:`<button class="btn sm main dark" type="button" data-aedit="${esc(a.id)}">تعیین ساعت</button>`}));
     TASKS.filter(t=>!t.done&&dDiff(t.due,td)<=0).filter(t=>!A.some(a=>a.task===t.id&&!a.time)).forEach(t=>{if(['labready','impr','pcall','pfail','repair'].includes(t.kind)&&pr2InDis(t.plan))return;if(t.kind==='pcall'){addProsthesisPausedCallItem(R,t,td);return}const call=['fol1','fol4','fol3','numb','week','pweek'].includes(t.kind),book=['suture','uncover','recall','labready','book','reno','impr','pfail','repair'].includes(t.kind);if(!call&&!book)return;const late=dDiff(td,t.due);
       const L=t.kind==='uncover'&&t.note==='تعیین انکاوری'?'تعیین انکاوری (کاور بدون نوبت آنکاوری)':t.kind==='book'&&t.info==='reimp'?'کاشت دوباره‌ی ایمپلنت'+(t.note?' — '+t.note:''):t.kind==='book'&&t.info==='tnd'?'جراحی امروز انجام نشد؛ نوبت جراحی بدهید':t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':t.kind==='book'?'طرح را پذیرفته؛ نوبت جراحی می‌خواهد':(TLBL[t.kind]||[t.kind])[0];
@@ -7787,7 +7787,7 @@ function mqItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['surgery',
   if(ROLE==='surgery'){
     addProsthesisDecisionItems(R,A);QLABN.forEach(x=>R.push({pid:x.id,c:'pros',name:x.name,why:prosthesisLabOrderNeedReason(x)+(x.days?' · '+fa(x.days)+' روز':''),w:45+Math.min(x.days||0,20),act:`<button class="btn sm main" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">ثبت سفارش لابراتوار</button>`}));
     QITEMS.filter(x=>x.queue==='surgery').forEach(x=>R.push({pid:x.id,c:'surg',name:x.name,why:'ارجاع‌شده برای جراحی از '+mqWait(x.surgAt||x.queuedAt)+(x.surgN?' · جلسه‌ی '+fa(x.surgN+1):'')+(x.fx4w?' · '+planChangedWaitBadge(x):'')+(medShort(x.med)?' · <b class="late">⚠ '+esc(medShort(x.med))+'</b>':''),w:90,act:`<button class="btn sm main" type="button" data-qopen="${esc(x.id)}">${x.surgN?'ادامه‌ی ثبت جراحی':'شروع ثبت جراحی'}</button>`,extra:fileBtn(x.id,x.name)}));
-    A.filter(a=>!SG_K.includes(a.kind)&&a.kind!=='visit'&&a.kind!=='other').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1).forEach(a=>{const pr=AGRP.pr.includes(a.kind);R.push({pid:a.plan,c:pr?'pros':'chk',name:a.name,why:`${a.time?faD(a.time)+' · ':''}${AKL[a.kind]||a.kind}${a.doc?' · '+esc(a.doc):''}${mqLate(a)>15?' · <b class="late">'+fa(mqLate(a))+' دقیقه گذشته</b>':''}`,w:pr?30:35,act:pr?`<button class="btn sm main" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" data-ftab="pros">پرونده و مراحل</button>`:`<button class="btn sm main" type="button" data-adoc="${esc(a.id)}" data-adn="${esc(a.name)}" data-adp="${esc(a.plan||'')}" data-adk="${esc(a.kind||'')}">ثبت انجام</button>`,extra:(pr&&a.plan?`<button class="btn sm ghost" type="button" data-pmap="${esc(a.plan)}" data-pmn="${esc(a.name)}">پایه و پونتیک</button>`:'')+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`})});
+    A.filter(a=>!SG_K.includes(a.kind)&&a.kind!=='visit'&&a.kind!=='other').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1).forEach(a=>{const pr=AGRP.pr.includes(a.kind);R.push({pid:a.plan,c:pr?'pros':'chk',name:a.name,why:`${a.time?faD(a.time)+' · ':''}${AKL[a.kind]||a.kind}${a.doc?' · '+esc(a.doc):''}${mqLate(a)>15?' · <b class="late">'+waitTxt(mqLate(a))+' گذشته</b>':''}`,w:pr?30:35,act:pr?`<button class="btn sm main" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" data-ftab="pros">پرونده و مراحل</button>`:`<button class="btn sm main" type="button" data-adoc="${esc(a.id)}" data-adn="${esc(a.name)}" data-adp="${esc(a.plan||'')}" data-adk="${esc(a.kind||'')}">ثبت انجام</button>`,extra:(pr&&a.plan?`<button class="btn sm ghost" type="button" data-pmap="${esc(a.plan)}" data-pmn="${esc(a.name)}">پایه و پونتیک</button>`:'')+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`})});
   }
   R.sort((a,b)=>b.w-a.w);
   /* pa5: reception «صف من» — the re-implant date is within a week (after the sort, as before) */
@@ -7849,7 +7849,7 @@ const ffTitle=t=>Object.assign(bigTitle(t),{keep:true});
 function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   const q=j.queue||'';let st='';
   if(q&&q!=='done'&&QLBL[q])st=QLBL[q][1];else if(j.status==='draft')st='پیش‌نویس';else if(j.status==='queued')st='در صف پزشک';else if(j.status==='confirmed'||j.status==='modified')st='طرح تأیید شده';else st=j.status||'—';
-  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+(PSTN[j.pros.stage]||j.pros.stage);
+  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+prosStageTxt(j);
   L.push('وضعیت فعلی: '+st);if(h.file)L.push('شماره پرونده: '+faD(h.file));{const a=(j.data||{}).arc;if(a){L.push('ورود از پرونده‌ی کاغذی (بایگانی)'+(a.day?' · اولین مراجعه '+jDay(a.day):''));if(a.other)L.push('درمان‌های دیگر (پرونده‌ی کاغذی): '+a.other);if(a.note)L.push('توضیح بایگانی: '+a.note);(a.visits||[]).forEach(v=>L.push('مراجعه '+jDay(v.day)+': '+[v.svc,v.teeth?'دندان '+v.teeth:'',v.doc,!j.nofin&&v.cost?'هزینه '+fa(v.cost):'',!j.nofin&&v.paid?'پرداخت '+fa(v.paid)+' ('+(FX2M[v.method]||'')+')':'',v.note].filter(Boolean).join(' · ')))}}
   if(j.createdAt)L.push('پذیرش: '+jt(j.createdAt)+(h.asst?' · توسط '+h.asst:''));
   if(j.jalali)L.push('تأیید طرح درمان: '+j.jalali+(j.edits?' · '+fa(j.edits)+' بار ویرایش':''));
@@ -7906,7 +7906,7 @@ function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
    m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
 function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)return [];
   const B=[ffBreak(),ffTitle('کارهای پروتز')];
-  if(pr){const L=['مرحله‌ی فعلی: '+(PSTN[pr.stage]||pr.stage||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
+  if(pr){const L=['مرحله‌ی فعلی: '+(prosStageTxt(j)||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
     if(pr.map&&Object.keys(pr.map).length){const M=pr.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');L.push('پایه‌ها: '+(toothTxt(A)||'—')+(P.length?' · پونتیک: '+toothTxt(P):'')+(pr.mapBy?' · ثبت '+pr.mapBy:''))}
     B.push(textBlock('',L))}
   /* m61a */
@@ -8044,11 +8044,14 @@ const tIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
    Gives the day of every step that is really recorded (paper lines, visits and stages on the site); null for every other file. */
 function paperSubSteps(j){const d=(j&&j.data)||{},a=d.arc;if(!a||!a.sub||!a.sub.k)return null;
   const lines=(Array.isArray(a.lines)?a.lines:[]).filter(l=>l&&l.day),log=((j.pros||{}).log||[]).filter(g=>g&&!/^(ورود از پرونده‌ی کاغذی|ویرایش پرونده‌ی کاغذی|پرونده‌ی کاغذی؛)/.test(String(g.note||'')));
-  const NS={ifail:1,pon:1,aox:1,ovd:1,sgd:1,unc:1,crw:1,tmp:1,cbct:1,anes:1,heal:1,oth:1,pros:1},noon=x=>x?x+'T12:00:00Z':'';
+  const NS={ifail:1,pon:1,aox:1,ovd:1,sgd:1,unc:1,crw:1,tmp:1,esx:1,dnt:1,cbct:1,anes:1,heal:1,heal2:1,oth:1,pros:1},noon=x=>x?x+'T12:00:00Z':'';
   const line=f=>noon(lines.filter(f).map(l=>l.day).sort().pop()),step=(...ks)=>line(l=>l.k==='pros'&&ks.includes(l.ty)),lg=k=>{const g=log.filter(x=>x.k===k);return g.length?g[g.length-1].at:''};
   const visit=k=>noon((j.appts||[]).filter(x=>x.kind===k&&x.st==='done').map(x=>x.day).sort().pop()),ses=((j.surg||{}).sessions||[]).find(x=>x&&!x.arc);
-  return {surg:noon(lines.filter(l=>!NS[l.k]).map(l=>l.day).sort()[0])||(ses?ses.savedAt||ses.at:''),sut:visit('suture'),unc:line(l=>l.k==='unc')||visit('uncover'),impr:lg('impr')||step('impr','crimpr'),lab:lg('lab')||lg('tryin')||step('rscr','rabt'),deliv:lg('done')||step('deliv')}}
+  return {surg:noon(lines.filter(l=>!NS[l.k]).map(l=>l.day).sort()[0])||(ses?ses.savedAt||ses.at:''),sut:visit('suture'),unc:line(l=>l.k==='unc')||visit('uncover'),impr:lg('impr')||step('impr','crimpr')||visit('impr'),lab:lg('lab')||lg('tryin')||step('rscr','rabt')||visit('tryin')||visit('rscr')||visit('rabt'),
+    deliv:lg('done')||step('deliv','deliv2')||((j.pros||{}).stage==='done'?visit('deliv'):'')}} /* a done delivery visit before that is the immediate temporary */
 const paperNoDeliv=j=>{const s=paperSubSteps(j);return !!s&&!s.deliv};
+/* the prosthesis stage in words */
+const prosStageTxt=j=>{const k=((j&&j.pros)||{}).stage||'';return k==='done'&&paperNoDeliv(j)?'تحویل ثبت نشده':PSTN[k]||k};
 /* the prosthesis log as shown: such a file has no «تحویل شد» line of its own */
 const prosLogOf=j=>{const L=((j&&j.pros)||{}).log||[];return paperNoDeliv(j)?L.filter(g=>g.k!=='done'):L};
 /* pathBar — patch-ux (stages from the file) with the archive/a18 layer (paper files) merged in; finance/m42b still wraps it (its hasPlan/planAt are local to the m42b IIFE) */
@@ -8076,7 +8079,7 @@ function pathBar(j){
       : [['پذیرش', j.createdAt || ent], ['طرح درمان', ent], ['مشاوره', ent], ['جراحی', surgD || ent],
       ['بخیه', dn(0, apDone(['suture']))], ['انکاوری', lday('unc') || apDone(['uncover']) || (rank > 1 ? ent : '')], ['قالب', lg('impr') || (rank > 2 ? ent : '')], ['لابراتوار', lg('lab') || lg('tryin') || (rank > 3 ? ent : '')], ['تحویل', closed ? (lg('done') || ent) : '']];
     let cur = 0; S.forEach((x, i) => { if (x[1]) cur = i + 1 });
-    if (rec && pr.stage === 'done') cur = S.length; /* the next step is the exam or the follow-up, which is not on the bar */
+    if (rec) cur = pr.stage === 'done' ? S.length : Math.max(cur, 4 + rank); /* done: the next step is the exam or the follow-up, which is not on the bar; else the stage chosen for the file */
     const lost = j.queue === 'lost' || j.queue === 'undecided';
     return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(jd(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
   } catch (e) { return html } };
@@ -8222,10 +8225,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 
 /* ---------- hist: recorded patient history tab ---------- */
 const EV_CATL={all:'همه',plan:'طرح و پذیرش',fin:'مالی',appt:'نوبت و پیگیری',surg:'جراحی',pros:'پروتز و لابراتوار',file:'فایل و لینک'};
-/* recFa: a stored line as the page writes it — dates, times, amounts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
+/* recFa: a stored line as the page writes it — dates, times, amounts, counts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
 const recFa=t=>String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return jDay(m)||m}catch(e){return m}})
   .replace(/\b\d{1,2}:\d{2}\b/g,m=>faD(m))
-  .replace(/\d{1,3}(?:,\d{3})+|(?<=(?:مبلغ|هزینه|کلینیک|پزشک|←) )\d{4,}|\d{4,}(?= تومان)/g,m=>fa(Number(m.replace(/,/g,''))))
+  .replace(/\d{1,3}(?:,\d{3})+|\d+(?= تومان)/g,m=>fa(Number(m.replace(/,/g,''))))
+  .replace(/((?:مبلغ|هزینه|کلینیک|پزشک|طبق پرونده|←) )([1-9]\d{3,}|0)(?![\d\/.,])/g,(m,a,n)=>a+fa(Number(n)))
+  .replace(/جلسه‌ی جراحی \d+|\d+(?= (?:دندان|افزوده|ویرایش|حذف)(?![آ-ی]))/g,m=>faD(m))
   .replace(/\b[UL][RL][1-8]\b(?:\s*[،,]\s*[UL][RL][1-8]\b)*/g,m=>toothTxt(m.match(/[UL][RL][1-8]/g)));
 let EVF='all';const evFa=t=>esc(recFa(t));
 function pfHist(j){const E=(PF&&PF.ev)||null;if(!E)return '<div class="empty">در حال بارگذاری تاریخچه…</div>';
@@ -9630,7 +9635,7 @@ async function openProsthesisSession(id,name,aid){LOF=[];await openFile(id,name,
   try{if(L5&&!L5.pk4){resetProsthesisSessionStep();renderFile()}}catch(e){}}
 function readProsthesisSessionForm(){if(!L5)return;const n=$('ps_note');if(n)L5.note=n.value;try{if(LO)loRead()}catch(e){}}
 function renderProsthesisSession(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
-  const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
+  const stg=prosStageTxt(j);
   let w=`<section class="l5work"><h3>کار این جلسه</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;

@@ -9,11 +9,14 @@ const tIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
    Gives the day of every step that is really recorded (paper lines, visits and stages on the site); null for every other file. */
 function paperSubSteps(j){const d=(j&&j.data)||{},a=d.arc;if(!a||!a.sub||!a.sub.k)return null;
   const lines=(Array.isArray(a.lines)?a.lines:[]).filter(l=>l&&l.day),log=((j.pros||{}).log||[]).filter(g=>g&&!/^(ورود از پرونده‌ی کاغذی|ویرایش پرونده‌ی کاغذی|پرونده‌ی کاغذی؛)/.test(String(g.note||'')));
-  const NS={ifail:1,pon:1,aox:1,ovd:1,sgd:1,unc:1,crw:1,tmp:1,cbct:1,anes:1,heal:1,oth:1,pros:1},noon=x=>x?x+'T12:00:00Z':'';
+  const NS={ifail:1,pon:1,aox:1,ovd:1,sgd:1,unc:1,crw:1,tmp:1,esx:1,dnt:1,cbct:1,anes:1,heal:1,heal2:1,oth:1,pros:1},noon=x=>x?x+'T12:00:00Z':'';
   const line=f=>noon(lines.filter(f).map(l=>l.day).sort().pop()),step=(...ks)=>line(l=>l.k==='pros'&&ks.includes(l.ty)),lg=k=>{const g=log.filter(x=>x.k===k);return g.length?g[g.length-1].at:''};
   const visit=k=>noon((j.appts||[]).filter(x=>x.kind===k&&x.st==='done').map(x=>x.day).sort().pop()),ses=((j.surg||{}).sessions||[]).find(x=>x&&!x.arc);
-  return {surg:noon(lines.filter(l=>!NS[l.k]).map(l=>l.day).sort()[0])||(ses?ses.savedAt||ses.at:''),sut:visit('suture'),unc:line(l=>l.k==='unc')||visit('uncover'),impr:lg('impr')||step('impr','crimpr'),lab:lg('lab')||lg('tryin')||step('rscr','rabt'),deliv:lg('done')||step('deliv')}}
+  return {surg:noon(lines.filter(l=>!NS[l.k]).map(l=>l.day).sort()[0])||(ses?ses.savedAt||ses.at:''),sut:visit('suture'),unc:line(l=>l.k==='unc')||visit('uncover'),impr:lg('impr')||step('impr','crimpr')||visit('impr'),lab:lg('lab')||lg('tryin')||step('rscr','rabt')||visit('tryin')||visit('rscr')||visit('rabt'),
+    deliv:lg('done')||step('deliv','deliv2')||((j.pros||{}).stage==='done'?visit('deliv'):'')}} /* a done delivery visit before that is the immediate temporary */
 const paperNoDeliv=j=>{const s=paperSubSteps(j);return !!s&&!s.deliv};
+/* the prosthesis stage in words */
+const prosStageTxt=j=>{const k=((j&&j.pros)||{}).stage||'';return k==='done'&&paperNoDeliv(j)?'تحویل ثبت نشده':PSTN[k]||k};
 /* the prosthesis log as shown: such a file has no «تحویل شد» line of its own */
 const prosLogOf=j=>{const L=((j&&j.pros)||{}).log||[];return paperNoDeliv(j)?L.filter(g=>g.k!=='done'):L};
 /* pathBar — patch-ux (stages from the file) with the archive/a18 layer (paper files) merged in; finance/m42b still wraps it (its hasPlan/planAt are local to the m42b IIFE) */
@@ -41,7 +44,7 @@ function pathBar(j){
       : [['پذیرش', j.createdAt || ent], ['طرح درمان', ent], ['مشاوره', ent], ['جراحی', surgD || ent],
       ['بخیه', dn(0, apDone(['suture']))], ['انکاوری', lday('unc') || apDone(['uncover']) || (rank > 1 ? ent : '')], ['قالب', lg('impr') || (rank > 2 ? ent : '')], ['لابراتوار', lg('lab') || lg('tryin') || (rank > 3 ? ent : '')], ['تحویل', closed ? (lg('done') || ent) : '']];
     let cur = 0; S.forEach((x, i) => { if (x[1]) cur = i + 1 });
-    if (rec && pr.stage === 'done') cur = S.length; /* the next step is the exam or the follow-up, which is not on the bar */
+    if (rec) cur = pr.stage === 'done' ? S.length : Math.max(cur, 4 + rank); /* done: the next step is the exam or the follow-up, which is not on the bar; else the stage chosen for the file */
     const lost = j.queue === 'lost' || j.queue === 'undecided';
     return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(jd(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
   } catch (e) { return html } };
