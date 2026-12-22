@@ -39,17 +39,6 @@ function renderLabBench(){const me=L2.me||{},B=collectLabBenchItems(),D=(L2.defs
     return `<div class="item l2w${late?' l2late':''}${d.prio==='urgent'?' l2u':''}"><div class="row1"><div><span class="nm">${esc(x.name)}</span> <span class="meta tnum">#${l2No(x.no)}</span> <span class="pill ${L2_STC[s.st]}">${esc(s.dname)}</span>${f.upload?' <span class="pill wait">فایل لازم</span>':''}${f.test?' <span class="pill wait">تست لازم</span>':''}</div><div class="acts">${b}<button class="btn sm ghost" type="button" data-l2open="${esc(x.id)}">جزئیات</button></div></div>
       <div class="meta">${esc(d.wt||'')}${d.wt?' · ':''}دندان ${esc(l2Teeth(d.teeth)||'—')}${d.shade?' · رنگ '+esc(d.shade):''}${d.box?' · جعبه '+esc(faD(d.box)):''} · تحویل ${esc(jDay(x.due)||'—')}${d.prio==='urgent'?' · <b class="late">فوری</b>':''}</div>
       <div class="meta">${s.st==='acc'?'در دست '+esc(s.acc_name||'')+' · '+l2Ago(s.acc_at):'در نوبت'}${s.asg_name?' · ارجاع به '+esc(s.asg_name):''} · مرحله‌ی ${fa(s.idx+1)} از ${fa((x.steps||[]).length)}${late?' · <b class="late">دیرکرد</b>':''}</div>${labStepDotsHtml(x.steps)}</div>`}).join('')}
-function renderLab__1(){if(ROLE!=='lab')return;const n=l2Cnt(),me=L2.me||{};
-  const S=[['new','سفارش تازه',n.new],['bench','میز کار من',n.bench],['work','در حال ساخت',n.work],['send','آماده‌ی ارسال',n.send],['ready','ارسال‌شده',n.ready],['done','تحویل‌شده',0],['ret','برگشتی‌ها',0]].concat(me.sup?[['defs','تعریف‌ها',0]]:[]);
-  if(!S.some(s=>s[0]===LB.seg))LB.seg='new';
-  $('lbSeg').innerHTML=S.map(([k,l,c])=>`<button type="button" data-lbs="${k}" aria-pressed="${LB.seg===k}">${l}${c?' ('+fa(c)+')':''}</button>`).join('');
-  const b=$('labBadge');if(b){b.hidden=!n.new;b.textContent=fa(n.new)}document.title=(n.new?`(${fa(n.new)}) `:'')+'سفارش‌های لابراتوار';
-  const L=$('lbList');try{renderTiles()}catch(e){}
-  if(LB.seg==='bench'){L.innerHTML=renderLabBench();return}
-  if(LB.seg==='ret'){renderLabReturnsView(L);return}
-  if(LB.seg==='defs'){renderLabDefinitionsView(L);return}
-  const rows=LB.items.filter(L2_SEG[LB.seg]||L2_SEG.new).sort((a,b)=>(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  L.innerHTML=rows.length?rows.map(renderLabOrderCard).join(''):'<div class="empty">سفارشی در این بخش نیست.</div>'}
 
 /* pollLab: lab2 list (replaces the dental-lab base) + lab5 (boots the lab5 data after the list poll; a parallel request would cancel the first poll) + lab6 (bench stats) */
 async function pollLab(force){if(!(ROLE!=='lab'||document.hidden&&!force)){

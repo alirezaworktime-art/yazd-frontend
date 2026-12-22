@@ -13,6 +13,5 @@ function addLabTableFilters() { const L = $('lbList'); if (!L || ROLE !== 'lab')
     w.insertAdjacentHTML('beforebegin', '<div class="l15tfw"><input type="search" class="l15tf" placeholder="فیلتر نام بیمار در این جدول" aria-label="فیلتر نام بیمار در این جدول" data-noenter="1"></div>') }) }
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if (!i || !i.classList || !i.classList.contains('l15tf')) return; const q = l15Norm(i.value), w = i.closest('.l15tfw'), t = w && w.nextElementSibling && (w.nextElementSibling.matches('table') ? w.nextElementSibling : w.nextElementSibling.querySelector('table')); if (!t) return;
   [...t.tBodies[0].rows].forEach(r => { r.hidden = !!q && !l15Norm(r.textContent).includes(q) }) });});
-function renderLab() { const r = renderLab__11.apply(this, arguments); try { renderLabPatientSearchBar(); addLabTableFilters() } catch (e) { } return r }
 
 __onReady(()=>{try { new MutationObserver(() => { clearTimeout(addLabTableFilters.t); addLabTableFilters.t = setTimeout(() => { try { addLabTableFilters() } catch (e) { } }, 120) }).observe(document.getElementById('lbList') || document.body, { childList: true, subtree: true }) } catch (e) { }});

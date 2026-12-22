@@ -17,11 +17,14 @@ function renderLabStageCard(x){const d=x.data||{};let h=renderLabOrderCard(x);
   return l7Rec()?h:h.replace(/<button class="btn sm ghost" type="button" data-l5edit="[^"]*">ویرایش<\/button>/,'')}
 function l4Fab(){let f=$('l4Fab');if(!f){f=document.createElement('div');f.id='l4Fab';f.innerHTML='<button type="button" class="btn main" data-l4new>＋ کار جدید</button><button type="button" class="btn" data-l4find>جست‌وجو</button>';document.body.appendChild(f)}
   f.hidden=ROLE!=='lab'||$('viewLab').hidden}
-function renderLab__2(){if(ROLE!=='lab')return;if(!/^s_/.test(LB.seg)||!l4Lbl(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
+/* the orders of the chosen stage as plain cards (or «نوبت من»), with the badge, the page title and the tiles */
+function renderLabStageCards(){if(!/^s_/.test(LB.seg)||!l4Lbl(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
   const nw=LB.items.filter(x=>x.st==='new'||x.st==='redo').length,b=$('labBadge');if(b){b.hidden=!nw;b.textContent=fa(nw)}document.title=(nw?`(${fa(nw)}) `:'')+'سفارش‌های لابراتوار';
   try{renderTiles()}catch(e){}l4Fab();
   const rows=LB.items.filter(x=>l4Act(x)&&l4F(x)===k).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  $('lbList').innerHTML=`<h3 class="pf-h l4h">${esc(l4Lbl(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}
+  const L=$('lbList');L.innerHTML=`<h3 class="pf-h l4h">${esc(l4Lbl(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>');
+  L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
+  if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+renderLabBench()}}
 
 /* «دریافت و شروع کار» in the «رزین پیچ‌شونده» tab: the short resin process is preselected */
 const L4RS=990001;
@@ -46,8 +49,10 @@ function openNewLabOrderBase(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clini
 function openNewLabOrder() { resetLabFileBoxes('l4n:'); return openNewLabOrderBase.apply(this, arguments) }
 function readNewLabOrderInputs(){if(!L4N)return;const c=$('l4cl');if(c)L4N.clinic=c.value;const q=$('l4pq');if(q)L4N.pq=q.value}
 function renderNewLabPatientMatches(){if(!L4N||!L4N.res.length)return L4N&&L4N.pq.trim().length>1?'<div class="meta">بیماری با این نام پیدا نشد.</div>':'';return L4N.res.map((p,i)=>`<button type="button" class="btn sm ghost l4pp" data-l4pick="${i}">${esc(p.name)}${p.age?' · '+esc(faD(p.age)):''}${p.doc?' · '+esc(p.doc):''}</button>`).join('')}
-/* renderNewLabOrderForm: base + lab5 (طرف حساب select) + lab8 (fillLabOrderAccountSelect: centers and doctors) + m36 (another clinic: stage beside the impression method, photo kind) */
-function renderNewLabOrderForm__0(fresh){try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
+/* the lab's own new-order form, then its file boxes and «جدا کردن دندان‌ها» */
+function renderNewLabOrderForm(fresh){drawNewLabOrderForm(fresh);try{addNewLabOrderFileBoxes()}catch(e){}try{addLabSplitTeethButton()}catch(e){}}
+/* the form itself: patient, sheet, files; «طرف حساب» (centers and doctors); for another clinic the stage beside the impression method and the photo kind */
+function drawNewLabOrderForm(fresh){try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
   form:{const body=$('l4nBody');if(!body||!L4N||!LO)break form;readNewLabOrderInputs();if(!fresh)try{readWorkOrderFields()}catch(e){}const sc=body.closest('.in'),top=sc?sc.scrollTop:0,N=L4N,H=LO.h9;
   const pat=N.mode==='site'?(N.pid?`<div class="l4pick"><b>${esc(H.name)}</b> <small class="meta">بیمار پرونده‌دار سایت</small> <button type="button" class="btn sm ghost" data-l4unpick>تغییر بیمار</button></div>`
       :`<input id="l4pq" autocomplete="off" placeholder="نام یا کد ملی بیمار را بنویسید" value="${esc(N.pq)}"><div class="l4pr" id="l4pr">${renderNewLabPatientMatches()}</div>`)

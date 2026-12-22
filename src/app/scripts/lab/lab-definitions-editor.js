@@ -25,7 +25,6 @@ async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOu
   $('l8eGo').onclick=run;$('l8eQ').onkeydown=e=>{if(e.key==='Enter')run()};$('l8eAct').onchange=run;$('l8ePer').onchange=run;
   $('l8eXl').onclick=()=>{const j=L8.evJ;if(!j)return;xlsx([{name:'نظارت',title:'نظارت لابراتوار',sub:(F.from?jDay(F.from):'')+' تا '+(F.to?jDay(F.to):jDay(tDay())),head:['تاریخ و ساعت','شخص','نقش','کار','شماره سفارش','بیمار','مرکز','پزشک','مرحله','جزئیات'],rows:j.items.map(x=>[jt(x.at),x.uname,ROLE_LBL[x.role]||x.role,L8_ACT[x.act]||x.act,x.no||'',x.pname,x.acctName,x.doc,x.step,x.detail])}],'نظارت-لابراتوار.xlsx')};
   run()}
-function renderLab__6(){if(ROLE==='lab'&&L5.sec==='ev'){const r=renderLab__5.apply(this,arguments);const L=$('lbList');if(L)renderLabEventMonitor(L);return r}return renderLab__5.apply(this,arguments)}
 
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
 

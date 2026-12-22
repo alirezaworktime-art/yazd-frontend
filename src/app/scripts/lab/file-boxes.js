@@ -38,4 +38,4 @@ function addNewLabOrderFileBoxes() { const body = $('l4nSheet'); if (!body || bo
   const K = L15_KINDS.filter(([k]) => k !== 'design'); at.insertAdjacentHTML('afterend', `<div class="grp l15nb"><span>فایل‌ها — هر فایل را در کادر خودش بکشید و رها کنید</span><div class="l15boxes">${K.map(([k, l]) => labFileBoxHtml('l4n:' + k, k, l, 0)).join('')}</div></div>`);
   const pk = $('m36pk'); if (pk) pk.hidden = true }
 function takeNewLabOrderFiles() { if (typeof LOF === 'undefined') return 0; let n = 0; L15_KINDS.forEach(([k]) => { takeLabBoxFiles('l4n:' + k).forEach(f => { try { f.l15k = k } catch (e) { } LOF.push(f); n++ }) }); return n }
-function renderNewLabOrderForm__1() { const r = renderNewLabOrderForm__0.apply(this, arguments); try { addNewLabOrderFileBoxes() } catch (e) { } return r }
+

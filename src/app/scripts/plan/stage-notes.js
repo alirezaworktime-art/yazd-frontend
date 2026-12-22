@@ -36,10 +36,9 @@ function renderProsthesisSession__1(){const r=renderProsthesisSession__0.apply(t
 /* (d) reception: editing a queued patient */
 /* rcEdit notes panel: merged into surgery/roles-live-queue-reception.js */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rcClose,#rcCancel,#rcSend');if(!t)return;setTimeout(()=>{const old=document.querySelector('#rcSheet .pk3n');if(old&&!RC_EDIT)old.remove()},400)});});
-/* (e) the lab: notes addressed to the lab ride with the order list (server) → a badge in the work table; the order detail shows the panel; «+ توضیح» = stage «لابراتوار» */
-function buildLabWorkbenchHtml__1(){let h=buildLabWorkbenchHtml__0.apply(this,arguments);try{(LB.items||[]).forEach(x=>{const N=Array.isArray(x.notes)?x.notes:[];if(!N.length)return;const k=`<td class="tnum"><b>${l2No(x.no)}</b></td>`;if(h.includes(k))h=h.split(k).join(`<td class="tnum"><b>${l2No(x.no)}</b><div class="l5bds"><span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span></div></td>`)})}catch(e){}return h}
+/* (e) the lab: notes addressed to the lab ride with the order list (server) → a badge on the order; the order detail shows the panel; «+ توضیح» = stage «لابراتوار» */
 
-function labOrderChangeBadges__1(x){let h=labOrderChangeBadges__0.apply(this,arguments)||'';try{const N=Array.isArray(x&&x.notes)?x.notes:[];if(N.length)h+=`<span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span>`}catch(e){}return h}
+function labStageNotesBadge(x){const N=Array.isArray(x&&x.notes)?x.notes:[];return N.length?`<span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span>`:''}
 
 
 /* ---------- (2) image tags ---------- */

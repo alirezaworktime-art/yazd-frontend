@@ -2,7 +2,7 @@
 /* ---------- m25 (owner, 2026-11-13): lab order lists like the lab's own site — «مرجوع سفارش» (free / cost / who pays), status filter «مرجوعی», and «سفارشات تجدیدشده» as one row per renewal ---------- */
 try{L6ST.push(['mrj','مرجوعی'])}catch(e){}
 const m25Find=id=>{try{const F=(L5.list||{})[String(L5.sec||'').slice(2)];return ((F&&F.items)||[]).find(x=>x.id===id)||(LB.items||[]).find(x=>x.id===id)||null}catch(e){return null}};
-function labOrderChangeBadges(x){let h=labOrderChangeBadges__2.apply(this,arguments)||'';try{const r=x&&x.data&&x.data.mrj;if(r)h+=`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`}catch(e){}return h}
+function labReturnedOrderBadge(x){const r=x&&x.data&&x.data.mrj;return r?`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`:''}
 
 
 async function returnLabOrder(id){const x=m25Find(id);if(!x)return;const d=x.data||{},an=x.acctName||d.acctName||'';const ms=$('l6MenuSh');if(ms)ms.hidden=true;
@@ -21,4 +21,3 @@ async function renderRenewedLabOrders(L){if(!L)return;const draw=(body)=>{L.inne
   try{const j=await api('lab5',{op:'renewals',by:M25R.by,from:M25R.from,to:M25R.to});M25R.staff=j.staff||[];const R=j.items||[];
     draw(R.length?`<div class="l5tw"><table class="tbl l5t m25t"><thead><tr><th>ردیف</th><th>نام پزشک</th><th>نام بیمار</th><th>شماره سفارش</th><th>تاریخ تجدید</th><th>تجدید شده توسط</th><th>از مرحله / دلیل</th><th></th></tr></thead><tbody>${R.map((r,i)=>`<tr><td class="tnum">${fa(i+1)}</td><td>${esc(r.acct||'—')}${r.doc&&r.doc!==r.acct?`<div class="meta">${esc(r.doc)}</div>`:''}</td><td><b>${esc(r.name||'')}</b></td><td class="tnum">${r.no?l2No(r.no):'—'}</td><td>${esc(jt(r.at))}</td><td>${esc(r.by||'—')}</td><td>${esc(r.dname||'همه‌ی مراحل')}${r.reason?`<div class="meta">${esc(r.reason)}</div>`:''}</td><td><button type="button" class="btn sm ghost" data-l4open="${esc(r.lab)}">مشاهده</button></td></tr>`).join('')}</tbody></table></div><p class="meta">${fa(R.length)} تجدید</p>`:'<div class="empty">تجدیدی در این بازه ثبت نشده است.</div>')}
   catch(e){draw(`<div class="msg err">${esc(e.message)}</div>`)}}
-function renderLabOrdersList__1(L,view){if(view==='renewed')return renderRenewedLabOrders(L);return renderLabOrdersList__0.apply(this,arguments)}

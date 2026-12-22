@@ -62,7 +62,8 @@ function labOrderFiltersHtml(F){const D=L2.defs||{},O=L6.opts||{},A=((L5.boot||{
 function readLabOrderFilters(F){const v=id=>(($(id)||{}).value||'').trim();F.accts=l6MsVal('l6fa');F.docs=l6MsVal('l6fd');F.wts=l6MsVal('l6fw');F.colors=l6MsVal('l6fc');F.staff=l6MsVal('l6fs');F.dept=v('l6fdep');F.from=parseJ(v('l6ff'))||'';F.to=parseJ(v('l6ft'))||'';F.dm=v('l6fdm');
   F.lfrom=parseJ(v('l6flf'))||'';F.lto=parseJ(v('l6flt'))||'';F.name=v('l6fn');F.q=v('l6fq');F.no=toEn(v('l6fno'));F.box=toEn(v('l6fbox'));F.file=toEn(v('l6ffile'));F.stat=v('l6fst');
   F.n=['accts','docs','wts','colors','staff'].reduce((s,k)=>s+(F[k].length?1:0),0)+['dept','from','to','lfrom','lto','name','q','no','box','file','stat'].reduce((s,k)=>s+(F[k]?1:0),0)}
-async function renderLabOrdersList__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0};await loadLabBootData().catch(()=>{});try{await l2Defs()}catch(e){}await loadLabFilterOptions();
+async function renderLabOrdersList(L,view){if(view==='outs')return renderLabOutsourcedList(L);if(view==='renewed')return renderRenewedLabOrders(L);
+  const F=L5.list[view]=L5.list[view]||{page:0};await loadLabBootData().catch(()=>{});try{await l2Defs()}catch(e){}await loadLabFilterOptions();
   L.innerHTML=labOrderFiltersHtml(F)+'<div id="l5ol"><div class="empty">در حال بارگذاری…</div></div>';
   const run=async more=>{readLabOrderFilters(F);if(!more)F.page=0;const my=F.seq=(F.seq||0)+1,box=$('l5ol');
     try{const j=await api('lab5',{op:'list',view,q:F.q,accts:F.accts,docs:F.docs,wts:F.wts,colors:F.colors,staff:F.staff,dept:F.dept,from:F.from,to:F.to,dm:F.dm,lfrom:F.lfrom,lto:F.lto,name:F.name,no:F.no,box:F.box,file:F.file,stat:F.stat,page:F.page});

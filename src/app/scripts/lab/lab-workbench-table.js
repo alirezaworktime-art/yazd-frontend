@@ -1,8 +1,7 @@
 /* ===== multi-part start ===== */
 /* ===== میز کار like Hani ===== */
-const L6TABS=[['all','همه موارد'],['test','فقط تست‌ها'],['doneLate','سفارشات که زمان تکمیل گذشته'],['accLate','سفارشاتی که زمان پذیرش گذشته']];
+
 const l6Pt=(x,s)=>{const p=((x.data||{}).parts||[]).find(q=>q.p===s.part);return p};
-const l6BF=[['no','ش سفارش',r=>String(r.x.no||'')],['wo','ش دستور',r=>String((r.x.data||{}).file||'')],['cust','نام مشتری',r=>[r.x.data&&r.x.data.acctName,r.x.doc,r.x.data&&r.x.data.clinic].join(' ')],['pat','نام بیمار',r=>r.x.name],['created','تاریخ ساخت',r=>jd(r.x.created)],['due','تاریخ تحویل',r=>jDay(r.x.due)],['wt','نام کار',r=>{const p=l6Pt(r.x,r.s);return p?p.label+' '+p.wt:(r.x.data||{}).wt||''}],['dept','دپارتمان',r=>String(r.s.dept)],['color','رنگ',r=>[(r.x.data||{}).shade,(r.x.data||{}).box].join(' ')]];
 async function loadLabBenchStats(){if(L6.stats&&Date.now()-L6.statsAt<60000)return;L6.statsAt=Date.now();try{const j=jDay(tDay()).split('/');const mf=parseJ(j[0]+'/'+j[1]+'/01');L6.stats=await api('lab5',{op:'bstats',mfrom:mf||''});const b=$('l6stats');if(b)b.outerHTML=labBenchStatsHtml()}catch(e){}}
 function labBenchStatsHtml(){const S=L6.stats;if(!S)return '<div class="l5kpi" id="l6stats"><div><small>آمار</small><b>…</b></div></div>';
   return `<div class="l5kpi l6kpi" id="l6stats"><div><small>سفارش امروز</small><b>${fa(S.today)}</b></div><div><small>سفارش ماه</small><b>${fa(S.month)}</b></div><div><small>کل سفارشات</small><b>${fa(S.all)}</b></div><div><small>سفارشات ثبت‌شده توسط پزشکان</small><b>${fa(S.docs)}</b></div><div><small>طرف حساب‌ها</small><b>${fa(S.accts)}</b></div></div>`}
@@ -11,10 +10,6 @@ var __fl_l6BenchSeg_1=false;
 function labBenchViewToggleBase(){return `<div class="seg l5mine l6bv" role="group" aria-label="نمایش میز کار"><button type="button" data-l6bv="tbl" aria-pressed="${L6.bv==='tbl'}">میز کار</button><button type="button" data-l6bv="cards" aria-pressed="${L6.bv==='cards'}">کارت‌ها</button><button type="button" data-l6bv="mine" aria-pressed="${L6.bv==='mine'}">نوبت من (دپارتمان‌ها)</button></div>`}
 /* labBenchViewToggle layer 1 (was lab/m36-lab-cartable-referral-new.js) */
 function labBenchViewToggle() {if(!__fl_l6BenchSeg_1)return labBenchViewToggleBase.apply(this,arguments); return '' }
-function renderLab__4(){const a=document.activeElement,L0=$('lbList'),aid=a&&a.id&&L0&&L0.contains(a)?a.id:'',pos=aid&&a.selectionStart!=null?a.selectionStart:null;
-  const r=renderLab__3.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench')return r;const L=$('lbList');if(!L)return r;
-  if(L6.bv==='tbl'){L.innerHTML=labBenchViewToggle()+buildLabWorkbenchHtml()}else{const s=L.querySelector('.l5mine');if(s)s.outerHTML=labBenchViewToggle();else L.insertAdjacentHTML('afterbegin',labBenchViewToggle())}
-  if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}catch(e){}return r}
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tiles [data-tile]');if(t&&ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'){L6.bv='cards';L5.mine=0}},true);
 function findLabOrderByNumber(no){no=Number(toEn(String(no||'')).replace(/\D/g,''));return LB.items.find(x=>Number(x.no)===no)}
