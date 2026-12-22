@@ -3349,9 +3349,27 @@ const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JFMT=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),JMEMO=new Map();
 function jalali(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=k===k?JMEMO.get(k):null;if(c)return {dash:c.dash,slash:c.slash};const p={};JFMT.formatToParts(d).forEach(x=>p[x.type]=x.value);const r={dash:`${p.year}-${p.month}-${p.day}`,slash:`${p.year}/${p.month}/${p.day}`};if(k===k){if(JMEMO.size>20000)JMEMO.clear();JMEMO.set(k,r)}return {dash:r.dash,slash:r.slash}}
+/* owner, 2026-12-22: the prosthesis of All on X (classic) is the implant crown price × 1.7 for every base; it is never typed by hand.
+   A saved plan keeps the price it was saved with until All on X is chosen again or the crown price of that plan is changed. «لانگ» stays a typed total. */
+const aoxProsPrice=crown=>Math.round(num(crown)*17/10);
+/* aox section → the crown and All on X prices before the crown box was first edited */
+const AOX_BEFORE=new WeakMap();
+const showAoxProsPrice=S=>{const i=$('pr_aox');if(i)i.value=S.aox.price};
+/* All on X chosen now: the formula; without a crown price the price stays, never zero */
+function setAoxProsPrice(S){if(!S||!S.aox||!S.crw)return;const p=aoxProsPrice(S.crw.price);if(p){S.aox.price=fmtInput(p);AOX_BEFORE.delete(S.aox)}showAoxProsPrice(S)}
+/* the crown box typed in: a really different crown price → the formula; the same number again or an empty box → the All on X price from before the edit */
+function setPlanCrownPrice(S,v){if(!AOX_BEFORE.has(S.aox))AOX_BEFORE.set(S.aox,{crown:num(S.crw.price),price:S.aox.price});S.crw.price=v;
+  const b=AOX_BEFORE.get(S.aox),c=num(v);S.aox.price=!c||c===b.crown?b.price:fmtInput(aoxProsPrice(c));showAoxProsPrice(S)}
+/* classic ↔ «لانگ»: a plan opened as «لانگ» and turned to classic takes the formula; classic → «لانگ» → classic keeps its price */
+const AOX_WAS_CLASSIC=new WeakSet();
+function setAoxLong(S,long){const s=S.aox;if(long){if(!s.isel['t:long'])AOX_WAS_CLASSIC.add(s);s.isel['t:long']=true;return}
+  if(!SURG&&s.isel['t:long']&&!AOX_WAS_CLASSIC.has(s))setAoxProsPrice(S);delete s.isel['t:long']}
+/* the tariff a new plan / the settings page shows: crown × 1.7; without a crown tariff the old All on X tariff */
+const aoxProsTariff=P=>aoxProsPrice((P.crw||{}).price)||num((P.aox||{}).price)||num(SEC.aox.def);
 function blankSections(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:bz(k=>fmtInput(bp[k]||(x.id==='imp'&&k==='rt'?'21000000':''))),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
+  s.aox.price=fmtInput(aoxProsTariff(P));
   return s}
 /* medical history (filled at reception; default = No) */
 const MED_Q=[['cur','آیا در حال حاضر مبتلا به بیماری خاصی هستید؟'],['drug','آیا تحت درمان دارویی بوده یا هستید؟'],['dent','آیا در درمان‌های دندانپزشکی دچار مشکل شده‌اید؟'],['alg','آیا به دارو یا غذایی حساسیت داشته‌اید؟'],['hosp','آیا سابقه‌ی بستری در بیمارستان دارید؟']];
@@ -3559,7 +3577,7 @@ function aoxHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];
   if(L)return aoxTypeHTML(x)+`<div class="fields dr"><label class="f full">توضیحات All on X لانگ<input data-aoxn value="${esc(s.ip.ln||'')}" placeholder="مثلاً نوع پایه‌ها، ناحیه، …"></label>
       ${SURG?'':`<label class="f">قیمت پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lt" value="${esc(s.ip.lt)}"></label><label class="f">قیمت پروتز روی پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lq" value="${esc(s.ip.lq)}"></label>`}</div><div class="calc dr" id="pcalc_aox"></div>`;
   return aoxTypeHTML(x)+(SURG?'':aoxMixHTML(x)+`<div class="fields pz"><label class="f">قیمت هر پایه پلاس<input class="price" inputmode="numeric" data-ip="aox" data-ik="cb" value="${esc(s.ip.cb)}"></label>${MXT.map(([k,l,pk])=>`<label class="f">قیمت هر پایه ${l}<input class="price" inputmode="numeric" data-ip="aox" data-ik="${pk}" value="${esc(s.ip[pk]||'')}"></label>`).join('')}
-      <label class="f">پروتز هر پایه (کلاسیک)<input id="pr_aox" class="price" inputmode="numeric" data-pr="aox" value="${esc(s.price)}"></label></div><div class="calc" id="pcalc_aox"></div>`)}
+      <label class="f">پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)<input id="pr_aox" class="price" readonly value="${esc(s.price)}"></label></div><div class="calc" id="pcalc_aox"></div>`)}
 const CTTXT='سی‌تی اسکن صورت و سینوس دو جهت بدون کنتراست';
 function cbctHTML(x){const s=AS()[x.id],ct=!!s.isel['m:ct'],sp=!!(s.isel['zx:1']||s.isel['z:1']||s.isel['zs:1']);
   return `<div class="chips"><button type="button" class="chip" data-cmode="" aria-pressed="${!ct}">CBCT</button><button type="button" class="chip" data-cmode="ct" aria-pressed="${ct}">CT scan</button>
@@ -4335,7 +4353,7 @@ const unitLbl=x=>x.ul?' · '+x.ul:(x.price==='unit'||x.price==='brandUnit'?' · 
 /* renderPriceSettings layers: base + pl9 + arc10 + m14 + m35 + m43d + m55a (each added part has its own try, as the wrappers had) */
 function renderPriceSettings(){const P=SET.prices||{};const inp=(k,v,b)=>`<input class="price" inputmode="numeric" data-tp="${k}" ${b?`data-tb="${b}"`:''} value="${esc(fmtInput(v))}">`;
   $('set_prices').innerHTML=SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.id]||{},bp=t.bp||{};
-    if(x.price==='aox'){const ib=((P.imp||{}).bp||{}).it;return `<div class="grp"><span>All on X کلاسیک · پروتز هر پایه</span>${inp(x.id,t.price||x.def)}</div>`+x.xp.map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def||ib)}</div>`).join('')}
+    if(x.price==='aox'){const ib=((P.imp||{}).bp||{}).it;return `<div class="grp"><span>All on X کلاسیک · پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)</span><input class="price" id="set_aox_pros" readonly value="${esc(fmtInput(aoxProsTariff(P)))}"></div>`+x.xp.map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def||ib)}</div>`).join('')}
     if(x.prosJaw)return `<div class="grp"><span>${x.t} · پروتز هر فک</span>${inp(x.id,t.price||x.def)}</div>`;
     if(x.price==='items')return (x.base?`<div class="grp"><span>${x.t} · قیمت جراحی هر واحد</span>${inp(x.id,t.price||x.def)}</div>`:'')+x.items.map(it=>`<div class="grp"><span>${x.t===it.l?'':x.t+' · '}${it.l} · ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def)}</div>`).join('');
     const extra=(x.items||[]).map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price)}</div>`).join('');
@@ -4651,12 +4669,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(SURG&&IMPSECS.includes(t.dataset.sid)&&isTooth(t.dataset.k||'')){if(!t.disabled)openImp(t.dataset.k,t.dataset.sid);return}
   if(t.classList.contains('t')&&Date.now()-DRAGCLICK<700)return;
   if(t.dataset.sid&&t.dataset.k){if(t.disabled)return;const s=AS()[t.dataset.sid],k=t.dataset.k,on=!s.sel[k];
+    if(!SURG&&t.dataset.sid==='aox'&&on&&!chipSel(s))setAoxProsPrice(AS());
     if(t.dataset.single){Object.keys(s.sel).forEach(o=>{if(!isTooth(o)&&o.split(':')[0]===t.dataset.g)s.sel[o]=false});document.querySelectorAll(`.chip[data-sid="${t.dataset.sid}"][data-g="${t.dataset.g}"]`).forEach(c=>c.setAttribute('aria-pressed','false'))}
     s.sel[k]=on;t.setAttribute('aria-pressed',on);
     if(SURG&&SEC[t.dataset.sid].sgt&&!isTooth(k)){const j=t.dataset.g==='0'?'U':'L';if(!jawChip(s,j))Object.keys(s.sel).forEach(o=>{if(isTooth(o)&&o[0]===j){delete s.sel[o];delete SURG.imp[o]}});reSec(t.dataset.sid);renderImps()}
     touch();recalc();exRefresh(t.dataset.sid);return}
   if(t.dataset.aok!==undefined){const sx=AS().aox;if(t.dataset.aok)sx.isel['ko:ok']=true;else{delete sx.isel['ko:ok'];if(F&&F.brand==='ko')F.brand='ref'}reSec('aox');touch();recalc();return}/* td2 #3: «کره‌ای هم مجاز» */
-  if(t.dataset.aot!==undefined){const sx=AS().aox;if(t.dataset.aot)sx.isel['t:long']=true;else delete sx.isel['t:long'];reSec('aox');touch();recalc();return}
+  if(t.dataset.aot!==undefined){setAoxLong(AS(),!!t.dataset.aot);reSec('aox');touch();recalc();return}
   if(t.dataset.cmode!==undefined){const sx=AS().cbct;if(t.dataset.cmode){sx.isel['m:ct']=true;['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=true)}else if(sx.isel['m:ct']){delete sx.isel['m:ct'];['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=false)}reSec('cbct');touch();recalc();return}
   if(t.hasAttribute('data-spadd')){const sx=AS().imp;sx.sp=sx.sp||[];sx.sp.push({k:'',b:'',d:'',l:''});reSec('imp');touch();const r=document.querySelectorAll('[data-sec="imp"] .sp-row');if(r.length)r[r.length-1].querySelector('select').focus();return}
   if(t.dataset.spdel){AS().imp.sp.splice(Number(t.dataset.spdel),1);reSec('imp');touch();return}
@@ -4692,13 +4711,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!
   const on=b.dataset.mv==='1';if(!!m.y[k]===on)return;if(on)m.y[k]=1;else{delete m.y[k];delete m.t[k];if(k==='diab'){delete m.y.hba;delete m.t.hba}}if(box==='f')dirty=true;renderMed(box);if(on&&box&&MED_Q.some(q=>q[0]===k)){const i=document.querySelector(`#${box==='rc'?'rcMed':'fMed'} [data-mt="${k}"]`);if(i)i.focus()}});
 document.addEventListener('input',e=>{const t=e.target,bx=t.closest&&t.closest('[data-medbox]');if(!bx)return;const m=medOf(bx.dataset.medbox);
   if(t.dataset.mt)m.t[t.dataset.mt]=t.value;else if(t.hasAttribute('data-mo'))m.other=t.value;else return;if(bx.dataset.medbox==='f')dirty=true;e.stopPropagation()},true);
-document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=fmtInput(i.value);return}if(i.closest('#sSheet')||i.closest('#viewLogin')||i.closest('#viewRecep')||i.closest('#viewInv')||i.closest('#invSheet')||i.closest('#invMvSheet')||i.id==='q')return;
+document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=fmtInput(i.value);if(i.dataset.tp==='crw'&&$('set_aox_pros'))$('set_aox_pros').value=fmtInput(aoxProsTariff({crw:{price:i.value},aox:(SET.prices||{}).aox}));return}if(i.closest('#sSheet')||i.closest('#viewLogin')||i.closest('#viewRecep')||i.closest('#viewInv')||i.closest('#invSheet')||i.closest('#invMvSheet')||i.id==='q')return;
   if(i.dataset.h){F.h[i.dataset.h]=i.value;touch();recalc();return}
   if(i.id==='altText'){F.alt.text=i.value;touch();return}
   if(i.dataset.tx){AS()[i.dataset.tx].text=i.value;touch();recalc();return}
   if(i.dataset.ip&&isMil(i)){AS()[i.dataset.ip].ip[i.dataset.ik]=milVal(i.value);touch();recalc();return}
   if(i.dataset.ip){i.value=fmtInput(i.value);AS()[i.dataset.ip].ip[i.dataset.ik]=i.value;touch();recalc();return}
-  if(i.dataset.pr||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr)AS()[i.dataset.pr].price=i.value;else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
+  if(i.dataset.pr||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!SURG)setPlanCrownPrice(AS(),i.value);else AS()[i.dataset.pr].price=i.value}else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);F.pay.cash=i.value;touch();recalc();return}
   if(i.id==='p_cs'||i.id==='p_cp'){F.pay.cash='';const c=$('p_cash');if(c)c.value=''}
   if(i.id&&i.id.startsWith('p_')){F.pay[i.id.slice(2)]=i.value;touch();recalc()}});
@@ -10606,7 +10625,7 @@ const FX3QW='استعلام قیمت؛ برند را بعداً انتخاب م�
 /* sendUndecided: the quote (F.quote) is stored in its single definition (consultant/consultant-undecided-plans-cheques-due.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-unw]');if(!t)return;setTimeout(()=>{const q=t.dataset.unw===FX3QW;['fx3QW','fx3QB'].forEach(id=>{const el=$(id);if(el)el.hidden=!q});const i=$('fx3_until');if(q&&i&&!i.value)i.value=jDay(dAdd(tDay(),30))},0)});
 async function buildQuotePdf(btn){btn.disabled=true;try{const u=parseJ(($('fx3_until')||{}).value||'')||dAdd(tDay(),30),r=Object.assign({},F,{quote:{at:tDay(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:jalali(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(F.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
-function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
+function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(F.s);(F.sx||[]).forEach(doS);F.quote=Object.assign({},F.quote||{},{upd:tDay()});dirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
 {const _rf=renderForm;renderForm=function(){const r=_rf.apply(this,arguments);try{showQuoteBanner()}catch(e){}return r}}
 function showQuoteBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=F&&F.quote;if(!q||!q.at||F.status==='confirmed'||!['consultant','doctor'].includes(ROLE))return;
@@ -11409,7 +11428,7 @@ const A6CAT=[
  {k:'tn1',t:'جراحی دندان نهفته ۱',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},{k:'tn2',t:'جراحی دندان نهفته ۲',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},{k:'tn3',t:'جراحی دندان نهفته ۳',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},
  {k:'pon',t:'پایه پونتیک',s:'R',m:'t',p:()=>A6P('pon')},
  {k:'sub',t:'ایمپلنت ساب‌پریوستئال',s:'R',m:'t',p:()=>A6P('sub')},
- {k:'aox',t:'All on X',s:'R',m:'n',u:'فک',p:()=>A6P('aox')||19000000},
+ {k:'aox',t:'All on X',s:'R',m:'n',u:'فک',p:()=>aoxProsTariff((SET&&SET.prices)||{})},
  {k:'vip',t:'جراحی VIP / GBR',s:'R',m:'n',p:()=>A6P('vip_cgf')},
  {k:'ram',t:'پیوند استخوان بلاک راموس',s:'R',m:'t',p:()=>A6P('ram')},
  {k:'ovd',t:'اوردنچر',s:'R',m:'n',u:'فک',p:()=>A6P('ovd')},
