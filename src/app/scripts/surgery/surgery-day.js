@@ -271,7 +271,7 @@ async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses
     const here=sgOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){SURG.dirty=false;SGP=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     if(here)show('queue');else try{m57Bar()}catch(e){}pollQ(true);if(fin&&here){openDone(rec,sg,false);SD.pid=S.id}}
-  catch(e){if(sgOnScreen(S)){m.className='msg err';m.textContent=e.message}else toast('جلسه‌ی جراحی '+(S.rec.h.name||'')+' ثبت نشد: '+e.message,1)}finally{t.disabled=false}}
+  catch(e){if(sgOnScreen(S)&&!$('sgRev').hidden){m.className='msg err';m.textContent=e.message}else toast('جلسه‌ی جراحی '+(S.rec.h.name||'')+' ثبت نشد: '+e.message,1)}finally{t.disabled=false}}
 
 /* finished surgery: downloads (assistant) and settlement (consultant) */
 let SD=null;

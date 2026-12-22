@@ -8,7 +8,7 @@ const MM={edit:null,busy:false};
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
     const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,prs,sendId:payload.sendId},opt);
-    Promise.resolve(p).then(()=>{setTimeout(()=>{try{if(SURG&&!$('viewSurg').hidden)return;/* another patient's sheet was opened meanwhile */home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
+    Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&PF&&PF.id!==E.id))return;/* another patient or page was opened meanwhile */home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit)sgEditEnd()}catch(e){}return r}}
 /* the correction ends: called by sgEditEnd (surgery/surgery-day.js) */
