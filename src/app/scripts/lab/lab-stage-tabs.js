@@ -6,8 +6,6 @@ const l4Act=x=>['new','recv','making','redo'].includes(x.st);
 const l4Lbl=k=>(L4T.find(t=>t[0]===k)||[,''])[1];
 const l4Num=v=>String(v||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 var L4N=null;
-TILES.lab=()=>L4T.map(([k,l],i)=>({k:'s_'+k,c:['lab','surg','cons','pros'][i],l,s:'کارهای این مرحله',n:LB.items.filter(x=>l4Act(x)&&l4F(x)===k).length,seg:'s_'+k}));
-TCOUNT.lab=L4T.map(t=>'s_'+t[0]);
 /* renderLabStageCard: base + lab5 (badges, «ویرایش») + lab7 (no «ویرایش» for plain staff) */
 function renderLabStageCard(x){const d=x.data||{};let h=renderLabOrderCard(x);
   h=h.replace('<div class="meta">دندان‌ها:',`<div class="meta l4st">مرحله: <b>${esc(l4Lbl(l4F(x)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div><div class="meta">دندان‌ها:`);

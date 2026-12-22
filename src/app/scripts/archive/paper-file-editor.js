@@ -103,8 +103,6 @@ function a6Open(j){M51.told = {}; M51.key = ''; M51.res = null;
     if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
   m51Later(1200)}
 
-/* reception: a clear entry in its own tiles */
-{const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
 /* ---- render ---- */
 /* the treatment buttons of one side: a retired treatment and the treatments of the other kind («فقط ایمپلنت» / «فقط پروتز») show only while the file

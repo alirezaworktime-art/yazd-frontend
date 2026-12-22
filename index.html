@@ -7673,16 +7673,23 @@ const tOpen=(ks,h)=>TASKS.filter(t=>!t.done&&ks.includes(t.kind)&&dDiff(t.due,tD
 const apToday=f=>QAPPT.filter(a=>a.st==='set'&&a.day===tDay()&&f(a.kind)).length;
 const SG_K=['surg','tooth','soft'],CK_K=['chks','postop','suture','chkp','check'];
 const sdItems=()=>QITEMS.filter(x=>x.sg&&x.sg.lastDay&&!x.sg.dis);/* m45b: no 60-day limit */
+/* «مالی»: one page for the manager and the accountant; their older finance tiles are folded under «بیشتر ▾» */
+const financeTile=()=>({k:'m1',c:'fin',l:'مالی',s:'دریافتی، بدهی بیماران، سهم پزشکان، سود',n:0,m1:1});
+/* the folded tiles (open when the last used tile was one of them; «mrep» = the old reports tile, now inside «dash») and the «بیشتر / کمتر» button */
+function financeMoreTiles(folded,lastTile){if(!M1.more&&(folded.some(t=>t.k===lastTile)||(lastTile==='mrep'&&folded.some(t=>t.k==='dash'))))M1.more=true;
+  return [...(M1.more?folded:[]),{k:'m1more',c:'set',l:M1.more?'کمتر ▴':'بیشتر ▾',s:M1.more?'پنهان کردن بخش‌های پیشرفته':folded.map(t=>t.l).join('، '),n:0,m1more:1}]}
+/* the home tiles of every role, in the order shown */
 const TILES={
   staff:()=>[
     {k:'plan',c:'plan',l:'طرح درمان امروز',s:'ارجاع به پزشک طرح درمان',n:QITEMS.filter(x=>['waiting','reviewing','consult','consulting'].includes(x.queue)).length+QINT.filter(x=>x.st==='filled').length,view:'recep'},
     {k:'fol',c:'cons',l:'پیگیری‌ها',s:'تماس با بیماران',n:tOpen(['fol1','fol4','fol3','numb','week','pweek','collect','paylost','payok','afup'],0)+TASKS.filter(t=>!t.done&&t.kind==='book'&&t.info!=='cont'&&dDiff(tDay(),t.due)>30).length,view:'recep'},
     {k:'surg',c:'surg',l:'نوبت‌دهی',s:'نوبت‌های امروز و صف نوبت‌دهی',n:apToday(k=>SG_K.includes(k))+TASKS.filter(t=>!t.done&&t.kind==='book'&&(t.info==='cont'||dDiff(tDay(),t.due)<=30)).length,view:'recep'},
+    {k:'bkd',c:'chk',l:'تقویم نوبت‌ها',s:'فهرست روزها، هفته و ماه',n:bkdCount(),view:'recep'},
     {k:'sdone',c:'surg',l:'جراحی‌شده‌ی امروز',s:'دارو، مراقبت، تسویه، ترخیص',n:sdItems().length+QSET.length,view:'recep'},
     {k:'chk',c:'chk',l:'چکاپ و بخیه',s:'چکاپ جراحی و پروتز',n:apToday(k=>CK_K.includes(k)||(!AGRP.sg.includes(k)&&!AGRP.pr.includes(k)&&!AGRP.cs.includes(k)&&!AGRP.cp.includes(k)))+tOpen(['suture'],1)+tOpenR('chk',1),view:'recep'},
     {k:'unc',c:'chk',l:'انکاوری',s:'۳ تا ۴ ماه بعد از جراحی',n:apToday(k=>k==='uncover')+tOpen(['uncover','recall','aexam'],0)+tOpenR('unc',0),view:'recep'},
-    {k:'pros',c:'pros',l:'نوبت پروتز',s:'قالب‌گیری، تست، تحویل',n:apToday(k=>AGRP.pr.includes(k))+tOpen(['labready','impr','pcall','pfail','repair'],1)+tOpenR('pros',1)+QPIDLE.length+QLAB.length,view:'recep'},
-    {k:'wb',c:'arch',l:'بازگشت بیماران',s:'انصرافی‌ها، راکدها، چکاپ عقب‌افتاده',n:(typeof WB!=='undefined'&&WB.items?WB.items.length:0),tab:'tabWb'},
+    {k:'pros',c:'pros',l:'نوبت پروتز',s:'قالب‌گیری، تست، تحویل',n:apToday(k=>AGRP.pr.includes(k))+tOpen(['labready','impr','pcall','pfail','repair'],1)+tOpenR('pros',1)+QPIDLE.length+QLAB.length+QF6.length,view:'recep'},
+    {k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1},
     {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
   doctor:()=>[
     {k:'plan',c:'plan',l:'طرح درمان امروز',s:'بیماران ارجاع‌شده از پذیرش',n:QITEMS.filter(x=>x.queue==='waiting'||x.queue==='reviewing').length,tab:'tabQueue'},
@@ -7693,18 +7700,15 @@ const TILES={
     {k:'cons',c:'cons',l:'مشاوره',s:'بیماران منتظر مشاور',n:QITEMS.filter(x=>x.queue==='consult'||x.queue==='consulting'||x.settle==='pending').length+TASKS.filter(t=>!t.done&&t.kind==='reconf').length,tab:'tabQueue'},
     {k:'set',c:'set',l:'تنظیمات',s:'تعرفه‌ها و پزشکان',n:0,tab:'tabSet',act:1},
     {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
-  surgery:()=>[
+  surgery:()=>{const pros=apToday(k=>AGRP.pr.includes(k))+QPREF.length;/* today's appointments and the patients sent by reception */return [
     {k:'surg',c:'surg',l:'جراحی',s:'بیماران ارجاع‌شده برای جراحی',n:QITEMS.filter(x=>x.queue==='surgery').length,tab:'tabQueue'},
     {k:'chk',c:'chk',l:'ویزیت و کشیدن بخیه',s:'نوبت‌های امروز',n:apToday(k=>CK_K.includes(k)),tab:'tabQueue'},
     {k:'unc',c:'chk',l:'انکاوری',s:'نوبت‌های امروز',n:apToday(k=>k==='uncover'),tab:'tabQueue'},
-    {k:'pros',c:'pros',l:'پروتز',s:'نوبت‌های امروز و مراحل',n:apToday(k=>AGRP.pr.includes(k)),tab:'tabPday'},
+    {k:'pros',c:'pros',l:'پروتز',s:QLABN.length&&!pros?fa(QLABN.length)+' سفارش لاب ثبت نشده':QPREF.length?fa(QPREF.length)+' بیمار ارجاع‌شده':'نوبت‌های امروز و مراحل',n:pros+QLABN.length,tab:'tabPday'},
     {k:'cal',c:'chk',l:'تقویم',s:'نوبت‌های این هفته',n:0,tab:'tabCal'},
-    {k:'arch',c:'arch',l:'بایگانی',s:'بیماران جراحی‌شده',n:0,tab:'tabList'}],
-  lab:()=>[
-    {k:'new',c:'lab',l:'سفارش جدید',s:'دستور کار تازه',n:LB.items.filter(x=>x.st==='new'||x.st==='redo').length,seg:'new'},
-    {k:'work',c:'pros',l:'در حال ساخت',s:'دریافت‌شده',n:LB.items.filter(x=>x.st==='recv'||x.st==='making').length,seg:'work'},
-    {k:'ready',c:'cons',l:'ارسال‌شده',s:'آماده و فرستاده‌شده',n:LB.items.filter(x=>x.st==='ready').length,seg:'ready'},
-    {k:'done',c:'arch',l:'تحویل‌شده',s:'بسته‌شده',n:0,seg:'done'}],
+    {k:'arch',c:'arch',l:'بایگانی',s:'بیماران جراحی‌شده',n:0,tab:'tabList'}]},
+  /* one tile per stage */
+  lab:()=>L4T.map(([k,l],i)=>({k:'s_'+k,c:['lab','surg','cons','pros'][i],l,s:'کارهای این مرحله',n:LB.items.filter(x=>l4Act(x)&&l4F(x)===k).length,seg:'s_'+k})),
   inventory:()=>[
     {k:'fix',c:'surg',l:'فیکسچرها',s:'ایمپلنت‌ها',n:0,iseg:'fix'},
     {k:'acc',c:'pros',l:'هیلینگ، کاور و مواد',s:'مصرفی',n:0,iseg:'acc'},
@@ -7712,29 +7716,39 @@ const TILES={
     {k:'cnt',c:'chk',l:'انبارگردانی',s:'شمارش و اختلاف',n:0,iseg:'cnt'},
     {k:'po',c:'fin',l:'سفارش خرید',s:'سفارش، دریافت، تطبیق',n:0,iseg:'po'},
     {k:'rep',c:'plan',l:'گزارش‌ها',s:'موجودی، خرید، مصرف',n:0,iseg:'rep'},
-    {k:'ifin',c:'fin',l:'خرید و بها',s:'تأمین‌کنندگان، بهای مصرف و اقلام',n:0,iseg:'ifin'},{k:'icat',c:'plan',l:'تطبیق با فهرست جراحی',s:'اقلام خارج از فهرست ایمپلنت‌ها',n:0,iseg:'icat'}],
+    {k:'ifin',c:'fin',l:'خرید و بها',s:'تأمین‌کنندگان، بهای مصرف و اقلام',n:0,iseg:'ifin'},
+    {k:'icat',c:'plan',l:'تطبیق با فهرست جراحی',s:'اقلام خارج از فهرست ایمپلنت‌ها',n:0,iseg:'icat'},
+    {k:'nt3',c:'plan',l:'توضیحات بیمار',s:'جستجوی بیمار، دیدن و نوشتن توضیح',n:0}],
   accountant:()=>[
-    {k:'xl',c:'fin',l:'دفتر اکسل',s:'فرم ثبت، محاسبات، تعرفه‌ها، گزارش‌ها',n:0,fsec:'xform'},
-    {k:'chq',c:'fin',l:'چک‌های سررسید',s:'تا یک هفته‌ی آینده',n:0,fsec:'rcv'},
-    {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد، دفاتر، گزارش‌ها',n:0,fsec:'dash'},
+    financeTile(),
     {k:'inv',c:'set',l:'انبار و گزارش‌ها',s:'ارزش انبار، خرید، مصرف',n:0,iseg:'rep'},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'},
+    ...financeMoreTiles([
+      {k:'xl',c:'fin',l:'دفتر اکسل',s:'فرم ثبت، محاسبات، تعرفه‌ها، گزارش‌ها',n:0,fsec:'xform'},
+      {k:'chq',c:'fin',l:'چک‌های سررسید',s:'تا یک هفته‌ی آینده',n:0,fsec:'rcv'},
+      {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد، دفاتر، گزارش‌ها',n:0,fsec:'dash'}],TSAVE.accountant)],
   manager:()=>[
-    {k:'dash',c:'plan',l:'داشبورد',s:'عملکرد کلینیک',n:0,tab:'tabDash'},
-    {k:'mrep',c:'plan',l:'گزارش‌های مدیریتی',s:'بیمار، مالی، درمان، نوبت',n:0,tab:'tabDash'},
-    {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد و گزارش‌ها',n:0,tab:'tabFin'},
-    {k:'acc',c:'fin',l:'صندوق و هزینه',s:'حسابداری ساده',n:0,tab:'tabAcc'},
+    financeTile(),
+    {k:'dr',c:'fin',l:'گزارش پزشکان',s:'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک',n:0,dr:1},
+    {k:'m43',c:'cons',l:'تعرفه و سهم پزشکان',s:'تعرفه‌ی بیمار · سهم پزشک هر خدمت',n:0,act:1,tab:'m43Open'},
     {k:'inv',c:'set',l:'انبار و گزارش‌ها',s:'موجودی، خرید، مصرف',n:0,iseg:'rep'},
     {k:'users',c:'set',l:'کاربران و حضور',s:'حساب‌ها و سابقه',n:0,tab:'tabUsers'},
     {k:'cal',c:'chk',l:'تقویم',s:'نوبت‌ها',n:0,tab:'tabCal'},
     {k:'pros',c:'pros',l:'پروتز و لابراتوار',s:'تابلوی مراحل',n:0,tab:'tabPros'},
     {k:'set',c:'set',l:'تنظیمات',s:'تعرفه‌ها، پزشکان، رضایت‌نامه',n:0,tab:'tabSet',act:1},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران (فقط‌خواندنی)',n:0,tab:'tabList'}]
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران (فقط‌خواندنی)',n:0,tab:'tabList'},
+    {k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0},
+    ...financeMoreTiles([
+      {k:'dash',c:'plan',l:'داشبورد و گزارش‌ها',s:'عملکرد کلینیک و گزارش‌های مدیریتی',n:0,tab:'tabDash'},
+      {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد و گزارش‌ها',n:0,tab:'tabFin'},
+      {k:'acc',c:'fin',l:'صندوق و هزینه',s:'حسابداری ساده',n:0,tab:'tabAcc'}],TSAVE.manager)]
 };
-const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان',fol:'پیگیری‌ها و تماس‌ها',surg:'نوبت جراحی',sdone:'جراحی‌شده‌ی امروز',chk:'چکاپ و بخیه',unc:'انکاوری',pros:'نوبت پروتز'},
-  consultant:{cons:'بیماران منتظر مشاور',chq:'چک‌های سررسید (تا یک هفته‌ی آینده)',und:'بیماران مردد (طرح تأییدنشده)'},
-  surgery:{surg:'جراحی امروز',chk:'ویزیت و کشیدن بخیه — امروز',unc:'انکاوری — امروز'},doctor:{plan:'بیماران امروز برای طرح درمان'}};
-/* tileList — layers: archive/ui base + surgery/queue (the home tile first for the MQ_HOME roles) */
+/* the heading above the section of a tile */
+const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان',fol:'پیگیری‌ها و تماس‌ها',surg:'نوبت‌دهی',sdone:'جراحی‌شده‌ی امروز',chk:'چکاپ و بخیه',unc:'انکاوری',pros:'نوبت پروتز',q:'',bkd:'تقویم نوبت‌ها',pay:'مالی بیماران — نام بیمار را جستجو کنید و «پرونده» را بزنید تا پرداخت‌هایش باز شود'},
+  consultant:{cons:'بیماران منتظر مشاور',chq:'چک‌های سررسید (تا یک هفته‌ی آینده)',und:'بیماران مردد (طرح تأییدنشده)',pay:'مالی بیماران — نام بیمار را جستجو کنید و «پرونده» را بزنید تا پرداخت‌هایش باز شود'},
+  surgery:{surg:'جراحی امروز',chk:'ویزیت و کشیدن بخیه — امروز',unc:'انکاوری — امروز'},
+  doctor:{plan:'بیماران امروز برای طرح درمان'}};
+/* the tiles of the signed-in role; the home tile first for the MQ_HOME roles */
 function tileList(){const f=TILES[ROLE],L=f?f():[];if(!MQ_HOME[ROLE])return L;const n=ROLE==='manager'?0:mqItems().length;return [{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
 /* renderTiles — layers: reception/patch-ux (the icon tiles; replaced the first archive/ui version) + reception/patch-walk (renderPi)
    + ui/ux5 (uxTileSync) + ui/ttl1 (app-bar title; signed out: only clean the sign-in page). TCOUNT and tIco live in reception/patch-ux. */
@@ -8048,8 +8062,6 @@ function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='c
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});
 /* home tile + rail */
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
-/* the tile head text for the home tile */
-TILE_HD.staff.q='';
 setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);
 /* ---------- patch-pdf: PDF کامل پرونده‌ی بیمار (همه‌ی نقش‌ها) ---------- */
 const pdfIco=(id,name)=>id?`<span class="pdfi" role="button" tabindex="0" data-pdfall="${esc(id)}" data-pdfn="${esc(name||'')}" title="PDF کامل پرونده" aria-label="PDF کامل پرونده">📄</span>`:'';
@@ -8242,9 +8254,11 @@ const f3Days=d=>{const n=dDiff(tDay(),String(d||'').slice(0,10));return isFinite
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pbook]');if(!t)return;openAppt({plan:t.dataset.pbook,name:t.dataset.pbn,phone:t.dataset.pbp,kind:t.dataset.pbk||'tryin',note:t.dataset.pbnote||''})});
 /* ---------- patch-ux: مربع‌های تازه، نوار مسیر بیمار، جست‌وجو با دکمه‌ی کار، برگرداندن، یک‌ضرب‌ها، صدا، وضعیت ذخیره، راهنما، فرم پذیرش ---------- */
 /* 1. tiles */
-const TI={q:'M4 6h16M4 12h16M4 18h10',plan:'M9 4h6l1 2h3v14H5V6h3zM9 12h6M9 16h4',fol:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',surg:'M4 20 14 10M14 10l3-3 3 3-3 3zM4 20l2-6 4 4z',sdone:'M5 12l4 4 10-10',chk:'M12 3v6M9 6h6M5 13a7 7 0 0 0 14 0M12 20v-1',unc:'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',pros:'M7 4c-2 0-3 2-3 5 0 4 2 11 4 11s2-5 4-5 2 5 4 5 4-7 4-11c0-3-1-5-3-5-2 0-3 1-5 1S9 4 7 4z',wb:'M4 12a8 8 0 1 0 3-6M4 4v4h4',arch:'M4 5h16v4H4zM5 9v10h14V9M10 13h4',new:'M12 5v14M5 12h14',rx:'M7 4h6a4 4 0 0 1 0 8H7zM7 12v8M12 12l6 8M18 12l-6 8',cons:'M4 5h16v10H9l-5 4z',chq:'M3 7h18v10H3zM7 12h6M16 12h2',und:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 10a2 2 0 1 1 3 2c-1 .5-1 1-1 2M12 17h.01',acc:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',inv:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',set:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2',dash:'M4 20V10M10 20V4M16 20v-7M22 20H2',fin:'M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',users:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a6 6 0 0 1 12 0M16 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-6',work:'M14 7l3-3 3 3-3 3zM4 20l9-9',ready:'M3 7h13v10H3zM16 10h3l2 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',done:'M5 12l4 4 10-10',fix:'M12 3v18M8 6h8M8 10h8M9 14h6M10 18h4',log:'M4 6h16M4 12h16M4 18h16'};
-TI.rep=TI.dash;TI.pay=TI.chq; /* icons of the tiles «گزارش‌ها» (inventory) and «مالی بیماران» */
-const TCOUNT={staff:['plan','fol','surg','sdone','chk','unc','pros','wb'],doctor:['plan'],consultant:['cons','chq'],surgery:['surg','chk','unc','pros'],lab:['new','work','ready']};
+/* icon of every tile (one path each) */
+const TI={q:'M4 6h16M4 12h16M4 18h10',plan:'M9 4h6l1 2h3v14H5V6h3zM9 12h6M9 16h4',fol:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',surg:'M4 20 14 10M14 10l3-3 3 3-3 3zM4 20l2-6 4 4z',sdone:'M5 12l4 4 10-10',chk:'M12 3v6M9 6h6M5 13a7 7 0 0 0 14 0M12 20v-1',unc:'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',pros:'M7 4c-2 0-3 2-3 5 0 4 2 11 4 11s2-5 4-5 2 5 4 5 4-7 4-11c0-3-1-5-3-5-2 0-3 1-5 1S9 4 7 4z',wb:'M4 12a8 8 0 1 0 3-6M4 4v4h4',arch:'M4 5h16v4H4zM5 9v10h14V9M10 13h4',new:'M12 5v14M5 12h14',rx:'M7 4h6a4 4 0 0 1 0 8H7zM7 12v8M12 12l6 8M18 12l-6 8',cons:'M4 5h16v10H9l-5 4z',chq:'M3 7h18v10H3zM7 12h6M16 12h2',und:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 10a2 2 0 1 1 3 2c-1 .5-1 1-1 2M12 17h.01',acc:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',inv:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',set:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2',dash:'M4 20V10M10 20V4M16 20v-7M22 20H2',fin:'M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',users:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a6 6 0 0 1 12 0M16 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-6',work:'M14 7l3-3 3 3-3 3zM4 20l9-9',ready:'M3 7h13v10H3zM16 10h3l2 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',done:'M5 12l4 4 10-10',fix:'M12 3v18M8 6h8M8 10h8M9 14h6M10 18h4',log:'M4 6h16M4 12h16M4 18h16',
+  rep:'M4 20V10M10 20V4M16 20v-7M22 20H2',pay:'M3 7h18v10H3zM7 12h6M16 12h2',nt3:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'};
+/* tiles that show a count («—» for none) */
+const TCOUNT={staff:['plan','fol','surg','sdone','chk','unc','pros','wb'],doctor:['plan'],consultant:['cons','chq'],surgery:['surg','chk','unc','pros'],lab:['s_tryin','s_rabt','s_deliv','s_abut']};
 const tIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TI[k]||TI.arch}"/></svg>`;
 /* 2. patient path bar */
 /* drawn by pathBar (finance/patient-file-treatment-course.js), which first marks «طرح درمان» done when a plan was already written */
@@ -9240,17 +9254,6 @@ function collectLabBenchItems(){const me=L2.me||{},out=[];
   LB.items.filter(x=>x.st==='making').forEach(x=>(x.steps||[]).forEach(s=>{const av=s.st==='acc'||isLabStepAvailable(x.steps,s);if(!av)return;
     const mine=l2Mine(s);if(!mine&&!(me.sup&&L2.all)&&me.id)return;if(L2.dept&&Number(s.dept)!==L2.dept)return;out.push({x,s,mine})}));
   return out.sort((a,b)=>((b.s.st==='acc'&&b.s.acc_by===me.id)-(a.s.st==='acc'&&a.s.acc_by===me.id))||(((b.x.data||{}).prio==='urgent')-((a.x.data||{}).prio==='urgent'))||String(a.x.due||'9').localeCompare(String(b.x.due||'9')))}
-const l2Cnt=()=>({new:LB.items.filter(L2_SEG.new).length,bench:collectLabBenchItems().filter(i=>i.mine).length,work:LB.items.filter(L2_SEG.work).length,send:LB.items.filter(L2_SEG.send).length,ready:LB.items.filter(L2_SEG.ready).length});
-TILES.lab=()=>{const n=l2Cnt(),me=L2.me||{},T=[
-  {k:'new',c:'lab',l:'سفارش تازه',s:'دریافت و شروع کار / اصلاح',n:n.new,seg:'new'},
-  {k:'bench',c:'surg',l:'میز کار من',s:'مراحل نوبت دپارتمان من',n:n.bench,seg:'bench'},
-  {k:'work',c:'pros',l:'در حال ساخت',s:'پیشرفت مراحل',n:n.work,seg:'work'},
-  {k:'send',c:'cons',l:'آماده‌ی ارسال',s:'همه‌ی مراحل انجام شد',n:n.send,seg:'send'},
-  {k:'ready',c:'chk',l:'ارسال‌شده',s:'در کلینیک',n:n.ready,seg:'ready'},
-  {k:'done',c:'arch',l:'تحویل‌شده',s:'بسته‌شده',n:0,seg:'done'},
-  {k:'ret',c:'fol',l:'برگشتی‌ها',s:'اصلاح‌ها به تفکیک طراح',n:0,seg:'ret'}];
-  if(me.sup)T.push({k:'defs',c:'plan',l:'تعریف‌ها',s:'دپارتمان، پروسه، نوع کار',n:0,seg:'defs'});return T};
-TCOUNT.lab=['new','bench','work','send'];
 function renderLabOrderCard(x){const d=x.data||{},td=tDay(),late=x.due&&x.due<td&&!['ready','done','cancel'].includes(x.st),me=L2.me||{},rec=me.recep||me.sup;
   const cur=labCurrentStepText(d),pill=x.st==='making'&&l2All(x)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LSTC[x.st]||''}">${esc(LST[x.st]||x.st)}</span>`;
   let act='';
@@ -9650,7 +9653,6 @@ function drawProsthesisReferralCards(){const v=$('viewPday');if(v&&ROLE==='surge
     <div class="acts"><button class="btn sm main" type="button" data-l3lab="${esc(p.id)}" data-l3n="${esc(p.name)}" data-aid="${esc(p.aid)}">دستور کار و ارجاع به لابراتوار</button><button class="btn sm ghost" type="button" data-file="${esc(p.id)}" data-fname="${esc(p.name)}" data-ftab="pros">پرونده</button>${p.aid?`<button class="btn sm ghost" type="button" data-adoc="${esc(p.aid)}" data-adn="${esc(p.name)}" data-adp="${esc(p.id)}" data-adk="${esc(p.kind)}">ثبت انجام بدون سفارش</button>`:''}<button class="btn sm ghost" type="button" data-l3clr="${esc(p.id)}">پایان ارجاع</button></div></div>`).join('')}</div>`:'';b.hidden=!QPREF.length}
   const b=$('l3Ref');if(b){b.querySelectorAll('[data-l3lab]').forEach(x=>{x.dataset.l5=x.dataset.l3lab;x.dataset.l5n=x.dataset.l3n;delete x.dataset.l3lab;x.textContent='شروع جلسه‌ی پروتز'});b.querySelectorAll('.l3it .nm').forEach((s,i)=>{const p=QPREF[i];if(p){s.classList.add('l5nm');s.dataset.l5nm=p.id;s.dataset.l5n=p.name;s.dataset.aid=p.aid}})}}
 
-(function(){const _t=TILES.surgery;TILES.surgery=()=>_t().map(t=>t.k==='pros'?Object.assign({},t,{n:(t.n||0)+QPREF.length,s:QPREF.length?fa(QPREF.length)+' بیمار ارجاع‌شده':t.s}):t)})();
 /* openProsthesisLabOrder: base + ponly (opens the abutment/pontic map when none is set; also after an early exit of the base) + hani (H9SKIP first: openPmap waits 3 s) */
 async function openProsthesisLabOrder(id,name,aid){H9SKIP=Date.now()+3000;
   open:{L3={plan:id,aid:aid||''};LOF=[];await openFile(id,name,'pros');if(!PF||PF.id!==id)break open;const pr=PF.j.pros;
@@ -10006,8 +10008,6 @@ const l4Act=x=>['new','recv','making','redo'].includes(x.st);
 const l4Lbl=k=>(L4T.find(t=>t[0]===k)||[,''])[1];
 const l4Num=v=>String(v||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 var L4N=null;
-TILES.lab=()=>L4T.map(([k,l],i)=>({k:'s_'+k,c:['lab','surg','cons','pros'][i],l,s:'کارهای این مرحله',n:LB.items.filter(x=>l4Act(x)&&l4F(x)===k).length,seg:'s_'+k}));
-TCOUNT.lab=L4T.map(t=>'s_'+t[0]);
 /* renderLabStageCard: base + lab5 (badges, «ویرایش») + lab7 (no «ویرایش» for plain staff) */
 function renderLabStageCard(x){const d=x.data||{};let h=renderLabOrderCard(x);
   h=h.replace('<div class="meta">دندان‌ها:',`<div class="meta l4st">مرحله: <b>${esc(l4Lbl(l4F(x)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div><div class="meta">دندان‌ها:`);
@@ -10552,8 +10552,6 @@ function bkdRender(){const L=$('bkdList');if(!L)return;const td=tDay(),A=BKD.ite
   const days={};A.forEach(a=>(days[a.day]=days[a.day]||[]).push(a));/* perf2: booked appointments render the first 7 days */const D0=Object.keys(days).sort(),D=BKD.all||rsqOn()?D0:D0.slice(0,7);L.dataset.n=BKD.items.length;
   L.innerHTML='<div data-tall hidden></div>'+(D.length?D.map(d=>{const R=days[d].sort(apSort),K={};R.forEach(a=>(K[a.kind]=K[a.kind]||[]).push(a));const n=dDiff(d,td),lbl=n===0?'امروز':n===1?'فردا':n===2?'پس‌فردا':'';
     return `<div class="bkday${n===0?' today':''}"><div class="bkdh"><b>${esc(wDay(d))} ${esc(jDay(d))}</b>${lbl?` <span class="pill ${n===0?'rev':''}">${lbl}</span>`:''}<small>${fa(R.length)} نوبت</small></div>${Object.keys(K).map(k=>`<div class="bkkind"><div class="bkkh kp-${kGrp(k)}">${esc(BKL[k]||AKL[k]||k)} <b>${fa(K[k].length)}</b></div>${K[k].map(a=>apptCard(Object.assign({},a))).join('')}</div>`).join('')}</div>`}).join('')+(D0.length>D.length?`<button class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="BKD.all=1;bkdRender()">نمایش ${fa(D0.length-D.length)} روز دیگر</button>`:''):`<div class="empty">${BKD.at?'نوبتی برای روزهای آینده ثبت نشده.':'در حال بارگذاری…'}</div>`)}
-(function(){const _t=TILES.staff;TILES.staff=()=>{const L=_t();const i=L.findIndex(t=>t.k==='surg');L.splice(i+1,0,{k:'bkd',c:'chk',l:'نوبت‌های داده‌شده',s:'به تفکیک روز و نوع کار',n:bkdCount(),view:'recep'});return L}})();
-TILE_HD.staff.surg='نوبت‌دهی';TILE_HD.staff.bkd='نوبت‌های داده‌شده (روزهای آینده)';
 
 /* the prosthesis doctor's day view (today only the referred appointments): merged into prosthesis loadPday */
 /* tileHead (reception «نوبت‌دهی» buttons): merged into the archive tileHead */
@@ -11272,8 +11270,6 @@ function f6RenderSurg(){if(ROLE!=='surgery')return;const pd=$('pdList');if(!pd)r
   if(!b){b=document.createElement('div');b.id='f6SecS';pd.parentNode.insertBefore(b,pd)}
   b.hidden=!QLABN.length;b.innerHTML=QLABN.length?`<div class="qhead"><h2>سفارش لاب ثبت نشده <small class="note">${fa(QLABN.length)} بیمار</small></h2></div><div class="list">${QLABN.map(x=>f6Row(x,`<button class="btn sm main" type="button" data-l3lab="${esc(x.id)}" data-l3n="${esc(x.name||'')}" data-aid="">ثبت سفارش لابراتوار</button><button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}" data-ftab="pros">پرونده</button>`)).join('')}</div>`:''}
 /* (f6RenderStaff is called from renderPi in reception/patch-walk.js) */
-{const _t=TILES.staff;TILES.staff=()=>_t().map(t=>t.k==='pros'?Object.assign({},t,{n:(t.n||0)+QF6.length}):t)}
-{const _t=TILES.surgery;TILES.surgery=()=>_t().map(t=>t.k==='pros'?Object.assign({},t,{n:(t.n||0)+QLABN.length,s:QLABN.length&&!(t.n)?fa(QLABN.length)+' سفارش لاب ثبت نشده':t.s}):t)}
 /* fix6a: «تحویل شد» while the lab is still making an order asks first */
 function f6Confirm(msg){return new Promise(res=>{const s=fxSheet('f6LabSheet',`<h3>⚠ کار لابراتوار هنوز تمام نشده</h3><p>${esc(msg)}</p><p class="note">اگر کار نهایی واقعاً تحویل بیمار شده، «بله، تحویل شد» را بزنید. در غیر این صورت «انصراف» را بزنید تا لابراتوار کار را تمام کند.</p><div class="btns"><button class="btn" type="button" id="f6LabGo" style="flex:1">بله، تحویل شد</button><button class="btn ghost" type="button" id="f6LabNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('f6LabGo').onclick=()=>done(true);$('f6LabNo').onclick=()=>done(false)})}
@@ -11573,9 +11569,6 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(cash>0&&PC.via==='xfer'&&!PC.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
   /* rcm1: only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
   if(!PC.dep){let R=[];try{R=pcRows()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((PC.cts&&PC.cts[i])||PC.ctype));if(k>=0)return bad('نوع چک '+fa(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!PC.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);
-/* «مالی بیماران» tile for reception and the consultant */
-['staff','consultant'].forEach(r=>{const f=TILES[r];if(!f)return;TILES[r]=()=>{const L=f(),i=L.findIndex(x=>x.k==='arch'),T={k:'pay',c:'fin',l:'مالی بیماران',s:'پرداخت، کارتخوان، کارت‌به‌کارت، چک',n:0,tab:'tabList'};if(i<0)L.push(T);else L.splice(i,0,T);return L}});
-try{TILE_HD.staff.pay='مالی بیماران — نام بیمار را جستجو کنید و «پرونده» را بزنید تا پرداخت‌هایش باز شود';(TILE_HD.consultant=TILE_HD.consultant||{}).pay=TILE_HD.staff.pay}catch(e){}
 /* ---------- arc4: paper file — uncovering and GBR by count, cost of the chosen works by the tariffs, payments only when editing;
    surgery-day treatment lists stay below the header / tiles while scrolling ---------- */
 let ARC_UNC=null;
@@ -11782,8 +11775,6 @@ function a6Open(j){M51.told = {}; M51.key = ''; M51.res = null;
     if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
   m51Later(1200)}
 
-/* reception: a clear entry in its own tiles */
-{const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
 /* ---- render ---- */
 /* the treatment buttons of one side: a retired treatment and the treatments of the other kind («فقط ایمپلنت» / «فقط پروتز») show only while the file
@@ -12168,12 +12159,6 @@ var UX6={pay:{},mr:false};
 /* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function markNoUserBodyClass(){try{document.body.classList.toggle('ux6nouser',!!ROLE&&!USERNAME&&ROLE!=='manager')}catch(e){}}
 /* ux6 applySettings layer (markNoUserBodyClass after): merged into applySettings in manager/views.js */
-/* (4) tiles: no «مالی بیماران» (= بایگانی), no reception «بازگشت بیماران»; «نوبت‌های داده‌شده» becomes the calendar tile;
-   manager «داشبورد» + «گزارش‌های مدیریتی» in one tile */
-{const _s=TILES.staff;TILES.staff=()=>_s().filter(t=>t.k!=='pay'&&t.k!=='wb').map(t=>t.k==='bkd'?Object.assign({},t,{l:'تقویم نوبت‌ها',s:'فهرست روزها، هفته و ماه'}):t)}
-{const _c=TILES.consultant;TILES.consultant=()=>_c().filter(t=>t.k!=='pay')}
-{const _m=TILES.manager;TILES.manager=()=>_m().filter(t=>t.k!=='mrep').map(t=>t.k==='dash'?Object.assign({},t,{l:'داشبورد و گزارش‌ها',s:'عملکرد کلینیک و گزارش‌های مدیریتی'}):t)}
-try{TILE_HD.staff.bkd='تقویم نوبت‌ها'}catch(e){}
 function renderManagerDashboardSegments(){const v=$('viewDash');if(!v||ROLE!=='manager')return;const hd=v.querySelector('.dhead');if(!hd)return;let s=$('ux6DSeg');
   if(!s){s=document.createElement('div');s.id='ux6DSeg';s.className='seg ux6dseg';s.setAttribute('role','group');s.setAttribute('aria-label','بخش');s.innerHTML='<button type="button" data-ux6d="0">داشبورد</button><button type="button" data-ux6d="1">گزارش‌های مدیریتی</button>';hd.after(s)}
   s.querySelectorAll('[data-ux6d]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ux6d==='1')===UX6.mr)))}
@@ -12440,7 +12425,6 @@ async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOu
   $('l8eXl').onclick=()=>{const j=L8.evJ;if(!j)return;xlsx([{name:'نظارت',title:'نظارت لابراتوار',sub:(F.from?jDay(F.from):'')+' تا '+(F.to?jDay(F.to):jDay(tDay())),head:['تاریخ و ساعت','شخص','نقش','کار','شماره سفارش','بیمار','مرکز','پزشک','مرحله','جزئیات'],rows:j.items.map(x=>[jt(x.at),x.uname,ROLE_LBL[x.role]||x.role,L8_ACT[x.act]||x.act,x.no||'',x.pname,x.acctName,x.doc,x.step,x.detail])}],'نظارت-لابراتوار.xlsx')};
   run()}
 
-try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
 
 function openLabEventMonitorSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;renderLabEventMonitor($('l8EvIn'),true)}
 </script>
@@ -13734,17 +13718,10 @@ document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.classList&&i.cl
 <script>/* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
 const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, doc: '', isz: '', ibr: '' };
 const M1_PRE = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
-const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'chq', 'fin'] };
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 __onReady(()=>{(function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();});
 
-for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { let L = _t(); const H = M1_HIDE[role];
-  if (!M1.more && H.includes(TSAVE[role] || '')) M1.more = true;
-  const T = { k: 'm1', c: 'fin', l: 'مالی', s: 'دریافتی، بدهی بیماران، سهم پزشکان، سود', n: 0, m1: 1 };
-  const i = L.findIndex(t => H.includes(t.k)); const hid = L.filter(t => H.includes(t.k)); L = L.filter(t => !H.includes(t.k)); L.splice(i < 0 ? 0 : Math.min(i, L.length), 0, T);
-  if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
-  return L } }
 function openFinanceOverviewTile(opt) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
   TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
   show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); renderFinanceOverview(); loadFinanceOverview() }
@@ -14816,7 +14793,6 @@ const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 __onReady(()=>{(function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();});
 
-{ const _t = TILES.manager; if (_t) TILES.manager = () => { const L = _t(); const i = L.findIndex(t => t.k === 'm1'); L.splice(i < 0 ? 0 : i + 1, 0, { k: 'dr', c: 'fin', l: 'گزارش پزشکان', s: 'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک', n: 0, dr: 1 }); return L } }
 function openDoctorsReportTile(opt) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
   TILE = 'dr'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
   show('dr'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); drRender(); drLoad() }
@@ -15500,7 +15476,6 @@ window.m43b={pick,state:()=>MM_surgerySessionEdit};
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
 try{['هزینه جراحی ایرانی','هزینه جراحی رووت'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
-try{const _t=TILES.manager;TILES.manager=()=>{const L=_t(),i=L.findIndex(x=>x.k==='dr'),t={k:'m43',c:'cons',l:'تعرفه و سهم پزشکان',s:'تعرفه‌ی بیمار · سهم پزشک هر خدمت',n:0,act:1,tab:'m43Open'};if(i>=0)L.splice(i+1,0,t);else L.push(t);return L}}catch(e){console.error('m43c tile',e)}
 __onReady(()=>{(function(){const b=document.createElement('button');b.type='button';b.id='m43Open';b.hidden=true;document.body.appendChild(b)})();});
 const fromSet=n=>{try{return typeof m14Map==='function'&&m14Map(n)}catch(e){return false}};
 const rule=(svc,payee)=>(M.d.shares||[]).find(r=>r.svc===svc&&r.payee===payee)||null;
@@ -17086,8 +17061,6 @@ function refreshNoteCountAfterNoteSave(action, payload, opt, next) { const r = n
   try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r }
 
 /* (4) the storekeeper */
-try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
-{ const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }
 function nt3Find() { fxSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
   <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
 __onReady(()=>{{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEn(e.target.value).trim(), my = ++seq;
