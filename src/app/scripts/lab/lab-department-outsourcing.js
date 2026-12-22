@@ -1,6 +1,5 @@
 
 /* ---------- m27 (owner, 2026-11-13): «برون‌سپاری دپارتمان» like the lab's own site — from the row menu of the workbench, a badge on the row, and the list «دپارتمان‌های برون‌سپاری‌شده» ---------- */
-try{L5MENU[1].items.push(['o/outs','دپارتمان‌های برون‌سپاری‌شده']);L5T['o/outs']='دپارتمان‌های برون‌سپاری‌شده'}catch(e){}
 const m27Can=()=>{const me=L2.me||{};return l5Sup()||!!me.recep};
 const m27O=(x,sid)=>{const o=x&&x.data&&x.data.outs&&x.data.outs[sid];return o&&o.st==='out'?o:null};
 let M27C=[];

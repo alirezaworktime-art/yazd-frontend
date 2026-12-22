@@ -143,7 +143,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* -- simple accounting: expenses, daily cash close, income/expense report, debtors -- */
 const EXPC=[['salary','حقوق و دستمزد'],['rent','اجاره'],['supply','مواد مصرفی'],['lab','لابراتوار'],['implant','ایمپلنت و قطعات'],['ads','تبلیغات'],['bills','قبوض و شارژ'],['equip','تجهیزات و تعمیرات'],['other','سایر']],EXPCL=Object.fromEntries(EXPC);
-const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک'};
+const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک',arc:'پرداخت قبلی'};
 const ACC={day:'',from:'',to:''};
 function accInit(){if(!$('ac_day').value)$('ac_day').value=todayJ();if(!$('ae_day').value)$('ae_day').value=todayJ();$('ae_cat').innerHTML=EXPC.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');loadCash();loadAccRep()}
 /* fa1 K: the cash box carries over — opening (the last close's count + days not closed), in, out, transfers, expected, counted, difference; a closed day shows what

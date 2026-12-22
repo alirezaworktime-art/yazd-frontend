@@ -4,14 +4,16 @@ const MRR=[
  ['بیمار و فروش',[['funnel','مسیر بیماران (قیف تبدیل)','r',['doc','brand']],['conv','نرخ تأیید طرح به تفکیک','r',['doc','brand'],['g']],['lost','دلیل تأیید نکردن و بازگشت بیماران','r',['doc','brand']],['times','زمان بین مراحل درمان','r',['doc','brand']],['monthly','روند ماهانه‌ی کلینیک','r',['doc','brand']],['svc','خدمات طرح‌های تأییدشده','r',['doc','brand']]]],
  ['مالی',[['rev','درآمد و دریافتی ماهانه','r',['doc','brand']],['paym','روش پرداخت و کارتخوان‌ها','r',[]],['ar','طلب از بیماران و سن بدهی','none',['doc','brand']],['chq','چک‌های دریافتی به تفکیک سررسید','r',[]],['refund','برگشت وجه','r',[]],['settle','اختلاف هزینه‌ی جراحی با طرح','r',['doc','brand']],['pl','هزینه در برابر درآمد','r',[]],['svcrev','درآمد به تفکیک خدمت و پزشک','r',[]],['disc','تخفیف‌ها','r',[]]]],
  ['درمان و کیفیت',[['imp','ایمپلنت‌های کاشته‌شده','r',['doc','brand'],['ig']],['fail','نرخ شکست ایمپلنت','r',['doc'],['fg']],['prost','مدت مراحل پروتز و اصلاحات','r',['doc','brand']],['prosnow','وضعیت فعلی پروتزها','none',['doc','brand']],['lab','عملکرد لابراتوار','r',[]],['rpr','مشکلات بعد از تحویل پروتز','r',['doc','brand']]]],
- ['نوبت‌ها و پرسنل',[['appt','نوبت‌ها و نیامدن بیمار','r',['doc'],['ag']],['heat','شلوغی روزها و ساعت‌ها','r',['doc']],['task','پیگیری‌ها و تماس‌ها','r',[]],['perf','عملکرد افراد','r',[]],['att','حضور و ساعت کار','r',[]]]]];
+ ['نوبت‌ها و پرسنل',[['appt','نوبت‌ها و نیامدن بیمار','r',['doc'],['ag']],['heat','شلوغی روزها و ساعت‌ها','r',['doc']],['task','پیگیری‌ها و تماس‌ها','r',[]],['perf','عملکرد افراد','r',[]],['att','حضور و ساعت کار','r',[]],['asst','کار دستیاران به تفکیک دندان','r',[]]]],
+ ['نوبت‌دهی',[['cl15wait','واحدهای ایمپلنت منتظر نوبت جراحی','none',['doc']],['cl15unc','نوبت آنکاوری: نیمه‌ی اول و دوم ماه','m',['doc']],['cl15impr','آنکاوری‌شده‌ها، منتظر قالب‌گیری','r',['doc']],['cl15crown','قالب‌گیری‌شده، روکش نهایی تحویل نشده','none',[],['cd']]]]];
 const MRD={};MRR.forEach(([g,L])=>L.forEach(([k,t,rg,f,p])=>{MRD[k]={k,t,g,rg,f,p:p||[]}}));
 const MRG={g:[['doc','پزشک'],['ref','معرف'],['city','شهر'],['brand','برند'],['age','گروه سنی'],['cby','تأییدکننده (مشاور)'],['asst','پزشک دستیار']],ig:[['mon','ماه'],['doc','جراح'],['b','برند'],['sys','سیستم'],['size','قطر و طول']],
-  fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']]};
-const MRPL={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک'};
+  fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']],
+  cd:[20,10,15,25,30,40,45,60,90].map(n=>[String(n),'بیش از '+fa(n)+' روز'])};/* the first choice (20 days) is the default */
+const MRPL={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک',cd:'از اولین قالب‌گیری'};
 const MRBR={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'};
 const MRWD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
-const MRPK={cash:'نقد',card:'کارت',chq:'چک'};
+const MRPK={cash:'نقد',card:'کارت',chq:'چک',arc:'قبلی'};
 let MRTB=[];
 const mrOn=()=>ROLE==='manager'&&TILE==='mrep';
 const mrPct=(a,b)=>b?Math.round(a/b*1000)/10:null;
@@ -154,6 +156,13 @@ MRV.task=(j,T)=>{const R=j.rows.map(x=>Object.assign({},x,{op:mrPct(x.on,x.done)
   return T('task','پیگیری‌ها و تماس‌ها (موعد در این بازه)',[cS('l','نوع'),cN('n','کل'),cN('done','انجام شد'),cN('on','به‌موقع'),cP('op','درصد به‌موقع'),cN('late','با تأخیر'),{k:'lagA',l:'میانگین روز تأخیر',v:r=>mrDy(r.lagA)},cN('over','عقب‌افتاده‌ی باز'),cN('open','باز (موعد نرسیده)')],R,{sum:['n','done','on','late','over','open'],land:true})};
 MRV.perf=(j,T)=>T('perf','عملکرد افراد (از روی سابقه‌ی تغییرات)',[cS('k','نام'),cS('role','نقش'),cN('n','کل ثبت‌ها'),cN('recv','پذیرش'),cN('save','ذخیره‌ی طرح'),cN('plan','ارسال طرح به مشاور'),cN('conf','تأیید طرح'),cN('pay','ثبت پرداخت'),cM('paysum','مبلغ پرداخت‌ها'),cN('appt','ثبت نوبت'),cN('apd','نوبت انجام‌شده'),cN('apn','نوبت نیامده'),cN('task','پیگیری انجام‌شده'),cN('surg','جلسه‌ی جراحی'),cN('lab','سفارش لابراتوار')],j.rows.sort((a,b)=>b.n-a.n),{sum:['n','recv','save','plan','conf','pay','paysum','appt','apd','apn','task','surg','lab'],land:true});
 MRV.att=(j,T)=>T('att','حضور و ساعت کار',[cS('name','نام'),cS('role','نقش'),cN('days','روز حضور'),{k:'hrs',l:'جمع ساعت',v:r=>mrDy(r.hrs)},{k:'avg',l:'میانگین ساعت در روز',v:r=>mrDy(r.avg)},{k:'inm',l:'میانگین ورود',v:r=>mrHM(r.inm)},{k:'outm',l:'میانگین خروج',v:r=>mrHM(r.outm)},cN('noout','روز بدون ثبت خروج')],j.rows.sort((a,b)=>b.days-a.days),{sum:['days']});
+MRV.asst=(j,T)=>{const F=j.fails||{};return `<div class="kpis">${KP('شکست پایه در انتظار برداشتن',fa(F.wait||0))}${KP('منتظر کاشت دوباره',fa(F.due||0))}${KP('کاشت دوباره انجام شد',fa(F.re||0))}${KP('شکست کامل (پروتز متوقف)',fa(F.open||0))}</div>`+
+  T('asst','کار هر دستیار در جلسه‌های جراحی',[cS('by','دستیار'),cS('sec','بخش',r=>(SEC[r.sec]||{}).t||r.sec),cN('n','تعداد (دندان / مورد)'),cN('ses','جلسه'),cN('pl','بیمار')],(j.rows||[]).sort((a,b)=>String(a.by).localeCompare(b.by,'fa')||b.n-a.n),{sum:['n','ses']})};
+/* booking reports: drawn in plan/booking-reports.js */
+MRV.cl15wait=(j,T)=>waitingForSurgeryReport(j,T);
+MRV.cl15unc=(j,T)=>uncoveringMonthReport(j,T);
+MRV.cl15impr=(j,T)=>waitingForImpressionReport(j,T);
+MRV.cl15crown=(j,T)=>crownNotDeliveredReport(j,T);
 /* exports */
 function mrInfo(){const j=MRS.res;return ['بازه: '+mrRangeTxt(j),'فیلترها: '+mrFiltSum(),'تهیه: '+(USERNAME||ROLE_LBL[ROLE]||'')+' · '+jalali(new Date()).slash+' '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})]}
 function mrExcel(){const S=MRTB.map(id=>ftSheet('mr'+id)).filter(Boolean);if(!S.length)return;const inf=mrInfo();S.forEach(s=>{s.sub=inf.join(' · ')});xlsx(S,i2Fn(MRD[MRS.rep].t+' '+toEn(jalali(new Date()).dash)))}

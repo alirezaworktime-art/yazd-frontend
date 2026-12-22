@@ -12,12 +12,8 @@ async function addSettlementAmounts(action,payload,opt,next){
   return next(action,payload,opt)}
 
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
-/* settlement: «رایگان» (waive) for a positive difference, e.g. a warranty re-implant */
-ST_K.splice(3,0,['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)']);
 /* (stPays: «رایگان» returns nothing to collect — merged into pros2-surgery-difference-settlement-consultant.js) */
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fx4_wv'){const n=mnum(t.value);t.value=n?fa(n):''}});
-/* tasks: «تأیید ادامه با پرداخت ناقص» for reception */
-Object.assign(TLBL,{payok:['تأیید ادامه با پرداخت ناقص','پزشک می‌خواهد کار را ادامه دهد ولی پرداخت بیمار طبق قرار کامل نیست. با بیمار هماهنگ کنید؛ اگر ادامه مجاز است دلیل را ثبت کنید تا پزشک دوباره بزند.']});Object.assign(TGRP,{payok:'fl'});
 async function allowUnpaidStep(t){const id=t.dataset.fx4allow,step=t.dataset.fx4step;const reason=await confirmIncompletePayment(0,step,'پزشک می‌خواهد ادامه دهد.');if(!reason)return;t.disabled=true;
   try{const j=await api('fx4Allow',{id,step,reason});toast('ثبت شد؛ پزشک حالا می‌تواند ادامه دهد'+(j.short?' (برای مانده کار «وصول» ساخته شد).':'.'));pollQ(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 /* refunds: a refund for a creditor (lost patient, plan confirmed again for less, over-payment) and cancelling an open refund */

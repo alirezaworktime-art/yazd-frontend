@@ -1,6 +1,5 @@
 /* ---------- m5: (marker) ---------- */
 /* ---------- m5: «مالی ← سهم پزشکان» — the detail per doctor: pick a doctor (or tap a row of «جمع سهم هر پزشک») → his services table, a per-service summary, Excel / print; «اکسل همه به تفکیک پزشک» (one sheet each) and «چاپ همه» (one page each) ---------- */
-M1.doc = '';
 const m5Rows = (d, n) => d.docs.rows.filter(r => (r.doc || '—') === n);
 const m5Svc = rows => { const o = {}; rows.forEach(r => { const k = r.svc || '—', x = o[k] || (o[k] = { svc: k, qty: 0, amt: 0, fee: 0 }); x.qty += Number(r.qty) || 0; x.amt += Number(r.amt) || 0; x.fee += Number(r.fee) || 0 }); return Object.values(o).sort((a, b) => b.fee - a.fee) };
 const M5_COLS = [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'pat', l: 'بیمار' }, { k: 'file', l: 'پرونده' }, { k: 'svc', l: 'خدمت' }, { k: 'qty', l: 'تعداد', t: 'n' }, { k: 'amt', l: 'مبلغ خدمت', t: 'm' }, { k: 'fee', l: 'سهم', t: 'm' }, { k: 'note', l: 'توضیح' }];
@@ -20,7 +19,6 @@ document.addEventListener('click', e => { const tr = e.target && e.target.closes
   printHTML(html) });
 document.addEventListener('keydown', e => { const tr = e.target && e.target.closest && e.target.closest('tr.m5pick'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click() } });});
 /* ---- «ایمپلنت‌های مصرفی»: a fifth card — which sizes went to which patients / file numbers in the period ---- */
-M1.isz = '';
 const m5Sz = r => [r.b, r.sys].filter(Boolean).join(' ') + (r.d ? ' ' + faD(String(r.d)) + (r.l ? '×' + faD(String(r.l)) : '') : '');
 /* (financeOverviewCardsHtml: the fifth card — in finance/inventory-manager-accountant-only-two.js) */
 /* (financeOverviewSectionHtml «ایمپلنت‌های مصرفی»: replaced by m49a, in finance/inventory-manager-accountant-only-two.js) */

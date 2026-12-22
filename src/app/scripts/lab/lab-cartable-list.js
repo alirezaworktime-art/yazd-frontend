@@ -4,17 +4,6 @@ function collectLabBenchItems(){const me=L2.me||{},out=[];
   LB.items.filter(x=>x.st==='making').forEach(x=>(x.steps||[]).forEach(s=>{const av=s.st==='acc'||isLabStepAvailable(x.steps,s);if(!av)return;
     const mine=l2Mine(s);if(!mine&&!(me.sup&&L2.all)&&me.id)return;if(L2.dept&&Number(s.dept)!==L2.dept)return;out.push({x,s,mine})}));
   return out.sort((a,b)=>((b.s.st==='acc'&&b.s.acc_by===me.id)-(a.s.st==='acc'&&a.s.acc_by===me.id))||(((b.x.data||{}).prio==='urgent')-((a.x.data||{}).prio==='urgent'))||String(a.x.due||'9').localeCompare(String(b.x.due||'9')))}
-const l2Cnt=()=>({new:LB.items.filter(L2_SEG.new).length,bench:collectLabBenchItems().filter(i=>i.mine).length,work:LB.items.filter(L2_SEG.work).length,send:LB.items.filter(L2_SEG.send).length,ready:LB.items.filter(L2_SEG.ready).length});
-TILES.lab=()=>{const n=l2Cnt(),me=L2.me||{},T=[
-  {k:'new',c:'lab',l:'سفارش تازه',s:'دریافت و شروع کار / اصلاح',n:n.new,seg:'new'},
-  {k:'bench',c:'surg',l:'میز کار من',s:'مراحل نوبت دپارتمان من',n:n.bench,seg:'bench'},
-  {k:'work',c:'pros',l:'در حال ساخت',s:'پیشرفت مراحل',n:n.work,seg:'work'},
-  {k:'send',c:'cons',l:'آماده‌ی ارسال',s:'همه‌ی مراحل انجام شد',n:n.send,seg:'send'},
-  {k:'ready',c:'chk',l:'ارسال‌شده',s:'در کلینیک',n:n.ready,seg:'ready'},
-  {k:'done',c:'arch',l:'تحویل‌شده',s:'بسته‌شده',n:0,seg:'done'},
-  {k:'ret',c:'fol',l:'برگشتی‌ها',s:'اصلاح‌ها به تفکیک طراح',n:0,seg:'ret'}];
-  if(me.sup)T.push({k:'defs',c:'plan',l:'تعریف‌ها',s:'دپارتمان، پروسه، نوع کار',n:0,seg:'defs'});return T};
-TCOUNT.lab=['new','bench','work','send'];
 function renderLabOrderCard(x){const d=x.data||{},td=tDay(),late=x.due&&x.due<td&&!['ready','done','cancel'].includes(x.st),me=L2.me||{},rec=me.recep||me.sup;
   const cur=labCurrentStepText(d),pill=x.st==='making'&&l2All(x)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LSTC[x.st]||''}">${esc(LST[x.st]||x.st)}</span>`;
   let act='';

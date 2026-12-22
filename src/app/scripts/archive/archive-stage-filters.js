@@ -106,4 +106,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='fx2VAdd'){fxArcRead();FXA.visits=(FXA.visits||[]).concat([{}]);fxArcRender();return}
   if(d.fx2vrm!==undefined){fxArcRead();FXA.visits.splice(Number(d.fx2vrm),1);fxArcRender();return}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.closest&&e.target.closest('[data-fx2day]');if(t){e.preventDefault();setTileCalendarView({m:'week',a:t.dataset.fx2day})}});
-Object.assign(PAY_K,{arc:'پرداخت قبلی (پرونده‌ی کاغذی)'});try{Object.assign(PAYM,{arc:'پرداخت قبلی'});Object.assign(MRPK,{arc:'قبلی'})}catch(e){}

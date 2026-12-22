@@ -3,12 +3,6 @@ var UX6={pay:{},mr:false};
 /* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function markNoUserBodyClass(){try{document.body.classList.toggle('ux6nouser',!!ROLE&&!USERNAME&&ROLE!=='manager')}catch(e){}}
 /* ux6 applySettings layer (markNoUserBodyClass after): merged into applySettings in manager/views.js */
-/* (4) tiles: no «مالی بیماران» (= بایگانی), no reception «بازگشت بیماران»; «نوبت‌های داده‌شده» becomes the calendar tile;
-   manager «داشبورد» + «گزارش‌های مدیریتی» in one tile */
-{const _s=TILES.staff;TILES.staff=()=>_s().filter(t=>t.k!=='pay'&&t.k!=='wb').map(t=>t.k==='bkd'?Object.assign({},t,{l:'تقویم نوبت‌ها',s:'فهرست روزها، هفته و ماه'}):t)}
-{const _c=TILES.consultant;TILES.consultant=()=>_c().filter(t=>t.k!=='pay')}
-{const _m=TILES.manager;TILES.manager=()=>_m().filter(t=>t.k!=='mrep').map(t=>t.k==='dash'?Object.assign({},t,{l:'داشبورد و گزارش‌ها',s:'عملکرد کلینیک و گزارش‌های مدیریتی'}):t)}
-try{TILE_HD.staff.bkd='تقویم نوبت‌ها'}catch(e){}
 function renderManagerDashboardSegments(){const v=$('viewDash');if(!v||ROLE!=='manager')return;const hd=v.querySelector('.dhead');if(!hd)return;let s=$('ux6DSeg');
   if(!s){s=document.createElement('div');s.id='ux6DSeg';s.className='seg ux6dseg';s.setAttribute('role','group');s.setAttribute('aria-label','بخش');s.innerHTML='<button type="button" data-ux6d="0">داشبورد</button><button type="button" data-ux6d="1">گزارش‌های مدیریتی</button>';hd.after(s)}
   s.querySelectorAll('[data-ux6d]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ux6d==='1')===UX6.mr)))}

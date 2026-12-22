@@ -31,6 +31,5 @@ async function startEdit(id,n){if(M_surgeryDaySessionList.busy)return;M_surgeryD
   try{const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{M_surgeryDaySessionList.busy=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42de]');if(!t)return;e.preventDefault();startEdit(t.dataset.m42de,Number(t.dataset.n))});});
-try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgEdit:'ویرایش جلسه‌ی جراحی'})}catch(e){}
 __onReady(()=>{try{if(ROLE==='surgery')setTimeout(()=>load_surgeryDaySessionList(true),1500)}catch(e){}});
 window.m42d={load:load_surgeryDaySessionList,startEdit,state:()=>M_surgeryDaySessionList};

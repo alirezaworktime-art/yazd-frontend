@@ -1,5 +1,6 @@
 /* ---------- queue: «صف من» برای همه، «تابلو» برای مدیر، مربع‌ها به‌صورت نوار شناور ---------- */
-const MQ_HOME={staff:1,doctor:1,consultant:1,surgery:1,manager:1};
+/* roles that start on «صف من» («تابلو» for the manager); the consultant starts on «مشاوره» */
+const MQ_HOME={staff:1,doctor:1,surgery:1,manager:1};
 const MQC={plan:'mq-plan',cons:'mq-cons',surg:'mq-surg',chk:'mq-chk',pros:'mq-pros',fin:'mq-fin',arch:'mq-arch'};
 const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
@@ -78,6 +79,4 @@ function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='c
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});
 /* home tile + rail */
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
-/* the tile head text for the home tile */
-TILE_HD.staff.q='';
 setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);
