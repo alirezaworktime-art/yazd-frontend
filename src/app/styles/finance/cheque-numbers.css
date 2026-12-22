@@ -1,6 +1,10 @@
 /* id1: cheque numbers, «موبایل ندارد» */
 input.id1no{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;width:150px;max-width:100%;background:var(--surface);color:var(--ink);direction:ltr}
 .cqt td input.id1no{width:130px}
+/* cheque plan of the file on a phone: each cheque in a block, so its number, state and print button stay in view */
+@media (max-width:600px){#cqSheet table.cqt,#cqSheet table.cqt tbody{display:block}#cqSheet table.cqt thead{display:none}
+  #cqSheet table.cqt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}#cqSheet table.cqt td{border:0;padding:0}
+  #cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
 .id1st{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
 label.chk.id1np{margin-top:-4px}
 
