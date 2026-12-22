@@ -198,7 +198,7 @@ let ADOC=null;
 function docPick(aid,name){ADOC={aid};const docs=[SURGEON(),...ASSTS()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=mkSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;
-  try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){loadPatientRadiographFiles(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',radiographStripHtml(files,pid))})}}catch(e){}}
+  try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){loadPatientRadiographFiles(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&ADOC&&ADOC.aid===aid&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',radiographStripHtml(files,pid))})}}catch(e){}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.adoc){docPick(t.dataset.adoc,t.dataset.adn);openImplantFailureBox(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}
