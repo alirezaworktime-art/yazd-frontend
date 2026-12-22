@@ -10,7 +10,7 @@ function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;co
     OUTBOX.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||ROLE,at:Date.now()})}catch(e){}});
     OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
 function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)||'null');return x&&x.role===ROLE&&x.d?x:null}catch(e){return null}}
-async function api__6(action,payload={},opt={}){try{return await api__5(action,payload,opt)}catch(e){
+async function keepLocalCopyOfStalePlan(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){
   if(e&&e.message===FX6_STALE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
     try{toast(FX6_STALE+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
   throw e}}

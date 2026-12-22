@@ -2,7 +2,6 @@
 var UX6={pay:{},mr:false};
 /* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function markNoUserBodyClass(){try{document.body.classList.toggle('ux6nouser',!!ROLE&&!USERNAME&&ROLE!=='manager')}catch(e){}}
-/* (applyRole → markNoUserBodyClass(): merged into surgery/roles-live-queue-reception.js) */
 /* ux6 applySettings layer (markNoUserBodyClass after): merged into applySettings in manager/views.js */
 /* (4) tiles: no «مالی بیماران» (= بایگانی), no reception «بازگشت بیماران»; «نوبت‌های داده‌شده» becomes the calendar tile;
    manager «داشبورد» + «گزارش‌های مدیریتی» in one tile */

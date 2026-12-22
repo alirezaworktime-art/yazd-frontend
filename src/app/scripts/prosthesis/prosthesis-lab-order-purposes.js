@@ -22,7 +22,7 @@ function f7cDocPick(){return new Promise(res=>{const docs=f7cDocs();let pick='';
 function f7cNoLab(msg){return new Promise(res=>{const s=fxSheet('f7cNoLabSheet',`<h3>⚠ سفارش لابراتوار ثبت نشده</h3><p>${esc(msg)}</p><div class="btns"><button class="btn" type="button" id="f7cNlGo" style="flex:1">بله، تحویل شد</button><button class="btn ghost" type="button" id="f7cNlNo">انصراف</button></div>`);
   let over=false;const done=v=>{if(over)return;over=true;s.hidden=true;res(v)};$('f7cNlGo').onclick=()=>done(true);$('f7cNlNo').onclick=()=>done(false);
   new MutationObserver((ms,ob)=>{if(s.hidden){ob.disconnect();done(false)}}).observe(s,{attributes:true,attributeFilter:['hidden']})})}
-async function api__9(action,payload={},opt={}){
+async function confirmProsthesisStepResult(action,payload,opt,next){
   if(action==='prosAct'&&['staff','consultant'].includes(ROLE)&&payload&&['ok','redo','fail'].includes(payload.op)&&!payload.doc){let d=f7cDocs().includes(payload.by)?payload.by:'';if(!d)d=await f7cDocPick();if(!d)throw new Error('ثبت نشد؛ نام پزشک انتخاب نشد.');payload=Object.assign({},payload,{doc:d})}
-  try{return await api__8(action,payload,opt)}catch(e){const m=/^F7NOLAB\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
-    if(!(await f7cNoLab(m[1])))throw new Error('تحویل ثبت نشد.');return await api__8(action,Object.assign({},payload||{},{noLabAck:1}),opt)}}
+  try{return await next(action,payload,opt)}catch(e){const m=/^F7NOLAB\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
+    if(!(await f7cNoLab(m[1])))throw new Error('تحویل ثبت نشد.');return await next(action,Object.assign({},payload||{},{noLabAck:1}),opt)}}

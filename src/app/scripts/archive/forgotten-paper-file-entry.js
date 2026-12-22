@@ -49,7 +49,6 @@ function arcRender(){const A=FXA,docs=arcDocs();
   if(FXA&&!FXA.id){const v=$('fx2Vis');if(v){const box=[v.previousElementSibling,v.previousElementSibling&&v.previousElementSibling.previousElementSibling,v.previousElementSibling&&v.previousElementSibling.previousElementSibling&&v.previousElementSibling.previousElementSibling.previousElementSibling].filter(Boolean);
     box.concat([v,$('fx2VAdd'),$('fx2Sum')]).forEach(el=>{if(el&&el.tagName!=='DATALIST')el.hidden=true})}const hh=i&&i.querySelector('h2');if(hh)hh.textContent='وضعیت پرونده'}}catch(e){}
   arcUncPrice().then(arcCostUpd);arcCostUpd()}
-function show__3(v){if(v!=='surg'||(SURG&&!SURG.arc))arcUndo();return show__2.apply(this,arguments)}
 
 function renderImps__1(){const r=renderImps__0.apply(this,arguments);if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}return r}
 

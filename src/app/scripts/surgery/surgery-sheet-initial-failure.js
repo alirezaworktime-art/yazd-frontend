@@ -52,6 +52,6 @@ function surgSave__1(t){const m=$('sgMsg');try{if(SURG){const bad=m31OthList().f
 
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o,i)=>a+otherServiceRowTotal(o,(Array.isArray(ss.othx)?ss.othx:[])[i]),0);
 /* (surgActual + m31SesOth: merged into surgery/surgery-day.js) */
-function api__39(action,payload){const p=api__38.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(p).then(()=>{try{localStorage.removeItem(M31K(id))}catch(e){}}).catch(()=>{})}}catch(e){}return p}
+function forgetSurgeryDraftAfterSave(action,payload,opt,next){const p=next(action,payload,opt);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(p).then(()=>{try{localStorage.removeItem(M31K(id))}catch(e){}}).catch(()=>{})}}catch(e){}return p}
 
 /* (openDone «سایر درمان‌ها»: merged into surgery/surgery-day.js) */

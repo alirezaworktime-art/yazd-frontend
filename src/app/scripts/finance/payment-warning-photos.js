@@ -7,11 +7,12 @@ function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const
   <label class="f">دلیل ادامه (الزامی)<textarea id="fx3AckR" rows="3" maxlength="300" placeholder="مثلاً: بیمار فردا مانده را واریز می‌کند؛ هماهنگ با مدیر"></textarea></label><div class="msg" id="fx3AckM"></div>
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('fx3AckGo').onclick=()=>{const v=$('fx3AckR').value.trim();if(v.length<3){$('fx3AckM').className='msg err';$('fx3AckM').textContent='دلیل را بنویسید.';return}done(v)};$('fx3AckNo').onclick=()=>done('');setTimeout(()=>{try{$('fx3AckR').focus()}catch(e){}},60)})}
-async function api__2(action,payload={},opt={}){
-  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=splitSurgeryProsthesisPaid(r,S0,P0,T);try{const q=q7Tot(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}
-  try{return await api__1(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
+function addPaidPartsToConfirm(action,payload){
+  if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=splitSurgeryProsthesisPaid(r,S0,P0,T);try{const q=q7Tot(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}}
+async function askReasonForIncompletePayment(action,payload,opt,next){
+  try{return await next(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
-    return await api__1(action,Object.assign({},payload,{payAck:reason}),opt)}}
+    return await next(action,Object.assign({},payload,{payAck:reason}),opt)}}
 
 Object.assign(TLBL,{collect:['وصول مانده‌ی پرداخت','درمان با پرداخت ناقص ادامه یافت یا تسویه به بعد موکول شد؛ تماس بگیرید و مانده را وصول کنید.'],paylost:['تعیین تکلیف پرداختی بیمار انصرافی','بیمار انصراف داده ولی پول یا چک داده است؛ با مشاور و حسابداری درباره‌ی استرداد یا برگرداندن چک‌ها تصمیم بگیرید.']});
 Object.assign(TGRP,{collect:'fl',paylost:'fl'});

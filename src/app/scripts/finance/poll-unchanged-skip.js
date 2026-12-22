@@ -1,7 +1,7 @@
 /* ---------- pf1: speed — (1) a poll that says «unchanged» does not rebuild the screen (at most once a minute, for the waiting-time labels);
    (2) the manager dashboard rebuilds the old data shape from the compact server answer, so renderDash itself is unchanged ---------- */
 let PF1_LR = 0;
-function applyQueue__5(j) { if (j && j.same && !j.items && Date.now() - PF1_LR < 60000) return; PF1_LR = Date.now(); return applyQueue__4.apply(this, arguments) }
+function isRepeatedUnchangedPoll(j) { if (j && j.same && !j.items && Date.now() - PF1_LR < 60000) return true; PF1_LR = Date.now(); return false }
 
 function pf1Dash(j) {
   if (!j || j.v !== 2) return j; const S = j.S || [], s = i => i < 0 ? undefined : S[i];
@@ -12,4 +12,4 @@ function pf1Dash(j) {
   (j.okd || []).forEach(([c, d, sum]) => pays.push(c ? { plan: '', kind: 'chq', amount: sum, due: d, st: 'ok', at: '' } : { plan: '', kind: 'cash', amount: sum, due: '', st: 'ok', at: d }));
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
   return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN } } /* fa1 G: «طلب از بیماران» = the server's debtors list */
-function api__18(action, payload) { const p = api__17.apply(this, arguments); return action === 'stats' ? Promise.resolve(p).then(pf1Dash) : p }
+function buildDashboardFromCompactStats(action, payload, opt, next) { const p = next(action, payload, opt); return action === 'stats' ? Promise.resolve(p).then(pf1Dash) : p }

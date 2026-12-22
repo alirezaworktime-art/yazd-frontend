@@ -48,8 +48,8 @@ function alternativePlansPrintSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}]
     const all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((x,i)=>({no:i+2,s:x})));
     const h='<div class="m46bw"><p class="note">جزئیات هر طرح (برای انتخاب، دکمه‌ی همان طرح را در بالا بزنید):</p>'+all.map(p=>`<details class="m46bd" open><summary>طرح ${fa(p.no)}</summary><div class="pview">${planViewHTML(p.s)}</div></details>`).join('')+'</div>';
     const m=s.querySelector('#q7PlMsg');if(m)m.insertAdjacentHTML('beforebegin',h);const inn=s.querySelector('.in');if(inn)inn.classList.add('m46bin')}}catch(e){console.error('m46b',e)}}
-function api__28(action,payload){const p=api__27.apply(this,arguments);if(!(action==='toSurgery'||action==='sendDoc'||action==='apptSet'))return p;
-  return Promise.resolve(p).catch(async e=>{if(ROLE==='staff'&&/طرح درمان بیمار هنوز انتخاب نشده/.test((e&&e.message)||'')&&payload&&payload.id){try{const j=await api__27('get',{id:payload.id});if(j&&j.data&&j.data.pay&&j.data.pay.plater)setTimeout(()=>alternativePlansPrintSheet(fromDoc(payload.id,j.data)),350)}catch(x){}}throw e})}
+function openPlanChoiceWhenPlanMissing(action,payload,opt,next){const p=next(action,payload,opt);if(!(action==='toSurgery'||action==='sendDoc'||action==='apptSet'))return p;
+  return Promise.resolve(p).catch(async e=>{if(ROLE==='staff'&&/طرح درمان بیمار هنوز انتخاب نشده/.test((e&&e.message)||'')&&payload&&payload.id){try{const j=await next('get',{id:payload.id});if(j&&j.data&&j.data.pay&&j.data.pay.plater)setTimeout(()=>alternativePlansPrintSheet(fromDoc(payload.id,j.data)),350)}catch(x){}}throw e})}
 
 /* the archived plans travel with the record */
 function fromDoc__2(id,d){const r=fromDoc__1.apply(this,arguments);try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:secFrom(p.s)}))})}catch(e){}return r}

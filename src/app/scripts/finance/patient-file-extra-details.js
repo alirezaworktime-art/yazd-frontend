@@ -55,27 +55,22 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   if (t.id === 'm54SgSave' && SURG) { const x = m54Read('m54s_', M54_SF), imp = {}; document.querySelectorAll('#m54SgSh [data-m54t]').forEach(r => { const v = {}; r.querySelectorAll('[data-m54i]').forEach(i => { if (i.value.trim()) v[i.dataset.m54i] = i.value.trim() }); if (Object.keys(v).length) imp[r.dataset.m54t] = v }); if (Object.keys(imp).length) x.imp = imp;
     M54.sx = Object.keys(x).length ? { id: SURG.id, x } : null; m54Hide('m54SgSh'); const b = $('m54SgB'); if (b) b.textContent = M54.sx ? 'ثبت تکمیلی جراحی ✓' : 'ثبت تکمیلی جراحی'; return } }, true);});
 /* reception form + surgery day */
-var __fl_m54Mounts_1=false;
-function mountExtraDetailsButtonsBase() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
-  const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
-/* mountExtraDetailsButtons layer 1 (was core/m54c-extra-fields-m54a-not.js) */
-function mountExtraDetailsButtons() {if(!__fl_m54Mounts_1)return mountExtraDetailsButtonsBase.apply(this,arguments); try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
-/* the m54a mountExtraDetailsButtons (core/m54c redeclares it in a later script): the one this load-time call ran before */{ const m = mountExtraDetailsButtonsBase; __onReady(()=>{m();}); }
-function applyRole__2() { const r = applyRole__1.apply(this, arguments); mountExtraDetailsButtons(); return r }
+/* the extra fields are not used any more (owner): their buttons and sheets are taken away wherever they are still on the page */
+function mountExtraDetailsButtons() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
 
 function openSurg__12() { const r = openSurg__11.apply(this, arguments); try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
   setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r }
 
-/* api: extras after queueAdd / surgSave; result of a follow-up call */
+/* a follow-up call asks for its result; the answer refreshes a file the server opened again */
 function askFollowUpCallResult(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];
   const s = fxSheet('m54AskSh', `<h3>نتیجه‌ی ${esc((TLBL[tk.kind] || [''])[0])} · ${esc(tk.name || '')}</h3><div class="chips" id="m54AskC">${O.map(o => `<button type="button" class="chip" data-m54r="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><label class="f" style="margin-top:8px">توضیح<input id="m54AskN" maxlength="200"></label><div class="msg" id="m54AskM"></div><div class="btns"><button type="button" class="btn" id="m54AskOk">ثبت</button><button type="button" class="btn ghost" id="m54AskNo">انصراف</button></div>`);
   s.onclick = ev => { const c = ev.target.closest('[data-m54r]'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); return } if (ev.target.closest('#m54AskNo')) { s.hidden = true; res(null); return }
     if (ev.target.closest('#m54AskOk')) { const R = [...s.querySelectorAll('[data-m54r][aria-pressed="true"]')].map(x => x.dataset.m54r), n = $('m54AskN').value.trim(); if (!R.length) { const m = $('m54AskM'); m.className = 'msg err'; m.textContent = 'نتیجه را انتخاب کنید.'; return } s.hidden = true; res('نتیجه: ' + R.join('، ') + (n ? ' — ' + n : '')) } } }) }
-async function api__49(action, payload, opt) {
+async function askFollowUpResultAndSyncFile(action, payload, opt, next) {
   if (action === 'taskDone' && payload && payload.id && !payload.undo && !payload.note && !payload.how && typeof TASKS !== 'undefined') { const tk = (TASKS || []).find(x => x.id === payload.id); if (tk && !tk.done && ['numb', 'week', 'pweek'].includes(tk.kind)) { const n = await askFollowUpCallResult(tk); if (!n) throw new Error('ثبت نشد؛ نتیجه‌ی تماس انتخاب نشد.'); payload = Object.assign({}, payload, { note: n }) } }
-  const r = await api__48.call(this, action, payload, opt);
-  /* audit2 #26: the server opened this closed file again (new appointment, referral, lab order, prosthesis session, problem or task) */
+  const r = await next(action, payload, opt);
+  /* the server opened this closed file again (new appointment, referral, lab order, prosthesis session, problem or task) */
   try { if (r && r.m54re) { const D = M54.c[r.m54re]; if (D) D.c = null; if (PF && PF.id === r.m54re) m54Card() } } catch (e) { }
-  try { if (action === 'queueAdd' && M54.pend && payload && payload.id && r && r.ok !== false) { const x = M54.pend; M54.pend = null; const b = $('m54Rc'); if (b) b.textContent = 'مشخصات تکمیلی…'; api__48('m54Pat', { id: payload.id, op: 'set', x, by: (($('rc_asst') || {}).value || '') }).catch(e2 => toast('مشخصات تکمیلی ذخیره نشد: ' + e2.message, 1)) }
-    if (action === 'surgSave' && M54.sx && payload && payload.id === M54.sx.id && r && r.ok !== false && r.n) { const x = M54.sx.x; M54.sx = null; api__48('m54Surg', { id: payload.id, n: r.n, x, by: (payload.session || {}).by || '' }).catch(e2 => toast('ثبت تکمیلی جراحی ذخیره نشد: ' + e2.message, 1)) } } catch (e) { }
+  try { if (action === 'queueAdd' && M54.pend && payload && payload.id && r && r.ok !== false) { const x = M54.pend; M54.pend = null; const b = $('m54Rc'); if (b) b.textContent = 'مشخصات تکمیلی…'; next('m54Pat', { id: payload.id, op: 'set', x, by: (($('rc_asst') || {}).value || '') }).catch(e2 => toast('مشخصات تکمیلی ذخیره نشد: ' + e2.message, 1)) }
+    if (action === 'surgSave' && M54.sx && payload && payload.id === M54.sx.id && r && r.ok !== false && r.n) { const x = M54.sx.x; M54.sx = null; next('m54Surg', { id: payload.id, n: r.n, x, by: (payload.session || {}).by || '' }).catch(e2 => toast('ثبت تکمیلی جراحی ذخیره نشد: ' + e2.message, 1)) } } catch (e) { }
   return r }

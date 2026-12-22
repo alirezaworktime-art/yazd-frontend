@@ -2,9 +2,12 @@
 let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
-/* applyRole: base + archive/ui.js (tiles) + ux6 (ui/ux6-duplicate-unused-options-removed.js: «no user name» class). Still wrapped later by m42 and m54a. */
-function applyRole__0(){document.body.dataset.role=ROLE||'';try{$('attBtn').hidden=!ROLE||!CF_ON}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(ROLE)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!CF_ON));$('undBtn').hidden=true;$('whoami').textContent=ROLE?(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:''):'';$('qTitle').textContent=ROLE==='consultant'?'کارتابل مشاور':ROLE==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار';
-  try{renderTiles()}catch(e){}markNoUserBodyClass()}
+/* the page for the current role: tabs, title, tiles, then the parts that depend on the account */
+function applyRole(){document.body.dataset.role=ROLE||'';try{$('attBtn').hidden=!ROLE||!CF_ON}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(ROLE)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!CF_ON));$('undBtn').hidden=true;$('whoami').textContent=ROLE?(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:''):'';$('qTitle').textContent=ROLE==='consultant'?'کارتابل مشاور':ROLE==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار';
+  try{renderTiles()}catch(e){}markNoUserBodyClass();
+  try{swShow()}catch(e){}
+  mountExtraDetailsButtons();
+  try{if(RCM_BR[ROLE])on_receptionMoneyRequests()}catch(e){}}
 
 /* home: base + archive/ui.js (open the role's tile) + surgery/queue.js («صف من» tile first);
    the two tile parts run after every branch of the base. */
@@ -29,7 +32,10 @@ const TLBL={book:['نوبت جراحی','بیمار طرح را پذیرفته؛
 let TDV='',TDT=0;const tDay=(d)=>{try{if(!d){const n=Date.now();if(n-TDT<1000)return TDV;TDT=n;return TDV=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(n))}return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}catch(e){return new Date().toISOString().slice(0,10)}};
 const dDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5);
 function dueLbl(due){const n=dDiff(due,tDay());const j=jalali(new Date(due+'T12:00:00Z')).slash;return n===0?'امروز':n===1?'فردا':n<0?`${fa(-n)} روز گذشته (${j})`:`${j} (${fa(n)} روز دیگر)`}
-function renderTasks__0(){if(ROLE!=='staff')return;try{renderSetl()}catch(e){}const today=tDay();const one=(t,uc)=>{const L=t.kind==='uncover'&&!t.done&&t.note==='تعیین انکاوری'?['تعیین انکاوری','ایمپلنت با کاور بسته شده ولی نوبت آنکاوری زده نشده؛ با جراح هماهنگ کنید و نوبت آنکاوری بدهید.']:t.kind==='book'&&t.info==='reimp'?['کاشت دوباره‌ی ایمپلنت'+(/^کاشت دوباره — /.test(t.note||'')&&!t.done?' — '+String(t.note).slice(14):''),'ایمپلنت شکست‌خورده؛ برای کاشت دوباره نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='tnd'?['جراحی امروز انجام نشد','بیمار «جراحی امروز» داشت ولی جراحی نشد؛ تماس بگیرید و نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='cont'?['ادامه‌ی جراحی','جراحی این بیمار ناتمام مانده؛ برای جلسه‌ی بعد نوبت بدهید.']:t.kind==='book'&&dDiff(today,t.due)>30?['بیش از ۳۰ روز نوبت جراحی نگرفته','تماس بگیرید؛ یا نوبت بدهید یا انصرافش را ثبت کنید.']:((t.kind==='payok'?[TLBL.payok[0]+' · '+(FX3SL[t.info]||''),TLBL.payok[1]]:t.kind==='collect'&&t.info?[TLBL.collect[0],'دلیل ادامه‌ی درمان: '+t.info+' — مانده را وصول کنید.']:TLBL[t.kind]||[t.kind,''])),n=dDiff(t.due,today),late=!t.done&&n<0;
+function renderTasks(){renderReceptionTaskLists();decorateChequeAmountItems();labelChangedPlanTasks();
+  try{addBtns()}catch(e){console.error('m46a',e)}
+  try{m50Gen()}catch(e){console.error('m50a gen',e)}}
+function renderReceptionTaskLists(){if(ROLE!=='staff')return;try{renderSetl()}catch(e){}const today=tDay();const one=(t,uc)=>{const L=t.kind==='uncover'&&!t.done&&t.note==='تعیین انکاوری'?['تعیین انکاوری','ایمپلنت با کاور بسته شده ولی نوبت آنکاوری زده نشده؛ با جراح هماهنگ کنید و نوبت آنکاوری بدهید.']:t.kind==='book'&&t.info==='reimp'?['کاشت دوباره‌ی ایمپلنت'+(/^کاشت دوباره — /.test(t.note||'')&&!t.done?' — '+String(t.note).slice(14):''),'ایمپلنت شکست‌خورده؛ برای کاشت دوباره نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='tnd'?['جراحی امروز انجام نشد','بیمار «جراحی امروز» داشت ولی جراحی نشد؛ تماس بگیرید و نوبت جراحی بدهید.']:t.kind==='book'&&t.info==='cont'?['ادامه‌ی جراحی','جراحی این بیمار ناتمام مانده؛ برای جلسه‌ی بعد نوبت بدهید.']:t.kind==='book'&&dDiff(today,t.due)>30?['بیش از ۳۰ روز نوبت جراحی نگرفته','تماس بگیرید؛ یا نوبت بدهید یا انصرافش را ثبت کنید.']:((t.kind==='payok'?[TLBL.payok[0]+' · '+(FX3SL[t.info]||''),TLBL.payok[1]]:t.kind==='collect'&&t.info?[TLBL.collect[0],'دلیل ادامه‌ی درمان: '+t.info+' — مانده را وصول کنید.']:TLBL[t.kind]||[t.kind,''])),n=dDiff(t.due,today),late=!t.done&&n<0;
     return `<div class="item task kg-${TGRP[t.kind]||'fl'}${t.done?' done':''}${late?' late':''}${t.kind==='book'&&t.info==='cont'?' cont':''}"><div class="row1"><div><div class="nm">${esc(t.name||'')}</div><div class="meta">${esc(L[0])}${['fol1','fol4'].includes(t.kind)&&/^سایر/.test(t.info||'')?' — <b>'+esc(t.info)+'</b>':''}${uc&&t.info&&t.kind==='uncover'?' — '+esc(t.info.split(',').map(k=>toothTxt([k])).join('، ')):''}</div><div class="meta">${t.done?'انجام شد':esc(L[1])}</div>${!t.done&&t.fx4w?`<div class="meta">${planChangedWaitBadge(t)}</div>`:''}${!t.done&&t.m54cl?'<div class="meta">پرونده بسته است؛ این کار مالی باز می‌ماند.</div>':''}</div>
       <span class="pill ${t.done?'done':late?'settle':n===0?'wait':''}">${dueLbl(t.due)}</span></div>
       <div class="acts">${t.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(t.phone))}">تماس ${esc(faD(t.phone))}</a>`:''}${!t.done&&(t.kind==='fol1'||t.kind==='fol4'||t.kind==='fol3')?`<button class="btn sm" data-undto="back" data-uid="${esc(t.plan)}" type="button">پذیرفت؛ نوبت جراحی</button><button class="btn sm ghost" data-undto="lost" data-uid="${esc(t.plan)}" type="button">انصراف قطعی</button>`:''}${!t.done&&t.kind==='book'&&t.owe>0&&ROLE==='staff'?`<b class="late pl9owe">پرداخت پارت جراحی کامل نیست: ${fa(t.owe)} تومان مانده</b><button class="btn sm main" type="button" data-p4rest="${esc(t.plan||'')}">تعیین تکلیف مالی</button>`:''}${!t.done&&ROLE==='staff'&&(t.oweL||[]).length?`<span class="owel pl9owe">${t.oweL.map(l=>`<span class="owel1">${esc(l.t)}: <b class="td2n">${fa(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span>`:''}${!t.done&&ROLE==='staff'&&t.cred>0?`<b class="pl9owe td2ow c">بستانکار ${fa(t.cred)} تومان</b>`:''}${!t.done&&t.kind==='book'&&t.info!=='cont'&&t.info!=='reimp'?`<button class="btn sm ghost" data-booklost="${esc(t.plan)}" data-tid="${esc(t.id)}" type="button">انصراف داد؛ بایگانی</button>`:''}${!t.done&&t.kind==='pcall'?pr2CallBtns(t):''}${!t.done&&ROLE==='staff'&&['numb','week','pweek','afup'].includes(t.kind)?`<button class="btn sm ghost" data-bk1v="${esc(t.id)}" type="button">نوبت ویزیت</button>`:''}${!t.done&&['uncover','recall','labready','suture','book','reno','impr','pfail','repair','aexam'].includes(t.kind)&&CF_ON?`<button class="btn sm" data-tbook="${esc(t.id)}" type="button">تعیین نوبت</button>`:''}${!t.done&&t.kind==='payok'&&ROLE==='staff'?`<button class="btn sm main" type="button" data-fx4allow="${esc(t.plan||'')}" data-fx4step="${esc(t.info||'')}">تأیید ادامه با ثبت دلیل</button>`:''}${!t.done&&ROLE==='staff'?`<button data-ux6plan="1" class="btn sm ghost" data-todoc="${esc(t.plan||'')}" data-tdn="${esc(t.name||'')}" data-tdp="${esc(t.phone||'')}" type="button">طرح درمان دوباره</button>`:''}${t.done?(t.note==='انصراف؛ نوبت نگرفت'?`<button class="btn sm ghost" data-bkundo="${esc(t.plan)}" type="button">برگرداندن انصراف</button>`:t.note==='انصراف قطعی'?'':`<button class="btn sm ghost" data-tundo="${esc(t.id)}" type="button">برگرداندن</button>`):t.kind==='pcall'?'':`<button class="btn sm" data-tdone="${esc(t.id)}" type="button">انجام شد</button>`}${moreMenu((t.phone&&waLink(t.phone)?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(t.phone,msgFor(t.kind,t.name))}">واتس‌اپ</a><a class="btn sm ghost" href="${smsLink(t.phone,msgFor(t.kind,t.name))}">پیامک</a>`:'')+`<button class="btn sm ghost" data-file="${esc(t.plan)}" data-fname="${esc(t.name||'')}" type="button">پرونده</button>`+(!t.done?settleMenuItem(t.plan):''))}</div></div>`};/* td2 #11 (owner, 2026-12-17): «تعیین تکلیف مالی» in «بیشتر» of every booking card (the same sheet as the main button) */
@@ -42,7 +48,18 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.tdall){TASK_DONE[t.dataset.tdall]=true;renderTasks();return}
   if(t.dataset.booklost){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='انصراف ثبت شود؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف داد؛ بایگانی'}},4000);return}t.disabled=true;try{await api('bookLost',{id:t.dataset.booklost,by:$('rc_asst').value||''});toast('انصراف ثبت شد.');pollQ(true)}catch(err){toast(err.message);t.disabled=false}return}
   if(t.dataset.tdone||t.dataset.tundo){t.disabled=true;try{await api('taskDone',{id:t.dataset.tdone||t.dataset.tundo,undo:!!t.dataset.tundo,by:$('rc_asst').value||''});const x=TASKS.find(v=>v.id===(t.dataset.tdone||t.dataset.tundo));if(x)x.done=t.dataset.tdone?1:0;renderTasks();pollQ(true)}catch(err){toast(err.message)}finally{t.disabled=false}}});
-function applyQueue__0(j){if(!j||j.same||!j.items)return;if(Array.isArray(j.settle))QSET=j.settle;if(Array.isArray(j.intake)){QINT=j.intake;try{renderIntake()}catch(e){}}if(j.tasks){TASKS=j.tasks;try{renderTasks()}catch(e){}}if(ROLE==='staff'&&!listLoaded&&CF_ON&&Date.now()-(window._llAt||0)>60000){window._llAt=Date.now();loadList().catch(()=>{})}if(j.chq)QCHQ=j.chq;if(j.rfd)QRFD=j.rfd;if(j.past)QPAST=j.past;if(j.pidle)QPIDLE=j.pidle;if(j.labNeed)QLABN=j.labNeed;if(j.prosDec)QPDEC=j.prosDec;if(j.labLate)QLAB=j.labLate;if(j.und)QUND=j.und;if(j.appts)QAPPT=j.appts;QV=j.ver;try{localStorage.setItem('implantQ:'+ROLE,JSON.stringify({ver:j.ver,items:j.items}))}catch(e){}const prev=QSEEN;QITEMS=j.items;
+/* one answer of the live queue. An «unchanged» poll rebuilds nothing (at most once a minute) but the marks on the cards still run. */
+function applyQueue(j){
+  readChequeAlarms(j);readReceptionBalances(j);readChequeDiscrepancies(j);
+  if(!isRepeatedUnchangedPoll(j)){
+    readMissingLabOrders(j);readNextFileNumber(j);readTodayProsthesisSessions(j);readProsthesisReferrals(j);
+    applyQueueData(j);
+    refreshProsthesisReferralViews();
+    try{f6RenderStaff();f6RenderSurg()}catch(e){}}
+  decorateChequeAmountItems();
+  try{if(ROLE==='surgery')load_surgeryDaySessionList(false)}catch(e){}
+  try{rcmBadgeSoon()}catch(e){}}
+function applyQueueData(j){if(!j||j.same||!j.items)return;if(Array.isArray(j.settle))QSET=j.settle;if(Array.isArray(j.intake)){QINT=j.intake;try{renderIntake()}catch(e){}}if(j.tasks){TASKS=j.tasks;try{renderTasks()}catch(e){}}if(ROLE==='staff'&&!listLoaded&&CF_ON&&Date.now()-(window._llAt||0)>60000){window._llAt=Date.now();loadList().catch(()=>{})}if(j.chq)QCHQ=j.chq;if(j.rfd)QRFD=j.rfd;if(j.past)QPAST=j.past;if(j.pidle)QPIDLE=j.pidle;if(j.labNeed)QLABN=j.labNeed;if(j.prosDec)QPDEC=j.prosDec;if(j.labLate)QLAB=j.labLate;if(j.und)QUND=j.und;if(j.appts)QAPPT=j.appts;QV=j.ver;try{localStorage.setItem('implantQ:'+ROLE,JSON.stringify({ver:j.ver,items:j.items}))}catch(e){}const prev=QSEEN;QITEMS=j.items;
   const fresh=prev?QITEMS.filter(x=>x.queue===NEWQ[ROLE]&&!prev.has(x.id)).map(x=>x.id):[];
   QSEEN=new Set(QITEMS.map(x=>x.id));
   if(NEWQ[ROLE]&&fresh.length){beep();fresh.forEach(id=>FRESH.add(id));setTimeout(()=>{fresh.forEach(id=>FRESH.delete(id));renderQ()},15000)}
@@ -52,7 +69,7 @@ const FRESH=new Set();
 function setLive(ok){['qLive','rLive'].forEach(id=>{const el=$(id);el.classList.toggle('off',!ok);el.textContent=ok?'زنده':'اتصال قطع است؛ دوباره تلاش می‌شود…'})}
 const qTime=iso=>{try{return new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const QLBL={waiting:['wait','منتظر پزشک'],reviewing:['rev','نزد پزشک'],consult:['wait','منتظر مشاور'],consulting:['rev','نزد مشاور'],done:['done','ثبت شد'],surgery:['surg','در جراحی'],surgdone:['done','جراحی انجام شد'],surgpart:['surg','جراحی ناتمام'],undecided:['wait','تصمیم نگرفته'],lost:['fail','انصراف داد']};
-function waitPill__0(x){const q=x.queue;if(!((q==='waiting'&&ROLE!=='consultant')||(q==='consult'&&ROLE==='consultant')))return '';const at=q==='consult'?(x.consultAt||x.queuedAt):x.queuedAt;if(!at)return '';const m=Math.max(0,Math.round((Date.now()-Date.parse(at))/60000));return `<span class="wt${m>=40?' w2':m>=20?' w1':''}">⏱ ${m<1?'همین الان':m<60?fa(m)+' دقیقه':m<1440?fa(Math.floor(m/60))+' ساعت'+(m%60?' و '+fa(m%60)+' دقیقه':''):fa(Math.floor(m/1440))+' روز'}</span>`}
+function waitPill(x){const q=x.queue==='reviewing'?'waiting':x.queue;/* «نزد پزشک» still counts as waiting */if(!((q==='waiting'&&ROLE!=='consultant')||(q==='consult'&&ROLE==='consultant')))return '';const at=q==='consult'?(x.consultAt||x.queuedAt):x.queuedAt;if(!at)return '';const m=Math.max(0,Math.round((Date.now()-Date.parse(at))/60000));return `<span class="wt${m>=40?' w2':m>=20?' w1':''}">⏱ ${m<1?'همین الان':m<60?fa(m)+' دقیقه':m<1440?fa(Math.floor(m/60))+' ساعت'+(m%60?' و '+fa(m%60)+' دقیقه':''):fa(Math.floor(m/1440))+' روز'}</span>`}
 
 setInterval(()=>{try{if((ROLE==='doctor'||ROLE==='consultant')&&!$('viewQueue').hidden&&!document.hidden)renderQ()}catch(e){}},60000);
 function qPill(x){if(ROLE==='consultant'&&x.settle==='pending'){const d=x.surg&&((x.surg.diff||0)-(x.surg.settledDiff||0))||0;return `<span class="pill settle">تسویه اختلاف ${d>0?'+':'−'}${fa(Math.abs(d))}</span>`}
@@ -69,9 +86,8 @@ function renderSurgQ(){const now=QITEMS.filter(x=>x.queue==='surgery'),wait=QITE
   $('qWaitW').hidden=!wait.length;const q=toEn($('qS').value.trim()).toLowerCase();
   const rows=wait.filter(x=>!q||String(x.name||'').toLowerCase().includes(q)||toEn(x.nid||'').includes(q)||toEn(x.phone||'').includes(q)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
   $('qWait').innerHTML=rows.length?rows.slice(0,q?60:30).map(x=>card(x,null,true)).join('')+(rows.length>(q?60:30)?`<p class="note">${fa(rows.length-(q?60:30))} بیمار دیگر؛ برای پیدا کردن، نام را جستجو کنید.</p>`:''):'<div class="empty">بیماری با این مشخصات پیدا نشد.</div>'}
-/* renderQ: base + archive/ui.js (tiles, reception / surgery side cards) + surgery/queue.js («صف من» home tile); both added parts run after
-   every branch of the base (the surgery and «a:» branches used to return early). finance/save-every-cheque-needs-amount.js still wraps it (window.renderQ). */
-function renderQ__0(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();renderRecepAppts()}catch(e){console.error(e)}
+/* the tiles, the side cards and «صف من» run after every branch above them */
+function renderQ(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();renderRecepAppts()}catch(e){console.error(e)}
   if(ROLE==='surgery'){const b=$('qBadge'),w=QITEMS.filter(x=>x.queue==='surgery').length;b.hidden=!w;b.textContent=fa(w);renderSurgQ();document.title=(w?`(${fa(w)}) `:'')+'کارتابل جراحی · طرح درمان ایمپلنت'}else{
   $('qWaitW').hidden=true;
   const active=QITEMS.filter(x=>x.queue!=='done'&&!SENDING.has(x.id));
@@ -93,7 +109,8 @@ function renderQ__0(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts
       <div class="meta">${qMeta(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${qPill(x)}</div>
       ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button>${(x.qdOk!==undefined?x.qdOk:x.status==='queued'&&!x.back)?`<button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:['confirmed','modified'].includes(x.status)?`<div class="acts">${moreMenu(settleMenuItem(x.id))}</div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}}
   try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgeryTodayAppointments();tileEmpty()}catch(e){console.error(e)}
-  try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}}
+  try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}
+  decorateChequeAmountItems()}
 
 let RQF='all';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rqf]');if(!t)return;RQF=t.dataset.rqf;renderQ()});
@@ -101,10 +118,12 @@ const RCF=['name','nid','date','phone','age','asst','city','ref','note'];
 function fillRecep(v){const el=$('rc_asst');if(!el)return;const L=(SET.recep||[]).filter(Boolean);const cur=v!==undefined?v:el.value;
   el.innerHTML=`<option value="">${L.length?'— انتخاب پذیرنده —':'— فهرست پذیرنده‌ها در تنظیمات وارد نشده —'}</option>`+L.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')+(cur&&!L.includes(cur)?`<option selected>${esc(cur)}</option>`:'');
   if(!cur){let last='';try{last=localStorage.getItem('implantRecep')||''}catch(e){}if(L.includes(last))el.value=last}}
-/* rcReset: base + ponly (prosthesis/ponly-prosthesis-only-patients-abutment.js: clear «فقط پروتز»). Still wrapped later by pl11 and ex1. */
-function rcReset__0(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
+function rcReset(){RC_PREV=null;RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
   $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
-  const c=$('rc_ponly');if(c)c.checked=false}
+  const c=$('rc_ponly');if(c)c.checked=false;
+  try{['rc_ionly','rc_oonly'].forEach(id=>{if($(id))$(id).checked=false})}catch(e){}
+  try{syncMarketerReferral()}catch(e){}
+  try{lockType(false);mgRows(false)}catch(e){}}
 
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
 /* sendToDoctor: base + ux6 (ui/ux6-duplicate-unused-options-removed.js: open the reception tile first) + ux8 (ui/ux8-error-prevention-confirm-irreversible.js:
@@ -124,20 +143,19 @@ async function sendToDoctor(pid,name,phone){try{if(ROLE==='staff'&&!RC_EDIT&&(((
   $('rcTitle').textContent=RC_REOPEN?'ارسال دوباره به کارتابل پزشک':'ارسال به کارتابل پزشک';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=false;
   $('rcMsg').className='msg';$('rcMsg').textContent=note;$('rcSheet').hidden=false}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-todoc]');if(!t)return;e.preventDefault();e.stopPropagation();sdOpen(t.dataset.todoc,t.dataset.tdn,t.dataset.tdp)},true);
-/* rcEdit: base + ponly («فقط پروتز») + pl11 (finance/pl11-reception-beside-part-surgery.js: «فقط ایمپلنت» / «سایر») + pk3 (plan/pk3-notes-date-author-recipient.js:
-   notes panel); the three added parts also run when the patient is not in the queue */
-function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
+/* the parts after the first block (treatment type, notes panel, marketer) also run when the patient is not in the queue */
+function rcEdit(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
   $('rcTitle').textContent='ویرایش بیمار در صف';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;$('rcMsg').textContent='';$('rcSheet').hidden=false}
   {const x=QITEMS.find(v=>v.id===id),c=$('rc_ponly');if(c)c.checked=!!(x&&x.pOnly)}
   try { const x = QITEMS.find(v => v.id === id) || {}; if ($('rc_ionly')) $('rc_ionly').checked = !!x.iOnly; if ($('rc_oonly')) $('rc_oonly').checked = !!x.oOnly } catch (e) { }
-  try{const m=$('rcMsg');const old=document.querySelector('#rcSheet .pk3n');if(old)old.remove();if(m&&RC_EDIT===id){m.insertAdjacentHTML('beforebegin',stageNotesPanelHtml(id,'reg',{name:($('rc_name')||{}).value||''}));fillStageNotesPanel(document.querySelector('#rcSheet .pk3n'))}}catch(e){}}
+  try{const m=$('rcMsg');const old=document.querySelector('#rcSheet .pk3n');if(old)old.remove();if(m&&RC_EDIT===id){m.insertAdjacentHTML('beforebegin',stageNotesPanelHtml(id,'reg',{name:($('rc_name')||{}).value||''}));fillStageNotesPanel(document.querySelector('#rcSheet .pk3n'))}}catch(e){}
+  try{syncMarketerReferral()}catch(e){}}
 
-/* rcEdit layer 1 (was app/scripts/reception/marketer-referral.js) */
-function rcEdit() { const o = rcEdit__0.apply(this, arguments); try { syncMarketerReferral() } catch (e) { } return o }
-
-/* rcSend: base + id1 (consultant/id1-patient-identity-cheques.js: mobile number required unless «موبایل ندارد», duplicate national id → the old file)
-   + ux5 A3 (ui/ux5-usability-round.js: an empty or odd-looking admission asks first); run order: id1, ux5, base */
-async function rcSend__0(t){{
+/* order: the manager's own save, the marketer's name, the mobile number (required unless «موبایل ندارد»), a patient already recorded, an empty or
+   odd-looking admission, then the save */
+async function rcSend(t){if(MG_receptionEditPatientInfo()&&RC_EDIT)return saveReceptionEditAsManager(t);
+  if(marketerNameIsMissing())return;
+  {
   const m = $('rcMsg'), ph = toEn(($('rc_phone') || {}).value || '').replace(/\D/g, ''), np = $('rc_nophone') && $('rc_nophone').checked;
   if (!np && !ID1_PH.test(ph)) { m.className = 'msg err'; m.textContent = 'شماره موبایل بیمار را وارد کنید (۰۹ و ۹ رقم)؛ اگر موبایل ندارد، «موبایل ندارد» را بزنید.'; try { $('rc_phone').focus() } catch (e) { } return }
   /* rcp1 (owner 2026-12-10): a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes */

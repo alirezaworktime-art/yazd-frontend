@@ -1,12 +1,12 @@
 /* ---- fix7a: patient journey (reception «بیمار رفت», consultant «برگشت به پزشک طرح درمان», nameless booking, surgery-booking warnings) ---- */
 async function askPatientNameForAppointment(id,msg){const v=await uxAsk({title:'نام بیمار',msg:msg||'این بیمار نام ندارد. برای گرفتن نوبت، نام بیمار لازم است؛ نام در پرونده هم ثبت می‌شود.',fields:[{k:'name',l:'نام و نام خانوادگی بیمار',req:true}],ok:'ثبت نام در پرونده'});
   if(!v||!v.name)return '';const j=await api('fx7aName',{id,name:v.name});toast('نام بیمار در پرونده ثبت شد.');return (j&&j.name)||v.name}
-async function api__8(action,payload={},opt={}){
-  try{return await api__7(action,payload,opt)}catch(e){const s=(e&&e.message)||'';
+async function answerAppointmentQuestions(action,payload,opt,next){
+  try{return await next(action,payload,opt)}catch(e){const s=(e&&e.message)||'';
     let m=/^NONAME\|([^|]+)\|([\s\S]*)$/.exec(s);
     if(m){const nm=await askPatientNameForAppointment(m[1],m[2]);if(!nm)throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');const p=Object.assign({},payload);if(p.appt&&typeof p.appt==='object')p.appt=Object.assign({},p.appt,{name:nm});else p.name=nm;return await api(action,p,opt)}
     m=/^FORCE\|([\s\S]*)$/.exec(s);
-    if(m){const go=await uxConfirm(m[1],'بله، نوبت ثبت شود',false,'هشدار نوبت جراحی');if(!go)throw new Error('نوبت ثبت نشد.');return await api__7(action,Object.assign({},payload,{force:1}),opt)}
+    if(m){const go=await uxConfirm(m[1],'بله، نوبت ثبت شود',false,'هشدار نوبت جراحی');if(!go)throw new Error('نوبت ثبت نشد.');return await next(action,Object.assign({},payload,{force:1}),opt)}
     throw e}}
 
 /* R8: the plan doctor sees why the consultant sent the plan back (qMeta: merged into surgery/roles-live-queue-reception.js) */

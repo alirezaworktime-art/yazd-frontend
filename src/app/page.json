@@ -491,6 +491,9 @@
    "file": "app/scripts/finance/server-api-client.js"
   },
   {
+   "file": "app/scripts/finance/api-request-steps.js"
+  },
+  {
    "file": "app/scripts/reception/firestore-backend.js"
   },
   {

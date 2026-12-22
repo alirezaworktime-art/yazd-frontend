@@ -3,13 +3,13 @@
    (2) patient file, manager: «حذف جلسه‌ی تکراری» removes the last session with a reason — fixtures back to the store, follow-ups and the surgery
        amount as before that session; payments are not touched. ---------- */
 const TD1_DUPRE = /احتمالاً دوباره ثبت می‌شود/;
-async function api(action, payload, opt) {
-  if (action !== 'surgSave' || !payload || payload.dupOk) return api__54.apply(this, arguments);
-  try { return await api__54.apply(this, arguments) } catch (e) {
+async function confirmDuplicateSurgerySession(action, payload, opt, next) {
+  if (action !== 'surgSave' || !payload || payload.dupOk) return next(action, payload, opt);
+  try { return await next(action, payload, opt) } catch (e) {
     if (!TD1_DUPRE.test((e && e.message) || '')) throw e;
     const ok = await uxConfirm((e.message || '') + ' اگر واقعاً جلسه‌ی تازه‌ای است ثبت کنید؛ اگر همان جلسه است «انصراف» را بزنید.', 'جلسه‌ی تازه است، ثبت شود', false, 'جلسه‌ی تکراری؟');
     if (!ok) throw new Error('ثبت نشد: همین جلسه امروز ثبت شده بود.');
-    return api__54.call(this, action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
+    return next(action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
 
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
 function renderFile__21() { const out = renderFile__20.apply(this, arguments); try { if (ROLE === 'manager' && PF && PF.j) { const sg = PF.j.surg || {}, S = sg.sessions || [], a = $('pfActs');

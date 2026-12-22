@@ -18,7 +18,7 @@ const pl10O3 = r => !!(r && r.pay && String(r.pay.opt) === '3');
 const pl10Pct = r => { const v = Number(toEn(String((r && r.pay && r.pay.c3) || '')).replace(/[^\d.]/g, '')); return v > 0 && v <= 100 ? v : 70 };
 const pl10Cash = (r, S, P) => Math.round((S + P) * pl10Pct(r) / 100 / 1e5) * 1e5;
 let PL10_GET = {};
-function api__16(action, payload) { const p = api__15.apply(this, arguments); if (action === 'get' && payload && payload.id) Promise.resolve(p).then(j => { try { if (j && j.data) PL10_GET[payload.id] = j } catch (e) { } }).catch(() => { }); return p }
+function rememberFetchedPlan(action, payload, opt, next) { const p = next(action, payload, opt); if (action === 'get' && payload && payload.id) Promise.resolve(p).then(j => { try { if (j && j.data) PL10_GET[payload.id] = j } catch (e) { } }).catch(() => { }); return p }
 
 const pl10Done = id => { const j = PL10_GET[id]; return !!(j && j.surg && (j.surg.sessions || []).length) };
 /* (chqFor option 3: merged into finance/fin2.js) */

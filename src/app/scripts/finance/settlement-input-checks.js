@@ -18,7 +18,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(d.stacct!==undefined&&ST){ST.acct=fin1Pick(t,'stacct');const m=$('sdMsg');if(m&&/حساب مقصد/.test(m.textContent))m.textContent='';return}
   if(d.stpos!==undefined)setTimeout(()=>{if(ST)fin1Show('stacct',ST.pos==='xfer')},0)},true);
 /* W2: deleting / bouncing a payment that a refund relies on asks first */
-async function api__10(action,payload={},opt={}){try{return await api__9(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
-  if(!(await uxConfirm(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await api__9(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
+async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
+  if(!(await uxConfirm(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
 
 /* M7: the payments-tab amount check now lives in pyAdd itself (appointments/events.js) */

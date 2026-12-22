@@ -5,7 +5,6 @@ const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'c
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 __onReady(()=>{(function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();});
-function show__7(v) { const r = show__6.apply(this, arguments); const el = $('viewM1'); if (el) el.hidden = v !== 'm1'; return r }
 
 for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { let L = _t(); const H = M1_HIDE[role];
   if (!M1.more && H.includes(TSAVE[role] || '')) M1.more = true;
@@ -13,7 +12,9 @@ for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t)
   const i = L.findIndex(t => H.includes(t.k)); const hid = L.filter(t => H.includes(t.k)); L = L.filter(t => !H.includes(t.k)); L.splice(i < 0 ? 0 : Math.min(i, L.length), 0, T);
   if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
   return L } }
-__fl_goTile_6=true; /* goTile layer 6 (folded into archive/ui.js) is live from here */
+function openFinanceOverviewTile(opt) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
+  TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
+  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); renderFinanceOverview(); loadFinanceOverview() }
 function financeOverviewPeriod() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
 /* loadFinanceOverview: base, replaced by m49a: the last request wins (an older answer that comes later is dropped) */
 let m1Seq = 0;
@@ -90,4 +91,4 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e
   if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; renderFinanceOverview(); loadFinanceOverview() } });});
 /* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
 const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];
-__fl_i2RepView_1=true; /* i2RepView layer 1 (folded into inventory/inv2-inventory-v2-receipts-supplier.js) is live from here */
+function hideDuplicateInventoryReports(B) { try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} }

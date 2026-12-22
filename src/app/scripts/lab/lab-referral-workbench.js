@@ -7,9 +7,10 @@ const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname
 try { Object.assign(L2_FKL, { ophoto: 'عکس دستورکار', pphoto: 'عکس بیمار' }) } catch (e) { }
 try { const N = { bench: 'میز کار', 'o/new': 'کار تازه', 'o/all': 'همه‌ی سفارش‌ها', 'o/renewed': 'دوباره‌کاری‌ها', 'o/active': 'سفارش‌های در جریان', 'o/done': 'سفارش‌های تمام‌شده', 'o/edited': 'سفارش‌های تغییرکرده', 'o/del': 'سفارش‌های حذف‌شده', 'o/outs': 'کارهای بیرون‌سپرده', 'd/wt': 'نوع کار', 'd/col': 'رنگ‌ها', 'd/dept': 'دپارتمان‌ها', 'd/proc': 'مسیرهای ساخت', 'd/staff': 'کارمندان', 'd/acct': 'مشتری‌ها (پزشک و کلینیک)', 'd/box': 'جعبه‌ها', 'd/plist': 'تعرفه‌ها', 'a/ledger': 'صورت‌حساب مشتری‌ها', rep: 'گزارش‌ها', set: 'تنظیمات لابراتوار', files: 'فایل‌ها' }, G = { 'سفارشات': 'سفارش‌ها', 'تعاریف': 'تنظیم‌های پایه', 'حسابداری': 'مالی' };
   L5MENU.forEach(g => { if (G[g.g]) g.g = G[g.g]; g.items.forEach(it => { if (N[it[0]]) it[1] = N[it[0]] }) }); Object.assign(L5T, N) } catch (e) { }
-function api__42(action, body) {
-  try { if (action === 'labStart' && body && body.asg === undefined) { const s = document.getElementById('m36asg'), sh = document.getElementById('l2StSh'); if (s && sh && !sh.hidden && !s.closest('[hidden]')) body.asg = s.value } } catch (e) { }
-  const p = api__41.apply(this, arguments);
+function addLabStepAssignee(action, body) {
+  try { if (action === 'labStart' && body && body.asg === undefined) { const s = document.getElementById('m36asg'), sh = document.getElementById('l2StSh'); if (s && sh && !sh.hidden && !s.closest('[hidden]')) body.asg = s.value } } catch (e) { } }
+function rememberLabStepWaitTimes(action, body, opt, next) {
+  const p = next(action, body, opt);
   if (action === 'labList' && p && p.then) p.then(j => { if (j && j.m36 && j.m36.stwt) M36.stwt = j.m36.stwt }).catch(() => { });
   return p }
 
@@ -57,7 +58,6 @@ function renderLabWorkbenchCard(r) { const x = r.x, d = x.data || {}, me = L2.me
   return `<article class="m36card${r.late || r.dueLate ? ' m36late' : ''}" data-m36card="${id}"><div class="m36hd"><div class="m36id"><b class="m36no tnum">#${l2No(x.no)}</b><div><div class="m36nm">${l6Esc(x.name)}${d.prio === 'urgent' ? ' <span class="pill bad">فوری</span>' : ''}${d.test ? ' <span class="pill wait">در حال تست</span>' : ''}</div>${(() => { try { const z = typeof labPausedProsthesisBadge === 'function' ? labPausedProsthesisBadge(d) : ''; return z ? '<div class="m23pzr">' + z + '</div>' : '' } catch (e) { return '' } })()}<div class="meta">${l6Esc(who || '—')}</div></div>
       ${T.length ? labToothCrossHtml(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => renderLabWorkbenchStep(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
-__fl_l6BenchSeg_1=true; /* labBenchViewToggle layer 1 (folded into lab/lab6-hani-parity-orders-list.js) is live from here */
 function buildLabWorkbenchHtml__4() { const R = labReferralWorkbenchRows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
   const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
   const n = k => R.filter(M36_F[k]).length;

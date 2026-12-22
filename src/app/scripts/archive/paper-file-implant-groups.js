@@ -36,6 +36,6 @@ function a6Save__10() { try { if (A6) { const G = {}; A6.lines.filter(x => x.k =
 function a6From__10() { M34A = {}; return a6From__9.apply(this, arguments) }
 
 /* every line keeps its group on the way to the server */
-function api__40(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} return api__39.apply(this, arguments) }
+function addPaperFileImplantGroups(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} }
 
 /* the side list counts sessions, not tabs */

@@ -11,7 +11,6 @@ let TYPE_REC=null;/* the file opened in the sheet: { id, data, queue } */
 /* the manager login: mobile / national id rows hidden (never shown to the manager, kept by the server) */
 const mgRows=on=>['rc_nid','rc_phone'].forEach(k=>{const c=$(k),l=c&&c.closest('label.f');if(l)l.hidden=on});
 const lockType=on=>TYPE.forEach(k=>{const c=$(k);if(c){c.disabled=on;const l=c.closest('label');if(l)l.classList.toggle('td2off',on)}});
-function rcReset(){const r=rcReset__3.apply(this,arguments);try{lockType(false);mgRows(false)}catch(e){}return r}
 
 async function td2Intake(id){try{
   const j=await api('get',{id},{timeout:12000}),d=j.data||{},h=d.h||{};
@@ -32,7 +31,7 @@ function renderFile(){const out=renderFile__22.apply(this,arguments);try{if((ROL
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-td2int]');if(!t)return;e.preventDefault();td2Intake(t.dataset.td2int)});});
 /* the manager's save: the sheet's own fields; mobile / national id are not sent (the server keeps the recorded ones) */
-async function rcSend(t){if(!(MG_receptionEditPatientInfo()&&RC_EDIT))return rcSend__1.apply(this,arguments);if(t.disabled)return;
+async function saveReceptionEditAsManager(t){if(t.disabled)return;
   const m=$('rcMsg'),p={},id=RC_EDIT;RCF.forEach(k=>{if(k!=='phone'&&k!=='nid'){const el=$('rc_'+k);p[k]=el?el.value.trim():''}});p.med=medNorm(RC_MED);
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)p[f]=c.checked?1:0});
   {const c=$('rc_mkt'),x=$('rc_mktn');if(c&&c.checked&&!(x&&x.value)){m.className='msg err';m.textContent='نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).';return}}

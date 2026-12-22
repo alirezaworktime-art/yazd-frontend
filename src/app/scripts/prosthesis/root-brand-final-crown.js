@@ -30,6 +30,6 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     t.disabled = true; try { const r = await api('prosAct', { id: PF.id, op: 'doc', doc, note: why, by: (typeof USERNAME !== 'undefined' && USERNAME) || ROLE_LBL[ROLE] }); fxClose('m22DocSh'); toast(r && r.evt ? r.evt[0] : 'واگذاری ثبت شد.'); try { if (PF && !$('pfSheet').hidden) refreshFile() } catch (z) { } try { if (!$('viewPros').hidden) loadPros() } catch (z) { } try { pollQ(true) } catch (z) { } }
     catch (x) { err(x.message || 'ثبت نشد.') } finally { t.disabled = false } } });});
 /* 4: a second open lab order for the same step asks first */
-async function api__36(action, payload = {}, opt = {}) { try { return await api__35(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
+async function confirmSecondOpenLabOrder(action, payload, opt, next) { try { return await next(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
   const ok = await uxAsk({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' }); if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');
-  return await api__35(action, Object.assign({}, payload || {}, { dup2: 1 }), opt) } }
+  return await next(action, Object.assign({}, payload || {}, { dup2: 1 }), opt) } }

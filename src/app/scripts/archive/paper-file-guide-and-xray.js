@@ -43,12 +43,14 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (t.dataset.a9k) { A9.kind = t.dataset.a9k; document.querySelectorAll('[data-a9k]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); return }
   if (t.dataset.a9px) { A9.pend.splice(Number(t.dataset.a9px), 1); const w = $('a9Xr'); if (w) w.outerHTML = archiveXrayFilesHtml(); return }
   if (t.dataset.a9v) a9View(t.dataset.a9v) }, true);});
+/* the surgical guide and the kind of scan of each line go with the save */
+function addPaperFileGuideAndScans(action, payload) {
+  if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { try { payload.arc.gd = A6.gd ? { m: A6.gd.m, v: A6.gd.v } : null; const by = {}; A6.lines.forEach(l => by[l.id] = l.scan); (payload.arc.lines || []).forEach(x => { if (by[x.id]) x.scan = by[x.id] }) } catch (e) { } } }
 /* new file: the pending radiographs go up right after the save, before the file opens */
-function api__20(action, payload) {
-  if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { try { payload.arc.gd = A6.gd ? { m: A6.gd.m, v: A6.gd.v } : null; const by = {}; A6.lines.forEach(l => by[l.id] = l.scan); (payload.arc.lines || []).forEach(x => { if (by[x.id]) x.scan = by[x.id] }) } catch (e) { } }
-  const p = api__19.apply(this, arguments);
+function uploadPaperFileRadiographs(action, payload, opt, next) {
+  const p = next(action, payload, opt);
   if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const pend = A9.pend.slice(); if (!pend.length) return p;
-    return Promise.resolve(p).then(async r => { if (r && r.ok && r.id) { for (const it of pend) { try { await api__19('fileAdd', { id: r.id, sendId: uuid(), file: it }, { timeout: 90000 }) } catch (e) { toast('عکس گرافی ارسال نشد: ' + e.message, 1) } } A9.pend = [] } return r }) }
+    return Promise.resolve(p).then(async r => { if (r && r.ok && r.id) { for (const it of pend) { try { await next('fileAdd', { id: r.id, sendId: uuid(), file: it }, { timeout: 90000 }) } catch (e) { toast('عکس گرافی ارسال نشد: ' + e.message, 1) } } A9.pend = [] } return r }) }
   return p }
 
 /* zoomable viewer: wheel / pinch to zoom, drag to pan, double-tap to reset; PDF opens in the usual sheet */

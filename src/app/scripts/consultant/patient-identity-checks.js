@@ -6,7 +6,6 @@ const ID1_PH = /^09\d{9}$/;
 function id1Hit() { try { const nid = toEn(($('rc_nid') || {}).value || '').replace(/\D/g, ''); if (!nid) return null;
   const all = [...ARCHIVE.map(d => ({ id: d.id, name: d.name, nid: d.nid, phone: d.phone, jalali: d.jalali })), ...QITEMS.filter(x => !ARCHIVE.some(a => a.id === x.id)).map(x => ({ id: x.id, name: x.name, nid: x.nid, phone: x.phone }))];
   return all.find(x => x.id !== RC_EDIT && toEn(x.nid || '').replace(/\D/g, '') === nid) || null } catch (e) { return null } }
-/* rcSend: the mobile number / duplicate national id checks are merged into surgery/roles-live-queue-reception.js */
 /* ===== cheques: a number for every cheque ===== */
 /* consultant / reception collection sheet: one number per cheque row */
 /* (pcRender: the cheque-number column — merged into finance/fin2.js) */
@@ -14,7 +13,7 @@ __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if 
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC || PC.dep) return; const R = pcRows(); if (!R.length) return; { const sel = $('pc_bank'); if (sel && sel.value) PC.bank = sel.value } const miss = R.map((x, i) => (PC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
   if (miss.length) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; const i = document.querySelector(`[data-pcno="${miss[0] - 1}"]`); if (i) i.focus(); return }
   if (!PC.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید.' } }, true);});
-function api__15(action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && PC && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (PC.nos || {})[i]) payload.pay.no = PC.nos[i] } } catch (e) { } return api__14.apply(this, arguments) }
+function addChequeNumberToPayment(action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && PC && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (PC.nos || {})[i]) payload.pay.no = PC.nos[i] } } catch (e) { } }
 
 /* file › one payment: number and bank before sending */
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pyAdd'); if (!t || !PYF || PYF.kind !== 'chq') return; try { pyRead() } catch (x) { } const m = $('pyMsg') || $('pfMsg'); if (!String(PYF.no || '').trim() || !String(PYF.bank || '').trim()) { e.stopImmediatePropagation(); e.preventDefault(); if (m) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک و بانک را بنویسید.' } const i = $(!String(PYF.no || '').trim() ? 'py_no' : 'py_bank'); if (i) i.focus() } }, true);

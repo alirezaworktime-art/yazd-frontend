@@ -9,5 +9,5 @@ function dropDeletedFileLocally(id) { id = String(id || ''); if (!id) return;
       if (k.indexOf(id) >= 0) { localStorage.removeItem(k); continue }
       if (/^implantQ:/.test(k) && v.indexOf(id) >= 0) { try { const q = JSON.parse(v); if (q && Array.isArray(q.items)) { q.items = q.items.filter(x => x && x.id !== id); localStorage.setItem(k, JSON.stringify(q)) } else localStorage.removeItem(k) } catch (e) { localStorage.removeItem(k) } } } } catch (e) { }
   try { if (typeof renderList === 'function' && !$('viewList').hidden) renderList() } catch (e) { } }
-__fl_rqCall_1=true; /* rqCall layer 1 (folded into reception/firestore-backend-fast-path-apps.js) is live from here */
+function dropFileDeletedOnServer(j) { try { if (j && j.gone && j.id) { dropDeletedFileLocally(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } }
 /* the manager's own device: drop it at once after «حذف کامل» */

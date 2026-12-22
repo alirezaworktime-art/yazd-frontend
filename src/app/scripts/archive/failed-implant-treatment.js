@@ -22,8 +22,8 @@ function a6From__9(j){const S=a6From__8.apply(this,arguments);try{const sb=((((j
 async function a6Save__9(btn,ack){try{const S=A6;if(S){S.m29due=undefined;if(S.open&&M29_SUB[S.stage]){const m=$('a6Msg'),nm=M29_SUB[S.stage],due=parseJ(S.dueJ||''),bad=t=>{m.className='msg err';m.textContent=t;const n=$('a6Due');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}};
   if(!due)return bad('تاریخ '+nm+' را درست بزنید.');if(due<tDay()&&due!==S.m29due0)return bad('تاریخ '+nm+' نمی‌تواند گذشته باشد.');S.m29due=due}}}catch(e){}return a6Save__8.apply(this,arguments)}
 
-function api__38(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){(payload.arc.lines||[]).forEach(x=>{if(x.k!=='ifail')return;const l=A6.lines.find(y=>y.id===x.id);if(l){x.rm=l.rm||'';x.price=0}});
-  if(payload.arc.open&&M29_SUB[payload.arc.stage]&&A6.m29due)payload.arc.due=A6.m29due}}catch(e){}return api__37.apply(this,arguments)}
+function addPaperFileFailedImplants(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){(payload.arc.lines||[]).forEach(x=>{if(x.k!=='ifail')return;const l=A6.lines.find(y=>y.id===x.id);if(l){x.rm=l.rm||'';x.price=0}});
+  if(payload.arc.open&&M29_SUB[payload.arc.stage]&&A6.m29due)payload.arc.due=A6.m29due}}catch(e){}}
 
 /* (3) continue a paper file from the quick search and the archive */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;

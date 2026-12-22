@@ -66,7 +66,4 @@ async function arcSave(btn){const A=fxArcRead(),m=$('fxaMsg'),err=(t,id)=>{m.cla
     toast(ed?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی جا مانده ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');arcExit();try{loadList()}catch(e){}pollQ(true);openFile(r.id,arc.name,ed?'tl':'img')}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 
-/* ttl2: the tiles strip has a display rule that beat its «hidden» attribute, so it stayed on the sign-in page after «خروج» */
-function show__5(v){const r=show__4.apply(this,arguments);document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');return r}
-
 try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}

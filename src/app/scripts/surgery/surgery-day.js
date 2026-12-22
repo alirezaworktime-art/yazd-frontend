@@ -51,13 +51,11 @@ function remainingS(planS, sessions) { let D = 0;
   const R = remainingS__0.call(this, planS, S2); try { const r = R.gbr; if (r && D) { const take = v => { const n = num(v), t = Math.min(n, D); D -= t; return n - t ? String(n - t) : '' };
       r.cnt = take(r.cnt); r.jc.U = take(r.jc.U); r.jc.L = take(r.jc.L); Object.keys(r.sel).filter(k => r.sel[k] && isTooth(k)).sort().forEach(k => { if (D > 0) { r.sel[k] = false; D-- } }) } } catch (e) { } return R }
 
-function sessionStart__0(planS,sessions){const R=remainingS(planS,sessions),need={};
+function sessionStart(planS,sessions){const R=remainingS(planS,sessions),need={};
   SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&num(r.cnt))(need[x.id]=need[x.id]||{}).B=num(r.cnt);r.jc={U:'',L:''};r.cnt=''});
+  /* GBR of the day is one total for the whole session, not per jaw */
+  try{const r=R.gbr,nd=need.gbr||{};if(r&&!td2Gt(r)){applyGbrTotals(r,gbrTotalsFromLegacy(r,null,num(nd.U)+num(nd.L)+num(nd.B),''));delete need.gbr}}catch(e){}
   return {R,need}}
-
-/* sessionStart layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
-function sessionStart() { const o = sessionStart__0.apply(this, arguments); try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
-  if (r && !td2Gt(r)) { const g = gbrTotalsFromLegacy(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); applyGbrTotals(r, g); if (o.need) delete o.need.gbr } } catch (e) { } return o }
 
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
    base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
