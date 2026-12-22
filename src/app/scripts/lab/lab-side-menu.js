@@ -23,8 +23,8 @@ function l5Nav(){let n=$('l5Nav');const v=$('viewLab');if(!v)return;if(!n){n=doc
   const sup=l5Sup(),cur=L5.sec,cnt={bench:LB.items.filter(x=>['new','recv','making','redo'].includes(x.st)).length,'o/active':LB.items.filter(x=>['recv','making'].includes(x.st)).length,'o/renewed':LB.items.filter(x=>x.st==='redo').length};
   const wide=matchMedia('(min-width:1000px)').matches,open=wide||L5.navOpen;
   document.body.classList.toggle('l5navo',!wide&&!!open);const _nb=n.querySelector('.l5navb'),_st=_nb?_nb.scrollTop:0;n.innerHTML=`<button type="button" class="l5navt" id="l5NavT" aria-expanded="${open}">☰ منوی لابراتوار <small>${esc(L5T[cur]||'')}</small></button><div class="l5navb"${open?'':' hidden'}>${L5MENU.filter(g=>!g.sup||sup).map(g=>`<div class="l5g">${g.g?`<div class="l5gh">${esc(g.g)}</div>`:''}${g.items.map(([k,l])=>`<button type="button" class="l5it" data-l5sec="${k}" aria-current="${cur===k}">${esc(l)}${cnt[k]?`<span class="l5c">${fa(cnt[k])}</span>`:''}</button>`).join('')}</div>`).join('')}</div>`;const _nb2=n.querySelector('.l5navb');if(_nb2&&_st)_nb2.scrollTop=_st}
-/* goToLabSection: base + lab6 (the ledger opens on the accounts list) */
-function goToLabSection__0(k){if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){openNewLabOrder();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
+/* the ledger opens on the accounts list; a plain employee stays on the workbench */
+function goToLabSection(k){if(plain())k='bench';if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){openNewLabOrder();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
 
 /* notices: new files and changed tooth counts */
 function showLabNewFileNotices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){try{S=JSON.parse(localStorage.getItem('l5nf')||'null')}catch(e){S=null}
@@ -33,7 +33,12 @@ function showLabNewFileNotices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){t
     if((x.nf||0)>S[x.id]&&!L5.notified[k]){L5.notified[k]=1;fresh.push(`فایل تازه برای #${l2No(x.no)} ${x.name}`)}
     if(c&&!c.seen&&!L5.notified[x.id+':c'+c.at]){L5.notified[x.id+':c'+c.at]=1;fresh.push(`تعداد دندان #${l2No(x.no)} ${x.name}: ${fa(c.from)} ← ${fa(c.to)}`)}});
   if(fresh.length){try{beep()}catch(e){}toast(fresh.slice(0,2).join(' · ')+(fresh.length>2?` (+${fa(fresh.length-2)})`:''))}}
-function labOrderChangeBadges__0(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
+/* the badges of one order: paused prosthesis, new files and changes, a note for the lab, returned order */
+function labOrderChangeBadges(x){let h=labOrderEditBadges(x);
+  try{h+=labStageNotesBadge(x)}catch(e){}
+  try{h=labPausedProsthesisBadge(x&&x.data)+h}catch(e){}
+  try{h+=labReturnedOrderBadge(x)}catch(e){}return h}
+function labOrderEditBadges(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
   return (nf>0?`<span class="l5bd">فایل تازه +${fa(nf)}</span>`:'')+(c&&!c.seen?`<span class="l5bd warn">تعداد دندان: ${fa(c.from)} ← ${fa(c.to)}</span>`:'')+((Number(d.edits)||0)>0?`<span class="l5bd soft">ویرایش‌شده</span>`:'')}
 
 function markLabOrderSeen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf&&x){L5.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(L5.seenNf))}catch(e){}}
@@ -43,17 +48,31 @@ function markLabOrderSeen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf
 async function downloadLabOrderFile(fid,b){const f=l2File(fid);if(!f)return;const o=(L2.ord&&L2.ord.order)||{};if(b)b.disabled=true;
   try{const bl=await fetchLabFileBlob(f,p=>{if(b)b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(o.no,o.name,f.name))}catch(e){alertMsg(e.message)}finally{if(b){b.disabled=false;b.textContent='دانلود'}}}
 const l5DlName=(no,pn,fn)=>[no?String(no):'',String(pn||'').replace(/[\\/:*?"<>|]/g,'').trim(),fn].filter(Boolean).join('-');
-/* main render */
-function renderLab__3(){if(ROLE!=='lab')return renderLab__2.apply(this,arguments);
+/* the lab page: the open section, then what is added to it once it is drawn (the clean-up steps also run for the other roles) */
+function renderLab(){limitEmployeeToOwnWork();
+  markLabWorkbenchOpen();
+  const drawn=renderLabSection();
+  addLabRowDetailsWhenDrawn(drawn);
+  try{renderLabPatientSearchBar();addLabTableFilters()}catch(e){}
+  return drawn}
+/* account numbers and outsourcing badges are put in the tables of the section, twice because some sections load their rows; an open picker of a redrawn list closes */
+function addLabRowDetailsWhenDrawn(drawn){closePickerOfRedrawnList();Promise.resolve(drawn).then(()=>{setTimeout(decorateLabAccountRows,60);setTimeout(decorateLabAccountRows,700);
+  setTimeout(decorateLabOutsourceButtons,40);setTimeout(decorateLabOutsourceButtons,600);closePickerOfRedrawnList();setTimeout(closePickerOfRedrawnList,300)})}
+function renderLabSection(){if(ROLE!=='lab')return;
   showLabNewFileNotices();l5Nav();const h=document.querySelector('#viewLab .qhead h2');if(h)h.textContent=L5T[L5.sec]||'سفارش‌های لابراتوار';
-  const tiles=$('tiles');document.body.dataset.l5=L5.sec==='bench'?'bench':'sec';
-  if(L5.sec==='bench'){renderLab__2.apply(this,arguments);const L=$('lbList');L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
-    if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+renderLabBench()}return}
+  document.body.dataset.l5=L5.sec==='bench'?'bench':'sec';
+  if(L5.sec==='bench'){renderLabWorkbench();return}
   try{renderTiles()}catch(e){}l4Fab();const L=$('lbList'),s=L5.sec;
+  if(s==='ev'){if(L)renderLabEventMonitor(L);return}
   if(s.startsWith('o/'))return renderLabOrdersList(L,s.slice(2));
   if(s==='d/wt'||s==='d/col'||s==='d/dept'||s==='d/proc'){L2.dseg={'d/wt':'wt','d/col':'col','d/dept':'dept','d/proc':'proc'}[s];return renderLabDefinitionsView(L)}
   if(s==='d/staff')return renderLabStaffList(L);if(s==='d/acct')return l5Accts(L);if(s==='d/box')return renderLabBoxes(L);if(s==='d/plist')return renderLabPriceLists(L);
   if(s==='a/ledger')return l5Ledger(L);if(s==='rep')return l5Report(L);if(s==='set')return renderLabSettings(L);if(s==='files')return l5Files(L)}
+/* the workbench; the plain cards of the stage are drawn first and stay when the workbench cannot be built. The field being typed in keeps its focus */
+function renderLabWorkbench(){const a=document.activeElement,L=$('lbList'),aid=a&&a.id&&L&&L.contains(a)?a.id:'',pos=aid&&a.selectionStart!=null?a.selectionStart:null;
+  renderLabStageCards();
+  try{L.innerHTML=buildLabWorkbenchHtml();
+  if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}catch(e){}}
 
 /* edit order */
 const l5FdiKey=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};

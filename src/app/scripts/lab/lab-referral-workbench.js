@@ -58,7 +58,9 @@ function renderLabWorkbenchCard(r) { const x = r.x, d = x.data || {}, me = L2.me
   return `<article class="m36card${r.late || r.dueLate ? ' m36late' : ''}" data-m36card="${id}"><div class="m36hd"><div class="m36id"><b class="m36no tnum">#${l2No(x.no)}</b><div><div class="m36nm">${l6Esc(x.name)}${d.prio === 'urgent' ? ' <span class="pill bad">فوری</span>' : ''}${d.test ? ' <span class="pill wait">در حال تست</span>' : ''}</div>${(() => { try { const z = typeof labPausedProsthesisBadge === 'function' ? labPausedProsthesisBadge(d) : ''; return z ? '<div class="m23pzr">' + z + '</div>' : '' } catch (e) { return '' } })()}<div class="meta">${l6Esc(who || '—')}</div></div>
       ${T.length ? labToothCrossHtml(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => renderLabWorkbenchStep(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
-function buildLabWorkbenchHtml__4() { const R = labReferralWorkbenchRows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
+/* the lab workbench: a plain employee sees only his own work, everybody else the referral workbench */
+function buildLabWorkbenchHtml() { return plain() ? buildEmployeeCartableHtml() : buildReferralWorkbenchHtml() }
+function buildReferralWorkbenchHtml() { const R = labReferralWorkbenchRows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
   const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
   const n = k => R.filter(M36_F[k]).length;
   if (!K.includes(M36.tile) && M36.tile !== 'all') M36.tile = '';
@@ -73,7 +75,7 @@ function buildLabWorkbenchHtml__4() { const R = labReferralWorkbenchRows(), me =
   const warn = me.id ? '' : '<div class="qwarn">با رمز مشترک لابراتوار وارد شده‌اید. هر مرحله باید به یک کارمند ارجاع شود؛ با این حساب می‌توانید به نام او شروع و پایان را ثبت کنید.</div>';
   return `<div class="m36">${head}${warn}<div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(ttl)} <span class="meta">— ${fa(P.length)} سفارش</span>${!q && tile !== 'all' && rec ? ` <button type="button" class="btn sm ghost" data-m36tile="all">نمایش همه</button>` : ''}</h3>${P.slice(0, 200).map(renderLabWorkbenchCard).join('') || '<div class="empty m36empty">موردی نیست.</div>'}</div>` }
 
-function renderLab__10() { try { const on = ROLE === 'lab' && L5.sec === 'bench'; if (on) L6.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { } return renderLab__9.apply(this, arguments) }
+function markLabWorkbenchOpen() { try { const on = ROLE === 'lab' && L5.sec === 'bench'; if (on) L6.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { } }
 
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLab() } catch (x) { } }, 300) } });});
 

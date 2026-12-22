@@ -9,7 +9,8 @@ async function load(days){if(M40_labEmployeeCartable.busy)return;M40_labEmployee
 function doneCard(x){const id=l6Esc(x.lid);let cross='';try{cross=x.teeth&&x.teeth.length?labToothCrossHtml(x.teeth):''}catch(e){}
   return `<article class="m40d"><b class="m36no tnum">#${l2No(x.no)}</b><div class="m40m"><b>${l6Esc(x.name||'')}</b><span class="meta">${l6Esc(x.dname||'')}${x.part?' ('+l6Esc(x.part)+')':''} · پایان: ${l6Esc(jDay(String(x.at||'').slice(0,10))||'—')}${x.wt?' · '+l6Esc(x.wt):''}</span></div>${cross}<span class="pill ${x.st==='done'?'ok':x.st==='cancel'||x.del?'bad':'wait'}">${x.del?'حذف‌شده':x.st==='done'?'تحویل شده':x.st==='cancel'?'لغو شده':x.st==='ready'?'آماده‌ی خروج':'در لابراتوار'}</span><button type="button" class="btn ghost" data-l4open="${id}">برگه و فایل‌ها</button></article>`}
 
-function buildLabWorkbenchHtml(){if(!plain())return buildLabWorkbenchHtml__4.apply(this,arguments);
+/* the cartable of a plain employee */
+function buildEmployeeCartableHtml(){
   const R=labReferralWorkbenchRows().filter(M36_F.mine),me=L2.me||{},A=labReferralWorkbenchRows().filter(M36_F.new),nw=!!me.nw,n={n_new:A.length,m_new:R.filter(M36_F.m_new).length,m_do:R.filter(M36_F.m_do).length,m_done:M40_labEmployeeCartable.done?M40_labEmployeeCartable.done.length:null};
   if(M40_labEmployeeCartable.done===null&&!M40_labEmployeeCartable.busy)setTimeout(()=>load(30),0);
   const tile=T_labEmployeeCartable[M40_labEmployeeCartable.tile]&&(nw||M40_labEmployeeCartable.tile!=='n_new')?M40_labEmployeeCartable.tile:(nw&&n.n_new?'n_new':n.m_new?'m_new':n.m_do?'m_do':'m_new');
@@ -28,10 +29,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.m40old){load(0);return}
   M40_labEmployeeCartable.tile=t.dataset.m40tile;M36.q='';if(M40_labEmployeeCartable.tile==='m_done')load(M40_labEmployeeCartable.days);else renderLab()});});
 /* stay on the workbench; hide what is not his */
-function goToLabSection(k){if(plain()&&k!=='bench')k='bench';return goToLabSection__0.call(this,k)}
-
-function renderLab__11(){let p=false;try{p=plain();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
-  try{if(p){const v=String((typeof LB!=='undefined'&&LB&&LB.ver)||'');if(M40_labEmployeeCartable.ver&&v!==M40_labEmployeeCartable.ver&&M40_labEmployeeCartable.done!==null&&!M40_labEmployeeCartable.busy)setTimeout(()=>load(M40_labEmployeeCartable.days),0);M40_labEmployeeCartable.ver=v}else if(M40_labEmployeeCartable.done){M40_labEmployeeCartable.done=null;M40_labEmployeeCartable.tile=''}}catch(e){}
-  return renderLab__10.apply(this,arguments)}
+function limitEmployeeToOwnWork(){let p=false;try{p=plain();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
+  try{if(p){const v=String((typeof LB!=='undefined'&&LB&&LB.ver)||'');if(M40_labEmployeeCartable.ver&&v!==M40_labEmployeeCartable.ver&&M40_labEmployeeCartable.done!==null&&!M40_labEmployeeCartable.busy)setTimeout(()=>load(M40_labEmployeeCartable.days),0);M40_labEmployeeCartable.ver=v}else if(M40_labEmployeeCartable.done){M40_labEmployeeCartable.done=null;M40_labEmployeeCartable.tile=''}}catch(e){}}
 
 window.m40={plain,state:M40_labEmployeeCartable};

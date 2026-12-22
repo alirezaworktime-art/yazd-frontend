@@ -1,11 +1,6 @@
 
 /* ---------- m23 (owner, 2026-11-13): lab ↔ prosthesis — paused-prosthesis warning on lab orders, «اصلاح» before the lab starts is an edit, past delivery date and same-day impression ask first ---------- */
 function labPausedProsthesisBadge(d){const z=d&&d.pz;if(!z)return '';return `<span class="m23pz" title="${esc(z.note||'')}">پروتز بیمار متوقف است${z.stop?' — بیمار ادامه نمی‌دهد':z.until?' · تماس دوباره '+esc(jDay(z.until)):''}</span>`}
-function labSpecs(d){return labPausedProsthesisBadge(d)+labSpecs__0.apply(this,arguments)}
-
-function labOrderChangeBadges__2(x){let h=labOrderChangeBadges__1.apply(this,arguments)||'';try{h=labPausedProsthesisBadge(x&&x.data)+h}catch(e){}return h}
-
-function buildLabWorkbenchHtml__2(){let h=buildLabWorkbenchHtml__1.apply(this,arguments);try{(LB.items||[]).forEach(x=>{const z=labPausedProsthesisBadge(x&&x.data);if(!z)return;const i=h.indexOf(`<td class="tnum"><b>${l2No(x.no)}</b>`);if(i<0)return;const e=h.indexOf('</tr>',i),j=h.indexOf('<span class="pill ',i);if(j>0&&(e<0||j<e))h=h.slice(0,j)+`<div class="m23pzr">${z}</div>`+h.slice(j)})}catch(e){}return h}
 
 let M23_E0=0;
 async function confirmLabOrderDates(action,payload,opt,next){

@@ -21,4 +21,4 @@ function renderForm__9(){const r=renderForm__8.apply(this,arguments);try{const p
 function openSurg__5(x){const r=openSurg__4.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());loadPatientRadiographFiles(x.id).then(files=>{const m2=$('sgMed');if(m2&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',radiographStripHtml(files,x.id))})}}catch(e){}return r}
 
 /* prosthesis session page */
-function renderProsthesisSession__3(){const r=renderProsthesisSession__2.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',radiographStripHtml(PF.j.files||[],PF.id))}}catch(e){}return r}
+function addRadiographsToProsthesisSession(){const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',radiographStripHtml(PF.j.files||[],PF.id))}}

@@ -12,22 +12,34 @@ async function openProsthesisSession(id,name,aid){LOF=[];await openFile(id,name,
   LO=null;renderFile();try{$('pfSheet').querySelector('.in').scrollTop=0}catch(e){}}}
   try{if(L5&&!L5.pk4){resetProsthesisSessionStep();renderFile()}}catch(e){}}
 function readProsthesisSessionForm(){if(!L5)return;const n=$('ps_note');if(n)L5.note=n.value;try{if(LO)loRead()}catch(e){}}
-function renderProsthesisSession__0(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
+/* the «کار امروز» sheet of the prosthesis doctor: the work of today and a note, then the additions of the other sections */
+function renderProsthesisSession(){if(L5&&L5.m47)fillProsthesisWorkType();
+  drawProsthesisSessionSheet();
+  runFileStep(addStageNotesToProsthesisSession);
+  runFileStep(addStepTypeToProsthesisSession);
+  runFileStep(addRadiographsToProsthesisSession);
+  runFileStep(paintProsthesisWorkForm,'m47a')}
+function drawProsthesisSessionSheet(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='کار امروز · '+name;
   const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
-  let w=`<section class="l5work"><h3>کار این جلسه</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
+  let w=`<section class="l5work"><h3>کار امروز</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;
   w+=`<label class="f full">توضیح پزشک${s.work==='other'||s.res==='redo'?' (لازم)':' (اختیاری)'}<textarea id="ps_note" rows="2">${esc(s.note||'')}</textarea></label>`;
-  if(false){if(!LO)loInit(j);let lf='';try{lf=loForm(j)}catch(e){lf=''}lf=lf.replace(/<div class="btns"><button class="btn" type="button" id="loSend">[\s\S]*?<\/div><\/div>$/,'</div>');w+=lf+'<p class="note">سفارش لابراتوار اختیاری است؛ با «ثبت جلسه بدون سفارش» پرونده به کارتابل منشی می‌رود و بعداً از پرونده سفارش ثبت می‌شود.</p>'}
-  w+=`<div class="msg" id="l5Msg"></div></section>`;
+  w+=`<p class="note m58n">در پرونده و PDF پرونده ثبت می‌شود. برای سفارش لابراتوار دکمه‌ی «سفارش لابراتوار» روی کارت بیمار را بزنید.</p><div class="msg" id="l5Msg"></div></section>`;
   $('pfBody').innerHTML=`<p class="l5ro">پرونده فقط برای دیدن است؛ مشخصات و کارهای انجام‌شده از این صفحه تغییر نمی‌کند.</p>`+buildWorkOrderSummary(j)+w;
-  const A=[];if(false)A.push(`<button class="btn main" type="button" id="l5Lab">ثبت جلسه و ارجاع به لابراتوار</button><button class="btn ghost" type="button" id="l5Save">ثبت جلسه بدون سفارش</button>`);else A.push(`<button class="btn main" type="button" id="l5Save">ثبت جلسه</button>`);
-  A.push(`<button class="btn ghost sm" type="button" id="l5Full">پرونده‌ی کامل</button><button class="btn ghost sm" id="pfClose" type="button">بستن</button>`);$('pfActs').innerHTML=A.join('')}
-
-function renderFile__1(){if(PF&&PF.sess&&L5&&PF.sess===L5){try{renderProsthesisSession()}catch(e){console.error(e);PF.sess=null;return renderFile__0.apply(this,arguments)}return}return renderFile__0.apply(this,arguments)}
+  $('pfActs').innerHTML=`<button class="btn main" type="button" id="l5Save">ثبت کار امروز</button><button class="btn ghost sm" type="button" id="l5Full">پرونده‌ی کامل</button><button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
 
 /* (openFile clears L5: finance/patient-file-timeline.js) */
-async function submitProsthesisSession__0(withLab,b){readProsthesisSessionForm();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
+/* «ثبت جلسه»; withLab = together with a lab order */
+async function submitProsthesisSession(withLab,b){
+  if(withLab&&L5&&L5.m47&&LO&&PF&&PF.sess===L5)return submitProsthesisSessionWithWorkType(b);
+  if(!checkProsthesisStepFields(withLab))return;
+  if(withLab&&LO&&LO.h9&&!checkLabWorkOrderComplete('l5Msg'))return;
+  if(withLab&&LO&&!LFOR[LO.for]){const m=$('l5Msg');if(m){m.className='msg err';m.textContent='در برگه‌ی دستورکار «ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.';m.scrollIntoView({block:'center'})}return}
+  if(warnIfVoiceRecording())return;
+  if(withLab){addVoiceFilesToOrder();if(!(await prepareSessionWorkOrder()))return}
+  return saveProsthesisSession(withLab,b)}
+async function saveProsthesisSession(withLab,b){readProsthesisSessionForm();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
   if(!s.work)return err('کار این جلسه را انتخاب کنید.');if((s.work==='rscr'||s.work==='rabt')&&!s.res)return err('نتیجه‌ی امتحان را بزنید.');if((s.work==='other'||s.res==='redo')&&!String(s.note).trim())return err('توضیح را بنویسید.');
   const p={id:PF.id,aid:s.aid,work:s.work,result:s.res,note:s.note,by:USERNAME||ROLE_LBL[ROLE]};
   if(s.work==='impr'&&LO)p.imp={meth:LO.meth,shade:LO.shade,abut:LO.abut,ret:LO.ret};

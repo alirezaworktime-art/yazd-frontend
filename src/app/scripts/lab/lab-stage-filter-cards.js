@@ -1,11 +1,6 @@
-/* ---------- lab7 (owner, 2026-11-03): 4 stage tabs removed (cards get a stage filter); fixes from the lab sweep ---------- */
+/* ---------- lab: lateness of steps, what plain staff may not do, orders still to be sent ---------- */
 var L7={stage:'all'};
-function renderLab__5(){const r=renderLab__4.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench'||L6.bv!=='cards')return r;const L=$('lbList');if(!L)return r;
-  const rows=LB.items.filter(x=>l4Act(x)&&(L7.stage==='all'||l4F(x)===L7.stage)).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  const cnt=k=>LB.items.filter(x=>l4Act(x)&&(k==='all'||l4F(x)===k)).length;
-  L.innerHTML=labBenchViewToggle()+`<div class="l7st"><label class="f">مرحله<select id="l7stage"><option value="all">همه‌ی مراحل (${fa(cnt('all'))})</option>${L4T.map(([k,l])=>`<option value="${k}"${L7.stage===k?' selected':''}>${esc(l)} (${fa(cnt(k))})</option>`).join('')}</select></label><small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></div>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}catch(e){}return r}
 
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='l7stage'){L7.stage=e.target.value;renderLab()}});
 /* W4: the lateness of a waiting step counts only its own part */
 function isLabStepLate(x,s){const f=l2Dept(s.dept).flags||{},now=Date.now(),pt=s.part||'';
   if(s.st==='pend'){const lim=(+f.acceptMin||0)*6e4+(+f.acceptDay||0)*864e5;if(!lim)return false;const prev=(x.steps||[]).filter(t=>t.idx<s.idx&&(t.part||'')===pt&&t.done_at&&!(t.grp&&t.grp===s.grp)).map(t=>t.done_at).sort().pop()||(x.data||{}).startAt||x.upd;return prev&&now-Date.parse(prev)>lim}
@@ -40,7 +35,5 @@ function f6Confirm(msg){return new Promise(res=>{const s=fxSheet('f6LabSheet',`<
 async function confirmDeliveryWithOpenLabWork(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^F6LAB\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
   if(!(await f6Confirm(m[2])))throw new Error('تحویل ثبت نشد؛ کار لابراتوار هنوز باز است.');return await next(action,Object.assign({},payload||{},{labAck:1}),opt)}}
 
-/* fix6a: the order form is pre-filled with the next piece after a test is decided (the first order after an impression is still picked by the doctor) */
-function loInit__2(j){const r=loInit__1.apply(this,arguments);try{const pr=(j&&j.pros)||{};if(LO&&!LO.for&&pr.stage==='lab'&&pr.after&&LFOR[pr.after])LO.for=pr.after}catch(e){}return r}
-
+/* the result of a test sets the purpose of the lab order: the next piece, or the same one again */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5r]');if(!t||typeof L5==='undefined'||!L5||!LO||!PF||!PF.j)return;setTimeout(()=>{try{const pr=PF.j.pros||{};let f='';if(t.dataset.l5r==='ok'){const n=pr2Next(pr2T(pr),pr.stage);f=n&&n.st==='lab'&&LFOR[n.for]?n.for:''}else if(t.dataset.l5r==='redo'&&LFOR[pr.stage])f=pr.stage;if(f&&LO.for!==f){LO.for=f;renderFile()}}catch(x){}},0)});

@@ -23,6 +23,6 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 
 /* patient file head + surgery-day meta */
-function renderFile__9(){const r=renderFile__8.apply(this,arguments);try{const h=fromDoc(PF.id,PF.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}catch(e){}return r}
+function addSurgicalGuideRow(){const h=fromDoc(PF.id,PF.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}
 
 function openSurg__4(x){const r=openSurg__3.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=surgicalGuideText(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}

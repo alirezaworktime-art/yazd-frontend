@@ -17,11 +17,14 @@ function renderLabStageCard(x){const d=x.data||{};let h=renderLabOrderCard(x);
   return l7Rec()?h:h.replace(/<button class="btn sm ghost" type="button" data-l5edit="[^"]*">ویرایش<\/button>/,'')}
 function l4Fab(){let f=$('l4Fab');if(!f){f=document.createElement('div');f.id='l4Fab';f.innerHTML='<button type="button" class="btn main" data-l4new>＋ کار جدید</button><button type="button" class="btn" data-l4find>جست‌وجو</button>';document.body.appendChild(f)}
   f.hidden=ROLE!=='lab'||$('viewLab').hidden}
-function renderLab__2(){if(ROLE!=='lab')return;if(!/^s_/.test(LB.seg)||!l4Lbl(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
+/* the orders of the chosen stage as plain cards (or «نوبت من»), with the badge, the page title and the tiles */
+function renderLabStageCards(){if(!/^s_/.test(LB.seg)||!l4Lbl(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
   const nw=LB.items.filter(x=>x.st==='new'||x.st==='redo').length,b=$('labBadge');if(b){b.hidden=!nw;b.textContent=fa(nw)}document.title=(nw?`(${fa(nw)}) `:'')+'سفارش‌های لابراتوار';
   try{renderTiles()}catch(e){}l4Fab();
   const rows=LB.items.filter(x=>l4Act(x)&&l4F(x)===k).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  $('lbList').innerHTML=`<h3 class="pf-h l4h">${esc(l4Lbl(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}
+  const L=$('lbList');L.innerHTML=`<h3 class="pf-h l4h">${esc(l4Lbl(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(renderLabStageCard).join(''):'<div class="empty">کاری در این مرحله نیست.</div>');
+  L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
+  if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+renderLabBench()}}
 
 /* «دریافت و شروع کار» in the «رزین پیچ‌شونده» tab: the short resin process is preselected */
 const L4RS=990001;
@@ -46,8 +49,10 @@ function openNewLabOrderBase(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clini
 function openNewLabOrder() { resetLabFileBoxes('l4n:'); return openNewLabOrderBase.apply(this, arguments) }
 function readNewLabOrderInputs(){if(!L4N)return;const c=$('l4cl');if(c)L4N.clinic=c.value;const q=$('l4pq');if(q)L4N.pq=q.value}
 function renderNewLabPatientMatches(){if(!L4N||!L4N.res.length)return L4N&&L4N.pq.trim().length>1?'<div class="meta">بیماری با این نام پیدا نشد.</div>':'';return L4N.res.map((p,i)=>`<button type="button" class="btn sm ghost l4pp" data-l4pick="${i}">${esc(p.name)}${p.age?' · '+esc(faD(p.age)):''}${p.doc?' · '+esc(p.doc):''}</button>`).join('')}
-/* renderNewLabOrderForm: base + lab5 (طرف حساب select) + lab8 (fillLabOrderAccountSelect: centers and doctors) + m36 (another clinic: stage beside the impression method, photo kind) */
-function renderNewLabOrderForm__0(fresh){try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
+/* the lab's own new-order form, then its file boxes and «جدا کردن دندان‌ها» */
+function renderNewLabOrderForm(fresh){drawNewLabOrderForm(fresh);try{addNewLabOrderFileBoxes()}catch(e){}try{addLabSplitTeethButton()}catch(e){}}
+/* the form itself: patient, sheet, files; «طرف حساب» (centers and doctors); for another clinic the stage beside the impression method and the photo kind */
+function drawNewLabOrderForm(fresh){try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
   form:{const body=$('l4nBody');if(!body||!L4N||!LO)break form;readNewLabOrderInputs();if(!fresh)try{readWorkOrderFields()}catch(e){}const sc=body.closest('.in'),top=sc?sc.scrollTop:0,N=L4N,H=LO.h9;
   const pat=N.mode==='site'?(N.pid?`<div class="l4pick"><b>${esc(H.name)}</b> <small class="meta">بیمار پرونده‌دار سایت</small> <button type="button" class="btn sm ghost" data-l4unpick>تغییر بیمار</button></div>`
       :`<input id="l4pq" autocomplete="off" placeholder="نام یا کد ملی بیمار را بنویسید" value="${esc(N.pq)}"><div class="l4pr" id="l4pr">${renderNewLabPatientMatches()}</div>`)
@@ -73,7 +78,6 @@ function renderNewLabOrderForm__0(fresh){try { if (L4N && LO && L4N.mode === 'ex
     if (ext) { const n = body.querySelector('.l4mode ~ small.note, .l4mode ~ .note'); const c = $('l4cl'); if (c && !body.querySelector('#m36free')) c.closest('label').insertAdjacentHTML('afterend', '<small class="note" id="m36free">هیچ خانه‌ای الزامی نیست؛ هر چه دارید پر کنید.</small>') }
   } catch (e) { console.error('m36 l4n', e) }}
 
-function renderFile__3(){const s=$('l4nSheet');if(L4N&&s&&!s.hidden){renderNewLabOrderForm();return}return renderFile__2.apply(this,arguments)}
 
 function pickNewLabOrderPatient(p){const H=LO.h9,M=p.map||{},K=Object.keys(M);L4N.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{applyWorkOrderTeeth()}catch(e){}renderNewLabOrderForm(true)}
@@ -112,9 +116,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l4m){readNewLabOrderInputs();L4N.mode=t.dataset.l4m;renderNewLabOrderForm();return}
   if(t.dataset.l4pick!==undefined){const p=L4N.res[Number(t.dataset.l4pick)];if(p)pickNewLabOrderPatient(p);return}
   if(t.hasAttribute('data-l4unpick')){L4N.pid='';L4N.res=[];L4N.pq='';LO.h9.name='';LO.h9.age='';LO.h9.base=[];LO.h9.pon=[];renderNewLabOrderForm(true);return}});
-/* the prosthesis doctor must pick the stage */
-function loInit__1(){const r=loInit__0.apply(this,arguments);try{if(LO)LO.for=''}catch(e){}return r}
 
-async function loSend__6(t){if(LO&&!LFOR[LO.for]){const m=$('loMsg');if(m){m.className='msg err';m.textContent='«ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.'}return}return loSend__5.apply(this,arguments)}
-
-async function submitProsthesisSession__3(withLab,b){if(withLab&&LO&&!LFOR[LO.for]){const m=$('l5Msg');if(m){m.className='msg err';m.textContent='در برگه‌ی دستورکار «ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.';m.scrollIntoView({block:'center'})}return}return submitProsthesisSession__2.apply(this,arguments)}

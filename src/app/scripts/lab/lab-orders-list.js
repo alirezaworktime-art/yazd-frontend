@@ -15,7 +15,7 @@ function labPerToothBrandHtml(H){const b=(H.base||[]).filter(l6IsT);if(b.length<
   return `<div class="h6tb"><label class="chk"><input type="checkbox" id="h6TbOn"${H.tbOn?' checked':''}> برند جدا برای هر دندان</label><div class="h6tbl" id="h6Tbl"${H.tbOn?'':' hidden'}>${b.map(k=>`<label><span dir="ltr">${l6Fdi(k)}</span><input data-h6tb="${k}" list="h6Brands" value="${l6Esc(H.tb[k]||'')}" placeholder="برند"></label>`).join('')}</div><datalist id="h6Brands">${l6BrandList().map(x=>`<option value="${l6Esc(x)}">`).join('')}</datalist></div>`}
 function labOrderExtraData(H){const o={tbrand:{},txt:String((H&&H.txt)||'').trim()};if(!H)return o;const b=(H.base||[]).filter(l6IsT);
   if(H.tbOn&&b.length>1)b.forEach(k=>{const v=String((H.tb||{})[k]||'').trim();if(v)o.tbrand[k]=v});return o}
-function workOrderSheetHtml__2(j){let h=workOrderSheetHtml__1.apply(this,arguments);const H=LO&&LO.h9;if(!H)return h;
+function addTypedNotesAndToothBrands(h,H){
   h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',labPerToothBrandHtml(H)+'<div class="h9notes')}
 
@@ -62,7 +62,8 @@ function labOrderFiltersHtml(F){const D=L2.defs||{},O=L6.opts||{},A=((L5.boot||{
 function readLabOrderFilters(F){const v=id=>(($(id)||{}).value||'').trim();F.accts=l6MsVal('l6fa');F.docs=l6MsVal('l6fd');F.wts=l6MsVal('l6fw');F.colors=l6MsVal('l6fc');F.staff=l6MsVal('l6fs');F.dept=v('l6fdep');F.from=parseJ(v('l6ff'))||'';F.to=parseJ(v('l6ft'))||'';F.dm=v('l6fdm');
   F.lfrom=parseJ(v('l6flf'))||'';F.lto=parseJ(v('l6flt'))||'';F.name=v('l6fn');F.q=v('l6fq');F.no=toEn(v('l6fno'));F.box=toEn(v('l6fbox'));F.file=toEn(v('l6ffile'));F.stat=v('l6fst');
   F.n=['accts','docs','wts','colors','staff'].reduce((s,k)=>s+(F[k].length?1:0),0)+['dept','from','to','lfrom','lto','name','q','no','box','file','stat'].reduce((s,k)=>s+(F[k]?1:0),0)}
-async function renderLabOrdersList__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0};await loadLabBootData().catch(()=>{});try{await l2Defs()}catch(e){}await loadLabFilterOptions();
+async function renderLabOrdersList(L,view){if(view==='outs')return renderLabOutsourcedList(L);if(view==='renewed')return renderRenewedLabOrders(L);
+  const F=L5.list[view]=L5.list[view]||{page:0};await loadLabBootData().catch(()=>{});try{await l2Defs()}catch(e){}await loadLabFilterOptions();
   L.innerHTML=labOrderFiltersHtml(F)+'<div id="l5ol"><div class="empty">در حال بارگذاری…</div></div>';
   const run=async more=>{readLabOrderFilters(F);if(!more)F.page=0;const my=F.seq=(F.seq||0)+1,box=$('l5ol');
     try{const j=await api('lab5',{op:'list',view,q:F.q,accts:F.accts,docs:F.docs,wts:F.wts,colors:F.colors,staff:F.staff,dept:F.dept,from:F.from,to:F.to,dm:F.dm,lfrom:F.lfrom,lto:F.lto,name:F.name,no:F.no,box:F.box,file:F.file,stat:F.stat,page:F.page});

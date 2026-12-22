@@ -22,12 +22,10 @@ const m54Read = (pre, F) => { const x = {}; F.forEach(f => { if (f[0] === 'h') r
 const m54Hide = id => { const s = $(id); if (s) s.hidden = true };
 /* patient file */
 async function loadPatientExtraDetails(id, force) { if (!force && M54.c[id]) return M54.c[id]; try { const j = await api('m54Pat', { id, op: 'get' }, { prio: 'bg', timeout: 12000 }); M54.c[id] = { p: j.p || {}, s: j.s || {}, c: j.c || null } } catch (e) { M54.c[id] = M54.c[id] || { p: {}, s: {}, c: null } } return M54.c[id] }
-/* m54Card: m54a's card, replaced by m54c (core/m54c-extra-fields-m54a-not.js): only the «بستن پرونده» banner and the close / open button */
+/* only the «بستن پرونده» banner and the close / open button */
 function m54Card() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) return; const D = M54.c[PF.id]; const old = $('m54Card'); if (old) old.remove(); if (!D) return;
   const c = D.c; if (!c && !m54Can()) return;
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
-function renderFile__19() { const r = renderFile__18.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r }
-
 
 /* audit2 #10: before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
 const m54T = n => fa(n) + ' تومان';

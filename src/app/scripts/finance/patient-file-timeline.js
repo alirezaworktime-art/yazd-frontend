@@ -1,26 +1,47 @@
 /* ---------- patient file (timeline) ---------- */
 let PF=null;
-/* openFile: base + bdrop (a half-written lab order of this file comes back) + psess (no prosthesis session stays open) + ux6 (opening on «pay» opens the payments).
-   The base runs as an inner async step that is awaited, as bdrop awaited it. up2, pk3, m54a and m58b follow below as layers 1-4. */
-async function openFile__0(id,name,tab,lab){if(tab==='pay'&&id)UX6.pay[id]=Object.assign({},UX6.pay[id],{open:true});L5=null;
-  const r=await (async()=>{EVF='all';if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';sh.hidden=false;
-  try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};pfHistLoad();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}})();
+/* opens the file sheet: a fresh start for the lab order, the stage notes and the picked scans; the file and its «بستن پرونده» state load side by side */
+function openFile(id,name,tab,lab){M58L='';PK3.tag={st:'',t:[]};PK3.filt='';UP2.sel.clear();
+  const opened=loadPatientFile(id,name,tab,lab);
+  if(id)loadPatientExtraDetails(id,true).then(()=>{if(PF&&PF.id===id)m54Card()});
+  return opened}
+/* opening on «pay» opens the payments; no prosthesis session stays open; a half-written lab order of this file comes back */
+async function loadPatientFile(id,name,tab,lab){if(tab==='pay'&&id)UX6.pay[id]=Object.assign({},UX6.pay[id],{open:true});L5=null;
+  EVF='all';if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';sh.hidden=false;
+  try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};pfHistLoad();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
   const d=BD.lo.get(id);
-  if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}return r}
+  if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}}
 
-/* openFile layer 1 (was app/scripts/lab/file-upload.js) */
-function openFile__1() { UP2.sel.clear(); return openFile__0.apply(this, arguments) }
+/* the file sheet: its content, then the additions of the other sections; an addition that fails never stops the next one */
+function renderFile(){drawPatientFileContent();
+  runFileStep(fxAfterFile,'fx1');
+  runFileStep(addTreatmentCycleLinks);
+  runFileStep(addFileRadiographButton);
+  runFileStep(showPaperFileNotes);
+  runFileStep(mountPatientScanBox);
+  runFileStep(addSurgicalGuideRow);
+  runFileStep(addDeleteFileButton);
+  runFileStep(showDrugTrackingCode);
+  runFileStep(addTreatmentPlanStep,'m42b tl');
+  runFileStep(addSurgerySessionEditButton,'m43b btn');
+  runFileStep(showImplantsByBrand,'m43g');
+  runFileStep(showSutureOfSessions);
+  runFileStep(showPlanBrand);
+  runFileStep(showOtherServicesOfSessions);
+  runFileStep(renderFileGeneralAnesthesiaBadge,'m48a file');
+  runFileStep(m54Card,'m54a');
+  runFileStep(showChequeAlarmOfFile);
+  runFileStep(addDeleteDuplicateSessionButton,'td1 drop btn');
+  runFileStep(td1HlCard,'td1 hl');
+  runFileStep(addEditPatientInfoButton,'td2 intake btn')}
+function runFileStep(step,tag){try{step()}catch(e){if(tag)console.error(tag,e)}}
+/* what the sheet shows: the lab's new-order form when it is open, else the prosthesis session, else the patient file (also when the session cannot be drawn) */
+function drawPatientFileContent(){const s=$('l4nSheet');if(L4N&&s&&!s.hidden){renderNewLabOrderForm();return}
+  stopVoiceRecordingWhenOrderClosed();
+  if(PF&&PF.sess&&L5&&PF.sess===L5)try{renderProsthesisSession();return}catch(e){console.error(e);PF.sess=null}
+  renderPatientFileBody()}
 
-/* openFile layer 2 (was app/scripts/plan/stage-notes.js) */
-async function openFile__2(){PK3.tag={st:'',t:[]};PK3.filt='';return openFile__1.apply(this,arguments)}
-
-/* openFile layer 3 (was app/scripts/finance/patient-file-extra-details.js) */
-function openFile__3(id) { const r = openFile__2.apply(this, arguments); try { if (id) loadPatientExtraDetails(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
-
-/* openFile layer 4 (was app/scripts/lab/lab-order-from-prosthesis-card.js) */
-function openFile(){M58L='';return openFile__3.apply(this,arguments)}
-
-function renderFile__0(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
+function renderPatientFileBody(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(faD(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(faD(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(faD(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}

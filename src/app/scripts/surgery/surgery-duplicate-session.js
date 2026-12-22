@@ -12,9 +12,9 @@ async function confirmDuplicateSurgerySession(action, payload, opt, next) {
     return next(action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
 
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
-function renderFile__21() { const out = renderFile__20.apply(this, arguments); try { if (ROLE === 'manager' && PF && PF.j) { const sg = PF.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
+function addDeleteDuplicateSessionButton() { if (ROLE === 'manager' && PF && PF.j) { const sg = PF.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
   if (S.length >= 2 && !sg.arc && a && !a.querySelector('[data-td1drop]')) { const f = a.querySelector('[data-m43bfix]') || a.querySelector('#pfClose'), h = `<button class="btn sm ghost danger" type="button" data-td1drop="${esc(PF.id)}" data-n="${S.length}">حذف جلسه‌ی تکراری</button>`;
-    if (f) f.insertAdjacentHTML(f.id === 'pfClose' ? 'beforebegin' : 'afterend', h); else a.insertAdjacentHTML('beforeend', h) } } } catch (e) { console.error('td1 drop btn', e) } return out }
+    if (f) f.insertAdjacentHTML(f.id === 'pfClose' ? 'beforebegin' : 'afterend', h); else a.insertAdjacentHTML('beforeend', h) } } }
 
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-td1drop]'); if (!t || t.disabled) return; e.preventDefault();
   const id = t.dataset.td1drop, n = Number(t.dataset.n) || 0, S = ((PF && PF.j && PF.j.surg) || {}).sessions || [], L = S[n - 1] || {}, P = S[n - 2] || {};

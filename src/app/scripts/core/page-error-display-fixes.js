@@ -3,7 +3,6 @@
 /* (1) alertMsg: the red toast outside the patient form is now part of the single definition in pdf/confirm-flow.js */
 /* (2) is in ensurePos, finance/pos-which-card-reader-received.js */
 /* (3) the searchable dropdown stayed open after its tab was redrawn (live refresh or another tab); picking from it then did nothing and threw */
-const m28SS=()=>{try{if(L8.ss&&(!L8.ss.sel.isConnected||!L8.ss.b.isConnected))closeSearchablePicker()}catch(e){}};
-function renderLab__9(){const r=renderLab__8.apply(this,arguments);try{m28SS();Promise.resolve(r).then(()=>{m28SS();setTimeout(m28SS,300)})}catch(e){}return r}
+function closePickerOfRedrawnList(){try{if(L8.ss&&(!L8.ss.sel.isConnected||!L8.ss.b.isConnected))closeSearchablePicker()}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',e=>{try{if(L8.ss&&e.target.closest&&e.target.closest('#l8ssP')&&!L8.ss.sel.isConnected){e.preventDefault();e.stopPropagation();closeSearchablePicker()}}catch(x){}},true);});

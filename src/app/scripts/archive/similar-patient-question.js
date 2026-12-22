@@ -9,9 +9,8 @@ const m33LogLine = x => { const I = x.info || {}, t = new Date(Date.parse(x.at) 
   const w = []; if (I.closed) w.push(fa(I.closed) + ' ردیف در روز صندوق بسته‌شده'); if (I.locked) w.push(fa(I.locked) + ' ردیف در دوره‌ی بسته‌شده‌ی حسابداری');
   return `<div class="m33lg"><b>${esc(jDay(t.slice(0, 10)))} ساعت ${esc(faD(t.slice(11, 16)))}</b> · ${x.file ? 'پرونده ' + esc(faD(x.file)) : 'بدون شماره پرونده'}${x.ini ? ' (' + esc(x.ini) + ')' : ''} · حذف با ${esc(x.by || 'مدیر')}${x.user || I.late ? '' : ' (ورود مشترک)'} · ${m.length ? esc(m.join('، ')) : 'بدون ردیف مالی'}${w.length ? ' · <span class="m33lw">' + esc(w.join('، ')) + '</span>' : ''}</div>` };
 const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e) { return '' } };
-function renderFile__10() { const r = renderFile__9.apply(this, arguments);
-  try { if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } } catch (e) {}
-  return r }
+function addDeleteFileButton() {
+  if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } }
 
 async function deleteArchivePatientBase(id, btn) {
   if (btn) btn.disabled = true;
