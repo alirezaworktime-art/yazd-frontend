@@ -18,9 +18,16 @@ function stopPoll(){if(QTIMER)clearInterval(QTIMER);QTIMER=null;if(FS_ON)fsStopL
 let LAST_ACT=Date.now(),LAST_POLL=0;['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,()=>{const idle=Date.now()-LAST_ACT>QIDLE;LAST_ACT=Date.now();if(idle)pollQ(false)},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ROLE)pollQ(false)});
 const QIDLE=15*60*1000;
-async function pollQ(force){if(ROLE==='inventory'||ROLE==='lab'||ROLE==='accountant')return;if(!ROLE||QBUSY)return;if(!force){if(document.hidden)return;if(Date.now()-LAST_ACT>QIDLE&&Date.now()-LAST_POLL<30000)return}LAST_POLL=Date.now();if(FS_ON&&FS_UNSUB.length){fsRebuild(ROLE);return}QBUSY=true;
-  try{const j=await api('queue',{ver:force?'':QV,qh:force?'':QH},{prio:'poll'});if(j&&j.qh)QH=j.qh;setLive(true);applyQueue(j);if(j&&j.sv&&SV&&j.sv!==SV){SV=j.sv;api('ping',{},{prio:'bg'}).then(p=>{if(p.settings)applySettings(p.settings)}).catch(()=>{})}if(j&&j.sv)SV=j.sv}
+/* QH = the hash of the content on the screen (set in applyQueue with it): when a change elsewhere left it as it is, the server answers «same» with the new version.
+   A forced poll clears it, so also when it meets a running one the next change brings the full answer. */
+async function pollQ(force){if(ROLE==='inventory'||ROLE==='lab'||ROLE==='accountant')return;if(force)QH='';if(!ROLE||QBUSY)return;if(!force){if(document.hidden)return;if(Date.now()-LAST_ACT>QIDLE&&Date.now()-LAST_POLL<30000)return}LAST_POLL=Date.now();if(FS_ON&&FS_UNSUB.length){fsRebuild(ROLE);return}QBUSY=true;
+  try{const j=await api('queue',{ver:force?'':QV,qhash:QV?QH:''},{prio:'poll'});setLive(true);applyQueue(j);if(j&&j.same&&j.qh&&j.qh===QH&&j.ver!==QV)queueSameContent(j.ver);if(j&&j.sv&&SV&&j.sv!==SV){SV=j.sv;api('ping',{},{prio:'bg'}).then(p=>{if(p.settings)applySettings(p.settings)}).catch(()=>{})}if(j&&j.sv)SV=j.sv}
   catch(e){if(e.message!=='aborted')setLive(false)}finally{QBUSY=false}}
+/* a new version with the same content: nothing to apply; only what is not in the answer follows — the booked-visits list, the archive list that is still
+   missing, and once a minute the waiting times and late visits (they move with the clock) */
+let QDRAWN=0;
+function queueSameContent(ver){QV=ver;loadMissingArchive();if(Date.now()-QDRAWN>=60000){QDRAWN=Date.now();renderQ()}else if(ROLE==='staff'&&TILE==='bkd')bkdLoad()}
+function loadMissingArchive(){if(ROLE==='staff'&&!listLoaded&&CF_ON&&Date.now()-(window._llAt||0)>60000){window._llAt=Date.now();loadList().catch(()=>{})}}
 const NEWQ={doctor:'waiting',consultant:'consult',surgery:'surgery'};
 let SV='';
 let TASKS=[],TASK_ALL={fu:false,fp:false,uc:false,nb:false,lr:false,bo:false};
@@ -40,7 +47,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.tdall){TASK_DONE[t.dataset.tdall]=true;renderTasks();return}
   if(t.dataset.booklost){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='انصراف ثبت شود؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف داد؛ بایگانی'}},4000);return}t.disabled=true;try{await api('bookLost',{id:t.dataset.booklost,by:$('rc_asst').value||''});toast('انصراف ثبت شد.');pollQ(true)}catch(err){toast(err.message);t.disabled=false}return}
   if(t.dataset.tdone||t.dataset.tundo){t.disabled=true;try{await api('taskDone',{id:t.dataset.tdone||t.dataset.tundo,undo:!!t.dataset.tundo,by:$('rc_asst').value||''});const x=TASKS.find(v=>v.id===(t.dataset.tdone||t.dataset.tundo));if(x)x.done=t.dataset.tdone?1:0;renderTasks();pollQ(true)}catch(err){toast(err.message)}finally{t.disabled=false}}});
-function applyQueue(j){if(!j||j.same||!j.items)return;if(Array.isArray(j.settle))QSET=j.settle;if(Array.isArray(j.intake)){QINT=j.intake;try{renderIntake()}catch(e){}}if(j.tasks){TASKS=j.tasks;try{renderTasks()}catch(e){}}if(ROLE==='staff'&&!listLoaded&&CF_ON&&Date.now()-(window._llAt||0)>60000){window._llAt=Date.now();loadList().catch(()=>{})}if(j.chq)QCHQ=j.chq;if(j.rfd)QRFD=j.rfd;if(j.past)QPAST=j.past;if(j.pidle)QPIDLE=j.pidle;if(j.labNeed)QLABN=j.labNeed;if(j.prosDec)QPDEC=j.prosDec;if(j.labLate)QLAB=j.labLate;if(j.und)QUND=j.und;if(j.appts)QAPPT=j.appts;QV=j.ver;try{localStorage.setItem('implantQ:'+ROLE,JSON.stringify({ver:j.ver,items:j.items}))}catch(e){}const prev=QSEEN;QITEMS=j.items;
+function applyQueue(j){if(!j||j.same||!j.items)return;if(Array.isArray(j.settle))QSET=j.settle;if(Array.isArray(j.intake)){QINT=j.intake;try{renderIntake()}catch(e){}}if(j.tasks){TASKS=j.tasks;try{renderTasks()}catch(e){}}loadMissingArchive();if(j.chq)QCHQ=j.chq;if(j.rfd)QRFD=j.rfd;if(j.past)QPAST=j.past;if(j.pidle)QPIDLE=j.pidle;if(j.labNeed)QLABN=j.labNeed;if(j.prosDec)QPDEC=j.prosDec;if(j.labLate)QLAB=j.labLate;if(j.und)QUND=j.und;if(j.appts)QAPPT=j.appts;QV=j.ver;QH=j.qh||'';QDRAWN=Date.now();try{localStorage.setItem('implantQ:'+ROLE,JSON.stringify({ver:j.ver,items:j.items}))}catch(e){}const prev=QSEEN;QITEMS=j.items;
   const fresh=prev?QITEMS.filter(x=>x.queue===NEWQ[ROLE]&&!prev.has(x.id)).map(x=>x.id):[];
   QSEEN=new Set(QITEMS.map(x=>x.id));
   if(NEWQ[ROLE]&&fresh.length){beep();fresh.forEach(id=>FRESH.add(id));setTimeout(()=>{fresh.forEach(id=>FRESH.delete(id));renderQ()},15000)}

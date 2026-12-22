@@ -106,9 +106,9 @@ async function fsRebuild(role){const my=++FS_RB;const metas=[].concat(...Object.
 function gasCall(body){return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{try{ok(JSON.parse(r))}catch(e){no(new Error('پاسخ سرور قابل خواندن نبود.'))}}).withFailureHandler(e=>no(new Error('اتصال به سرور برقرار نشد: '+(e&&e.message||e)))).api(body))}
 /* One request at a time. Two requests in flight at once stall each other for 10–30 s on the clinic's
    connection, so every call goes through this queue: user actions first, background sends next, polls last.
-   A user action aborts a running poll; a stalled request is cut off and retried instead of waiting. */
+   A user action aborts a running poll, so a slow poll may take its time: cut off early it is asked for again and the screen never moves; a stalled request is cut off and retried instead of waiting. */
 const RQ={list:[],cur:null};
-const RQ_OPT=CF_ON?{user:{timeout:6000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:4000,tries:1}}:{user:{timeout:7000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:6000,tries:1}};
+const RQ_OPT=CF_ON?{user:{timeout:6000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:12000,tries:1}}:{user:{timeout:7000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:6000,tries:1}};
 function rqPump(){if(RQ.cur||!RQ.list.length)return;RQ.list.sort((a,b)=>a.rank-b.rank);const job=RQ.list.shift();RQ.cur=job;
   rqRun(job).then(job.ok,job.no).finally(()=>{RQ.cur=null;rqPump()})}
 async function rqRun(job){const o=Object.assign({},RQ_OPT[job.prio],job.opt||{});let last;
