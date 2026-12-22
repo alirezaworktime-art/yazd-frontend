@@ -1,3 +1,4 @@
+const M50_RT = 'ارجاع به پزشک دیگر';
 /* ---------- m48a (owner, 2026-11-18) — page only:
    (1) money boxes get thousands separators while typing (also when a digit is edited in the middle); «نقد دریافتی امروز», the payment amount and the cheque amounts of
        «تعیین تکلیف مالی» also show the amount in words (میلیون / هزار) under the box;
@@ -31,8 +32,6 @@ function mountGeneralAnesthesiaCard(){try{const old=$('m48Gen'),ob=$('m48GenB');
   const on=!!F.h.gen,ro=!canEditGeneralAnesthesia(),h=`<section class="card" id="m48Gen"><h2>مشاوره‌ی عمومی <span class="tag">دندانپزشک عمومی</span></h2><label class="chk full"><input type="checkbox" id="m48GenC"${on?' checked':''}${ro?' disabled':''}> ${M48_GT}</label><p class="note">با زدن این گزینه، مشاور و پذیرش می‌بینند که باید برای بیمار وقت ویزیت با دندانپزشک عمومی گذاشته شود.</p><label class="f"${on?'':' hidden'}>برای چه کاری؟ (اختیاری)<input id="m48GenN" maxlength="200" value="${esc(F.h.genN||'')}" placeholder="مثلاً ترمیم، عصب‌کشی، جرم‌گیری"${ro?' disabled':''}></label></section>`;
   const tc=$('q5Card')||$('totalsCard');if(old)old.outerHTML=h;else if(tc)tc.insertAdjacentHTML('beforebegin',h);
   const sn=$('staffNote');if(on){const t=`<div class="m48genb" id="m48GenB">⚠ ${M48_GT}${ROLE==='consultant'?'<small>به پذیرش بگویید وقت ویزیت با دندانپزشک عمومی بدهد.</small>':''}<small class="m48gn">${esc(F.h.genN||'')}</small></div>`;if(ob)ob.outerHTML=t;else if(sn)sn.insertAdjacentHTML('afterend',t)}else if(ob)ob.remove()}}catch(e){console.error('m48a gen',e)}
-  /* m50b (3): M50_RT comes from finance/m50b.js (a later script); until that script has run this part does nothing (silently), as before */
-  try { M50_RT } catch (e) { return }
   try { const card = $('m48Gen'), ob = $('m50RdB'); if (!card || !F || !F.h) { if (ob) ob.remove(); return }
   const on = !!F.h.rdoc, ro = !canEditGeneralAnesthesia(); const h2 = card.querySelector('h2'); if (h2 && h2.firstChild && h2.firstChild.nodeType === 3) h2.firstChild.textContent = 'مشاوره‌ی عمومی و ارجاع ';
   if (!card.querySelector('#m50RdC')) card.insertAdjacentHTML('beforeend', `<label class="chk full" style="margin-top:10px"><input type="checkbox" id="m50RdC"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${M50_RT}</label><label class="f"${on ? '' : ' hidden'}>به کدام پزشک؟<input id="m50RdN" maxlength="80" value="${esc(F.h.rdocN || '')}" placeholder="نام پزشک را بنویسید"${ro ? ' disabled' : ''}></label>`);

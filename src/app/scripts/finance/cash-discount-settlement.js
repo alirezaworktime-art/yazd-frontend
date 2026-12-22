@@ -29,7 +29,7 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
     try { delete PL10_GET[id] } catch (x) { } const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})); if (PF && PF.id === id && !$('pfSheet').hidden) refreshFile(); pollQ(true) }
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 /* (3) */
-const M50_RT = 'ارجاع به پزشک دیگر';
+/* M50_RT is in consultant/money-input-and-notes.js, before its first use */
 /* mountGeneralAnesthesiaCard: the «ارجاع به پزشک دیگر» part is in its single definition (consultant/m48a-page-only.js) */
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'm50RdC' || !F || !F.h || !canEditGeneralAnesthesia()) return; if (t.checked) F.h.rdoc = 1; else { delete F.h.rdoc; delete F.h.rdocN } touch(); mountGeneralAnesthesiaCard(); if (t.checked) setTimeout(() => { try { $('m50RdN').focus() } catch (x) { } }, 30) });
 document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'm50RdN' || !F || !F.h || !canEditGeneralAnesthesia()) return; F.h.rdocN = t.value.slice(0, 80); touch(); const s = document.querySelector('#m50RdB .m50rn'); if (s) s.textContent = F.h.rdocN });});
