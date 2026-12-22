@@ -1,6 +1,6 @@
 
 /* ---------- arc12: re-implant (paper files) picks tooth + brand + diameter + length in the same window as «پایه ایمپلنت»; price stays typed by the clinic ---------- */
-function a6Line__5(l){let h=a6Line__4.apply(this,arguments);if(!l||l.k!=='reimp')return h;try{
+function showReimplantBrands(h,l){if(!l||l.k!=='reimp')return h;try{
   h=h.replace(/<label class="f">برند<input data-a6f="b"[^>]*><\/label>/,'');
   h=h.replace(/<div class="a6dl">[\s\S]*?<\/span><\/div>/,'');
   const miss=arbMiss(l);
@@ -11,7 +11,7 @@ function a6Line__5(l){let h=a6Line__4.apply(this,arguments);if(!l||l.k!=='reimp'
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(!(d.a6t||d.arbt))return;const l=a6L(d.l);if(!l||l.k!=='reimp')return;e.preventDefault();e.stopImmediatePropagation();arbOpen(l,d.a6t||d.arbt)},true);});
 /* save: every re-implanted tooth needs brand and size */
-async function a6Save__5(btn){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='reimp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='ایمپلنت مجدد: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return a6Save__4.apply(this,arguments)}
+function reimplantBrandsChosen(){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='reimp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='ایمپلنت مجدد: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return false}}}catch(e){}return true}
 
 /* each tooth keeps its own brand on the way to the server */
 function api__24(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{if(x.k!=='reimp')return;const l=A6.lines.find(y=>y.id===x.id);if(!l)return;

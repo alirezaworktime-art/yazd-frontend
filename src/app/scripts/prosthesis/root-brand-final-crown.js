@@ -10,7 +10,7 @@ const m22NoRedo = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجد
 /* 2: paper file — «تحویل مجدد روکش نهایی» among «مراحل پروتز», «بستن هیلینگ مجدد» beside «بستن هیلینگ» */
 try { if (!A13_TN.deliv2) { const i = A13_TY.findIndex(x => x[0] === 'deliv'); A13_TY.splice(i < 0 ? A13_TY.length : i + 1, 0, ['deliv2', M22_D2]); A13_TN.deliv2 = M22_D2; A13_TEETH.deliv2 = 1 } } catch (e) { }
 try { if (!A6C.heal2) { const i = A6CAT.findIndex(x => x.k === 'heal'), e = { k: 'heal2', t: 'بستن هیلینگ مجدد', s: i >= 0 ? A6CAT[i].s : 'R', m: 'n', p: () => 0 }; A6CAT.splice(i < 0 ? A6CAT.length : i + 1, 0, e); A6C.heal2 = e } } catch (e) { }
-function a6Line__12(l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') l.redo = false } catch (e) { } let h = a6Line__11.apply(this, arguments); try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h }
+function showRepeatedDeliveryAndHealing(h, l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h }
 
 /* 3: hand the prosthesis over to another doctor */
 const m22Doc = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };

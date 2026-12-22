@@ -1,8 +1,8 @@
 /* ux7: one suture field for the paper file */
 const SUTOF=S=>(S&&S.lines||[]).map(l=>l.sut).find(Boolean)||'';
-function a6From__1(){const r=a6From__0.apply(this,arguments);try{r.sut=SUTOF(r)}catch(e){}return r}
+function readOneSuture(S){try{S.sut=SUTOF(S)}catch(e){}}
 
-function a6Save__1(){try{if(A6)A6.lines.forEach(l=>{l.sut=A6.sut||''})}catch(e){}return a6Save__0.apply(this,arguments)}
+function copySutureToAllLines(){try{if(A6)A6.lines.forEach(l=>{l.sut=A6.sut||''})}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-a6sutf]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();const v=t.dataset.a6sutf;A6.sut=A6.sut===v?'':v;A6.lines.forEach(l=>{l.sut=A6.sut});A6.dirty=true;
   t.closest('.chips').querySelectorAll('[data-a6sutf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a6sutf===A6.sut)))},true);});

@@ -13,16 +13,16 @@ const arbGroups=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]|
 const arbAmt=l=>{if(typeof overdentureImplantsAmount==='function'){const v=overdentureImplantsAmount(l);if(v!=null)return v}if(!l||l.k!=='imp')return num(l&&l.n)*num(l&&l.price);let s=0;const G=arbGroups(l),fp=l.fp!=null&&l.fp!==''?num(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?arbPr(l,g):0)),0);return s};/* m2: «فیل اولیه» tariff */
 const arbMiss=l=>(l.teeth||[]).filter(t=>{const m=(l.imp||{})[t]||{};return !m.b||!m.d||!m.l});
 /* opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
-function a6From__2(){const S=a6From__1.apply(this,arguments);try{const out=[],by={};
+function joinImplantSessions(S){try{const out=[],by={};
   S.lines.forEach(l=>{if(l.k!=='imp'){out.push(l);return}l.imp=l.imp||{};(l.teeth||[]).forEach(t=>{const m=l.imp[t]=l.imp[t]||{};if(!m.b&&l.b)m.b=l.b});
     const key=String(l.id).replace(/-(ir|ko|it|sw|rt)$/,'')+'|'+[l.day,l.doc,l.sut||'',+l.ri||0].join('|'),G=arbGroups(l),gs=Object.keys(G).filter(Boolean);
     let base=by[key];if(!base){base=Object.assign({},l,{id:String(l.id).replace(/-(ir|ko|it|sw|rt)$/,''),teeth:[],imp:{},gp:{}});by[key]=base;out.push(base)}
     (l.teeth||[]).forEach(t=>{if(!base.teeth.includes(t)){base.teeth.push(t);base.imp[t]=l.imp[t]}});
     if(gs.length===1)base.gp[gs[0]]=num(l.price);base.n=base.teeth.length});
-  S.lines=out}catch(e){}return S}
+  S.lines=out}catch(e){}}
 
 /* the implant session: per-tooth brand/size chips and one tariff box per brand group */
-function a6Line__1(l){let h=a6Line__0.apply(this,arguments);if(l.k!=='imp')return h;try{
+function showImplantBrandsAndTariffs(h,l){if(l.k!=='imp')return h;try{
   h=h.replace(/<label class="f">برند<input data-a6f="b"[^>]*><\/label>/,'');
   h=h.replace(/<div class="a6dl">[\s\S]*?<\/span><\/div>/,'');
   const miss=arbMiss(l),G=arbGroups(l),money=a6Money0();
@@ -78,7 +78,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
-async function a6Save__2(btn){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return a6Save__1.apply(this,arguments)}
+function implantBrandsChosen(){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return false}}}catch(e){}return true}
 
 function api__13(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];
   for(const x of payload.arc.lines||[]){const l=x.k==='imp'&&A6.lines.find(y=>y.id===x.id);if(!l){out.push(x);continue}

@@ -20,28 +20,19 @@ function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2
     if (only === 'p' || !p.teeth || !p.teeth.length) { if (c) S.lines = S.lines.filter(l => l !== c); continue }
     if (!c) { c = { id: m2Cid(p), k: 'imp', ax: p.id, ri: 0, txt: '', b: '' }; S.lines.push(c) }
     Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, fp: p.fp, n: p.teeth.length, price: 0 }); } }
-/* opening: take the companions out before the older steps join «پایه ایمپلنت» sessions, then fold them into their parent */
-function a6From__7(j) { const a = j && j.data && j.data.arc; let comp = [];
-  if (a && a.v6 && Array.isArray(a.lines)) { const P = a.lines.filter(l => M2_AX[l.k]).map(l => m2Cid(l));
-    comp = a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))); }
-  const keep = a ? a.lines : null; if (comp.length) a.lines = keep.filter(l => !comp.includes(l));
-  let S; try { S = a6From__6.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
-  try { S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
+/* opening: the companions stay out while «پایه ایمپلنت» sessions are joined, then they are folded into their parent */
+function companionImplantLines(j) { const a = j && j.data && j.data.arc;
+  if (!(a && a.v6 && Array.isArray(a.lines))) return [];
+  const P = a.lines.filter(l => M2_AX[l.k]).map(l => m2Cid(l));
+  return a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))) }
+function foldCompanionImplants(S, j, comp) {
+  try { const a = j && j.data && j.data.arc; S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => M2_AX[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = m2Cid(p);
       for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid)) {
         (c.teeth || []).forEach(t => { if (!p.teeth.includes(t)) p.teeth.push(t); const m = (c.imp || {})[t]; if (m && m.b) p.imp[t] = { b: m.b, d: m.d || '', l: m.l || '' } });
         const gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(arbG))]; if (gs.length === 1) p.gp[gs[0]] = num(c.price); if (c.fp != null && c.fp !== '') p.fp = num(c.fp);
         (c.teeth || []).forEach(t => { const m = (c.imp || {})[t]; if (m && m.f && p.imp[t]) p.imp[t].f = 1 }); } }
-  } catch (e) {}
-  return S }
-
-/* the treatment list: rules of the chosen kind */
-/* two layers in one: (1) a marker-only file hides the treatments of the other kind (A6CAT hid flags, restored after), (2) the companion
-   lines (l.ax) are left out of the list while it is drawn */
-
-/* the «پایه ایمپلنت» panel never shows the companions */
-/* two layers in one: (1) the implant panel draws without the companion lines (empty when only those are left), (2) All on X / overdenture:
-   the tariff line of the panel head */
+  } catch (e) {} }
 
 /* one All on X / overdenture session */
 function updateAllOnXOverdentureTotals() { if (!A6) return; for (const l of A6.lines.filter(x => M2_AX[x.k])) { const o = m2Only(), i = m2ImpAmt(l), p = o === 'i' ? 0 : a6Amt(l);
@@ -52,11 +43,11 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
   if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; syncAllOnXOverdentureLines(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
   if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);});
 /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
-function a6Save__7(btn) { try { syncAllOnXOverdentureLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+function allOnXOverdentureLinesOk() { try { syncAllOnXOverdentureLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false };
     if (o) { const N = o === 'i' ? M2_NO_I : M2_NO_P, bad = S.lines.filter(l => !l.ax && N[l.k]); if (bad.length) return err(M2_ONLY[o] + ': «' + a6Lab(bad[0]) + '» در این نوع درمان نیست؛ آن را حذف کنید یا نوع درمان را عوض کنید.', `.a6l[data-l="${bad[0].id}"]`) }
     for (const l of S.lines.filter(x => M2_AX[x.k])) { if (!l.teeth.length && !num(l.n)) return err(a6Lab(l) + ': دندان‌های پایه را بزنید.', `.a6l[data-l="${l.id}"]`);
       if (o !== 'p') { const miss = arbMiss(l); if (miss.length) return err(a6Lab(l) + ': برای پایه‌ی ' + toothTxt(miss) + ' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).', `[data-arbt="${miss[0]}"][data-l="${l.id}"]`) } } } catch (e) {}
-  return a6Save__6.apply(this, arguments) }
+  return true }
 
 /* (fxArc lines of All on X / overdenture: in the api layer further down) */
 /* ---- «فیل اولیه» (owner 2026-11-10): per tooth, in the brand / size window of «پایه ایمپلنت», All on X and overdenture; its tariff is a box of the session (default = the brand tariff) ---- */
@@ -64,12 +55,8 @@ const m3F = (l, t) => !!(((l && l.imp) || {})[t] || {}).f;
 const m3Nf = l => (l.teeth || []).filter(t => m3F(l, t)).length;
 __onReady(()=>{document.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);});
-/* tooth buttons say «فیل اولیه»; a tariff box for the failed ones */
-/* two layers in one: (1) an All on X / overdenture session (syncAllOnXOverdentureLines first): base chips, implant tariffs per brand group, totals;
-   (2) the initial-failure marks on the tooth buttons and the tariff box for the failed fixtures (implant lines too) */
-function a6Line__9(l) { let h;
-  if (!l || !M2_AX[l.k]) h = a6Line__8.apply(this, arguments);
-  else { try { syncAllOnXOverdentureLines() } catch (e) {} h = a6Line__8.apply(this, arguments); try {
+/* an All on X / overdenture session: base chips, implant tariffs per brand group, totals */
+function showAllOnXOverdentureSession(h, l) { if (!l || !M2_AX[l.k]) return h; try {
   const o = m2Only(), money = a6Money0(), G = arbGroups(l), miss = o === 'p' ? [] : arbMiss(l), u = m2Units(l), uL = l.k === 'aox' ? 'پایه' : 'فک';
   h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, `<p class="note a6tn">${l.teeth.length ? 'پایه‌ها: ' + esc(toothTxt(l.teeth)) + ' · ' + fa(l.teeth.length) + ' ایمپلنت' + (l.k === 'ovd' ? ' · ' + fa(u) + ' فک' : '') : 'دندان‌های پایه را بزنید'}</p>`);
   const chips = l.teeth.length && o !== 'p' ? `<div class="arbl">${l.teeth.map(t => { const m = (l.imp || {})[t] || {}, ok = m.b && m.d && m.l; return `<button type="button" class="arbc${ok ? '' : ' bad'}" data-arbt="${t}" data-l="${l.id}"><b>${esc(toothTxt([t]))}</b> ${ok ? esc(m.b) + ' · ' + faD(String(m.d)) + '×' + faD(String(m.l)) : 'برند و سایز را بزنید'}</button>` }).join('')}</div>${miss.length ? '<p class="note arbm">برای ' + fa(miss.length) + ' پایه برند و سایز ثبت نشده؛ روی آن بزنید.</p>' : ''}` : '';
@@ -78,7 +65,9 @@ function a6Line__9(l) { let h;
   else h = h.replace('تعرفه‌ی هر واحد (تومان)', 'تعرفه‌ی پروتز هر ' + uL + ' (تومان)').replace(/(<div class="a6amt"><span>)مبلغ(<\/span>)/, '$1پروتز (' + fa(u) + ' ' + uL + ')$2');
   const tot = money ? `<div class="m2tot"><span>ایمپلنت‌ها <b data-m2ia="${l.id}">${fa(m2ImpAmt(l))}</b></span><span>پروتز <b data-m2pa="${l.id}">${fa(o === 'i' ? 0 : a6Amt(l))}</b></span><span>مبلغ این جلسه <b data-m2ta="${l.id}">${fa(m2ImpAmt(l) + (o === 'i' ? 0 : a6Amt(l)))}</b></span></div>` : '';
   h = h.replace('<div class="a6sut">', `${chips}${ip ? '<div class="arbp">' + ip + '</div>' : ''}${tot}<div class="a6sut">`);
-  } catch (e) {} }
+  } catch (e) {} return h }
+/* tooth buttons say «فیل اولیه»; a tariff box for the failed ones (implant, All on X and overdenture sessions) */
+function markInitialFailures(h, l) {
   if (!l || !(l.k === 'imp' || M2_AX[l.k])) return h; try {
   (l.teeth || []).filter(t => m3F(l, t)).forEach(t => { h = h.replace(new RegExp(`(<button type="button" class="arbc[^"]*" data-arbt="${t}" data-l="${l.id}">[\\s\\S]*?)</button>`), '$1 <i class="m3f">فیل اولیه</i></button>') });
   const nf = m3Nf(l); if (nf && a6Money0() && !(M2_AX[l.k] && m2Only() === 'p')) { const box = `<label class="f m3fp">تعرفه‌ی ایمپلنت فیل اولیه (هر عدد، تومان)<input data-m3fp="${l.id}" inputmode="numeric" class="price" placeholder="مثل تعرفه‌ی برند" value="${l.fp != null && l.fp !== '' ? (+l.fp === 0 ? '0' : esc(fmtInput(String(l.fp)))) : ''}"><small class="a6def">${fa(nf)} عدد فیل اولیه${l.fp != null && l.fp !== '' ? '' : ' — خالی = همان تعرفه‌ی برند'}</small></label>`;

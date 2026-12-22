@@ -58,11 +58,12 @@ function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
     if(num(x.uncN))L.push({id:a6Id('l'),k:'unc',day,doc:x.by||'',teeth:[],n:num(x.uncN),price:A6C.unc.p()})});
   (a.visits||[]).filter(v=>v&&v.cost).forEach(v=>L.push({id:a6Id('l'),k:'oth',day:v.day,doc:v.doc||ARC_DOC,teeth:[],n:1,price:num(v.cost),txt:v.svc||'مراجعه',note:v.teeth?'دندان '+v.teeth:''}));
   return L}
-function a6From__0(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
+/* the form state of a stored file (j) or of a new one; companions = the hidden implant lines of All on X / overdenture, folded into their parent afterwards */
+function buildPaperFileForm(j,companions){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},
     open:false,type:'fix',stage:'imprw',dueJ:'',dueTouched:false,dirty:false,warn:''};
-  if(v6){S.lines=(a.lines||[]).map(l=>Object.assign({},l,{teeth:[...(l.teeth||[])],imp:JSON.parse(JSON.stringify(l.imp||{})),b:(Object.values(l.imp||{})[0]||{}).b||''}));if(a.disc)S.disc=JSON.parse(JSON.stringify(a.disc))}
+  if(v6){S.lines=(a.lines||[]).filter(l=>!companions.includes(l)).map(l=>Object.assign({},l,{teeth:[...(l.teeth||[])],imp:JSON.parse(JSON.stringify(l.imp||{})),b:(Object.values(l.imp||{})[0]||{}).b||''}));if(a.disc)S.disc=JSON.parse(JSON.stringify(a.disc))}
   else if(j){S.lines=a6Legacy(j);const old=d.fx4c?num(a.vt):num(j.total),sum=S.lines.reduce((s,l)=>s+a6Amt(l),0);
     if(old>sum){S.lines.push({id:a6Id('l'),k:'oth',day:S.lines.map(l=>l.day).sort()[0]||a.day||tDay(),doc:ARC_DOC,teeth:[],n:1,price:old-sum,txt:'تفاوت با جمع ثبت‌شده‌ی قبلی'});S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' بود و جمع ثبت‌شده‌ی قبلی '+fa(old)+'؛ برای این‌که مبلغ بیمار عوض نشود ردیف «تفاوت با جمع ثبت‌شده‌ی قبلی» اضافه شد. اگر لازم نیست حذفش کنید.'}
     else if(old<sum){S.disc.c={m:'a',v:String(sum-old)};S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' شد ولی جمع ثبت‌شده‌ی قبلی '+fa(old)+' است؛ اختلاف ('+fa(sum-old)+') به‌عنوان تخفیف سهم کلینیک گذاشته شد. اگر درست نیست اصلاح کنید.'}
@@ -70,6 +71,21 @@ function a6From__0(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   S.lines.forEach(l=>{l.dayJ=l.day?jDay(l.day):'';S.op.add(A6C[l.k]&&A6C[l.k].g||l.k);S.op.add(l.k)});
   S.pays=(j&&j.pays||[]).filter(p=>p.kind==='arc'&&p.st!=='del').map(p=>{const b=String(p.bank||''),m=p.meth||(b==='کارت'?'pos':b==='واریز بانکی'?'xfer':b==='چک'?'chq':'cash');
     return {id:p.id,day:a6Day(p.at),dayJ:jDay(a6Day(p.at)),amount:String(p.amount||''),meth:m,pos:p.pos||'',acct:m==='xfer'&&FIN1_ACC.includes(b)?b:'',bank:m==='chq'?b:'',no:p.no||'',due:p.due||'',dueJ:p.due?jDay(p.due):'',note:a6NoteOf(p.note)}});
+  return S}
+/* each step reads its own part of the stored file and fills it in on S; the order matters */
+function a6From(j){
+  M34A={};
+  const companions=companionImplantLines(j),S=buildPaperFileForm(j,companions);
+  readOneSuture(S);
+  joinImplantSessions(S);
+  restoreOpenFlagAndStage(S,j);
+  readFileDiscountAndGuideJaws(S,j);
+  readDepartmentNotes(S,j);
+  readImplantAndProsthesisKinds(S);
+  foldCompanionImplants(S,j,companions);
+  readSavedAllOnXTariffs(S,j);
+  restoreFollowUpSubStage(S,j);
+  readTemporaryProsthesisJaws(S);
   return S}
 
 const a6NoteOf=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
@@ -92,57 +108,63 @@ function show__6(v){const r=show__5.apply(this,arguments);const el=$('viewArc6')
 {const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
 /* ---- render ---- */
-function a6ListBtns__0(side){const out=[],seen={};A6CAT.filter(x=>x.s===side).forEach(x=>{const key=x.g||x.k;if(seen[key])return;seen[key]=1;
-  const n=A6.lines.filter(l=>(A6C[l.k].g||l.k)===key).length;out.push(`<button type="button" class="chip a6b${n?' marked':''}" data-a6k="${key}" aria-pressed="${A6.op.has(key)}">${esc(x.g?A6G[x.g]:x.t)}${n?' ✓'+(n>1?fa(n):''):''}</button>`)});return out.join('')}
-
-/* a6ListBtns layer 1 (was app/scripts/archive/paper-file-discount.js) */
-function a6ListBtns__1(side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return a6ListBtns__0.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } }
-
-/* a6ListBtns layer 2 (was app/scripts/prosthesis/all-on-x-overdenture-pricing.js) */
-function a6ListBtns__2() { const o = m2Only(), N = o === 'i' ? M2_NO_I : o === 'p' ? M2_NO_P : null; let was = null; if (N) { was = A6CAT.map(x => x.hid); A6CAT.forEach(x => { if (N[x.k]) x.hid = 1 }) }
-  try { if (!A6 || !A6.lines.some(l => l.ax)) return a6ListBtns__1.apply(this, arguments); const keep = A6.lines; A6.lines = keep.filter(l => !l.ax); try { return a6ListBtns__1.apply(this, arguments) } finally { A6.lines = keep } }
-  finally { if (N) A6CAT.forEach((x, i) => { x.hid = was[i] }) } }
-
-/* a6ListBtns layer 3 (was app/scripts/archive/paper-file-implant-groups.js) */
-function a6ListBtns() { if (!A6) return a6ListBtns__2.apply(this, arguments); const keep = A6.lines, seen = new Set();
-  A6.lines = keep.filter(l => { if (l.k !== 'imp' || l.ax) return true; const g = m34G(l); if (seen.has(g)) return false; seen.add(g); return true });
-  try { return a6ListBtns__2.apply(this, arguments) } finally { A6.lines = keep } }
+/* the treatment buttons of one side: a retired treatment and the treatments of the other kind («فقط ایمپلنت» / «فقط پروتز») show only while the file
+   has such a line; the count leaves out the hidden companion lines and takes the implant tabs of one session as one */
+function a6ListBtns(side){const only=m2Only(),off=only==='i'?M2_NO_I:only==='p'?M2_NO_P:{},groups=new Set();
+  const lines=A6.lines.filter(l=>{if(l.ax)return false;if(l.k!=='imp')return true;const g=m34G(l);if(groups.has(g))return false;groups.add(g);return true}),used=new Set(lines.map(l=>l.k));
+  const out=[],seen={};A6CAT.filter(x=>x.s===side&&(!(x.hid||off[x.k])||used.has(x.k))).forEach(x=>{const key=x.g||x.k;if(seen[key])return;seen[key]=1;
+  const n=lines.filter(l=>(A6C[l.k].g||l.k)===key).length;out.push(`<button type="button" class="chip a6b${n?' marked':''}" data-a6k="${key}" aria-pressed="${A6.op.has(key)}">${esc(x.g?A6G[x.g]:x.t)}${n?' ✓'+(n>1?fa(n):''):''}</button>`)});return out.join('')}
 
 function a6Teeth(l){const q=(p,o)=>`<div class="a6q"><span>${p==='UR'?'بالا راست':p==='UL'?'بالا چپ':p==='LR'?'پایین راست':'پایین چپ'}</span><div>${o.map(i=>{const t=p+i,on=l.teeth.includes(t);return `<button type="button" class="a6t" data-a6t="${t}" data-l="${l.id}" aria-pressed="${on}">${i}</button>`}).join('')}</div></div>`;
   const R=[8,7,6,5,4,3,2,1],F=[1,2,3,4,5,6,7,8];return `<div class="a6tc" dir="ltr">${q('UR',R)}${q('UL',F)}${q('LR',R)}${q('LL',F)}</div>`}
-function a6Line__0(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l.doc);
+function paperFileLineHtml(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l.doc);
   const who=`<label class="f">${A6SOLO[l.k]?'جراح':'پزشک انجام‌دهنده'} *<select data-a6f="doc" data-l="${l.id}"><option value="">انتخاب کنید</option>${doc.map(d=>`<option${d===l.doc?' selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
   const cnt=c.m==='t'?`<p class="note a6tn">${l.teeth.length?'دندان‌ها: '+esc(toothTxt(l.teeth))+' · تعداد '+fa(l.teeth.length):'دندان‌ها را بزنید'}</p>`:`<label class="f a6n">تعداد${c.u?' ('+c.u+')':''} *<input data-a6f="n" data-l="${l.id}" inputmode="numeric" value="${esc(l.n?faD(String(l.n)):'')}" placeholder="۰"></label>`;
   const imp=l.k==='imp'||l.k==='sub'||l.k==='reimp'?`<label class="f">برند<input data-a6f="b" data-l="${l.id}" list="a6Br" value="${esc(l.b||'')}" placeholder="مثلاً JD یا Avita"></label>`:'';
   const dl=(l.k==='imp'||l.k==='sub'||l.k==='reimp')&&l.teeth.length?`<div class="a6dl">${l.teeth.map(t=>{const m=(l.imp||{})[t]||{};return `<span><b>${esc(toothTxt([t]))}</b><input data-a6f="d" data-t="${t}" data-l="${l.id}" inputmode="decimal" placeholder="قطر" value="${esc(m.d||'')}" aria-label="قطر ${esc(t)}"><input data-a6f="ll" data-t="${t}" data-l="${l.id}" inputmode="decimal" placeholder="طول" value="${esc(m.l||'')}" aria-label="طول ${esc(t)}"></span>`}).join('')}</div>`:'';
-  return `<div class="a6l" data-l="${l.id}"><div class="a6lh"><b>${n>1?'جلسه‌ی '+fa(i+1):'جلسه'}</b>${n>1||A6.lines.filter(x=>x.k===l.k).length>1?`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف این جلسه</button>`:`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف</button>`}</div>
+  return `<div class="a6l" data-l="${l.id}"><div class="a6lh"><b>${n>1?'جلسه‌ی '+fa(i+1):'جلسه'}</b>${n>1||A6.lines.filter(x=>x.k===l.k&&!x.ax).length>1?`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف این جلسه</button>`:`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف</button>`}</div>
    <div class="a6g2">${l.k==='oth'?`<label class="f">نام درمان *<input data-a6f="txt" data-l="${l.id}" value="${esc(l.txt||'')}"></label>`:''}<label class="f">تاریخ *<input data-a6f="dayJ" data-l="${l.id}" data-jd="1" data-anc="${esc(A6.last.day||'')}" placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(l.dayJ||'')}" autocomplete="off"></label>${who}${imp}${cnt}
    ${money?`<label class="f">تعرفه‌ی هر واحد (تومان)<input data-a6f="price" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(l.price?fmtInput(String(l.price)):'0')}"><small class="a6def">پیش‌فرض ${fa(c.p(l)||0)}${num(l.price)!==(c.p(l)||0)?' · <button type="button" class="lnk" data-a6defp="'+l.id+'">برگرداندن</button>':''}</small></label><div class="a6amt"><span>مبلغ</span><b data-a6amt="${l.id}">${fa(a6Amt(l))}</b></div>`:''}</div>
    ${c.m==='t'?a6Teeth(l):''}${dl}
    <div class="a6sut"><span>بخیه</span><div class="chips">${['no','abs','non'].map(s=>`<button type="button" class="chip" data-a6sut="${s}" data-l="${l.id}" aria-pressed="${l.sut===s}">${A6SUT[s]}</button>`).join('')}</div></div></div>`}
+/* one session (line) of a treatment: the common fields, then each treatment's own fields; every step works on the html of the step before */
+function a6Line(l,i,n){
+  try{if(l&&l.k==='pros'&&l.ty==='deliv2')l.redo=false}catch(e){}
+  if(l&&M2_AX[l.k])try{syncAllOnXOverdentureLines()}catch(e){}
+  if(l&&A10_LOCK[l.k])l.doc=ARC_DOC;
+  let h=paperFileLineHtml(l,i,n);
+  h=showImplantBrandsAndTariffs(h,l);
+  h=addLineDiscountBox(h,l);
+  h=showGuideJawChoice(h,l);
+  h=showLockedClinicDoctor(h,l);
+  h=showReimplantBrands(h,l);
+  h=showImplantOrderAndProsthesisStep(h,l);
+  h=addProsthesisStepNote(h,l);
+  h=showReimplantTariff(h,l);
+  h=showAllOnXOverdentureSession(h,l);
+  h=markInitialFailures(h,l);
+  h=showAllOnXTariffsByKind(h,l);
+  h=showSavedAllOnXTariffs(h,l);
+  h=showRepeatedDeliveryAndHealing(h,l);
+  h=showFailedImplantLine(h,l);
+  h=showImplantSessionTabs(h,l);
+  h=showTemporaryProsthesisJaw(h,l);
+  return markSecondFixture(h,l)}
 
-function a6Panel__0(k){const c=A6C[k],L=A6.lines.filter(l=>l.k===k);
-  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>تعرفه ${fa(c.p({})||0)} تومان${c.m==='t'?' برای هر دندان':' برای هر واحد'}</small></h3>${L.map((l,i)=>a6Line(l,i,L.length)).join('')}
-   <div class="btns"><button type="button" class="btn sm ghost" data-a6add="${k}">+ جلسه‌ی دیگر (تاریخ یا پزشک دیگر)</button></div></section>`}
-
-/* a6Panel layer 1 (was app/scripts/archive/paper-file-next-stage.js) */
-function a6Panel__1(k){if(k==='reimp')return '';let h=a6Panel__0.apply(this,arguments);if(k!=='imp')return h;
-  const L=A6.lines.filter(l=>l.k==='reimp');
-  const box=`<div class="a11re"><h4>ایمپلنت مجدد <small>دندانی که دوباره کاشته شده؛ مبلغ را کلینیک وارد می‌کند</small></h4>${L.map((l,i)=>a6Line(l,i,L.length)).join('')}
-   <div class="btns"><button type="button" class="btn sm ghost" data-a11re="1">+ ایمپلنت مجدد</button></div></div>`;
-  const i=h.lastIndexOf('</section>');return i>=0?h.slice(0,i)+box+h.slice(i):h+box}
-
-/* a6Panel layer 2 (was app/scripts/prosthesis/all-on-x-overdenture-pricing.js) */
-function a6Panel__2(k) { let h; if (k !== 'imp' || !A6) h = a6Panel__1.apply(this, arguments); else { const keep = A6.lines; const own = keep.filter(l => !l.ax);
-  if (!own.some(l => l.k === 'imp' || l.k === 'reimp')) h = ''; else { A6.lines = own; try { h = a6Panel__1.apply(this, arguments) } finally { A6.lines = keep } } }
-  if (!M2_AX[k]) return h;
-  return h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/, `$1تعرفه‌ی پروتز ${fa((A6C[k].p({}) || 0))} تومان ${k === 'aox' ? 'برای هر پایه' : 'برای هر فک'} + ایمپلنت‌ها با تعرفه‌ی برندشان$2`) }
-
-/* a6Panel layer 3 (was app/scripts/archive/failed-implant-treatment.js) */
-function a6Panel__3(k){let h=a6Panel__2.apply(this,arguments);try{if(k==='ifail')h=h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/,'$1بدون هزینه؛ برای کاشت مجدد می‌توانید نوبت خودکار بگذارید$2')}catch(e){}return h}
-
-/* a6Panel layer 4 (was app/scripts/prosthesis/temporary-prosthesis-pricing.js) */
-function a6Panel(k){let h=a6Panel__3.apply(this,arguments);try{if(k==='esx'||k==='dnt')h=h.replace(' برای هر واحد</small>',' برای هر فک</small>');if(k==='pros')h=h.replace(/ <small>تعرفه [^<]*<\/small>/,' <small>مبلغ پیش‌فرض هر مرحله از تعرفه‌های مدیر می‌آید و قابل تغییر است</small>')}catch(e){}return h}
+/* the small text beside the title of a treatment */
+function treatmentTariffNote(k){const c=A6C[k],p=fa(c.p({})||0);
+  if(k==='pros')return 'مبلغ پیش‌فرض هر مرحله از تعرفه‌های مدیر می‌آید و قابل تغییر است';
+  if(k==='ifail')return 'بدون هزینه؛ برای کاشت مجدد می‌توانید نوبت خودکار بگذارید';
+  if(M2_AX[k])return `تعرفه‌ی پروتز ${p} تومان ${k==='aox'?'برای هر پایه':'برای هر فک'} + ایمپلنت‌ها با تعرفه‌ی برندشان`;
+  return `تعرفه ${p} تومان${c.m==='t'?' برای هر دندان':k==='esx'||k==='dnt'?' برای هر فک':' برای هر واحد'}`}
+/* the panel of one treatment. «ایمپلنت مجدد» has no panel of its own: its lines are in the «پایه ایمپلنت» panel, which is not drawn when only
+   the hidden companion lines of All on X / overdenture are left */
+function a6Panel(k){if(k==='reimp')return '';
+  const c=A6C[k],own=A6.lines.filter(l=>!l.ax),L=own.filter(l=>l.k===k),R=k==='imp'?own.filter(l=>l.k==='reimp'):[];
+  if(k==='imp'&&!L.length&&!R.length)return '';
+  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>${treatmentTariffNote(k)}</small></h3>${L.map((l,i)=>a6Line(l,i,L.length)).join('')}
+   <div class="btns"><button type="button" class="btn sm ghost" data-a6add="${k}">+ جلسه‌ی دیگر (تاریخ یا پزشک دیگر)</button></div>${k==='imp'?`<div class="a11re"><h4>ایمپلنت مجدد <small>دندانی که دوباره کاشته شده؛ مبلغ را کلینیک وارد می‌کند</small></h4>${R.map((l,i)=>a6Line(l,i,R.length)).join('')}
+   <div class="btns"><button type="button" class="btn sm ghost" data-a11re="1">+ ایمپلنت مجدد</button></div></div>`:''}</section>`}
 
 function a6Group(g){const K=A6CAT.filter(x=>x.g===g);
   return `<section class="card a6p a6grp" data-a6p="${g}"><h3>${esc(A6G[g])}</h3><div class="chips" role="group" aria-label="${esc(A6G[g])}">${K.map(x=>{const n=A6.lines.filter(l=>l.k===x.k).length;return `<button type="button" class="chip" data-a6lv="${x.k}" aria-pressed="${A6.op.has(x.k)}">${esc(x.t)}${n?' ✓':''}</button>`}).join('')}</div>
@@ -209,11 +231,9 @@ function a6DueDef(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop
   if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();
   try { if (A6 && A6.stage === 'imprw') { const u = A6.lines.filter(l => l.k === 'unc' && l.day).map(l => l.day).sort().pop(); if (u) { let d = dAdd(u, 14); const clamp = d < tDay(); if (clamp) d = tDay(); return { d, clamp } } } } catch (e) { }
   return {d,clamp}}
-/* a6Render — layers: archive/arc6 base + finance/m34 (forget the shown tab of a removed session) + prosthesis/m2 (syncAllOnXOverdentureLines first; the
-   treatment-kind chips) + archive/arc11 (re-implant lines open the implant card; uncover months) + pdf/arc10 (notes for the next departments)
-   + prosthesis/arc13 (prosthesis teeth: base / pontic). The parts after the form also run when the editor is not on screen.
-   prosthesis/m43d (it needs its local fill()) and archive/m51a still wrap it. */
-function a6Render__0(){
+/* draws the whole form. The parts after the form also run when the editor is not on screen */
+function a6Render(){
+  try{fill()}catch(e){}
   try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
   try { syncAllOnXOverdentureLines() } catch (e) {}
   if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
@@ -247,7 +267,8 @@ function a6Render__0(){
   try{a11Unc()}catch(e){}
   try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}
   try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = m2Only();
-      g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}}
+      g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}
+  keepDuplicateFileAlert()}
 
 function a6DueUpd(){const i=$('a6Due');if(!i||!A6)return;if(!A6.dueTouched){const x=a6DueDef();A6.dueJ=x.d?jDay(x.d):'';i.value=A6.dueJ;const hh=$('a6DueH');if(hh)hh.textContent=x.clamp?'تاریخ پیش‌فرض (از آخرین درمان) گذشته بود؛ امروز گذاشته شد. تاریخ درست را بزنید.':'پیش‌فرض از تاریخ آخرین درمان'}}
 function a6MoneyUpd(){const m=$('a6Money');if(!m||!A6)return;const f=document.activeElement,fid=f&&f.closest&&f.closest('#a6Money')?(f.dataset.a6dv?'[data-a6dv="'+f.dataset.a6dv+'"]':f.id?'#'+f.id:f.dataset.a6pf?`[data-a6pf="${f.dataset.a6pf}"][data-p="${f.dataset.p}"]`:''):'',ss=fid&&f.selectionStart;
@@ -307,7 +328,19 @@ function a6MoneyLite(){const m=$('a6Money');if(m){const C=a6Calc();m.querySelect
   try { const o = $('a9gdo'); if (o) o.textContent = fa(a9GdAmt()) } catch (e) { }}
 document.addEventListener('input',a6Input);document.addEventListener('change',a6Input);
 /* ---- save ---- */
-async function a6Save__0(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
+/* «ذخیره»: every check shows its own message and stops the save; the order of the checks is the order in which the messages come */
+async function a6Save(btn,ack){
+  if(!essixJawsChosen())return;
+  dropEmptyImplantTabs();
+  if(!followUpDateOk())return;
+  const form=A6;
+  if(allOnXOverdentureLinesOk()&&prosthesisStepsOk()&&reimplantBrandsChosen()){
+    takeFileDoctorFromFirstTreatment();
+    setProsthesisTypeFromStage();
+    if(implantBrandsChosen()){copySutureToAllLines();await sendPaperFile(btn,ack)}}
+  dropDraftOfClosedPaperFile(form)}
+/* the common checks, then the request; a question of the server (same patient, same number, changed total) saves again with the answer */
+async function sendPaperFile(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
   const err=(t,sel)=>{m.className='msg err';m.textContent=t;if(sel){const n=document.querySelector(sel);if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}}};
   if(!S.name)return err('نام بیمار را بنویسید.','[data-a6h="name"]');
   for(const l of S.lines){const c=A6C[l.k],L=a6Lab(l)+': ',q=`[data-l="${l.id}"]`;

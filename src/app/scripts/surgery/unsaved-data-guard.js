@@ -78,7 +78,8 @@ function deleteArchiveFormDraft(S) { try { localStorage.removeItem(m4A6Key(S)) }
 function saveArchiveFormDraft() { try { if (!A6 || !A6.dirty || !m4Vis('viewArc6')) return; const o = {}; for (const k of Object.keys(A6)) { if (k === 'j' || k === 'back') continue; const v = A6[k]; o[k] = v instanceof Set ? { __set: [...v] } : v }
     localStorage.setItem(m4A6Key(A6), JSON.stringify({ at: Date.now(), when: jalali(new Date()).slash, s: o })) } catch (e) {} }
 __onReady(()=>{setInterval(saveArchiveFormDraft, 3000); addEventListener('pagehide', saveArchiveFormDraft); document.addEventListener('visibilitychange', saveArchiveFormDraft);});
-async function a6Save__8() { const S = A6; const r = await a6Save__7.apply(this, arguments); try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) deleteArchiveFormDraft(S) } catch (e) {} return r }
+/* after a save (or a stopped one): the draft goes when that form is no longer open */
+function dropDraftOfClosedPaperFile(S) { try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) deleteArchiveFormDraft(S) } catch (e) {} }
 
 /* a closed tab or reload: the browser's own warning when something is unsaved */
 __onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { sgDraftSave() } catch (x) {} if ((A6 && A6.dirty && m4Vis('viewArc6')) || dirtyOpenSheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});
