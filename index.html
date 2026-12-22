@@ -4815,7 +4815,7 @@ function secDesc(S, x) { let t = secDesc__0.apply(this, arguments); try { const 
 function secLines(S){return SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).map(x=>({t:x.t,d:secDesc(S,x)||'—'}))}
 const impTxt=m=>m?[m.b,m.sys].filter(Boolean).join(' ')+(m.d||m.l?` · ${m.d?'Ø'+m.d:''}${m.d&&m.l?' × ':''}${m.l?'L'+m.l:''}`:'')+(m.ht?` · ${baseCoverLabel(m.ht)}${m.hs?' '+m.hs:''}`:'')+(m.rs&&m.rs!=='new'?' · '+XL_RS[m.rs]:''):'';
 /* what is still left of the plan after the sessions already recorded */
-function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS));const done=(sessions||[]).map(ss=>secFrom(ss.s||{}));
+function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS)),long=!!R.aox.isel['t:long'];const done=(sessions||[]).map(ss=>secFrom(ss.s||{}));
   SECTIONS.forEach(x=>{const r=R[x.id];done.forEach(D=>{const d=D[x.id];
       Object.keys(d.sel).forEach(k=>{if(d.sel[k])delete r.sel[k]});Object.keys(d.isel).forEach(k=>{if(d.isel[k])delete r.isel[k]});
       if(x.cnt)['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){const left=Math.max(0,n-num(d.jc[j])-teethSel(d,j));r.jc[j]=left?String(left):''}});
@@ -4825,6 +4825,7 @@ function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS));const done
     if(done.length&&x.kind==='none')r.text='';
     (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
       if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&num(r.icnt[k]))r.isel[k]=true})})});
+  if(long&&chipSel(R.aox))R.aox.isel['t:long']=true;/* the jaw still left of a «لانگ» All on X is «لانگ» too */
   return R}
 /* remainingS layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function remainingS(planS, sessions) { let D = 0;
@@ -4858,8 +4859,11 @@ const hasClassicAox=S=>!!(S&&S.aox&&chipSel(S.aox)&&!S.aox.isel['t:long']);
 const sessionSecPrice=(P,ss,id)=>id==='aox'&&num(ss&&ss.axp)?num(ss.axp):P[id].price;
 function sessionAoxPrice(){const e=sgEditedSession();if(e&&hasClassicAox(secFrom(e.old.s||{})))return num(e.old.axp);/* a correction keeps the recorded price */
   const P=SURG.rec.s;return hasClassicAox(SURG.s)&&!chipSel(P.aox)&&!P.aox.isel['t:long']?aoxProsPrice(P.crw.price):0}
-function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
-  (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
+/* All on X «لانگ»: its two prices (ip.lt, ip.lq) are typed for the whole treatment, so the first session that has it carries them and a later one (the
+   other jaw) adds nothing. S: the session's sections priced from the plan; seen: an earlier session had it. Returns seen for the next session. */
+function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))return seen;if(seen)s.ip=Object.assign({},s.ip,{lt:'',lq:''});return true}
+function surgActual(rec,sessions){let t,pr=0,lg=false;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
+  (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
@@ -4881,7 +4885,7 @@ function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps the td3 amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
 function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 
-function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
+function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}if(!x.fix)sgEditEnd();const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
   F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false};
   /* cl15 #10: «پزشک دستیار امروز» is no longer remembered / used on the surgery day (each section has its own) */
@@ -4901,11 +4905,24 @@ function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}cons
 /* surgery-day draft (sgo1, owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
    on leaving the sheet, switching patient, hiding / closing / reloading the page, and every 3 seconds; restored whenever the patient is opened again (any day),
    unless a session was recorded for the patient in between. The side drafts of the same session (m31 «سایر خدمات» M31K, m45a suture, m46c extras) live and die with it. */
-const SGDK=id=>'implantSurgDraft:'+id;
-const SGSIDE=id=>['implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>p+id);
-function sgDraftDrop(id){if(!id)return;[SGDK(id)].concat(SGSIDE(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+/* while a recorded session is being corrected (surgery-day-session-list.js, surgery-session-edit.js) SGFIX is its patient and that sheet has its own keys
+   (':fix'), so the unsaved draft of the patient's new session is never overwritten or dropped */
+let SGFIX='';
+const sgKey=(p,id)=>p+id+(id&&id===SGFIX?':fix':'');
+const SGDK=id=>sgKey('implantSurgDraft:',id);
+const sgDraftKeys=id=>['implantSurgDraft:','implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>sgKey(p,id));
+function sgDraftDrop(id,keys){if(!id)return;(keys||sgDraftKeys(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+/* the recorded session n (ses) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
+function sgEditStart(id,n,ses){const today=jalali(new Date()).slash;if(SGFIX)show('queue');/* another correction is open: it ends */else try{sgDraftSave()}catch(e){}SGFIX=id;
+  try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){sgEditEnd();return false}
+  try{const [,oth,sut]=sgDraftKeys(id),put=(k,on,v)=>on?localStorage.setItem(k,JSON.stringify(Object.assign({d:today},v))):localStorage.removeItem(k);
+    put(oth,Array.isArray(ses.oth)&&ses.oth.length,{oth:ses.oth});put(sut,ses.sut,{sut:ses.sut})}catch(e){}
+  try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}return true}
+/* the correction is over (saved, left, or another sheet opened): its marks on the page and its keys go */
+function sgEditEnd(){[window.m43b,window.m42d].forEach(x=>{if(x)x.end()});if(SGFIX){sgDraftDrop(SGFIX);SGFIX=''}}
+try{Object.keys(localStorage).filter(k=>/^implantSurg.*:fix$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}/* left by a page closed in the middle of a correction */
 /* what the sheet holds now (without the date): equal to the state right after opening = nothing to keep */
-function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,pl9st:SURG.pl9st||null,pl9b:SURG.pl9b||null,unc:SURG.unc,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('#viewSurg [data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value,fin:$('sg_fin').checked,tmp:!!($('sg_tmp')&&$('sg_tmp').checked),os:[...(SURG.openSecs||[])],pf:!!SURG.m31pf,lc:SURG.lastCat==null?null:SURG.lastCat,ucv:SURG.ucv===0?0:1}}
+function sgDraftObj(){return {n:SURG.prev.length,s:secDoc(SURG.s),imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,pl9st:SURG.pl9st||null,pl9b:SURG.pl9b||null,unc:SURG.unc,um:!!SURG.pl9um,uncT:SURG.uncT,uc:$('sg_unc').checked,off:[...document.querySelectorAll('#viewSurg [data-fu]')].filter(c=>!c.checked).map(c=>c.dataset.fu),by:$('sg_by').value,fin:$('sg_fin').checked,tmp:!!($('sg_tmp')&&$('sg_tmp').checked),os:[...(SURG.openSecs||[])],pf:!!SURG.m31pf,lc:SURG.lastCat==null?null:SURG.lastCat,ucv:SURG.ucv===0?0:1}}
 const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||''])}catch(e){return ''}};
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
@@ -4915,7 +4932,7 @@ const sgEditedSession=()=>[window.m43b,window.m42d].map(x=>x&&x.state().edit).fi
 function sgEditedUcv(){const e=sgEditedSession();return e?(Number(e.old.ucv)?1:0):1}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
   if(!dr||dr.n!==SURG.prev.length){sgDraftDrop(SURG.id);return}
-  SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.ucv=dr.ucv===0||dr.ucv===1?dr.ucv:sgEditedUcv();SURG.dirty=true;
+  SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.pl9um=dr.um===undefined?![3,4].includes(SURG.unc):!!dr.um;/* the month was chosen by hand (a draft of an older page has no um) */SURG.uncT=!!dr.uncT;SURG.ucv=dr.ucv===0||dr.ucv===1?dr.ucv:sgEditedUcv();SURG.dirty=true;
   if(dr.pl9st)SURG.pl9st=dr.pl9st;if(dr.pl9b)SURG.pl9b=dr.pl9b;if(Array.isArray(dr.os))SURG.openSecs=new Set(dr.os.filter(id=>SEC[id]));if(dr.pf)SURG.m31pf=true;if(dr.lc!=null)SURG.lastCat=dr.lc;
   if(dr.fin!==undefined){$('sg_fin').checked=!!dr.fin;SURG.dfin=true}if(dr.tmp!==undefined&&$('sg_tmp'))$('sg_tmp').checked=!!dr.tmp;
   if(SURG.uncT){$('sg_unc').checked=!!dr.uc;$('sgUncM').hidden=!dr.uc}document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.unc)===SURG.unc));
@@ -5024,20 +5041,22 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   $('srBody').innerHTML=`<p class="note"><b>${esc(SURG.rec.h.name||'')}</b> · جلسه‌ی ${fa(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&SURG.asst?' · دستیار: '+esc(SURG.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},SURG.sa,sa)}))/* td4: a doctor picked in a card with none of his teeth / areas marked */+
     `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(secDesc(SURG.s,x)||'—')}${SOLO.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:SURG.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:SURG.asst,by},x)||[sa[x.id]||SURG.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${fa(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${esc(impTxt(SURG.imp[k]))}</li>`).join('')}</ul>`:'')+
-    `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[(unc===4?'چهار':'سه')+' ماه بعد: آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
+    `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>SURG.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
     (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
-async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
+/* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
+const sgOnScreen=S=>!!(SURG&&S&&SURG.id===S.id&&SURG.prev.length===S.prev.length);
+async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP,S=SURG,keys=sgDraftKeys(S.id),fix=SGFIX===S.id;
   const a0=surgActual(SURG.rec,all),prs=surgeryProsthesisShare(SURG.rec,surgActual.pr),actual=surgeryNetAfterCashDiscount(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,seen:{s:surgerySessionMarks(SURG.prev)}/* the sessions this amount was worked out from: the server adds what a correction moved since */,sendId:SURG.sid},{timeout:12000,tries:3});
-    sgDraftDrop(SURG.id);try{dropConsultantPatientTab(SURG.id)}catch(e){}SURG.dirty=false;
-    const RXID=SURG.id,rec=SURG.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};SGP=null;$('sgRev').hidden=true;
+    sgDraftDrop(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
+    const here=sgOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){SURG.dirty=false;SGP=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
-    show('queue');pollQ(true);if(fin){openDone(rec,sg,false);SD.pid=RXID}}
-  catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
+    if(here)show('queue');else try{m57Bar()}catch(e){}pollQ(true);if(fin&&here){openDone(rec,sg,false);SD.pid=S.id}}
+  catch(e){if(sgOnScreen(S)&&!$('sgRev').hidden){m.className='msg err';m.textContent=e.message}else toast('جلسه‌ی جراحی '+(S.rec.h.name||'')+' ثبت نشد: '+e.message,1)}finally{t.disabled=false}}
 
 /* finished surgery: downloads (assistant) and settlement (consultant) */
 let SD=null;
@@ -14362,7 +14381,7 @@ const otherServiceCount=x=>Math.max(1,Math.min(99,Number(x&&x.n)||(x&&Array.isAr
 const otherServiceRowTotal=(o,x)=>{const a=Number(o&&o.amt)||0;return o&&o.u?a*otherServiceCount(x):a};
 const otherServiceAmountText=(o,x)=>{const a=Number(o&&o.amt)||0;if(!a)return '';const n=otherServiceCount(x);return o&&o.u&&n>1?fa(n)+' × '+fa(a)+' = '+fa(a*n)+' تومان':fa(otherServiceRowTotal(o,x))+' تومان'};
 const m31OthAny=()=>m31OthList().some(o=>o.t);
-const M31K=id=>'implantSurgOth:'+id;
+const M31K=id=>sgKey('implantSurgOth:',id);
 function keepSurgeryOtherTreatments(){try{if(!SURG)return;const L=(SURG.oth||[]).filter(o=>String(o.t||'').trim()||String(o.amt||'').trim());if(L.length)localStorage.setItem(M31K(SURG.id),JSON.stringify({d:jalali(new Date()).slash,oth:L}));else localStorage.removeItem(M31K(SURG.id))}catch(e){}}
 function initialFailureCardHtml(){const F=m31Fails(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return jawBlocked('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!SURG.s.imp.sel[k];
     return `<button type="button" class="t${other?' pl':''}" data-m31t="${k}" aria-pressed="${on}"${blk&&!on?' disabled title="'+esc(blk)+'"':''}>${n}</button>`};
@@ -14398,7 +14417,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!SURG|
   const r=_s.apply(this,arguments);try{if(SURG&&SGP&&SGP.ses){const L=m31OthList().filter(o=>o.t),XS=SURG.oth.filter(o=>String(o.t||'').trim()).map(o=>o.x) /* td4 #5: each row's own extras, by its place (two rows may share a name) */;if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map((o,i)=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+otherServiceAmountText(o,XS[i]):' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){}return r}}
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o,i)=>a+otherServiceRowTotal(o,(Array.isArray(ss.othx)?ss.othx:[])[i]),0);
 /* (surgActual + m31SesOth: merged into surgery/surgery-day.js) */
-{const _a=api;api=function(action,payload){const p=_a.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(p).then(()=>{try{localStorage.removeItem(M31K(id))}catch(e){}}).catch(()=>{})}}catch(e){}return p}}
+{const _a=api;api=function(action,payload){const p=_a.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const k=M31K(payload.id);Promise.resolve(p).then(()=>{try{localStorage.removeItem(k)}catch(e){}}).catch(()=>{})}}catch(e){}return p}}
 /* (openDone «سایر درمان‌ها»: merged into surgery/surgery-day.js) */
 </script>
 <script>
@@ -14859,12 +14878,12 @@ api=async function(action,payload,opt){
     if(!save()){Q=Q.filter(x=>x!==o);throw e}
     JUST=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}};
 const _c=surgCommit;
-surgCommit=async function(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
+surgCommit=async function(t){JUST=null;const S=SURG,id=S&&S.id,keys=sgDraftKeys(id),nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
   await _c.apply(this,arguments);
-  if(!JUST)return;const o=JUST;JUST=null;o.name=nm;save();
-  sgDraftDrop(id);try{dropConsultantPatientTab(id)}catch(e){}
-  try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
-  try{show('queue')}catch(e){}bar();
+  if(!JUST||JUST.id!==id)return;const o=JUST;JUST=null;o.name=nm;save();
+  sgDraftDrop(id,keys);try{dropConsultantPatientTab(id)}catch(e){}
+  if(sgOnScreen(S)){try{SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
+    try{show('queue')}catch(e){}}else try{m57Bar()}catch(e){}bar();
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}};
 const _o=openSurg;
 openSurg=function(x){if(x&&Q.some(o=>o.id===x.id)){try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}return}return _o.apply(this,arguments)};
@@ -15185,18 +15204,18 @@ function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.le
     M.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!force&&Date.now()-M.t<30000){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){}}
 {const _q=applyQueue;applyQueue=function(){const r=_q.apply(this,arguments);try{if(ROLE==='surgery')load(false)}catch(e){}return r}}
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
-{const _lo=logout;logout=function(){M.edit=null;M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}
+{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit)sgEditEnd();if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
+{const _lo=logout;logout=function(){M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}
+/* the correction ends: called by sgEditEnd (surgery/surgery-day.js) */
+function end(){if(!M.edit)return;M.edit=null;const b=$('m42dBan');if(b)b.remove()}
 async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];
   if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);load(true);return}
-  const ses=S[n-1],h=(j.data||{}).h||{},today=jalali(new Date()).slash;
-  try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
-  try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
-  try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
+  const ses=S[n-1],h=(j.data||{}).h||{};
+  if(!sgEditStart(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
   M.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S)}};
-  openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
-  if(!SURG||SURG.id!==id){M.edit=null;return}
+  openSurg({fix:1,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
+  if(!SURG||SURG.id!==id){sgEditEnd();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
   try{$('sgName').textContent=$('sgName').textContent+' · ویرایش';const old=$('m42dBan');if(old)old.remove();const d=document.createElement('div');d.id='m42dBan';d.className='banner info';d.setAttribute('role','status');
     d.textContent='در حال ویرایش جلسه‌ی '+fa(n)+' که امروز ثبت شده است. هر چه لازم است کم و زیاد کنید و «ثبت جلسه» را بزنید؛ ثبت قبلی جایگزین می‌شود و انبار و مبلغ دوباره حساب می‌شود. اگر بدون ثبت بیرون بروید، جلسه‌ی قبلی سر جایش می‌ماند.';
@@ -15206,7 +15225,7 @@ async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42de]');if(!t)return;e.preventDefault();startEdit(t.dataset.m42de,Number(t.dataset.n))});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgEdit:'ویرایش جلسه‌ی جراحی'})}catch(e){}
 __onReady(()=>{try{if(ROLE==='surgery')setTimeout(()=>load(true),1500)}catch(e){}});
-window.m42d={load,startEdit,state:()=>M};
+window.m42d={load,startEdit,end,state:()=>M};
 })();
 </script>
 <script>/* ---------- m43a (owner, 2026-11-17): «موارد خاص» in the implant row are priced by their own brand — each special tooth × the tariff of its brand group
@@ -15250,24 +15269,23 @@ const MM={edit:null,busy:false};
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(SURG.rec,SURG.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(SURG.rec,surgActual.pr)}catch(e){}/* td3 #12 */
     const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,seen:E.seen,sendId:payload.sendId},opt);
-    Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
+    Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&PF&&PF.id!==E.id))return;/* another patient or page was opened meanwhile */home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
-{const _lo=logout;logout=function(){MM.edit=null;return _lo.apply(this,arguments)}}
+{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit)sgEditEnd()}catch(e){}return r}}
+/* the correction ends: called by sgEditEnd (surgery/surgery-day.js) */
+function end(){if(!MM.edit)return;MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}
 /* the button in the patient file */
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if((ROLE==='manager'||ROLE==='surgery')&&PF&&PF.j){/* td2 #10 (owner, 2026-12-17): the surgery login corrects its own sessions on any day, the manager all */const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');
     if(S.some(s=>s&&!s.arc)&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[],site=S.map((s,i)=>i+1).filter(i=>S[i-1]&&!S[i-1].arc);/* the paper sessions of a paper file are corrected in its own form */if(!site.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   const last=site[site.length-1];let n=last;if(site.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(last),opts:site.map(i=>{const s=S[i-1];return [String(i),'جلسه‌ی '+fa(i)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')]})}]});if(!v)return;n=Number(v.n)||last}
-  const ses=S[n-1],h=(j.data||{}).h||{},today=jalali(new Date()).slash;
-  try{localStorage.setItem(SGDK(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
-  try{if(typeof M31K==='function'){if(Array.isArray(ses.oth)&&ses.oth.length)localStorage.setItem(M31K(id),JSON.stringify({d:today,oth:ses.oth}));else localStorage.removeItem(M31K(id))}}catch(e){}
-  try{if(window.m46c&&m46c.keepSessionExtras)m46c.keepSessionExtras(id,ses)}catch(e){}
+  const ses=S[n-1],h=(j.data||{}).h||{};
+  if(!sgEditStart(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
   MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
-  openSurg({id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
-  if(!SURG||SURG.id!==id){MM.edit=null;return}
+  openSurg({fix:1,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
+  if(!SURG||SURG.id!==id){sgEditEnd();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
     $('sgName').textContent=(h.name||'')+' · جلسه‌ی '+fa(n)+' جراحی · '+(ses.jalali||'')+' · اصلاح '+(ROLE==='manager'?'مدیر':'پزشک');const old=$('m43bBan');if(old)old.remove();const d=document.createElement('div');d.id='m43bBan';d.className='banner info';d.setAttribute('role','status');
     d.textContent='اصلاح جلسه‌ی '+fa(n)+' ('+(ses.jalali||'')+') توسط '+(ROLE==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
@@ -15275,7 +15293,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   }catch(e){toast(e.message,1)}finally{MM.busy=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();pick(t.dataset.m43bfix)});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgFix:'اصلاح جلسه‌ی جراحی'})}catch(e){}
-window.m43b={pick,state:()=>MM};
+window.m43b={pick,end,state:()=>MM};
 })();
 </script>
 <script>/* ---------- m43c (owner, 2026-11-17): manager cartable — tile «تعرفه و سهم پزشکان»: (1) patient tariff of every accounting service, (2) doctor share of
@@ -15535,7 +15553,7 @@ window.m43g={planSplit,sesSplit,txt};
    td4 #7 (owner, 2026-12-21): no question when the cost differs from the plan; the difference goes to «تسویه اختلاف» as before. ---------- */
 (function(){
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},GT='سرجیکال گاید';
-const SK=id=>'implantSurgSut:'+id;
+const SK=id=>sgKey('implantSurgSut:',id);
 /* ---- (1) suture ---- */
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
   if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
@@ -15612,7 +15630,7 @@ window.m46a={brandLine};
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */
 (function(){
-const XK=id=>'implantSurgOthX:'+id,LBL='سایر خدمات';
+const XK=id=>sgKey('implantSurgOthX:',id),LBL='سایر خدمات';
 const X=o=>o.x||(o.x={teeth:[],n:'',doc:''});
 const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());SURG_ASSTS().forEach(put);clinicalNames(SET.docs).forEach(put)}catch(e){}return L};
 const rows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());
@@ -16620,7 +16638,7 @@ const rcmIsDep = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه
 function rcmDepHTML(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && rcmIsDep(p)); if (!D.length) return '';
   return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${fa(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(jDay(rcmTDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(rcmPayL(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
-function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * num((rec.pay || {}).unc) /* td4 #11: uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof td2AoxKo === 'function') t += td2AoxKo(rec, S, ss.imp, b) /* td2 #3: Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
+function rcmSessCost(rec, ses) { const out = {}; try { const b = effBrand(rec), P = rec.s; SECTIONS.forEach(x => { let t = 0, lg = false; (ses || []).forEach(ss => { const S = secFrom(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = rowTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * num((rec.pay || {}).unc) /* td4 #11: uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof td2AoxKo === 'function') t += td2AoxKo(rec, S, ss.imp, b) /* td2 #3: Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
     const o0 = rowTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } }) } catch (e) { } return out }
 function rcmDiffHTML(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return '';
   const ses = sg.sessions || [], L = []; let rec = null; try { rec = fromDoc(j.id, j.data || {}) } catch (e) { }
