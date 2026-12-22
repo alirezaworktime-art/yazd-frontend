@@ -1,16 +1,13 @@
-/* ---------- m15: owner requests 2026-11-11 (2) — (1) plan form order: «پایه پونتیک» right under «پایه ایمپلنت», «ایمپلنت ساب‌پریوستئال» after «پیوند استخوان بلاک راموس» · (2) doctor plan form: the notes block («توضیح‌ها») moves to the end of the list; a new note's writer = دکتر علویکیا · (3) surgery day: no «فقط روکش» · (4) paper file: «بستن هیلینگ» in the right (surgery) column; after an uncover the impression follow-up defaults to two weeks later · (5) paper file All on X: prosthesis = bases × All on X tariff (19,000,000), implants = bases × the tariff of their kind (پلاس/JD Plus، زایگوما، تریگوئید، نازال — from the brand / system name) ---------- */
-/* 1 */
-(function () { const mv = (id, after) => { const i = SECTIONS.findIndex(x => x.id === id); if (i < 0) return; const [x] = SECTIONS.splice(i, 1); const j = SECTIONS.findIndex(y => y.id === after); SECTIONS.splice(j < 0 ? SECTIONS.length : j + 1, 0, x) }; try { mv('pon', 'imp'); mv('sub', 'ram') } catch (e) { } })();
-/* 2 */
+/* doctor: the notes block sits at the end of the plan form */
 function moveDoctorNotesToFormEnd() { try { if (ROLE === 'doctor') { const s = document.querySelector('#viewForm .pk3n'), sec = $('sections'); if (s && sec && sec.nextElementSibling !== s) sec.insertAdjacentElement('afterend', s) } } catch (e) { } }
 
-/* 5 */
+/* paper file, All on X: prosthesis = bases × the All on X tariff, implants = bases × the tariff of their kind (from the brand / system name) */
 const M15_TY = { p: 'پلاس', z: 'زایگوما', t: 'تریگوئید', n: 'نازال' }, M15_SUF = { p: 'it', z: 'ir', t: 'ko', n: 'sw' };
 const m15Ty = b => { const s = String(b || ''); return /zyg|زایگوما|زیگوما/i.test(s) ? 'z' : /pter|ptg|تریگو|پتریگو/i.test(s) ? 't' : /nasal|نازال/i.test(s) ? 'n' : 'p' };
 const m15Pr = ty => { const pl = A6P('aox_cb') || arbDef('it'); return ty === 'z' ? (A6P('aox_z') || pl) : ty === 't' ? (A6P('aox_t') || pl) : ty === 'n' ? (A6P('aox_n') || pl) : pl };
 const m15Par = l => { if (typeof A6 === 'undefined' || !A6 || !l || l.k !== 'imp') return null; const id = l.ax || l.id; return A6.lines.find(x => x.id === id && x.k === 'aox') || null };
 const m15Groups = l => { const o = {}; (l.teeth || []).forEach(t => { const k = m15Ty(((l.imp || {})[t] || {}).b); (o[k] = o[k] || []).push(t) }); return o };
-/* overdentureImplantsAmount: m15 base, replaced by m16 (plan/reopening-saved-tariff-every-all.js): every All on X base keeps its saved tariff (m16Groups) */
+/* every All on X base keeps its saved tariff (m16Groups) */
 function overdentureImplantsAmount (l) { try { const p = m15Par(l); if (!p) return null; if (m2Only() === 'p') return 0; return m16Groups(l, p).reduce((a, g) => a + g.T.length * g.pr, 0) } catch (e) { return null } }
 /* save: the implants of an All on X session go as one line per kind, each at its tariff */
 function splitPaperAllOnXLinesByKind(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const out = [];

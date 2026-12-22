@@ -121,7 +121,7 @@ const SURGEON=()=>SET.surgeon||'دکتر علویکیا',ASSTS=()=>{const L=(SET
 const isNonClinical=n=>{const k=normN(n);return !!k&&(SET.nonClin||[]).some(x=>normN(x)===k)};
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(ASSTS(),keep);
-const SOLO=['imp','ovd','aox','sub'];
+const SOLO=['imp','ovd','aox','sub','pon'];
 /* asstSel: base + arc5 (archive/arc5-paper-file-each-treatment.js: a paper file gets its date / performer head) + m9 (surgery/no-per-section-assistant-menu.js: no per-section menu on the surgery day) */
 /* cl15 #10 (owner, 2026-12-12): no «پزشک دستیار امروز» on the surgery day; paper files (SURG.arc) keep their old head.
    td4 (owner, 2026-12-21): every treatment card (not implants / All on X / overdenture / subperiosteal) has its «پزشک انجام‌دهنده» menu: on a card
