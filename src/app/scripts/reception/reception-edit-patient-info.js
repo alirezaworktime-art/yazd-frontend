@@ -16,7 +16,7 @@ async function td2Intake(id){try{
   const j=await api('get',{id},{timeout:12000}),d=j.data||{},h=d.h||{};
   if(MG()){const sh=$('rcSheet');if(sh&&sh.parentNode!==document.body)document.body.appendChild(sh)}/* the sheet lives in the reception view, hidden for the manager */
   else try{if($('viewRecep').hidden)goTile('plan')}catch(e){}
-  rcReset();RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(d.med);renderMed('rc');fillRecep(h.asst||'');
+  rcReset();RC_EDIT=id;RC_P0=Object.assign(rcLoaded(h,d.note,d.med),{nophone:h.nophone?1:0});RC_REOPEN=null;RC_MED=medNorm(d.med);renderMed('rc');fillRecep(h.asst||'');
   RCF.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
@@ -36,7 +36,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   {const c=$('rc_mkt'),x=$('rc_mktn');if(c&&c.checked&&!(x&&x.value)){m.className='msg err';m.textContent='نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).';return}}
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}
   t.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';
-  try{await api('queueUpdate',{id,patient:p,type:treatmentTypeAmounts(id)});m.textContent='';rcReset();await rcpDone('rcSheet','تغییرات ذخیره شد.');try{if(PF&&PF.id===id)openFile(id,p.name||'')}catch(e){}}
+  try{await api('queueUpdate',{id,patient:p,p0:RC_P0||undefined,type:treatmentTypeAmounts(id)});m.textContent='';rcReset();await rcpDone('rcSheet','تغییرات ذخیره شد.');try{if(PF&&PF.id===id)openFile(id,p.name||'')}catch(e){}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}}
 window.td2Intake=td2Intake;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)

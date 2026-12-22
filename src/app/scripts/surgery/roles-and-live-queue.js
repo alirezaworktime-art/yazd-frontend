@@ -1,5 +1,5 @@
 /* ---------- roles, live queue, reception ---------- */
-let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false;
+let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_P0=null,RC_REOPEN=null,BACK_TO_Q=false;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
 /* applyRole: base + archive/ui.js (tiles) + ux6 (ui/ux6-duplicate-unused-options-removed.js: «no user name» class). Still wrapped later by m42 and m54a. */
@@ -97,7 +97,7 @@ function fillRecep(v){const el=$('rc_asst');if(!el)return;const L=(SET.recep||[]
   el.innerHTML=`<option value="">${L.length?'— انتخاب پذیرنده —':'— فهرست پذیرنده‌ها در تنظیمات وارد نشده —'}</option>`+L.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')+(cur&&!L.includes(cur)?`<option selected>${esc(cur)}</option>`:'');
   if(!cur){let last='';try{last=localStorage.getItem('implantRecep')||''}catch(e){}if(L.includes(last))el.value=last}}
 /* rcReset: base + ponly (prosthesis/ponly-prosthesis-only-patients-abutment.js: clear «فقط پروتز»). Still wrapped later by pl11 and ex1. */
-function rcReset(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
+function rcReset(){RC_EDIT=null;RC_P0=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
   $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
   const c=$('rc_ponly');if(c)c.checked=false}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
@@ -120,7 +120,9 @@ async function sendToDoctor(pid,name,phone){try{if(ROLE==='staff'&&!RC_EDIT&&(((
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-todoc]');if(!t)return;e.preventDefault();e.stopPropagation();sdOpen(t.dataset.todoc,t.dataset.tdn,t.dataset.tdp)},true);
 /* rcEdit: base + ponly («فقط پروتز») + pl11 (finance/pl11-reception-beside-part-surgery.js: «فقط ایمپلنت» / «سایر») + pk3 (plan/pk3-notes-date-author-recipient.js:
    notes panel); the three added parts also run when the patient is not in the queue */
-function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
+/* rcLoaded: the values the edit form was filled with; the server compares them, so an old form does not write over a colleague's newer change */
+const rcLoaded=(h,note,med)=>Object.assign(Object.fromEntries(RCF.map(k=>[k,h[k]==null?'':String(h[k])])),{note:note||'',med:medNorm(med),pOnly:h.pOnly?1:0,iOnly:h.iOnly?1:0,oOnly:h.oOnly?1:0});
+function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_P0=rcLoaded(x,x.note,x.med);RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
   $('rcTitle').textContent='ویرایش بیمار در صف';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;$('rcMsg').textContent='';$('rcSheet').hidden=false}
   {const x=QITEMS.find(v=>v.id===id),c=$('rc_ponly');if(c)c.checked=!!(x&&x.pOnly)}
   try { const x = QITEMS.find(v => v.id === id) || {}; if ($('rc_ionly')) $('rc_ionly').checked = !!x.iOnly; if ($('rc_oonly')) $('rc_oonly').checked = !!x.oOnly } catch (e) { }
@@ -140,7 +142,7 @@ async function rcSend(t){{
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,p0:RC_P0||undefined,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{/* the id stays for a repeated press of the same patient only */const nk=[p.name,p.nid,p.phone].join('|');if(!t.dataset.nid||t.dataset.nk!==nk){t.dataset.nid=uuid();t.dataset.nk=nk}await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
     m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);

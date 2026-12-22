@@ -4399,7 +4399,7 @@ function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [
   if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(num(i.value)||'');else P[id].price=String(num(i.value)||'')});return P}
 
 /* ---------- roles, live queue, reception ---------- */
-let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false;
+let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_P0=null,RC_REOPEN=null,BACK_TO_Q=false;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
 /* applyRole: base + archive/ui.js (tiles) + ux6 (ui/ux6-duplicate-unused-options-removed.js: «no user name» class). Still wrapped later by m42 and m54a. */
@@ -4497,7 +4497,7 @@ function fillRecep(v){const el=$('rc_asst');if(!el)return;const L=(SET.recep||[]
   el.innerHTML=`<option value="">${L.length?'— انتخاب پذیرنده —':'— فهرست پذیرنده‌ها در تنظیمات وارد نشده —'}</option>`+L.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')+(cur&&!L.includes(cur)?`<option selected>${esc(cur)}</option>`:'');
   if(!cur){let last='';try{last=localStorage.getItem('implantRecep')||''}catch(e){}if(L.includes(last))el.value=last}}
 /* rcReset: base + ponly (prosthesis/ponly-prosthesis-only-patients-abutment.js: clear «فقط پروتز»). Still wrapped later by pl11 and ex1. */
-function rcReset(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
+function rcReset(){RC_EDIT=null;RC_P0=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
   $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
   const c=$('rc_ponly');if(c)c.checked=false}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
@@ -4520,7 +4520,9 @@ async function sendToDoctor(pid,name,phone){try{if(ROLE==='staff'&&!RC_EDIT&&(((
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-todoc]');if(!t)return;e.preventDefault();e.stopPropagation();sdOpen(t.dataset.todoc,t.dataset.tdn,t.dataset.tdp)},true);
 /* rcEdit: base + ponly («فقط پروتز») + pl11 (finance/pl11-reception-beside-part-surgery.js: «فقط ایمپلنت» / «سایر») + pk3 (plan/pk3-notes-date-author-recipient.js:
    notes panel); the three added parts also run when the patient is not in the queue */
-function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
+/* rcLoaded: the values the edit form was filled with; the server compares them, so an old form does not write over a colleague's newer change */
+const rcLoaded=(h,note,med)=>Object.assign(Object.fromEntries(RCF.map(k=>[k,h[k]==null?'':String(h[k])])),{note:note||'',med:medNorm(med),pOnly:h.pOnly?1:0,iOnly:h.iOnly?1:0,oOnly:h.oOnly?1:0});
+function rcEdit__0(id){const x=QITEMS.find(v=>v.id===id);if(x){RC_EDIT=id;RC_P0=rcLoaded(x,x.note,x.med);RC_REOPEN=null;RC_MED=medNorm(x.med);renderMed('rc');fillRecep(x.asst||'');RCF.forEach(k=>{if(k!=='asst')$('rc_'+k).value=x[k]||''});
   $('rcTitle').textContent='ویرایش بیمار در صف';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;$('rcMsg').textContent='';$('rcSheet').hidden=false}
   {const x=QITEMS.find(v=>v.id===id),c=$('rc_ponly');if(c)c.checked=!!(x&&x.pOnly)}
   try { const x = QITEMS.find(v => v.id === id) || {}; if ($('rc_ionly')) $('rc_ionly').checked = !!x.iOnly; if ($('rc_oonly')) $('rc_oonly').checked = !!x.oOnly } catch (e) { }
@@ -4540,7 +4542,7 @@ async function rcSend(t){{
   const m=$('rcMsg'),p={};RCF.forEach(k=>p[k]=$('rc_'+k).value.trim());p.med=medNorm(RC_MED);p.pOnly=$('rc_ponly')&&$('rc_ponly').checked?1:0;p.nophone=$('rc_nophone')&&$('rc_nophone').checked?1:0;
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}try{if(p.asst)localStorage.setItem('implantRecep',p.asst)}catch(e){}
   t.disabled=true;m.className='msg';m.textContent='در حال ارسال…';
-  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{if(!t.dataset.nid)t.dataset.nid=uuid();await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
+  const dupOk=t._rcpDup?1:0;try{if(RC_EDIT)await api('queueUpdate',{id:RC_EDIT,patient:p,p0:RC_P0||undefined,dupOk,type:typeof treatmentTypeAmounts==='function'?treatmentTypeAmounts(RC_EDIT):undefined});else if(RC_REOPEN)await api('queueReopen',{id:RC_REOPEN,patient:p});else{/* the id stays for a repeated press of the same patient only */const nk=[p.name,p.nid,p.phone].join('|');if(!t.dataset.nid||t.dataset.nk!==nk){t.dataset.nid=uuid();t.dataset.nk=nk}await api('queueAdd',{id:t.dataset.nid,patient:Object.assign({},p,{prev:RC_PREV||''}),intake:RC_INTAKE||'',dupOk});RC_PREV=null;delete t.dataset.nid;RC_INTAKE=''}
     m.className='msg ok';m.textContent=RC_EDIT?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';rcReset();rcpDone('rcSheet');RTAB='ex';renderRecepBar();pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
@@ -5485,7 +5487,7 @@ function apKindRender(){
   $('apKind').innerHTML=[['جراحی','sg'],['پروتز','pr'],['چکاپ جراحی','cs'],['چکاپ پروتز','cp'],['سایر','ot']].filter(([l,g])=>AP.book?g==='sg':!G||G.includes(g)).map(([l,g])=>`<div class="akg"><small>${l}</small><div class="chips">${AGRP[g].map(k=>`<button type="button" class="chip" data-apk="${k}" aria-pressed="${k===AP.kind}">${AKL[k]}</button>`).join('')}</div></div>`).join('')+(!AP.book&&G?`<button type="button" class="btn sm ghost" data-apall="1" style="margin-top:6px">نمایش همه‌ی انواع نوبت</button>`:'')}
 /* o.mode (appt1): reception booking mode → its title and kinds; BK1.day (bk1): the day picked in the booking review */
 function openAppt(o){o=o||{};if(BK1.day&&!o.day)o=Object.assign({},o,{day:BK1.day});BK1.day='';
-  const td=tDay();AP=Object.assign({aid:'',plan:'',name:'',phone:'',kind:'surg',day:'',time:'',dur:0,doc:'',note:'',task:'',onl:'',book:0},o);
+  const td=tDay();AP=Object.assign({aid:'',newId:uuid(),plan:'',name:'',phone:'',kind:'surg',day:'',time:'',dur:0,doc:'',note:'',task:'',onl:'',book:0},o);
   if(!AP.dur)AP.dur=aDur(AP.kind);AP.grp=o.grp||(o.kind?apG(o.kind):'')||'all';
   $('apTitle').textContent=AP.aid?'جابه‌جایی / ویرایش نوبت':AP.book?'اخذ نوبت جراحی (بیمار تلفنی)':'نوبت جدید';$('ap_onl').checked=String(AP.onl)==='1';$('apOnlW').hidden=!AGRP.sg.includes(AP.kind);$('apMsg').textContent='';$('apWarn').hidden=true;
   renderApWho();
@@ -5518,8 +5520,8 @@ function apConflicts(){const w=$('apWarn');if(!AP.day){w.hidden=true;return}cons
 async function apSave(t){const m=$('apMsg');if(AP.free){AP.name=($('ap_name').value||'').trim();AP.phone=($('ap_phone').value||'').trim()}
   const a={plan:AP.plan,name:AP.name,phone:AP.phone,day:AP.day,time:$('ap_time').value,dur:$('ap_dur').value,kind:AP.kind,doc:$('ap_doc').value,note:$('ap_note').value.trim(),by:($('rc_asst')||{}).value||'',onl:AGRP.sg.includes(AP.kind)?($('ap_onl').checked?'1':'0'):''};
   if(!a.name&&a.plan){try{const nm=await askPatientNameForAppointment(a.plan);if(nm)a.name=AP.name=nm}catch(e){m.className='msg err';m.textContent=e.message;return}if(!a.name){m.className='msg err';m.textContent='برای گرفتن نوبت، نام بیمار لازم است؛ نام را در همین پنجره بنویسید.';return}}if(!a.name){m.className='msg err';m.textContent='بیمار را انتخاب کنید.';return}if(!a.day){m.className='msg err';m.textContent='تاریخ را درست وارد کنید.';return}if(!a.time){m.className='msg err';m.textContent='ساعت را انتخاب کنید.';return}
-  t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';if(!t.dataset.sid)t.dataset.sid=uuid();
-  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;rcpDone('apSheet');
+  t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
+  try{/* newId: one per opened form, so pressing again after a lost answer finds its own appointment */await api('apptSave',{appt:a,aid:AP.aid,newId:AP.newId,task:AP.task,sendId:uuid()});rcpDone('apSheet');
     toast(`نوبت ${AKL[a.kind]} ${a.name}: ${wDay(a.day)} ${jDay(a.day)} ساعت ${faD(a.time)}`);CAL.sel=a.day;CAL.start=weekStart(a.day);if(!$('viewCal').hidden)loadCal();pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
@@ -5716,7 +5718,7 @@ function renderConx(){const w=$('conxW');w.hidden=ROLE!=='consultant'||!CF_ON;if
   $('folList').innerHTML=rows.length?rows.join(''):`<div class="empty">${QUND.length?'امروز پیگیری‌ای سررسید نشده.':'طرح تأییدنشده‌ای در انتظار نیست. اگر بیمار تصمیم نگرفت، در فرم «تصمیم نگرفت» را بزنید.'}</div>`;
   const b=$('undAll');b.hidden=!QUND.length;b.textContent=UND_ALL?'فقط پیگیری‌های امروز':`همه‌ی تصمیم‌نگرفته‌ها (${fa(QUND.length)})`}
 /* mode: '' = «می‌خواهد فکر کند», 'lost' = «پشیمان شد و رفت», 'other' = «سایر» (the typed text is required; it goes to reception's follow-ups like «فکر کند») */
-function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost',O=UN.mode==='other';if(O)UN.why='سایر';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':O?'نتیجه‌ی مشاوره: سایر':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':(O?'متن را بنویسید. ':'')+'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';{const g=$('unWhyG');if(g)g.hidden=O;const l=$('unNoteL');if(l)l.textContent=O?'متن «سایر» (الزامی)':'توضیح (اختیاری)';$('un_note').placeholder=O?'مثلاً: منتظر جواب بیمه است':'مثلاً: بعد از عید تماس بگیریم'}$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
+function openUndecided(mode){delete $('unGo').dataset.sid;/* the send id belongs to one patient's form */UN={why:'',mode:mode||''};const L=UN.mode==='lost',O=UN.mode==='other';if(O)UN.why='سایر';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':O?'نتیجه‌ی مشاوره: سایر':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':(O?'متن را بنویسید. ':'')+'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';{const g=$('unWhyG');if(g)g.hidden=O;const l=$('unNoteL');if(l)l.textContent=O?'متن «سایر» (الزامی)':'توضیح (اختیاری)';$('un_note').placeholder=O?'مثلاً: منتظر جواب بیمه است':'مثلاً: بعد از عید تماس بگیریم'}$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
 /* typing the text clears the «write the text» message */
 __onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='un_note'){const m=$('unMsg');if(m&&m.textContent)m.textContent=''}})});
 /* sendUndecided = one definition of its former patch layers, in their run order (outermost first):
@@ -10414,6 +10416,7 @@ function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
+  /* the same text sent again after a lost answer is stored once */const sb=JSON.stringify([b,NT2&&NT2.to,($('nt2By')||{}).value]);if(NT.sb!==sb){NT.sb=sb;NT.sid=uuid()}b.sendId=NT.sid;
   btn.disabled=true;try{await api('fxNote',b,{timeout:20000});rcpDone('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function ntDel(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
@@ -11519,18 +11522,21 @@ function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
   (a.visits||[]).filter(v=>v&&v.cost).forEach(v=>L.push({id:a6Id('l'),k:'oth',day:v.day,doc:v.doc||ARC_DOC,teeth:[],n:1,price:num(v.cost),txt:v.svc||'مراجعه',note:v.teeth?'دندان '+v.teeth:''}));
   return L}
 function a6From(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
-  const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
+  const S={id:j?j.id:'',newId:'arc-'+uuid(),j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:String(h.file||h.pfile||''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},
     open:false,type:'fix',stage:'imprw',dueJ:'',dueTouched:false,dirty:false,warn:''};
   if(v6){S.lines=(a.lines||[]).map(l=>Object.assign({},l,{teeth:[...(l.teeth||[])],imp:JSON.parse(JSON.stringify(l.imp||{})),b:(Object.values(l.imp||{})[0]||{}).b||''}));if(a.disc)S.disc=JSON.parse(JSON.stringify(a.disc))}
   else if(j){S.lines=a6Legacy(j);const old=d.fx4c?num(a.vt):num(j.total),sum=S.lines.reduce((s,l)=>s+a6Amt(l),0);
     if(old>sum){S.lines.push({id:a6Id('l'),k:'oth',day:S.lines.map(l=>l.day).sort()[0]||a.day||tDay(),doc:ARC_DOC,teeth:[],n:1,price:old-sum,txt:'تفاوت با جمع ثبت‌شده‌ی قبلی'});S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' بود و جمع ثبت‌شده‌ی قبلی '+fa(old)+'؛ برای این‌که مبلغ بیمار عوض نشود ردیف «تفاوت با جمع ثبت‌شده‌ی قبلی» اضافه شد. اگر لازم نیست حذفش کنید.'}
     else if(old<sum){S.disc.c={m:'a',v:String(sum-old)};S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' شد ولی جمع ثبت‌شده‌ی قبلی '+fa(old)+' است؛ اختلاف ('+fa(sum-old)+') به‌عنوان تخفیف سهم کلینیک گذاشته شد. اگر درست نیست اصلاح کنید.'}
-    if(h.file&&!S.pfile)S.pfile='';}
+}
   S.lines.forEach(l=>{l.dayJ=l.day?jDay(l.day):'';S.op.add(A6C[l.k]&&A6C[l.k].g||l.k);S.op.add(l.k)});
   S.pays=(j&&j.pays||[]).filter(p=>p.kind==='arc'&&p.st!=='del').map(p=>{const b=String(p.bank||''),m=p.meth||(b==='کارت'?'pos':b==='واریز بانکی'?'xfer':b==='چک'?'chq':'cash');
     return {id:p.id,day:a6Day(p.at),dayJ:jDay(a6Day(p.at)),amount:String(p.amount||''),meth:m,pos:p.pos||'',acct:m==='xfer'&&FIN1_ACC.includes(b)?b:'',bank:m==='chq'?b:'',no:p.no||'',due:p.due||'',dueJ:p.due?jDay(p.due):'',note:a6NoteOf(p.note)}});
+  /* the values as loaded: the server does not let an old form undo what a colleague recorded meanwhile */
+  if(j){S.h0={name:S.name,phone:S.phone,nid:S.nid,age:S.age,city:S.city,doc:S.doc,pfile:S.pfile};const U={};(j.pays||[]).forEach(p=>{U[p.id]=p.upd||''});S.pays0=S.pays.map(p=>Object.assign(a6PayOut(p),{upd:U[p.id]}))}
   return S}
+const a6PayOut=p=>({id:p.id,day:p.day,amount:num(p.amount),meth:p.meth,pos:p.pos,acct:p.acct,bank:p.bank,no:p.no,due:p.due,note:p.note});
 const a6NoteOf=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
 /* a6Open — layers: archive/arc6 base + finance/arc9 (no pending radiographs) + pdf/arc10 (the doctor list is fetched again)
    + surgery/what-unsaved m4 (offers to restore an unsaved draft of this file) + archive/m51a (the repeated-file check starts again) */
@@ -11543,7 +11549,7 @@ function a6Open(j){M51.told = {}; M51.key = ''; M51.res = null;
   setTimeout(async () => { try { const x = JSON.parse(localStorage.getItem(key) || 'null'); if (!x || !A6 || m4A6Key(A6) !== key) return; if (Date.now() - x.at > 7 * 864e5) { localStorage.removeItem(key); return }
     const up = j && j.updatedAt ? Date.parse(j.updatedAt) : 0; if (up && up > x.at) { localStorage.removeItem(key); return }
     const ok = await uxConfirm('پیش‌نویس ذخیره‌نشده‌ی این پرونده (' + (x.when || '') + ') روی این دستگاه پیدا شد. بازیابی شود؟ (انصراف = پیش‌نویس پاک شود)', 'بازیابی', false, 'اطلاعات موقت');
-    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
+    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.pays0 = s.pays0 || []; A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
   m51Later(1200)}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);const el=$('viewArc6');if(el)el.hidden=v!=='arc6';return r}}
 /* reception: a clear entry in its own tiles */
@@ -11773,11 +11779,11 @@ async function a6Save(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
   const arc={v6:1,name:S.name,phone:S.phone,nid:S.nid,age:S.age,city:S.city,doc:S.doc,pfile:S.pfile,other:S.other,note:S.note,
     lines:S.lines.map(l=>({id:l.id,k:l.k,day:l.day,doc:l.doc,teeth:l.teeth,n:num(l.n),price:num(l.price),sut:l.sut||'',txt:l.txt||'',note:l.note||'',imp:(l.k==='imp'||l.k==='sub'||l.k==='reimp')?Object.fromEntries(l.teeth.map(t=>[t,{b:l.b||'',d:((l.imp||{})[t]||{}).d||'',l:((l.imp||{})[t]||{}).l||''}])):{}})),
     disc:{c:{m:S.disc.c.m,v:S.disc.c.v||0},d:{m:S.disc.d.m,v:S.disc.d.v||0}},settled:S.settled,rem:S.rem,
-    pays:S.pays.map(p=>({id:p.id,day:p.day,amount:num(p.amount),meth:p.meth,pos:p.pos,acct:p.acct,bank:p.bank,no:p.no,due:p.due,note:p.note})),
+    pays:S.pays.map(a6PayOut),pays0:S.pays0||[],h0:S.h0,
     open:S.open,type:S.type,stage:S.stage,due};
   m.className='msg';m.textContent='در حال ذخیره…';btn.disabled=true;
-  try{const r=await api('fxArc',Object.assign({id:S.id||'',arc,by:fxBy(),sendId:uuid()},ack),{timeout:30000});
-    toast(S.id?'اطلاعات پرونده‌ی جا مانده ذخیره شد.':'پرونده‌ی جا مانده ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
+  try{const r=await api('fxArc',Object.assign({id:S.id||'',newId:S.id?'':S.newId,arc,by:fxBy(),sendId:uuid()},ack),{timeout:30000});
+    toast((S.id?'اطلاعات پرونده‌ی جا مانده ذخیره شد.':'پرونده‌ی جا مانده ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.')+(r.kept?' '+fa(r.kept)+' پرداختی که هم‌زمان ثبت یا اصلاح شده بود، همان‌طور ماند.':''));
     const ed=!!S.id,b=S.back||'list';A6=null;show(b);try{loadList()}catch(x){}pollQ(true);openFile(r.id,arc.name,ed?'tl':'img')}
   catch(x){const s=String(x.message||'');btn.disabled=false;m.textContent='';
     if(s.startsWith('A6DUP|')){if(await uxAsk({title:'بیمار مشابه',msg:'بیمار با همین نام، موبایل یا کد ملی قبلاً ثبت شده است: '+s.slice(6)+'. اگر همان بیمار است، از بایگانی همان پرونده را باز کنید. باز هم پرونده‌ی تازه ثبت شود؟',ok:'بله، پرونده‌ی تازه',cancel:'نه'}))return a6Save(btn,Object.assign(ack,{ackDup:1}));return}
@@ -11833,6 +11839,8 @@ async function askPatientNameForAppointment(id,msg){const v=await uxAsk({title:'
   try{return await _api7(action,payload,opt)}catch(e){const s=(e&&e.message)||'';
     let m=/^NONAME\|([^|]+)\|([\s\S]*)$/.exec(s);
     if(m){const nm=await askPatientNameForAppointment(m[1],m[2]);if(!nm)throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');const p=Object.assign({},payload);if(p.appt&&typeof p.appt==='object')p.appt=Object.assign({},p.appt,{name:nm});else p.name=nm;return await api(action,p,opt)}
+    m=/^REVIVE\|([\s\S]*)$/.exec(s);
+    if(m){const go=await uxConfirm(m[1],'بله، دوباره برقرار شود',false,'نوبت لغوشده');if(!go)throw new Error('نوبت ثبت نشد.');return await api(action,Object.assign({},payload,{revive:1}),opt)}
     m=/^FORCE\|([\s\S]*)$/.exec(s);
     if(m){const go=await uxConfirm(m[1],'بله، نوبت ثبت شود',false,'هشدار نوبت جراحی');if(!go)throw new Error('نوبت ثبت نشد.');return await _api7(action,Object.assign({},payload,{force:1}),opt)}
     throw e}}}
@@ -17522,7 +17530,7 @@ async function td2Intake(id){try{
   const j=await api('get',{id},{timeout:12000}),d=j.data||{},h=d.h||{};
   if(MG()){const sh=$('rcSheet');if(sh&&sh.parentNode!==document.body)document.body.appendChild(sh)}/* the sheet lives in the reception view, hidden for the manager */
   else try{if($('viewRecep').hidden)goTile('plan')}catch(e){}
-  rcReset();RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(d.med);renderMed('rc');fillRecep(h.asst||'');
+  rcReset();RC_EDIT=id;RC_P0=Object.assign(rcLoaded(h,d.note,d.med),{nophone:h.nophone?1:0});RC_REOPEN=null;RC_MED=medNorm(d.med);renderMed('rc');fillRecep(h.asst||'');
   RCF.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
@@ -17542,7 +17550,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   {const c=$('rc_mkt'),x=$('rc_mktn');if(c&&c.checked&&!(x&&x.value)){m.className='msg err';m.textContent='نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).';return}}
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}
   t.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';
-  try{await api('queueUpdate',{id,patient:p,type:treatmentTypeAmounts(id)});m.textContent='';rcReset();await rcpDone('rcSheet','تغییرات ذخیره شد.');try{if(PF&&PF.id===id)openFile(id,p.name||'')}catch(e){}}
+  try{await api('queueUpdate',{id,patient:p,p0:RC_P0||undefined,type:treatmentTypeAmounts(id)});m.textContent='';rcReset();await rcpDone('rcSheet','تغییرات ذخیره شد.');try{if(PF&&PF.id===id)openFile(id,p.name||'')}catch(e){}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}}
 window.td2Intake=td2Intake;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
