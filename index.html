@@ -463,6 +463,8 @@ a.btn{text-decoration:none}
 .sheet .in.pf{max-width:760px}
 .pf-head{display:flex;gap:14px;align-items:flex-start}.pf-noimg{display:grid;place-items:center;font-size:.72rem;color:var(--muted)}
 .pf-h{margin:8px 0 0;font-size:.95rem;font-weight:800}
+/* patient file tabs: the blocks of a tab keep the normal gap */
+#pfTab>.pf-h{margin:16px 0 8px}#pfTab>.pf-h:first-child{margin-top:8px}#pfTab>.btns+*,#pfTab>.note+.empty,#pfTab>*+.btns,#pfTab>.item+.item{margin-top:10px}#pfTab>.pf-h+.btns{margin-top:0}
 .tl{display:flex;flex-direction:column;gap:0;border-inline-start:2px solid var(--line2);margin-inline-start:8px;padding-inline-start:16px}
 .tl-i{position:relative;padding:4px 0 12px}.tl-i i{position:absolute;inset-inline-start:-23px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
 .tl-i.fut i{background:var(--surface);border:2px solid var(--line2)}.tl-i.warn i{background:var(--bad)}
@@ -641,7 +643,7 @@ body[data-role="lab"][data-l5="sec"] #tiles{display:none}
 .l5ledh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
 .l5sum{display:grid;gap:4px;margin:10px 0;justify-items:start}.l5inv input{width:100%;min-width:0}
 .l5dps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:280px;overflow:auto}
-.l5set{margin-bottom:12px}
+.l5set{margin-bottom:12px}.l5set .fields{align-items:end}#l5rb>.pf-h{margin:16px 0 8px}
 body.l5navo #l4Fab{display:none}
 
 #l4Fab{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px}
@@ -650,7 +652,7 @@ body.l5navo #l4Fab{display:none}
 body:not([data-role="lab"]) #l4Fab{display:none}
 @media (max-width:700px){#l4Fab{top:auto;bottom:16px;transform:none}}
 .l4h{margin:4px 0 10px}.l4c .l2cur{display:none}
-.l4nsheet .in{max-width:860px}
+.l4nsheet .in{max-width:860px}#l15docG{margin-top:10px}
 .l4stage .chip{font-weight:700}
 .seg.l4mode{margin-bottom:8px}
 .l4pr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.l4pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -755,7 +757,7 @@ body[data-role="lab"] #lbSeg{display:none}
 #pSum .pn{font-size:1.15rem;font-weight:800}#pSum .pl{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.86rem;margin-top:4px}
 #pSum .mw{margin-top:10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#d33 10%,transparent);color:#b42318;font-weight:600;line-height:1.7}
 #pSum .ok{margin-top:10px;color:var(--muted);font-size:.86rem}
-.planSw.inl{position:static;flex-direction:row;margin:0 0 10px;justify-content:flex-start}
+.planSw.inl{position:static;z-index:auto;flex-direction:row;margin:0 0 10px;justify-content:flex-start}
 @media (max-width:520px){.chart-in .t,.chart-in.hascnt .t{height:44px!important}}
 
 .more:not([open]) .menu{display:none}.more .menu{max-width:calc(calc(100vw / var(--zm,1)) - 24px)}.row1>div{min-width:0}.row1 .nm,.item .meta{overflow-wrap:anywhere}
@@ -854,6 +856,7 @@ body[data-tile="plan"] #rAll [data-tile~="plan"]:not([hidden]),body[data-tile="f
 body[data-tile] #viewQueue [data-tile]{display:none}
 body[data-tile="cons"] #viewQueue [data-tile~="cons"]:not([hidden]),body[data-tile="chq"] #viewQueue [data-tile~="chq"]:not([hidden]),body[data-tile="und"] #viewQueue [data-tile~="und"]:not([hidden]),body[data-tile="plan"] #viewQueue [data-tile~="plan"]:not([hidden]),body[data-tile="surg"] #viewQueue [data-tile~="surg"]:not([hidden]),body[data-tile="chk"] #viewQueue [data-tile~="chk"]:not([hidden]),body[data-tile="unc"] #viewQueue [data-tile~="unc"]:not([hidden]){display:block}
 #viewQueue [data-tile] .qhead:first-child{margin-top:0}
+body:not([data-tile="q"]) #kpiStrip:not([hidden])+.qhead{margin-top:14px}#viewQueue [data-tile]>.qhead{margin-bottom:8px}
 /* discharge checklist */
 .sdc{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .sdr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
@@ -881,6 +884,7 @@ body[data-tile="cons"] #viewQueue [data-tile~="cons"]:not([hidden]),body[data-ti
 .mqi .why b.late{color:var(--bad)}
 .mqi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0}
 .mqi .acts .btn.main{background:color-mix(in srgb,var(--tc,var(--accent)) 65%,#000);border-color:transparent;color:#fff;font-weight:800;min-height:44px;padding:0 18px}
+.mqi .acts .more>summary{min-height:44px}
 .mqi .acts .btn.main.dark{background:#1E1E1C}
 .mq-plan{--tc:#378ADD}.mq-cons{--tc:#639922}.mq-surg{--tc:#E24B4A}.mq-chk{--tc:#EF9F27}.mq-pros{--tc:#7F77DD}.mq-fin{--tc:#1D9E75}.mq-arch{--tc:#888780}
 .mqsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem;margin:8px 0 2px}.mqsep::before,.mqsep::after{content:'';flex:1;height:1px;background:var(--line)}
@@ -954,8 +958,10 @@ body[data-tile="q"] #kpiStrip,body[data-tile="q"] #rNow,body[data-tile="q"] .til
 .pbar .ps.cur i{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 .pbar .ps b{font-size:.76rem;font-weight:700;color:var(--ink)}.pbar .ps.cur b{color:var(--accent)}.pbar .ps small{font-size:.68rem;min-height:1em}
 .pbar.lost .ps.cur i{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 20%,transparent)}.pbar.lost .ps.cur b,.pbar.lost .ps.cur small{color:var(--bad)}
+/* phone: a full date is 74px wide; the step in progress is scrolled into view (centerPathStep) */
+@media (max-width:620px){.pbar .ps{flex-basis:88px}}
 /* toast undo */
-.toast{display:flex;align-items:center;gap:12px}.toast .tundo{font:inherit;font-weight:800;border:0;background:transparent;color:#7fd6dc;cursor:pointer;padding:4px 6px;white-space:nowrap}
+.toast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.toast:has(.tundo){width:max-content}.toast .tundo{font:inherit;font-weight:800;border:0;background:transparent;color:#7fd6dc;cursor:pointer;padding:4px 6px;white-space:nowrap}
 /* bottom bar: buttons share the full width */
 @media (max-width:1399px){.rfab{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}}
 /* reminders sheet */
@@ -1028,7 +1034,7 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 .lnk{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
 .i2bud{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;margin:8px 0}
 .i2lines td{vertical-align:middle}.i2lines input{width:100%}
-.i2cnt .ftsc{max-height:calc(60vh / var(--zm,1));overflow:auto}.i2bad{color:var(--bad);font-weight:700}.i2ok{color:var(--ok)}
+.i2cnt>:not(.sys-h){margin:10px 16px}.i2cnt>.msg:empty{display:none}.i2cnt>.btns{margin-bottom:16px}.i2cnt .ftsc{max-height:calc(60vh / var(--zm,1));overflow:auto}.i2bad{color:var(--bad);font-weight:700}.i2ok{color:var(--ok)}
 .banner.ok{background:var(--ok-soft);color:var(--ok)}
 #ivX{margin-top:10px}
 @media (max-width:760px){.i2rep{grid-template-columns:minmax(0,1fr)}.i2flt.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.i2flt .f{font-size:.85rem}.i2nav{display:none}.i2sel{display:flex;margin-bottom:6px}.i2main{padding:10px}.i2flt .f,.i2flt .i2wide{min-width:0;flex:1 1 45%}.i2go .i2x{margin-inline-start:0}}
@@ -1088,6 +1094,7 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 #h9Pad canvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;display:block}
 .h9pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #ddd;background:#fafafa;color:#111}
 .h9pbar b{margin-inline-end:auto}
+.h9pw,.h9pc{display:inline-flex;flex-wrap:wrap;gap:6px}
 .h9pw button,.h9pc button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 10px;font:inherit;color:#111;cursor:pointer;min-height:36px}
 .h9pw button[aria-pressed="true"]{background:#1f4d3a;color:#fff;border-color:#1f4d3a}
 .h9pc button{width:34px;height:34px;padding:0;background:var(--c)}.h9pc button[aria-pressed="true"]{outline:3px solid #a08a3c;outline-offset:2px}
@@ -1272,6 +1279,7 @@ input:is([type=checkbox],[type=radio]){min-height:0;min-width:0}
 /* fix6b: kept copy of a refused (stale) save; storekeeper catalog matching */
 .fx6stale{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#b7791f 45%,transparent);background:color-mix(in srgb,#b7791f 9%,transparent);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .fx6stale>div:first-child{flex:1 1 260px;min-width:0}.fx6stale .btns{margin:0;flex-wrap:wrap}
+.fx6cat>.card+.card,#i9Out>.card+.card{margin-top:14px}
 .fx6cat .fx6it{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;padding:10px 0;border-top:1px solid var(--line)}
 .fx6cat .fx6it:first-of-type{border-top:0}
 .fx6cat .fx6nm{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.fx6cat .fx6nm small{display:block;color:var(--muted)}
@@ -1299,7 +1307,7 @@ input:is([type=checkbox],[type=radio]){min-height:0;min-width:0}
   .appbar .brand{flex:1;min-width:0;gap:8px}
   .appbar .brand .mark{width:34px;height:34px;flex:none}
   .appbar .brand h1{font-size:1rem;line-height:1.3}
-  .appbar .brand small{max-width:calc(52vw / var(--zm,1))}
+  .appbar .brand>div{min-width:0}.appbar .brand small{max-width:min(100%,calc(52vw / var(--zm,1)))}
   nav.tabs#nav{order:0;width:auto;display:flex!important;flex:none;gap:2px;padding:2px}
   #nav #themeBtn,#nav #tabOut{min-width:44px;min-height:44px;padding:4px 6px;flex-direction:column}
   #nav #themeBtn span,#nav #tabOut span{font-size:.62rem;line-height:1.1}
@@ -1467,7 +1475,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 /* arc6: paper-file editor */
 #viewArc6{max-width:1400px}
 .a6w{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:14px;align-items:start}
-.a6main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.a6main,#a6Secs{display:flex;flex-direction:column;gap:14px;min-width:0}
 .a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:calc(calc(100vh / var(--zm,1)) - 110px);overflow:auto}
 .a6lst .chip{flex:none;height:auto;line-height:1.45;padding:8px 12px;text-align:right;justify-content:flex-start;border-radius:12px;min-height:40px;white-space:normal}
 .a6lst .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
@@ -1479,6 +1487,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 .a6l{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sunk)}
 .a6lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .a6g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 10px;align-items:end}
+.a6g2:has([data-a6h="pfile"]){align-items:start} /* a note under the file number: the boxes stay on one line */
 .a6g2 .f{min-width:0}.a6g2 .f select,.a6g2 .f input{width:100%;min-width:0}
 .a6def{display:block;color:var(--muted);font-size:.74rem;font-weight:500;margin-top:2px}
 .a6def .lnk{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0 2px;min-height:0}
@@ -1516,7 +1525,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 @media (max-width:520px){#formBar .btns{flex-wrap:wrap}#formBar #fx7Back{flex:1 1 100%;order:3}}
 
 /* fix7b: «امروز جراحی نشد» on the surgeon's list */
-.fx7sq{display:flex;flex-direction:column;gap:4px;min-width:0}.fx7sq>.qitem{margin:0}.fx7sqa{display:flex;justify-content:flex-end;padding:0 4px 6px}.fx7sqa .btn{min-height:36px}
+/* the card and its button in one frame */.fx7sq{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--lapis);border-radius:var(--r-lg);box-shadow:var(--sh)}.fx7sq>.qitem{margin:0;border:0;background:transparent}.fx7sq>.qitem:not(.fresh){box-shadow:none}.fx7sqa{display:flex;justify-content:flex-end;padding:0 16px 14px}.fx7sqa .btn{min-height:36px}
 
 /* fix7d: money inputs */
 input.fx7bad{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
@@ -1569,10 +1578,10 @@ body[data-role="doctor"] #viewList [data-tosurg]{display:none!important}
 
 /* lab8: searchable picker, centers, boxes, «نظارت», upload, required sheet fields, workbench, label preview */
 select.l8ssn{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;pointer-events:none;overflow:hidden}
-.l8ssb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem;text-align:start;cursor:pointer}
+.l8ssb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);font:inherit;font-size:.95rem;text-align:start;cursor:pointer}
 .l8ssb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.l8ssb[disabled]{opacity:.55;cursor:default}
-.l8ssb .l8sst{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l8ssb i{font-style:normal;color:var(--muted);flex:0 0 auto}
-th .l8ssb{min-height:34px;font-size:.8rem;font-weight:500}
+.l8ssb .l8sst{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l8ssb i{font-size:0;width:6px;height:6px;margin:-4px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);flex:0 0 auto}
+th .l8ssb{min-height:34px;padding:7px 10px;background:var(--surface);font-size:.8rem;font-weight:500}
 .l8ssp{position:fixed;z-index:300;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden}
 .l8ssq{margin:8px;width:auto;min-width:0;flex:0 0 auto}
 .l8ssl{overflow:auto;padding:0 6px 6px;display:flex;flex-direction:column;gap:2px;min-height:0;flex:1 1 auto}
@@ -1877,6 +1886,7 @@ body[data-role="manager"] #viewInv [data-iseg]:not([data-iseg="rep"]):not([data-
 /* the question is short: its buttons sit right under the text, without the sticky bar shadow; no empty message line */
 #m4Sh .m4in>.btns:last-child{position:static;box-shadow:none}#m4Sh #m4Msg:empty{display:none}
 /* ---------- m5: ---------- */
+.i9per,.fields:has(>#xfGo){align-items:end}.i9per .btns .btn{min-height:44px}
 .m5bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.m5bar .f{min-width:220px}
 tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
 .m5one{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
@@ -2074,7 +2084,7 @@ body.m36bench #l4Fab [data-l4new]{display:none!important}
 @media (max-width:640px){.m36acts{width:100%}.m36acts .btn{flex:1 1 auto}.m36tools input{width:100%}.m36tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .m36pt{font-size:.85rem;font-weight:700;margin-top:2px}
 /* ---------- m38 (2026-11-17): surgery sessions waiting for the internet, patients left in the surgery cartable ---------- */
-#m38Bar{position:fixed;inset-inline:0;bottom:0;z-index:9;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none;max-height:60vh;overflow:auto}
+#m38Bar{position:fixed;inset-inline:0;bottom:var(--dockh,0px);z-index:9;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none;max-height:min(60vh,calc(100vh / var(--zm,1) - var(--dockh,0px) - 72px));overflow:auto}
 #m38Bar[hidden]{display:none}
 .m38n{pointer-events:auto;margin:0 auto;width:min(760px,100%);box-sizing:border-box;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.22);background:#fff6e0;color:#4a3200;border:1px solid #c98a00}
 .m38n.err{background:#fde8e6;color:#5c120c;border-color:#b3261e}
@@ -2083,7 +2093,10 @@ body.m36bench #l4Fab [data-l4new]{display:none!important}
 .m38n button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:#fff;color:inherit;cursor:pointer}
 .m38n button.p{background:#0a7680;border-color:#0a7680;color:#fff;font-weight:700}
 #m38Det pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.9;margin:0;max-height:55vh;overflow:auto}
-body .toast{bottom:calc(92px + var(--m38h,0px))}
+/* the bar stands above the button dock and the page ends as much later, so everything under it can be scrolled into reach
+   (--dockh, --m38h and --toastb: placeBottomLayers in ui/save-close-dock.js) */
+@media screen{body::after{content:'';display:block;height:var(--m38h,0px)}}
+body .toast{bottom:var(--toastb,92px)}
 /* ---------- m39 (2026-11-17): lab side sections in the look of the workbench — group tiles on top, every list as cards (table view kept as a choice on wide screens) ---------- */
 .m39tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .m39tab{flex:0 0 auto;font:inherit;font-size:.86rem;font-weight:600;min-height:48px;padding:6px 16px;border-radius:12px;border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -2129,8 +2142,11 @@ body.m40plain #l5Nav,body.m40plain #l4Fab,body.m40plain #lbSeg,body.m40plain #m3
 #m41Dock[hidden]{display:none}
 #m41Dock{flex-wrap:nowrap}
 #m41Dock .btn{flex:1 1 0;max-width:260px;min-width:0;min-height:48px;margin:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){#m41Dock .btn{white-space:normal;line-height:1.3;padding-block:4px}}
 body.m41dock{padding-bottom:84px}
 .sheet>.in>.btns:last-child,.sheet>.in>section>.btns:last-child,.sheet>.in>form>.btns:last-child{position:sticky;bottom:-1px;z-index:3;background:var(--surface);padding:10px 0 8px;margin-bottom:0;box-shadow:0 -8px 10px -8px rgba(0,0,0,.18)}
+/* the row reaches the bottom edge of the window (as in the signature sheet): nothing shows under it. Only where the row ends the sheet */
+.sheet>.in:has(>.btns:last-child:not([hidden])){padding-bottom:0}.sheet>.in>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 .m41hint{font-size:.8rem;color:var(--muted);margin:4px 0 0;line-height:1.9}
 /* ---------- m42 (2026-11-17): staff accounts — role ticks, cartable chooser, shared-password switches ---------- */
 #m42Roles{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
@@ -2163,7 +2179,7 @@ body.m41dock{padding-bottom:84px}
 .m43tw td.num{white-space:nowrap}
 .m43tw input,.m43tw select{min-height:40px;width:100%;min-width:6.5em}
 .m43tw tr.m43cat td{background:var(--sunk);font-weight:700}
-@media (max-width:640px){.m43tw table{font-size:.78rem}.m43tw th,.m43tw td{padding:5px 3px}.m43tw input,.m43tw select{min-width:4.6em;padding-inline:6px}.m43tw [data-m43h]{display:none}.m43tw th:nth-child(2),.m43tw td.num:nth-child(2){display:none}}
+@media (max-width:640px){.m43tw table{font-size:.78rem}.m43tw th,.m43tw td{padding:5px 3px}.m43tw input,.m43tw select{min-width:4.6em;padding-inline:6px}.m43tw select{min-width:7.6em}.m43tw [data-m43h]{display:none}.m43tw th:nth-child(2),.m43tw td.num:nth-child(2){display:none}}
 /* ---------- m43d (2026-11-17): temporary prosthesis by tooth / by jaw ---------- */
 .m43jw{grid-column:1/-1}
 .m43jw>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
@@ -2258,7 +2274,7 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 .m54card .m54cl{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#1f2937;color:#fff;font-weight:700}
 .m54card .m54ln{margin:2px 0;color:var(--muted,#57534e)}
 .m54card .m54ln b{color:var(--ink,#1c1917)}
-.m54card .btns{margin-top:8px}
+.m54card .btns{margin-top:8px}.m54card .btns:first-child{margin-top:0}
 .m54h{margin:14px 0 6px;font-weight:800;border-bottom:1px solid var(--line,#d6d3d1);padding-bottom:4px}
 .m54imp{display:grid;grid-template-columns:70px repeat(5,1fr);gap:6px;align-items:center;margin:4px 0}
 .m54imp input{min-width:0}
@@ -2646,6 +2662,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 .l15x{border:0;background:none;cursor:pointer;padding:0 2px;font:inherit;color:inherit}
 .l15g{margin:6px 0 0;flex:1 1 260px;max-width:420px}
 .l15g input{width:100%}
+@media (max-width:620px){#viewLab .qhead:has(.l15g){flex-wrap:wrap}.l15g{flex-basis:100%;max-width:none}.l15g input::placeholder{font-size:.85em}}
 .l15tfw{margin:6px 0}
 .l15tfw input{width:min(320px,100%)}
 .l15row{display:flex;gap:6px;align-items:center}
@@ -5339,7 +5356,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   tl.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
   const tlHTML=(ms?`<div class="qwarn">⚠ ${esc(ms)}</div>`:'')+`<h3 class="pf-h">طرح درمان</h3><div class="pview">${planViewHTML(r.s)}</div>`+(r.alt&&r.alt.mode==='text'&&(r.alt.text||'').trim()?`<p class="note">طرح دوم: ${esc(r.alt.text)}</p>`:'')+
     `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||jt(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
-  $('pfBody').innerHTML=head+pathBar(j)+pfDepWarn(id,j)+(PF.ev&&PF.ev.length?`<div class="evlast">آخرین تغییر: ${evFa(PF.ev[0].title)} · ${esc(jt(PF.ev[0].at))}${PF.ev[0].who?' · '+esc(PF.ev[0].who):''}</div>`:'')+pfTabs(j)+'<div id="pfTab">'+(PF.tab==='tl'?tlHTML:pfTabHTML(PF.tab,j,r))+'</div>';
+  $('pfBody').innerHTML=head+pathBar(j)+pfDepWarn(id,j)+(PF.ev&&PF.ev.length?`<div class="evlast">آخرین تغییر: ${evFa(PF.ev[0].title)} · ${esc(jt(PF.ev[0].at))}${PF.ev[0].who?' · '+esc(PF.ev[0].who):''}</div>`:'')+pfTabs(j)+'<div id="pfTab">'+(PF.tab==='tl'?tlHTML:pfTabHTML(PF.tab,j,r))+'</div>';centerPathStep(document.querySelector('#pfBody .pbar'));
   const A=[`<button class="btn sm" data-pdfall="${esc(id)}" data-pdfn="${esc(h.name||'')}" type="button">📄 PDF کامل پرونده</button>`];if(ROLE==='staff')A.push(`<button class="btn sm" data-todoc="${esc(id)}" data-tdn="${esc(h.name||'')}" data-tdp="${esc(h.phone||'')}" type="button">ارجاع به پزشک…</button>`);if(['staff','surgery','consultant'].includes(ROLE)&&j.queue==='surgery')A.push(`<button class="btn sm ghost" data-fx5sc="${esc(id)}" type="button">امروز جراحی نشد</button>`);if(ROLE==='staff'&&j.queue==='surgpart')A.push(`<button class="btn sm ghost" data-surgstop="${esc(id)}" type="button">ادامه‌ی جراحی نمی‌دهد</button>`);/* audit2 #34 */if(ROLE==='doctor'||ROLE==='consultant')A.push(`<button class="btn sm" data-open="${esc(id)}" data-pfclose type="button">باز کردن / ویرایش</button>`);
   if(j.status!=='draft'&&j.status!=='queued'&&ROLE!=='surgery')A.push(`<button class="btn sm ghost" data-pdf="${esc(id)}" type="button">PDF طرح</button>`);
   if(ses.length)A.push(`<button class="btn sm ghost" data-srep="${esc(id)}" type="button">گزارش جراحی</button><button class="btn sm ghost" data-scard="${esc(id)}" type="button">کارت ایمپلنت</button>`);
@@ -8060,6 +8077,8 @@ function pathBar(j){
     return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(jd(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
   } catch (e) { return html } };
   return paper(j)}
+/* the step in progress in the middle of the bar; only the bar itself scrolls, never the window around it */
+function centerPathStep(bar){const c=bar&&bar.querySelector('.ps.cur');if(!c||bar.scrollWidth<=bar.clientWidth)return;const b=bar.getBoundingClientRect(),r=c.getBoundingClientRect();bar.scrollLeft+=((r.left+r.right)-(b.left+b.right))/2/(window.ZM?ZM():1)}
 /* 3. undo toast — patch-ux base + ui/ux8 (the toast stays 10 s; el._ux8u lets a plain toast() keep a live undo button) */
 function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
   if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
@@ -11414,9 +11433,11 @@ let ARC_UNC=null;
 function arcUncPrice(){if(ARC_UNC!==null)return Promise.resolve(ARC_UNC);return api('finCatalog').then(j=>{const s=(j.svc||[]).find(x=>x.active!==0&&/آ?نکاوری/.test(x.name||''));ARC_UNC=s?Number(s.price)||0:0;return ARC_UNC}).catch(()=>{ARC_UNC=0;return 0})}
 ['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(SURG&&SURG.arc&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))setTimeout(()=>{if(e.target.id==='arc_unc'){const A=SURG.arc,c=A.ses[A.cur];if(c)c.uncN=Math.min(40,num(toEn(e.target.value)))}arcCostUpd()},0)}));
 /* surgery-day lists: below the app bar on a phone, below the tiles on a computer; on a computer they end above the save dock */
+/* height of the message bar when it stands over this list */
+function sgBarOver(el){const b=$('m38Bar'),n=b&&!b.hidden&&b.querySelector('.m38n');if(!n)return 0;const x=n.getBoundingClientRect(),y=el.getBoundingClientRect();return x.left<y.right&&y.left<x.right?b.getBoundingClientRect().height:0}
 function sgPickTop(){const v=$('viewSurg');if(!v||v.hidden)return;const ab=document.querySelector('.appbar'),Z=window.ZM?ZM():1,hb=ab?ab.getBoundingClientRect().bottom:0,mob=matchMedia('(max-width:720px)').matches;
   document.querySelectorAll('#viewSurg .sgpick').forEach(el=>{if(mob){el.style.top=Math.max(0,hb)/Z+'px';el.style.maxHeight='';return}
-    const t=$('tiles'),tb=t&&!t.hidden&&t.offsetParent?t.getBoundingClientRect().bottom:0,top=Math.max(hb+8,tb+8,84*Z),dk=$('m41Dock'),dh=dk&&!dk.hidden?dk.getBoundingClientRect().height:0;el.style.top=top/Z+'px';el.style.maxHeight=Math.max(160,innerHeight-top-dh-12)/Z+'px'})}
+    const t=$('tiles'),tb=t&&!t.hidden&&t.offsetParent?t.getBoundingClientRect().bottom:0,top=Math.max(hb+8,tb+8,84*Z),dk=$('m41Dock'),dh=(dk&&!dk.hidden?dk.getBoundingClientRect().height:0)+sgBarOver(el);el.style.top=top/Z+'px';el.style.maxHeight=Math.max(160,innerHeight-top-dh-12)/Z+'px'})}
 addEventListener('scroll',()=>requestAnimationFrame(sgPickTop),{passive:true});addEventListener('resize',sgPickTop);
 {const _rs=renderSurg;renderSurg=function(){const r=_rs.apply(this,arguments);sgPickTop();return r}}
 
@@ -14928,7 +14949,7 @@ function bar(){let el=document.getElementById('m38Bar');if(!el){el=document.crea
   bad.forEach(o=>H.push(`<div class="m38n err" role="alert"><span><b>جلسه‌ی جراحی ${esc(o.name||'')} ثبت نشد:</b> ${esc(o.err)}</span><button type="button" data-m38="det" data-i="${Q.indexOf(o)}">جزئیات</button><button type="button" class="p" data-m38="retry" data-i="${Q.indexOf(o)}">دوباره تلاش</button><button type="button" data-m38="del" data-i="${Q.indexOf(o)}">حذف</button></div>`));
   const S=stuck(),sig=S.map(x=>x.id).join(',');
   if(S.length&&sig!==HIDE)S.slice(0,4).forEach((x,i)=>H.push(`<div class="m38n stk"><span><b>${esc(x.name||'')}</b> از ${esc(jalali(new Date(Date.parse(x.surgAt))).slash)} در کارتابل جراحی مانده و جلسه‌ای برایش ثبت نشده است.${S.length>4&&i===3?' (و '+fa(S.length-4)+' بیمار دیگر)':''}</span><button type="button" class="p" data-fx5sc="${esc(x.id)}">امروز جراحی نشد</button>${i===0?'<button type="button" data-m38="later">بعداً</button>':''}</div>`));
-  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{document.body.style.setProperty('--m38h',h?Math.min(el.offsetHeight,innerHeight*.6)+'px':'0px')}catch(e){}}
+  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{window.m41.place()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m38]');if(!t)return;e.preventDefault();const k=t.dataset.m38,o=Q[Number(t.dataset.i)];
   if(k==='go'){run(true);return}
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';bar();return}
@@ -15069,17 +15090,26 @@ const VIEWS=['viewSurg','viewArc6','viewForm','viewPros','viewRx','viewUsers','v
 const KEY=/ثبت|ذخیره|ارسال|تأیید|تایید/;let cur=null,sig='';
 function find(){if([...document.querySelectorAll('.sheet')].some(s=>!s.hidden))return null;
   const v=VIEWS.map(id=>document.getElementById(id)).find(e=>e&&!e.hidden&&e.offsetParent!==null);if(!v)return null;
-  if(document.documentElement.scrollHeight<innerHeight*1.35)return null;
+  const PH=document.documentElement.scrollHeight-barHeight();if(PH<innerHeight*1.35)return null;
   const rows=[...v.querySelectorAll('.btns')].filter(r=>r.offsetParent!==null&&!r.closest('.sheet,#m41Dock,details:not([open])')&&[...r.querySelectorAll('button')].some(b=>b.offsetParent!==null&&!b.disabled&&KEY.test(b.textContent)&&!b.classList.contains('ghost')&&!b.classList.contains('sm')));
   if(!rows.length)return null;let best=rows[0],by=-1;rows.forEach(r=>{const y=r.getBoundingClientRect().top+scrollY;if(y>by){by=y;best=r}});
-  const pad=document.body.classList.contains('m41dock')?84:0;if(by<document.documentElement.scrollHeight-pad-Math.max(700,innerHeight)-400)return null;return best}
-function tick(){let d=document.getElementById('m41Dock');const row=find();let show=false,B=[];
-  if(row){const r=row.getBoundingClientRect();show=r.top>innerHeight-8||r.bottom<0;B=[...row.querySelectorAll('button')].filter(b=>b.offsetParent!==null)}
+  const pad=document.body.classList.contains('m41dock')?84:0;if(by<PH-pad-Math.max(700,innerHeight)-400)return null;return best}
+function tick(){fitDock();placeBottomLayers()}
+function fitDock(){let d=document.getElementById('m41Dock');const row=find();let show=false,B=[];
+  if(row){const r=row.getBoundingClientRect();show=r.top>innerHeight-8-barHeight()||r.bottom<0;B=[...row.querySelectorAll('button')].filter(b=>b.offsetParent!==null)}
   if(!show){if(d&&!d.hidden){d.hidden=true;document.body.classList.remove('m41dock');fitSideLists()}cur=null;sig='';return}
   if(!d){d=document.createElement('div');d.id='m41Dock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','دکمه‌های ثبت');document.body.appendChild(d)}
   const s=B.map(b=>b.className+'|'+b.textContent.trim()+'|'+b.disabled).join('~');
   if(s!==sig||cur!==row){sig=s;cur=row;d.innerHTML=B.map((b,i)=>`<button type="button" class="${esc(b.className)}" data-m41i="${i}"${b.disabled?' disabled':''}>${esc(b.textContent.trim())}</button>`).join('')}
   if(d.hidden||!document.body.classList.contains('m41dock')){d.hidden=false;document.body.classList.add('m41dock');fitSideLists()}}
+/* the message bar (#m38Bar) stands above whatever is fixed at the bottom of the page (--dockh), the page is longer by its height (--m38h),
+   and the toast stands above both, or above the button row of the open window (--toastb) */
+function barHeight(){const b=document.getElementById('m38Bar');return b&&!b.hidden?b.getBoundingClientRect().height:0}
+function placeBottomLayers(){const Z=window.ZM?ZM():1,B=document.body.style,set=(k,v)=>{v=Math.round(v/Z)+'px';if(B.getPropertyValue(k)===v)return false;B.setProperty(k,v);return true};
+  const top=e=>{const r=e&&e.getClientRects().length?e.getBoundingClientRect():null;return r&&r.height&&r.bottom>=innerHeight-24&&r.top>0?innerHeight-r.top:0};
+  const dh=Math.max(0,...['m41Dock','rFab','formBar','l4Fab'].map(id=>top(document.getElementById(id))));set('--dockh',dh);const bh=barHeight(),moved=set('--m38h',bh);
+  const row=[...document.querySelectorAll('.sheet:not([hidden])>.in>.btns:last-child')].filter(e=>e.getClientRects().length).pop();
+  set('--toastb',row?Math.max(92*Z,innerHeight-row.getBoundingClientRect().top+8*Z):Math.max(92*Z,dh+8*Z)+bh);if(moved)fitSideLists()}
 /* the surgery-day side lists end above the dock: refit them when it shows or hides */
 function fitSideLists(){try{if(typeof sgPickTop==='function')sgPickTop()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();
@@ -15088,7 +15118,7 @@ let T=0;const later=()=>{clearTimeout(T);T=setTimeout(()=>{try{tick()}catch(e){c
 __onReady(()=>{addEventListener('scroll',later,{passive:true});addEventListener('resize',later);});
 const start=()=>{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});later()};
 __onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();});
-window.m41={tick};
+window.m41={tick,place:placeBottomLayers};
 })();
 </script>
 <script>/* ---------- m42 (owner, 2026-11-17): staff accounts — (1) a person with several roles picks the cartable after login and may switch later;

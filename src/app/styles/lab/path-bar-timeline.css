@@ -14,6 +14,7 @@
 /* fix6b: kept copy of a refused (stale) save; storekeeper catalog matching */
 .fx6stale{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#b7791f 45%,transparent);background:color-mix(in srgb,#b7791f 9%,transparent);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .fx6stale>div:first-child{flex:1 1 260px;min-width:0}.fx6stale .btns{margin:0;flex-wrap:wrap}
+.fx6cat>.card+.card,#i9Out>.card+.card{margin-top:14px}
 .fx6cat .fx6it{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;padding:10px 0;border-top:1px solid var(--line)}
 .fx6cat .fx6it:first-of-type{border-top:0}
 .fx6cat .fx6nm{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.fx6cat .fx6nm small{display:block;color:var(--muted)}

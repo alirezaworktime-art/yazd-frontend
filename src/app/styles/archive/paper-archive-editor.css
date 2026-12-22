@@ -4,7 +4,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 /* arc6: paper-file editor */
 #viewArc6{max-width:1400px}
 .a6w{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:14px;align-items:start}
-.a6main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.a6main,#a6Secs{display:flex;flex-direction:column;gap:14px;min-width:0}
 .a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:calc(calc(100vh / var(--zm,1)) - 110px);overflow:auto}
 .a6lst .chip{flex:none;height:auto;line-height:1.45;padding:8px 12px;text-align:right;justify-content:flex-start;border-radius:12px;min-height:40px;white-space:normal}
 .a6lst .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
@@ -16,6 +16,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 .a6l{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sunk)}
 .a6lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .a6g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 10px;align-items:end}
+.a6g2:has([data-a6h="pfile"]){align-items:start} /* a note under the file number: the boxes stay on one line */
 .a6g2 .f{min-width:0}.a6g2 .f select,.a6g2 .f input{width:100%;min-width:0}
 .a6def{display:block;color:var(--muted);font-size:.74rem;font-weight:500;margin-top:2px}
 .a6def .lnk{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0 2px;min-height:0}

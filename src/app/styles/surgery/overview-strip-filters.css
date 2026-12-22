@@ -5,6 +5,8 @@
 .sheet .in.pf{max-width:760px}
 .pf-head{display:flex;gap:14px;align-items:flex-start}.pf-noimg{display:grid;place-items:center;font-size:.72rem;color:var(--muted)}
 .pf-h{margin:8px 0 0;font-size:.95rem;font-weight:800}
+/* patient file tabs: the blocks of a tab keep the normal gap */
+#pfTab>.pf-h{margin:16px 0 8px}#pfTab>.pf-h:first-child{margin-top:8px}#pfTab>.btns+*,#pfTab>.note+.empty,#pfTab>*+.btns,#pfTab>.item+.item{margin-top:10px}#pfTab>.pf-h+.btns{margin-top:0}
 .tl{display:flex;flex-direction:column;gap:0;border-inline-start:2px solid var(--line2);margin-inline-start:8px;padding-inline-start:16px}
 .tl-i{position:relative;padding:4px 0 12px}.tl-i i{position:absolute;inset-inline-start:-23px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
 .tl-i.fut i{background:var(--surface);border:2px solid var(--line2)}.tl-i.warn i{background:var(--bad)}

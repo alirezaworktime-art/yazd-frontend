@@ -28,7 +28,7 @@
 .lnk{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
 .i2bud{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;margin:8px 0}
 .i2lines td{vertical-align:middle}.i2lines input{width:100%}
-.i2cnt .ftsc{max-height:calc(60vh / var(--zm,1));overflow:auto}.i2bad{color:var(--bad);font-weight:700}.i2ok{color:var(--ok)}
+.i2cnt>:not(.sys-h){margin:10px 16px}.i2cnt>.msg:empty{display:none}.i2cnt>.btns{margin-bottom:16px}.i2cnt .ftsc{max-height:calc(60vh / var(--zm,1));overflow:auto}.i2bad{color:var(--bad);font-weight:700}.i2ok{color:var(--ok)}
 .banner.ok{background:var(--ok-soft);color:var(--ok)}
 #ivX{margin-top:10px}
 @media (max-width:760px){.i2rep{grid-template-columns:minmax(0,1fr)}.i2flt.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.i2flt .f{font-size:.85rem}.i2nav{display:none}.i2sel{display:flex;margin-bottom:6px}.i2main{padding:10px}.i2flt .f,.i2flt .i2wide{min-width:0;flex:1 1 45%}.i2go .i2x{margin-inline-start:0}}

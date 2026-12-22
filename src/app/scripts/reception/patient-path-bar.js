@@ -33,6 +33,8 @@ function pathBar(j){
     return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(jd(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
   } catch (e) { return html } };
   return paper(j)}
+/* the step in progress in the middle of the bar; only the bar itself scrolls, never the window around it */
+function centerPathStep(bar){const c=bar&&bar.querySelector('.ps.cur');if(!c||bar.scrollWidth<=bar.clientWidth)return;const b=bar.getBoundingClientRect(),r=c.getBoundingClientRect();bar.scrollLeft+=((r.left+r.right)-(b.left+b.right))/2/(window.ZM?ZM():1)}
 /* 3. undo toast — patch-ux base + ui/ux8 (the toast stays 10 s; el._ux8u lets a plain toast() keep a live undo button) */
 function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
   if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
