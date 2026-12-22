@@ -3938,11 +3938,10 @@ function wrappedTextBlock(title,ws,o){const th=title?40:8;
   return {h:th+ws.length*30+10,draw(cx,top){let y=top;if(title){T(cx,title,C.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>T(cx,l,C.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||INK}))},
     cut(room){const n=Math.floor((room-th-10)/30);if(n<2||n>ws.length-2)return null;return [wrappedTextBlock(title,ws.slice(0,n),o),wrappedTextBlock('',ws.slice(n),o)]}}}
 function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
-function consentSign__0(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
-
-/* consentSign layer 1 (was app/scripts/finance/treatment-flow-exceptions.js) */
-function consentSign(r, sig, meta) { const o = consentSign__0.apply(this, arguments); const g = r && r.h && r.h.guard; if (!g || !g.name) return o;
-  return { h: o.h + 34, draw(cx, top) { T(cx, 'امضاکننده: ولی / قیم بیمار — ' + g.name + (g.rel ? ' (' + g.rel + ')' : ''), C.R, top + 24, { s: 19, w: 700 }); o.draw(cx, top + 34) } } }
+function consentSign(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return addGuardianSignLine(r,fp&&fp.img?consentSignFp(o,fp):o)}
+/* a patient whose parent / guardian signs: that name above the signature boxes */
+function addGuardianSignLine(r,o){const g=r&&r.h&&r.h.guard;if(!g||!g.name)return o;
+  return {h:o.h+34,draw(cx,top){T(cx,'امضاکننده: ولی / قیم بیمار — '+g.name+(g.rel?' ('+g.rel+')':''),C.R,top+24,{s:19,w:700});o.draw(cx,top+34)}}}
 
 function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
 /* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
@@ -6373,14 +6372,14 @@ function pdCard__0(id,name,top,pr){const h=`<div class="item"><div class="row1">
   <div class="acts"><button class="btn sm" type="button" data-pmap="${esc(id)}" data-pmn="${esc(name)}">🦷 پایه و پونتیک</button><button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name)}" data-ftab="pros">پرونده و مراحل</button></div></div>`;
   return h.replace('<span class="nm">',`<span class="nm l5nm" data-l5nm="${esc(id)}" data-l5n="${esc(name)}" title="باز کردن جلسه‌ی پروتز">`).replace('<div class="acts">',`<div class="acts">${id?`<button class="btn sm main" type="button" data-l5="${esc(id)}" data-l5n="${esc(name)}">جلسه‌ی پروتز</button>`:''}`)}
 
-/* renderPday: base + pref (lab/pref-reception-prosthesis-doctor-lab.js: renderProsthesisReferralQueue) + fix6a (lab/lab7-stage-tabs-removed-cards.js: f6RenderSurg);
-   each added part runs after the base, in its own try; m61a (prosthesis/m61a-prosthesis-two-buttons-every.js) still wraps this in its own file */
-function renderPday__0(){const P={};PD.pros.forEach(x=>P[x.id]=x);document.querySelectorAll('[data-pdd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pdd===PD.day));
+/* each part after the two lists runs in its own try */
+function renderPday(){const P={};PD.pros.forEach(x=>P[x.id]=x);document.querySelectorAll('[data-pdd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pdd===PD.day));
   $('pdList').innerHTML=PD.appts.length?PD.appts.map(a=>pdCard(a.plan||'',a.name,`<b>${a.time?esc(faD(a.time)):'بدون ساعت'}</b> · ${esc(AKL[a.kind]||a.kind)}${a.doc?' · '+esc(a.doc):''}`,P[a.plan])).join(''):`<div class="empty">${PD.day==='f'?'فردا':'امروز'} نوبت پروتزی ثبت نشده.</div>`;
   const q=toEn(($('pdQ')||{}).value||'').trim().toLowerCase(),inA=new Set(PD.appts.map(a=>a.plan)),R=PD.pros.filter(x=>x.stage!=='done'&&!inA.has(x.id)&&(!q||String(x.name||'').toLowerCase().includes(q)));
   $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>pdCard(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):'<div class="empty">بیماری نیست.</div>';
   try{renderProsthesisReferralQueue()}catch(e){}
-  try{f6RenderSurg()}catch(e){}}
+  try{f6RenderSurg()}catch(e){}
+  try{renderProsthesisHoldList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}}
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pdd]');if(!t)return;PD.day=t.dataset.pdd;loadPday()});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pdQ')renderPday()});
@@ -6389,9 +6388,8 @@ const PM_N={'':'','a':'پایه','p':'پونتیک'};
 function pmChart(){const row=j=>{let r='',l='';for(let i=8;i>=1;i--)r+=pmBtn(j+'R'+i,i);for(let i=1;i<=8;i++)l+=pmBtn(j+'L'+i,i);return `<div class="jw"><div class="hf">${r}</div><span class="md"></span><div class="hf">${l}</div></div>`};
   return `<div class="pmap">${row('U')}${row('L')}<div class="sides"><span>راست بیمار</span><span>چپ بیمار</span></div></div>`}
 function pmBtn(k,i){const v=PM.map[k]||'';return `<button type="button" class="pm-t${PM.imp[k]?' imp':''}" data-pmk="${k}" data-v="${v}" title="${esc(toothTxt([k]))}">${fa(i)}<small>${PM_N[v]||'&nbsp;'}</small></button>`}
-/* openPmap: base + hani (lab/hani-lab-work-order-sheet.js: no chart within 3 s after openProsthesisLabOrder, H9SKIP);
-   m58b (lab/m58b-prosthesis-card-no-field.js) follows below as layer 1 */
-async function openPmap__0(id,name){if(Date.now()<H9SKIP)return;
+/* no chart while the lab order of this patient is being opened from the card, nor within 3 s after openProsthesisLabOrder (H9SKIP) */
+async function openPmap(id,name){if(M58L&&M58L===id&&LO&&PF&&PF.id===id)return;if(Date.now()<H9SKIP)return;
   if(!id){alertMsg('این نوبت به پرونده‌ای وصل نیست.');return}let j;try{j=await api('get',{id})}catch(e){alertMsg(e.message);return}
   const imp=implantsOf(j),pr=j.pros||{},M=Object.assign({},pr.map||{});if(!Object.keys(M).length)Object.keys(imp).forEach(k=>M[k]='a');
   if(!name){try{name=fromDoc(id,j.data||{}).h.name||''}catch(e){}}PM={id,name,map:M,imp};
@@ -6400,9 +6398,6 @@ async function openPmap__0(id,name){if(Date.now()<H9SKIP)return;
     <label class="f">توضیح برای پرونده و لابراتوار (اختیاری)<input id="pm_note" value="${esc(pr.mapNote||'')}"></label><div class="msg" id="pmMsg"></div>
     <div class="btns"><button class="btn" type="button" id="pmSave" style="flex:1">ثبت</button><button class="btn ghost" type="button" id="pmClose">بستن</button></div>`);
   pmSum();s.hidden=false}
-
-/* openPmap layer 1 (was app/scripts/lab/lab-order-from-prosthesis-card.js) */
-async function openPmap(id){if(M58L&&M58L===id&&LO&&PF&&PF.id===id)return;return openPmap__0.apply(this,arguments)}
 
 function pmSum(){const M=PM.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');$('pmSum').innerHTML=`پایه‌ها: <b>${esc(toothTxt(A)||'—')}</b> · پونتیک: <b>${esc(toothTxt(P)||'—')}</b> · مجموع واحدها: ${fa(A.length+P.length)}`}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
@@ -16638,7 +16633,6 @@ function addProsthesisCardActions(root){(root||document).querySelectorAll('#pdLi
   const src=a.querySelector('[data-pmap],[data-l3lab],[data-l5],[data-m58lab],[data-file]');if(!src)return;const id=src.dataset.pmap||src.dataset.l3lab||src.dataset.l5||src.dataset.m58lab||src.dataset.file,nm=src.dataset.pmn||src.dataset.l3n||src.dataset.m58n||src.dataset.fname||(it.querySelector('.nm')||{}).textContent||'',aid=(a.querySelector('[data-aid]')||{dataset:{}}).dataset.aid||'';
   if(!id)return;a.dataset.m61d='1';a.innerHTML=`<button class="btn sm" type="button" data-m61="${esc(id)}" data-m61n="${esc(nm)}">ادامه درمان</button><button class="btn sm ghost" type="button" data-m58lab="${esc(id)}" data-m58n="${esc(nm)}" data-aid="${esc(aid)}">سفارش لابراتوار</button>`;
   const n=it.querySelector('.nm');if(n&&!n.dataset.file){n.dataset.file=id;n.dataset.fname=nm;n.dataset.ftab='pros';n.classList.add('m61nm');n.setAttribute('role','button');n.title='پرونده'}})}
-function renderPday(){const r=renderPday__0.apply(this,arguments);try{renderProsthesisHoldList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}return r}
 
 function renderProsthesisReferralQueue(){const r=renderProsthesisReferralQueue__1.apply(this,arguments);try{addProsthesisCardActions($('viewPday'))}catch(e){}return r}
 
