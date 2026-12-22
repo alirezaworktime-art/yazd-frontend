@@ -4355,10 +4355,10 @@ function renderList__2() {if(!__fl_renderList_2)return renderList__1.apply(this,
 function renderList() {if(!__fl_renderList_3)return renderList__2.apply(this,arguments); const r = renderList__2.apply(this, arguments); try { m52Cnt() } catch (e) { } return r }
 async function loadList(){try{const j=await api('list');ARCHIVE=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
-/* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, read with a second «get» as before) */
+/* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, from the same «get») */
 async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
   ['status','jalali','emailStatus','emailError','pdfName','edits'].forEach(k=>{if(j[k]!==undefined&&j[k]!=='')r[k]=j[k]});
-  try{const j=await api('get',{id});if(j&&Array.isArray(j.pays))r.pays=j.pays}catch(e){}return r}
+  if(Array.isArray(j.pays))r.pays=j.pays;return r}
 
 /* ---------- tariff settings ---------- */
 const unitLbl=x=>x.ul?' · '+x.ul:(x.price==='unit'||x.price==='brandUnit'?' · هر واحد':'');
@@ -4558,7 +4558,7 @@ async function rcSend(t){{
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
   if(ROLE==='surgery'&&x){/* sgo1: the patient stays in the open-patients bar (consultant/m57a.js) */const tab=()=>{try{if(SURG&&SURG.id===id){addConsultantPatientTab(id,(SURG.rec&&SURG.rec.h&&SURG.rec.h.name)||x.name);m57Bar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
-    t.disabled=true;t.classList.add('loading');try{const j=await api('get',{id});openSurg(Object.assign({},x,{data:j.data||{},surg:j.surg||{sessions:[]},jalali:j.jalali||x.jalali}));tab()}catch(e){if(e.message!=='aborted')alert0(e.message)}finally{t.disabled=false;t.classList.remove('loading')}return}
+    t.disabled=true;t.classList.add('loading');try{const j=await api('get',{id});openSurg(Object.assign({},x,{file:j,data:j.data||{},surg:j.surg||{sessions:[]},jalali:j.jalali||x.jalali}));tab()}catch(e){if(e.message!=='aborted')alert0(e.message)}finally{t.disabled=false;t.classList.remove('loading')}return}
   if(ROLE==='consultant'&&x&&x.settle==='pending'&&x.queue==='surgdone'){openSettle(x);return}
   const docName=()=>SET.doctor?SET.doctor.split('·')[0].trim():'';
   const meta=(r,j)=>{['status','jalali','emailStatus','pdfName','edits'].forEach(k=>{if(j&&j[k]!==undefined&&j[k]!==''&&j[k]!==null)r[k]=j[k]});if(!r.h.doc)r.h.doc=docName();return r};
@@ -4893,21 +4893,23 @@ function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps the td3 amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
 function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 
+/* the patient's file of the open surgery sheet, read once per opening (photo, OPG / CBCT button, image strip); x.file = the answer the caller has just read */
+function surgeryFile(id){if(!SURG||SURG.id!==id)return Promise.reject(new Error('closed'));const S=SURG;return S.file||(S.file=api('get',{id},{prio:'bg'}).catch(e=>{S.file=null;throw e}))}
 function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}if(!x.fix)sgEditEnd();const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
-  F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false};
+  F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false,file:x.file?Promise.resolve(x.file):null/* surgeryFile */};
   /* cl15 #10: «پزشک دستیار امروز» is no longer remembered / used on the surgery day (each section has its own) */
   $('sgName').textContent=(rec.h.name||'')+` · جلسه‌ی ${fa(prev.length+1)} جراحی · ${jalali(new Date()).slash}`;
   $('sgMeta').textContent=[rec.h.nid?'کد ملی '+faD(rec.h.nid):'',rec.h.age?'سن '+faD(rec.h.age):'',rec.h.phone?faD(rec.h.phone):'',rec.brand&&rec.brand!=='ref'?'برند طرح: '+BRANDS.find(b=>b.k===rec.brand).n:'',rec.jalali?'تأیید طرح '+rec.jalali:''].filter(Boolean).join(' · ');
   const ms=medShort(rec.med);$('sgMed').hidden=!ms;$('sgMed').textContent=ms?'⚠ '+ms:'';
   {const n=$('sgRcNote');if(n){n.innerHTML=receptionNoteHtml(x);n.hidden=!n.innerHTML}}/* td3 #4: reception's note on the surgery day too */
   $('sgPlan').innerHTML=planViewHTML(rec.s);
-  const ph=$('sgPhoto');ph.hidden=true;ph.removeAttribute('src');if(x.photo){ph.src=x.photo;ph.hidden=false}else if(CF_ON)api('get',{id:x.id},{prio:'bg'}).then(j=>{if(j.photo&&SURG&&SURG.id===x.id){ph.src=j.photo;ph.hidden=false}}).catch(()=>{});
+  const ph=$('sgPhoto');ph.hidden=true;ph.removeAttribute('src');if(x.photo){ph.src=x.photo;ph.hidden=false}else if(CF_ON)surgeryFile(x.id).then(j=>{if(j.photo&&SURG&&SURG.id===x.id){ph.src=j.photo;ph.hidden=false}}).catch(()=>{});
   document.querySelectorAll('[data-fu]').forEach(c=>c.checked=true);
   const nd=Object.keys(SURG.need);
   $('sgPrev').innerHTML=nd.length?`<p class="note">این موارد در طرح با «تعداد کل» آمده‌اند؛ امروز شماره‌ی دندان‌ها را بزنید: ${nd.map(id=>esc(SEC[id].t)+' ('+['U','L'].filter(j=>SURG.need[id][j]).map(j=>(j==='U'?'بالا ':'پایین ')+fa(SURG.need[id][j])).concat(SURG.need[id].B?['مجموع دو فک '+fa(SURG.need[id].B)]:[]).join('، ')+')').join('؛ ')}</p>`:'';
   $('dlSgDoc').innerHTML=clinicalNames(SET.docs).map(d=>`<option value="${esc(d)}">`).join('');$('sg_fin').checked=false;if($('sg_tmp'))$('sg_tmp').checked=false;$('sgMsg').textContent='';$('sg_by').value=SURGEON();renderAsst();$('sg_unc').checked=false;$('sgUncM').hidden=true;document.querySelectorAll('[data-unc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unc==='3'));
-  sgDraftLoad();$('sections').innerHTML='';renderSurg();show('surg');if(CF_ON)pollInv(true);SURG&&(SURG.open=true);
+  sgDraftLoad();$('sections').innerHTML='';renderSurg();show('surg');if(CF_ON)pollInv(!(INV.loaded&&INV.role===ROLE));SURG&&(SURG.open=true);
   /* sgo1: the state right after opening (all layers done), so a draft is kept only when something really changed */
   if(SURG&&!SURG.dirty){const S0=SURG;setTimeout(()=>{if(SURG===S0&&!S0.b0)S0.b0=sgSig()},0)}}
 /* surgery-day draft (sgo1, owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
@@ -5176,7 +5178,7 @@ function invLbl(i){if(!i)return '';if(i.kind==='other'||i.kind==='gen')return i.
   return i.kind==='fix'?`${bs}، Ø${i.d} × ${i.l}`:`${KLBL[i.kind]} ${bs}، ${i.d}`}
 function invUsage(){const m={};(INV.usage||[]).forEach(u=>m[u.item]=Number(u.n)||0);return m}
 async function pollInv(force){if(!ROLE||INV.busy||!CF_ON)return;if(!force&&document.hidden)return;INV.busy=true;
-  try{const j=await api('invGet',{ver:force?'':INV.ver},{prio:'poll'});setInvLive(true);if(j&&!j.same&&j.items){Object.assign(INV,{ver:j.ver,items:j.items,moves:j.moves||[],usage:j.usage||[],sups:j.sups||[],price:!!j.price,loaded:true});renderInv();if(INV.cur)refreshInvSheet()}}
+  try{const j=await api('invGet',{ver:force?'':INV.ver},{prio:'poll'});setInvLive(true);if(j&&!j.same&&j.items){Object.assign(INV,{ver:j.ver,items:j.items,moves:j.moves||[],usage:j.usage||[],sups:j.sups||[],price:!!j.price,loaded:true,role:ROLE/* prices are only in some roles' answers */});renderInv();if(INV.cur)refreshInvSheet()}}
   catch(e){if(e.message!=='aborted')setInvLive(false)}finally{INV.busy=false}}
 function setInvLive(ok){const el=$('iLive');if(!el)return;el.classList.toggle('off',!ok);el.textContent=ok?'زنده':'اتصال قطع است؛ دوباره تلاش می‌شود…'}
 function invBadge(){const n=INV.items.filter(i=>{const s=invState(i);return s==='low'||s==='out'||s==='neg'}).filter(i=>Number(i.min)||Number(i.qty)<0).length;const b=$('invBadge');b.hidden=!n||!['inventory','consultant','manager'].includes(ROLE);b.textContent=fa(n)}
@@ -6797,7 +6799,8 @@ const payeeN=id=>((FIN.cat.payees||[]).find(p=>p.id===id)||{}).name||'';
 const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))return payeeN(p.slice(2));if(p.startsWith('s:'))return ((FIN.cat.emps||[]).find(e=>e.id===p.slice(2))||{}).name||p;return p};
 const SRCL={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند چک بیمار',payroll:'حقوق'};
 async function finCat(force){if(!FIN.cat||force){FIN.cat=await api('finCatalog')}return FIN.cat}
-async function finPlans(){if(!FIN.pl){const j=await api('list');FIN.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}return FIN.pl}
+/* FIN.plq: the request on its way — a second caller waits for it */
+async function finPlans(){if(!FIN.pl){if(!FIN.plq)FIN.plq=api('list').then(j=>{FIN.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{FIN.plq=null});await FIN.plq}return FIN.pl}
 function finMsg(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
 
 /* ---------- panel ---------- */
@@ -12955,7 +12958,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.dataset.a9pick) { e.preventDefault(); e.stopPropagation(); const inPf = !!t.closest('#pfSheet'); a9Pick(inPf ? (PF && PF.j && PF.j.files) : (SURG && SURG.files)); return }
   if (t.dataset.imv && PF && PF.j) { const f = (PF.j.files || []).find(x => x.id === t.dataset.imv); if (f && A9.xr.includes(f.kind) && f.mime !== 'application/pdf') { e.preventDefault(); e.stopPropagation(); a9View(f.id) } } }, true);});
 /* surgery day: the same button next to the patient's name */
-{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { const old = document.querySelector('#sgMeta ~ .a9b, #sgMed ~ .a9b'); if (old) old.remove(); api('get', { id: x.id }, { prio: 'bg' }).then(j => { if (!SURG || SURG.id !== x.id) return; SURG.files = j.files || []; const b = a9Btn(SURG.files); if (b) $('sgMed').insertAdjacentHTML('afterend', b) }).catch(() => { }) } catch (e) { } return r } }
+{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { const old = document.querySelector('#sgMeta ~ .a9b, #sgMed ~ .a9b'); if (old) old.remove(); surgeryFile(x.id).then(j => { if (!SURG || SURG.id !== x.id) return; SURG.files = j.files || []; const b = a9Btn(SURG.files); if (b) $('sgMed').insertAdjacentHTML('afterend', b) }).catch(() => { }) } catch (e) { } return r } }
 </script>
 <script>/* ---------- arc10: پرونده‌های جا مانده (درخواست مالک ۱۸ آبان) — (۱) گرافی PDF: هر صفحه در مرورگر به عکس تبدیل می‌شود (pdf.js داخل سایت)؛ (۲) جدول هزینه: یک ردیف برای هر گروه برند ایمپلنت
    با تعرفه‌ی همان گروه؛ (۳) عوض کردن پزشک جدول را فوراً تازه می‌کند؛ (۴) پزشک پونتیک/آنکاوری فقط «پزشک کلینیک»؛ (۵) توضیح برای پزشک آنکاوری / پزشک پروتز / لابراتوار در انتهای فرم،
@@ -13439,7 +13442,7 @@ function radiographStripHtml(files,id){const pre=files.filter(f=>Q6_G[0][2].incl
 /* doctor / consultant form: after the patient card */
 {const _f=renderForm;renderForm=function(){const r=_f.apply(this,arguments);try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant','manager'].includes(ROLE)){const ex=document.querySelector('#viewForm .q6strip');if(!ex||ex.dataset.q6plan!==F.id){if(ex)ex.remove();const id=F.id;loadPatientRadiographFiles(id).then(files=>{const pc2=$('pCard');if(pc2&&F&&F.id===id&&!document.querySelector('#viewForm .q6strip')){const n=pc2.nextElementSibling;(n&&n.classList&&n.classList.contains('pk3n')?n:pc2).insertAdjacentHTML('afterend',radiographStripHtml(files,id))}})}}}catch(e){}return r}}
 /* surgery day */
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());loadPatientRadiographFiles(x.id).then(files=>{const m2=$('sgMed');if(m2&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',radiographStripHtml(files,x.id))})}}catch(e){}return r}}
+{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());surgeryFile(x.id).then(j=>{const files=j.files||[];Q6C[x.id]={at:Date.now(),files};return files},()=>loadPatientRadiographFiles(x.id)).then(files=>{const m2=$('sgMed');if(m2&&SURG&&SURG.id===x.id&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',radiographStripHtml(files,x.id))})}}catch(e){}return r}}
 /* prosthesis session page */
 {const _l=typeof renderProsthesisSession==='function'?renderProsthesisSession:null;if(_l)renderProsthesisSession=function(){const r=_l.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',radiographStripHtml(PF.j.files||[],PF.id))}}catch(e){}return r}}
 </script>
@@ -15208,12 +15211,13 @@ window.m42b={cmList};
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 (function(){
 const M={edit:null,items:[],t:0,busy:false};
-{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&M.edit&&payload&&payload.id===M.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M.edit.n,seen:M.edit.seen})}return _a.call(this,action,payload,opt)}}
+{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&M.edit&&payload&&payload.id===M.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M.edit.n,seen:M.edit.seen})}const p=_a.call(this,action,payload,opt);if(action==='surgSave'||action==='surgEdit')p.then(()=>{M.t=0},()=>{});return p}}
 function box(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
     M.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
-async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!force&&Date.now()-M.t<30000){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){}}
+/* M.t = when the list was last asked for (0 after a session is recorded or edited here); login asks from two places within a moment: once is enough */
+async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(Date.now()-M.t<(force?2000:30000)){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){M.t=0}}
 {const _q=applyQueue;applyQueue=function(){const r=_q.apply(this,arguments);try{if(ROLE==='surgery')load(false)}catch(e){}return r}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit)sgEditEnd();if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
 {const _lo=logout;logout=function(){M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}
@@ -15221,11 +15225,11 @@ async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!for
 function end(){if(!M.edit)return;M.edit=null;const b=$('m42dBan');if(b)b.remove()}
 async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];
-  if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);load(true);return}
+  if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);M.t=0;load(true);return}
   const ses=S[n-1],h=(j.data||{}).h||{};
   if(!sgEditStart(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
   M.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S)}};
-  openSurg({fix:1,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
+  openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){sgEditEnd();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
   try{$('sgName').textContent=$('sgName').textContent+' · ویرایش';const old=$('m42dBan');if(old)old.remove();const d=document.createElement('div');d.id='m42dBan';d.className='banner info';d.setAttribute('role','status');
@@ -15295,7 +15299,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   if(!sgEditStart(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
   MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
-  openSurg({fix:1,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
+  openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){sgEditEnd();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
     $('sgName').textContent=(h.name||'')+' · جلسه‌ی '+fa(n)+' جراحی · '+(ses.jalali||'')+' · اصلاح '+(ROLE==='manager'?'مدیر':'پزشک');const old=$('m43bBan');if(old)old.remove();const d=document.createElement('div');d.id='m43bBan';d.className='banner info';d.setAttribute('role','status');

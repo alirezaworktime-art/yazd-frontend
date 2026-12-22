@@ -23,7 +23,7 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   if(!sgEditStart(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
   MM.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
-  openSurg({fix:1,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
+  openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!SURG||SURG.id!==id){sgEditEnd();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
     $('sgName').textContent=(h.name||'')+' · جلسه‌ی '+fa(n)+' جراحی · '+(ses.jalali||'')+' · اصلاح '+(ROLE==='manager'?'مدیر':'پزشک');const old=$('m43bBan');if(old)old.remove();const d=document.createElement('div');d.id='m43bBan';d.className='banner info';d.setAttribute('role','status');

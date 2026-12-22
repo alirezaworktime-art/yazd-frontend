@@ -158,7 +158,7 @@ async function rcSend(t){{
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.find(v=>v.id===id);
   if(ROLE==='surgery'&&x){/* sgo1: the patient stays in the open-patients bar (consultant/m57a.js) */const tab=()=>{try{if(SURG&&SURG.id===id){addConsultantPatientTab(id,(SURG.rec&&SURG.rec.h&&SURG.rec.h.name)||x.name);m57Bar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
-    t.disabled=true;t.classList.add('loading');try{const j=await api('get',{id});openSurg(Object.assign({},x,{data:j.data||{},surg:j.surg||{sessions:[]},jalali:j.jalali||x.jalali}));tab()}catch(e){if(e.message!=='aborted')alert0(e.message)}finally{t.disabled=false;t.classList.remove('loading')}return}
+    t.disabled=true;t.classList.add('loading');try{const j=await api('get',{id});openSurg(Object.assign({},x,{file:j,data:j.data||{},surg:j.surg||{sessions:[]},jalali:j.jalali||x.jalali}));tab()}catch(e){if(e.message!=='aborted')alert0(e.message)}finally{t.disabled=false;t.classList.remove('loading')}return}
   if(ROLE==='consultant'&&x&&x.settle==='pending'&&x.queue==='surgdone'){openSettle(x);return}
   const docName=()=>SET.doctor?SET.doctor.split('·')[0].trim():'';
   const meta=(r,j)=>{['status','jalali','emailStatus','pdfName','edits'].forEach(k=>{if(j&&j[k]!==undefined&&j[k]!==''&&j[k]!==null)r[k]=j[k]});if(!r.h.doc)r.h.doc=docName();return r};

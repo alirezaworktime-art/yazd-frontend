@@ -18,7 +18,7 @@ function invLbl(i){if(!i)return '';if(i.kind==='other'||i.kind==='gen')return i.
   return i.kind==='fix'?`${bs}، Ø${i.d} × ${i.l}`:`${KLBL[i.kind]} ${bs}، ${i.d}`}
 function invUsage(){const m={};(INV.usage||[]).forEach(u=>m[u.item]=Number(u.n)||0);return m}
 async function pollInv(force){if(!ROLE||INV.busy||!CF_ON)return;if(!force&&document.hidden)return;INV.busy=true;
-  try{const j=await api('invGet',{ver:force?'':INV.ver},{prio:'poll'});setInvLive(true);if(j&&!j.same&&j.items){Object.assign(INV,{ver:j.ver,items:j.items,moves:j.moves||[],usage:j.usage||[],sups:j.sups||[],price:!!j.price,loaded:true});renderInv();if(INV.cur)refreshInvSheet()}}
+  try{const j=await api('invGet',{ver:force?'':INV.ver},{prio:'poll'});setInvLive(true);if(j&&!j.same&&j.items){Object.assign(INV,{ver:j.ver,items:j.items,moves:j.moves||[],usage:j.usage||[],sups:j.sups||[],price:!!j.price,loaded:true,role:ROLE/* prices are only in some roles' answers */});renderInv();if(INV.cur)refreshInvSheet()}}
   catch(e){if(e.message!=='aborted')setInvLive(false)}finally{INV.busy=false}}
 function setInvLive(ok){const el=$('iLive');if(!el)return;el.classList.toggle('off',!ok);el.textContent=ok?'زنده':'اتصال قطع است؛ دوباره تلاش می‌شود…'}
 function invBadge(){const n=INV.items.filter(i=>{const s=invState(i);return s==='low'||s==='out'||s==='neg'}).filter(i=>Number(i.min)||Number(i.qty)<0).length;const b=$('invBadge');b.hidden=!n||!['inventory','consultant','manager'].includes(ROLE);b.textContent=fa(n)}
