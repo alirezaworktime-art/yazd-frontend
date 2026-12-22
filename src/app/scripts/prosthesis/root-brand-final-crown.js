@@ -1,14 +1,6 @@
 /* ---------- m22 (owner, 2026-11-13): (1) implant «Root» = a fifth price group (default 21,000,000) · (2) «تحویل مجدد روکش نهایی» in the prosthesis session and in the paper file, «بستن هیلینگ مجدد» in the paper file — amount optional · (3) «واگذاری پروتز به پزشک دیگر» in the prosthesis file · (4) lab order: a second open order for the same step asks first ---------- */
-/* 1: Root */
-try { M11_NB.push('rt') } catch (e) { }
-try { Object.assign(GRP, { root: 'rt', Root: 'rt', ROOT: 'rt', 'روت': 'rt', 'رووت': 'rt', rt: 'rt' }); GRPN.rt = 'Root' } catch (e) { }
-try { I2BG.rt = 'Root' } catch (e) { } try { MRBR.rt = 'Root' } catch (e) { } try { ARB_GL.rt = 'Root'; if (!ARB_GO.includes('rt')) ARB_GO.push('rt') } catch (e) { }
-/* 2: second delivery of the final crown — prosthesis session */
-const M22_D2 = 'تحویل مجدد روکش نهایی';
-try { if (!PK4_TN.deliv2) { PK4_TY.push(['deliv2', M22_D2]); PK4_TN.deliv2 = M22_D2; PK4_TEETH.deliv2 = 1; L5W.deliv2 = M22_D2 } } catch (e) { }
+/* 2: second delivery of the final crown: no «مجدد بوده؟» question */
 const m22NoRedo = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجدد بوده؟<\/span><div class="chips">[\s\S]*?<\/div><\/div>/, '');
-/* 2: paper file — «تحویل مجدد روکش نهایی» among «مراحل پروتز», «بستن هیلینگ مجدد» beside «بستن هیلینگ» */
-try { if (!A13_TN.deliv2) { const i = A13_TY.findIndex(x => x[0] === 'deliv'); A13_TY.splice(i < 0 ? A13_TY.length : i + 1, 0, ['deliv2', M22_D2]); A13_TN.deliv2 = M22_D2; A13_TEETH.deliv2 = 1 } } catch (e) { }
 function showRepeatedDeliveryAndHealing(h, l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h }
 
 /* 3: hand the prosthesis over to another doctor */

@@ -9,8 +9,6 @@ function showGuideJawChoice(h, l) { if (!l || l.k !== 'sgd') return h;
   try { h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`) } catch (e) { } return h }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9scan]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.scan = t.dataset.a9scan; l.n = a9Jaws(l); A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc) }, true);});
-/* (4) next stage: waiting for the (rest of the) implant surgery */
-if (!A7_ST.some(x => x[0] === 'impw')) A7_ST.splice(A7_ST.findIndex(x => x[0] === 'unc') + 1, 0, ['impw', 'منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)']);
 /* (5) suture at the end: has / has not, then absorbable / not */
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9has],[data-a6sutf]'); if (!t || !A6 || !t.closest('.a6sutf')) return; if (t.dataset.a9has) { e.preventDefault(); e.stopPropagation(); A6.sut = A6.sut === 'non' ? 'non' : 'abs'; A6.lines.forEach(l => { l.sut = A6.sut }); A6.dirty = true } setTimeout(() => { const w = document.querySelector('#a6Root .a6sutf'); if (w && A6) w.outerHTML = UX7_SUT(A6) }, 0) }, true);});

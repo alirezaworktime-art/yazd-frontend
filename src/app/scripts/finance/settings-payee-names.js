@@ -1,6 +1,6 @@
 /* ---------- m14: manager settings ↔ accounting — a name added here goes to the settings lists and the finance payees; doctor shares (the accountant's table) and the accounting patient tariff are edited here; services without a tariff are marked; CT scan and anaesthesia (paper file) get tariff fields (owner, 2026-11-11) ---------- */
 let M14 = null, M14_WHO = '';
-const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی'];
+const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی', 'هزینه جراحی ایرانی', 'هزینه جراحی رووت', 'روکش موقت Essix', 'روکش موقت دنچر'];
 const m14Map = n => M14_MAP.some(x => normN(x) === normN(n));
 const M14K = { doc: ['پزشک (نوبت‌دهی، لابراتوار، پروتز)', 'set_docs', 'docs', 'doctor'], asst: ['پزشک دستیار جراحی', 'set_assts', 'assts', 'doctor'], recep: ['پذیرنده', 'set_recep', 'recep', 'staff'], staff: ['سایر کارکنان (فقط حسابداری)', '', '', 'staff'] };
 function m14Box() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }

@@ -8,9 +8,6 @@
 
 const JW_temporaryProsthesisPricing={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},JO_temporaryProsthesisPricing=['بالا','پایین'],LRM_temporaryProsthesisPricing='‎';
 const PRT_temporaryProsthesisPricing=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
-try{A13_TEETH.pmma=1;A13_TEETH.pmmail=1}catch(e){}
-try{M2_NO_I.esx=1;M2_NO_I.dnt=1}catch(e){}
-try{['روکش موقت Essix','روکش موقت دنچر'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 
 /* ===== (1) plan form ===== */
 const T_temporaryProsthesisPricing=SEC.tmp;

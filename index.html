@@ -4953,8 +4953,8 @@ window.addEventListener('beforeunload',e=>{if(dirty||OUTBOX.length){e.preventDef
 /* ---------- surgery day ---------- */
 const QNAME={UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ'};
 const QDN={q1:'بالا راست',q2:'بالا چپ',q3:'پایین چپ',q4:'پایین راست'};
-const GRP={'ایرانی':'ir','کره‌ای':'ko','کره ای':'ko','کره اي':'ko','کره':'ko','ایتالیایی':'it','ایتالیا':'it','سوئیسی':'sw','سوییسی':'sw','سوئیس':'sw',ir:'ir',ko:'ko',it:'it',sw:'sw'};
-const GRPN={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'};
+const GRP={'ایرانی':'ir','کره‌ای':'ko','کره ای':'ko','کره اي':'ko','کره':'ko','ایتالیایی':'it','ایتالیا':'it','سوئیسی':'sw','سوییسی':'sw','سوئیس':'sw',ir:'ir',ko:'ko',it:'it',sw:'sw',root:'rt',Root:'rt',ROOT:'rt','روت':'rt','رووت':'rt',rt:'rt'};
+const GRPN={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
 function catToText(c){return (c||[]).map(x=>[GRPN[x.g]||'',x.b,x.sys,(x.d||[]).join(', '),(x.l||[]).join(', '),(x.h||[]).join(', ')].join(' | ').replace(/( \| )+$/,'')).join('\n')}
 function catFromText(t){const list=[];const nums=v=>String(v||'').split(/[,،\s]+/).map(x=>toEn(x).replace(/[^\d.×x*]/g,'')).filter(Boolean);let err='';
   String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const f=l.split(/\s*[|｜]\s*/);const g=GRP[(f[0]||'').trim()];
@@ -8568,7 +8568,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ---------- inv2: inventory v2 — receipts with supplier / invoice / price / date, returns, waste, stock count, purchase orders, reports ---------- */
 const I2T={in:'ورود (خرید)',out:'خروج',adj:'اصلاح / شمارش',use:'مصرف در جراحی',ret:'برگشت به تأمین‌کننده',waste:'ضایعات'};
 const I2G={fix:'فیکسچر (ایمپلنت)',hc:'هیلینگ و کاور',mem:'ممبران و تگ',graft:'پیوند استخوان',sut:'نخ بخیه',oth:'سایر مواد'};
-const I2BG={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی','?':'برند نامشخص','':'—'};
+const I2BG={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی','?':'برند نامشخص','':'—',rt:'Root'};
 const I2PST={open:'باز',partial:'دریافت ناقص',received:'دریافت کامل',cancel:'لغو شده'};
 const INV2={rep:'stock',per:null,f:{},fs:{},p:{},res:null,busy:false,cnt:{},cntQ:'',cntK:'',po:null,recv:null,mode:'',pick:false};
 const i2Read=()=>['inventory','manager','accountant'].includes(ROLE);
@@ -8896,7 +8896,7 @@ const MRD={};MRR.forEach(([g,L])=>L.forEach(([k,t,rg,f,p])=>{MRD[k]={k,t,g,rg,f,
 const MRG={g:[['doc','پزشک'],['ref','معرف'],['city','شهر'],['brand','برند'],['age','گروه سنی'],['cby','تأییدکننده (مشاور)'],['asst','پزشک دستیار']],ig:[['mon','ماه'],['doc','جراح'],['b','برند'],['sys','سیستم'],['size','قطر و طول']],
   fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']]};
 const MRPL={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک'};
-const MRBR={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'};
+const MRBR={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
 const MRWD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 const MRPK={cash:'نقد',card:'کارت',chq:'چک'};
 let MRTB=[];
@@ -9692,7 +9692,6 @@ function takeLabOrderTeethFromMap(j){const M=l4Map(j),K=Object.keys(M);
   if(K.length){LO.all=K;LO.pon=K.filter(k=>M[k]==='p');if(!LO.teeth.length||LO.teeth.some(k=>!K.includes(k)))LO.teeth=K.slice()}else{LO.all=[];LO.teeth=[];LO.pon=[]}}
 
 /* ---------- psess: «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
-const L5W={impr:'قالب‌گیری',rscr:'امتحان رزین پیچ‌شونده',rabt:'امتحان رزین اباتمنت',deliv:'تحویل روکش',other:'سایر'};
 /* L5: earlier initial value (null) replaced by the layer below, folded away */
 /* L5 layer 1 (was app/scripts/lab/lab-side-menu.js) */
 var L5={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}},QPSESS=[];
@@ -9715,7 +9714,7 @@ function renderProsthesisSession(){if(L5&&L5.m47)fillProsthesisWorkType();
 function drawProsthesisSessionSheet(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='کار امروز · '+name;
   const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
   let w=`<section class="l5work"><h3>کار امروز</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
-    <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
+    <div class="chips">${Object.keys(PK4_TN).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${PK4_TN[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;
   w+=`<label class="f full">توضیح پزشک${s.work==='other'||s.res==='redo'?' (لازم)':' (اختیاری)'}<textarea id="ps_note" rows="2">${esc(s.note||'')}</textarea></label>`;
   w+=`<p class="note m58n">در پرونده و PDF پرونده ثبت می‌شود. برای سفارش لابراتوار دکمه‌ی «سفارش لابراتوار» روی کارت بیمار را بزنید.</p><div class="msg" id="l5Msg"></div></section>`;
@@ -9765,7 +9764,7 @@ function readTodayProsthesisSessions(j){if(j&&!j.same&&j.items)QPSESS=Array.isAr
 function renderProsthesisStaffSection(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='l5Sec';b.innerHTML='<h3 class="rsh k-pr">جلسه‌های پروتز امروز</h3><div class="list" id="l5List"></div>';sec.parentNode.insertBefore(b,sec)}
   const L=$('l5List');b.hidden=!QPSESS.length;L.innerHTML=QPSESS.map(x=>{const lab=x.lid?(x.lno?`سفارش لابراتوار #${faD(x.lno)} رفت`:'سفارش لابراتوار رفت'):x.work==='impr'?'<b class="late">سفارش لابراتوار ثبت نشد</b>':'';
-    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
+    return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(PK4_TN[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
       <div class="acts"><button class="btn sm${x.next?' ghost':' main'}" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و نوبت بعدی</button></div></div>`}).join('')}
 /* (renderProsthesisStaffSection is called from renderPi in reception/patch-walk.js) */
 /* ---------- hani: the lab work-order sheet («لابراتوار تخصصی حانی») replaces the lab order form; drop zone for scans;
@@ -11641,7 +11640,7 @@ try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch
    duplicate warnings, no silent change of the total; PDF of a paper file; dated payments in «مالی بیماران» ---------- */
 /* the paper-file treatments: k key, t name, s side of the list (R surgery, L prosthesis, X not listed), g group with one button, m what is counted (t teeth, n number),
    u unit when it is not a tooth, p default price of one unit, hid old treatment kept only for old files. Order = order on the page.
-   Levels ۲ and ۳ use their own tariff (lv_…b / lv_…c); empty = the tariff of the treatment. */
+   Levels ۲ and ۳ use their own tariff (lv_…b / lv_…c); empty = the tariff of the treatment. Closing a healing is free for the patient. */
 const A6CAT=[
  {k:'ext',t:'کشیدن دندان ۱',s:'R',g:'extg',m:'t',p:()=>A6P('ext')},{k:'ext2',t:'کشیدن دندان ۲',s:'R',g:'extg',m:'t',p:()=>A6P('lv_extb')||A6P('ext')},{k:'ext3',t:'کشیدن دندان ۳',s:'R',g:'extg',m:'t',p:()=>A6P('lv_extc')||A6P('ext')},
  {k:'imp',t:'پایه ایمپلنت',s:'R',m:'t',p:l=>A6PB(l&&l.b)},
@@ -12509,7 +12508,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
    Italian / Swiss) and can be changed per group. On save, a mixed session is sent as one line per brand group (server
    unchanged: one tariff per line); on opening, those lines are joined again into one session. */
 var ARB={p:null,last:null};
-const ARB_GL={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'},ARB_GO=['ir','ko','it','sw'];
+const ARB_GL={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'},ARB_GO=['ir','ko','it','sw','rt'];
 const arbLbl=c=>c.sys?c.b+' '+c.sys:c.b;
 const arbCat=b=>{b=String(b||'').trim().toLowerCase();if(!b)return null;return (catM()||[]).find(c=>arbLbl(c).toLowerCase()===b)||(catM()||[]).find(c=>String(c.b).toLowerCase()===b)||null};
 const arbG=b=>{const c=arbCat(b);return c&&ARB_GL[c.g]?c.g:arcG(b)};
@@ -12601,7 +12600,7 @@ function arbBr(l,html){const I=l.imp||{},T=(l.teeth||[]).filter(t=>I[t]&&I[t].b)
   try { const F = (l.teeth || []).filter(t => m3F(l, t)); if (!F.length || !r) return r; const add = ' — فیل اولیه: ' + toothTxt(F); return html ? r.replace(/\)$/, esc(add) + ')') : r.replace(/\)$/, add + ')') } catch (e) { return r }}
 </script>
 <script>/* arc7: paper files — no prosthesis type, one stage list; archive edit opens the paper editor; path bar «مرحله‌ی بعدی» */
-const A7_ST=[['sut','منتظر کشیدن بخیه'],['unc','منتظر آنکاوری'],['imprw','منتظر قالب‌گیری'],['lab','مرحله‌ی «ساخت پروتز در لابراتوار»'],['rabt','مرحله‌ی «امتحان اباتمنت»'],['frame','مرحله‌ی «امتحان فریم»'],['jig','مرحله‌ی «تست جیگ»'],['bite','مرحله‌ی «ثبت بایت»'],['tryin','مرحله‌ی «امتحان پروتز»'],['deliv','مرحله‌ی «تحویل پروتز»']];
+const A7_ST=[['sut','منتظر کشیدن بخیه'],['unc','منتظر آنکاوری'],['impw','منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)'],['imprw','منتظر قالب‌گیری'],['lab','مرحله‌ی «ساخت پروتز در لابراتوار»'],['rabt','مرحله‌ی «امتحان اباتمنت»'],['frame','مرحله‌ی «امتحان فریم»'],['jig','مرحله‌ی «تست جیگ»'],['bite','مرحله‌ی «ثبت بایت»'],['tryin','مرحله‌ی «امتحان پروتز»'],['deliv','مرحله‌ی «تحویل پروتز»']];
 const A7_TYPE={jig:'aox',bite:'ovd'};
 /* the type is chosen for the stage (jig → All-on-X, bite → overdenture, else single/bridge) so the server's path check passes */
 /* reopen restores the saved open-flag and stage (arc6 reset them to closed / imprw on every open) */
@@ -13024,8 +13023,6 @@ function showGuideJawChoice(h, l) { if (!l || l.k !== 'sgd') return h;
   try { h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`) } catch (e) { } return h }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9scan]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.scan = t.dataset.a9scan; l.n = a9Jaws(l); A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc) }, true);});
-/* (4) next stage: waiting for the (rest of the) implant surgery */
-if (!A7_ST.some(x => x[0] === 'impw')) A7_ST.splice(A7_ST.findIndex(x => x[0] === 'unc') + 1, 0, ['impw', 'منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)']);
 /* (5) suture at the end: has / has not, then absorbable / not */
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9has],[data-a6sutf]'); if (!t || !A6 || !t.closest('.a6sutf')) return; if (t.dataset.a9has) { e.preventDefault(); e.stopPropagation(); A6.sut = A6.sut === 'non' ? 'non' : 'abs'; A6.lines.forEach(l => { l.sut = A6.sut }); A6.dirty = true } setTimeout(() => { const w = document.querySelector('#a6Root .a6sutf'); if (w && A6) w.outerHTML = UX7_SUT(A6) }, 0) }, true);});
@@ -13099,7 +13096,7 @@ function showSurgeryFilesButton(x){try { const old = document.querySelector('#sg
 <script>/* ---------- arc10: پرونده‌های جا مانده (درخواست مالک ۱۸ آبان) — (۱) گرافی PDF: هر صفحه در مرورگر به عکس تبدیل می‌شود (pdf.js داخل سایت)؛ (۲) جدول هزینه: یک ردیف برای هر گروه برند ایمپلنت
    با تعرفه‌ی همان گروه؛ (۳) عوض کردن پزشک جدول را فوراً تازه می‌کند؛ (۴) پزشک پونتیک/آنکاوری فقط «پزشک کلینیک»؛ (۵) توضیح برای پزشک آنکاوری / پزشک پروتز / لابراتوار در انتهای فرم،
    نمایش در پرونده، روز جراحی، جلسه‌ی پروتز و سفارش لاب؛ (۶) فهرست پزشک = تنظیمات + حسابداری، هر بار تازه؛ (۷) تعرفه‌ی آنکاوری/هیلینگ/گاید/نسج سخت در تنظیمات؛ (۸) شماره پرونده‌ی کاغذی = شماره پرونده‌ی سایت (قابل ویرایش). ---------- */
-const A10T = { surg: 'جراح', unc: 'پزشک آنکاوری', pros: 'پزشک پروتز', lab: 'لابراتوار' }, A10_LOCK = { pon: 1, unc: 1 }, A10_MAXP = 30;
+const A10T = { surg: 'جراح', unc: 'پزشک آنکاوری', pros: 'پزشک پروتز', lab: 'لابراتوار', plan: 'پزشک طرح درمان', cons: 'مشاور', staff: 'منشی' }, A10_LOCK = { pon: 1, unc: 1 }, A10_MAXP = 30;
 /* (1) PDF → page images */
 let A10PDF = null;
 function a10Lib() { if (!A10PDF) A10PDF = import(new URL('pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', location.href).href; return m }).catch(e => { A10PDF = null; throw new Error('خواننده‌ی PDF بارگذاری نشد؛ صفحه را یک بار تازه کنید.') }); return A10PDF }
@@ -13214,7 +13211,6 @@ function attachSelectedScansToLabOrder(action, payload, opt, next) { const p = n
 </script>
 <script>/* ---------- nt2: توضیح با تاریخ، نویسنده و گیرنده (درخواست مالک ۱۸ آبان) — پرونده‌ی جا مانده: تاریخ، نویسنده و گیرنده همه دستی (اجباری)؛
    توضیح مرحله‌ها (طرح درمان، جراحی و…): تاریخ خودکار، نویسنده (اجباری) و گیرنده دستی. گیرنده‌ها: جراح، پزشک آنکاوری، پزشک پروتز، لابراتوار، پزشک طرح درمان، مشاور، منشی. ---------- */
-['plan', 'cons', 'staff'].forEach(k => { A10T[k] = { plan: 'پزشک طرح درمان', cons: 'مشاور', staff: 'منشی' }[k] });
 function nt2Names() { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); if (d && !seen.has(d)) { seen.add(d); L.push(d) } }; try { (A6D || []).forEach(add) } catch (e) { } try { arcDocs().forEach(add) } catch (e) { } try { (SET.assts || []).forEach(add) } catch (e) { } add(USERNAME); return L }
 const nt2DL = () => `<datalist id="nt2Names">${nt2Names().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
 const nt2To = (to, attr) => Object.keys(A10T).map(k => `<button type="button" class="chip" ${attr}="${k}" aria-pressed="${(to || []).includes(k)}">${A10T[k]}</button>`).join('');
@@ -13288,8 +13284,8 @@ function addPaperFileReimplantBrands(action,payload){try{if(action==='fxArc'&&pa
 /* ---------- arc13: paper files — (1) one field «مراحل پروتز» on the left: step type, abutment/pontic teeth on the chart, «مجدد» (free), cement for «چسب مجدد»,
    one amount per session typed by hand; (2) «پایه ایمپلنت»: each session is «جدید / کاشت مجدد اول / کاشت مجدد دوم» (re-implant = free); the separate
    re-implant box (arc11/arc12) is retired — old re-implant lines open as «کاشت مجدد اول» ---------- */
-const A13_TY=[['impr','قالب‌گیری'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
-const A13_TN=Object.fromEntries(A13_TY),A13_TEETH={impr:1,rscr:1,rabt:1,deliv:1},A13_CEM={kerr:'Kerr',gc:'GC',pc:'PC'},A13_RI={0:'جدید',1:'کاشت مجدد اول',2:'کاشت مجدد دوم'};
+const A13_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['deliv2','تحویل مجدد روکش نهایی'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
+const A13_TN=Object.fromEntries(A13_TY),A13_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1,pmma:1,pmmail:1},A13_CEM={kerr:'Kerr',gc:'GC',pc:'PC'},A13_RI={0:'جدید',1:'کاشت مجدد اول',2:'کاشت مجدد دوم'};
 const a13Free=l=>l.k==='pros'?!!(l.redo&&A13_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
 const a13Roles=l=>{const pt=l.pt||{},a=l.teeth.filter(t=>pt[t]!=='p'),p=l.teeth.filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 /* the name of a «پایه ایمپلنت» or «مراحل پروتز» line in the table, the PDF and the messages: kind, teeth, note, Essix jaw */
@@ -13336,11 +13332,6 @@ function prosthesisStepsOk(){try{const m=$('a6Msg'),bad=(t,l)=>{m.className='msg
 function addPaperFileProsthesisLines(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(x.k==='imp'){x.ri=+l.ri||0;if(x.ri)x.price=0}
   if(x.k==='pros'){x.ty=l.ty;x.cem=l.cem||'';x.redo=!!(l.redo&&A13_TEETH[l.ty]);x.teeth=A13_TEETH[l.ty]?l.teeth.slice():[];x.pt=Object.fromEntries(x.teeth.map(t=>[t,(l.pt||{})[t]==='p'?'p':'a']));x.n=1;if(x.redo)x.price=0}})}catch(e){}}
-</script>
-<script>
-/* ---------- arc14: «مراحل پروتز» — «قالب‌گیری» is now «قالب‌گیری ایمپلنت»; new «قالب‌گیری روکش دندانی» (teeth abutment/pontic + «مجدد», like the implant impression) ---------- */
-A13_TY[A13_TY.findIndex(x=>x[0]==='impr')][1]='قالب‌گیری ایمپلنت';A13_TN.impr='قالب‌گیری ایمپلنت';
-A13_TY.splice(A13_TY.findIndex(x=>x[0]==='impr')+1,0,['crimpr','قالب‌گیری روکش دندانی']);A13_TN.crimpr='قالب‌گیری روکش دندانی';A13_TEETH.crimpr=1;
 </script>
 <script>
 /* ---------- lf3: (1) tooth buttons ignore the phone's double-tap zoom, so two quick taps = pontic; (2) a page left open after a release shows
@@ -13493,11 +13484,10 @@ function refreshStageNotesAfterNoteSave(action,payload,opt,next){const r=next(ac
 </script>
 <script>
 /* ---------- pk4: «جلسه‌ی پروتز» (login «پزشک») = the 12 step types of the paper file («مراحل پروتز», arc13/arc14): type, abutment / pontic teeth on the chart,
-   «مجدد» (free), cement brand for «چسب مجدد», an amount for accounting (empty = the accounting catalog tariff), note, optional lab order. Replaces the old 5-chip list. ---------- */
-const PK4_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
-const PK4_TN=Object.fromEntries(PK4_TY),PK4_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1},PK4_CEM={kerr:'Kerr',gc:'GC',pc:'PC'};
+   «مجدد» (free), cement brand for «چسب مجدد», an amount for accounting (empty = the accounting catalog tariff), note, optional lab order. ---------- */
+const PK4_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود'],['deliv2','تحویل مجدد روکش نهایی']];
+const PK4_TN=Object.fromEntries(PK4_TY),PK4_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1},PK4_CEM={kerr:'Kerr',gc:'GC',pc:'PC'};
 const PK4_Q=[['UR',[8,7,6,5,4,3,2,1]],['UL',[1,2,3,4,5,6,7,8]],['LR',[8,7,6,5,4,3,2,1]],['LL',[1,2,3,4,5,6,7,8]]];
-Object.keys(L5W).forEach(k=>delete L5W[k]);PK4_TY.forEach(([k,n])=>L5W[k]=n);
 const pk4N=v=>{const n=Math.round(Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,'')));return isFinite(n)&&n>0?n:0};
 const pk4Roles=pt=>{const a=Object.keys(pt).filter(t=>pt[t]==='a'),p=Object.keys(pt).filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 function resetProsthesisSessionStep(){if(!L5)return;L5.pt={};L5.redo=false;L5.cem='';L5.amt='';L5.pk4=1;try{const m=l4Map(PF&&PF.j);Object.keys(m||{}).forEach(k=>{if(m[k]==='a'||m[k]==='p')L5.pt[k]=m[k]})}catch(e){}}
@@ -13511,7 +13501,7 @@ function prosthesisStepTypeBlockHtml(){try{if(L5&&L5.work==='deliv2')L5.redo=fal
   try { if (L5 && L5.work === 'deliv2') { h = m22NoRedo(h).replace('<div class="pk4b">', '<div class="pk4b"><p class="note">روکش نهایی برای بار دوم (یا بیشتر) به بیمار تحویل شد. مبلغ اختیاری است؛ اگر خالی بماند چیزی به حساب بیمار اضافه نمی‌شود.</p>') } } catch (e) { }
   return h}
 const pk4Ex=s=>[s.pt&&Object.keys(s.pt).length?pk4Roles(s.pt):'',s.redo?(s.re2?'بار دوم به بعد':'مجدد (رایگان)'):'',s.cem?'چسب '+(PK4_CEM[s.cem]||s.cem):'',s.amt?'مبلغ '+fa(s.amt)+' تومان':''].filter(Boolean).join(' · ');
-function previousProsthesisSessionsHtml(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&pk4Ex(s)?`<div class="meta pk4x">${esc(pk4Ex(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
+function previousProsthesisSessionsHtml(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(PK4_TN[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&pk4Ex(s)?`<div class="meta pk4x">${esc(pk4Ex(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
 function addStepTypeToProsthesisSession(){if(!L5)return;if(!L5.pk4)resetProsthesisSessionStep();const w=document.querySelector('#pfBody .l5work');if(!w)return;const ch=w.querySelector('.chips');if(ch&&!w.querySelector('.pk4b'))ch.insertAdjacentHTML('afterend',prosthesisStepTypeBlockHtml());if(!document.querySelector('#pfBody .pk4h')){const pv=previousProsthesisSessionsHtml(PF.j);if(pv)w.insertAdjacentHTML('beforebegin',pv)}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk4t],[data-pk4redo],[data-pk4cem]');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();readProsthesisSessionForm();
@@ -13786,7 +13776,7 @@ function hideDuplicateInventoryReports(B) { try { if (ROLE === 'manager' || ROLE
 /* ---------- m2: paper files — «All on X» and «اوردنچر» get the tooth chart with brand + size per base (same window as «پایه ایمپلنت») and two prices: implants (per brand group, like «پایه ایمپلنت») + prosthesis (All on X: per base; overdenture: per jaw). The implants travel as a hidden companion «پایه ایمپلنت» line (id = parent id + 'x'), so stock, implant sessions and doctors' shares work as before. Under the patient details: «کامل / فقط ایمپلنت / فقط پروتز» with the rules of the main form. ---------- */
 const M2_AX = { aox: 1, ovd: 1 };
 const M2_ONLY = { '': 'کامل (ایمپلنت و پروتز)', i: 'فقط ایمپلنت', p: 'فقط پروتز (ایمپلنت در جای دیگر)' };
-const M2_NO_I = { pros: 1, crw: 1, tmp: 1 };   /* «فقط ایمپلنت»: no prosthesis work */
+const M2_NO_I = { pros: 1, crw: 1, tmp: 1, esx: 1, dnt: 1 };   /* «فقط ایمپلنت»: no prosthesis work */
 const M2_NO_P = { ext: 1, ext2: 1, ext3: 1, imp: 1, gbr1: 1, gbr2: 1, gbr3: 1, gbr4: 1, sino1: 1, sino2: 1, sinc1: 1, sinc2: 1, alv1: 1, alv2: 1, alv3: 1, hard1: 1, hard2: 1, hard3: 1, tn1: 1, tn2: 1, tn3: 1, sgd: 1, sub: 1, vip: 1, ram: 1, unc: 1, fgg: 1, reimp: 1 }; /* «فقط پروتز»: no surgery */
 const M2_ST_I = ['sut', 'unc', 'impw'], M2_ST_P0 = ['sut', 'unc', 'impw'];
 const m2Cid = p => String(p.id).slice(0, 30) + 'x';
@@ -14138,9 +14128,9 @@ function m11Mode() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11m]'); if (!t || !F || !F.h || ROLE !== 'consultant') return; e.preventDefault(); const m = t.dataset.m11m;
   F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { markSurgeryOrProsthesisOnlyForm() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });});
 
-/* 8: All on X → only Italian */
+/* 8: All on X → only Italian or Korean: these brand groups are disabled */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
-const M11_NB = ['ir', 'ko', 'sw', 'rt'];
+const M11_NB = ['ir', 'sw', 'rt'];
 /* updateConsultantBrandTotals: base + m57a (1) (m57Tit after every call, also after an early exit) */
 function updateConsultantBrandTotals() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
@@ -14190,7 +14180,7 @@ __onReady(()=>{document.addEventListener('input', e => { if (e.target && e.targe
 </script>
 <script>/* ---------- m14: manager settings ↔ accounting — a name added here goes to the settings lists and the finance payees; doctor shares (the accountant's table) and the accounting patient tariff are edited here; services without a tariff are marked; CT scan and anaesthesia (paper file) get tariff fields (owner, 2026-11-11) ---------- */
 let M14 = null, M14_WHO = '';
-const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی'];
+const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی', 'هزینه جراحی ایرانی', 'هزینه جراحی رووت', 'روکش موقت Essix', 'روکش موقت دنچر'];
 const m14Map = n => M14_MAP.some(x => normN(x) === normN(n));
 const M14K = { doc: ['پزشک (نوبت‌دهی، لابراتوار، پروتز)', 'set_docs', 'docs', 'doctor'], asst: ['پزشک دستیار جراحی', 'set_assts', 'assts', 'doctor'], recep: ['پذیرنده', 'set_recep', 'recep', 'staff'], staff: ['سایر کارکنان (فقط حسابداری)', '', '', 'staff'] };
 function m14Box() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }
@@ -14332,16 +14322,8 @@ document.addEventListener('touchstart', e => { if (m21Pad(e.target) && e.cancela
 ['selectstart', 'contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, e => { if (!m21Open()) return; const t = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target; if (t && t.closest && t.closest('input,textarea,[contenteditable]')) return; if (type === 'contextmenu' && !(m21Pad(t) || M21.act || m21PenNear())) return; e.preventDefault() }, true));});
 </script>
 <script>/* ---------- m22 (owner, 2026-11-13): (1) implant «Root» = a fifth price group (default 21,000,000) · (2) «تحویل مجدد روکش نهایی» in the prosthesis session and in the paper file, «بستن هیلینگ مجدد» in the paper file — amount optional · (3) «واگذاری پروتز به پزشک دیگر» in the prosthesis file · (4) lab order: a second open order for the same step asks first ---------- */
-/* 1: Root */
-try { M11_NB.push('rt') } catch (e) { }
-try { Object.assign(GRP, { root: 'rt', Root: 'rt', ROOT: 'rt', 'روت': 'rt', 'رووت': 'rt', rt: 'rt' }); GRPN.rt = 'Root' } catch (e) { }
-try { I2BG.rt = 'Root' } catch (e) { } try { MRBR.rt = 'Root' } catch (e) { } try { ARB_GL.rt = 'Root'; if (!ARB_GO.includes('rt')) ARB_GO.push('rt') } catch (e) { }
-/* 2: second delivery of the final crown — prosthesis session */
-const M22_D2 = 'تحویل مجدد روکش نهایی';
-try { if (!PK4_TN.deliv2) { PK4_TY.push(['deliv2', M22_D2]); PK4_TN.deliv2 = M22_D2; PK4_TEETH.deliv2 = 1; L5W.deliv2 = M22_D2 } } catch (e) { }
+/* 2: second delivery of the final crown: no «مجدد بوده؟» question */
 const m22NoRedo = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجدد بوده؟<\/span><div class="chips">[\s\S]*?<\/div><\/div>/, '');
-/* 2: paper file — «تحویل مجدد روکش نهایی» among «مراحل پروتز», «بستن هیلینگ مجدد» beside «بستن هیلینگ» */
-try { if (!A13_TN.deliv2) { const i = A13_TY.findIndex(x => x[0] === 'deliv'); A13_TY.splice(i < 0 ? A13_TY.length : i + 1, 0, ['deliv2', M22_D2]); A13_TN.deliv2 = M22_D2; A13_TEETH.deliv2 = 1 } } catch (e) { }
 function showRepeatedDeliveryAndHealing(h, l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h }
 
 /* 3: hand the prosthesis over to another doctor */
@@ -15462,7 +15444,6 @@ window.m43b={pick,state:()=>MM_surgerySessionEdit};
 (function(){
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
-try{['هزینه جراحی ایرانی','هزینه جراحی رووت'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 try{const _t=TILES.manager;TILES.manager=()=>{const L=_t(),i=L.findIndex(x=>x.k==='dr'),t={k:'m43',c:'cons',l:'تعرفه و سهم پزشکان',s:'تعرفه‌ی بیمار · سهم پزشک هر خدمت',n:0,act:1,tab:'m43Open'};if(i>=0)L.splice(i+1,0,t);else L.push(t);return L}}catch(e){console.error('m43c tile',e)}
 __onReady(()=>{(function(){const b=document.createElement('button');b.type='button';b.id='m43Open';b.hidden=true;document.body.appendChild(b)})();});
 const fromSet=n=>{try{return typeof m14Map==='function'&&m14Map(n)}catch(e){return false}};
@@ -15533,9 +15514,6 @@ window.m43c={load,state:()=>M};
 
 const JW_temporaryProsthesisPricing={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},JO_temporaryProsthesisPricing=['بالا','پایین'],LRM_temporaryProsthesisPricing='‎';
 const PRT_temporaryProsthesisPricing=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
-try{A13_TEETH.pmma=1;A13_TEETH.pmmail=1}catch(e){}
-try{M2_NO_I.esx=1;M2_NO_I.dnt=1}catch(e){}
-try{['روکش موقت Essix','روکش موقت دنچر'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 
 /* ===== (1) plan form ===== */
 const T_temporaryProsthesisPricing=SEC.tmp;
@@ -16276,7 +16254,6 @@ document.addEventListener('input', e => { const i = e.target; if (!i || !i.datas
    (3) the consultant keeps up to 5 patients open in a bar above the form and moves between them; unsaved changes stay (the device draft of
        every patient is kept and comes back when the patient is opened again). ---------- */
 /* (1) */
-try { const i = M11_NB.indexOf('ko'); if (i >= 0) M11_NB.splice(i, 1) } catch (e) { }
 const M57_AT = 'برای All on X فقط برند ایتالیایی یا کره‌ای';
 const m57Tit = root => { try { (root || document).querySelectorAll('.m11off').forEach(b => { if (b.title) b.title = M57_AT }) } catch (e) { } };
 /* m57Tit runs at the end of updateConsultantBrandTotals (layer.js) and openPatientBrandSheet (pl10) */

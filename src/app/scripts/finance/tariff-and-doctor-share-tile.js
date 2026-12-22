@@ -4,7 +4,6 @@
 (function(){
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
-try{['هزینه جراحی ایرانی','هزینه جراحی رووت'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 try{const _t=TILES.manager;TILES.manager=()=>{const L=_t(),i=L.findIndex(x=>x.k==='dr'),t={k:'m43',c:'cons',l:'تعرفه و سهم پزشکان',s:'تعرفه‌ی بیمار · سهم پزشک هر خدمت',n:0,act:1,tab:'m43Open'};if(i>=0)L.splice(i+1,0,t);else L.push(t);return L}}catch(e){console.error('m43c tile',e)}
 __onReady(()=>{(function(){const b=document.createElement('button');b.type='button';b.id='m43Open';b.hidden=true;document.body.appendChild(b)})();});
 const fromSet=n=>{try{return typeof m14Map==='function'&&m14Map(n)}catch(e){return false}};
