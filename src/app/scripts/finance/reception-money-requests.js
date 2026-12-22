@@ -28,7 +28,7 @@ function rcmBadgeIdx() { const I = {}; Object.keys(RCM.bal || {}).forEach(id => 
   return I }
 function rcmBadges__0() { if (!RCM_BR[ROLE]) return; const B = RCM.bal || {}, I = rcmBadgeIdx(), root = (ROLE === 'staff' && $('viewRecep')) || document.body; if (!root) return;
   root.querySelectorAll(ROLE === 'staff' ? '.item, .mqi' : '.item, .qitem, .mqi').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
-    const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; const p = I[a.value]; if (p) { pid = p; return true } } return false };
+    const look = el => { const A = el.attributes; for (let i = 0; i < A.length; i++) { const p = I[A[i].value]; if (p && A[i].name.startsWith('data-')) { pid = p; return true } } return false }; /* every attribute of every card: the value first, it hardly ever matches */
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
     const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : b.c ? 'c' + b.c : '') + (b.l ? 'l' + b.l : '') : '', olds = it.querySelectorAll('.rcmb'), old = olds[0];
     if (old && old.dataset.k === key) return; olds.forEach(x => x.remove()); if (!b) return;
