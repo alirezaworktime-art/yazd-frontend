@@ -7,8 +7,9 @@ function box(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return
 function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
     M.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
-/* M.t = when the list was last asked for (0 after a session is recorded or edited here); login asks from two places within a moment: once is enough */
-async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(Date.now()-M.t<(force?2000:30000)){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){M.t=0}}
+/* M.t = when the list was last asked for (0 after a session is recorded or edited here; login asks from two places within a moment: once is enough;
+   after a failed read only a forced one asks again at once, not every poll) */
+async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(Date.now()-M.t<(force?2000:30000)){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){M.t-=2000}}
 {const _q=applyQueue;applyQueue=function(){const r=_q.apply(this,arguments);try{if(ROLE==='surgery')load(false)}catch(e){}return r}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit)sgEditEnd();if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
 {const _lo=logout;logout=function(){M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}

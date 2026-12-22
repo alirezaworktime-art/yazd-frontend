@@ -106,10 +106,11 @@ async function fsRebuild(role){const my=++FS_RB;const metas=[].concat(...Object.
 function gasCall(body){return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{try{ok(JSON.parse(r))}catch(e){no(new Error('پاسخ سرور قابل خواندن نبود.'))}}).withFailureHandler(e=>no(new Error('اتصال به سرور برقرار نشد: '+(e&&e.message||e)))).api(body))}
 /* One request at a time. Two requests in flight at once stall each other for 10–30 s on the clinic's
    connection, so every call goes through this queue: user actions first, background sends next, polls last.
-   A user action aborts a running poll, so a slow poll may take its time: cut off early it is asked for again and the screen never moves; a stalled request is cut off and retried instead of waiting. */
+   A user action aborts a running poll, so a slow poll may take its time: cut off early it is asked for again and the screen never moves. When background
+   work waits behind it (a plan on its way, the images of an open sheet) the poll still ends at 4 s; a stalled request is cut off and retried instead of waiting. */
 const RQ={list:[],cur:null};
 const RQ_OPT=CF_ON?{user:{timeout:6000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:12000,tries:1}}:{user:{timeout:7000,tries:3},bg:{timeout:12000,tries:2},poll:{timeout:6000,tries:1}};
-function rqPump(){if(RQ.cur||!RQ.list.length)return;RQ.list.sort((a,b)=>a.rank-b.rank);const job=RQ.list.shift();RQ.cur=job;
+function rqPump(){if(RQ.cur||!RQ.list.length)return;RQ.list.sort((a,b)=>a.rank-b.rank);const job=RQ.list.shift();RQ.cur=job;job.at=Date.now();
   rqRun(job).then(job.ok,job.no).finally(()=>{RQ.cur=null;rqPump()})}
 async function rqRun(job){const o=Object.assign({},RQ_OPT[job.prio],job.opt||{});let last;
   for(let i=0;i<o.tries;i++){if(job.aborted)throw new Error('aborted');const ctrl=new AbortController();job.ctrl=ctrl;const tm=setTimeout(()=>ctrl.abort(),o.timeout);
@@ -120,6 +121,7 @@ async function rqRun(job){const o=Object.assign({},RQ_OPT[job.prio],job.opt||{})
 var __fl_rqCall_1=false,__fl_rqCall_2=false;
 function rqCall__0(body,prio,opt){return new Promise((ok,no)=>{const job={body,prio,opt,rank:prio==='user'?0:prio==='bg'?1:2,ok,no,aborted:false};
   if(prio==='user'&&RQ.cur&&RQ.cur.prio==='poll'){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}
+  if(CF_ON&&prio==='bg'&&RQ.cur&&RQ.cur.prio==='poll'){const c=RQ.cur;setTimeout(()=>{if(RQ.cur===c){c.aborted=true;c.ctrl&&c.ctrl.abort()}},Math.max(0,4000-(Date.now()-c.at)))}
   RQ.list.push(job);rqPump()})}
 /* rqCall layer 1 (was core/cl15-gone.js) */
 function rqCall__1(){if(!__fl_rqCall_1)return rqCall__0.apply(this,arguments);return (async function () { const j = await rqCall__0.apply(this, arguments); try { if (j && j.gone && j.id) { dropDeletedFileLocally(j.id); if (!j.error) j.error = 'این پرونده حذف شده است.' } } catch (e) { } return j }).apply(this,arguments)}
