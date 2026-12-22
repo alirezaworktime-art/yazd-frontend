@@ -1,4 +1,5 @@
 /* ---------- boot ---------- */
+F=blankForm();
 try{const s=JSON.parse(localStorage.getItem('implantPlanSettings')||'null');if(s)SET={...DEFAULT_SET,...s}}catch(e){}
 try{$('lgClinic').textContent=SET.clinic||''}catch(e){}
 renderForm();

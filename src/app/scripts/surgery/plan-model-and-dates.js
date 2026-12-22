@@ -89,7 +89,7 @@ let RC_MED=blankMed();
 const medOf=box=>box==='rc'?RC_MED:(F.med=F.med||blankMed());
 function renderMed(box){const el=$(box==='rc'?'rcMed':'fMed');if(el)el.innerHTML=medHTML(medOf(box))}
 function blankForm(){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-let F=blankForm();
+let F=null;   // the open plan form; filled at the start of core/boot.js, when every section function exists
 let CUR=1; // which plan is on screen (1 or 2)
 let ARCHIVE=[];
 let dirty=false;
