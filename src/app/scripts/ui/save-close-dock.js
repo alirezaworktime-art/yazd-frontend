@@ -25,5 +25,4 @@ let T=0;const later=()=>{clearTimeout(T);T=setTimeout(()=>{try{tick()}catch(e){c
 __onReady(()=>{addEventListener('scroll',later,{passive:true});addEventListener('resize',later);});
 const start=()=>{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});later()};
 __onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();});
-window.m41={tick};
 })();

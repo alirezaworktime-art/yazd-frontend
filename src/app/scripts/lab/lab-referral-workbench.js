@@ -56,7 +56,7 @@ function renderLabWorkbenchCard(r) { const x = r.x, d = x.data || {}, me = L2.me
       ${T.length ? labToothCrossHtml(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => renderLabWorkbenchStep(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
 /* the lab workbench: a plain employee sees only his own work, everybody else the referral workbench */
-function buildLabWorkbenchHtml() { return plain() ? buildEmployeeCartableHtml() : buildReferralWorkbenchHtml() }
+function buildLabWorkbenchHtml() { return isPlainLabEmployee() ? buildEmployeeCartableHtml() : buildReferralWorkbenchHtml() }
 function buildReferralWorkbenchHtml() { const R = labReferralWorkbenchRows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
   const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
   const n = k => R.filter(M36_F[k]).length;

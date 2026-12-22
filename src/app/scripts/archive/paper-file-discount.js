@@ -1,14 +1,5 @@
 /* ---------- arc8: paper files — discount per treatment (clinic / doctor / total; % or amount), Enter moves to the next field,
    no «پزشک پرونده», past payment dates kept on edit, next-stage box on edit, extraction 1/2/3, «نسج سخت» hidden ---------- */
-/* (5) extraction 1/2/3 in one group; hard tissue no longer offered (old lines still open) */
-(function () {
-  const i = A6CAT.findIndex(x => x.k === 'ext'); if (i >= 0) { const e = A6CAT[i]; e.t = 'کشیدن دندان ۱'; e.g = 'extg'; /* group key ≠ treatment key 'ext' */
-    const mk = n => ({ k: 'ext' + n, t: 'کشیدن دندان ' + ['', '۱', '۲', '۳'][n], s: 'R', g: 'extg', m: 't', p: e.p });
-    A6CAT.splice(i + 1, 0, mk(2), mk(3)); A6C.ext2 = A6CAT[i + 1]; A6C.ext3 = A6CAT[i + 2]; }
-  A6G.extg = 'نسج سخت (کشیدن دندان)'; /* td2: accounting «نسج سخت 1» */
-  A6CAT.forEach(x => { if (x.g === 'hard') x.hid = 1 });
-})();
-
 /* (1) discount per treatment line */
 const A8_K = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
 const a8Base = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));

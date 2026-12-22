@@ -1,5 +1,5 @@
 /* arc7: paper files — no prosthesis type, one stage list; archive edit opens the paper editor; path bar «مرحله‌ی بعدی» */
-const A7_ST=[['sut','منتظر کشیدن بخیه'],['unc','منتظر آنکاوری'],['imprw','منتظر قالب‌گیری'],['lab','مرحله‌ی «ساخت پروتز در لابراتوار»'],['rabt','مرحله‌ی «امتحان اباتمنت»'],['frame','مرحله‌ی «امتحان فریم»'],['jig','مرحله‌ی «تست جیگ»'],['bite','مرحله‌ی «ثبت بایت»'],['tryin','مرحله‌ی «امتحان پروتز»'],['deliv','مرحله‌ی «تحویل پروتز»']];
+const A7_ST=[['sut','منتظر کشیدن بخیه'],['unc','منتظر آنکاوری'],['impw','منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)'],['imprw','منتظر قالب‌گیری'],['lab','مرحله‌ی «ساخت پروتز در لابراتوار»'],['rabt','مرحله‌ی «امتحان اباتمنت»'],['frame','مرحله‌ی «امتحان فریم»'],['jig','مرحله‌ی «تست جیگ»'],['bite','مرحله‌ی «ثبت بایت»'],['tryin','مرحله‌ی «امتحان پروتز»'],['deliv','مرحله‌ی «تحویل پروتز»']];
 const A7_TYPE={jig:'aox',bite:'ovd'};
 /* the type is chosen for the stage (jig → All-on-X, bite → overdenture, else single/bridge) so the server's path check passes */
 /* reopen restores the saved open-flag and stage (arc6 reset them to closed / imprw on every open) */

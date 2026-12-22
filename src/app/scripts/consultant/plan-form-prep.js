@@ -11,10 +11,6 @@ function preparePlanFormDefaults(r) { if (!m11Open(r)) return; r.pay = r.pay || 
   [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !num(o.price)) o.price = fmtInput(m11P('ovd', M11_OVD)) });
   if (ROLE === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
 let M11_SHOW = false;
-
-try { const c = A6CAT.find(x => x.k === 'ovd'); if (c) c.p = () => A6P('ovd') || M11_OVD } catch (e) { }
-/* 11 */
-try { const c = A6CAT.find(x => x.k === 'heal'); if (c) c.p = () => 0 } catch (e) { }
 /* 5: uncover in the surgery part of every implant row */
 const m11Unc = (r, x) => { try { if (!r || !r.pay || !M11_UX.includes(x.id)) return 0; const u = num(r.pay.unc); if (!u) return 0; const s = r.s && r.s[x.id]; return s ? qty(s, x) * u : 0 } catch (e) { return 0 } };
 function addUncoveringCharge(r, x, o) { try { const v = m11Unc(r, x); if (v) { if (x.price === 'brandUnit' || x.price === 'implantBrand') BRANDS.forEach(b => o.brand[b.k] = (o.brand[b.k] || 0) + v); else o.flat = (o.flat || 0) + v } } catch (e) { } }
@@ -46,9 +42,9 @@ function m11Mode() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11m]'); if (!t || !F || !F.h || ROLE !== 'consultant') return; e.preventDefault(); const m = t.dataset.m11m;
   F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { markSurgeryOrProsthesisOnlyForm() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });});
 
-/* 8: All on X → only Italian */
+/* 8: All on X → only Italian or Korean: these brand groups are disabled */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
-const M11_NB = ['ir', 'ko', 'sw', 'rt'];
+const M11_NB = ['ir', 'sw', 'rt'];
 /* updateConsultantBrandTotals: base + m57a (1) (m57Tit after every call, also after an early exit) */
 function updateConsultantBrandTotals() { br: { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) break br; const bt = $('brandTotals'); if (!bt) break br; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }

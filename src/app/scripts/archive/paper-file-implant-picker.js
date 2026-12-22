@@ -3,7 +3,7 @@
    Italian / Swiss) and can be changed per group. On save, a mixed session is sent as one line per brand group (server
    unchanged: one tariff per line); on opening, those lines are joined again into one session. */
 var ARB={p:null,last:null};
-const ARB_GL={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی'},ARB_GO=['ir','ko','it','sw'];
+const ARB_GL={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'},ARB_GO=['ir','ko','it','sw','rt'];
 const arbLbl=c=>c.sys?c.b+' '+c.sys:c.b;
 const arbCat=b=>{b=String(b||'').trim().toLowerCase();if(!b)return null;return (catM()||[]).find(c=>arbLbl(c).toLowerCase()===b)||(catM()||[]).find(c=>String(c.b).toLowerCase()===b)||null};
 const arbG=b=>{const c=arbCat(b);return c&&ARB_GL[c.g]?c.g:arcG(b)};

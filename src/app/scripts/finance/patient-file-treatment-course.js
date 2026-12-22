@@ -5,7 +5,7 @@
 const FIN_patientFileTreatmentCourse=()=>['manager','consultant','staff'].includes(ROLE);
 const T_patientFileTreatmentCourse=v=>String(v==null?'':v).trim();
 const secT=k=>{try{const x=SECTIONS.find(s=>s.id===k);return x?x.t:k}catch(e){return k}};
-function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=T_patientFileTreatmentCourse(text);if(!text)return;out.push({at:at||'',sec,by:T_patientFileTreatmentCourse(by),text,fin:!!fin})};
+function patientNoteList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=T_patientFileTreatmentCourse(text);if(!text)return;out.push({at:at||'',sec,by:T_patientFileTreatmentCourse(by),text,fin:!!fin})};
   try{(j.notes||[]).forEach(n=>add(n.at,(typeof FXST==='object'&&FXST[n.stage])||'سایر',n.by,(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+T_patientFileTreatmentCourse(n.text)||(n.kind==='pen'?'(نوشته‌ی دستی)':''),false))}catch(e){}
   const planAt=j.queuedAt||j.createdAt;
   add(j.createdAt||planAt,'پذیرش',h.asst,d.note);/* td3 #4: «توضیحات برای پزشک» is written by reception */
@@ -26,7 +26,7 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   (j.pays||[]).forEach(p=>{if(p.st==='del')return;add(p.at,'مالی · پرداخت',wrB(p.by,p.wrec),p.note,true)});
   (j.refunds||[]).forEach(x=>add(x.at||x.paidAt,'مالی · استرداد',wrB(x.by,x.wrec),x.note,true));
   const fin=FIN_patientFileTreatmentCourse(),L=out.filter(x=>fin||!x.fin);L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L}
-function cmHTML(j){const L=cmList(j);
+function cmHTML(j){const L=patientNoteList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN_patientFileTreatmentCourse()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+
     (L.length?`<div class="m42bl">${L.map(x=>`<div class="m42bc${x.fin?' fin':''}"><div class="m42bh"><b>${esc(x.sec)}</b><small>${esc(x.at?jt(x.at):'')}${x.by?' · '+esc(x.by):''}</small></div><p>${esc(x.text)}</p></div>`).join('')}</div>`:'<div class="empty">برای این بیمار توضیحی نوشته نشده است.</div>')}
 
@@ -42,5 +42,3 @@ function addTreatmentPlanStep(){if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const j=PF.j
         const st=j.queue==='undecided'?'مشاوره شد؛ بیمار هنوز تصمیم نگرفته':j.queue==='lost'?'بیمار انصراف داد':['consult','consulting'].includes(j.queue)?'در انتظار مشاوره':'هنوز تأیید نهایی نشده';
         const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(jt(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?'جمع '+fa(Number(j.total))+' تومان':'',st].filter(Boolean).join(' · '))}</p></div>`;
         const first=[...box.querySelectorAll('.tl-i')].find(x=>(x.querySelector('b')||{}).textContent==='پذیرش');if(first)first.after(el);else box.prepend(el)}}}}
-
-window.m42b={cmList};

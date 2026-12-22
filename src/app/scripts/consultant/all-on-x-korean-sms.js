@@ -5,7 +5,6 @@
    (3) the consultant keeps up to 5 patients open in a bar above the form and moves between them; unsaved changes stay (the device draft of
        every patient is kept and comes back when the patient is opened again). ---------- */
 /* (1) */
-try { const i = M11_NB.indexOf('ko'); if (i >= 0) M11_NB.splice(i, 1) } catch (e) { }
 const M57_AT = 'برای All on X فقط برند ایتالیایی یا کره‌ای';
 const m57Tit = root => { try { (root || document).querySelectorAll('.m11off').forEach(b => { if (b.title) b.title = M57_AT }) } catch (e) { } };
 /* m57Tit runs at the end of updateConsultantBrandTotals (layer.js) and openPatientBrandSheet (pl10) */

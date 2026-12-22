@@ -1,9 +1,6 @@
 
 /* ---------- arc11: paper files — (1) next stage «آنکاوری»: 1…7 months after the last treatment; (2) «ایمپلنت مجدد» inside «پایه ایمپلنت» (which tooth was re-implanted,
    price typed by the clinic, default 0); (3) «جراحی GBR*» beside GBR ۱/۲/۳, with a count, GBR tariff ---------- */
-A6CAT.splice(A6CAT.findIndex(x=>x.k==='gbr3')+1,0,{k:'gbr4',t:'جراحی GBR*',s:'R',g:'gbr',m:'n',p:()=>A6P('gbr')});
-A6CAT.push({k:'reimp',t:'ایمپلنت مجدد',s:'X',m:'t',p:()=>0});
-A6C.gbr4=A6CAT.find(x=>x.k==='gbr4');A6C.reimp=A6CAT.find(x=>x.k==='reimp');A6SOLO.reimp=1;
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a11re]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();
   A6.op.add('imp');A6.op.add('reimp');const l=a6NewLine('reimp');A6.dirty=true;const sc=window.scrollY;a6Render();window.scrollTo(0,sc);

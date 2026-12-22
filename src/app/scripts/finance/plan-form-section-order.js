@@ -4,8 +4,6 @@
 /* 2 */
 function moveDoctorNotesToFormEnd() { try { if (ROLE === 'doctor') { const s = document.querySelector('#viewForm .pk3n'), sec = $('sections'); if (s && sec && sec.nextElementSibling !== s) sec.insertAdjacentElement('afterend', s) } } catch (e) { } }
 
-/* 4 */
-try { const i = A6CAT.findIndex(x => x.k === 'heal'); if (i >= 0) { const [h] = A6CAT.splice(i, 1); h.s = 'R'; const j = A6CAT.findIndex(x => x.k === 'unc'); A6CAT.splice(j < 0 ? A6CAT.length : j + 1, 0, h) } } catch (e) { }
 /* 5 */
 const M15_TY = { p: 'پلاس', z: 'زایگوما', t: 'تریگوئید', n: 'نازال' }, M15_SUF = { p: 'it', z: 'ir', t: 'ko', n: 'sw' };
 const m15Ty = b => { const s = String(b || ''); return /zyg|زایگوما|زیگوما/i.test(s) ? 'z' : /pter|ptg|تریگو|پتریگو/i.test(s) ? 't' : /nasal|نازال/i.test(s) ? 'n' : 'p' };

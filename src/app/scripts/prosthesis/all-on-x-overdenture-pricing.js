@@ -2,14 +2,13 @@
 /* ---------- m2: paper files — «All on X» and «اوردنچر» get the tooth chart with brand + size per base (same window as «پایه ایمپلنت») and two prices: implants (per brand group, like «پایه ایمپلنت») + prosthesis (All on X: per base; overdenture: per jaw). The implants travel as a hidden companion «پایه ایمپلنت» line (id = parent id + 'x'), so stock, implant sessions and doctors' shares work as before. Under the patient details: «کامل / فقط ایمپلنت / فقط پروتز» with the rules of the main form. ---------- */
 const M2_AX = { aox: 1, ovd: 1 };
 const M2_ONLY = { '': 'کامل (ایمپلنت و پروتز)', i: 'فقط ایمپلنت', p: 'فقط پروتز (ایمپلنت در جای دیگر)' };
-const M2_NO_I = { pros: 1, crw: 1, tmp: 1 };   /* «فقط ایمپلنت»: no prosthesis work */
+const M2_NO_I = { pros: 1, crw: 1, tmp: 1, esx: 1, dnt: 1 };   /* «فقط ایمپلنت»: no prosthesis work */
 const M2_NO_P = { ext: 1, ext2: 1, ext3: 1, imp: 1, gbr1: 1, gbr2: 1, gbr3: 1, gbr4: 1, sino1: 1, sino2: 1, sinc1: 1, sinc2: 1, alv1: 1, alv2: 1, alv3: 1, hard1: 1, hard2: 1, hard3: 1, tn1: 1, tn2: 1, tn3: 1, sgd: 1, sub: 1, vip: 1, ram: 1, unc: 1, fgg: 1, reimp: 1 }; /* «فقط پروتز»: no surgery */
 const M2_ST_I = ['sut', 'unc', 'impw'], M2_ST_P0 = ['sut', 'unc', 'impw'];
 const m2Cid = p => String(p.id).slice(0, 30) + 'x';
 const m2Only = () => (A6 && A6.only) || '';
 const m2Units = l => !l.teeth || !l.teeth.length ? num(l.n) : l.k === 'ovd' ? (new Set(l.teeth.map(t => t.slice(0, 1))).size || 1) : l.teeth.length;
 const m2ImpAmt = l => m2Only() === 'p' ? 0 : arbAmt(Object.assign({}, l, { k: 'imp' }));
-try { A6C.aox.m = 't'; A6C.ovd.m = 't'; A6C.aox.u = 'پایه'; A6C.ovd.u = 'فک' } catch (e) {}
 /* keep the companions in step with their parent (same teeth / imp / gp objects) */
 function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2Only();
   S.lines = S.lines.filter(l => !(l.ax && !S.lines.some(p => p.id === l.ax && M2_AX[p.k])));

@@ -8,55 +8,48 @@
 
 const JW_temporaryProsthesisPricing={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},JO_temporaryProsthesisPricing=['بالا','پایین'],LRM_temporaryProsthesisPricing='‎';
 const PRT_temporaryProsthesisPricing=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
-try{A13_TEETH.pmma=1;A13_TEETH.pmmail=1}catch(e){}
-try{M2_NO_I.esx=1;M2_NO_I.dnt=1}catch(e){}
-try{['روکش موقت Essix','روکش موقت دنچر'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 
 /* ===== (1) plan form ===== */
 const T_temporaryProsthesisPricing=SEC.tmp;
 try{if(T_temporaryProsthesisPricing&&T_temporaryProsthesisPricing.groups&&T_temporaryProsthesisPricing.groups.length===1)T_temporaryProsthesisPricing.groups.push({l:'Essix — فک',o:JO_temporaryProsthesisPricing.slice()},{l:'دنچر — فک',o:JO_temporaryProsthesisPricing.slice()})}catch(e){}
-const NEWM=s=>!!(s&&s.ip&&s.ip.m43d);
+const hasTemporaryJawPrices=s=>!!(s&&s.ip&&s.ip.m43d);
 const jw_temporaryProsthesisPricing=(s,g)=>JO_temporaryProsthesisPricing.filter(o=>s.sel[g+':'+o]).length;
-function tcalc(s){const pm=teethQty(s,T_temporaryProsthesisPricing),es=jw_temporaryProsthesisPricing(s,1),dn=jw_temporaryProsthesisPricing(s,2),pp=num(s.price),pe=num(s.ip.es),pd=num(s.ip.dn);return {pm,es,dn,pp,pe,pd,sum:pm*pp+es*pe+dn*pd}}
-function sync_temporaryProsthesisPricing(s){const c=tcalc(s);s.sel['0:PMMA']=c.pm>0;s.sel['0:Essix']=c.es>0;s.sel['0:دنچر']=c.dn>0;return c}
+function temporaryProsthesisTotals(s){const pm=teethQty(s,T_temporaryProsthesisPricing),es=jw_temporaryProsthesisPricing(s,1),dn=jw_temporaryProsthesisPricing(s,2),pp=num(s.price),pe=num(s.ip.es),pd=num(s.ip.dn);return {pm,es,dn,pp,pe,pd,sum:pm*pp+es*pe+dn*pd}}
+function sync_temporaryProsthesisPricing(s){const c=temporaryProsthesisTotals(s);s.sel['0:PMMA']=c.pm>0;s.sel['0:Essix']=c.es>0;s.sel['0:دنچر']=c.dn>0;return c}
 const used=v=>{if(!v||typeof v!=='object')return false;const sel=Array.isArray(v.sel)?v.sel:Object.keys(v.sel||{}).filter(k=>v.sel[k]);return sel.length>0||num((v.jc||{}).U)>0||num((v.jc||{}).L)>0||num(v.cnt)>0};
 const mark_temporaryProsthesisPricing=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tmp.ip.es=fmtInput(String(PRT_temporaryProsthesisPricing('tmp_es')||''));if(!s.tmp.ip.dn)s.tmp.ip.dn=fmtInput(String(PRT_temporaryProsthesisPricing('tmp_dn')||''))}}catch(e){}};
 /* a plan that is not finally approved and has nothing in «روکش موقت» yet moves to the new way */
-function markOpenPlanTemporaryProsthesisPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!NEWM(S.tmp)&&!used(S.tmp))mark_temporaryProsthesisPricing(S)})}catch(e){}}
+function markOpenPlanTemporaryProsthesisPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!hasTemporaryJawPrices(S.tmp)&&!used(S.tmp))mark_temporaryProsthesisPricing(S)})}catch(e){}}
 
-function applyTemporaryProsthesisTotals(r,x,o){try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}}
+function applyTemporaryProsthesisTotals(r,x,o){try{if(x&&x.id==='tmp'&&r&&r.s&&hasTemporaryJawPrices(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}}
 
 /* the plan form's chips of «روکش موقت»; null = the section has nothing special */
 function temporaryProsthesisChipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
-    if(!NEWM(s))return chipGroupsHTML(Object.assign({},x,{groups:[x.groups[0]]}));
+    if(!hasTemporaryJawPrices(s))return chipGroupsHTML(Object.assign({},x,{groups:[x.groups[0]]}));
     const h=chipGroupsHTML(x),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return null}
 
-function addTemporaryProsthesisPriceInputs(x,h){try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(NEWM(s)){
+function addTemporaryProsthesisPriceInputs(x,h){try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(hasTemporaryJawPrices(s)){
     h=h.replace('قیمت هر واحد','قیمت PMMA هر واحد');
     h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}return h}
 
 const parts_temporaryProsthesisPricing=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c.pd,'دنچر','فک']].filter(a=>a[0]>0);
-function showTemporaryProsthesisCalcLine(){try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(NEWM(s)){const c=tcalc(s),P=parts_temporaryProsthesisPricing(c);
+function showTemporaryProsthesisCalcLine(){try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(hasTemporaryJawPrices(s)){const c=temporaryProsthesisTotals(s),P=parts_temporaryProsthesisPricing(c);
     el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}}
 
-function temporaryProsthesisPriceLines(r,x,L){try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp),P=parts_temporaryProsthesisPricing(c);L=[];
+function temporaryProsthesisPriceLines(r,x,L){try{if(x&&x.id==='tmp'&&r&&r.s&&hasTemporaryJawPrices(r.s.tmp)){const c=sync_temporaryProsthesisPricing(r.s.tmp),P=parts_temporaryProsthesisPricing(c);L=[];
     P.forEach(a=>{if(a[1])L.push({t:`${a[2]}: ${LRM_temporaryProsthesisPricing}${fa(a[0])} ${a[3]} × ${fa(a[1])}`,c:'#444',s:17})});if(c.sum)L.push({t:fa(c.sum),b:1});
     try{const cx=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&measurePdfTextWidth(cx,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}catch(e){console.error('m43d pdf',e)}return L}
 
 /* PDF: a plan on the old price shows only the old «نوع» line */
-function isOldPriceTemporaryProsthesisRow(r,x){return !!(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!NEWM(r.s.tmp))}
+function isOldPriceTemporaryProsthesisRow(r,x){return !!(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!hasTemporaryJawPrices(r.s.tmp))}
 
 
 /* ===== (2) paper files: PMMA / Essix / denture as treatments ===== */
-try{if(!A6C.esx){const i=A6CAT.findIndex(x=>x.k==='tmp'),t=A6CAT[i];if(t)t.t='روکش موقت PMMA';const side=t?t.s:'L';
-  const e1={k:'esx',t:'روکش موقت Essix',s:side,m:'n',u:'فک',p:()=>A6P('tmp_es')},e2={k:'dnt',t:'روکش موقت دنچر',s:side,m:'n',u:'فک',p:()=>A6P('tmp_dn')};
-  A6CAT.splice(i>=0?i+1:A6CAT.length,0,e1,e2);A6C.esx=e1;A6C.dnt=e2}}catch(e){console.error('m43d cat',e)}
 const isJ_temporaryProsthesisPricing=l=>l&&(l.k==='esx'||l.k==='dnt');
 const jn_temporaryProsthesisPricing=l=>l.scan==='B'?2:1;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
-const stepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
-const stepDef=l=>{if(!l||!l.ty||l.redo)return 0;return PRT_temporaryProsthesisPricing('pr_'+l.ty)*stepN(l)};
-try{A6C.pros.p=l=>stepDef(l)}catch(e){}
+const prosthesisStepUnits=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
+const prosthesisStepDefaultPrice=l=>{if(!l||!l.ty||l.redo)return 0;return PRT_temporaryProsthesisPricing('pr_'+l.ty)*prosthesisStepUnits(l)};
 function readTemporaryProsthesisJaws(S){try{(S.lines||[]).forEach(l=>{if(isJ_temporaryProsthesisPricing(l)){l.scan=JW_temporaryProsthesisPricing[l.scan]?l.scan:(num(l.n)>=2?'B':'U');l.n=jn_temporaryProsthesisPricing(l)}if(l.k==='pros')l.pm=1})}catch(e){}}
 
 const chips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<button type="button" class="chip" data-m43scan="${s}" data-l="${l.id}" aria-pressed="${v===s}">${JW_temporaryProsthesisPricing[s]}</button>`).join('')}</div>`;
@@ -66,7 +59,7 @@ function showTemporaryProsthesisJaw(h,l){try{
 
 
 /* a new step follows the tariff until an amount is typed */
-function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=stepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
+function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=prosthesisStepDefaultPrice(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
 
 const re_temporaryProsthesisPricing=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
@@ -78,5 +71,3 @@ function essixJawsChosen(){try{const m=$('a6Msg');for(const l of (A6&&A6.lines||
 
 function addPaperFileTemporaryProsthesis(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(isJ_temporaryProsthesisPricing(l)){x.scan=l.scan||'U';x.n=jn_temporaryProsthesisPricing(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW_temporaryProsthesisPricing[l.scan])x.scan=l.scan})}catch(e){}}
-
-window.m43d={tcalc,NEWM,stepDef};
