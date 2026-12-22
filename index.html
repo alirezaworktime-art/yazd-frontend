@@ -10308,12 +10308,12 @@ const PROSDOC=()=>(SET.prosDoc||'د. مرتضی پور');
 
 const L5MENU=[
   {g:'',items:[['bench','میز کار']]},
-  {g:'سفارشات',items:[['o/new','ثبت سفارش جدید'],['o/all','لیست سفارشات'],['o/renewed','سفارشات تجدیدشده (اصلاحی)'],['o/active','سفارشات در حال انجام'],['o/done','سفارشات تکمیل‌شده'],['o/edited','سفارشات ویرایش‌شده']]},
-  {g:'تعاریف',sup:1,items:[['d/wt','قطعه‌ها (نوع کار)'],['d/col','رنگ‌ها'],['d/dept','دپارتمان‌ها'],['d/proc','پروسه‌های کاری'],['d/staff','کارمندان'],['d/acct','طرف حساب'],['d/box','جعبه‌ها'],['d/plist','لیست‌های قیمت']]},
-  {g:'حسابداری',sup:1,items:[['a/ledger','دفتر معین فاکتورها']]},
-  {g:'',sup:1,items:[['rep','گزارشات جامع'],['set','تنظیمات عمومی سایت']]},
-  {g:'',items:[['files','مدیریت فایل']]}];
-const L5T={bench:'میز کار','o/all':'لیست سفارشات','o/renewed':'سفارشات تجدیدشده (اصلاحی)','o/active':'سفارشات در حال انجام','o/done':'سفارشات تکمیل‌شده','o/edited':'سفارشات ویرایش‌شده','d/wt':'قطعه‌ها (نوع کار)','d/col':'رنگ‌ها','d/dept':'دپارتمان‌ها','d/proc':'پروسه‌های کاری','d/staff':'کارمندان','d/acct':'طرف حساب','d/box':'جعبه‌ها','d/plist':'لیست‌های قیمت','a/ledger':'دفتر معین فاکتورها',rep:'گزارشات جامع',set:'تنظیمات عمومی سایت',files:'مدیریت فایل'};
+  {g:'سفارش‌ها',items:[['o/new','کار تازه'],['o/all','همه‌ی سفارش‌ها'],['o/renewed','دوباره‌کاری‌ها'],['o/active','سفارش‌های در جریان'],['o/done','سفارش‌های تمام‌شده'],['o/edited','سفارش‌های تغییرکرده'],['o/del','سفارش‌های حذف‌شده'],['o/outs','کارهای بیرون‌سپرده']]},
+  {g:'تنظیم‌های پایه',sup:1,items:[['d/wt','نوع کار'],['d/col','رنگ‌ها'],['d/dept','دپارتمان‌ها'],['d/proc','مسیرهای ساخت'],['d/staff','کارمندان'],['d/acct','مشتری‌ها (پزشک و کلینیک)'],['d/box','جعبه‌ها'],['d/plist','تعرفه‌ها']]},
+  {g:'مالی',sup:1,items:[['a/ledger','صورت‌حساب مشتری‌ها']]},
+  {g:'',sup:1,items:[['ev','نظارت'],['rep','گزارش‌ها'],['set','تنظیمات لابراتوار']]},
+  {g:'',items:[['files','فایل‌ها']]}];
+const L5T={bench:'میز کار','o/all':'همه‌ی سفارش‌ها','o/renewed':'دوباره‌کاری‌ها','o/active':'سفارش‌های در جریان','o/done':'سفارش‌های تمام‌شده','o/edited':'سفارش‌های تغییرکرده','d/wt':'نوع کار','d/col':'رنگ‌ها','d/dept':'دپارتمان‌ها','d/proc':'مسیرهای ساخت','d/staff':'کارمندان','d/acct':'مشتری‌ها (پزشک و کلینیک)','d/box':'جعبه‌ها','d/plist':'تعرفه‌ها','a/ledger':'صورت‌حساب مشتری‌ها',rep:'گزارش‌ها',set:'تنظیمات لابراتوار',files:'فایل‌ها','o/del':'سفارش‌های حذف‌شده',ev:'نظارت','o/outs':'کارهای بیرون‌سپرده','o/new':'کار تازه'};
 const l5Sup=()=>!!((L2.me||{}).sup||((L5.boot||{}).me||{}).sup);
 const l5N=v=>Number(toEn(String(v??'')).replace(/[,،٬\s]/g,''))||0;
 const l5M=n=>fa(Math.round(Number(n)||0))+' '+esc(((L5.boot||{}).set||{}).currency||'ریال');
@@ -10452,7 +10452,7 @@ async function l5Report(L){const F=L5.repF=L5.repF||{};
       ${tbl('اصلاحیه‌ها و برگشتی‌ها',['دپارتمان / طراح','تعداد'],j.byRet.map(x=>[esc(x.k),fa(x.n)]))}`}catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}};
   $('l5rgo').onclick=run;$('l5rxl').onclick=()=>{const j=L5.rep;if(!j)return;const R=[['گزارش جامع',jDay(j.from)+' تا '+jDay(j.to)],[],['نوع کار','تعداد','واحد','دیرکرد','اصلاحی','مبلغ']].concat(j.byWt.map(x=>[x.k,x.n,x.units,x.late,x.redo,x.amt])).concat([[],['طرف حساب','تعداد','واحد','دیرکرد','اصلاحی','مبلغ']]).concat(j.byAc.map(x=>[x.k,x.n,x.units,x.late,x.redo,x.amt])).concat([[],['دپارتمان','تعداد','میانگین دقیقه']]).concat(j.byDept.map(x=>[x.k,x.n,x.avg??''])).concat([[],['کارمند','تعداد','میانگین دقیقه']]).concat(j.byStaff.map(x=>[x.k,x.n,x.avg??''])).concat([[],['اصلاحیه','تعداد']]).concat(j.byRet.map(x=>[x.k,x.n]));l5Csv('گزارش-جامع',R)};run()}
 /* general settings */
-const L5SET=[['مشخصات لابراتوار',[['lab_name','نام لابراتوار'],['phone1','تلفن ۱','ltr'],['phone2','تلفن ۲','ltr'],['address','آدرس'],['national_id','شناسه ملی','ltr'],['economic_code','کد اقتصادی','ltr'],['work_start','شروع ساعت کاری','time'],['work_end','پایان ساعت کاری','time']]],
+const L5SET=[['مشخصات لابراتوار',[['lab_name','نام لابراتوار'],['phone1','تلفن ۱','ltr'],['phone2','تلفن ۲','ltr'],['address','آدرس'],['national_id','شناسه ملی','ltr'],['economic_code','کد اقتصادی','ltr'],['work_start','شروع ساعت کاری','time'],['work_end','پایان ساعت کاری','time'],['bank','متن حساب بانکی روی فاکتور']]],
   ['فاکتور و مالی',[['currency','واحد پول',[['ریال','ریال'],['تومان','تومان']]],['vat','ارزش افزوده (درصد)','num'],['auto_invoice','صدور خودکار فاکتور بعد از «ارسال به کلینیک»',[['1','بله'],['0','خیر']]],['def_acct','طرف حساب سفارش‌های کلینیک خودمان','acct']]],
   ['فرم سفارش',[['color_required','ثبت رنگ در سفارش الزامی باشد',[['0','خیر'],['1','بله']]],['box_required','شماره جعبه هنگام شروع کار الزامی باشد',[['0','خیر'],['1','بله']]]]]];
 async function renderLabSettings(L){await loadLabBootData(true).catch(()=>{});const S=(L5.boot||{}).set||{};
@@ -10966,25 +10966,38 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='h6TbOn'&&L
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.h6tb&&LO&&LO.h9)(LO.h9.tb=LO.h9.tb||{})[t.dataset.h6tb]=t.value});
 function addLabOrderSheetFields(action,body){try{if((action==='labNew'||action==='lab4New')&&body&&body.order&&LO&&LO.h9){const H=LO.h9,X=labOrderExtraData(H);if(Object.keys(X.tbrand).length)body.order.tbrand=X.tbrand;if(X.txt)body.order.txt=X.txt;if(String(H.file||'').trim())body.order.file=toEn(String(H.file).trim())}}catch(e){}}
 
-/* ===== side menu: deleted orders ===== */
-try{L5MENU[1].items.push(['o/del','سفارشات حذف‌شده']);L5T['o/del']='سفارشات حذف‌شده';const g=L5SET.find(x=>x[1].some(f=>f[0]==='address'));if(g)g[1].push(['bank','متن حساب بانکی روی فاکتور'])}catch(e){}
 /* ===== orders list like Hani ===== */
-const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور']];
+const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور'],['mrj','مرجوعی']];
 const l6MsVal=id=>[...document.querySelectorAll('#'+id+' input[type=checkbox]:checked')].map(i=>i.value);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('l6mq')){const v=t.value.trim();t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l.textContent.includes(v))}});
 document.addEventListener('change',e=>{const t=e.target;const d=t&&t.closest&&t.closest('details.l6ms');if(d){const n=d.querySelectorAll('input[type=checkbox]:checked').length;d.querySelector('summary').textContent=n?fa(n)+' مورد':'همه'}});
 document.addEventListener('click',e=>{document.querySelectorAll('details.l6ms[open],details.l6cc[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 const l6Wt=x=>{const d=x.data||{};return (d.parts||[]).length?d.parts.map(p=>`<div><small class="l6pt">${l6Esc(p.label)}</small> ${l6Esc(p.wt)}</div>`).join(''):l6Esc(d.wt||l4Lbl(l4F(x))||'—')};
-const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],['acct','پزشک / کلینیک',1,x=>l6Esc(x.acctName||(x.data||{}).acctName||'—')],['doc','درخواست کننده',1,x=>l6Esc(x.doc||'—')],['no','شماره سفارش',1,x=>`<b class="tnum">${l2No(x.no)}</b>`],['code','کد پزشک',0,x=>l6Esc(faD(x.acctCode||''))],
+/* the columns: key, name, shown by default, cell. Order = order on the page */
+const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],
+  ['no','شماره',1,x=>`<b class="tnum">${l2No(x.no)}</b>`],
   ['name','بیمار',1,x=>`<b>${l6Esc(x.name)}</b>${labOrderChangeBadges(x)?'<div class="l5bds">'+labOrderChangeBadges(x)+'</div>':''}${(x.data||{}).test?'<div class="l5bds"><span class="l5bd warn">در حال تست</span></div>':''}${(x.data||{}).del?`<div class="meta late">حذف: ${l6Esc(x.data.del.reason)} · ${l6Esc(x.data.del.by)} · ${l6Esc(jd(x.data.del.at))}</div>`:''}`],
-  ['wo','شماره دستورکار',0,x=>`<span class="tnum">${l2No(x.no)}</span>`],['wt','نوع کار',1,l6Wt],['dept','دپارتمان',1,x=>x.st==='making'?l6Esc(x.cur||'—'):'<span class="meta">—</span>'],['teeth','تعداد دندان',1,x=>labToothCrossHtml((x.data||{}).teeth)],
-  ['box','شماره جعبه',1,x=>(x.data||{}).box?`<span class="l6box">${l6Esc(faD(x.data.box))}</span>`:'—'],['color','رنگ‌ها',1,x=>l6Esc([(x.data||{}).shade].concat((x.data||{}).colors||[]).filter(Boolean).join('، ')||'—')],
-  ['note','توضیحات',0,x=>{const d=x.data||{};return `<div class="l6note">${l6Esc(d.txt||d.note||'')}</div>`}],['created','تاریخ ثبت در سیستم',0,x=>l6Esc(jt(x.created))],['enter','تاریخ ورود به لابراتوار',1,x=>l6Esc(jd(x.created))],
-  ['due','تاریخ تحویل',1,x=>{const late=x.due&&x.due<tDay()&&!['ready','done','cancel'].includes(x.st);return `<span class="${late?'late':''}">${l6Esc(jDay(x.due)||'—')}</span>`}],['last','زمان آخرین دپارتمان',0,x=>x.lastAt?`${l6Esc(jt(x.lastAt))}<div class="meta">${l6Esc(x.lastDept)}</div>`:'—'],
-  ['stage','مرحله',1,x=>l6Esc(l4Lbl(l4F(x)))],['st','وضعیت کلی',1,x=>`<span class="pill ${LSTC[x.st]||''}">${l6Esc((x.data||{}).del?'حذف‌شده':LST[x.st]||x.st)}</span>${x.nsteps?`<div class="meta">${fa(x.ndone)} از ${fa(x.nsteps)} مرحله</div>`:''}${(x.data||{}).redo?`<div class="meta late">اصلاح ${fa(x.data.redo)}</div>`:''}`],
-  ['time','محاسبه زمان',0,x=>{const dd=Math.max(0,Math.round((Date.now()-Date.parse(x.created))/864e5));return fa(dd)+' روز از ورود'}],['file','شماره پرونده',0,x=>l6Esc(faD((x.data||{}).file||''))||'—'],['sys','نوع سیستم ایمپلنت',0,x=>l6Esc((x.data||{}).sys||'—')],
-  ['inv','فاکتور',1,x=>x.inv?`<button type="button" class="btn sm ghost" data-l5inv="${l6Esc(x.inv.id)}">${l5M(x.inv.total)}${x.inv.fac?' · صادرشده':''}</button>`:(l5Sup()&&['making','ready','done'].includes(x.st)&&!(x.data||{}).del?`<button type="button" class="btn sm ghost" data-l5mkinv="${l6Esc(x.id)}">صدور</button>`:'—')],
-  ['act','جزئیات',1,x=>`<div class="acts"><button type="button" class="btn sm ghost" data-l6menu="${l6Esc(x.id)}" aria-label="عملیات">☰</button><button type="button" class="btn sm ghost" data-l4open="${l6Esc(x.id)}">مشاهده</button></div>`]];
+  ['acct','مشتری',1,x=>l6Esc(x.acctName||(x.data||{}).acctName||'—')],
+  ['doc','پزشک',1,x=>l6Esc(x.doc||'—')],
+  ['wt','نوع کار',1,l6Wt],
+  ['teeth','دندان‌ها',1,x=>labToothCrossHtml((x.data||{}).teeth)],
+  ['dept','مرحله‌ی فعلی',1,x=>x.st==='making'?l6Esc(x.cur||'—'):'<span class="meta">—</span>'],
+  ['st','وضعیت',1,x=>`<span class="pill ${LSTC[x.st]||''}">${l6Esc((x.data||{}).del?'حذف‌شده':LST[x.st]||x.st)}</span>${x.nsteps?`<div class="meta">${fa(x.ndone)} از ${fa(x.nsteps)} مرحله</div>`:''}${(x.data||{}).redo?`<div class="meta late">اصلاح ${fa(x.data.redo)}</div>`:''}`],
+  ['due','تحویل',1,x=>{const late=x.due&&x.due<tDay()&&!['ready','done','cancel'].includes(x.st);return `<span class="${late?'late':''}">${l6Esc(jDay(x.due)||'—')}</span>`}],
+  ['enter','ورود',1,x=>l6Esc(jd(x.created))],
+  ['box','جعبه',1,x=>(x.data||{}).box?`<span class="l6box">${l6Esc(faD(x.data.box))}</span>`:'—'],
+  ['color','رنگ',1,x=>l6Esc([(x.data||{}).shade].concat((x.data||{}).colors||[]).filter(Boolean).join('، ')||'—')],
+  ['stage','مرحله‌ی کار',1,x=>l6Esc(l4Lbl(l4F(x)))],
+  ['inv','صورت‌حساب',1,x=>x.inv?`<button type="button" class="btn sm ghost" data-l5inv="${l6Esc(x.inv.id)}">${l5M(x.inv.total)}${x.inv.fac?' · صادرشده':''}</button>`:(l5Sup()&&['making','ready','done'].includes(x.st)&&!(x.data||{}).del?`<button type="button" class="btn sm ghost" data-l5mkinv="${l6Esc(x.id)}">صدور</button>`:'—')],
+  ['code','کد مشتری',0,x=>l6Esc(faD(x.acctCode||''))],
+  ['wo','شماره دستورکار',0,x=>`<span class="tnum">${l2No(x.no)}</span>`],
+  ['note','توضیح',0,x=>{const d=x.data||{};return `<div class="l6note">${l6Esc(d.txt||d.note||'')}</div>`}],
+  ['created','ثبت در سایت',0,x=>l6Esc(jt(x.created))],
+  ['last','آخرین مرحله‌ی انجام‌شده',0,x=>x.lastAt?`${l6Esc(jt(x.lastAt))}<div class="meta">${l6Esc(x.lastDept)}</div>`:'—'],
+  ['time','مدت',0,x=>{const dd=Math.max(0,Math.round((Date.now()-Date.parse(x.created))/864e5));return fa(dd)+' روز از ورود'}],
+  ['file','شماره پرونده',0,x=>l6Esc(faD((x.data||{}).file||''))||'—'],
+  ['sys','سیستم ایمپلنت',0,x=>l6Esc((x.data||{}).sys||'—')],
+  ['act','کارها',1,x=>`<div class="acts"><button type="button" class="btn sm ghost" data-l6menu="${l6Esc(x.id)}" aria-label="عملیات">☰</button><button type="button" class="btn sm ghost" data-l4open="${l6Esc(x.id)}">مشاهده</button></div>`]];
 const l6Cols=()=>{const p=l6Pref('cols');return L6C.filter(c=>p&&p[c[0]]!==undefined?p[c[0]]:c[2])};
 function labColumnPickerHtml(){const p=l6Pref('cols')||{};return `<details class="l6cc"><summary class="btn sm ghost">ستون‌ها</summary><div class="l6msb">${L6C.map(c=>`<label><input type="checkbox" data-l6col="${c[0]}"${(p[c[0]]!==undefined?p[c[0]]:c[2])?' checked':''}> ${l6Esc(c[1])}</label>`).join('')}</div></details>`}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6col){const p=l6Pref('cols')||{};p[t.dataset.l6col]=t.checked;l6Pref('cols',p);const v=L5.sec.slice(2),F=L5.list[v];const box=$('l5ol');if(box&&F&&F.items)box.innerHTML=labOrdersTableHtml(F.items,v)+(F.items.length<F.total?`<div class="acts"><button type="button" class="btn sm ghost" id="l5more">بیشتر (${fa(F.total-F.items.length)})</button></div>`:'')}});
@@ -12393,7 +12406,6 @@ async function l8ProcDel(id){let u,D;try{u=await api('lab5',{op:'procUse',id});D
 
 /* ===== «نظارت»: who did what in the lab, when ===== */
 const L8_ACT={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
-try{const g=L5MENU.find(x=>x.items.some(i=>i[0]==='rep'));if(g)g.items.unshift(['ev','نظارت']);L5T.ev='نظارت';const ga=L5MENU.find(x=>x.items.some(i=>i[0]==='d/acct'));if(ga)ga.items.forEach(i=>{if(i[0]==='d/acct')i[1]='طرف حساب (مراکز و پزشکان)'});L5T['d/acct']='طرف حساب (مراکز و پزشکان)'}catch(e){}
 async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOut'))return;const F=L8.evF;if(!F.from)F.from=dAdd(tDay(),-6);
   L.innerHTML=`<section class="card l8ev"><div class="l8evf"><label class="f">از تاریخ<input id="l8eFrom" inputmode="numeric" value="${esc(jDay(F.from))}"></label><label class="f">تا تاریخ<input id="l8eTo" inputmode="numeric" placeholder="امروز" value="${esc(F.to?jDay(F.to):'')}"></label>
     <label class="f">شخص<select id="l8ePer"><option value="">همه</option></select></label><label class="f">کار<select id="l8eAct"><option value="">همه</option>${Object.entries(L8_ACT).map(([k,l])=>`<option value="${k}"${F.act===k?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -14407,7 +14419,6 @@ __onReady(()=>{{let n=0;const t=setInterval(()=>{try{if(++n>20){clearInterval(t)
 </script>
 <script>
 /* ---------- m25 (owner, 2026-11-13): lab order lists like the lab's own site — «مرجوع سفارش» (free / cost / who pays), status filter «مرجوعی», and «سفارشات تجدیدشده» as one row per renewal ---------- */
-try{L6ST.push(['mrj','مرجوعی'])}catch(e){}
 const m25Find=id=>{try{const F=(L5.list||{})[String(L5.sec||'').slice(2)];return ((F&&F.items)||[]).find(x=>x.id===id)||(LB.items||[]).find(x=>x.id===id)||null}catch(e){return null}};
 function labReturnedOrderBadge(x){const r=x&&x.data&&x.data.mrj;return r?`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`:''}
 
@@ -14456,7 +14467,6 @@ document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&
 </script>
 <script>
 /* ---------- m27 (owner, 2026-11-13): «برون‌سپاری دپارتمان» like the lab's own site — from the row menu of the workbench, a badge on the row, and the list «دپارتمان‌های برون‌سپاری‌شده» ---------- */
-try{L5MENU[1].items.push(['o/outs','دپارتمان‌های برون‌سپاری‌شده']);L5T['o/outs']='دپارتمان‌های برون‌سپاری‌شده'}catch(e){}
 const m27Can=()=>{const me=L2.me||{};return l5Sup()||!!me.recep};
 const m27O=(x,sid)=>{const o=x&&x.data&&x.data.outs&&x.data.outs[sid];return o&&o.st==='out'?o:null};
 let M27C=[];
@@ -14889,9 +14899,6 @@ try { if (typeof ACT_L === 'object') Object.assign(ACT_L, { fa1eBack: 'ثبت س
    another clinic without required fields; photo kind of the work order; our own names for the lab menu. ---------- */
 const M36 = { tile: '', q: '', stwt: {}, upk: '' };
 const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname) || ''));
-try { Object.assign(L2_FKL, { ophoto: 'عکس دستورکار', pphoto: 'عکس بیمار' }) } catch (e) { }
-try { const N = { bench: 'میز کار', 'o/new': 'کار تازه', 'o/all': 'همه‌ی سفارش‌ها', 'o/renewed': 'دوباره‌کاری‌ها', 'o/active': 'سفارش‌های در جریان', 'o/done': 'سفارش‌های تمام‌شده', 'o/edited': 'سفارش‌های تغییرکرده', 'o/del': 'سفارش‌های حذف‌شده', 'o/outs': 'کارهای بیرون‌سپرده', 'd/wt': 'نوع کار', 'd/col': 'رنگ‌ها', 'd/dept': 'دپارتمان‌ها', 'd/proc': 'مسیرهای ساخت', 'd/staff': 'کارمندان', 'd/acct': 'مشتری‌ها (پزشک و کلینیک)', 'd/box': 'جعبه‌ها', 'd/plist': 'تعرفه‌ها', 'a/ledger': 'صورت‌حساب مشتری‌ها', rep: 'گزارش‌ها', set: 'تنظیمات لابراتوار', files: 'فایل‌ها' }, G = { 'سفارشات': 'سفارش‌ها', 'تعاریف': 'تنظیم‌های پایه', 'حسابداری': 'مالی' };
-  L5MENU.forEach(g => { if (G[g.g]) g.g = G[g.g]; g.items.forEach(it => { if (N[it[0]]) it[1] = N[it[0]] }) }); Object.assign(L5T, N) } catch (e) { }
 function addLabStepAssignee(action, body) {
   try { if (action === 'labStart' && body && body.asg === undefined) { const s = document.getElementById('m36asg'), sh = document.getElementById('l2StSh'); if (s && sh && !sh.hidden && !s.closest('[hidden]')) body.asg = s.value } } catch (e) { } }
 function rememberLabStepWaitTimes(action, body, opt, next) {
@@ -15027,10 +15034,6 @@ async function saveLabExternalOrder() { takeNewLabOrderFiles(); return saveLabEx
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
 
 
-/* ===== «همه‌ی سفارش‌ها»: our own column names and order ===== */
-try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: 'مشتری', doc: 'پزشک', wt: 'نوع کار', teeth: 'دندان‌ها', dept: 'مرحله‌ی فعلی', st: 'وضعیت', due: 'تحویل', enter: 'ورود', box: 'جعبه', color: 'رنگ', stage: 'مرحله‌ی کار', inv: 'صورت‌حساب', act: 'کارها', code: 'کد مشتری', wo: 'شماره دستورکار', note: 'توضیح', created: 'ثبت در سایت', last: 'آخرین مرحله‌ی انجام‌شده', time: 'مدت', file: 'شماره پرونده', sys: 'سیستم ایمپلنت' },
-    O = ['row', 'no', 'name', 'acct', 'doc', 'wt', 'teeth', 'dept', 'st', 'due', 'enter', 'box', 'color', 'stage', 'inv', 'code', 'wo', 'note', 'created', 'last', 'time', 'file', 'sys', 'act'];
-  L6C.forEach(c => { if (N[c[0]]) c[1] = N[c[0]] }); L6C.sort((a, b) => { const i = O.indexOf(a[0]), j = O.indexOf(b[0]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) }) } catch (e) { console.error('m36 cols', e) }
 </script>
 <script>/* ---------- m38 (owner, 2026-11-17): (1) a surgery session that cannot reach the server (no internet) is kept on this device and sent by itself when the
    connection is back — same operation id, so it is never recorded twice; (2) a patient left in the surgery cartable from an earlier day is shown to
