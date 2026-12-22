@@ -61,4 +61,3 @@ function openViewer(items,title){const root=document.createElement('div');root.c
 function openLabScanViewer(fid){const F=((L2.ord&&L2.ord.files)||[]).filter(f=>f.done&&/\.(stl|ply)$/i.test(f.name)&&(fid==='all'||f.id===fid));if(!F.length)return;
   openViewer(F.map(f=>({id:f.id,name:f.name,label:L2_FKL[f.kind]||'',get:async onp=>(await fetchLabFileBlob(f,onp)).arrayBuffer()})),(L2.ord.order.name||'')+' · #'+l2No(L2.ord.order.no))}
 async function showLabImageFile(fid){const f=l2File(fid);if(!f)return;try{const bl=await fetchLabFileBlob(f),u=URL.createObjectURL(bl);const s=mkSheet('l2ImSh',`<h3 dir="ltr">${esc(f.name)}</h3><img src="${u}" alt="" style="max-width:100%;height:auto;display:block;margin:auto;border-radius:10px"><div class="btns"><button class="btn ghost" type="button" id="l2ImX">بستن</button></div>`);s.style.zIndex=70;s.hidden=false;$('l2ImX').onclick=()=>{s.hidden=true;URL.revokeObjectURL(u)}}catch(e){alertMsg(e.message)}}
-

@@ -7,7 +7,8 @@ function alternativePlanSumText(p){try{const T=totals({s:p,brand:F.brand,pay:F.p
 function alternativePlansCardHtml(){const a=F&&F.alts;if(!a||!a.plans||!a.plans.length||(F.alt&&F.alt.mode!=='none'))return '';const can=ROLE==='consultant'&&!(typeof SURG!=='undefined'&&SURG);
   return `<section class="card" id="q7Alts"><h2>طرح‌های دیگر <span class="tag">بایگانی</span></h2><p class="note">طرح ${fa(a.pick||1)} انتخاب شد (${esc(jt?jt(a.at):'')})؛ بقیه‌ی طرح‌ها برای مراجعه نگه داشته شده‌اند.</p>${a.plans.map(p=>`<div class="q7p"><div><b>طرح ${fa(p.no)}${p.no===a.pick?' · انتخاب‌شده':''}</b><br><small>${esc(alternativePlanSumText(p.s))}</small></div></div>`).join('')}${a.text?`<p class="note">توضیح طرح جایگزین: ${esc(a.text)}</p>`:''}${can?`<div class="btns"><button type="button" class="btn sm ghost" id="q7Restore">بازگرداندن طرح‌ها به حالت انتخاب</button></div>`:''}</section>`}
 function mountAlternativePlansCard(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const old=$('q7Alts');if(old)old.remove();const html=alternativePlansCardHtml();if(!html)return;const tc=$('totalsCard');if(tc)tc.insertAdjacentHTML('afterend',html)}catch(e){}}
-{const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);mountAlternativePlansCard();try{setupConsultantReferenceBrand()}catch(e){}return r}}
+function renderForm__10(){const r=renderForm__9.apply(this,arguments);mountAlternativePlansCard();try{setupConsultantReferenceBrand()}catch(e){}return r}
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Restore');if(!t||!F||!F.alts)return;e.preventDefault();const a=F.alts,others=a.plans.filter(p=>p.no!==a.pick).map(p=>p.s);
   if(!others.length)return;F.sx=others;F.s2=null;F.alt={mode:a.mode==='text'?'full':(a.mode||'full'),text:a.text||''};delete F.alts;CUR=1;touch();renderForm();toast('طرح‌ها برگشتند؛ موقع ثبت نهایی دوباره پرسیده می‌شود.')},true);});
 /* (2) consultant: the «ref» card = reception decides (brand + plan) */
@@ -17,7 +18,8 @@ function setupConsultantReferenceBrand(){if(ROLE!=='consultant')return;const bt=
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#brandTotals [data-brand]');if(!t||!F||!F.pay||ROLE!=='consultant')return;
   if(t.dataset.brand==='ref'){e.preventDefault();e.stopImmediatePropagation();F.brand='ref';F.pay.blater=1;F.pay.plater=(F.alt&&F.alt.mode!=='none')?1:0;touch();recalc();try{addPlanBrandButton()}catch(x){}setupConsultantReferenceBrand();return}
   F.pay.plater=0},true);});
-{const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);try{setupConsultantReferenceBrand()}catch(e){}return r}}
+function recalc__9(){const r=recalc__8.apply(this,arguments);try{setupConsultantReferenceBrand()}catch(e){}return r}
+
 /* plan-later skips the «which plan?» sheet at the final confirmation */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» (its button: in pkRender, finance/fin2.js) */
@@ -46,7 +48,8 @@ function alternativePlansPrintSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}]
     const all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((x,i)=>({no:i+2,s:x})));
     const h='<div class="m46bw"><p class="note">جزئیات هر طرح (برای انتخاب، دکمه‌ی همان طرح را در بالا بزنید):</p>'+all.map(p=>`<details class="m46bd" open><summary>طرح ${fa(p.no)}</summary><div class="pview">${planViewHTML(p.s)}</div></details>`).join('')+'</div>';
     const m=s.querySelector('#q7PlMsg');if(m)m.insertAdjacentHTML('beforebegin',h);const inn=s.querySelector('.in');if(inn)inn.classList.add('m46bin')}}catch(e){console.error('m46b',e)}}
-{const _a=api;api=function(action,payload){const p=_a.apply(this,arguments);if(!(action==='toSurgery'||action==='sendDoc'||action==='apptSet'))return p;
-  return Promise.resolve(p).catch(async e=>{if(ROLE==='staff'&&/طرح درمان بیمار هنوز انتخاب نشده/.test((e&&e.message)||'')&&payload&&payload.id){try{const j=await _a('get',{id:payload.id});if(j&&j.data&&j.data.pay&&j.data.pay.plater)setTimeout(()=>alternativePlansPrintSheet(fromDoc(payload.id,j.data)),350)}catch(x){}}throw e})}}
+function api__28(action,payload){const p=api__27.apply(this,arguments);if(!(action==='toSurgery'||action==='sendDoc'||action==='apptSet'))return p;
+  return Promise.resolve(p).catch(async e=>{if(ROLE==='staff'&&/طرح درمان بیمار هنوز انتخاب نشده/.test((e&&e.message)||'')&&payload&&payload.id){try{const j=await api__27('get',{id:payload.id});if(j&&j.data&&j.data.pay&&j.data.pay.plater)setTimeout(()=>alternativePlansPrintSheet(fromDoc(payload.id,j.data)),350)}catch(x){}}throw e})}
+
 /* the archived plans travel with the record */
-{const _f=fromDoc;fromDoc=function(id,d){const r=_f.apply(this,arguments);try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:secFrom(p.s)}))})}catch(e){}return r}}
+function fromDoc__2(id,d){const r=fromDoc__1.apply(this,arguments);try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:secFrom(p.s)}))})}catch(e){}return r}

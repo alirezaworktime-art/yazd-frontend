@@ -9,15 +9,17 @@ const a13Free=l=>l.k==='pros'?!!(l.redo&&A13_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
 const a13Roles=l=>{const pt=l.pt||{},a=l.teeth.filter(t=>pt[t]!=='p'),p=l.teeth.filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 /* a13Lab: base + arc15 (prosthesis/arc15-notes-box-per-session.js: a «مراحل پروتز» line with a note gets « — توضیح: …»)
    + arc16 (archive/arc16-has-tariff-again-per.js: «پایه ایمپلنت» lines lose « (رایگان)»); m43d (Essix jaw) still wraps this in its own file */
-function a13Lab(l){let s;if(l.k==='imp')s='پایه ایمپلنت — '+A13_RI[+l.ri||0]+' (رایگان)';
+function a13Lab__0(l){let s;if(l.k==='imp')s='پایه ایمپلنت — '+A13_RI[+l.ri||0]+' (رایگان)';
   else{s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';s=s+(r?' — '+r:'')}
   if(l&&l.k==='pros'&&String(l.note||'').trim())s=s+' — توضیح: '+String(l.note).trim();
   return l&&l.k==='imp'?s.replace(' (رایگان)',''):s}
+
 /* new and opened lines */
-{const _f=a6From;a6From=function(){const S=_f.apply(this,arguments);try{S.lines.forEach(l=>{if(l.k==='reimp'){l.k='imp';l.ri=1;l.price=0}if(l.k==='pros'){l.n=1;l.pt=l.pt||{};l.teeth=l.teeth||Object.keys(l.pt)}if(l.k==='imp')l.ri=+l.ri||0});
-  if(S.lines.some(l=>l.k==='pros'))S.op.add('pros');S.op.delete('reimp')}catch(e){}return S}}
+function a6From__6(){const S=a6From__5.apply(this,arguments);try{S.lines.forEach(l=>{if(l.k==='reimp'){l.k='imp';l.ri=1;l.price=0}if(l.k==='pros'){l.n=1;l.pt=l.pt||{};l.teeth=l.teeth||Object.keys(l.pt)}if(l.k==='imp')l.ri=+l.ri||0});
+  if(S.lines.some(l=>l.k==='pros'))S.op.add('pros');S.op.delete('reimp')}catch(e){}return S}
+
 /* one session line */
-{const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);if(!l||(l.k!=='pros'&&l.k!=='imp'))return h;try{
+function a6Line__6(l){let h=a6Line__5.apply(this,arguments);if(!l||(l.k!=='pros'&&l.k!=='imp'))return h;try{
   if(l.k==='imp'){const ri=+l.ri||0;
     const ch=`<div class="a13ri"><span>این جلسه</span><div class="chips" role="radiogroup" aria-label="جدید یا کاشت مجدد">${[0,1,2].map(v=>`<button type="button" class="chip" role="radio" data-a13ri="${v}" data-l="${l.id}" aria-pressed="${ri===v}" aria-checked="${ri===v}">${A13_RI[v]}</button>`).join('')}</div>${ri?'<small>کاشت مجدد رایگان است؛ مبلغ این جلسه صفر.</small>':''}</div>`;
     h=h.replace('<div class="a6g2">',ch+'<div class="a6g2">');if(ri)h=h.replace('<div class="a6l" data-l=','<div class="a6l a13free" data-l=');return h}
@@ -29,7 +31,8 @@ function a13Lab(l){let s;if(l.k==='imp')s='پایه ایمپلنت — '+A13_RI[
   h=h.replace('<div class="a6l" data-l=',`<div class="a6l a13p${tt?'':' a13nt'}${free?' a13free':''}" data-l=`);
   h=h.replace('تعرفه‌ی هر واحد (تومان)','مبلغ این جلسه (تومان)');
   if(free)h=h.replace(`data-a6f="price" data-l="${l.id}"`,`data-a6f="price" data-l="${l.id}" disabled`);
-  if(tt)h=h.replace('<div class="a6sut">',`<div class="a13ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${l.teeth.length?' — '+esc(a13Roles(l)):''}</p>${a6Teeth(l)}</div><div class="a6sut">`)}catch(e){}return h}}
+  if(tt)h=h.replace('<div class="a6sut">',`<div class="a13ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${l.teeth.length?' — '+esc(a13Roles(l)):''}</p>${a6Teeth(l)}</div><div class="a6sut">`)}catch(e){}return h}
+
 const a13Re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.a6t){const l=a6L(d.l);if(!l||l.k!=='pros')return;e.preventDefault();e.stopImmediatePropagation();const k=d.a6t;l.pt=l.pt||{};
@@ -40,10 +43,11 @@ __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.cl
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||!s.dataset.a13ty||!A6)return;const l=a6L(s.dataset.a13ty);if(!l)return;l.ty=s.value;
   if(!A13_TEETH[l.ty]&&l.redo){l.redo=false;if(l.p0!=null){l.price=l.p0;delete l.p0}}if(l.ty!=='cem')l.cem='';A6.dirty=true;a13Re()});});
 /* save: checks, and the new fields go to the server */
-{const _s=a6Save;a6Save=async function(btn){try{const m=$('a6Msg'),bad=(t,l)=>{m.className='msg err';m.textContent=t;const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'})};
+async function a6Save__6(btn){try{const m=$('a6Msg'),bad=(t,l)=>{m.className='msg err';m.textContent=t;const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'})};
   for(const l of (A6&&A6.lines||[])){if(l.k!=='pros')continue;if(!A13_TN[l.ty])return bad('مراحل پروتز: نوع کار را انتخاب کنید.',l);
     if(A13_TEETH[l.ty]&&!l.teeth.length)return bad('مراحل پروتز ('+A13_TN[l.ty]+'): شماره‌ی پایه و پونتیک را روی شکل دندان‌ها بزنید.',l);
-    if(l.ty==='cem'&&!A13_CEM[l.cem])return bad('مراحل پروتز (چسب مجدد): نوع چسب را انتخاب کنید.',l)}}catch(e){}return _s.apply(this,arguments)}}
-{const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
+    if(l.ty==='cem'&&!A13_CEM[l.cem])return bad('مراحل پروتز (چسب مجدد): نوع چسب را انتخاب کنید.',l)}}catch(e){}return a6Save__5.apply(this,arguments)}
+
+function api__25(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(x.k==='imp'){x.ri=+l.ri||0;if(x.ri)x.price=0}
-  if(x.k==='pros'){x.ty=l.ty;x.cem=l.cem||'';x.redo=!!(l.redo&&A13_TEETH[l.ty]);x.teeth=A13_TEETH[l.ty]?l.teeth.slice():[];x.pt=Object.fromEntries(x.teeth.map(t=>[t,(l.pt||{})[t]==='p'?'p':'a']));x.n=1;if(x.redo)x.price=0}})}catch(e){}return _a.apply(this,arguments)}}
+  if(x.k==='pros'){x.ty=l.ty;x.cem=l.cem||'';x.redo=!!(l.redo&&A13_TEETH[l.ty]);x.teeth=A13_TEETH[l.ty]?l.teeth.slice():[];x.pt=Object.fromEntries(x.teeth.map(t=>[t,(l.pt||{})[t]==='p'?'p':'a']));x.n=1;if(x.redo)x.price=0}})}catch(e){}return api__24.apply(this,arguments)}

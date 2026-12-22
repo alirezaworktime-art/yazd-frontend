@@ -12,9 +12,10 @@ function setSurgerySectionDoctor(id, k, who) { const a1 = m9A1(id); SURG.pl9st =
 const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
 /* the card's doctor menu: renderSurgerySectionAssistantSelect (surgery/plan-form-render.js); the short legend «کدام پزشک کدام دندان» inside the card: renderSurgeryDoctorSplit (surgery/assistant-per-tooth.js) */
 /* badge on every chosen tooth / area */
-{ const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (!x || !m9On(x.id)) return h;
+function sectionHTML(x) { let h = sectionHTML__2.apply(this, arguments); try { if (!x || !m9On(x.id)) return h;
   h = h.replace(/(<button\b[^>]*>)([\s\S]*?)(<\/button>)/g, (m, o, inner, c) => { const sid = /data-(?:sid|isid)="([^"]+)"/.exec(o), k = /data-(?:k|ik)="([^"]+)"/.exec(o); if (!sid || !k || sid[1] !== x.id || !/aria-pressed="true"/.test(o) || / disabled[\s>=]/.test(o)) return m;
-    const n = m9Who(x.id, k[1]); if (!n) return m; const col = m9Col(n); return o.replace(/class="/, 'class="m9w ').replace(/^<button\b/, `<button style="--c:${col}"`).replace(/title="[^"]*"/, '') .replace(/>$/, ` title="${esc(n)}">`) + inner + `<i class="m9d">${esc(m9Ini(n))}</i>` + c }) } catch (e) { } return h } }
+    const n = m9Who(x.id, k[1]); if (!n) return m; const col = m9Col(n); return o.replace(/class="/, 'class="m9w ').replace(/^<button\b/, `<button style="--c:${col}"`).replace(/title="[^"]*"/, '') .replace(/>$/, ` title="${esc(n)}">`) + inner + `<i class="m9d">${esc(m9Ini(n))}</i>` + c }) } catch (e) { } return h }
+
 __onReady(()=>{document.addEventListener('click', e => { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = surgerySectionPen(id);
   if (m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); setSurgerySectionDoctor(id, k, pen); SURG.dirty = true; reSec(id); return }

@@ -31,4 +31,3 @@ async function editLabDefinition(kind,id){const D=await l2Defs(),reload=()=>{con
         else if(b.dataset.prm!==undefined){const i=+b.dataset.prm,j=i+Number(b.dataset.dir);if(j>=0&&j<rows.length){[rows[i],rows[j]]=[rows[j],rows[i]];draw()}}
         else if(b.id==='l2pNo')sh.hidden=true;else if(b.id==='l2pOk'){b.disabled=true;if(await save({id:p.id||'',name:p.name,active:p.active,steps:rows}))sh.hidden=true;b.disabled=false}}};
     draw();sh.hidden=false}}
-

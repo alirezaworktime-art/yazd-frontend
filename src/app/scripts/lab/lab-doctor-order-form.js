@@ -36,13 +36,16 @@ function renderLabOrderBlock(j){const H=LO.h9,h=(fromDoc(PF.id,j.data||{}).h)||{
     <div class="m59q"><span>رنگ ${sh?A('پرونده'):''}</span><div class="chips">${(PR2.SHADES||['A1','A2','A3','B1','B2']).map(v=>`<button type="button" class="chip" data-m59s="${esc(v)}" aria-pressed="${sh===v}">${esc(v)}</button>`).join('')}<button type="button" class="chip" data-m59s="" aria-pressed="${!sh}">بعداً</button></div></div>
     <div class="m59q"><span>دندان‌ها ${(H.base||[]).length?A('پایه / پونتیک پرونده'):''}</span>${renderLabOrderChart()}</div>
     <button type="button" class="m59more" data-m59more="1">${M59.more?'− بستن جزئیات':'+ جزئیات بیشتر (برگه‌ی کامل: روکش دندانی، ایمپلنت، عکس دهانی، تاریخ، روش، نوشتن با قلم)'}</button></div>`}
-(function(){const _f=loForm;loForm=function(j){const h=_f.apply(this,arguments);try{if(!m59Doc()||!LO||!PF||!h.includes('<div class="payform h9form">'))return h;
+function loForm__7(j){const h=loForm__6.apply(this,arguments);try{if(!m59Doc()||!LO||!PF||!h.includes('<div class="payform h9form">'))return h;
   if(M59.lo!==LO){M59.lo=LO;M59.more=false}if(!LO.h9)initWorkOrder(j);
-  return h.replace('<div class="payform h9form">','<div class="payform h9form m59x'+(M59.more?'':' m59c')+'">'+renderLabOrderBlock(j))}catch(e){console.error('m59 form',e);return h}}})();
+  return h.replace('<div class="payform h9form">','<div class="payform h9form m59x'+(M59.more?'':' m59c')+'">'+renderLabOrderBlock(j))}catch(e){console.error('m59 form',e);return h}}
+
 /* every doctor order is free (m58b) */
-(function(){const _s=loSend;loSend=async function(t){if(m59Doc()&&LO&&PF){M58L=PF.id;try{readWorkOrderFields();applyWorkOrderTeeth();if((LO.h9&&LO.h9.base||[]).length)await syncWorkOrderToothMap()}catch(e){}return sendLabOrderFromProsthesis(t)}return _s.apply(this,arguments)}})();
-(function(){const _f=loForm;loForm=function(j){const h=_f.apply(this,arguments);if(!m59Doc()||!PF||h.includes('m58o'))return h;
-  return h.replace('<div class="msg" id="loMsg"></div>','<p class="note m58o">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید. تاریخ خالی = ۱۰ روز بعد؛ دندان‌ها خالی = پایه و پونتیک پرونده.</p><div class="msg" id="loMsg"></div>')}})();
+async function loSend(t){if(m59Doc()&&LO&&PF){M58L=PF.id;try{readWorkOrderFields();applyWorkOrderTeeth();if((LO.h9&&LO.h9.base||[]).length)await syncWorkOrderToothMap()}catch(e){}return sendLabOrderFromProsthesis(t)}return loSend__8.apply(this,arguments)}
+
+function loForm(j){const h=loForm__7.apply(this,arguments);if(!m59Doc()||!PF||h.includes('m58o'))return h;
+  return h.replace('<div class="msg" id="loMsg"></div>','<p class="note m58o">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید. تاریخ خالی = ۱۰ روز بعد؛ دندان‌ها خالی = پایه و پونتیک پرونده.</p><div class="msg" id="loMsg"></div>')}
+
 function redrawLabOrderForm(){try{readWorkOrderFields()}catch(e){}try{applyWorkOrderTeeth()}catch(e){}const sc=document.querySelector('#pfSheet .in'),y=sc?sc.scrollTop:0;renderFile();if(sc)sc.scrollTop=y}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m59k],[data-m59s],[data-m59t],[data-m59more]');if(!t||!LO||!LO.h9)return;e.preventDefault();const H=LO.h9,d=t.dataset;
   if(d.m59k!==undefined){const k=d.m59k;if(labOrderWorkKind(H)===k){H.itype=[];H.imat=[]}else{H.itype=M59K[k][1].slice();H.imat=M59K[k][2].slice()}}

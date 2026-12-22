@@ -105,18 +105,23 @@ function pfPros__0(j,r){const pr=j.pros,labs=j.labs||[],open=labs.filter(l=>!['d
       ${ed&&l.st==='new'?`<div class="acts" style="margin-top:8px"><button class="btn sm ghost danger" type="button" data-lbset="cancel" data-lid="${esc(l.id)}">لغو سفارش</button></div>`:''}</div>`}).join('')}
   if((pr.log||[]).length)h+=`<h3 class="pf-h">سابقه‌ی مراحل</h3><ul class="llog">${pr.log.slice().reverse().map(g=>`<li><b>${esc(L(g.k))}${g.rep?' — تکرار':''}${g.redo?' — اصلاح '+fa(g.redo):''}</b>${g.note?' — '+esc(g.note):''}<small>${esc(jt(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`;
   return h}
+
 /* pfPros layer 1 (was app/scripts/lab/lab-prosthesis-referral-queue.js) */
 function pfPros__1(j,r){let h=pfPros__0.apply(this,arguments);
   if(ROLE==='staff'&&CF_ON&&PF){const p=l3Of(PF.id);h=`<div class="l3bar">${p?`<span class="pill rev">امروز نزد پزشک پروتز ارجاع شده${p.by?' · '+esc(p.by):''}</span><button class="btn sm ghost" type="button" data-l3clr="${esc(PF.id)}">لغو ارجاع</button>`:`<button class="btn sm main" type="button" data-l3ref="${esc(PF.id)}">ارجاع به پزشک پروتز</button><small class="note">بیمار بالای کارتابل «پروتز» پزشک می‌آید؛ پزشک دستور کار و اسکن را برای لابراتوار می‌فرستد.</small>`}</div>`+h}
   return h}
+
 /* pfPros layer 2 (was app/scripts/prosthesis/prosthesis-only-patients.js) */
 function pfPros__2(j,r){const h=pfPros__1.apply(this,arguments);return LO&&canLab()&&j.pros?prosthesisPatientInfoHtml(j)+h:h}
+
 /* pfPros layer 3 (was app/scripts/ui/ui-cleanup-options.js) */
 function pfPros__3(j,r){const h=pfPros__2.apply(this,arguments);try{if(ROLE==='surgery'&&j&&!j.pros){const d=j.data||{},hh=d.h||{},ses=(j.surg&&j.surg.sessions)||[];
   if(!(Number(j.surgN)>0||ses.length||hh.pOnly||j.pOnly||j.arc||d.arc))return h.replace(/<div class="btns"><button class="btn" type="button" data-pnext=[\s\S]*<\/div>$/,'')}}catch(e){}return h}
+
 /* pfPros layer 4 (was app/scripts/prosthesis/root-brand-final-crown.js) */
 function pfPros(j, r) { let h = pfPros__3.apply(this, arguments); try { const pr = j && j.pros; if (pr && pr.stage) { const d = m22Doc(j), pd = pr.pdoc;
   h = `<div class="m22doc"><span>پزشک پروتز: <b>${esc(d || '—')}</b>${pd ? ` <small>(واگذار شده از ${esc(pd.from || '—')} · ${esc(jd(pd.at))}${pd.note ? ' · ' + esc(pd.note) : ''})</small>` : ''}</span>${canPros() ? '<button class="btn sm ghost" type="button" data-m22doc="1">واگذاری به پزشک دیگر</button>' : ''}</div>` + h } } catch (e) { } return h }
+
 function renderProsthesisActionForm(j,pr,t){const f=P2.f,ch=(attr,v,on,l)=>`<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${!!on}">${esc(l||v)}</button>`;
   if(f==='redo')return `<div class="payform p2form"><b>اصلاح ${esc(pr2Lbl(pr.stage,t))}${(pr.redo||{})[pr.stage]?' (بار '+fa(((pr.redo||{})[pr.stage]||0)+1)+')':''}</b><label class="f">چه اصلاحی لازم است؟ (برای لابراتوار)<textarea id="p2_note" rows="2"></textarea></label><div class="msg" id="p2Msg"></div><div class="btns"><button class="btn" type="button" data-p2go="redo">ثبت اصلاح و برگشت به لابراتوار</button><button class="btn ghost" type="button" data-p2f="">انصراف</button></div></div>`;
   if(f==='fail'){const imp=Object.keys(implantsOf(j));return `<div class="payform p2form"><b>شکست ایمپلنت</b><div class="grp"><span>ایمپلنت(های) شکست‌خورده</span><div class="chips">${imp.map(k=>ch('p2tooth',k,P2.teeth.includes(k),toothTxt([k]))).join('')||'<small class="note">ایمپلنتی در جلسات جراحی ثبت نشده.</small>'}</div></div><div class="fields"><label class="f">کاشت دوباره بعد از … ماه<input id="p2_months" inputmode="numeric" value="۳"></label><label class="pwshow"><input type="checkbox" id="p2_removed"> ایمپلنت همین امروز برداشته شد</label></div><label class="pwshow"><input type="checkbox" id="p2_cont" checked> فقط همین پایه‌ها؛ پروتز بقیه‌ی پایه‌ها ادامه یابد</label><label class="f">توضیح<textarea id="p2_note" rows="2"></textarea></label><p class="note">با «ادامه‌ی بقیه»: مرحله و سفارش لابراتوار دست نمی‌خورد و فقط پایه‌ی شکست‌خورده کنار می‌رود. بدون آن: کارهای باز پروتز بسته و سفارش باز لابراتوار لغو می‌شود. نوبت کاشت دوباره برای چند ماه بعد (بعد از برداشتن) در کارتابل پذیرش می‌آید.</p><div class="msg" id="p2Msg"></div><div class="btns"><button class="btn danger" type="button" data-p2go="fail">ثبت شکست ایمپلنت</button><button class="btn ghost" type="button" data-p2f="">انصراف</button></div></div>`}
@@ -155,12 +160,13 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(D.p2call){if(D.p2call==='stop'&&!D.armed){D.armed='1';const o=t.textContent;t.textContent='ادامه نمی‌دهد؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2call,{id:D.pid2},t);return}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='p2_until'){const iso=parseJ(e.target.value),h=$('p2_untilH');if(h)h.textContent=iso?dayHint(iso):''}});
 /* lab order form: impression details and the work types' steps */
-function loInit(j){const imp=implantsOf(j),teeth=Object.keys(imp),sys=[...new Set(teeth.map(k=>[imp[k].b,imp[k].sys].filter(Boolean).join(' ')).filter(Boolean))].join('، ');
+function loInit__0(j){const imp=implantsOf(j),teeth=Object.keys(imp),sys=[...new Set(teeth.map(k=>[imp[k].b,imp[k].sys].filter(Boolean).join(' ')).filter(Boolean))].join('، ');
   const r=fromDoc(PF.id,j.data||{}),pr=j.pros||{},t=pr2T(pr),st0=pr.stage||'impr',im=pr.imp||{},F=prosthesisStepsAfterLab(t);let fr=pr.after&&F.includes(pr.after)?pr.after:'';
   if(!fr){const n=pr2Next(t,PR2.TEST.includes(st0)||st0==='impr'?st0:'impr');fr=n&&n.st==='lab'&&F.includes(n.for)?n.for:(F.includes(LFOR_DEF[st0])?LFOR_DEF[st0]:F[0])}
   LO={teeth,all:teeth.slice(),type:t==='aox'?'All-on-X':t==='ovd'?'اوردنچر':teeth.length>1?'':'روکش تک',mat:t==='ovd'?'':'زیرکونیا',abut:im.abut||(t==='aox'?'مولتی‌یونیت':t==='ovd'?'لوکیتور':''),ret:im.ret||(t==='ovd'?'':'پیچی'),shade:im.shade||'',meth:im.meth||'',sys,doc:PROSDOC()||r.h.doc||docList()[0]||'',note:'',due:dAdd(tDay(),10),for:fr,F};
   const M=pr.map;if(M&&Object.keys(M).length){LO.all=Object.keys(M);LO.teeth=LO.all.slice();LO.pon=LO.all.filter(k=>M[k]==='p');if(LO.pon.length&&t==='fix')LO.type='بریج'}}
-function loForm(j){const o=LO,ch=(g,l)=>`<div class="grp"><span>${l}</span><div class="chips">${LO_OPT[g].map(v=>`<button type="button" class="chip" data-lo="${g}" data-lov="${esc(v)}" aria-pressed="${o[g]===v}">${esc(v)}</button>`).join('')}</div></div>`,F=o.F||Object.keys(LFOR),t=pr2T(j.pros);
+
+function loForm__0(j){const o=LO,ch=(g,l)=>`<div class="grp"><span>${l}</span><div class="chips">${LO_OPT[g].map(v=>`<button type="button" class="chip" data-lo="${g}" data-lov="${esc(v)}" aria-pressed="${o[g]===v}">${esc(v)}</button>`).join('')}</div></div>`,F=o.F||Object.keys(LFOR),t=pr2T(j.pros);
   const oth=o.shade&&!PR2.SHADES.includes(o.shade);
   return `<div class="payform"><b>دستور کار تازه برای لابراتوار</b>
     <div class="grp"><span>این دستور کار برای ساخت</span><div class="chips">${F.map(k=>`<button type="button" class="chip" data-lofor="${k}" aria-pressed="${o.for===k}">${esc(LFOR[k]||pr2Lbl(k,t))}</button>`).join('')}</div><small class="note">بعد از «آماده» شدن کار در لابراتوار، بیمار به همین مرحله می‌رود.${(PR2.OPT[t]||[]).length?' تست اباتمنت و تست فریم اختیاری است.':''}</small></div>
@@ -172,11 +178,11 @@ function loForm(j){const o=LO,ch=(g,l)=>`<div class="grp"><span>${l}</span><div 
       <label class="f">تاریخ تحویل از لابراتوار<input id="lo_due" inputmode="numeric" value="${esc(jDay(o.due))}"><small class="dhint" id="lo_dueH">${esc(dayHint(o.due))}</small></label><label class="f">پزشک<input id="lo_doc" value="${esc(o.doc)}"></label></div>
     <label class="f">توضیح برای لابراتوار<textarea id="lo_note" rows="2">${esc(o.note)}</textarea></label>
     <div class="msg" id="loMsg"></div><div class="btns"><button class="btn" type="button" id="loSend">ارسال سفارش به لابراتوار</button><button class="btn ghost" type="button" id="loCancel">انصراف</button></div></div>`}
+
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!LO)return;
   if(t.dataset.lometh){loRead();LO.meth=LO.meth===t.dataset.lometh?'':t.dataset.lometh;document.querySelectorAll('[data-lometh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lometh===LO.meth));return}
   if(t.dataset.losh){loRead();if(t.dataset.losh==='*'){LO.shOth=true;LO.shade='';renderFile();const i=$('lo_shade');if(i)i.focus();return}LO.shOth=false;LO.shade=LO.shade===t.dataset.losh?'':t.dataset.losh;renderFile();return}});
-async function loSend(t){loRead();const m=$('loMsg');if(!LO.due){m.className='msg err';m.textContent='تاریخ تحویل را درست وارد کنید.';return}if(!LO.teeth.length&&!LO.note.trim()){m.className='msg err';m.textContent='دندان‌ها را انتخاب کنید یا در توضیح بنویسید.';return}
+async function loSend__0(t){loRead();const m=$('loMsg');if(!LO.due){m.className='msg err';m.textContent='تاریخ تحویل را درست وارد کنید.';return}if(!LO.teeth.length&&!LO.note.trim()){m.className='msg err';m.textContent='دندان‌ها را انتخاب کنید یا در توضیح بنویسید.';return}
   t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{await api('labNew',{id:PF.id,order:{for:LO.for,meth:LO.meth,teeth:LO.teeth,pon:(LO.pon||[]).filter(k=>LO.teeth.includes(k)),type:LO.type,mat:LO.mat,abut:LO.abut,ret:LO.ret,shade:LO.shade,sys:LO.sys,doc:LO.doc,note:LO.note,by:ROLE_LBL[ROLE]},due:LO.due,sendId:t.dataset.sid});LO=null;toast('سفارش به لابراتوار رفت.');refreshFile();if(!$('viewPros').hidden)loadPros()}
   catch(e){m.className='msg err';m.textContent=e.message;t.disabled=false}}
-

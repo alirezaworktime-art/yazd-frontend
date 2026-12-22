@@ -24,7 +24,8 @@ function l5Nav(){let n=$('l5Nav');const v=$('viewLab');if(!v)return;if(!n){n=doc
   const wide=matchMedia('(min-width:1000px)').matches,open=wide||L5.navOpen;
   document.body.classList.toggle('l5navo',!wide&&!!open);const _nb=n.querySelector('.l5navb'),_st=_nb?_nb.scrollTop:0;n.innerHTML=`<button type="button" class="l5navt" id="l5NavT" aria-expanded="${open}">☰ منوی لابراتوار <small>${esc(L5T[cur]||'')}</small></button><div class="l5navb"${open?'':' hidden'}>${L5MENU.filter(g=>!g.sup||sup).map(g=>`<div class="l5g">${g.g?`<div class="l5gh">${esc(g.g)}</div>`:''}${g.items.map(([k,l])=>`<button type="button" class="l5it" data-l5sec="${k}" aria-current="${cur===k}">${esc(l)}${cnt[k]?`<span class="l5c">${fa(cnt[k])}</span>`:''}</button>`).join('')}</div>`).join('')}</div>`;const _nb2=n.querySelector('.l5navb');if(_nb2&&_st)_nb2.scrollTop=_st}
 /* goToLabSection: base + lab6 (the ledger opens on the accounts list) */
-function goToLabSection(k){if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){openNewLabOrder();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
+function goToLabSection__0(k){if(k==='a/ledger')L6.mo={v:'accts'};if(k==='o/new'){openNewLabOrder();return}L5.sec=k;L5.navOpen=false;if(k==='bench'){try{goTile(TILE&&/^s_/.test(TILE)?TILE:'s_tryin')}catch(e){}}renderLab();try{if(!matchMedia('(min-width:1000px)').matches)window.scrollTo({top:0})}catch(e){}}
+
 /* notices: new files and changed tooth counts */
 function showLabNewFileNotices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){try{S=JSON.parse(localStorage.getItem('l5nf')||'null')}catch(e){S=null}
     if(!S){S={};LB.items.forEach(x=>S[x.id]=x.nf||0);try{localStorage.setItem('l5nf',JSON.stringify(S))}catch(e){}}L5.seenNf=S}
@@ -32,8 +33,9 @@ function showLabNewFileNotices(){if(ROLE!=='lab')return;let S=L5.seenNf;if(!S){t
     if((x.nf||0)>S[x.id]&&!L5.notified[k]){L5.notified[k]=1;fresh.push(`فایل تازه برای #${l2No(x.no)} ${x.name}`)}
     if(c&&!c.seen&&!L5.notified[x.id+':c'+c.at]){L5.notified[x.id+':c'+c.at]=1;fresh.push(`تعداد دندان #${l2No(x.no)} ${x.name}: ${fa(c.from)} ← ${fa(c.to)}`)}});
   if(fresh.length){try{beep()}catch(e){}toast(fresh.slice(0,2).join(' · ')+(fresh.length>2?` (+${fa(fresh.length-2)})`:''))}}
-function labOrderChangeBadges(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
+function labOrderChangeBadges__0(x){const S=L5.seenNf||{},d=x.data||{},c=d.cntChange,nf=(x.nf||0)-(S[x.id]??(x.nf||0));
   return (nf>0?`<span class="l5bd">فایل تازه +${fa(nf)}</span>`:'')+(c&&!c.seen?`<span class="l5bd warn">تعداد دندان: ${fa(c.from)} ← ${fa(c.to)}</span>`:'')+((Number(d.edits)||0)>0?`<span class="l5bd soft">ویرایش‌شده</span>`:'')}
+
 function markLabOrderSeen(lid){const x=LB.items.find(i=>i.id===lid);if(L5.seenNf&&x){L5.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(L5.seenNf))}catch(e){}}
   const c=x&&(x.data||{}).cntChange;if(c&&!c.seen){c.seen=1;api('lab5',{op:'seen',lid}).catch(()=>{})}}
 /* download with the work's name: «شماره-بیمار-نام فایل» */
@@ -42,16 +44,17 @@ async function downloadLabOrderFile(fid,b){const f=l2File(fid);if(!f)return;cons
   try{const bl=await fetchLabFileBlob(f,p=>{if(b)b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(o.no,o.name,f.name))}catch(e){alertMsg(e.message)}finally{if(b){b.disabled=false;b.textContent='دانلود'}}}
 const l5DlName=(no,pn,fn)=>[no?String(no):'',String(pn||'').replace(/[\\/:*?"<>|]/g,'').trim(),fn].filter(Boolean).join('-');
 /* main render */
-(function(){const _r=renderLab;renderLab=function(){if(ROLE!=='lab')return _r.apply(this,arguments);
+function renderLab__3(){if(ROLE!=='lab')return renderLab__2.apply(this,arguments);
   showLabNewFileNotices();l5Nav();const h=document.querySelector('#viewLab .qhead h2');if(h)h.textContent=L5T[L5.sec]||'سفارش‌های لابراتوار';
   const tiles=$('tiles');document.body.dataset.l5=L5.sec==='bench'?'bench':'sec';
-  if(L5.sec==='bench'){_r.apply(this,arguments);const L=$('lbList');L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
+  if(L5.sec==='bench'){renderLab__2.apply(this,arguments);const L=$('lbList');L.insertAdjacentHTML('afterbegin',`<div class="seg l5mine" role="group" aria-label="نمایش میز کار"><button type="button" data-l5mine="0" aria-pressed="${!L5.mine}">کارهای این مرحله</button><button type="button" data-l5mine="1" aria-pressed="${!!L5.mine}">نوبت من (دپارتمان‌ها)</button></div>`);
     if(L5.mine){const t=L.querySelector('.l5mine').outerHTML;L.innerHTML=t+renderLabBench()}return}
   try{renderTiles()}catch(e){}l4Fab();const L=$('lbList'),s=L5.sec;
   if(s.startsWith('o/'))return renderLabOrdersList(L,s.slice(2));
   if(s==='d/wt'||s==='d/col'||s==='d/dept'||s==='d/proc'){L2.dseg={'d/wt':'wt','d/col':'col','d/dept':'dept','d/proc':'proc'}[s];return renderLabDefinitionsView(L)}
   if(s==='d/staff')return renderLabStaffList(L);if(s==='d/acct')return l5Accts(L);if(s==='d/box')return renderLabBoxes(L);if(s==='d/plist')return renderLabPriceLists(L);
-  if(s==='a/ledger')return l5Ledger(L);if(s==='rep')return l5Report(L);if(s==='set')return renderLabSettings(L);if(s==='files')return l5Files(L)}})();
+  if(s==='a/ledger')return l5Ledger(L);if(s==='rep')return l5Report(L);if(s==='set')return renderLabSettings(L);if(s==='files')return l5Files(L)}
+
 /* edit order */
 const l5FdiKey=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};
 /* invoice */
@@ -146,7 +149,8 @@ async function l5Files(L){const F=L5.fm;const MB=b=>fa((b/1048576).toFixed(1))+'
 async function downloadLabManagedFile(fid,b){const f=(L5.fm.files||[]).find(x=>x.id===fid);if(!f)return;b.disabled=true;
   try{const j=await api('labOrder',{lid:f.lab}),m=(j.files||[]).find(x=>x.id===fid);if(!m)throw new Error('فایل پیدا نشد.');const bl=await fetchLabFileBlob(m,p=>{b.textContent=fa(Math.round(p*100))+'٪'});downloadBlob(bl,l5DlName(f.no,f.pname,f.name))}catch(e){alertMsg(e.message)}finally{b.disabled=false;b.textContent='دانلود'}}
 /* new order: account + colour rule */
-(function(){const _a=api;api=function(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct;if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())return Promise.reject(new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).'));return _a.apply(this,arguments)}})();
+function api__1(action,body){if(action==='lab4New'&&L4N&&L4N.acct&&body&&!body.acct)body.acct=L4N.acct;if(action==='labStart'&&body&&Number(((L5.boot||{}).set||{}).box_required)&&!body.from&&!String(body.box||'').trim())return Promise.reject(new Error('شماره جعبه را بنویسید (در تنظیمات الزامی است).'));return api__0.apply(this,arguments)}
+
 /* clicks */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;
   if(t.id==='l5NavT'){L5.navOpen=!L5.navOpen;l5Nav();return}
@@ -163,4 +167,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l5pd){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='دوباره بزنید';return}api('lab5',{op:'payDel',id:t.dataset.l5pd}).then(()=>{toast('دریافتی حذف شد.');renderLab()}).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l5fdl){downloadLabManagedFile(t.dataset.l5fdl,t);return}});
 window.addEventListener('resize',()=>{if(ROLE==='lab'&&$('l5Nav'))l5Nav()});
-

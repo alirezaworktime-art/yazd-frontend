@@ -105,4 +105,3 @@ FREND.xtd=async B=>{await finCat(true);const C=FIN.cat,SV=C.svc.filter(x=>x.acti
 async function xtSave(kind,btn){btn.disabled=true;try{if(kind==='tp'){const C=FIN.cat;let n=0;for(const el of document.querySelectorAll('[data-xtp]')){const s=C.svc.find(x=>x.id===el.dataset.xtp);const v=mvv(el.value);if(s&&v!==(s.price||0)){await api('finCatSave',{t:'svc',x:Object.assign({},s,{price:v})});n++}}finMsg(n?fa(n)+' تعرفه ذخیره شد.':'تغییری نبود.')}
   else{const C=FIN.cat,rows=[];document.querySelectorAll('[data-xtd]').forEach(el=>{const [svc,payee]=el.dataset.xtd.split('|');const v=mvv(el.value),cur=((C.fees||[]).find(f=>f.svc===svc&&f.payee===payee)||{}).amount||0;if(v!==cur)rows.push({svc,payee,amount:v})});if(rows.length)await api('finCatSave',{t:'fees',x:{rows}});finMsg(rows.length?fa(rows.length)+' خانه ذخیره شد.':'تغییری نبود.')}
   await finCat(true);finRender()}catch(e){finMsg(e.message,1)}finally{btn.disabled=false}}
-

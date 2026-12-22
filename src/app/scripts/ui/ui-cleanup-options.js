@@ -45,4 +45,3 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* the reception form lives in the reception view: open it there when «طرح درمان دوباره» is used from the archive */
 /* (sendToDoctor: merged into surgery/roles-live-queue-reception.js) */
-

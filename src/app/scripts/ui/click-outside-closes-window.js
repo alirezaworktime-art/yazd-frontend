@@ -24,4 +24,3 @@ document.addEventListener('click',e=>{const sh=e.target;if(!sh||!sh.classList||!
   const kept=bdSaveDraft(sh);bdClose(sh);if(kept)toast('پنجره بسته شد؛ نوشته‌ها موقت نگه داشته شد و با باز کردن دوباره برمی‌گردد.')});
 /* the lab order form inside the patient file */
 /* (its restore when the file opens: in openFile, finance/patient-file-timeline.js) */
-

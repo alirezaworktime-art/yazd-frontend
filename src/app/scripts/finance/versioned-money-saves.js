@@ -10,10 +10,11 @@ function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;co
     OUTBOX.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{obDepErrAdd({id:o.id,name:o.name,amt:num(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||ROLE,at:Date.now()})}catch(e){}});
     OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{obBar()}catch(e){}}}}catch(e){}}
 function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)||'null');return x&&x.role===ROLE&&x.d?x:null}catch(e){return null}}
-{const _a=api;api=async function(action,payload={},opt={}){try{return await _a(action,payload,opt)}catch(e){
+async function api__6(action,payload={},opt={}){try{return await api__5(action,payload,opt)}catch(e){
   if(e&&e.message===FX6_STALE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
     try{toast(FX6_STALE+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
-  throw e}}}
+  throw e}}
+
 
 /* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
 function showStalePlanDraftBar(){let b=$('fx6Stale');if(b)b.remove();if(!F||!F.id)return;const s=getStashedPlanDraft(F.id);if(!s)return;
@@ -69,4 +70,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   else body={op:'out',item:id,on:t.dataset.fx6out?1:0};
   t.disabled=true;try{const r=await api('invCat',Object.assign(body,{by:ROLE_LBL[ROLE]}));ICAT.msg={c:'ok',t:body.op==='map'?(r.merged?'قلم با قلم موجود همان ترکیب یکی شد.':'قلم با فهرست جراحی تطبیق داده شد.'):(body.on?'قلم خارج از فهرست جراحی علامت خورد.':'قلم به فهرست بررسی برگشت.')};ICAT.j=null;await renderInventoryCatalogView($('invBody'),true);try{pollInv(true)}catch(x){}}
   catch(err){ICAT.msg={c:'err',t:err.message};if(m){m.className='msg err';m.textContent=err.message}t.disabled=false}});
-

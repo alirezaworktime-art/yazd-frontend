@@ -49,4 +49,3 @@ function renderCal(){const td=tDay(),cap=Number(SET.cap)||0,days=[...Array(7)].m
   $('calList').innerHTML=list.length?list.map(a=>apptCard(a)).join(''):`<div class="empty">برای این روز نوبتی ثبت نشده.${canAppt()?' با «+ نوبت جدید» ثبت کنید.':''}</div>`;
   const tm=CAL.items.filter(a=>a.day===dAdd(td,1)&&a.st==='set'),un=tm.filter(a=>!a.sms&&a.phone);const rb=$('calRem');
   rb.hidden=!(canAppt()&&tm.length);if(!rb.hidden)rb.innerHTML=`فردا ${fa(tm.length)} نوبت دارید${un.length?`؛ <b>${fa(un.length)} یادآوری هنوز فرستاده نشده</b>`:'؛ یادآوری همه فرستاده شده'}. <button class="btn sm ghost" type="button" data-cday="${dAdd(td,1)}">نمایش فردا</button>`}
-

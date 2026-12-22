@@ -12,7 +12,7 @@ async function openProsthesisSession(id,name,aid){LOF=[];await openFile(id,name,
   LO=null;renderFile();try{$('pfSheet').querySelector('.in').scrollTop=0}catch(e){}}}
   try{if(L5&&!L5.pk4){resetProsthesisSessionStep();renderFile()}}catch(e){}}
 function readProsthesisSessionForm(){if(!L5)return;const n=$('ps_note');if(n)L5.note=n.value;try{if(LO)loRead()}catch(e){}}
-function renderProsthesisSession(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
+function renderProsthesisSession__0(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
   const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
   let w=`<section class="l5work"><h3>کار این جلسه</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
@@ -23,9 +23,11 @@ function renderProsthesisSession(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data|
   $('pfBody').innerHTML=`<p class="l5ro">پرونده فقط برای دیدن است؛ مشخصات و کارهای انجام‌شده از این صفحه تغییر نمی‌کند.</p>`+buildWorkOrderSummary(j)+w;
   const A=[];if(false)A.push(`<button class="btn main" type="button" id="l5Lab">ثبت جلسه و ارجاع به لابراتوار</button><button class="btn ghost" type="button" id="l5Save">ثبت جلسه بدون سفارش</button>`);else A.push(`<button class="btn main" type="button" id="l5Save">ثبت جلسه</button>`);
   A.push(`<button class="btn ghost sm" type="button" id="l5Full">پرونده‌ی کامل</button><button class="btn ghost sm" id="pfClose" type="button">بستن</button>`);$('pfActs').innerHTML=A.join('')}
-(function(){const _r=renderFile;renderFile=function(){if(PF&&PF.sess&&L5&&PF.sess===L5){try{renderProsthesisSession()}catch(e){console.error(e);PF.sess=null;return _r.apply(this,arguments)}return}return _r.apply(this,arguments)}})();
+
+function renderFile__1(){if(PF&&PF.sess&&L5&&PF.sess===L5){try{renderProsthesisSession()}catch(e){console.error(e);PF.sess=null;return renderFile__0.apply(this,arguments)}return}return renderFile__0.apply(this,arguments)}
+
 /* (openFile clears L5: finance/patient-file-timeline.js) */
-async function submitProsthesisSession(withLab,b){readProsthesisSessionForm();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
+async function submitProsthesisSession__0(withLab,b){readProsthesisSessionForm();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
   if(!s.work)return err('کار این جلسه را انتخاب کنید.');if((s.work==='rscr'||s.work==='rabt')&&!s.res)return err('نتیجه‌ی امتحان را بزنید.');if((s.work==='other'||s.res==='redo')&&!String(s.note).trim())return err('توضیح را بنویسید.');
   const p={id:PF.id,aid:s.aid,work:s.work,result:s.res,note:s.note,by:USERNAME||ROLE_LBL[ROLE]};
   if(s.work==='impr'&&LO)p.imp={meth:LO.meth,shade:LO.shade,abut:LO.abut,ret:LO.ret};
@@ -40,6 +42,7 @@ async function submitProsthesisSession(withLab,b){readProsthesisSessionForm();co
     toast(withLab?`جلسه ثبت شد و سفارش${files.length?' با '+fa(files.length)+' فایل':''} به لابراتوار رفت.`:(r.msg||'جلسه ثبت شد؛ پرونده به کارتابل منشی رفت.'));
     pollQ(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
+
 /* entry points: referral card, prosthesis-day cards, patient name */
 document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.closest('[data-l5nm]');if(nmEl&&ROLE&&['surgery','doctor'].includes(ROLE)){openProsthesisSession(nmEl.dataset.l5nm,nmEl.dataset.l5n,nmEl.dataset.aid||'');return}
   const t=e.target.closest&&e.target.closest('button');if(!t)return;
@@ -52,11 +55,11 @@ document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.clos
   if(t.id==='l5Full'){readProsthesisSessionForm();PF.sess=null;L5=null;PF.tab='pros';renderFile();return}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ps_note'&&L5)L5.note=e.target.value});
 /* reception: today's prosthesis sessions */
-(function(){const _a=applyQueue;applyQueue=function(j){if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[];return _a.apply(this,arguments)}})();
+function applyQueue__2(j){if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[];return applyQueue__1.apply(this,arguments)}
+
 function renderProsthesisStaffSection(){if(ROLE!=='staff')return;const pi=$('piList');if(!pi)return;const sec=pi.closest('.rsec');if(!sec)return;let b=$('l5Sec');
   if(!b){b=document.createElement('div');b.className='rsec';b.dataset.tile='pros';b.id='l5Sec';b.innerHTML='<h3 class="rsh k-pr">جلسه‌های پروتز امروز</h3><div class="list" id="l5List"></div>';sec.parentNode.insertBefore(b,sec)}
   const L=$('l5List');b.hidden=!QPSESS.length;L.innerHTML=QPSESS.map(x=>{const lab=x.lid?(x.lno?`سفارش لابراتوار #${faD(x.lno)} رفت`:'سفارش لابراتوار رفت'):x.work==='impr'?'<b class="late">سفارش لابراتوار ثبت نشد</b>':'';
     return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(L5W[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
       <div class="acts"><button class="btn sm${x.next?' ghost':' main'}" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و نوبت بعدی</button></div></div>`}).join('')}
 /* (renderProsthesisStaffSection is called from renderPi in reception/patch-walk.js) */
-

@@ -24,4 +24,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.i9tab){I9.tab=t.dataset.i9tab;i9View($('invBody'),true);return}
   if(t.id==='i9Go'){const f=parseJ(($('i9From').value||'').trim()),to=parseJ(($('i9To').value||'').trim());if(!f||!to||f>to){if(m){m.className='msg err';m.textContent='تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).'}return}I9.from=f;I9.to=to;if(m){m.className='msg';m.textContent=''}await i9Load();return}
   if(t.id==='i9Save'){const rows=[...document.querySelectorAll('[data-i9cost]')].map(i=>({k:i.dataset.i9cost,cost:mvv(i.value)}));t.disabled=true;try{const j=await api('invFin',{op:'costSave',rows});if(m){m.className='msg ok';m.textContent='بهای '+fa(j.n)+' قلم ذخیره شد.'}toast('ذخیره شد.')}catch(err){if(m){m.className='msg err';m.textContent=err.message}}finally{t.disabled=false}}});
-

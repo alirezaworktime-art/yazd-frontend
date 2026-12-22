@@ -27,8 +27,10 @@ var __fl_toast_1=false;
 function toast__0(t,bad){const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
   if(live){let s=el.querySelector('.ux8m');if(!s){s=document.createElement('div');s.className='ux8m';el.appendChild(s)}s.textContent=t;s.classList.toggle('err',!!bad);return}
   el.textContent=t;el.className='toast'+(bad?' err':'');el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
+
 /* toast layer 1 (was lab/m23-lab-prosthesis-paused-prosthesis.js) */
 function toast(t,bad){if(!__fl_toast_1)return toast__0.apply(this,arguments);if(M23_E0&&Date.now()-M23_E0<5000&&!bad&&/^وضعیت سفارش/.test(String(t||''))){M23_E0=0;t='لابراتوار هنوز این سفارش را شروع نکرده بود؛ اصلاح به‌عنوان ویرایش سفارش ثبت شد و برگشتی حساب نمی‌شود.'}return toast__0.call(this,t,bad)}
+
 async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf');
   if(OB_RUN||!ROLE||!mine().length)return obBar();OB_RUN=true;clearTimeout(OB_TIMER);
   try{while(mine().length){const o=mine()[0];obBar();
@@ -137,4 +139,3 @@ function blobB64(blob){return new Promise((ok,no)=>{const fr=new FileReader();fr
 function downloadBlob(blob,name){if(IN_APP){blobB64(blob).then(b=>window.ImplantApp.saveFile(b,name,blob.type||'application/pdf')).catch(()=>alertMsg('ذخیره‌ی فایل ممکن نشد.'));return}
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function openForPrint(blob){if(IN_APP){downloadBlob(blob,'plan.pdf');return}const u=URL.createObjectURL(blob);const w=window.open(u,'_blank');if(!w)downloadBlob(blob,'plan.pdf');setTimeout(()=>URL.revokeObjectURL(u),120000)}
-

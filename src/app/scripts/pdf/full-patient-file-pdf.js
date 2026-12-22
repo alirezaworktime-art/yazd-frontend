@@ -139,4 +139,3 @@ async function pdfAllGo(t){if(t.classList.contains('busy'))return;t.classList.ad
   finally{t.classList.remove('busy');if(isBtn)t.textContent=old}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pdfall]');if(!t)return;e.preventDefault();e.stopPropagation();pdfAllGo(t)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.pdfi[data-pdfall]');if(!t)return;e.preventDefault();e.stopPropagation();pdfAllGo(t)},true);
-

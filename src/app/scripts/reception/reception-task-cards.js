@@ -21,9 +21,10 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closes
   e.preventDefault(); e.stopImmediatePropagation(); M18T = tk; const s = m18Sheet(); $('m18T').textContent = (tk.name || '') + ' — ' + ((TLBL[tk.kind] || [tk.kind])[0]); $('m18Why').value = ''; $('m18Msg').textContent = '';
   $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);});
 /* (2) label on reception's task cards */
-{ const _rt = renderTasks; renderTasks = function () { const r = _rt.apply(this, arguments);
+function renderTasks__1() { const r = renderTasks__0.apply(this, arguments); decorateChequeAmountItems();
   try { if (ROLE === 'staff') { const W = new Set((typeof QITEMS !== 'undefined' ? QITEMS : []).filter(x => (x.queue === 'consult' || x.queue === 'consulting') && x.status === 'modified').map(x => x.id)); if (W.size) { const P = new Set(TASKS.filter(t => !t.done && W.has(t.plan)).map(t => t.id));
     document.querySelectorAll('button[data-tdone]').forEach(b => { if (!P.has(b.dataset.tdone)) return; const c = b.closest('.item'), nm = c && c.querySelector('.nm'); if (nm && !c.querySelector('.m18pill')) nm.insertAdjacentHTML('beforeend', '<span class="pill settle m18pill">طرح تغییر کرده؛ منتظر تأیید مشاور</span>') }) } } } catch (e) { }
-  return r } }
+  return r }
+
 /* (3) win-back list: «نمایش بیشتر» button (search + paging merged into renderWb in p5-online-intake-post-op.js) */
 __onReady(()=>{{ document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } }) }});

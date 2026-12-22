@@ -21,11 +21,11 @@ function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2
     if (!c) { c = { id: m2Cid(p), k: 'imp', ax: p.id, ri: 0, txt: '', b: '' }; S.lines.push(c) }
     Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, fp: p.fp, n: p.teeth.length, price: 0 }); } }
 /* opening: take the companions out before the older steps join «پایه ایمپلنت» sessions, then fold them into their parent */
-{ const _f = a6From; a6From = function (j) { const a = j && j.data && j.data.arc; let comp = [];
+function a6From__7(j) { const a = j && j.data && j.data.arc; let comp = [];
   if (a && a.v6 && Array.isArray(a.lines)) { const P = a.lines.filter(l => M2_AX[l.k]).map(l => m2Cid(l));
     comp = a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))); }
   const keep = a ? a.lines : null; if (comp.length) a.lines = keep.filter(l => !comp.includes(l));
-  let S; try { S = _f.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
+  let S; try { S = a6From__6.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
   try { S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => M2_AX[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = m2Cid(p);
       for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid)) {
@@ -33,7 +33,8 @@ function syncAllOnXOverdentureLines() { if (!A6) return; const S = A6, only = m2
         const gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(arbG))]; if (gs.length === 1) p.gp[gs[0]] = num(c.price); if (c.fp != null && c.fp !== '') p.fp = num(c.fp);
         (c.teeth || []).forEach(t => { const m = (c.imp || {})[t]; if (m && m.f && p.imp[t]) p.imp[t].f = 1 }); } }
   } catch (e) {}
-  return S } }
+  return S }
+
 /* the treatment list: rules of the chosen kind */
 /* two layers in one: (1) a marker-only file hides the treatments of the other kind (A6CAT hid flags, restored after), (2) the companion
    lines (l.ax) are left out of the list while it is drawn */
@@ -51,11 +52,12 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
   if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; syncAllOnXOverdentureLines(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
   if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);});
 /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
-{ const _s = a6Save; a6Save = function (btn) { try { syncAllOnXOverdentureLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+function a6Save__7(btn) { try { syncAllOnXOverdentureLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
     if (o) { const N = o === 'i' ? M2_NO_I : M2_NO_P, bad = S.lines.filter(l => !l.ax && N[l.k]); if (bad.length) return err(M2_ONLY[o] + ': «' + a6Lab(bad[0]) + '» در این نوع درمان نیست؛ آن را حذف کنید یا نوع درمان را عوض کنید.', `.a6l[data-l="${bad[0].id}"]`) }
     for (const l of S.lines.filter(x => M2_AX[x.k])) { if (!l.teeth.length && !num(l.n)) return err(a6Lab(l) + ': دندان‌های پایه را بزنید.', `.a6l[data-l="${l.id}"]`);
       if (o !== 'p') { const miss = arbMiss(l); if (miss.length) return err(a6Lab(l) + ': برای پایه‌ی ' + toothTxt(miss) + ' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).', `[data-arbt="${miss[0]}"][data-l="${l.id}"]`) } } } catch (e) {}
-  return _s.apply(this, arguments) } }
+  return a6Save__6.apply(this, arguments) }
+
 /* (fxArc lines of All on X / overdenture: in the api layer further down) */
 /* ---- «فیل اولیه» (owner 2026-11-10): per tooth, in the brand / size window of «پایه ایمپلنت», All on X and overdenture; its tariff is a box of the session (default = the brand tariff) ---- */
 const m3F = (l, t) => !!(((l && l.imp) || {})[t] || {}).f;
@@ -65,9 +67,9 @@ document.addEventListener('keydown', e => { const b = e.target && e.target.close
 /* tooth buttons say «فیل اولیه»; a tariff box for the failed ones */
 /* two layers in one: (1) an All on X / overdenture session (syncAllOnXOverdentureLines first): base chips, implant tariffs per brand group, totals;
    (2) the initial-failure marks on the tooth buttons and the tariff box for the failed fixtures (implant lines too) */
-{ const _l = a6Line; a6Line = function (l) { let h;
-  if (!l || !M2_AX[l.k]) h = _l.apply(this, arguments);
-  else { try { syncAllOnXOverdentureLines() } catch (e) {} h = _l.apply(this, arguments); try {
+function a6Line__9(l) { let h;
+  if (!l || !M2_AX[l.k]) h = a6Line__8.apply(this, arguments);
+  else { try { syncAllOnXOverdentureLines() } catch (e) {} h = a6Line__8.apply(this, arguments); try {
   const o = m2Only(), money = a6Money0(), G = arbGroups(l), miss = o === 'p' ? [] : arbMiss(l), u = m2Units(l), uL = l.k === 'aox' ? 'پایه' : 'فک';
   h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, `<p class="note a6tn">${l.teeth.length ? 'پایه‌ها: ' + esc(toothTxt(l.teeth)) + ' · ' + fa(l.teeth.length) + ' ایمپلنت' + (l.k === 'ovd' ? ' · ' + fa(u) + ' فک' : '') : 'دندان‌های پایه را بزنید'}</p>`);
   const chips = l.teeth.length && o !== 'p' ? `<div class="arbl">${l.teeth.map(t => { const m = (l.imp || {})[t] || {}, ok = m.b && m.d && m.l; return `<button type="button" class="arbc${ok ? '' : ' bad'}" data-arbt="${t}" data-l="${l.id}"><b>${esc(toothTxt([t]))}</b> ${ok ? esc(m.b) + ' · ' + faD(String(m.d)) + '×' + faD(String(m.l)) : 'برند و سایز را بزنید'}</button>` }).join('')}</div>${miss.length ? '<p class="note arbm">برای ' + fa(miss.length) + ' پایه برند و سایز ثبت نشده؛ روی آن بزنید.</p>' : ''}` : '';
@@ -80,13 +82,14 @@ document.addEventListener('keydown', e => { const b = e.target && e.target.close
   if (!l || !(l.k === 'imp' || M2_AX[l.k])) return h; try {
   (l.teeth || []).filter(t => m3F(l, t)).forEach(t => { h = h.replace(new RegExp(`(<button type="button" class="arbc[^"]*" data-arbt="${t}" data-l="${l.id}">[\\s\\S]*?)</button>`), '$1 <i class="m3f">فیل اولیه</i></button>') });
   const nf = m3Nf(l); if (nf && a6Money0() && !(M2_AX[l.k] && m2Only() === 'p')) { const box = `<label class="f m3fp">تعرفه‌ی ایمپلنت فیل اولیه (هر عدد، تومان)<input data-m3fp="${l.id}" inputmode="numeric" class="price" placeholder="مثل تعرفه‌ی برند" value="${l.fp != null && l.fp !== '' ? (+l.fp === 0 ? '0' : esc(fmtInput(String(l.fp)))) : ''}"><small class="a6def">${fa(nf)} عدد فیل اولیه${l.fp != null && l.fp !== '' ? '' : ' — خالی = همان تعرفه‌ی برند'}</small></label>`;
-    if (h.includes('<div class="a6amt"><span>مبلغ</span><b data-arbamt')) h = h.replace('<div class="a6amt"><span>مبلغ</span><b data-arbamt', box + '<div class="a6amt"><span>مبلغ</span><b data-arbamt'); else h = h.replace('<div class="m2tot">', box + '<div class="m2tot">') } } catch (e) {} return h } }
+    if (h.includes('<div class="a6amt"><span>مبلغ</span><b data-arbamt')) h = h.replace('<div class="a6amt"><span>مبلغ</span><b data-arbamt', box + '<div class="a6amt"><span>مبلغ</span><b data-arbamt'); else h = h.replace('<div class="m2tot">', box + '<div class="m2tot">') } } catch (e) {} return h }
+
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m3fp || !A6) return; const l = a6L(i.dataset.m3fp); if (!l) return; const raw = toEn(i.value).replace(/[^\d]/g, ''); l.fp = raw === '' ? '' : Number(raw); i.value = raw === '' ? '' : +raw === 0 ? '0' : fmtInput(i.value); A6.dirty = true;
   try { syncAllOnXOverdentureLines() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { updateAllOnXOverdentureTotals() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
 /* file box and PDF */
 /* arbBr «فیل اولیه» (m3): merged into archive/arcb1-paper-archive-file-implant.js */
 /* api, fxArc of a paper file only (m2, two layers in one): first the failed-implant tariff (fp) goes with its line, then the session «only» flag and the All on X / overdenture lines (teeth, implants, units, price) */
-{ const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = A6.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {}
+function api__30(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = A6.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {}
   try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { payload.arc.only = m2Only();
     payload.arc.lines = (payload.arc.lines || []).map(x => { const l = M2_AX[x.k] && A6.lines.find(y => y.id === x.id); if (!l) return x;
-      return Object.assign({}, x, { teeth: l.teeth.slice(), imp: Object.fromEntries(l.teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) } } catch (e) {} return _a.apply(this, arguments) } }
+      return Object.assign({}, x, { teeth: l.teeth.slice(), imp: Object.fromEntries(l.teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) } } catch (e) {} return api__29.apply(this, arguments) }

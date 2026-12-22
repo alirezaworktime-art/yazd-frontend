@@ -11,4 +11,3 @@ function dropDeletedFileLocally(id) { id = String(id || ''); if (!id) return;
   try { if (typeof renderList === 'function' && !$('viewList').hidden) renderList() } catch (e) { } }
 __fl_rqCall_1=true; /* rqCall layer 1 (folded into reception/firestore-backend-fast-path-apps.js) is live from here */
 /* the manager's own device: drop it at once after «حذف کامل» */
-

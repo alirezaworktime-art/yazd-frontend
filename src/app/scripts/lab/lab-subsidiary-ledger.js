@@ -89,4 +89,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.l6fst){api('lab5',{op:'facSt',id:t.dataset.l6fst,st:t.dataset.st}).then(()=>renderLab()).catch(x=>alertMsg(x.message));return}
   if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{toast('فاکتور حذف شد.');renderLab()}).catch(x=>alertMsg(x.message))});return}
   if(t.dataset.l6fpay){recordLabAccountPayment(L6.mo.acct,t.dataset.l6fpay,()=>renderLab());return}});
-

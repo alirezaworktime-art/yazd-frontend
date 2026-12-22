@@ -7,15 +7,20 @@ async function openFile__0(id,name,tab,lab){if(tab==='pay'&&id)UX6.pay[id]=Objec
   try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};pfHistLoad();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}})();
   const d=BD.lo.get(id);
   if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}return r}
+
 /* openFile layer 1 (was app/scripts/lab/file-upload.js) */
 function openFile__1() { UP2.sel.clear(); return openFile__0.apply(this, arguments) }
+
 /* openFile layer 2 (was app/scripts/plan/stage-notes.js) */
 async function openFile__2(){PK3.tag={st:'',t:[]};PK3.filt='';return openFile__1.apply(this,arguments)}
+
 /* openFile layer 3 (was app/scripts/finance/patient-file-extra-details.js) */
 function openFile__3(id) { const r = openFile__2.apply(this, arguments); try { if (id) loadPatientExtraDetails(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
+
 /* openFile layer 4 (was app/scripts/lab/lab-order-from-prosthesis-card.js) */
 function openFile(){M58L='';return openFile__3.apply(this,arguments)}
-function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
+
+function renderFile__0(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(faD(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(faD(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(faD(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}
@@ -42,6 +47,7 @@ function renderFile(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r
   if(h.phone){A.push(`<a class="btn sm ghost" href="tel:${esc(toEn(h.phone))}">تماس</a>`);const w=waLink(h.phone,'');if(w)A.push(`<a class="btn sm ghost" href="${w}" target="_blank" rel="noopener">واتس‌اپ</a>`)}
   if(CF_ON&&(ROLE==='consultant'||ROLE==='staff')&&(j.status==='confirmed'||j.status==='modified'))A.push(`<button class="btn sm ghost" id="pfLink" type="button">${j.link?'لینک بیمار':'ساخت لینک بیمار'}</button>`);
   if(CF_ON&&['staff','accountant','consultant','surgery'].includes(ROLE))A.unshift(`<button class="btn sm ghost" data-xlwork="${esc(id)}" data-xwn="${esc(h.name||'')}" type="button">کار امروز</button>`);if(CF_ON&&['staff','accountant','consultant'].includes(ROLE))A.unshift(`<button class="btn sm" data-finv="${esc(id)}" type="button">فرم ثبت</button>`);$('pfActs').innerHTML=A.join('')+`<button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
+
 /* td3 #4 (owner, 2026-12-20): reception's «توضیحات برای پزشک» (plans.data.note) under the header of the patient file, for every role */
 function receptionNoteHtml(j){const t=String(((j&&j.data)||{}).note||'').trim();return t?`<div class="rcnote"><b>توضیحات پذیرش</b><p>${esc(t)}</p></div>`:''}
 /* pdf2: the works of one surgery session, one line each — the same works, descriptions and doctors as the surgery report (surgBlocks) */

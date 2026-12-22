@@ -8,7 +8,8 @@ const fxBy=()=>USERNAME||(($('rc_asst')||{}).value)||ROLE_LBL[ROLE]||'';
 function fxSheet(id,html){let s=$(id);if(!s){s=document.createElement('div');s.className='sheet';s.id=id;s.hidden=true;document.body.appendChild(s)}const o=s.firstElementChild,keep=!s.hidden&&o?o.scrollTop:0;s.innerHTML='<div class="in">'+html+'</div>';s.hidden=false;if(keep)s.firstElementChild.scrollTop=keep;return s}
 function fxClose(id){const s=$(id);if(s)s.hidden=true}
 /* queue: the next free file number */
-{const _aq=applyQueue;applyQueue=function(j){if(j&&!j.same&&j.fnext!==undefined)FX_NEXT=String(j.fnext||'');return _aq(j)}}
+function applyQueue__3(j){if(j&&!j.same&&j.fnext!==undefined)FX_NEXT=String(j.fnext||'');return applyQueue__2(j)}
+
 /* ---- 1. file number ---- */
 async function fxFileOpen(id,cur){let nx='';if(!cur){try{const r=await api('fxFile',{op:'next'});nx=r.next||''}catch(e){}}
   fxSheet('fxFnSheet',`<h3>شماره پرونده</h3><p class="note">شماره پرونده‌ی بیمار بعد از جراحی توسط پذیرش داده می‌شود. شماره‌ی پیشنهادی، شماره‌ی بعدی آزاد است؛ می‌توانید آن را عوض کنید. شماره‌ی تکراری پذیرفته نمی‌شود.</p>
@@ -51,11 +52,13 @@ async function ntOpen__0(plan,o={}){if(FXW[ROLE]){let stage=o.stage||'',note=o.n
       <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${nt2To(NT2.to, 'data-nt2to')}</div></div>`) } } catch (e) { }
   try{if(ROLE==='lab'){const s=$('fxNtSt');if(s){s.value='lab';s.disabled=true}}}catch(e){}
   try { if (ROLE === 'doctor' && !(o && o.note)) { const b = $('nt2By'); if (b) b.value = 'دکتر علویکیا' } } catch (e) { }}
+
 /* ntOpen layer 1 (was app/scripts/archive/notes-for-all-roles.js) */
 async function ntOpen(plan, o) { const r = await ntOpen__0.apply(this, arguments);
   try { const b = $('nt2By'); if (b && USERNAME) { const n = o && o.note; b.value = n ? (n.author || n.by || USERNAME) : USERNAME; b.readOnly = true; b.classList.add('nt3lock'); b.title = 'نام حساب واردشده؛ خودکار' } } catch (e) { }
   try { const s = $('fxNtSheet'); if (s && s.nextElementSibling) document.body.appendChild(s) } catch (e) { }
   return r }
+
 function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxnk===k)));$('fxNtTxW').hidden=k!=='text';$('fxNtPenW').hidden=k!=='pen'}
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
@@ -147,7 +150,8 @@ function fxArcInfo(id,j){let h=(()=>{const d=j.data||{},a=d.arc;
   (a.lines||[]).forEach(l=>{if(l&&l.k==='ifail'&&l.rm)X.push('فیلد شدن ایمپلنت '+toothTxt(l.teeth||[])+': کاشت مجدد '+fa(l.rm)+' ماه بعد'+(l.rmDue?' ('+jDay(l.rmDue)+')':''))});
   if(X.length&&typeof h==='string'){const i=h.indexOf('<table');const box=`<div class="m30sub">${X.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;h=i>=0?h.slice(0,i)+box+h.slice(i):h+box}}catch(e){}return h}
 /* ---- patient file: file number, notes section, path-bar note buttons, archive box ---- */
-{const _rf=renderFile;renderFile=function(){_rf();try{fxAfterFile()}catch(e){console.error('fx1',e)}}}
+function renderFile__4(){renderFile__3();try{fxAfterFile()}catch(e){console.error('fx1',e)}}
+
 function fxAfterFile(){if(!PF||!PF.j)return;const {id,j}=PF,h=(j.data||{}).h||{},B=$('pfBody');if(!B)return;
   const kv=B.querySelector('.pf-head .kv');if(kv&&!kv.querySelector('[data-fxrow]')){const a=document.createElement('span');a.textContent='شماره پرونده';a.dataset.fxrow='1';const b=document.createElement('span');
     b.innerHTML=(h.file?'<b>'+esc(faD(h.file))+'</b>':'<span class="fxmiss">داده نشده</span>')+(fxCanFile()?` <button class="btn sm ghost" type="button" data-fxfile="${esc(id)}" data-fxcur="${esc(h.file||'')}">${h.file?'ویرایش':'ثبت شماره'}</button>`:'');kv.prepend(b);kv.prepend(a)}
@@ -176,4 +180,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='fxaGo'){fxArcSave(t);return}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.pbar .ps[data-ntst]');if(!t||!PF)return;e.preventDefault();ntOpen(PF.id,{stage:t.dataset.ntst})});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='fxa_type'&&FXA){fxArcRead();FXA.stage='';fxArcRender()}});
-

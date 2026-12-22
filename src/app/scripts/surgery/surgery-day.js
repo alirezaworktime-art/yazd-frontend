@@ -25,9 +25,11 @@ function secDesc__0(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Obj
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gn:' + k]) > 1).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gn:' + k])) + ' عدد'); if (L.length) t += (t ? ' — ' : '') + 'تعداد GBR: ' + L.join('، ') } } catch (e) { }
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && num((s.icnt || {})['gs:' + k]) > 0).map(k => toothTxt([k]) + ': ' + fa(num(s.icnt['gs:' + k]))); if (L.length) t += (t ? ' — ' : '') + '★ GBR ستاره‌دار (سهم جراح): ' + L.join('، ') } } catch (e) { } /* td1 */
   return t}
+
 /* secDesc layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function secDesc(S, x) { let t = secDesc__0.apply(this, arguments); try { const g = x && x.id === 'gbr' && S && td2Gt(S.gbr); if (g && (td2Cl(g.n) + td2Cl(g.s))) { const p = [];
   if (td2Cl(g.n)) p.push('GBR: ' + fa(td2Cl(g.n)) + ' عدد'); if (td2Cl(g.s)) p.push('GBR ستاره‌دار: ' + fa(td2Cl(g.s)) + ' عدد'); t = p.join(' — ') + (t ? ' — ' + t : '') } } catch (e) { } return t }
+
 function secLines(S){return SECTIONS.filter(x=>rowUsed({s:S,brand:'ko',pay:{}},x)).map(x=>({t:x.t,d:secDesc(S,x)||'—'}))}
 const impTxt=m=>m?[m.b,m.sys].filter(Boolean).join(' ')+(m.d||m.l?` · ${m.d?'Ø'+m.d:''}${m.d&&m.l?' × ':''}${m.l?'L'+m.l:''}`:'')+(m.ht?` · ${baseCoverLabel(m.ht)}${m.hs?' '+m.hs:''}`:'')+(m.rs&&m.rs!=='new'?' · '+XL_RS[m.rs]:''):'';
 /* what is still left of the plan after the sessions already recorded */
@@ -42,17 +44,21 @@ function remainingS__0(planS,sessions){const R=secFrom(secDoc(planS));const done
     (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
       if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&num(r.icnt[k]))r.isel[k]=true})})});
   return R}
+
 /* remainingS layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function remainingS(planS, sessions) { let D = 0;
   const S2 = (sessions || []).map(ss => { const x = ss && ss.s && ss.s.gbr, g = td2Gt(x); if (!g) return ss; D += td2Cl(g.n) + td2Cl(g.s); return Object.assign({}, ss, { s: Object.assign({}, ss.s, { gbr: Object.assign({}, x, { cnt: '' }) }) }) });
   const R = remainingS__0.call(this, planS, S2); try { const r = R.gbr; if (r && D) { const take = v => { const n = num(v), t = Math.min(n, D); D -= t; return n - t ? String(n - t) : '' };
       r.cnt = take(r.cnt); r.jc.U = take(r.jc.U); r.jc.L = take(r.jc.L); Object.keys(r.sel).filter(k => r.sel[k] && isTooth(k)).sort().forEach(k => { if (D > 0) { r.sel[k] = false; D-- } }) } } catch (e) { } return R }
+
 function sessionStart__0(planS,sessions){const R=remainingS(planS,sessions),need={};
   SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&num(r.cnt))(need[x.id]=need[x.id]||{}).B=num(r.cnt);r.jc={U:'',L:''};r.cnt=''});
   return {R,need}}
+
 /* sessionStart layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function sessionStart() { const o = sessionStart__0.apply(this, arguments); try { const r = o.R.gbr, nd = (o.need || {}).gbr || {};
   if (r && !td2Gt(r)) { const g = gbrTotalsFromLegacy(r, null, num(nd.U) + num(nd.L) + num(nd.B), ''); applyGbrTotals(r, g); if (o.need) delete o.need.gbr } } catch (e) { } return o }
+
 /* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
    base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
    ex1 (finance/ex1.js) — minus the re-implant adjustment ex1Adj, never below 0 (on an error: the base amount); PK1.off is on during base + ex1;
@@ -90,7 +96,7 @@ function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps the td3 amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
 function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 
-function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
+function openSurg__0(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
   F=blankForm();const st0=sessionStart(rec.s,prev);SURG={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false};
   /* cl15 #10: «پزشک دستیار امروز» is no longer remembered / used on the surgery day (each section has its own) */
@@ -107,6 +113,7 @@ function openSurg(x){try{if(SURG&&x&&SURG.id!==x.id)sgDraftSave()}catch(e){}cons
   sgDraftLoad();$('sections').innerHTML='';renderSurg();show('surg');if(CF_ON)pollInv(true);SURG&&(SURG.open=true);
   /* sgo1: the state right after opening (all layers done), so a draft is kept only when something really changed */
   if(SURG&&!SURG.dirty){const S0=SURG;setTimeout(()=>{if(SURG===S0&&!S0.b0)S0.b0=sgSig()},0)}}
+
 /* surgery-day draft (sgo1, owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
    on leaving the sheet, switching patient, hiding / closing / reloading the page, and every 3 seconds; restored whenever the patient is opened again (any day),
    unless a session was recorded for the patient in between. The side drafts of the same session (m31 «سایر خدمات» M31K, m45a suture, m46c extras) live and die with it. */
@@ -133,16 +140,18 @@ try{new IntersectionObserver(es=>{$('sgGo').hidden=es[0].isIntersecting}).observ
 document.addEventListener('click',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet')&&!e.target.closest('#sgBack'))SURG.dirty=true},true);
 ['change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true));
 const SURG_SECS=()=>SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='cons'&&!(x.id==='crw'&&SURG&&!SURG.arc));
-function renderSurg(){if(!SURG)return;SURG.openSecs=SURG.openSecs||new Set();renderPick();
+function renderSurg__0(){if(!SURG)return;SURG.openSecs=SURG.openSecs||new Set();renderPick();
   $('surgSecs').innerHTML=SURG_SECS().filter(x=>SURG.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
+
 /* small treatment picker: open only the tables you need */
-function renderPick(){if(!SURG)return;const P=SURG.plan,S=SURG.s,pv={brand:'ko',pay:{}};
+function renderPick__0(){if(!SURG)return;const P=SURG.plan,S=SURG.s,pv={brand:'ko',pay:{}};
   const L=SURG_SECS().filter(x=>!(EXG.includes(x.id)&&jawBlocked(x.id,'U')&&jawBlocked(x.id,'L'))).map(x=>({x,p:rowUsed(Object.assign({s:P},pv),x)}));
   const btn=({x,p})=>{const on=rowUsed(Object.assign({s:S},pv),x);
     return `<button type="button" class="chip sgc${p?' inplan':''}${on?' marked':''}" data-sgsec="${x.id}" aria-pressed="${SURG.openSecs.has(x.id)}">${x.t}${on?' ✓':''}</button>`};
   const AX=o=>o.x.pros||['cbct','anes','fgg'].includes(o.x.id),A=SURG.arc?L.filter(o=>!AX(o)):L.filter(o=>o.p),B=SURG.arc?L.filter(AX):L.filter(o=>!o.p);
   $('sgPick').innerHTML=(SURG.arc?'<span class="sgh">جراحی‌های این جلسه</span>':'<span class="sgh">درمان‌های طرح</span>')+(A.length?A.map(btn).join(''):'<span class="sgh">—</span>');
   $('sgPick2').innerHTML=(SURG.arc?'<span class="sgh">پروتز و سایر</span>':'<span class="sgh">خارج از طرح</span>')+B.map(btn).join('')}
+
 function planViewHTML(S){const pv={s:S,brand:'ko',pay:{}};const used=SECTIONS.filter(x=>rowUsed(pv,x));if(!used.length)return '<p class="note">طرحی ثبت نشده.</p>';
   return used.map(x=>{const st=S[x.id];let mc='';
     if(x.kind==='teeth'||x.n){const row=j=>{let r='';for(let i=x.n;i>=1;i--)r+=`<i class="${st.sel[j+'R'+i]?'on':''}">${i}</i>`;r+='<b></b>';for(let i=1;i<=x.n;i++)r+=`<i class="${st.sel[j+'L'+i]?'on':''}">${i}</i>`;return `<div class="mr">${r}</div>`};
@@ -150,11 +159,12 @@ function planViewHTML(S){const pv={s:S,brand:'ko',pay:{}};const used=SECTIONS.fi
     return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(secDesc(S,x)||'—')}</p></div>`}).join('')}
 /* every fixture of this session: implant, All on X and overdenture teeth */
 function impKeys(){return IMPSECS.flatMap(id=>Object.keys(SURG.s[id].sel).filter(k=>SURG.s[id].sel[k]&&isTooth(k)).sort().map(k=>({k,id})))}
-function renderImps(){if(!SURG)return;try{renderPick()}catch(e){}const keys=impKeys();
+function renderImps__0(){if(!SURG)return;try{renderPick()}catch(e){}const keys=impKeys();
   $('sgImpW').hidden=!keys.length;
   if(!SURG.uncT){const cov=keys.some(({k})=>SURG.imp[k]&&SURG.imp[k].ht==='cover');$('sg_unc').checked=cov;$('sgUncM').hidden=!cov}
   $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=SURG.imp[k];return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(SEC[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(impTxt(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}</button></div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
   IMPSECS.forEach(id=>{const s=SURG.s[id];document.querySelectorAll(`#surgSecs .t[data-sid="${id}"]`).forEach(b=>{b.classList.toggle('hasimp',!!SURG.imp[b.dataset.k]);b.setAttribute('aria-pressed',!!s.sel[b.dataset.k])})});try{paintSurgeryHealingSummary()}catch(e){}needUpd()}
+
 let IMPK=null,IMPH='',IMPSID='imp';
 function catOpts(){return catM().map((c,i)=>`<option value="${i}">${esc(c.b+(c.sys?' · '+c.sys:''))}${GRPN[c.g]?' ('+GRPN[c.g]+')':''}</option>`).join('')}
 function impSync(){const ci=$('imp_cat').value,c=catM()[ci];const man=!c;$('impManW').hidden=!man;
@@ -167,7 +177,7 @@ function impStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=
   try { ex1ImpUI() } catch (e) { }}
 /* td2 #3: the price group of a fixture allowed for this patient's All on X: Italian, Korean only when the plan allows it; a group the catalog does not name is not blocked */
 const aoxGOk=g=>!BRANDS.some(b=>b.k===g)||g==='it'||(g==='ko'&&aoxKoOk(SURG&&SURG.rec));
-function openImp(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.imp[k]||{});const cat=catM();
+function openImp__0(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.imp[k]||{});const cat=catM();
   /* default brand: the plan's brand group (All on X is always Italian); the last brand picked in this session if it is in that group */
   if(!m.b){const g=IMPSID==='aox'?(SURG.rec.brand==='ko'?'ko':'it'):(GRPN[SURG.rec.brand]?SURG.rec.brand:'');const lc=cat[SURG.lastCat];
     const plus=g==='it'&&cat.find(c=>sysKey(c.b,c.sys)==='jd|plus');
@@ -179,14 +189,16 @@ function openImp(k,sid){IMPK=k;IMPSID=sid||'imp';const m=Object.assign({},SURG.i
   $('imp_b').value=m.b||'';$('imp_sys').value=m.sys||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';IMPH=m.ht||'cover';IMPRS=XL_RS[m.rs]?m.rs:'new';xlRsBtns();
   document.querySelectorAll('#impSheet [data-ht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ht===IMPH));
   impSync();$('impDel').hidden=!SURG.s[IMPSID].sel[k];$('impSheet').hidden=false}
+
 function impVal(S,I){return S.hidden||S.value==='__'?toEn(I.value).trim():S.value}
-function impSave(){const ci=$('imp_cat').value,c=catM()[ci];
+function impSave__0(){const ci=$('imp_cat').value,c=catM()[ci];
   const m={b:c?c.b:$('imp_b').value.trim(),sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:impVal($('imp_dS'),$('imp_d')),l:impVal($('imp_lS'),$('imp_l')),ht:IMPH,hs:'',rs:IMPRS||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(IMPSID==='aox'&&c&&!aoxGOk(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=aoxKoOk(SURG.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
   if(c)SURG.lastCat=Number(ci);
   SURG.imp[IMPK]=m;SURG.s[IMPSID].sel[IMPK]=true;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
+
 /* td4 (owner, 2026-12-21): one choice per base in the base sheet — «کاور» (cover), «هیلینگ» (heal), «کاستومایز هیلینگ» (chl) or «بدون کاور و
    بدون هیلینگ» (none), default کاور; replaces td3's separate per-base tick. The healing deposit counts heal / chl (surgery/surgery-healing-deposit.js); only cover
    bases get the uncovery booking and, in sessions saved with ucv: 1, the uncovery fee (uncoveryFreeBases). A session saved before (no ucv) keeps its
@@ -202,7 +214,7 @@ function uncoveryFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=
 function impDel(){delete SURG.imp[IMPK];SURG.s[IMPSID].sel[IMPK]=false;$('impSheet').hidden=true;if(IMPSID!=='imp')reSec(IMPSID);renderImps();exRefresh(IMPSID)}
 /* surgery day: check the session, show it for one review, then save */
 let SGP=null;
-function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
+function surgSave__0(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const by=$('sg_by').value.trim();if(!by){m.textContent='نام جراح را بنویسید.';$('sg_by').focus();return}
   const needA=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
   if(SURG.arc){const needA0=SECTIONS.some(x=>!SOLO.includes(x.id)&&rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
@@ -236,7 +248,8 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
     (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
-async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
+
+async function surgCommit__0(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses,fin,all}=SGP;
   const a0=surgActual(SURG.rec,all),prs=surgeryProsthesisShare(SURG.rec,surgActual.pr),actual=surgeryNetAfterCashDiscount(SURG.rec,a0),planned=planTotal(SURG.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{await api('surgSave',{id:SURG.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(SURG.rec))?discPct(SURG.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:SURG.rec.brand,sendId:SURG.sid},{timeout:12000,tries:3});
@@ -245,6 +258,7 @@ async function surgCommit(t){if(!SURG||!SGP)return;const m=$('srMsg');const {ses
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     show('queue');pollQ(true);if(fin){openDone(rec,sg,false);SD.pid=RXID}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
+
 
 /* finished surgery: downloads (assistant) and settlement (consultant) */
 let SD=null;
@@ -279,6 +293,7 @@ function impTable__0(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],['
   return {h,draw(cx,top){let x=C.R;box(cx,C.L,top,W,rh,'#e6e6e6',RULE,1.2);
     cols.forEach(([t,f])=>{T(cx,t,x-12,top+rh/2,{s:18,w:800});x-=W*f});
     rows.forEach((rw,i)=>{const yy=top+rh*(i+1);box(cx,C.L,yy,W,rh,i%2?FAINT:null,'#bbb',1);let xx=C.R;rw.forEach((v,ci)=>{const w=W*cols[ci][1];let fs=19;while(measurePdfTextWidth(cx,v,{s:fs})>w-20&&fs>12)fs--;T(cx,v,xx-12,yy+rh/2,{s:fs});xx-=w})})}}}
+
 /* impTable layer 1 (was app/scripts/core/row-recorder-stamp.js) */
 function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
   if(!(rows||[]).some(rw=>(rw||[]).some(v=>typeof v==='string'&&v.indexOf('\n')>=0)))return o;
@@ -290,6 +305,7 @@ function impTable(rows,cols0){const o=impTable__0.apply(this,arguments);
       else L.forEach((s,k)=>{let fs=k?13:15;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&fs>9)fs--;while(measurePdfTextWidth(cx,s,{s:fs})>w-20&&s.length>6)s=s.slice(0,-2).trim()+'…';T(cx,s,xx-12,yy+rh/2+(k?10:-9),{s:fs,c:k?'#555':undefined})});
       xx-=w})})};
   return o}
+
 const impRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'—']});
 /* surgBlocks: base + m31 (other treatments of every session) */
 function surgBlocks(sg){const blocks=[];
@@ -335,4 +351,3 @@ document.addEventListener('change',e=>{if(SURG&&e.target.dataset&&e.target.datas
 document.addEventListener('change',e=>{if(e.target.id==='imp_dS'&&e.target.value!=='__')setTimeout(impSync,0);if(e.target.id==='in_dS'&&e.target.value!=='__')setTimeout(invNewSync,0)});
 document.addEventListener('change',e=>{if(['imp_dS','imp_lS'].includes(e.target.id))impStock();if(e.target.id==='imp_cat'){impSync();return}
   if(['imp_dS','imp_lS','imp_hS'].includes(e.target.id)){const I=$(e.target.id.replace('S','').replace('imp_h','imp_hs'));if(e.target.value==='__'){I.hidden=false;I.value='';I.focus()}else{I.hidden=true;I.value=e.target.value}}});
-

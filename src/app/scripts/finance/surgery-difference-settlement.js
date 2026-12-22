@@ -30,4 +30,3 @@ function renderSetl(){const L=$('setlList');if(!L)return;L.dataset.n=QSET.length
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stk]');if(!t||!ST)return;ST.k=t.dataset.stk;$('sdMsg').textContent='';stRender()});
 document.addEventListener('input',e=>{const t=e.target;if(!ST||!t||!t.id)return;if(t.id==='st_n')ST.n=+t.value||1;else if(t.id==='st_first')ST.first=t.value;else if(t.id==='st_bank')ST.bank=t.value;else return;stChq()});
 document.addEventListener('change',e=>{const t=e.target;if(ST&&t&&t.id==='st_n'){ST.n=+t.value||1;stChq()}});
-

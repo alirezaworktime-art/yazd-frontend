@@ -45,4 +45,3 @@ function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; con
   return `<div class="rcmowe" id="rcmOwe">${N.length ? `امروز: <b class="d">${fa(N.reduce((s, x) => s + x.a, 0))} تومان</b> بابت ${N.map(x => esc(x.t)).join(' + ')}` : 'امروز بدهی ندارد.'}<span class="owel">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${fa(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span></div>` } catch (e) { return '' } }
 
 /* after surgery the default part is the prosthesis; while the surgery part is still owed, both */
-

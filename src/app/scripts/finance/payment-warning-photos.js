@@ -7,11 +7,12 @@ function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const
   <label class="f">دلیل ادامه (الزامی)<textarea id="fx3AckR" rows="3" maxlength="300" placeholder="مثلاً: بیمار فردا مانده را واریز می‌کند؛ هماهنگ با مدیر"></textarea></label><div class="msg" id="fx3AckM"></div>
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('fx3AckGo').onclick=()=>{const v=$('fx3AckR').value.trim();if(v.length<3){$('fx3AckM').className='msg err';$('fx3AckM').textContent='دلیل را بنویسید.';return}done(v)};$('fx3AckNo').onclick=()=>done('');setTimeout(()=>{try{$('fx3AckR').focus()}catch(e){}},60)})}
-{const _api=api;api=async function(action,payload={},opt={}){
+async function api__2(action,payload={},opt={}){
   if(action==='confirm'&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=partS(r),P0=partP(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=splitSurgeryProsthesisPaid(r,S0,P0,T);try{const q=q7Tot(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}
-  try{return await _api(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
+  try{return await api__1(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
-    return await _api(action,Object.assign({},payload,{payAck:reason}),opt)}}}
+    return await api__1(action,Object.assign({},payload,{payAck:reason}),opt)}}
+
 Object.assign(TLBL,{collect:['وصول مانده‌ی پرداخت','درمان با پرداخت ناقص ادامه یافت یا تسویه به بعد موکول شد؛ تماس بگیرید و مانده را وصول کنید.'],paylost:['تعیین تکلیف پرداختی بیمار انصرافی','بیمار انصراف داده ولی پول یا چک داده است؛ با مشاور و حسابداری درباره‌ی استرداد یا برگرداندن چک‌ها تصمیم بگیرید.']});
 Object.assign(TGRP,{collect:'fl',paylost:'fl'});
 /* daily form: part (surgery / prosthesis) and card reader of each payment */
@@ -24,7 +25,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 async function buildQuotePdf(btn){btn.disabled=true;try{const u=parseJ(($('fx3_until')||{}).value||'')||dAdd(tDay(),30),r=Object.assign({},F,{quote:{at:tDay(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:jalali(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(F.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
 function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(F.s);(F.sx||[]).forEach(doS);F.quote=Object.assign({},F.quote||{},{upd:tDay()});dirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
-{const _rf=renderForm;renderForm=function(){const r=_rf.apply(this,arguments);try{showQuoteBanner()}catch(e){}return r}}
+function renderForm__1(){const r=renderForm__0.apply(this,arguments);try{showQuoteBanner()}catch(e){}return r}
+
 function showQuoteBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=F&&F.quote;if(!q||!q.at||F.status==='confirmed'||!['consultant','doctor'].includes(ROLE))return;
   const exp=q.until&&q.until<tDay(),b=document.createElement('div');b.id='fx3Ban';b.className='qwarn fx3ban'+(exp?' exp':'');
   b.innerHTML=`<b>استعلام قیمت ${esc(jDay(q.at))}</b> · اعتبار تا ${esc(jDay(q.until||''))}${exp?' — <b>اعتبار تمام شده</b>':''}${q.upd?` · قیمت‌ها ${esc(jDay(q.upd))} به‌روز شد`:''}<button class="btn sm" type="button" id="fx3Ref">به‌روزرسانی قیمت‌ها با تعرفه‌ی امروز</button>`;v.insertBefore(b,v.firstChild)}

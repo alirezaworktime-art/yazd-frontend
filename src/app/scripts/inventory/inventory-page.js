@@ -123,4 +123,3 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 document.addEventListener('change',e=>{if(e.target.id==='in_cat')invNewSync()});
 document.addEventListener('input',e=>{if(e.target.id==='invQ')renderInv()});
 setInterval(()=>{if(ROLE&&CF_ON&&(!$('viewInv').hidden||ROLE==='inventory'))pollInv(false)},4000);
-

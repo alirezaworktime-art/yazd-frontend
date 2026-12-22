@@ -28,7 +28,8 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 /* (2) */
 QLBL.reviewing = ['wait', 'منتظر پزشک'];
-{ const _w = waitPill; waitPill = function (x) { return _w.call(this, x && x.queue === 'reviewing' ? Object.assign({}, x, { queue: 'waiting' }) : x) } }
+function waitPill(x) { return waitPill__0.call(this, x && x.queue === 'reviewing' ? Object.assign({}, x, { queue: 'waiting' }) : x) }
+
 /* (3) */
 function m52Cnt() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !== 'doctor' || !listLoaded) { if (b) b.remove(); return }
   const day = at => { const t = Date.parse(at); return isNaN(t) ? '' : new Date(t + 3.5 * 36e5).toISOString().slice(0, 10) }, td = tDay(), jm = jDay(td).slice(0, 7);

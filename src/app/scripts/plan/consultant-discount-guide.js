@@ -26,8 +26,10 @@ function refreshConsultantDiscountGuide(){const b=$('pk1Box');if(!b||!F)return;c
 function renderDiscountGuideTotalRows(){const el=$('t_all');if(!el||!F)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=fa(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+fa(T.gd.d)+' · '+PK1_W[T.gd.w]}catch(e){}}
-{const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);try{if(F&&F.pay){const T=totals({s:AS(),brand:F.brand,pay:F.pay});F.pay.gdAmt=T.gd?String(T.gd.d):'';F.pay.gdS=T.gd?String(T.gd.dS):'';F.pay.gdP=T.gd?String(T.gd.dP):'';F.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}return r}}
-{const _f=renderForm;renderForm=function(){const r=_f.apply(this,arguments);try{mountConsultantDiscountGuide();refreshConsultantDiscountGuide();renderDiscountGuideTotalRows()}catch(e){}return r}}
+function recalc__6(){const r=recalc__5.apply(this,arguments);try{if(F&&F.pay){const T=totals({s:AS(),brand:F.brand,pay:F.pay});F.pay.gdAmt=T.gd?String(T.gd.d):'';F.pay.gdS=T.gd?String(T.gd.dS):'';F.pay.gdP=T.gd?String(T.gd.dP):'';F.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}return r}
+
+function renderForm__5(){const r=renderForm__4.apply(this,arguments);try{mountConsultantDiscountGuide();refreshConsultantDiscountGuide();renderDiscountGuideTotalRows()}catch(e){}return r}
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!F||!F.pay)return;e.preventDefault();const p=F.pay;
   if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!pk1N(p.sgda)){const d=A6P('arc_sgd');if(d)p.sgda=String(d)}}
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}

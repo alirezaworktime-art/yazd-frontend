@@ -14,4 +14,4 @@ async function checkDuplicateFileNumber() { const v = readFileNumberInputs(); if
 const m51Later = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { checkDuplicateFileNumber().catch(() => { }) }, ms) };
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });});
-{ const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { } return r } }
+function a6Render() { const r = a6Render__1.apply(this, arguments); try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { } return r }

@@ -51,4 +51,3 @@ function ftPrintDoc(ids,title){const T=ids.map(id=>FTD[id]).filter(Boolean);cons
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx]');if(!t)return;const [k,id]=t.dataset.fx.split(':');
   if(k==='x'){const ids=id.split(','),S=ids.map(ftSheet).filter(Boolean);if(S.length)xlsx(S,(FTD[ids[0]]||{}).title||'report');return}
   if(k==='p'){const ids=id.split(',');printHTML(ftPrintDoc(ids))}});
-

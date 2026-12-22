@@ -10,4 +10,3 @@ function workOrderFieldOptions(k){const H=LO.h9,uniq=a=>[...new Set(a.map(x=>Str
   if(k==='shade'){if(!H9COL)loadLabShadeColors();return uniq((H9COL||[]).concat(PR2.SHADES||[]))}
   return []}
 document.addEventListener('change',e=>{const s=e.target;if(s&&s.tagName==='SELECT'&&s.dataset&&s.dataset.h9f&&LO&&LO.h9){LO.h9[s.dataset.h9f]=s.value;if(s.dataset.h9f==='shade')LO.shade=s.value;if(s.dataset.h9f==='brand')LO.sys=s.value;if(s.dataset.h9f==='doc')LO.doc=s.value}});
-

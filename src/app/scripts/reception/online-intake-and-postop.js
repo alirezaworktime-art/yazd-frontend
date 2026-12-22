@@ -195,4 +195,3 @@ document.addEventListener('input',e=>{const t=e.target;
 function acOpenCalc(){const j=ACC.cash,op=$('ac_open');if(!j||!op)return null;const s=op.value.trim(),o=s?mnum(s):j.opening;return {o,x:j.expected-j.opening+o,typed:!!s}}
 /* fa1 K: a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */
 function cashCarryMsg(k){return 'موجودی اول روز '+jDay(k.day)+' (روز بسته‌شده‌ی بعدی) هم به‌روز شد؛ اختلاف آن روز: '+(k.diff===0?'بدون اختلاف':money(Math.abs(k.diff))+(k.diff>0?' بیشتر':' کمتر'))+'.'}
-

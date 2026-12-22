@@ -10,7 +10,8 @@ const m22NoRedo = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجد
 /* 2: paper file — «تحویل مجدد روکش نهایی» among «مراحل پروتز», «بستن هیلینگ مجدد» beside «بستن هیلینگ» */
 try { if (!A13_TN.deliv2) { const i = A13_TY.findIndex(x => x[0] === 'deliv'); A13_TY.splice(i < 0 ? A13_TY.length : i + 1, 0, ['deliv2', M22_D2]); A13_TN.deliv2 = M22_D2; A13_TEETH.deliv2 = 1 } } catch (e) { }
 try { if (!A6C.heal2) { const i = A6CAT.findIndex(x => x.k === 'heal'), e = { k: 'heal2', t: 'بستن هیلینگ مجدد', s: i >= 0 ? A6CAT[i].s : 'R', m: 'n', p: () => 0 }; A6CAT.splice(i < 0 ? A6CAT.length : i + 1, 0, e); A6C.heal2 = e } } catch (e) { }
-{ const _l = a6Line; a6Line = function (l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') l.redo = false } catch (e) { } let h = _l.apply(this, arguments); try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h } }
+function a6Line__12(l) { try { if (l && l.k === 'pros' && l.ty === 'deliv2') l.redo = false } catch (e) { } let h = a6Line__11.apply(this, arguments); try { if (l && l.k === 'pros' && l.ty === 'deliv2') { h = m22NoRedo(h) } if (l && l.k === 'heal2') h = h.replace('<div class="a6g2">', '<p class="note">هیلینگ بیمار باز شده و دوباره بسته شد. مبلغ اختیاری است (پیش‌فرض صفر).</p><div class="a6g2">') } catch (e) { } return h }
+
 /* 3: hand the prosthesis over to another doctor */
 const m22Doc = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };
 
@@ -29,6 +30,6 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     t.disabled = true; try { const r = await api('prosAct', { id: PF.id, op: 'doc', doc, note: why, by: (typeof USERNAME !== 'undefined' && USERNAME) || ROLE_LBL[ROLE] }); fxClose('m22DocSh'); toast(r && r.evt ? r.evt[0] : 'واگذاری ثبت شد.'); try { if (PF && !$('pfSheet').hidden) refreshFile() } catch (z) { } try { if (!$('viewPros').hidden) loadPros() } catch (z) { } try { pollQ(true) } catch (z) { } }
     catch (x) { err(x.message || 'ثبت نشد.') } finally { t.disabled = false } } });});
 /* 4: a second open lab order for the same step asks first */
-{ const _a = api; api = async function (action, payload = {}, opt = {}) { try { return await _a(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
+async function api__36(action, payload = {}, opt = {}) { try { return await api__35(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
   const ok = await uxAsk({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' }); if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');
-  return await _a(action, Object.assign({}, payload || {}, { dup2: 1 }), opt) } } }
+  return await api__35(action, Object.assign({}, payload || {}, { dup2: 1 }), opt) } }

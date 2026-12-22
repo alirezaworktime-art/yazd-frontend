@@ -101,4 +101,3 @@ async function fetchLabFileBlob(f,onp){if(L2.blobs.has(f.id))return L2.blobs.get
   let bl=new Blob(P);if(f.gz){if(!window.DecompressionStream)throw new Error('این مرورگر فایل فشرده را باز نمی‌کند؛ Chrome را به‌روز کنید.');bl=await new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).blob()}
   if(L2.blobs.size>4)L2.blobs.delete(L2.blobs.keys().next().value);L2.blobs.set(f.id,bl);return bl}
 const l2File=id=>((L2.ord&&L2.ord.files)||[]).find(f=>f.id===id);
-

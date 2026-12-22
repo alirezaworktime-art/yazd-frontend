@@ -6,8 +6,9 @@ const A9 = { pend: [], scan: { U: 'فک بالا', L: 'فک پایین', B: 'ه�
 /* (3) surgical guide as a treatment */
 (function () { if (A6C.sgd) return; const i = A6CAT.findIndex(x => x.k === 'pon'); const e = { k: 'sgd', t: 'سرجیکال گاید', s: 'R', m: 't', p: () => A6P('arc_sgd') }; A6CAT.splice(i >= 0 ? i + 1 : A6CAT.length, 0, e); A6C.sgd = e; })();
 const a9Jaws = l => l.scan === 'B' ? 2 : 1;
-{ const _l = a6Line; a6Line = function (l) { let h = _l.apply(this, arguments); if (!l || l.k !== 'sgd') return h;
-  try { h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`) } catch (e) { } return h } }
+function a6Line__3(l) { let h = a6Line__2.apply(this, arguments); if (!l || l.k !== 'sgd') return h;
+  try { h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`) } catch (e) { } return h }
+
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9scan]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.scan = t.dataset.a9scan; l.n = a9Jaws(l); A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc) }, true);});
 /* (4) next stage: waiting for the (rest of the) implant surgery */
 if (!A7_ST.some(x => x[0] === 'impw')) A7_ST.splice(A7_ST.findIndex(x => x[0] === 'unc') + 1, 0, ['impw', 'منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)']);
@@ -19,7 +20,8 @@ function a9GdAmt() { if (!A6 || !A6.gd) return 0; const g = A6.gd, v = Number(to
 function archiveGlobalDiscountHtml() { if (!A6 || !a6Money0()) return ''; const g = A6.gd || { m: 'p', v: '' }, amt = a9GdAmt(); return `<div class="grp a9gd"><span>تخفیف کلی سهم کلینیک (روی مانده‌ی بعد از تخفیف هر درمان)</span><div class="a6dr"><div class="seg" role="group"><button type="button" data-a9gm="p" aria-pressed="${g.m === 'p'}">درصد</button><button type="button" data-a9gm="a" aria-pressed="${g.m !== 'p'}">تومان</button></div><input id="a9gd" inputmode="numeric" value="${esc(g.v === '' || g.v == null ? '' : g.m === 'p' ? faD(String(g.v)) : fmtInput(String(g.v)))}" placeholder="${g.m === 'p' ? '٪' : 'تومان'}" aria-label="تخفیف کلی سهم کلینیک"><b id="a9gdo">${fa(amt)}</b></div></div>` }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9gm]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); A6.gd = { m: t.dataset.a9gm, v: '' }; A6.dirty = true; t.closest('.seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = $('a9gd'); if (i) { i.value = ''; i.placeholder = t.dataset.a9gm === 'p' ? '٪' : 'تومان'; i.focus() } $('a9gdo').textContent = fa(0); try { a6MoneyUpd() } catch (x) { } }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'a9gd' || !A6) return; A6.gd = A6.gd || { m: 'p', v: '' }; if (A6.gd.m === 'a') { const v = toEn(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; A6.gd.v = v } else A6.gd.v = toEn(i.value).replace(/[^\d.]/g, ''); A6.dirty = true; $('a9gdo').textContent = fa(a9GdAmt()); try { a6MoneyUpd() } catch (x) { } }, true);});
-{ const _f = a6From; a6From = function (j) { const S = _f.apply(this, arguments); try { const a = ((j || {}).data || {}).arc || {}; if (a.gd && typeof a.gd === 'object') S.gd = { m: a.gd.m === 'p' ? 'p' : 'a', v: a.gd.v == null ? '' : String(a.gd.v) }; S.lines.forEach(l => { if (l.k === 'sgd') { l.scan = ['U', 'L', 'B'].includes(l.scan) ? l.scan : 'U'; l.n = a9Jaws(l) } }) } catch (e) { } return S } }
+function a6From__4(j) { const S = a6From__3.apply(this, arguments); try { const a = ((j || {}).data || {}).arc || {}; if (a.gd && typeof a.gd === 'object') S.gd = { m: a.gd.m === 'p' ? 'p' : 'a', v: a.gd.v == null ? '' : String(a.gd.v) }; S.lines.forEach(l => { if (l.k === 'sgd') { l.scan = ['U', 'L', 'B'].includes(l.scan) ? l.scan : 'U'; l.n = a9Jaws(l) } }) } catch (e) { } return S }
+
 /* (2) radiographs: in the form (new: uploaded right after the save; edit: at once), listed with a zoomable viewer */
 const a9Kind = k => k === 'cbct' ? 'CBCT' : 'OPG';
 function archiveXrayFilesHtml() { if (!A6) return ''; const F = ((A6.j || {}).files || []).filter(f => A9.xr.includes(f.kind)), P = A9.pend; return `<div class="grp a9xr" id="a9Xr"><span>عکس گرافی (OPG / CBCT)</span>
@@ -42,12 +44,13 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (t.dataset.a9px) { A9.pend.splice(Number(t.dataset.a9px), 1); const w = $('a9Xr'); if (w) w.outerHTML = archiveXrayFilesHtml(); return }
   if (t.dataset.a9v) a9View(t.dataset.a9v) }, true);});
 /* new file: the pending radiographs go up right after the save, before the file opens */
-{ const _a = api; api = function (action, payload) {
+function api__20(action, payload) {
   if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { try { payload.arc.gd = A6.gd ? { m: A6.gd.m, v: A6.gd.v } : null; const by = {}; A6.lines.forEach(l => by[l.id] = l.scan); (payload.arc.lines || []).forEach(x => { if (by[x.id]) x.scan = by[x.id] }) } catch (e) { } }
-  const p = _a.apply(this, arguments);
+  const p = api__19.apply(this, arguments);
   if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const pend = A9.pend.slice(); if (!pend.length) return p;
-    return Promise.resolve(p).then(async r => { if (r && r.ok && r.id) { for (const it of pend) { try { await _a('fileAdd', { id: r.id, sendId: uuid(), file: it }, { timeout: 90000 }) } catch (e) { toast('عکس گرافی ارسال نشد: ' + e.message, 1) } } A9.pend = [] } return r }) }
-  return p } }
+    return Promise.resolve(p).then(async r => { if (r && r.ok && r.id) { for (const it of pend) { try { await api__19('fileAdd', { id: r.id, sendId: uuid(), file: it }, { timeout: 90000 }) } catch (e) { toast('عکس گرافی ارسال نشد: ' + e.message, 1) } } A9.pend = [] } return r }) }
+  return p }
+
 /* zoomable viewer: wheel / pinch to zoom, drag to pan, double-tap to reset; PDF opens in the usual sheet */
 let A9V = null;
 function a9View(fid) { const s = mkSheet('a9vSh', `<div class="a9vt"><b id="a9vT">در حال باز کردن…</b><div class="btns"><button type="button" class="btn sm ghost" id="a9vReset">اندازه‌ی اصلی</button><a class="btn sm ghost" id="a9vDl" href="#" download>دانلود</a><button type="button" class="btn sm" id="a9vX">بستن</button></div></div><div class="a9vb" id="a9vB"><div class="empty">در حال بارگذاری…</div></div>`); s.hidden = false; s.classList.add('a9v');
@@ -66,7 +69,8 @@ __onReady(()=>{(function () { let drag = null, pinch = null, last = 0;
 })();});
 /* in the patient file: an «OPG / CBCT» button in the head; the images tab opens radiographs in the zoom viewer */
 const a9Btn = F => { const X = (F || []).filter(f => A9.xr.includes(f.kind)); return X.length ? `<button type="button" class="btn sm ghost a9b" data-a9pick="1">📷 OPG / CBCT (${fa(X.length)})</button>` : '' };
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (!PF || !PF.j) return r; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = a9Btn(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) } catch (e) { } return r } }
+function renderFile__6() { const r = renderFile__5.apply(this, arguments); try { if (!PF || !PF.j) return r; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = a9Btn(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) } catch (e) { } return r }
+
 function a9Pick(F) { const X = (F || []).filter(f => A9.xr.includes(f.kind)); if (!X.length) return; if (X.length === 1) return a9View(X[0].id);
   const s = mkSheet('a9pSh', `<h3>عکس‌های گرافی</h3><div class="a9xrl">${X.map(f => `<button type="button" class="a9th" data-a9v="${esc(f.id)}">${f.thumb ? `<img src="${esc(f.thumb)}" alt="">` : '<i>PDF</i>'}<small>${a9Kind(f.kind)} · ${esc(jd(f.at))}</small></button>`).join('')}</div><div class="btns"><button type="button" class="btn ghost" id="a9pX">بستن</button></div>`); s.hidden = false }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9pick],#a9pX,[data-imv]'); if (!t) return;
@@ -74,4 +78,4 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.dataset.a9pick) { e.preventDefault(); e.stopPropagation(); const inPf = !!t.closest('#pfSheet'); a9Pick(inPf ? (PF && PF.j && PF.j.files) : (SURG && SURG.files)); return }
   if (t.dataset.imv && PF && PF.j) { const f = (PF.j.files || []).find(x => x.id === t.dataset.imv); if (f && A9.xr.includes(f.kind) && f.mime !== 'application/pdf') { e.preventDefault(); e.stopPropagation(); a9View(f.id) } } }, true);});
 /* surgery day: the same button next to the patient's name */
-{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { const old = document.querySelector('#sgMeta ~ .a9b, #sgMed ~ .a9b'); if (old) old.remove(); api('get', { id: x.id }, { prio: 'bg' }).then(j => { if (!SURG || SURG.id !== x.id) return; SURG.files = j.files || []; const b = a9Btn(SURG.files); if (b) $('sgMed').insertAdjacentHTML('afterend', b) }).catch(() => { }) } catch (e) { } return r } }
+function openSurg__1(x) { const r = openSurg__0.apply(this, arguments); try { const old = document.querySelector('#sgMeta ~ .a9b, #sgMed ~ .a9b'); if (old) old.remove(); api('get', { id: x.id }, { prio: 'bg' }).then(j => { if (!SURG || SURG.id !== x.id) return; SURG.files = j.files || []; const b = a9Btn(SURG.files); if (b) $('sgMed').insertAdjacentHTML('afterend', b) }).catch(() => { }) } catch (e) { } return r }

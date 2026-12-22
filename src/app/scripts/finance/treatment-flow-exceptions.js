@@ -5,14 +5,15 @@
 let RC_PREV = null;
 const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
-{ const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments);
+function api__19(action, payload) { const p = api__18.apply(this, arguments);
   /* a) toSurgery / sendDoc / apptSet only */
   if (action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')
-  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await _a('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e });
+  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await api__18('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e });
   /* b) surgStop / prosAct stop only (the step b below; merged from a second layer — the two never act on the same action) */
   if (action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))
-  return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return _a(action, Object.assign({}, payload, { ex1: r })) });
-  return p } }
+  return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return api__18(action, Object.assign({}, payload, { ex1: r })) });
+  return p }
+
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function ex1Ask(owe, name) { return new Promise(res => {
   const s = mkSheet('ex1Sh', `<h3>مانده‌ی حساب بیمار${name ? ' · ' + esc(name) : ''}</h3><p class="note">این بیمار درمان را ادامه نمی‌دهد ولی <b>${fa(owe)} تومان</b> از هزینه‌ی کارهای انجام‌شده مانده است. تکلیف این مانده چیست؟</p>
@@ -29,28 +30,34 @@ function ex1Ask(owe, name) { return new Promise(res => {
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
-{ const _r = rcReset; rcReset = function () { RC_PREV = null; return _r.apply(this, arguments) } }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (!PF || !PF.j) return r; const d = PF.j.data || {}, h = d.h || {}, kv = document.querySelector('#pfSheet .pf-head .kv'); if (!kv) return r;
+function rcReset__2() { RC_PREV = null; return rcReset__1.apply(this, arguments) }
+
+function renderFile__5() { const r = renderFile__4.apply(this, arguments); try { if (!PF || !PF.j) return r; const d = PF.j.data || {}, h = d.h || {}, kv = document.querySelector('#pfSheet .pf-head .kv'); if (!kv) return r;
     const L = []; if (h.prev) L.push(`<span>دوره‌ی قبلی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(h.prev)}">پرونده‌ی قبلی${h.prevJ ? ' (' + esc(h.prevJ) + ')' : ''}</button></span>`);
     (Array.isArray(d.next) ? d.next : []).forEach((id, i) => L.push(`<span>دوره‌ی بعدی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(id)}">پرونده‌ی بعدی${d.next.length > 1 ? ' ' + fa(i + 1) : ''}</button></span>`));
     if (ROLE === 'staff' && ex1Done(PF.j) && !(Array.isArray(d.next) && d.next.length)) L.push(`<span>درمان تازه</span><span><button type="button" class="btn sm" data-ex1new="1">دوره‌ی درمان تازه</button></span>`);
-    if (L.length) kv.insertAdjacentHTML('beforeend', L.join('')) } catch (e) { } return r } }
+    if (L.length) kv.insertAdjacentHTML('beforeend', L.join('')) } catch (e) { } return r }
+
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }
   if (t.dataset.ex1new && PF) { const h = ((PF.j || {}).data || {}).h || {}; sendToDoctor(PF.id, h.name || PF.j.name || '', h.phone || '') } }, true);});
 /* e, f) surgery day: loan fixture when the store is empty; early failure with / without a second fixture; re-implant pricing */
 const EX1_IMP = { loan: false, rep: 1 };
-function ex1ImpUI() { const st = $('impStock'); if (!st) return; let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
+function ex1ImpUI__0() { const st = $('impStock'); if (!st) return; let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
   const empty = !st.hidden && /موجود نیست/.test(st.textContent || ''); w.hidden = !empty && !EX1_IMP.loan; $('ex1_loan').checked = !!EX1_IMP.loan; if (!empty && !EX1_IMP.loan) $('ex1_loan').checked = false;
   $('ex1RepW').hidden = IMPRS !== 'fail'; ex1Bind(); document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex1rep) === Number(EX1_IMP.rep)))) }
-{ const _o = openImp; openImp = function (k, sid) { const r = _o.apply(this, arguments); try { const m = (SURG && SURG.imp[k]) || {}; EX1_IMP.loan = m.src === 'loan'; EX1_IMP.rep = m.rep === undefined ? 1 : Number(m.rep); ex1ImpUI() } catch (e) { } return r } }
+
+function openImp__1(k, sid) { const r = openImp__0.apply(this, arguments); try { const m = (SURG && SURG.imp[k]) || {}; EX1_IMP.loan = m.src === 'loan'; EX1_IMP.rep = m.rep === undefined ? 1 : Number(m.rep); ex1ImpUI() } catch (e) { } return r }
+
 /* impStock → ex1ImpUI(): merged into surgery/surgery-day.js */
 /* (xlRsBtns also redraws ex1ImpUI: merged into xl-implant-reason-per-fixture.js) */
 function ex1Bind() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); ex1ImpUI() } }) }
 __onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });});
-{ const _v = impSave; impSave = function () { const r = _v.apply(this, arguments); try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderImps() } } catch (e) { } return r } }
+function impSave__1() { const r = impSave__0.apply(this, arguments); try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderImps() } } catch (e) { } return r }
+
 const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
-{ const _r = renderImps; renderImps = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('#sgImps [data-impedit]').forEach(b => { const m = SURG && SURG.imp[b.dataset.impedit]; const t = ex1ImpTag(m); if (t && m && m.b && m.d && m.l) b.insertAdjacentHTML('beforeend', '<small class="ex1tag">' + esc(t) + '</small>') }) } catch (e) { } return r } }
+function renderImps__3() { const r = renderImps__2.apply(this, arguments); try { document.querySelectorAll('#sgImps [data-impedit]').forEach(b => { const m = SURG && SURG.imp[b.dataset.impedit]; const t = ex1ImpTag(m); if (t && m && m.b && m.d && m.l) b.insertAdjacentHTML('beforeend', '<small class="ex1tag">' + esc(t) + '</small>') }) } catch (e) { } return r }
+
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule)
    ex1Adj: ex1 base + pk2 (the typed re-implant tariff comes back; rounded before and after, as the two layers did) */
 function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
@@ -94,4 +101,3 @@ function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgn
   F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
 function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
 /* openSign: the guardian chips are set in its single definition (consultant/consent-signature.js) */
-

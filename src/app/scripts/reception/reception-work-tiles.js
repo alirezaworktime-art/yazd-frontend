@@ -28,4 +28,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const sv=$('sSave');if(sv)sv.hidden=ro;
   let n=$('sRoNote');if(!n){n=document.createElement('p');n.id='sRoNote';n.className='msg';sh.querySelector('.in h3').after(n)}
   n.hidden=!ro;n.textContent=ro?'تنظیمات برای پزشک فقط خواندنی است. قالب نسخه و دستورات بعد از جراحی را از بخش «نسخه‌ها» ویرایش کنید.':''});
-

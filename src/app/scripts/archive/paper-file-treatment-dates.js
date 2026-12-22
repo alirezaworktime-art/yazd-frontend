@@ -13,8 +13,10 @@ function arcSecHead(x){const m=arcMeta(x.id),solo=SOLO.includes(x.id);
 function arcUncHTML(){const u=SURG.arc.unc||(SURG.arc.unc={n:'',dayJ:'',by:''});
   return `<section class="card" data-sec="${ARCU}"><h2><span class="h2t">آنکاوری</span><span class="arcsh"><input class="arcsd" data-arcud placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(u.dayJ||'')}" aria-label="تاریخ آنکاوری" autocomplete="off"><input class="arcsb" data-arcub list="dlSgDoc" placeholder="پزشک *" value="${esc(u.by||'')}" aria-label="پزشک آنکاوری"></span></h2>
     <label class="f" style="max-width:220px">تعداد آنکاوری<input data-arcun inputmode="numeric" placeholder="۰" value="${u.n?esc(faD(String(u.n))):''}"></label></section>`}
-{const _rs=renderSurg;renderSurg=function(){const r=_rs.apply(this,arguments);if(SURG&&SURG.arc&&SURG.openSecs&&SURG.openSecs.has(ARCU))$('surgSecs').insertAdjacentHTML('afterbegin',arcUncHTML());return r}}
-{const _rp=renderPick;renderPick=function(){const r=_rp.apply(this,arguments);if(SURG&&SURG.arc){const h1=$('sgPick').querySelector('.sgh');if(h1)h1.textContent='جراحی‌ها';const h3=$('sgImpW')&&$('sgImpW').querySelector('h3');if(h3)h3.textContent='ایمپلنت‌ها';const u=SURG.arc.unc||{};$('sgPick2').insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${num(u.n)?' marked':''}" data-sgsec="${ARCU}" aria-pressed="${!!(SURG.openSecs&&SURG.openSecs.has(ARCU))}">آنکاوری${num(u.n)?' ✓':''}</button>`)}return r}}
+function renderSurg__2(){const r=renderSurg__1.apply(this,arguments);if(SURG&&SURG.arc&&SURG.openSecs&&SURG.openSecs.has(ARCU))$('surgSecs').insertAdjacentHTML('afterbegin',arcUncHTML());return r}
+
+function renderPick__1(){const r=renderPick__0.apply(this,arguments);if(SURG&&SURG.arc){const h1=$('sgPick').querySelector('.sgh');if(h1)h1.textContent='جراحی‌ها';const h3=$('sgImpW')&&$('sgImpW').querySelector('h3');if(h3)h3.textContent='ایمپلنت‌ها';const u=SURG.arc.unc||{};$('sgPick2').insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${num(u.n)?' marked':''}" data-sgsec="${ARCU}" aria-pressed="${!!(SURG.openSecs&&SURG.openSecs.has(ARCU))}">آنکاوری${num(u.n)?' ✓':''}</button>`)}return r}
+
 /* remembers the last date / doctor so the next treatment starts with them */
 function arcSet(e){const t=e.target,d=t.dataset;if(!SURG||!SURG.arc)return;const A=SURG.arc;A.last=A.last||{};
   if(d.arcsd){arcMeta(d.arcsd).dayJ=t.value.trim();A.last.dayJ=t.value.trim()}
@@ -65,6 +67,6 @@ async function arcSave(btn){const A=fxArcRead(),m=$('fxaMsg'),err=(t,id)=>{m.cla
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 
 /* ttl2: the tiles strip has a display rule that beat its «hidden» attribute, so it stayed on the sign-in page after «خروج» */
-{const _sh=show;show=function(v){const r=_sh.apply(this,arguments);document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');return r}}
-try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}
+function show__5(v){const r=show__4.apply(this,arguments);document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');return r}
 
+try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}

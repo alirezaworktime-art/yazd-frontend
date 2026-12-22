@@ -32,4 +32,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.apref){e.stopPropagation();apRef(t.dataset.apref,t.dataset.apop,t.dataset.plan,t);return}
   if(t.dataset.bkdf){BKD.f=t.dataset.bkdf;bkdRender();return}
   if(t.dataset.bkdre){bkdLoad(true);return}},true);
-

@@ -14,4 +14,3 @@ function pfHistLoad(){if(!PF)return;const id=PF.id;api('events',{id}).then(j=>{i
 document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){EVF=c.dataset.evf;renderFile();return}
   const t=e.target.closest&&e.target.closest('button[data-evundo]');if(!t)return;if(!arm2(t,'برگردانده شود؟ دوباره بزنید'))return;t.disabled=true;
   try{const j=await api('evUndo',{eid:t.dataset.evundo,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]||''});toast('برگردانده شد: '+(j.title||''));PF.ev=null;refreshFile();pfHistLoad();pollQ(true)}catch(err){toast(err.message,1);t.disabled=false}},true);
-

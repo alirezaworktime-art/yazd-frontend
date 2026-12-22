@@ -6,7 +6,8 @@ const DR_ORDER = ['GBR 1', 'GBR 2', 'GBR ستاره‌دار', 'اصلاحیه',
 const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 __onReady(()=>{(function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();});
-{ const _s = show; show = function (v) { const r = _s.apply(this, arguments); const el = $('viewDr'); if (el) el.hidden = v !== 'dr'; return r } }
+function show__8(v) { const r = show__7.apply(this, arguments); const el = $('viewDr'); if (el) el.hidden = v !== 'dr'; return r }
+
 { const _t = TILES.manager; if (_t) TILES.manager = () => { const L = _t(); const i = L.findIndex(t => t.k === 'm1'); L.splice(i < 0 ? 0 : i + 1, 0, { k: 'dr', c: 'fin', l: 'گزارش پزشکان', s: 'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک', n: 0, dr: 1 }); return L } }
 __fl_goTile_7=true; /* goTile layer 7 (folded into archive/ui.js) is live from here */
 function drPer() { if (!DR.per) { DR.per = i2Range(DR.pk) || i2Range('t') } return DR.per }
@@ -81,12 +82,14 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'drDo
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
 __fl_renderSd_1=true; /* renderSd layer 1 (folded into archive/ui.js) is live from here */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
-{ const _a = api; api = function (action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return _a.apply(this, arguments) } }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments);
+function api__41(action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return api__40.apply(this, arguments) }
+
+function renderFile__11() { const r = renderFile__10.apply(this, arguments);
   try { const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A || document.getElementById('m35Rx')) return r;
     const can = ROLE === 'staff' || ROLE === 'manager' || ROLE === 'surgery';
     const box = document.createElement('div'); box.id = 'm35Rx'; box.className = 'm35rx'; box.innerHTML = `<span>ترخیص ${esc(jDay(String(dis.at || '').slice(0, 10)))}${dis.by ? ' · ' + esc(dis.by) : ''} — کد رهگیری دارو: <b>${dis.rxc ? esc(faD(dis.rxc)) : '—'}</b></span>${can ? '<button type="button" class="btn sm ghost" data-m35rx="1">' + (dis.rxc ? 'ویرایش کد' : 'ثبت کد') + '</button>' : ''}`;
-    A.insertAdjacentElement('beforebegin', box) } catch (e) {} return r } }
+    A.insertAdjacentElement('beforebegin', box) } catch (e) {} return r }
+
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
   try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });});

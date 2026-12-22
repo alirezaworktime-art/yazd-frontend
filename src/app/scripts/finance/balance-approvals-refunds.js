@@ -1,15 +1,16 @@
 /* ---------- fx4: one balance everywhere, approvals for doctor / surgery, refunds, free (waived) surgery difference ---------- */
 /* money writes carry an operation id so a slow network never records them twice */
 const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','fx4Allow','payAdd','fxNote','fx5SurgCancel'];
-{const _a4=api;api=async function(action,payload={},opt={}){
+async function api__3(action,payload={},opt={}){
   if(payload&&typeof payload==='object'&&FX4_ONCE.includes(action)&&!payload.sendId)payload.sendId=uuid();
   if(action==='settleDone'&&payload&&payload.id&&ROLE!=='surgery'){
     if(typeof ST!=='undefined'&&ST&&ST.k==='waive'){const a=parseInt(toEn(($('fx4_wv')||{}).value||'').replace(/[^\d]/g,''),10)||0,n=(($('fx4_wvn')||{}).value||'').trim();
       if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
-    if(payload.actual===undefined&&(ROLE==='consultant'||ROLE==='staff')/* audit2 #1: reception's settlement counts again from the full record too */){try{const j=await _a4('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
+    if(payload.actual===undefined&&(ROLE==='consultant'||ROLE==='staff')/* audit2 #1: reception's settlement counts again from the full record too */){try{const j=await api__2('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
       if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* cl15: the cash discount only on the surgery part */}}}catch(e){}}}
-  return _a4(action,payload,opt)}}
+  return api__2(action,payload,opt)}
+
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
 /* settlement: «رایگان» (waive) for a positive difference, e.g. a warranty re-implant */
 ST_K.splice(3,0,['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)']);

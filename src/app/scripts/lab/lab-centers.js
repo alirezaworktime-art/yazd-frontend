@@ -51,4 +51,3 @@ document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!(e.key==='Enter'||e.key===' '))return;
   if(t.matches('.item.l8click,[data-l8row]')){e.preventDefault();const b=t.querySelector('[data-l2de],[data-l8ac]');if(b)b.click()}
   else if(t.matches('.h9drop,.l8bx')){e.preventDefault();t.click()}});
-

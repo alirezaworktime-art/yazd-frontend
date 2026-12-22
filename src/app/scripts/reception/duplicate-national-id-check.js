@@ -14,4 +14,3 @@ function rcDupCheck(){clearTimeout(DUP_T);DUP_T=setTimeout(()=>{const el=$('rcDu
       .filter(x=>(RC_EDIT!==x.id)&&(nid&&toEn(x.nid||'')===nid));
     if(!hits.length){el.hidden=true;return}
     const x=hits[0];if(RC_PREV||RC_REOPEN){el.hidden=false;el.innerHTML=`این بیمار قبلاً پرونده دارد: <b>${esc(x.name)}</b>${x.jalali?' · تأیید '+esc(x.jalali):''} <button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">دیدن پرونده</button>`}else showDuplicateNationalIdWarning(x)},350)}
-

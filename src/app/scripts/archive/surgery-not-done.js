@@ -5,4 +5,3 @@ async function cancelTodaySurgery(t){const reason=await new Promise(res=>{const 
   $('fx5ScNo').onclick=()=>{s.hidden=true;res('')};$('fx5ScGo').onclick=()=>{const v=$('fx5_scr').value.trim();if(v.length<3){$('fx5ScM').className='msg err';$('fx5ScM').textContent='دلیل را بنویسید.';return}s.hidden=true;res(v)};setTimeout(()=>{try{$('fx5_scr').focus()}catch(e){}},50)});
   if(!reason)return;t.disabled=true;try{const j=await api('fx5SurgCancel',{id:t.dataset.fx5sc,reason});toast(j&&j.back==='surgpart'?'بیمار به «ادامه‌ی جراحی» (صف نوبت‌دهی) برگشت.':j&&j.back==='surgdone'?'بیمار به «جراحی‌شده» برگشت.':'بیمار به نوبت‌دهی برگشت.');pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx5sc]');if(!t)return;e.preventDefault();cancelTodaySurgery(t)});
-

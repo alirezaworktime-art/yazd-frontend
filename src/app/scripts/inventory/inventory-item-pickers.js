@@ -122,4 +122,3 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='i2From'||t.id==='i2To'){INV2.pk='c';document.querySelectorAll('[data-i2pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i2pre==='c'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('.i2bar')){e.preventDefault();i2Run()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='i2Sel')i2SetRep(e.target.value)});
-

@@ -11,10 +11,11 @@ var __fl_l6BenchSeg_1=false;
 function labBenchViewToggleBase(){return `<div class="seg l5mine l6bv" role="group" aria-label="نمایش میز کار"><button type="button" data-l6bv="tbl" aria-pressed="${L6.bv==='tbl'}">میز کار</button><button type="button" data-l6bv="cards" aria-pressed="${L6.bv==='cards'}">کارت‌ها</button><button type="button" data-l6bv="mine" aria-pressed="${L6.bv==='mine'}">نوبت من (دپارتمان‌ها)</button></div>`}
 /* labBenchViewToggle layer 1 (was lab/m36-lab-cartable-referral-new.js) */
 function labBenchViewToggle() {if(!__fl_l6BenchSeg_1)return labBenchViewToggleBase.apply(this,arguments); return '' }
-(function(){const _r=renderLab;renderLab=function(){const a=document.activeElement,L0=$('lbList'),aid=a&&a.id&&L0&&L0.contains(a)?a.id:'',pos=aid&&a.selectionStart!=null?a.selectionStart:null;
-  const r=_r.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench')return r;const L=$('lbList');if(!L)return r;
+function renderLab__4(){const a=document.activeElement,L0=$('lbList'),aid=a&&a.id&&L0&&L0.contains(a)?a.id:'',pos=aid&&a.selectionStart!=null?a.selectionStart:null;
+  const r=renderLab__3.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench')return r;const L=$('lbList');if(!L)return r;
   if(L6.bv==='tbl'){L.innerHTML=labBenchViewToggle()+buildLabWorkbenchHtml()}else{const s=L.querySelector('.l5mine');if(s)s.outerHTML=labBenchViewToggle();else L.insertAdjacentHTML('afterbegin',labBenchViewToggle())}
-  if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}catch(e){}return r}})();
+  if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}catch(e){}return r}
+
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tiles [data-tile]');if(t&&ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'){L6.bv='cards';L5.mine=0}},true);
 function findLabOrderByNumber(no){no=Number(toEn(String(no||'')).replace(/\D/g,''));return LB.items.find(x=>Number(x.no)===no)}
 async function showLabOrderProduction(lid){let j;try{j=await loadLabOrderSteps(lid)}catch(e){alertMsg(e.message);return}const o=j.order,d=o.data||{},P=d.parts||[];const T=p=>Math.max(1,((p?p.teeth:d.teeth)||[]).length);

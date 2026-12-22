@@ -47,4 +47,3 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.d
   if(t.dataset&&t.dataset.frec){try{await api('finRec',{lid:t.dataset.frec,on:t.checked})}catch(err){finMsg(err.message,1)}return}
   if(t.dataset&&t.dataset.vl){vRead();t.closest('section').innerHTML='<h3>سند دستی</h3>'+vForm();return}
   if(t.dataset&&t.dataset.pr){const x=FIN.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(toEn(t.value))||0:mvv(t.value)}});
-

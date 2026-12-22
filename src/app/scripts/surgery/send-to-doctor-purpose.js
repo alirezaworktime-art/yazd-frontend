@@ -37,4 +37,3 @@ function consentClauseKeys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.
 /* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */
 function consentClausesText(r){const C=Object.assign({},CONS2_DEF,SET.cons2||{});const K=consentClauseKeys(r).filter(k=>C[k]&&!(typeof buildConsentDocumentsText==='function'&&(k==='nerve'||k==='sed')));if(!K.length)return '';
   return '\n\nبندهای تکمیلی:\n'+K.map((k,i)=>(i+1)+'. '+C[k]).join('\n')}
-

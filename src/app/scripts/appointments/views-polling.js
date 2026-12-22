@@ -93,4 +93,3 @@ function renderSurgAppts(){const el=$('qAppt');if(!el)return;if(ROLE!=='surgery'
   el.innerHTML=`<div class="qhead"><h2>نوبت‌های جراحی امروز</h2></div><div class="list">${QAPPT.slice().sort((a,b)=>a.time<b.time?-1:1).map(a=>{const x=QITEMS.find(v=>v.id===a.plan);
     return `<div class="item appt st-${a.st}"><div class="row1"><div><span class="tm">${faD(a.time)}</span><span class="nm">${esc(a.name)}</span><div class="meta">${a.doc?esc(a.doc):''}${a.note?' · '+esc(a.note):''}</div></div>${a.st==='done'?'<span class="pill done">انجام شد</span>':''}</div>
       <div class="acts">${x?`<button class="btn sm" type="button" data-qopen="${esc(x.id)}">${x.queue==='surgery'?'ادامه‌ی ثبت جراحی':'شروع ثبت جراحی'}</button>`:''}${a.plan?`<button class="btn sm ghost" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}">پرونده</button>`:''}</div></div>`}).join('')}</div>`}
-

@@ -26,7 +26,7 @@ function drawChipLines(draws,lines,mh){lines.forEach((ln,li)=>{const yy=mh+li*36
 function priceFit(L){const c=mctx(),mw=C.priceW-28,out=[];L.forEach(p=>{const o={s:p.s||20,w:p.b?800:400};if(measurePdfTextWidth(c,p.t,o)<=mw){out.push(p);return}
   for(let fs=o.s-1;fs>=15;fs--)if(measurePdfTextWidth(c,p.t,{s:fs,w:o.w})<=mw){out.push(Object.assign({},p,{s:fs}));return}
   wrap(c,p.t,mw,{s:15,w:o.w}).forEach(t=>out.push(Object.assign({},p,{t,s:15})))});return out}
-function priceLines(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
+function priceLines__0(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   if(x.price==='unit'){const u=num(s.price);if(q&&u){L.push({t:`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}}
   else if(x.price==='flat'){const v=rowTotals(r,x).flat;if(v)L.push({t:fa(v),b:1})}
   else if(x.price==='aox'){const t=rowTotals(r,x),Lg=!!s.isel['t:long'];if(Lg){if(t.flat)L.push({t:`پایه‌ها: ${fa(t.flat)}`,c:'#444',s:17});if(t.pros)L.push({t:`پروتز: ${fa(t.pros)}`,c:'#444',s:17})}else{if(q){const m=['U','L'].map(j=>aoxMix(s,j));const tot=k=>m.reduce((a,x)=>a+x[k],0);if(tot('p')){const kp=aoxKoP(r),B=brandsFor(r).filter(b=>b.k==='it'||kp),one=B.length<2||(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand));(one?B.filter(b=>B.length<2||b.k===r.brand):B).forEach(b=>L.push({t:`${B.length>1?b.n+' ':''}${fa(tot('p'))} پلاس × ${fa(b.k==='ko'?kp:num(s.ip.cb))}`,c:'#444',s:17}))}/* td2 #3: Italian; Korean too only when the plan allows it */MXT.forEach(([k,l,pk])=>{if(tot(k))L.push({t:`${fa(tot(k))} ${l} × ${fa(num(s.ip[pk]))}`,c:'#444',s:17})})}if(t.pros)L.push({t:`پروتز: ${fa(qty(s,x))} پایه × ${fa(num(s.price))}`,c:'#444',s:17})}{const KO=brandsFor(r).some(b=>b.k==='ko')&&!Lg,kb=KO&&r.brand==='ko'?(t.brand.ko||0):0,v=t.flat+kb+(t.pros||0);if(KO&&(!r.brand||r.brand==='ref')&&t.brand.ko){L.push({t:`ایتالیایی: ${fa(v)}`,b:1,s:17});L.push({t:`کره‌ای: ${fa(v+t.brand.ko)}`,b:1,s:17})}else if(v)L.push({t:fa(v),b:1})}}
@@ -34,7 +34,8 @@ function priceLines(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   else{const rt0=rowTotals(r,x),t=rt0.brand;if(x.id==='imp'&&rt0.pros){L.push({t:`روکش: ${fa(q)}×${fa(num(r.s.crw.price))}`,c:'#444',s:16});L.push({t:`= ${fa(rt0.pros)}`,c:'#444',s:16})}if(x.prosJaw&&chipSel(s)&&num(s.price))L.push({t:`پروتز: ${fa(chipSel(s))} فک × ${fa(num(s.price))}`,c:'#444',s:17});if(q)L.push({t:`${fa(q)} ${x.price==='implantBrand'?'پایه':'واحد'}`,c:'#444',s:17});BRANDS.forEach(b=>{if(t[b.k])L.push({t:`${b.n}: ${fa(t[b.k])}`,b:b.k===r.brand,s:b.k===r.brand?19:17,c:b.k===r.brand?INK:'#555'})})}
   return L}
 
-function sectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
+
+function sectionRow__0(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
   if(x.n){const n=x.n,jl=60,gap=12;const cw=Math.min(40,Math.floor((C.midW-2*pad-2*jl-gap)/(2*n))),ch=36;
     const gridW=cw*2*n+gap,gx=C.midL+(C.midW-gridW)/2;
     ['U','L'].forEach((j,ri)=>{const yo=ri*(ch+8);draws.push((cx,top)=>{const y=top+pad+yo;
@@ -88,6 +89,7 @@ function sectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];le
     const py=top+h/2-ph/2;if(pl.length)pl.forEach((p,i)=>T(cx,p.t,C.priceR-pad,py+14+i*28,{s:p.s||20,w:p.b?800:400,c:p.c||INK}));
     else T(cx,'—',C.L+C.priceW/2,top+h/2,{s:20,c:'#bbb',a:'center'})}}}
 
+
 /* perf2: PDF logo = login logo */const LOGO=new Image();LOGO.src=(document.querySelector('img.hero-logo')||{}).src||'';const logoReady=LOGO.decode?LOGO.decode().catch(()=>{}):Promise.resolve();
 function drawLogo(cx,x,y,h){if(!LOGO.naturalWidth)return 0;const w=h*LOGO.naturalWidth/LOGO.naturalHeight;cx.drawImage(LOGO,x,y,w,h);return w}
 function headerBlock(r,meta){return {h:340,draw(cx,top){
@@ -107,6 +109,7 @@ function totalsBlock__0(r,title){const T0=totals(r),eb=effBrand(r),rows=needBran
     rows.forEach((x,i)=>{const y=y0+rh*(i+1),on=x.b.k===r.brand;if(on)box(cx,C.L,y,C.R-C.L,rh,FAINT);
       T(cx,x.b.n+(on?'  (انتخاب بیمار)':''),cols[0]-14,y+rh/2,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>T(cx,fa(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
     box(cx,C.L,y0,C.R-C.L,rh*(rows.length+1),null,RULE,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
+
 /* totalsBlock layer 1 (was app/scripts/finance/patient-pdf-tables.js) */
 function totalsBlock__1(r,title){const b0=totalsBlock__0.apply(this,arguments);if(!b0||!b0.h)return b0;try{const T0=totals(r),p=r.pay||{},nb=needBrand(r),eb=effBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?num(p.n1):1,n3=num(p.n3)||1;
   const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* td2 #3: only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
@@ -115,24 +118,30 @@ function totalsBlock__1(r,title){const b0=totalsBlock__0.apply(this,arguments);i
   if(!P)return t1;const S0=T0.surg[eb]||0;
   const t2=pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[fa(P),fa(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,fracP(r),n3,'',1)]}],[300,300],null);
   return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}catch(e){return totalsBlock__0.apply(this,arguments)}}
+
 /* totalsBlock layer 2 (was app/scripts/consultant/plan-form-prep.js) */
 function totalsBlock(r) { const b = totalsBlock__1.apply(this, arguments); try { if (b && totals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); T(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', C.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b }
+
 function payBlock__0(r){const pt=payText(r),bn=(BRANDS.find(b=>b.k===r.brand)||{n:''}).n,L=[];
   if(pt.surg)L.push(`پارت جراحی${bn&&needBrand(r)?' ('+bn+')':''}: ${pt.surg}`);if(pt.pros)L.push(`پارت پروتز: ${pt.pros}`);if(!L.length)L.push('—');
   if(needBrand(r))L.push(`برای سایر برندها هم پیش‌پرداخت: ${fa(pctS(r))}٪ پارت جراحی + ${fa(pctP(r))}٪ پارت پروتز (ستون آخر جدول).`);
   {const d=payBlockDates(r);if(d)L.push(d)}
   return textBlock('شرایط پرداخت',L)}
+
 /* payBlock layer 1 (was app/scripts/plan/consultant-discount-guide.js) */
 function payBlock__1(r){const b=payBlock__0.apply(this,arguments);try{const T=totals(r),L=[];if(T.sgd)L.push(`گاید جراحی: ${PK1_J[T.sgd.j]} — ${fa(T.sgd.n)} × ${fa(T.sgd.a)} = ${fa(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
   if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`);
   if(!L.length)return b;const e=textBlock('',L);return {h:b.h+e.h,keep:b.keep,draw(cx,top){b.draw(cx,top);e.draw(cx,top+b.h)}}}catch(e){return b}}
+
 /* payBlock layer 2 (was app/scripts/finance/patient-pdf-tables.js) */
 function payBlock__2(r){const b0=payBlock__1.apply(this,arguments);if(!b0||!b0.h)return b0;const L=[];try{if(needBrand(r))L.push(`برای سایر برندها هم پیش‌پرداخت: ${fa(pctS(r))}٪ پارت جراحی + ${fa(pctP(r))}٪ پارت پروتز (ستون پرداخت نقدی).`);{const d=payBlockDates(r);if(d)L.push(d)}
   const T=totals(r);if(T.sgd)L.push(`گاید جراحی: ${PK1_J[T.sgd.j]} — ${fa(T.sgd.n)} × ${fa(T.sgd.a)} = ${fa(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
   if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
+
 /* payBlock layer 3 (was app/scripts/finance/agreed-cash-percent-option.js) */
 function payBlock(r){if(!(r&&pl10O3(r)))return payBlock__2.apply(this,arguments);const _tb=textBlock;textBlock=function(t,L){try{if(Array.isArray(L))L=L.map(l=>typeof l==='string'&&/^برای سایر برندها هم پیش‌پرداخت/.test(l)?`برای سایر برندها هم: ${fa(pl10Pct(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:l)}catch(e){}return _tb.call(this,t,L)};try{return payBlock__2.apply(this,arguments)}finally{textBlock=_tb}}
+
 function medBlock(r){const c=mctx(),L=medList(r.med),pad=14,maxW=C.R-C.L-2*pad,lines=[];
   (L.length?L:['مورد خاصی گزارش نشده است.']).forEach(t=>wrap(c,'• '+t,maxW,{s:19,w:L.length?700:400}).forEach(x=>lines.push(x)));
   const h=46+lines.length*30+pad;
@@ -149,9 +158,11 @@ function wrappedTextBlock(title,ws,o){const th=title?40:8;
     cut(room){const n=Math.floor((room-th-10)/30);if(n<2||n>ws.length-2)return null;return [wrappedTextBlock(title,ws.slice(0,n),o),wrappedTextBlock('',ws.slice(n),o)]}}}
 function signBlock(sig,fp){if(fp&&fp.img)return signBlockFp(sig,fp);return {h:150,draw(cx,top){const w=(C.R-C.L-30)/2;[['امضای بیمار',C.R],['مهر و امضای کلینیک',C.R-w-30]].forEach(([t,xr],i)=>{box(cx,xr-w,top+20,w,110,null,'#999',1.2);T(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
 function consentSign__0(r,sig,meta,fp){const o=consentSign0(r,sig,meta);return fp&&fp.img?consentSignFp(o,fp):o}
+
 /* consentSign layer 1 (was app/scripts/finance/treatment-flow-exceptions.js) */
 function consentSign(r, sig, meta) { const o = consentSign__0.apply(this, arguments); const g = r && r.h && r.h.guard; if (!g || !g.name) return o;
   return { h: o.h + 34, draw(cx, top) { T(cx, 'امضاکننده: ولی / قیم بیمار — ' + g.name + (g.rel ? ' (' + g.rel + ')' : ''), C.R, top + 24, { s: 19, w: 700 }); o.draw(cx, top + 34) } } }
+
 function consentSign0(r,sig,meta){return {h:200,draw(cx,top){T(cx,'نام و نام خانوادگی بیمار: '+(r.h.name||''),C.R,top+30,{s:20,w:700});T(cx,'تاریخ: '+(meta.jalali||''),C.L+200,top+30,{s:20,w:700,a:'left'});const w=420;box(cx,C.R-w,top+56,w,130,null,'#999',1.2);T(cx,'امضای بیمار',C.R-14,top+78,{s:18,c:'#555'});if(sig){const ih=96,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,C.R-w+14,top+86,iw,iw*sig.height/sig.width)}}}}
 /* sig1: with a fingerprint (r.fprint) the patient's box gets it next to the signature, labelled «اثر انگشت» (aspect kept); without one the two blocks above are unchanged */
 function fpFit(im,mh,mw){let h=mh,w=h*im.width/im.height;if(w>mw){w=mw;h=w*im.height/im.width}return {w,h}}
@@ -163,4 +174,3 @@ function signBlockFp(sig,fp){const bh=170;return {h:210,draw(cx,top){const w=(C.
   if(sig){const ih=110,iw=Math.min((C.R-14)-(sx+14),ih*sig.width/sig.height);cx.drawImage(sig,sx+14,top+56,iw,iw*sig.height/sig.width)}}}}
 function consentSignFp(o,fp){return {h:o.h,draw(cx,top){o.draw(cx,top);const im=fp.img,z=fpFit(im,88,140),lb='اثر انگشت'+(fp.f?' ('+fp.f+')':''),bw=Math.max(z.w,measurePdfTextWidth(cx,lb,{s:16}))+28,xr=C.R-420-16;
   box(cx,xr-bw,top+56,bw,130,null,'#999',1.2);T(cx,lb,xr-14,top+78,{s:16,c:'#555'});const x=xr-bw/2-z.w/2,y=top+92+(88-z.h)/2;cx.drawImage(im,x,y,z.w,z.h);box(cx,x,y,z.w,z.h,null,'#d6d6d6',1)}}}
-

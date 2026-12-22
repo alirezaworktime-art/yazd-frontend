@@ -20,7 +20,7 @@ function workOrderOptionHtml(g,v){const on=(LO.h9[g]||[]).includes(v);return `<b
 /* workOrderFieldHtml: hani (text input) + h9b (doctor / brand / assistant / shade are picked from lists, except in the lab) */
 function workOrderFieldHtml(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||ROLE==='lab')return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(LO.h9[k]||'')}"${o||''}></label>`;const v=LO.h9[k]||'',L=workOrderFieldOptions(k);if(v&&!L.includes(v))L.unshift(v);
   return `<label class="h9f"><span>${l}</span><select data-h9f="${k}"${k==='shade'?' class="ltr"':''}><option value="">—</option>${L.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
-function workOrderSheetHtml(j){const H=initWorkOrder(j);
+function workOrderSheetHtml__0(j){const H=initWorkOrder(j);
   return `<div class="h9sheet"><div class="h9hd"><div class="h9no">شماره: <b>—</b><small>(بعد از ارسال، شماره‌ی لابراتوار)</small></div><div class="h9tt">لابراتوار تخصصی حانی</div></div>
     <div class="h9grid">${workOrderFieldHtml('doc','نام پزشک :',' list="h9Docs"')}${workOrderFieldHtml('brand','برند :')}${workOrderFieldHtml('asst','نام دستیار :',' list="h9Assts"')}${workOrderFieldHtml('name','نام بیمار:')}${workOrderFieldHtml('file','شماره پرونده :')}${workOrderFieldHtml('day','تاریخ :',' inputmode="numeric"')}${workOrderFieldHtml('shade','رنگ کار :',' class="ltr" list="h9Shades"')}${workOrderFieldHtml('age','سن بیمار :',' inputmode="numeric"')}</div>
     <datalist id="h9Docs">${clinicalNames(docList().concat([SURGEON()])).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Assts">${SURG_ASSTS().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Shades">${(PR2.SHADES||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -33,11 +33,13 @@ function workOrderSheetHtml(j){const H=initWorkOrder(j);
     <div class="h9sch"><span>تحویل از لابراتوار:</span><input id="lo_due" inputmode="numeric" value="${esc(jDay(LO.due))}"><small class="dhint" id="lo_dueH">${esc(dayHint(LO.due))}</small>
       <span>ساخت برای:</span>${Object.keys(LFOR).map(k=>`<button type="button" class="chip" data-lofor="${k}" aria-pressed="${LO.for===k}">${LFOR[k]}</button>`).join('')}
       <span>روش قالب‌گیری:</span>${Object.keys(PR2.METH||{}).map(k=>`<button type="button" class="chip" data-lometh="${k}" aria-pressed="${LO.meth===k}">${PR2.METH[k]}</button>`).join('')}</div></div>`}
+
 /* the whole order form = the sheet + scans (drop zone) + the existing message / buttons */
-(function(){const _f=loForm;loForm=function(j){const base=_f.apply(this,arguments);if(!LO)return base;
+function loForm__3(j){const base=loForm__2.apply(this,arguments);if(!LO)return base;
   const i=base.indexOf('<div class="grp l3files">');const tail=i>=0?base.slice(i):base.slice(base.indexOf('<div class="msg" id="loMsg"></div>'));
   const drop=`<div class="h9drop" id="h9Drop" role="button" tabindex="0" aria-label="انتخاب فایل اسکن یا عکس" data-l8d="1"><b>بارگذاری فایل اسکن / عکس</b><span>برای انتخاب فایل اینجا بزنید، یا فایل را بکشید و اینجا رها کنید</span></div>`;
-  return `<div class="payform h9form">${workOrderSheetHtml(j)}${drop}${tail.replace('<span>فایل اسکن و عکس (اختیاری) — STL، PLY، OBJ، ZIP، عکس، PDF</span>','<span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span>')}`}})();
+  return `<div class="payform h9form">${workOrderSheetHtml(j)}${drop}${tail.replace('<span>فایل اسکن و عکس (اختیاری) — STL، PLY، OBJ، ZIP، عکس، PDF</span>','<span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span>')}`}
+
 /* sheet → order fields the lab system already understands */
 /* applyWorkOrderTeeth: base + voice (voice notes in the note) + lab6 (brand per tooth, typed text) */
 function applyWorkOrderTeeth(){const H=LO&&LO.h9;if(!H)return;const base=H.base.filter(isTooth),pon=H.pon.filter(isTooth),all=[...new Set(base.concat(pon))];
@@ -89,15 +91,18 @@ async function drawWorkOrderSheetImage(){const H=LO.h9,W=1240,Hh=1754,c=document
   L.forEach(([k,s],i)=>{x.font=`${k==='b'?800:400} 28px ${F}`;x.fillStyle=k==='b'?'#111':'#0b3b8c';x.fillText(s,W-70,im.height+50+i*44)});
   return await new Promise(res=>c.toBlob(b=>res(new File([b],f.name,{type:'image/png'})),'image/png'))}catch(e){return f}}
 /* send: map → order (existing flow) → the sheet image as an order file */
-(function(){const _s=loSend;loSend=async function(t){try{loRead();await syncWorkOrderToothMap()}catch(e){const m=$('loMsg');if(m){m.className='msg err';m.textContent=e.message}return}
-  if(LO&&LO.h9){try{const f=await drawWorkOrderSheetImage();if(!LOF.some(x=>x.name===f.name))LOF.unshift(f)}catch(e){}}return _s.apply(this,arguments)}})();
+async function loSend__3(t){try{loRead();await syncWorkOrderToothMap()}catch(e){const m=$('loMsg');if(m){m.className='msg err';m.textContent=e.message}return}
+  if(LO&&LO.h9){try{const f=await drawWorkOrderSheetImage();if(!LOF.some(x=>x.name===f.name))LOF.unshift(f)}catch(e){}}return loSend__2.apply(this,arguments)}
+
 const H9NEED='روی چارت «پایه» دندان‌های پایه را بزنید.';
-(function(){const _s=loSend;loSend=async function(t){if(LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('loMsg');if(m){m.className='msg err';m.textContent=H9NEED}return}}return _s.apply(this,arguments)}})();
+async function loSend__4(t){if(LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('loMsg');if(m){m.className='msg err';m.textContent=H9NEED}return}}return loSend__3.apply(this,arguments)}
+
 /* submitProsthesisSession with a lab order and the sheet (two former layers of this file, in their old order):
    (1) the base teeth must be marked (H9NEED); (2) map → then the sheet image becomes the first order file */
-(function(){const _s=submitProsthesisSession;submitProsthesisSession=async function(withLab,b){if(withLab&&LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=H9NEED;m.scrollIntoView({block:'center'})}return}}
+async function submitProsthesisSession__1(withLab,b){if(withLab&&LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=H9NEED;m.scrollIntoView({block:'center'})}return}}
   if(withLab&&LO&&LO.h9){try{loRead();await syncWorkOrderToothMap()}catch(e){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=e.message}return}
-  try{const f=await drawWorkOrderSheetImage();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}}return _s.apply(this,arguments)}})();
+  try{const f=await drawWorkOrderSheetImage();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}}return submitProsthesisSession__0.apply(this,arguments)}
+
 var H9SKIP=0;/* read by openPmap (prosthesis/pros2-prosthesis-day-doctor-abutment.js) */
 /* sheet clicks */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!LO||!LO.h9)return;e.stopPropagation();readWorkOrderFields();const H=LO.h9;
@@ -137,4 +142,3 @@ function buildWorkOrderSummary(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},se
   const kv=[['نام بیمار',h.name||'—'],['پزشک جراح',surgeons.join('، ')||(h.pOnly?'جای دیگر':'—')],['تاریخ جراحی',days.join('، ')||(h.pOnly?'جای دیگر':'—')],['برند ایمپلنت',br.join('، ')||(h.pOnly?'ایمپلنت در جای دیگر':'—')]];
   return `<section class="l4info h9sum"><div class="l2info">${kv.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="meta"><b>سابقه‌ی پزشکی:</b> ${ms?`<span class="late">${esc(ms)}</span>`:'مورد خاصی ثبت نشده'}</div></section>`}
-

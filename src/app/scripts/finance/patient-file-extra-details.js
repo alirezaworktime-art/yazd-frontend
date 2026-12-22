@@ -26,7 +26,8 @@ async function loadPatientExtraDetails(id, force) { if (!force && M54.c[id]) ret
 function m54Card() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) return; const D = M54.c[PF.id]; const old = $('m54Card'); if (old) old.remove(); if (!D) return;
   const c = D.c; if (!c && !m54Can()) return;
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r } }
+function renderFile__19() { const r = renderFile__18.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r }
+
 
 /* audit2 #10: before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
 const m54T = n => fa(n) + ' تومان';
@@ -59,19 +60,22 @@ function mountExtraDetailsButtonsBase() { try { const rs = $('rcSend'); if (rs &
   const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
 /* mountExtraDetailsButtons layer 1 (was core/m54c-extra-fields-m54a-not.js) */
 function mountExtraDetailsButtons() {if(!__fl_m54Mounts_1)return mountExtraDetailsButtonsBase.apply(this,arguments); try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
-/* the m54a mountExtraDetailsButtons (core/m54c redeclares it in a later script): the one this load-time call ran before */{ const m = mountExtraDetailsButtonsBase; __onReady(()=>{m();}); } { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); mountExtraDetailsButtons(); return r } }
-{ const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
-  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r } }
+/* the m54a mountExtraDetailsButtons (core/m54c redeclares it in a later script): the one this load-time call ran before */{ const m = mountExtraDetailsButtonsBase; __onReady(()=>{m();}); }
+function applyRole__2() { const r = applyRole__1.apply(this, arguments); mountExtraDetailsButtons(); return r }
+
+function openSurg__12() { const r = openSurg__11.apply(this, arguments); try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
+  setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await loadPatientExtraDetails(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r }
+
 /* api: extras after queueAdd / surgSave; result of a follow-up call */
 function askFollowUpCallResult(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];
   const s = fxSheet('m54AskSh', `<h3>نتیجه‌ی ${esc((TLBL[tk.kind] || [''])[0])} · ${esc(tk.name || '')}</h3><div class="chips" id="m54AskC">${O.map(o => `<button type="button" class="chip" data-m54r="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><label class="f" style="margin-top:8px">توضیح<input id="m54AskN" maxlength="200"></label><div class="msg" id="m54AskM"></div><div class="btns"><button type="button" class="btn" id="m54AskOk">ثبت</button><button type="button" class="btn ghost" id="m54AskNo">انصراف</button></div>`);
   s.onclick = ev => { const c = ev.target.closest('[data-m54r]'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); return } if (ev.target.closest('#m54AskNo')) { s.hidden = true; res(null); return }
     if (ev.target.closest('#m54AskOk')) { const R = [...s.querySelectorAll('[data-m54r][aria-pressed="true"]')].map(x => x.dataset.m54r), n = $('m54AskN').value.trim(); if (!R.length) { const m = $('m54AskM'); m.className = 'msg err'; m.textContent = 'نتیجه را انتخاب کنید.'; return } s.hidden = true; res('نتیجه: ' + R.join('، ') + (n ? ' — ' + n : '')) } } }) }
-{ const _a = api; api = async function (action, payload, opt) {
+async function api__49(action, payload, opt) {
   if (action === 'taskDone' && payload && payload.id && !payload.undo && !payload.note && !payload.how && typeof TASKS !== 'undefined') { const tk = (TASKS || []).find(x => x.id === payload.id); if (tk && !tk.done && ['numb', 'week', 'pweek'].includes(tk.kind)) { const n = await askFollowUpCallResult(tk); if (!n) throw new Error('ثبت نشد؛ نتیجه‌ی تماس انتخاب نشد.'); payload = Object.assign({}, payload, { note: n }) } }
-  const r = await _a.call(this, action, payload, opt);
+  const r = await api__48.call(this, action, payload, opt);
   /* audit2 #26: the server opened this closed file again (new appointment, referral, lab order, prosthesis session, problem or task) */
   try { if (r && r.m54re) { const D = M54.c[r.m54re]; if (D) D.c = null; if (PF && PF.id === r.m54re) m54Card() } } catch (e) { }
-  try { if (action === 'queueAdd' && M54.pend && payload && payload.id && r && r.ok !== false) { const x = M54.pend; M54.pend = null; const b = $('m54Rc'); if (b) b.textContent = 'مشخصات تکمیلی…'; _a('m54Pat', { id: payload.id, op: 'set', x, by: (($('rc_asst') || {}).value || '') }).catch(e2 => toast('مشخصات تکمیلی ذخیره نشد: ' + e2.message, 1)) }
-    if (action === 'surgSave' && M54.sx && payload && payload.id === M54.sx.id && r && r.ok !== false && r.n) { const x = M54.sx.x; M54.sx = null; _a('m54Surg', { id: payload.id, n: r.n, x, by: (payload.session || {}).by || '' }).catch(e2 => toast('ثبت تکمیلی جراحی ذخیره نشد: ' + e2.message, 1)) } } catch (e) { }
-  return r } }
+  try { if (action === 'queueAdd' && M54.pend && payload && payload.id && r && r.ok !== false) { const x = M54.pend; M54.pend = null; const b = $('m54Rc'); if (b) b.textContent = 'مشخصات تکمیلی…'; api__48('m54Pat', { id: payload.id, op: 'set', x, by: (($('rc_asst') || {}).value || '') }).catch(e2 => toast('مشخصات تکمیلی ذخیره نشد: ' + e2.message, 1)) }
+    if (action === 'surgSave' && M54.sx && payload && payload.id === M54.sx.id && r && r.ok !== false && r.n) { const x = M54.sx.x; M54.sx = null; api__48('m54Surg', { id: payload.id, n: r.n, x, by: (payload.session || {}).by || '' }).catch(e2 => toast('ثبت تکمیلی جراحی ذخیره نشد: ' + e2.message, 1)) } } catch (e) { }
+  return r }

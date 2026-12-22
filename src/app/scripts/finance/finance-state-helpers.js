@@ -25,4 +25,3 @@ const SRCL={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پر
 async function finCat(force){if(!FIN.cat||force){FIN.cat=await api('finCatalog')}return FIN.cat}
 async function finPlans(){if(!FIN.pl){const j=await api('list');FIN.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}return FIN.pl}
 function finMsg(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
-

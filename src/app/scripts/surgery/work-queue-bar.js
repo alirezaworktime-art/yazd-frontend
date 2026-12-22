@@ -84,4 +84,3 @@ function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id=
 /* the tile head text for the home tile */
 TILE_HD.staff.q='';
 setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);
-

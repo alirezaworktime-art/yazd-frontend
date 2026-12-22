@@ -857,9 +857,6 @@
    "file": "app/scripts/lab/lab-definitions-editor.js"
   },
   {
-   "file": "app/scripts/core/boot.js"
-  },
-  {
    "raw": "</script>\n<script>"
   },
   {
@@ -1638,6 +1635,12 @@
   },
   {
    "file": "app/scripts/reception/reception-edit-patient-info.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/boot.js"
   },
   {
    "raw": "</script>\n<script>"

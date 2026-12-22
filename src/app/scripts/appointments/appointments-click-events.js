@@ -94,4 +94,3 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   $('set_labpwN').textContent=SET.labPwSet?'رمز لابراتوار تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای لابراتوار تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).';
   $('sSheet').dataset.mgr=(SET.mgrAny||SET.mgrPwSet)?'1':''; /* stgpw: fix7a.css */
   $('set_mgrpwN').textContent=SET.mgrPwSet?'رمز مدیر تعیین شده است؛ برای عوض کردن رمز تازه بنویسید.':'هنوز رمزی برای مدیر تعیین نشده (حداقل ۴ حرف، متفاوت با رمزهای دیگر).'});
-

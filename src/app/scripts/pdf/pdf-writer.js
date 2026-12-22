@@ -54,4 +54,3 @@ async function buildPDF(r,meta){
   const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
   const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesB64(bytes);
   return {blob,b64,previews:urls}}finally{window.M48PB=null}}finally{window.M57PB=null}}
-

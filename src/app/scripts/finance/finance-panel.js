@@ -324,4 +324,3 @@ async function fseSave(kind,id){const v=k=>($(k)||{}).value,ck=k=>!!($(k)&&$(k).
   if(kind==='emp')x={id,name:v('se_name'),uid:v('se_uid'),base:mv('se_base'),allow:mv('se_allow'),hourly:mv('se_hourly'),insured:ck('se_ins'),active:ck('se_act')};
   if(kind==='acc')x={code:toEn(v('se_code')||id),parent:v('se_par'),name:v('se_name'),active:ck('se_act')};
   try{await api('finCatSave',{t:kind,x});$('fsSheet').hidden=true;toast('ذخیره شد.');await finCat(true);finRender()}catch(e){$('seMsg').className='msg err';$('seMsg').textContent=e.message}}
-

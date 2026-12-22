@@ -21,7 +21,7 @@ let NT2 = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt2to]'); if (!t || !NT2) return; e.preventDefault(); e.stopPropagation(); const k = t.dataset.nt2to; NT2.to = NT2.to.includes(k) ? NT2.to.filter(x => x !== k) : NT2.to.concat(k); t.setAttribute('aria-pressed', String(NT2.to.includes(k))) }, true);});
 /* api (nt2, two layers in one; each acts on its own action only): fxNote add / edit carries the writer and the recipients (the writer is required);
    fxArc of a paper file: every note needs a valid date (not after today) and a writer */
-{ const _a = api; api = function (action, payload) {
+function api__23(action, payload) {
   if (action === 'fxNote' && payload && (payload.op === 'add' || payload.op === 'edit')) { const b = $('nt2By'); payload.author = b ? b.value.trim() : (payload.author || ''); payload.to = NT2 ? NT2.to.slice() : (payload.to || []);
     if (!payload.author) { if (b) b.focus(); return Promise.reject(new Error('نویسنده‌ی توضیح را بنویسید.')) } }
   if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6 && A6.msgs) {
@@ -29,4 +29,4 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
     if (i >= 0) { const m = A6.msgs[i], q = !m.day || m.day > tDay() ? `[data-a10d="${i}"]` : `[data-a10b="${i}"]`, n = document.querySelector(q); if (n) { n.scrollIntoView({ block: 'center' }); try { n.focus() } catch (e) { } }
       return Promise.reject(new Error(!m.day ? 'تاریخ توضیح را درست بنویسید (مثل ' + jDay(tDay()) + ').' : m.day > tDay() ? 'تاریخ توضیح نمی‌تواند بعد از امروز باشد.' : 'نویسنده‌ی توضیح را بنویسید.')) }
   }
-  return _a.apply(this, arguments) } }
+  return api__22.apply(this, arguments) }

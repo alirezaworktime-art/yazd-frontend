@@ -18,4 +18,3 @@ async function printLabOrder(lid){try{const J=await labOrderPrintData(lid),o=J.o
       <tr><th>طراح</th><td colspan="3">${esc(d.designer&&d.designer.name||'—')}</td></tr>
       ${d.note?`<tr><th>توضیحات</th><td colspan="3" style="white-space:pre-wrap">${esc(d.note)}</td></tr>`:''}${d.redoNote?`<tr><th>اصلاح</th><td colspan="3">${esc(d.redoNote)}</td></tr>`:''}</table>
     ${S.length?`<h3 style="font-size:13px;margin:10px 0 4px">مراحل</h3><table><tr><th>#</th><th>مرحله</th><th>کارمند</th><th>تاریخ</th><th>امضا</th></tr>${S.map(s=>`<tr><td>${fa(s.idx+1)}</td><td>${esc(s.dname)}</td><td>${esc(s.done_name||s.acc_name||'')}</td><td>${s.done_at?esc(jd(s.done_at)):''}</td><td style="width:22mm"></td></tr>`).join('')}</table>`:''}</body></html>`)}catch(e){alertMsg(e.message)}}
-

@@ -1,8 +1,10 @@
 /* ---------- serialization (db stores selections as arrays) ---------- */
 const onKeys=m=>Object.keys(m||{}).filter(k=>m[k]);
 function secDoc__0(S){const s={};SECTIONS.forEach(x=>{const v=S[x.id];s[x.id]={lock:1,lock2:1,sp:(v.sp||[]).filter(r=>r&&(r.k||r.b||r.d||r.l)).map(r=>({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''})),sel:onKeys(v.sel),text:v.text,price:v.price,bp:{...v.bp},cnt:v.cnt,jc:{...v.jc},ip:{...v.ip},isel:onKeys(v.isel),icnt:{...v.icnt}}});return s}
+
 /* secDoc layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function secDoc(S) { const o = secDoc__0.apply(this, arguments); try { const g = S && td2Gt(S.gbr); if (g && o.gbr && td2Cl(g.n) + td2Cl(g.s) > 0) o.gbr.gt = td2Copy(g) } catch (e) { } return o }
+
 const asArr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?onKeys(a):[]);
 var __fl_secFrom_1=false,__fl_secFrom_2=false,__fl_secFrom_3=false,__fl_secFrom_4=false;
 function secFrom__0(d){const S=blankSections();SECTIONS.forEach(x=>{let v=(d||{})[x.id];if(!v||typeof v!=='object')return;v=Object.assign({},v,{sel:asArr(v.sel),isel:asArr(v.isel)});const t=S[x.id];
@@ -19,14 +21,19 @@ function secFrom__0(d){const S=blankSections();SECTIONS.forEach(x=>{let v=(d||{}
   if(x.cnt&&!x.both)t.cnt='';
   if(x.cnt)['U','L'].forEach(j=>{if(num(t.jc[j])){if(x.cnt==='jaws'&&!v.lock)t.jc[j]=String(Math.min(x.jmax,num(t.jc[j])+teethSel(t,j)));clrJ(j)}});
   if(x.excl)Object.keys(x.excl).forEach(k=>{if(t.isel[k]&&t.isel[x.excl[k]]&&k[0]==='c')t.isel[k]=false})});return S}
+
 /* secFrom layer 1 (was plan/m43a-implant-row-priced-their.js) */
 function secFrom__1(d){if(!__fl_secFrom_1)return secFrom__0.apply(this,arguments);const S=secFrom__0.apply(this,arguments);try{S.imp.ip.m43=(d&&d.imp&&d.imp.ip&&d.imp.ip.m43)?'1':''}catch(e){}return S}
+
 /* secFrom layer 2 (was prosthesis/m43d-temporary-prosthesis-pmma-chosen.js) */
 function secFrom__2(d){if(!__fl_secFrom_2)return secFrom__1.apply(this,arguments);const S=secFrom__1.apply(this,arguments);try{const v=d&&d.tmp;if(v&&typeof v==='object'&&!(v.ip&&v.ip.m43d)){S.tmp.ip.m43d='';S.tmp.ip.es='';S.tmp.ip.dn=''}}catch(e){}return S}
+
 /* secFrom layer 3 (was plan/m55a-implant-row-plan-form.js) */
 function secFrom__3(d) {if(!__fl_secFrom_3)return secFrom__2.apply(this,arguments); const S = secFrom__2.apply(this, arguments); try { const ip = (d && d.imp && d.imp.ip) || {}; ['z', 'n', 't'].forEach(k => { if (ip['sp' + k] !== undefined && ip['sp' + k] !== '') S.imp.ip['sp' + k] = fmtInput(ip['sp' + k]) }) } catch (e) { } return S }
+
 /* secFrom layer 4 (was surgery/td2-gbr.js) */
 function secFrom(d) {if(!__fl_secFrom_4)return secFrom__3.apply(this,arguments); const S = secFrom__3.apply(this, arguments); try { const g = d && d.gbr && td2Gt(d.gbr); if (g && S.gbr) S.gbr.gt = td2Copy(g) } catch (e) { } return S }
+
 /* toDoc layers: base + fx3 (price quote) + fix6b (version _v, surgery difference sgDiff) + q7 (archived plans «طرح‌های دیگر» in alts) */
 function toDoc(r){const o={h:{...r.h},med:medNorm(r.med),s:secDoc(r.s),s2:r.alt.mode==='full'&&r.sx&&r.sx[0]?secDoc(r.sx[0]):null,sx:r.alt.mode==='full'&&r.sx?r.sx.map(secDoc):[],alt:{...r.alt},brand:r.brand,pay:{...r.pay},status:r.status==='new'?'draft':r.status};
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});
@@ -36,12 +43,13 @@ function toDoc(r){const o={h:{...r.h},med:medNorm(r.med),s:secDoc(r.s),s2:r.alt.
   return o}
 /* fromDoc layers merged here: base + fx3 (price quote) + fix6b (version _v). Later wrappers stay where they are (pl11, q7, m43a, m43d):
    boot (processOutbox → api('confirm') → fx3) can call fromDoc while the page loads, before those later scripts have run. */
-function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=medNorm(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
+function fromDoc__0(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=medNorm(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
   r.s=secFrom(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(secFrom):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   if(d&&d.quote)r.quote=d.quote;
   if(d&&typeof d._v==='string')r._v=d._v;
   return r}
+
 /* local safety copy of the open patient (survives reloads, flaky internet, re-opening) */
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2));
 const LD='implantDraft:';
@@ -70,4 +78,3 @@ async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString
   r.id=j.id;dirty=false;ldDel(r.id);const q=QITEMS.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}
   try{if(j&&typeof j.ver==='string'){r._v=j.ver;const q=QITEMS.find(v=>v.id===r.id);if(q&&q.data)q.data._v=j.ver}}catch(e){}
   return j}
-

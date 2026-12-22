@@ -39,19 +39,25 @@ function mrFiltHTML__0(d){const f=MRS.f,p=MRS.p,H=[];
   d.p.forEach(k=>{const L=MRG[k];S.push(`<label class="f">${MRPL[k]}<select id="mrp_${k}">${L.map(([v,l])=>`<option value="${v}"${(p[k]||L[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></label>`)});
   return H.join('')+(S.length?`<div class="fields i2flt">${S.join('')}</div>`:'')+`<datalist id="mrdlDoc">${(MRS.docs||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<div class="btns i2go"><button class="btn" type="button" id="mrGo">نمایش گزارش</button><span class="i2x"><button type="button" class="btn ghost sm" data-mrx="x">⬇ اکسل</button><button type="button" class="btn ghost sm" data-mrx="pdf">📄 PDF</button><button type="button" class="btn ghost sm" data-mrx="p">🖨 چاپ</button></span></div>`}
+
 /* mrFiltHTML layer 1 (was plan/cl15-booking-reports.js) */
 function mrFiltHTML(d) {if(!__fl_mrFiltHTML_1)return mrFiltHTML__0.apply(this,arguments); let h = mrFiltHTML__0.apply(this, arguments); if (d && d.rg === 'm') { const v = MRS.mo || cl15MoNow();
   h = `<div class="i2dates"><label class="f">ماه<select id="mrMo">${bookingReportMonthOptions().map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(i2MonL(k))}</option>`).join('')}</select></label></div>` + h } return h }
+
 function mrFiltRead__0(){const d=MRD[MRS.rep],g=id=>{const e=$(id);return e?String(e.value).trim():undefined};['doc','brand'].forEach(k=>{const v=g('mrf_'+k);if(v!==undefined)MRS.f[k]=v});
   d.p.forEach(k=>{const v=g('mrp_'+k);if(v!==undefined)MRS.p[k]=v});
   if($('mrTo')&&$('mrFrom')){const t=parseJ($('mrTo').value),fr=parseJ($('mrFrom').value);if(!t||!fr)return 'تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).';if(fr>t)return 'تاریخ «از» بعد از «تا» است.';MRS.per={from:fr,to:t}}return ''}
+
 /* mrFiltRead layer 1 (was app/scripts/plan/booking-reports.js) */
 function mrFiltRead() { const e = mrFiltRead__0.apply(this, arguments); try { const d = MRD[MRS.rep]; if (d && d.rg === 'm') { const s = $('mrMo'), v = (s && s.value) || MRS.mo || cl15MoNow(); MRS.mo = v; const [y, m] = v.split('-').map(Number), R = jmRange(y, m); MRS.per = { from: R.from, to: R.to } } } catch (x) { } return e }
+
 function mrFiltSum(){const d=MRD[MRS.rep],f=MRS.f,L=[];if(d.f.includes('doc')&&f.doc)L.push('پزشک: '+f.doc);if(d.f.includes('brand')&&f.brand)L.push('برند طرح: '+MRBR[f.brand]);
   d.p.forEach(k=>{const v=MRS.p[k]||MRG[k][0][0],x=MRG[k].find(z=>z[0]===v);if(x)L.push('تفکیک: '+x[1])});return L.join(' · ')||'بدون فیلتر'}
 function mrRangeTxt__0(j){const d=MRD[MRS.rep];if(d.rg==='none')return 'وضعیت امروز '+jDay(tDay());return 'از '+jDay(j?j.from:MRS.per.from)+' تا '+jDay(j?j.to:MRS.per.to)}
+
 /* mrRangeTxt layer 1 (was app/scripts/plan/booking-reports.js) */
 function mrRangeTxt(j) { const d = MRD[MRS.rep]; if (d && d.rg === 'm') return 'ماه ' + i2MonL(MRS.mo || cl15MoNow()); return mrRangeTxt__0.apply(this, arguments) }
+
 var __fl_mrRender_1=false;
 function mrRender__0(){const B=$('mrBody');if(!B)return;if(!MRS.per){MRS.per=i2Range('m');MRS.pk='m'}const d=MRD[MRS.rep],has=MRS.res&&MRS.res.kind===d.k;
   B.innerHTML=`<div class="i2rep mrrep"><aside class="i2nav">${MRR.map(([g,L])=>`<div class="i2grp"><b>${esc(g)}</b>${L.map(([k,t])=>`<button type="button" class="i2card" data-mrrep="${k}" aria-current="${k===MRS.rep}">${esc(t)}</button>`).join('')}</div>`).join('')}</aside>
@@ -59,8 +65,10 @@ function mrRender__0(){const B=$('mrBody');if(!B)return;if(!MRS.per){MRS.per=i2R
     <div class="i2hd"><h3>${esc(d.t)}</h3><small class="note" id="mrRng">${esc(mrRangeTxt(has?MRS.res:null))}</small></div><div class="i2bar mrbar">${mrFiltHTML(d)}</div><div class="msg" id="mrMsg"></div>
     <div id="mrOut">${has?'':'<div class="empty">بازه و فیلترها را انتخاب کنید و «نمایش گزارش» را بزنید.</div>'}</div><p class="note">در این گزارش‌ها نام، تلفن و کد ملی بیماران نمی‌آید؛ فقط تعداد و جمع.</p></section></div>`;
   if(has)mrShow(MRS.res)}
+
 /* mrRender layer 1 (was plan/cl15-booking-reports.js) */
 function mrRender() {if(!__fl_mrRender_1)return mrRender__0.apply(this,arguments); const r = mrRender__0.apply(this, arguments); try { if (CL15R(MRS.rep)) { const n = document.querySelector('#mrBody .i2main > p.note:last-child'); if (n) n.textContent = 'این فهرست برای نوبت‌دهی است و نام و شماره‌ی پرونده‌ی بیماران را دارد؛ تلفن و کد ملی نمی‌آید.' } } catch (e) { } return r }
+
 async function mrRun(){const d=MRD[MRS.rep],m=$('mrMsg'),e=mrFiltRead();if(e){m.className='msg err';m.textContent=e;return}
   const f={};d.f.forEach(k=>{if(MRS.f[k])f[k]=MRS.f[k]});const p={};d.p.forEach(k=>{p.g=MRS.p[k]||MRG[k][0][0]});
   m.className='msg';m.textContent='در حال ساختن گزارش…';
@@ -172,4 +180,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='mrFrom'||t.id==='mrTo')){MRS.pk='c';document.querySelectorAll('[data-mrpre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mrpre==='c'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('.mrbar')){e.preventDefault();mrRun()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mrSel'){mrFiltRead();mrSetRep(e.target.value)}});
-

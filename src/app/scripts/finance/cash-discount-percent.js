@@ -30,39 +30,51 @@ function openPostConfirm__0(snap){if(!snap||!snap.id)return;const c=chqFor(snap)
     <div id="pcList"></div><div class="msg" id="pcMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="pcSave">ثبت دریافت‌ها در پرونده</button>${c.chq.length?'<button class="btn ghost" type="button" id="pcPrint">🖨 چاپ چک‌ها</button>':''}<button class="btn ghost" type="button" id="pcClose">بعداً</button></div>`);
   pcRender();s.hidden=false;pcPrevLoad();ensurePos().then(()=>{if(PC&&$('pcPos'))$('pcPos').innerHTML=posChips('pcpos',PC.via,{cash:1})})}
+
 /* openPostConfirm layer 1 (was app/scripts/finance/deposit-collection-sheet.js) */
 function openPostConfirm__1(snap){const r=openPostConfirm__0.apply(this,arguments);try{if(PC){PC.dep=false;const f=$('pcSheet').querySelector('.fields');if(f&&!$('p4Mode'))f.insertAdjacentHTML('beforebegin','<div class="chips" id="p4Mode" style="margin:6px 0"><button type="button" class="chip" data-p4mode="full" aria-pressed="true">دریافت کامل</button><button type="button" class="chip" data-p4mode="dep" aria-pressed="false">فقط بیعانه</button></div>')}}catch(e){}return r}
+
 /* openPostConfirm layer 2 (was app/scripts/finance/versioned-money-saves.js) */
 function openPostConfirm__2(snap){try{if(snap&&snap.id&&getStashedPlanDraft(snap.id))return}catch(e){}return openPostConfirm__1.apply(this,arguments)}
+
 /* openPostConfirm layer 3 (was app/scripts/finance/card-transfer-destination.js) */
 function openPostConfirm__3(){const r=openPostConfirm__2.apply(this,arguments);try{if(PC){PC.acct='';PC.ctype='';PC.payee='';
   const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',fin1AcctHTML('pcacct',PC.via==='xfer',''));
   const pl=$('pcList');if(pl&&PC.chq&&PC.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${fin1ChqHTML('pc',PC)}</div>`);
   if(ROLE==='consultant'){p4Mode(true);const b=document.querySelector('#p4Mode [data-p4mode="full"]');if(b)b.hidden=true;const c=$('fin1PcChq');if(c)c.hidden=true;
     const m=$('pcMsg');if(m){m.className='msg';m.textContent='مبلغ بیعانه و روش دریافت را مشخص کنید، بعد «ثبت بیعانه» را بزنید. بقیه‌ی پول را پذیرش دریافت می‌کند.'}}}}catch(e){}return r}
+
 /* openPostConfirm layer 4 (was app/scripts/consultant/implant-pontic-rules.js) */
 function openPostConfirm__4(snap) { const r = openPostConfirm__3.apply(this, arguments); try { if (PC && $('pcSheet') && !$('pcSheet').hidden) { const h = $('pcSheet').querySelector('h3');
       if (ROLE === 'staff') { if (h) h.textContent = 'تعیین تکلیف مالی · ' + PC.name }
       else { const p = (snap && snap.pay) || {}, a = num(p.rcv); if (a > 0 && (p.rk === 'dep' || p.rk === 'cash')) { if (p.rk === 'dep') p4Mode(true); else PC.rcash = a; const ci = $('pc_cash'); if (ci) ci.value = fa(a); if (p.mt === 'cash' || p.mt === 'xfer') { PC.via = p.mt; const pp = $('pcPos'); if (pp) pp.innerHTML = posChips('pcpos', PC.via, { cash: 1 }) } } } } } catch (e) { } return r }
+
 /* openPostConfirm layer 5 (was app/scripts/consultant/duplicate-national-id-alarm.js) */
 function openPostConfirm__5(snap) {
   /* audit2 M2 review: only the first confirm queues the deposit (snap._dep1st); a later reopen (m50b, m52a, q7, brand) never sends it again */
   if (ROLE === 'consultant' && Date.now() - PL10_P4 > 20000) { if (snap && snap._dep1st) pl10Dep(snap); return }
   if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (ROLE === 'staff' || ROLE === 'consultant')) { openPatientBrandSheet(snap); return }
   return openPostConfirm__4.apply(this, arguments) }
+
 /* openPostConfirm layer 6 (was app/scripts/finance/surgery-teeth-chart-toggle.js) */
 function openPostConfirm__6() { const r = openPostConfirm__5.apply(this, arguments); try { if (PC && !PC.first && PC.chq && PC.chq.length) { PC.first = jDay(jAddM(tDay(), 1)); const i = $('pc_first'); if (i) i.value = PC.first; pcRender() }
   if (PC && Date.now() - M10PP < 4000) { M10PP = 0; setTimeout(() => { const b = document.querySelector('#pcSheet [data-pl11pt="p"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click() }, 60) } } catch (e) { } return r }
+
 /* openPostConfirm layer 7 (was app/scripts/consultant/money-input-and-notes.js) */
 function openPostConfirm__7(){const r=openPostConfirm__6.apply(this,arguments);try{setTimeout(()=>{showMoneyWordsHint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(showMoneyWordsHint)},60)}catch(e){}return r}
+
 /* openPostConfirm layer 8 (was app/scripts/finance/cash-discount-settlement.js) */
 function openPostConfirm__8(snap) { const r = openPostConfirm__7.apply(this, arguments); try { mountPaymentModeChips(snap) } catch (e) { console.error('m50b', e) } return r }
+
 /* openPostConfirm layer 9 (was app/scripts/finance/surgery-part-settlement-sheet.js) */
 function openPostConfirm__9(snap) { const r = openPostConfirm__8.apply(this, arguments); try { if (PC && snap && PC.id === snap.id) PC.m52r = snap } catch (e) { } return r }
+
 /* openPostConfirm layer 10 (was app/scripts/finance/reception-money-requests.js) */
 function openPostConfirm__10(snap) { const r = openPostConfirm__9.apply(this, arguments); try { if (PC) { PC.cts = {}; rcmLayout(); if (ROLE === 'staff' && !PC.dep) rcmLoad(PC.id) } } catch (e) { console.error('rcm1 open', e) } return r }
+
 /* openPostConfirm layer 11 (was app/scripts/finance/remaining-surgery-part-display.js) */
 function openPostConfirm(snap) { const r = openPostConfirm__10.apply(this, arguments); try { if (PC && snap && pl10O3(snap)) { const c = chqFor(snap); PC._o3 = { S: Number(c.S) || 0, P: Number(c.P) || 0, C: Number(c.cash) || 0, pct: pl10Pct(snap) } } } catch (e) { } return r }
+
 /* pcRows: fin2 base + m12 (editable cheque amounts / due dates, kept in PC.m12) */
 function pcRows(){const iso=parseJ(PC.first||''),R=PC.chq.map((x,i)=>Object.assign({},x,{due:iso?jAddM(iso,i):'',i}));
   try{const st=m12St();if(!st)return R;if(!st.L)st.L=R.map(x=>({o:x,part:x.part||'s',amount:Number(x.amount)||0,dt:'',man:false}));const iso0=parseJ(PC.first||'');
@@ -96,5 +108,3 @@ function planCopy(S){const n=secFrom(secDoc(S)),B=blankSections();['imp','sub','
 /* pkRender: fin2 base + q7 (the consultant also gets «پذیرش روز جراحی انتخاب می‌کند») */
 function pkRender(){const b=$('pkSheet').querySelector('.btns');if(!b)return;const n=F.alt.mode==='full'?(F.sx||[]).length+1:2;let h='';for(let i=1;i<=n;i++)h+=`<button class="btn" data-pick="${i}" type="button">طرح ${fa(i)}</button>`;b.innerHTML=h+'<button class="btn ghost" id="pkClose" type="button">انصراف</button>';
   try{if(ROLE==='consultant'){const b=$('pkSheet').querySelector('.btns');if(b&&!b.querySelector('#q7Later'))b.insertAdjacentHTML('afterbegin','<button class="btn ghost" id="q7Later" type="button">پذیرش روز جراحی انتخاب می‌کند</button>')}}catch(e){}}
-
-

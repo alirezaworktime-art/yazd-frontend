@@ -20,7 +20,8 @@ function renderSurgeryDoctorSplit(x) {
   const a1 = SURG.sa[x.id] || SURG.asst || '', st = (SURG.pl9st || {})[x.id] || {}, B = (SURG.pl9b || {})[x.id] || '';
   return `<div class="p5split pl9pt"><small>پزشک هر دندان: اول پزشک را بزنید، بعد دندان‌هایی که انجام داد (بقیه: ${esc(a1 || 'دستیار این بخش')})</small><div class="chips pl9dr">${PL9D().map(n => `<button type="button" class="chip" data-pl9b="${esc(x.id)}" data-n="${esc(n)}" aria-pressed="${B === n}">${esc(n)}</button>`).join('')}</div>
     <div class="chips">${U.map(k => { const w = st[k] || a1; return `<button type="button" class="chip${st[k] && st[k] !== a1 ? ' p5b' : ' p5a'}" data-pl9u="${esc(x.id)}|${esc(k)}">${esc(surgeryUnitLabel(x, k))} · <b>${esc(w || '—')}</b></button>` }).join('')}</div>${B ? `<div class="p5all"><button type="button" class="btn sm ghost" data-pl9all="${esc(x.id)}">همه با ${esc(B)}</button></div>` : ''}</div>` }
-(function(){const _sh=sectionHTML;sectionHTML=function(x){let h=_sh.apply(this,arguments);try{if(SURG){SURG.st=SURG.st||{};if(SURG.sa2[x.id]===undefined)delete SURG.st[x.id];const sp=renderSurgeryDoctorSplit(x);if(sp){const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+sp+h.slice(i+5)}}}catch(e){}return h}})();
+function sectionHTML__1(x){let h=sectionHTML__0.apply(this,arguments);try{if(SURG){SURG.st=SURG.st||{};if(SURG.sa2[x.id]===undefined)delete SURG.st[x.id];const sp=renderSurgeryDoctorSplit(x);if(sp){const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+sp+h.slice(i+5)}}}catch(e){}return h}
+
 /* the st map that is saved with the session: the units done by another doctor than the section's assistant. surgeryUnitDoctorState: the pa5 base was replaced by pl9 ((5) doctor per tooth) */
 function surgeryUnitDoctorState(usedX) { const out = {}; if (!SURG) return out; const M = SURG.pl9st || SURG.st || {}; usedX.forEach(x => { if (SOLO.includes(x.id)) return; const a1 = td1Surg(), m = M[x.id] || {}, o = {}; p5Units(SURG.s[x.id]).forEach(k => { if (m[k] && m[k] !== a1) o[k] = m[k] }); if (Object.keys(o).length) out[x.id] = o }); return out }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!SURG)return;
@@ -58,4 +59,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 try{MRR[3][1].push(['asst','کار دستیاران به تفکیک دندان','r',[]]);MRD.asst={k:'asst',t:'کار دستیاران به تفکیک دندان',g:'نوبت‌ها و پرسنل',rg:'r',f:[],p:[]};
   MRV.asst=(j,T)=>{const F=j.fails||{};return `<div class="kpis">${KP('شکست پایه در انتظار برداشتن',fa(F.wait||0))}${KP('منتظر کاشت دوباره',fa(F.due||0))}${KP('کاشت دوباره انجام شد',fa(F.re||0))}${KP('شکست کامل (پروتز متوقف)',fa(F.open||0))}</div>`+
     T('asst','کار هر دستیار در جلسه‌های جراحی',[cS('by','دستیار'),cS('sec','بخش',r=>(SEC[r.sec]||{}).t||r.sec),cN('n','تعداد (دندان / مورد)'),cN('ses','جلسه'),cN('pl','بیمار')],(j.rows||[]).sort((a,b)=>String(a.by).localeCompare(b.by,'fa')||b.n-a.n),{sum:['n','ses']})}}catch(e){}
-

@@ -20,7 +20,8 @@ async function sendLabOrderFromProsthesis(t){const m=$('loMsg');try{loRead()}cat
   if(bad){alertMsg('سفارش به لابراتوار رفت ولی بارگذاری فایل کامل نشد ('+bad+'). از «مراحل، فایل‌ها و اسکن» در همین پرونده دوباره بگذارید.');toast('سفارش رفت؛ فایل کامل نشد.',1)}
   else toast(files.length?`سفارش با ${fa(files.length)} فایل به لابراتوار رفت.`:'سفارش به لابراتوار رفت.');
   refreshFile();pollQ(true);try{if(!$('viewPros').hidden)loadPros();if(!$('viewPday').hidden)loadPday()}catch(e){}}
-(function(){const _s=loSend;loSend=async function(t){if(M58L&&PF&&PF.id===M58L&&LO)return sendLabOrderFromProsthesis(t);return _s.apply(this,arguments)}})();
+async function loSend__8(t){if(M58L&&PF&&PF.id===M58L&&LO)return sendLabOrderFromProsthesis(t);return loSend__7.apply(this,arguments)}
+
 /* say it on the form */
-(function(){const _f=loForm;loForm=function(j){const h=_f.apply(this,arguments);if(!(M58L&&PF&&PF.id===M58L))return h;
-  return h.replace('<div class="msg" id="loMsg"></div>','<p class="note m58o">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید. تاریخ خالی = ۱۰ روز بعد؛ دندان‌ها خالی = پایه و پونتیک پرونده.</p><div class="msg" id="loMsg"></div>')}})();
+function loForm__6(j){const h=loForm__5.apply(this,arguments);if(!(M58L&&PF&&PF.id===M58L))return h;
+  return h.replace('<div class="msg" id="loMsg"></div>','<p class="note m58o">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید. تاریخ خالی = ۱۰ روز بعد؛ دندان‌ها خالی = پایه و پونتیک پرونده.</p><div class="msg" id="loMsg"></div>')}

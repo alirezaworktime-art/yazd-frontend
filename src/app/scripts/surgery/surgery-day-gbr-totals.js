@@ -35,10 +35,11 @@ __fl_secFrom_4=true; /* secFrom layer 4 (folded into plan/serialization-db-store
 
 /* the surgery day starts with what is left of the plan as the GBR total (all the surgeon's); the plan's «تعداد کل» note no longer asks for teeth */
 
-{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { if (SURG && !SURG.arc && x && SURG.id === x.id) { const s = SURG.s.gbr;
+function openSurg(x) { const r = openSurg__13.apply(this, arguments); try { if (SURG && !SURG.arc && x && SURG.id === x.id) { const s = SURG.s.gbr;
   if (s && !td2Gt(s) && (teethSel(s) || num((s.jc || {}).U) || num((s.jc || {}).L) || num(s.cnt))) { /* an old-shape draft / reopened session */
     const who = Object.assign({}, (SURG.st || {}).gbr || {}, (SURG.pl9st || {}).gbr || {}); applyGbrTotals(s, gbrTotalsFromLegacy(s, who, 0, td2Sur())); if (SURG.st) delete SURG.st.gbr; if (SURG.pl9st) delete SURG.pl9st.gbr; if (SURG.need) delete SURG.need.gbr }
-  if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())); if (SURG.openSecs && SURG.openSecs.has('gbr')) reSec('gbr') } } catch (e) { console.error('td2 open', e) } return r } }
+  if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())); if (SURG.openSecs && SURG.openSecs.has('gbr')) reSec('gbr') } } catch (e) { console.error('td2 open', e) } return r }
+
 /* the doctors offered: the surgeon first, the section doctors (PL9D), and any name already given units */
 function gbrDoctorList(g, sur) { const L = [sur].concat(PL9D()).concat(Object.keys(g.by || {}), Object.keys(g.sby || {})).filter(Boolean); return L.filter((n, i) => L.indexOf(n) === i) }
 function gbrKindSplitHtml(g, k, sur, D) { const tot = g[k], m = k === 'n' ? g.by : g.sby, st = k === 's', lbl = st ? 'GBR ستاره‌دار (GBR*)' : 'GBR', nm = st ? 'GBR ستاره‌دار' : 'GBR';
@@ -61,9 +62,9 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   applyGbrTotals(s, normalizeGbrTotals(g, sur)); SURG.dirty = true; reSec('gbr'); try { renderPick() } catch (x) { } }, true);
 /* the surgeon's name changes: the rest moves to the new name */
 ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!SURG || SURG.arc || !e.target || e.target.id !== 'sg_by') return; try { const s = SURG.s.gbr; if (td2Gt(s)) { applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur())); if (document.querySelector('[data-sec="gbr"]')) reSec('gbr') } } catch (x) { } }));});
-{ const _v = surgSave; surgSave = function () { try { if (SURG && !SURG.arc) { const s = SURG.s.gbr; if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur(), true)) } } catch (e) { } return _v.apply(this, arguments) } }
+function surgSave() { try { if (SURG && !SURG.arc) { const s = SURG.s.gbr; if (td2Gt(s)) applyGbrTotals(s, normalizeGbrTotals(td2Gt(s), td2Sur(), true)) } } catch (e) { } return surgSave__3.apply(this, arguments) }
+
 /* the line of the section (file, review, PDF, report) and the doctors of it */
 
 
 /* review warning (td1 item 8): an assistant given GBR units did work; the GBR assistant with none of them is named */
-

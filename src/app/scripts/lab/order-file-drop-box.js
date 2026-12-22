@@ -16,4 +16,3 @@ function setLabUploadProgress(r,q,err){const P=r.el.querySelector('.l8upp');if(q
   if(err===''){r.el.classList.add('ok');P.textContent='✓ ثبت شد';hideLabUploadPanelWhenDone()}
   if(err){r.el.classList.add('bad');P.textContent='خطا: '+err;const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='تلاش دوباره';b.onclick=()=>{r.el.remove();L8.up=L8.up.filter(x=>x!==r);r.retry()};r.el.appendChild(b)}}
 function hideLabUploadPanelWhenDone(){if(L8.up.length&&L8.up.every(r=>r.el.classList.contains('ok'))){clearTimeout(L8.upT);L8.upT=setTimeout(()=>{const p=$('l8Up');if(p&&L8.up.every(r=>r.el.classList.contains('ok'))){p.hidden=true;p.querySelector('.l8upl').innerHTML='';L8.up=[]}},5000)}}
-

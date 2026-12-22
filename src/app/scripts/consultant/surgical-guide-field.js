@@ -12,7 +12,8 @@ function surgicalGuideCardHtml(){const g=getSurgicalGuideData(),ro=!canEditSurgi
     <label class="f" style="margin-top:8px">توضیح گاید (اختیاری)<input id="q5Note" maxlength="200" value="${esc(g.note||'')}" placeholder="مثلاً گاید دو فک با اسکن CBCT"${ro?' disabled':''}></label></div>
     <p class="note q5sum">${surgicalGuideText(F.h)?'<b class="q5kv">'+esc(surgicalGuideText(F.h))+'</b>':''}</p></section>`}
 function mountSurgicalGuideCard(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const tc=$('totalsCard');if(!tc)return;const old=$('q5Card');if(old)old.outerHTML=surgicalGuideCardHtml();else tc.insertAdjacentHTML('beforebegin',surgicalGuideCardHtml())}catch(e){}}
-{const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);mountSurgicalGuideCard();return r}}
+function renderForm__8(){const r=renderForm__7.apply(this,arguments);mountSurgicalGuideCard();return r}
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-q5j],[data-q5t]');if(!t||!F||!F.h||t.disabled)return;e.preventDefault();const g=getSurgicalGuideData();
   if(t.dataset.q5j!==undefined){g.j=Q5_J[t.dataset.q5j]?t.dataset.q5j:'';g.t=g.t.filter(k=>g.j==='B'||k[0]===g.j);if(!g.j){g.t=[];g.note=''}
     if(ROLE==='consultant'&&F.pay){F.pay.sgdj=g.j;if(g.j&&!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}if(!g.j)F.pay.sgda=''}}
@@ -22,5 +23,6 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 
 /* patient file head + surgery-day meta */
-{const _f=renderFile;renderFile=function(){const r=_f.apply(this,arguments);try{const h=fromDoc(PF.id,PF.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}catch(e){}return r}}
-{const _s=openSurg;openSurg=function(x){const r=_s.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=surgicalGuideText(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}}
+function renderFile__9(){const r=renderFile__8.apply(this,arguments);try{const h=fromDoc(PF.id,PF.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}catch(e){}return r}
+
+function openSurg__4(x){const r=openSurg__3.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=surgicalGuideText(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}

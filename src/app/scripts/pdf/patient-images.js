@@ -48,4 +48,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='imvDel'&&IMV){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent='حذف از پرونده'}},4000);return}
     t.disabled=true;try{await api('fileDel',{fid:IMV.fid});imvClose();toast('فایل از پرونده حذف شد.');refreshFile()}catch(err){$('imvMsg').className='msg err';$('imvMsg').textContent=err.message;t.disabled=false}return}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='imgIn'&&t.files&&t.files.length&&!IMG.busy){const F=[...t.files];t.value='';imgUpload(F)}});
-

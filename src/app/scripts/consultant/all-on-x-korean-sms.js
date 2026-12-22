@@ -42,7 +42,8 @@ function addConsultantPatientTab(id, nm) { if (!m57Role() || !id) return; m57Loa
 function dropConsultantPatientTab(id) { m57Load(); M57.tabs = M57.tabs.filter(t => t.id !== id); m57Keep() }
 
 /* leaveForm: closing the patient's tab is now part of the single definition in pdf/background-send-queue-doctor-never.js; the surgery sheet: qOpen (surgery/roles-live-queue-reception.js) adds the tab, surgCommit drops it */
-{ const _s = show; show = function (v) { try { if (ROLE === 'consultant' && v !== 'form' && F && F.id && dirty && !$('viewForm').hidden) ldSave() } catch (e) { } const r = _s.apply(this, arguments); try { m57Load(); m57Bar() } catch (e) { } return r } }
+function show(v) { try { if (ROLE === 'consultant' && v !== 'form' && F && F.id && dirty && !$('viewForm').hidden) ldSave() } catch (e) { } const r = show__10.apply(this, arguments); try { m57Load(); m57Bar() } catch (e) { } return r }
+
 async function openConsultantPatientTab(id) { if (m57Cur() === id) return; m57Stash();
   const x = (typeof QITEMS !== 'undefined' ? QITEMS : []).find(v => v.id === id);
   if (ROLE === 'surgery') { if (x) { await qOpen({ disabled: false, dataset: { qopen: id }, classList: { add() { }, remove() { } } }); return }
@@ -63,6 +64,6 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   t.disabled = true; try { await openConsultantPatientTab(t.dataset.m57o) } finally { t.disabled = false; m57Bar() } }, true);
 /* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
 try { if (m57Role()) { m57Load(); m57Bar() } } catch (e) { }});
-{ const _a = api; api = async function (action, payload) { const r = await _a.apply(this, arguments);
-  try { if (action === 'settings' && ROLE === 'manager') { const i = $('m57sms'); if (i && i.value.trim() !== (i.dataset.v || '')) { const j = await _a('m57Sms', { op: 'set', v: i.value.trim() }); i.dataset.v = j.v || ''; i.value = j.v || ''; M57.sms = j.v || '' } } } catch (e) { toast('شماره‌ی پیامک ذخیره نشد: ' + e.message, 1) }
-  return r } }
+async function api__50(action, payload) { const r = await api__49.apply(this, arguments);
+  try { if (action === 'settings' && ROLE === 'manager') { const i = $('m57sms'); if (i && i.value.trim() !== (i.dataset.v || '')) { const j = await api__49('m57Sms', { op: 'set', v: i.value.trim() }); i.dataset.v = j.v || ''; i.value = j.v || ''; M57.sms = j.v || '' } } } catch (e) { toast('شماره‌ی پیامک ذخیره نشد: ' + e.message, 1) }
+  return r }

@@ -21,5 +21,4 @@ document.addEventListener('focusout',e=>{const i=e.target;if(!i||i.tagName!=='IN
 /* ttl1: after «خروج» nothing of the last login stays on the sign-in page (tiles, «همه‌ی بخش‌ها», name, attendance) */
 function ttlLoginClean(){['tiles','ux2TT','attBtn','nav'].forEach(id=>{const el=$(id);if(el)el.hidden=true});const w=$('whoami');if(w)w.textContent='';document.querySelectorAll('.tilehd').forEach(x=>x.remove());try{TILE='';UX2.role=''}catch(e){}ttlSet()}
 /* ttl1's two show layers in one: after every view change the title is refreshed (next tick); on the sign-in view the last login is cleared */
-{const _sh=show;show=function(v){const r=_sh.apply(this,arguments);setTimeout(ttlSet,0);if(v==='login')ttlLoginClean();return r}}
-
+function show__4(v){const r=show__3.apply(this,arguments);setTimeout(ttlSet,0);if(v==='login')ttlLoginClean();return r}

@@ -4,7 +4,8 @@
    when the patient comes (appointment «انجام شد», send to the doctor, a new treatment period). */
 let CL15CQ = {};
 const cl15CqTxt = x => [x.b ? `${fa(x.b)} چک برگشتی (${fa(x.bs)} تومان)` : '', x.u ? `${fa(x.u)} چک ثبت‌نشده (${fa(x.us)} تومان)` : ''].filter(Boolean).join(' و ');
-{ const _a = applyQueue; applyQueue = function (j) { try { if (j && !j.same && j.items) { CL15CQ = j.cl15Chq || {}; setTimeout(renderReceptionChequeBadges, 150) } } catch (e) { } return _a.apply(this, arguments) } }
+function applyQueue(j) { try { if (j && !j.same && j.items) { CL15CQ = j.cl15Chq || {}; setTimeout(renderReceptionChequeBadges, 150) } } catch (e) { } return applyQueue__8.apply(this, arguments) }
+
 /* reception cards: the same way rcm1 finds the patient of a card (data-* = the plan / its task / its appointment) */
 function renderReceptionChequeBadges() { if (ROLE !== 'staff') return; const root = $('viewRecep'); if (!root) return; const I = {};
   Object.keys(CL15CQ).forEach(id => I[id] = id);
@@ -25,7 +26,8 @@ async function loadPatientChequeAlarm() { if (!PF || !PF.id) return; const id = 
   showChequeAlarmBanner(j.alarm) }
 function showChequeAlarmBanner(x) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
   body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(cl15CqTxt(x))} دارد؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE !== 'staff' && ROLE !== 'consultant') loadPatientChequeAlarm() } } catch (e) { } return r } }
+function renderFile__20() { const r = renderFile__19.apply(this, arguments); try { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE !== 'staff' && ROLE !== 'consultant') loadPatientChequeAlarm() } } catch (e) { } return r }
+
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await loadPatientChequeAlarm(); try { pollQ(true) } catch (x) { } }
   catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });});

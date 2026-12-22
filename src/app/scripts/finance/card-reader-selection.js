@@ -21,4 +21,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     t.disabled=true;try{await api('posSave',{x:{name:n}});await ensurePos(true);toast('کارتخوان «'+n+'» اضافه شد.');loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}
   if(t.dataset.posact){t.disabled=true;try{await api('posSave',{x:{id:t.dataset.posact,active:t.dataset.on==='1'}});await ensurePos(true);loadAccRep()}catch(err){toast(err.message,1);t.disabled=false}return}
 },true);
-

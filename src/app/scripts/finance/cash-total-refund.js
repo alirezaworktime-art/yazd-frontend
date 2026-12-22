@@ -34,4 +34,3 @@ async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxCon
   catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)rfPay(t)});
 if(typeof FREND!=='undefined'&&FREND.rcv){const _rcv0=FREND.rcv;FREND.rcv=async B=>{await _rcv0(B);try{const j=await api('refundList');const el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=rfdHTML(j.items||[]);B.prepend(el)}catch(e){}}}
-

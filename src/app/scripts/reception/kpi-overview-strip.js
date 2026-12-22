@@ -7,4 +7,3 @@ function renderKpi(){const el=ROLE==='staff'?$('kpiStripR'):$('kpiStrip');if(!el
     if(INV.loaded){const low=INV.items.filter(i=>['low','out','neg'].includes(invState(i))&&(Number(i.min)||Number(i.qty)<0)).length;K.push(['کم‌موجودی انبار',low,low?'warn':''])}}
   else if(ROLE==='surgery'){K.push(['امروز در جراحی',QITEMS.filter(x=>x.queue==='surgery').length,'warn']);if(CF_ON)K.push(['نوبت جراحی امروز',QAPPT.filter(a=>SG_K.includes(a.kind)).length]);if(CF_ON)K.push(['چکاپ و انکاوری امروز',QAPPT.filter(a=>CK_K.includes(a.kind)||a.kind==='uncover').length])}
   el.hidden=!K.length;el.innerHTML=K.map(([l,n,c])=>`<div class="kpi mini${c&&n?' '+c:''}"><b>${fa(n)}</b><span>${l}</span></div>`).join('')}
-

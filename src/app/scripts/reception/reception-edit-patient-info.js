@@ -4,46 +4,47 @@
    stored plan and the server changes the plan total, balance and history (plans/treatment-type-change.js).
    The manager edits every section, this one too: the same sheet, without the mobile and national id (the manager login never sees them; the server
    keeps the recorded ones). ---------- */
-(function(){
+
 const TYPE=['rc_ponly','rc_ionly','rc_oonly'];
-const MG=()=>ROLE==='manager';
+const MG_receptionEditPatientInfo=()=>ROLE==='manager';
 let TYPE_REC=null;/* the file opened in the sheet: { id, data, queue } */
 /* the manager login: mobile / national id rows hidden (never shown to the manager, kept by the server) */
 const mgRows=on=>['rc_nid','rc_phone'].forEach(k=>{const c=$(k),l=c&&c.closest('label.f');if(l)l.hidden=on});
 const lockType=on=>TYPE.forEach(k=>{const c=$(k);if(c){c.disabled=on;const l=c.closest('label');if(l)l.classList.toggle('td2off',on)}});
-{const _r=rcReset;rcReset=function(){const r=_r.apply(this,arguments);try{lockType(false);mgRows(false)}catch(e){}return r}}
+function rcReset(){const r=rcReset__3.apply(this,arguments);try{lockType(false);mgRows(false)}catch(e){}return r}
+
 async function td2Intake(id){try{
   const j=await api('get',{id},{timeout:12000}),d=j.data||{},h=d.h||{};
-  if(MG()){const sh=$('rcSheet');if(sh&&sh.parentNode!==document.body)document.body.appendChild(sh)}/* the sheet lives in the reception view, hidden for the manager */
+  if(MG_receptionEditPatientInfo()){const sh=$('rcSheet');if(sh&&sh.parentNode!==document.body)document.body.appendChild(sh)}/* the sheet lives in the reception view, hidden for the manager */
   else try{if($('viewRecep').hidden)goTile('plan')}catch(e){}
   rcReset();RC_EDIT=id;RC_REOPEN=null;RC_MED=medNorm(d.med);renderMed('rc');fillRecep(h.asst||'');
   RCF.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
-  const W=(j.queue||'')==='waiting';TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG());
+  const W=(j.queue||'')==='waiting';TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);mgRows(MG_receptionEditPatientInfo());
   try{$('pfSheet').hidden=true}catch(e){}
   $('rcTitle').textContent='ویرایش مشخصات بیمار';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;
-  const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(MG()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
+  const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(MG_receptionEditPatientInfo()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
   catch(e){toast(e.message||'خطا',1)}}
 /* the button in the patient file */
-{const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if((ROLE==='staff'||MG())&&PF&&PF.j&&!PF.sess){const a=$('pfActs');
-    if(a&&!a.querySelector('[data-td2int]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-td2int="${esc(PF.id)}">ویرایش مشخصات بیمار</button>`)}}catch(e){console.error('td2 intake btn',e)}return out}}
+function renderFile(){const out=renderFile__22.apply(this,arguments);try{if((ROLE==='staff'||MG_receptionEditPatientInfo())&&PF&&PF.j&&!PF.sess){const a=$('pfActs');
+    if(a&&!a.querySelector('[data-td2int]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-td2int="${esc(PF.id)}">ویرایش مشخصات بیمار</button>`)}}catch(e){console.error('td2 intake btn',e)}return out}
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-td2int]');if(!t)return;e.preventDefault();td2Intake(t.dataset.td2int)});});
 /* the manager's save: the sheet's own fields; mobile / national id are not sent (the server keeps the recorded ones) */
-{const _s=rcSend;rcSend=async function(t){if(!(MG()&&RC_EDIT))return _s.apply(this,arguments);if(t.disabled)return;
+async function rcSend(t){if(!(MG_receptionEditPatientInfo()&&RC_EDIT))return rcSend__1.apply(this,arguments);if(t.disabled)return;
   const m=$('rcMsg'),p={},id=RC_EDIT;RCF.forEach(k=>{if(k!=='phone'&&k!=='nid'){const el=$('rc_'+k);p[k]=el?el.value.trim():''}});p.med=medNorm(RC_MED);
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)p[f]=c.checked?1:0});
   {const c=$('rc_mkt'),x=$('rc_mktn');if(c&&c.checked&&!(x&&x.value)){m.className='msg err';m.textContent='نام بازاریاب را انتخاب کنید (یا تیک «ارجاع توسط بازاریاب» را بردارید).';return}}
   if((SET.recep||[]).length&&!p.asst){m.className='msg err';m.textContent='پذیرنده را انتخاب کنید.';return}
   t.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';
   try{await api('queueUpdate',{id,patient:p,type:treatmentTypeAmounts(id)});m.textContent='';rcReset();await rcpDone('rcSheet','تغییرات ذخیره شد.');try{if(PF&&PF.id===id)openFile(id,p.name||'')}catch(e){}}
-  catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}}
-window.td2Intake=td2Intake;
+  catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
+
+
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
    and with the new one (parts); the server keeps the surgery part as stored */
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id||TYPE_REC.queue==='waiting')return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
   const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:partS(r0),P:partP(r0)},parts:{S:partS(r1),P:partP(r1)},total:planTotal(r1)}}catch(e){console.error('type amounts',e);return undefined}}
-window.treatmentTypeAmounts=treatmentTypeAmounts;
-})();

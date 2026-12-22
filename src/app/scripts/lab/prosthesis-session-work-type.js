@@ -10,7 +10,8 @@ function paintProsthesisWorkForm(){if(!L5||!PF||PF.sess!==L5||!L5.work)return;co
     if(lab)lab.remove();if(sv){sv.textContent='ثبت جلسه';sv.className='btn main'}}
   else{f.classList.add('m47open');f.insertAdjacentHTML('beforebegin','<div class="m47hd" id="m47Hd"><b>دستورکار لابراتوار</b><button class="btn ghost sm" type="button" id="m47No">بستن دستورکار</button><p class="note">هیچ فیلدی اجباری نیست؛ هرچه لازم است پر کنید و فایل اسکن / عکس را همین‌جا بگذارید. دندان‌های پایه و پونتیک از همین جلسه آمده است. تاریخ تحویل خالی = ۱۰ روز بعد.</p></div>');
     if(lab)lab.textContent='ثبت جلسه و ارسال به لابراتوار';if(sv)sv.textContent='ثبت جلسه بدون ارسال به لابراتوار'}}
-{const _r=renderProsthesisSession;renderProsthesisSession=function(){try{if(L5&&L5.m47)fillProsthesisWorkType()}catch(e){}const r=_r.apply(this,arguments);try{paintProsthesisWorkForm()}catch(e){console.error('m47a',e)}return r}}
+function renderProsthesisSession__4(){try{if(L5&&L5.m47)fillProsthesisWorkType()}catch(e){}const r=renderProsthesisSession__3.apply(this,arguments);try{paintProsthesisWorkForm()}catch(e){console.error('m47a',e)}return r}
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m47Go,#m47No');if(!t||!L5||!PF||PF.sess!==L5)return;e.preventDefault();e.stopImmediatePropagation();readProsthesisSessionForm();
   if(t.id==='m47Go'){L5.m47=1;fillProsthesisWorkType();renderFile();setTimeout(()=>{try{const h=$('m47Hd');if(h)h.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},30)}
   else{L5.m47=0;renderFile()}},true);});
@@ -37,4 +38,4 @@ async function submitProsthesisSessionWithWorkType(b){if(typeof V9!=='undefined'
     toast(r.lid?`جلسه ثبت شد و کار${files.length?' با '+fa(files.length)+' فایل':''} به لابراتوار رفت.`:(r.msg||'جلسه ثبت شد.'));
     pollQ(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
-{const _s=submitProsthesisSession;submitProsthesisSession=async function(withLab,b){if(withLab&&L5&&L5.m47&&LO&&PF&&PF.sess===L5)return submitProsthesisSessionWithWorkType(b);return _s.apply(this,arguments)}}
+async function submitProsthesisSession(withLab,b){if(withLab&&L5&&L5.m47&&LO&&PF&&PF.sess===L5)return submitProsthesisSessionWithWorkType(b);return submitProsthesisSession__5.apply(this,arguments)}

@@ -4,6 +4,7 @@ function applyImplantOnlyPlanForm(){try{if(typeof F==='undefined'||!F||!F.h||(ty
   ['pr_aox','pr_sub'].forEach(id=>{const e=$(id),l=e&&e.closest('label');if(l)l.classList.toggle('q4hide',io)});
   const cp=$('p_cp');if(cp){const f=cp.closest('.fields'),g=f&&f.previousElementSibling;[f,(g&&g.classList.contains('grp'))?g:null,$('payPros')].forEach(e=>{if(e)e.classList.toggle('q4hide',io)})}
   const h=$('pl11Tag');if(h&&io)h.textContent='فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود؛ بخش‌های پروتز و نقد/چک پروتز در این طرح خاموش است.'}catch(e){}}
-{const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);applyImplantOnlyPlanForm();return r}}
+function renderForm__7(){const r=renderForm__6.apply(this,arguments);applyImplantOnlyPlanForm();return r}
 
-{const _c=recalc;recalc=function(){const r=_c.apply(this,arguments);applyImplantOnlyPlanForm();return r}}
+
+function recalc__8(){const r=recalc__7.apply(this,arguments);applyImplantOnlyPlanForm();return r}

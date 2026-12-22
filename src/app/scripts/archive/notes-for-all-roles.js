@@ -32,8 +32,9 @@ function openPatientNotesSheet(plan, name) { if (!plan) return;
   const sec = document.querySelector('#nt3Sheet .pk3n'); if (sec) { sec.dataset.pk3open = '1'; fillStageNotesPanel(sec, true) } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nt3]'); if (!t) return; e.preventDefault(); e.stopPropagation(); openPatientNotesSheet(t.dataset.nt3, t.dataset.ntn || '') }, true);});
 /* the count follows a saved / edited / deleted note */
-{ const _a = api; api = function (action, payload) { const r = _a.apply(this, arguments);
-  try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r } }
+function api__52(action, payload) { const r = api__51.apply(this, arguments);
+  try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete NT3.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r }
+
 /* (4) the storekeeper */
 try { TI.nt3 = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' } catch (e) { }
 { const _t = TILES.inventory; TILES.inventory = () => _t().concat([{ k: 'nt3', c: 'plan', l: 'توضیحات بیمار', s: 'جستجوی بیمار، دیدن و نوشتن توضیح', n: 0 }]) }

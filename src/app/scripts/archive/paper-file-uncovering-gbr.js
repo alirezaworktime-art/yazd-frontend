@@ -8,5 +8,4 @@ function sgPickTop(){const v=$('viewSurg');if(!v||v.hidden)return;const ab=docum
   document.querySelectorAll('#viewSurg .sgpick').forEach(el=>{if(mob){el.style.top=Math.max(0,hb)/Z+'px';el.style.maxHeight='';return}
     const t=$('tiles'),tb=t&&!t.hidden&&t.offsetParent?t.getBoundingClientRect().bottom:0,top=Math.max(hb+8,tb+8,84*Z),dk=$('m41Dock'),dh=dk&&!dk.hidden?dk.getBoundingClientRect().height:0;el.style.top=top/Z+'px';el.style.maxHeight=Math.max(160,innerHeight-top-dh-12)/Z+'px'})}
 addEventListener('scroll',()=>requestAnimationFrame(sgPickTop),{passive:true});addEventListener('resize',sgPickTop);
-{const _rs=renderSurg;renderSurg=function(){const r=_rs.apply(this,arguments);sgPickTop();return r}}
-
+function renderSurg__1(){const r=renderSurg__0.apply(this,arguments);sgPickTop();return r}

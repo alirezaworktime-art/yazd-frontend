@@ -10,8 +10,10 @@ function qty__0(s,x){
     return t||(x.groups&&chipSel(s)?1:0)}
   if(x.price==='implantBrand'||x.price==='aox')return Object.keys(s.sel).filter(k=>s.sel[k]).reduce((a,k)=>a+num(k.split(':')[1]),0);
   return chipSel(s)}
+
 /* qty layer 1 (was consultant/pl9-implant-pontic-never-same.js) */
 function qty(s, x) {if(!__fl_qty_1)return qty__0.apply(this,arguments); const n = qty__0.apply(this, arguments); try { if (x && x.id === 'gbr' && s && s.icnt) { let e = 0; Object.keys(s.sel || {}).forEach(k => { if (s.sel[k] && isTooth(k)) { const c = num(s.icnt['gn:' + k]); if (c > 1) e += c - 1 } }); return n + e } } catch (e) { } return n }
+
 function tnTeeth(s,it,q){return Object.keys(s.isel).filter(z=>s.isel[z]&&z.startsWith(it.k+'n:'+q)).map(z=>z.split(':')[1]).sort()}
 const RQD=['UR','UL','LR','LL'];
 function itemQ(s,it,q){if(!s.isel[it.k+':'+q])return 0;return it.tn?(tnTeeth(s,it,q).length||1):it.qn?(num(s.icnt[it.k+':'+q])||1):1}
@@ -19,7 +21,7 @@ const regP=(x,it)=>x.id==='surg'&&it.type==='quad';
 const qPrice=(s,it,q)=>{const v=s.ip[it.k+'@'+q];return num(v!==undefined&&v!==''?v:s.ip[it.k])};
 function itemCost(x,s,it){return regP(x,it)?RQD.reduce((a,q)=>a+itemQ(s,it,q)*qPrice(s,it,q),0):itemQty(s,it)*num(s.ip[it.k])}
 function itemQty(s,it){if(it.type==='count')return num(s.icnt[it.k]);const on=Object.keys(s.isel).filter(k=>s.isel[k]&&k.startsWith(it.k+':'));if(it.tn)return on.reduce((a,k)=>a+(tnTeeth(s,it,k.split(':')[1]).length||1),0);return it.qn?on.reduce((a,k)=>a+(num(s.icnt[k])||1),0):on.length}
-function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
+function rowTotals__0(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   if(x.price==='unit')o.flat=q*num(s.price);
   else if(x.price==='flat')o.flat=(q||(s.text||'').trim())?num(s.price):0;
   else if(x.price==='brandUnit')BRANDS.forEach(b=>o.brand[b.k]=q*num(s.bp[b.k]));
@@ -30,6 +32,7 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   else if(x.price==='items')o.flat=x.items.reduce((a,it)=>a+itemCost(x,s,it),0)+(x.base?teethQty(s,x)*num(s.price):0);
   if(x.items&&x.price&&x.price!=='items')o.flat+=x.items.reduce((a,it)=>a+itemQty(s,it)*num(s.ip[it.k]),0);
   return o}
+
 /* totals: base + pk1 (plan/pk1-consultant-form-clinic-doctor.js, skipped while PK1.off): the guide added to the surgery part of every brand;
    the global discount taken off the surgery / prosthesis parts (percent per part; a toman amount split by the selected brand's parts).
    PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
@@ -65,4 +68,3 @@ function payText(rIn,brand){const r=fx7N1(rIn),T=totals(r),b=brand||effBrand(r),
   try { if (pl10O3(rIn)) { const T = totals(rIn), b = brand || effBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = pl10Cash(rIn, S, P); o = { surg: `${fa(pl10Pct(rIn))}٪ کل طرح نقد قبل از جراحی: ${fa(C)}`, pros: `مانده ${fa(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
   try{if(pl10O3(rIn)){const T=totals(rIn),b=brand||effBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=o3sCash(rIn,S);return {surg:`${fa(pl10Pct(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${fa(C)}`,pros:o3sRest(S,P,C)}}}catch(e){}return o}
 function rowUsed(r,x){const s=r.s[x.id];return !!(qty(s,x)||teethSel(s)||(x.cnt&&(num(s.jc.U)||num(s.jc.L)))||s.text||(x.items&&x.items.some(it=>itemQty(s,it))))}
-

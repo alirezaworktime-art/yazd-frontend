@@ -9,4 +9,3 @@ function summaryText(r){const out=[];
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){out.push('');out.push('طرح درمان پیشنهادی دوم:');out.push(r.alt.text)}
   out.push('');out.push('فایل PDF کامل طرح درمان پیوست است.');return out.join('\n')}
 const mailFor=r=>({subject:`طرح درمان ایمپلنت - ${r.h.name} - ${r.jalali}`+((r.edits||0)>0?' (ویرایش شده)':''),body:summaryText(r)});
-

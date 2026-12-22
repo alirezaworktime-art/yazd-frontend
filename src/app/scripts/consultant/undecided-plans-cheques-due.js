@@ -47,4 +47,3 @@ async function sendUndecided(t){
       const pdf = await buildPDF(R, { jalali: j.slash, undecided: 1 }); downloadBlob(pdf.blob, fname) }
     catch (e) { alertMsg('ثبت انجام شد ولی PDF ساخته نشد: ' + (e && e.message || e)) }
   } finally { if (m57) M57.think = false } }
-

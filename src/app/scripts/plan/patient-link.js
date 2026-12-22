@@ -9,4 +9,3 @@ async function openLink(renew){if(!PF)return;const m=$('plMsg');$('plSheet').hid
     const w=waLink(PL.phone,txt),s=smsLink(PL.phone,txt);$('plWa').href=w||('https://wa.me/?text='+encodeURIComponent(txt));$('plSms').href=s||('sms:?body='+encodeURIComponent(txt));
     m.className='msg ok';m.textContent=renew?'لینک تازه ساخته شد؛ لینک قبلی دیگر کار نمی‌کند.':'لینک آماده است.';PF.j.link=true}
   catch(e){m.className='msg err';m.textContent=e.message}}
-

@@ -69,4 +69,3 @@ async function runLabStepAction(b){const lid=b.dataset.lid,sid=b.dataset.sid,op=
   catch(e){if(/فایل/.test(e.message)&&(op==='done'||op==='quick')){toast(e.message,1);if(!(L2.ord&&L2.ord.order&&L2.ord.order.id===lid))openLabOrderSheet(lid)}else alertMsg(e.message),toast(e.message,1)}finally{b.disabled=false}}
 async function sendLabOrderToClinic(lid,b){const x=LB.items.find(i=>i.id===lid);const r=await labAskDialog('ارسال به کلینیک — '+(x?x.name:''),[{k:'note',l:'یادداشت برای کلینیک (اختیاری)',type:'textarea',full:1}],'ارسال شد');if(!r)return;
   if(b)b.disabled=true;try{await api('labSet',{lid,st:'ready',note:r.note||'',by:USERNAME||'لابراتوار'});toast('ارسال شد؛ کلینیک باخبر شد.');await pollLab(true);if(L2.ord&&L2.ord.order&&L2.ord.order.id===lid)loadLabOrder(lid,true)}catch(e){alertMsg(e.message);toast(e.message,1)}finally{if(b)b.disabled=false}}
-

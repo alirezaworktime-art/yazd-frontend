@@ -22,7 +22,8 @@ function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; co
   w.innerHTML = `<b>هیلینگ امانی</b>: ${fa(K.length)} از ${fa(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${fa(p)} تومان · جمع <b>${fa(K.length * p)}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
-{ const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { paintSurgeryHealingSummary() } catch (e) { } return r } }
+function openSurg__13() { const r = openSurg__12.apply(this, arguments); try { paintSurgeryHealingSummary() } catch (e) { } return r }
+
 /* (2) the patient file */
 var TD1HL = {};
 const td1HlCan = () => ['staff', 'consultant', 'accountant', 'manager'].includes(ROLE);
@@ -33,7 +34,8 @@ async function td1HlCard() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF
   const old = $('td1HlCard'); if (old) old.remove(); if (!I || !I.n) return;
   B.insertAdjacentHTML('afterbegin', `<div class="banner info td1hlc" id="td1HlCard"><b>هیلینگ امانی</b> · بسته‌شده ${fa(I.n)} · برگشت‌داده ${fa(I.ret)} · نزد بیمار <b>${fa(I.out)}</b>${I.p ? ` · هر عدد ${fa(I.p)} تومان` : ''}
     ${I.out && td1HlCan() ? `<div class="btns"><label class="f">تعداد برگشتی<input id="td1HlN" inputmode="numeric" maxlength="2" value="${fa(I.out)}"></label><button type="button" class="btn sm" id="td1HlGo">ثبت عودت هیلینگ</button></div>` : ''}</div>`) }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { td1HlCard() } catch (e) { console.error('td1 hl', e) } return r } }
+function renderFile__22() { const r = renderFile__21.apply(this, arguments); try { td1HlCard() } catch (e) { console.error('td1 hl', e) } return r }
+
 __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1HlGo'); if (!t || !PF) return; e.preventDefault();
   const id = PF.id, I = TD1HL[id] || {}, n = num(($('td1HlN') || {}).value); if (!n || n > (I.out || 0)) { toast('تعداد برگشتی باید بین ۱ و ' + fa(I.out || 0) + ' باشد.'); return }
   const ok = await uxAsk({ title: 'عودت هیلینگ', msg: `${fa(n)} هیلینگ برگشت داده شد؛ ${fa(n * (I.p || 0))} تومان از هزینه‌ی پرونده کم می‌شود و اگر بیمار پرداخت کرده، همان مبلغ به‌عنوان استرداد ثبت می‌شود (حسابدار پرداخت می‌کند). ثبت شود؟`, ok: 'ثبت' });

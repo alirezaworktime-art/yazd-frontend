@@ -18,4 +18,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='l2rGo'){L2.retF={from:$('l2rf').value.trim(),to:$('l2rt').value.trim()};renderLabReturnsView($('lbList'));return}},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='l2All'){L2.all=e.target.checked;renderLab()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='l2Q'){L2.q=e.target.value;clearTimeout(L2.qt);L2.qt=setTimeout(()=>{const p=e.target.selectionStart;renderLab();const i=$('l2Q');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(x){}}},250)}});
-
