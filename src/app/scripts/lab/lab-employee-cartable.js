@@ -2,7 +2,7 @@
    «تمام‌کرده‌ام». No side menu, no lists of other orders, no search over the lab, no money. The server enforces the same limits. ---------- */
 
 const M40_labEmployeeCartable={tile:'',done:null,days:30,busy:false,ver:''};
-const plain=()=>{try{const me=(typeof L2!=='undefined'&&L2&&L2.me)||null;return typeof ROLE!=='undefined'&&ROLE==='lab'&&!!me&&!!me.id&&me.id!=='shared'&&!me.sup&&!me.recep}catch(e){return false}};
+const isPlainLabEmployee=()=>{try{const me=(typeof L2!=='undefined'&&L2&&L2.me)||null;return typeof ROLE!=='undefined'&&ROLE==='lab'&&!!me&&!!me.id&&me.id!=='shared'&&!me.sup&&!me.recep}catch(e){return false}};
 /* lab15 #2: «پذیرش کار تازه» adds the tile of the new works of the whole lab (they start them) */
 const T_labEmployeeCartable={n_new:['کار تازه','دریافت و شروع کار','lapis'],m_new:['برای من آمده','هنوز شروع نکرده‌اید','lapis'],m_do:['نیمه‌تمام','شروع کرده‌اید و تمام نشده','accent'],m_done:['تمام‌کرده‌ام','','ok']};
 async function load(days){if(M40_labEmployeeCartable.busy)return;M40_labEmployeeCartable.busy=true;try{const j=await api('lab5',{op:'m40mine',days});M40_labEmployeeCartable.done=j.items||[];M40_labEmployeeCartable.days=days;M40_labEmployeeCartable.err=''}catch(e){M40_labEmployeeCartable.err=(e&&e.message)||'خطا';if(!M40_labEmployeeCartable.done)M40_labEmployeeCartable.done=[]}finally{M40_labEmployeeCartable.busy=false;try{if(L5.sec==='bench')renderLab()}catch(e){}}}
@@ -29,7 +29,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.m40old){load(0);return}
   M40_labEmployeeCartable.tile=t.dataset.m40tile;M36.q='';if(M40_labEmployeeCartable.tile==='m_done')load(M40_labEmployeeCartable.days);else renderLab()});});
 /* stay on the workbench; hide what is not his */
-function limitEmployeeToOwnWork(){let p=false;try{p=plain();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
+function limitEmployeeToOwnWork(){let p=false;try{p=isPlainLabEmployee();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
   try{if(p){const v=String((typeof LB!=='undefined'&&LB&&LB.ver)||'');if(M40_labEmployeeCartable.ver&&v!==M40_labEmployeeCartable.ver&&M40_labEmployeeCartable.done!==null&&!M40_labEmployeeCartable.busy)setTimeout(()=>load(M40_labEmployeeCartable.days),0);M40_labEmployeeCartable.ver=v}else if(M40_labEmployeeCartable.done){M40_labEmployeeCartable.done=null;M40_labEmployeeCartable.tile=''}}catch(e){}}
-
-window.m40={plain,state:M40_labEmployeeCartable};

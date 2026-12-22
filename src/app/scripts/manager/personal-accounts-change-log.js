@@ -15,7 +15,7 @@ function renderUsers(){const lab=UA.users.filter(u=>u.role==='lab');
   renderAccountList(UA.users.filter(u=>u.role!=='lab'));
   renderLabStaffAccounts(lab);
   renderAccountRoles();
-  try{sharedLoad()}catch(e){}}
+  try{loadSharedPasswords()}catch(e){}}
 function renderAccountList(U){const e=UA.edit||{};
   $('uaUsers').innerHTML=U.length?U.map(u=>`<div class="item${u.active?'':' off'}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${esc(ROLE_LBL[u.role]||u.role)}${u.active?'':' · <b class="late">غیرفعال</b>'}</div></div>
     <div class="acts"><button class="btn sm ghost" type="button" data-uedit="${esc(u.id)}">ویرایش / رمز تازه</button><button class="btn sm ghost" type="button" data-uact="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button></div></div></div>`).join(''):'<div class="empty">هنوز حساب شخصی ساخته نشده. رمزهای مشترک هر نقش مثل قبل کار می‌کنند.</div>';

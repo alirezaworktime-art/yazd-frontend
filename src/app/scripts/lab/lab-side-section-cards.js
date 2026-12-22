@@ -38,5 +38,4 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 const start=()=>{const v=document.getElementById('viewLab');if(!v)return;new MutationObserver(tick).observe(v,{childList:true,subtree:true});tick()};
 __onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 addEventListener('resize',tick);});
-window.m39={tick};
 })();

@@ -17,12 +17,10 @@ function openSettlementWhenBrandMissing(action,payload,opt,next){const p=next(ac
   return Promise.resolve(p).catch(e=>{try{if(/برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e&&e.message)||''))setTimeout(()=>{try{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.p4rest=payload.id;document.body.appendChild(b);b.click();b.remove()}catch(x){}},400)}catch(x){}throw e})}
 
 /* ---- (2) the brand of the patient ---- */
-function brandLine(r){try{if(!r||!r.s||!r.s.imp)return '';const used=qty(r.s.imp,SEC.imp)>0||['aox','ovd','zyg','sub'].some(k=>SEC[k]&&r.s[k]&&qty(r.s[k],SEC[k])>0);if(!used)return '';
+function patientBrandText(r){try{if(!r||!r.s||!r.s.imp)return '';const used=qty(r.s.imp,SEC.imp)>0||['aox','ovd','zyg','sub'].some(k=>SEC[k]&&r.s[k]&&qty(r.s[k],SEC[k])>0);if(!used)return '';
   const b=r.brand&&r.brand!=='ref'?GN_directSurgeryReferral(r.brand):'هنوز انتخاب نشده';let sp='';try{const L=(r.s.imp.sp||[]).filter(x=>x&&x.k&&r.s.imp.sel[x.k]&&x.b);if(L.length)sp=' · موارد خاص: '+L.map(x=>toothTxt([x.k])+' '+x.b).join('، ')}catch(e){}
   return 'برند ایمپلنت بیمار: '+b+sp}catch(e){return ''}}
-function showPlanBrandLine(){try{const el=$('sgPlan');if(el&&SURG&&!SURG.arc){const old=el.querySelector('.m46b');if(old)old.remove();const t=brandLine(SURG.rec);if(t)el.insertAdjacentHTML('afterbegin',`<p class="m46b">${esc(t)}</p>`)}}catch(e){console.error('m46a brand',e)}}
+function showPlanBrandLine(){try{const el=$('sgPlan');if(el&&SURG&&!SURG.arc){const old=el.querySelector('.m46b');if(old)old.remove();const t=patientBrandText(SURG.rec);if(t)el.insertAdjacentHTML('afterbegin',`<p class="m46b">${esc(t)}</p>`)}}catch(e){console.error('m46a brand',e)}}
 
 function showPlanBrand(){if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&!((PF.j.surg||{}).arc)){const box=document.querySelector('#pfBody .tl');if(box&&!box.querySelector('.m46b')){const el=[...box.querySelectorAll('.tl-i')].find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()==='تأیید طرح درمان'});
-    const t=el&&brandLine(fromDoc(PF.id,PF.j.data||{}));if(el&&t)el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46b">${esc(t)}</p>`)}}}
-
-window.m46a={brandLine};
+    const t=el&&patientBrandText(fromDoc(PF.id,PF.j.data||{}));if(el&&t)el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46b">${esc(t)}</p>`)}}}

@@ -2,7 +2,7 @@
    the lab, the «جست‌وجوی کار» server search) and a «نام بیمار» filter above every table of a page that has no patient search of its own. ---------- */
 const l15Norm = s => toEn(String(s || '')).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function renderLabPatientSearchBar() { if (ROLE !== 'lab') return; const head = document.querySelector('#viewLab .qhead'); if (!head) return;
-  const plain = !!(window.m40 && window.m40.plain && window.m40.plain()); let b = $('l15gq');
+  const plain = isPlainLabEmployee(); let b = $('l15gq');
   if (plain) { if (b) b.closest('.l15g').remove(); return }
   if (!b) { head.insertAdjacentHTML('beforeend', '<div class="l15g"><input type="search" id="l15gq" placeholder="جست‌وجوی نام بیمار یا شماره کار در همه‌ی کارها" aria-label="جست‌وجوی نام بیمار در همه‌ی کارها" autocomplete="off" data-noenter="1"></div>') } }
 __onReady(()=>{document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || e.target.id !== 'l15gq') return; e.preventDefault(); const q = e.target.value.trim(); if (!q) return; L4Q.q = q; openLabSearchSheet() });});

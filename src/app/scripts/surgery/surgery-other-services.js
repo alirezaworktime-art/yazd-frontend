@@ -5,8 +5,8 @@
 const XK_surgeryOtherServices=id=>'implantSurgOthX:'+id,LBL_surgeryOtherServices='سایر خدمات';
 const X_surgeryOtherServices=o=>o.x||(o.x={teeth:[],n:'',doc:''});
 const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());SURG_ASSTS().forEach(put);clinicalNames(SET.docs).forEach(put)}catch(e){}return L};
-const rows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());
-const xTxt=x=>{const P=[];if(x&&x.teeth&&x.teeth.length)P.push('دندان '+toothTxt(x.teeth));if(x&&Number(x.n))P.push(fa(Number(x.n))+' عدد');if(x&&x.doc)P.push(x.doc);return P.join(' · ')};
+const otherServiceRows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());
+const otherServiceExtrasText=x=>{const P=[];if(x&&x.teeth&&x.teeth.length)P.push('دندان '+toothTxt(x.teeth));if(x&&Number(x.n))P.push(fa(Number(x.n))+' عدد');if(x&&x.doc)P.push(x.doc);return P.join(' · ')};
 function rename(){try{const c=document.querySelector('#sgPick2 [data-m31oth]');if(c)c.firstChild.nodeValue=c.firstChild.nodeValue.replace('سایر درمان‌ها',LBL_surgeryOtherServices);const h=document.querySelector('#m31Oth .h2t');if(h)h.textContent=LBL_surgeryOtherServices;const s=document.querySelector('#m31Oth .sgdoc');if(s)s.textContent='کاری که انتظارش نبود یا در فهرست نیست';
     const n=document.querySelector('#m31Oth p.note');if(n&&!n.dataset.m46){n.dataset.m46='1';n.textContent='نام خدمت و مبلغ یک عدد را بنویسید؛ دندان‌ها، تعداد و پزشک انجام‌دهنده را هم می‌توانید ثبت کنید. هزینه = تعداد × مبلغ (تعداد خالی: به تعداد دندان‌های انتخاب‌شده، بدون دندان یک عدد) و به «هزینه‌ی کارهای انجام‌شده» اضافه می‌شود؛ اگر رایگان است یا مبلغ را نمی‌دانید خالی بگذارید.'}}catch(e){}}
 function extras(){try{if(!SURG||!SURG.oth)return;const D=docs();document.querySelectorAll('#m31Oth .m31or').forEach((r,i)=>{const o=SURG.oth[i];if(!o||(r.nextElementSibling&&r.nextElementSibling.classList.contains('m46x')))return;const x=X_surgeryOtherServices(o);
@@ -14,11 +14,11 @@ function extras(){try{if(!SURG||!SURG.oth)return;const D=docs();document.querySe
 /* each row's extras by its place among the named rows (td4 #5: two rows may share a name and must keep their own count, teeth and doctor) */
 const extrasList=L=>L.map(([t,x])=>x&&((x.teeth||[]).length||x.n||x.doc)?{t:String(t||'').trim(),teeth:(x.teeth||[]).slice(),n:x.n?String(x.n):'',doc:x.doc||''}:null);
 const saveExtras=(id,a)=>{if(a.some(Boolean))localStorage.setItem(XK_surgeryOtherServices(id),JSON.stringify({d:jalali(new Date()).slash,a}));else localStorage.removeItem(XK_surgeryOtherServices(id))};
-const stash=()=>{try{if(!SURG)return;saveExtras(SURG.id,extrasList(rows().map(o=>[o.t,o.x])))}catch(e){}};
+const stash=()=>{try{if(!SURG)return;saveExtras(SURG.id,extrasList(otherServiceRows().map(o=>[o.t,o.x])))}catch(e){}};
 const keep=()=>{try{if(typeof keepSurgeryOtherTreatments==='function')keepSurgeryOtherTreatments()}catch(e){}stash()};
 
 /* extras typed today come back when the same session is opened again on this tablet (draft, same-day edit) */
-function restoreOtherServiceDetails(){try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK_surgeryOtherServices(SURG.id))||'null');if(d&&(d.a||d.m))rows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: kept by name before td4 */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}}
+function restoreOtherServiceDetails(){try{if(SURG&&Array.isArray(SURG.oth)){const d=JSON.parse(localStorage.getItem(XK_surgeryOtherServices(SURG.id))||'null');if(d&&(d.a||d.m))otherServiceRows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: kept by name before td4 */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}}
 
 /* tooth chart */
 let TI_surgeryOtherServices=-1;
@@ -33,19 +33,18 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.data
 document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.m31on!==undefined&&SURG)setTimeout(stash,0)});
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dataset.m46d===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(s.dataset.m46d)];if(!o)return;X_surgeryOtherServices(o).doc=s.value;SURG.dirty=true;keep()});});
 /* the session and the review */
-function addOtherServiceDetailsToReview(){try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=rows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
+function addOtherServiceDetailsToReview(){try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=otherServiceRows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
     if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;stash();
-      const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL_surgeryOtherServices;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=xTxt(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
+      const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL_surgeryOtherServices;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=otherServiceExtrasText(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
     else delete SGP.ses.othx}}catch(e){console.error('m46c save',e)}}
 
 /* patient file: the other services of every session */
 function showOtherServicesOfSessions(){if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(ROLE);
     (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
       /* pdf2: each other service on its own line, after the works of the session */
-      const li=O.map((o,i)=>{const tx=xTxt((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
+      const li=O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
       if(ul){ul.classList.add('m46o');const last=[...ul.children].reverse().find(x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent));let at=last;while(at&&at.previousElementSibling&&/^(توضیحات|جراح|دستیار): /.test(at.previousElementSibling.textContent))at=at.previousElementSibling;if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
       else el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`)})}}}
 
 /* td4 #5: a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};
-window.m46c={rows,xTxt,keepSessionExtras};

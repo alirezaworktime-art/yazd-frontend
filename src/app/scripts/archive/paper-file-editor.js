@@ -260,7 +260,7 @@ function a6Render(){
    <div id="a6Secs">${keys.map(k=>A6G[k]?a6Group(k):a6Panel(k)).join('')||'<section class="card"><p class="note">هنوز درمانی باز نشده. از فهرست «جراحی‌ها» (راست) یا «سایر» (چپ) درمان را بزنید.</p></section>'}</div>
    ${mo?`<section class="card" id="a6Money">${a6MoneyHTML()}</section>`:''}
    <section class="card"><label class="f">توضیحات<textarea data-a6h="note" rows="2" maxlength="3000">${esc(S.note)}</textarea></label>
-    ${UX7_SUT(S)}
+    ${paperFileSutureChoiceHtml(S)}
     ${`<div class="grp"><span>وضعیت پرونده</span><div class="chips" role="group"><button class="chip" type="button" data-a6open="0" aria-pressed="${!S.open}">بسته — درمان تمام شده</button><button class="chip" type="button" data-a6open="1" aria-pressed="${!!S.open}">باز — بیمار منتظر مرحله‌ی بعد است</button></div></div>
     ${S.open?`<div class="a6g2">
      <label class="f">بیمار در انتظار چه مرحله‌ای است<select id="a6Stage">${a6StOpts()}</select></label>

@@ -12,7 +12,7 @@ function addWorkingRole(action,payload,opt,next){
 const MULTI=()=>{try{return JSON.parse(localStorage.getItem('implantMulti')||'{}')}catch(e){return {}}};
 const mark=(h,on)=>{if(!h)return;try{const m=MULTI();if(on)m[h]=1;else delete m[h];localStorage.setItem('implantMulti',JSON.stringify(m))}catch(e){}};
 const setTile=r=>{LROLE=r;document.querySelectorAll('[data-lrole]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lrole===r));try{$('lgPwLbl').textContent='رمز ورود '+(ROLE_LBL[r]||'')}catch(e){}};
-function choose(roles,title,cb){const s=mkSheet('m42Ch',`<h3>${esc(title)}</h3><p class="note">با همین رمز به این کارتابل‌ها دسترسی دارید. یکی را انتخاب کنید.</p><div class="m42t">${roles.map(r=>`<button type="button" class="btn${r===ROLE?' ghost':''}" data-m42pick="${r}">${esc(L_multiRoleAccounts(r))}${r===ROLE?' (الان)':''}</button>`).join('')}</div><div class="btns"><button type="button" class="btn ghost" data-m42pick="">انصراف</button></div>`);
+function askAccountRole(roles,title,cb){const s=mkSheet('m42Ch',`<h3>${esc(title)}</h3><p class="note">با همین رمز به این کارتابل‌ها دسترسی دارید. یکی را انتخاب کنید.</p><div class="m42t">${roles.map(r=>`<button type="button" class="btn${r===ROLE?' ghost':''}" data-m42pick="${r}">${esc(L_multiRoleAccounts(r))}${r===ROLE?' (الان)':''}</button>`).join('')}</div><div class="btns"><button type="button" class="btn ghost" data-m42pick="">انصراف</button></div>`);
   s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.hidden=false;M_multiRoleAccounts.cb=cb;const f=s.querySelector('[data-m42pick]');if(f)f.focus()}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42pick]');if(!t)return;const s=$('m42Ch');if(s)s.hidden=true;const cb=M_multiRoleAccounts.cb;M_multiRoleAccounts.cb=null;if(cb)cb(t.dataset.m42pick||'')});});
 const swBtn=()=>{let b=$('m42Sw');if(!b){const o=$('tabOut');if(!o)return null;b=document.createElement('button');b.type='button';b.className='tab';b.id='m42Sw';b.title='تغییر کارتابل';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>تغییر کارتابل</span>';b.hidden=true;o.parentNode.insertBefore(b,o)}return b};
@@ -33,12 +33,12 @@ async function login(){const m=$('lgMsg'),pw=$('lg_pw').value;API.as='';API.role
   API.roles=j.roles;
   if(j.roles.length<2){mark(h,false);setTile(j.role);API.as=j.role;fin(j,true);return}
   mark(h,true);m.textContent='';
-  choose(j.roles,'سلام '+(j.user||'')+'؛ کدام کارتابل؟',async r=>{if(!r){API.pw='';API.roles=null;return}
+  askAccountRole(j.roles,'سلام '+(j.user||'')+'؛ کدام کارتابل؟',async r=>{if(!r){API.pw='';API.roles=null;return}
     API.as=r;setTile(r);m.className='msg';m.textContent='در حال ورود…';try{const k=await api('ping');API.roles=k.roles||j.roles;fin(k,false)}catch(e){m.className='msg err';m.textContent=e.message}})}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m42Sw');if(!t)return;
   if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}
-  const roles=API.roles||[];choose(roles,'تغییر کارتابل',async r=>{if(!r||r===ROLE)return;const pw=API.pw;logout();API.pw=pw;API.roles=roles;API.as=r;setTile(r);const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
+  const roles=API.roles||[];askAccountRole(roles,'تغییر کارتابل',async r=>{if(!r||r===ROLE)return;const pw=API.pw;logout();API.pw=pw;API.roles=roles;API.as=r;setTile(r);const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
     try{const k=await api('ping');API.roles=k.roles||roles;enter(k)}catch(e2){m.className='msg err';m.textContent=e2.message}})});
 /* after a reload */
 try{if(API.pw&&ROLE)swShow()}catch(e){}});
@@ -62,9 +62,8 @@ function sharedBox(){let b=$('m42Sh');if(b)return b;const u=$('uaUsers');if(!u)r
 function sharedDraw(){const b=sharedBox();if(!b)return;if(!SH_multiRoleAccounts){b.innerHTML='<b>رمز مشترک کارتابل‌ها</b><p class="note">در حال بارگذاری…</p>';return}
   b.innerHTML=`<b>رمز مشترک کارتابل‌ها</b><p class="note">وقتی همه‌ی افراد یک کارتابل حساب شخصی گرفتند، رمز مشترک آن را خاموش کنید تا هر ثبت به نام خود شخص باشد. رمز مشترک مدیر همیشه روشن می‌ماند.</p>`+
     SH_multiRoleAccounts.roles.map(r=>{const off=!!SH_multiRoleAccounts.off[r],n=SH_multiRoleAccounts.count[r]||0;return `<div class="m42row"><div><span class="nm">${esc(L_multiRoleAccounts(r))}</span><div class="meta">${off?'<b class="off">خاموش</b>':'روشن'} · ${n?fa(n)+' حساب شخصی فعال':'بدون حساب شخصی فعال'}</div></div><button type="button" class="btn sm ${off?'':'ghost'}" data-m42sh="${r}">${off?'روشن کردن رمز مشترک':'خاموش کردن رمز مشترک'}</button></div>`}).join('')+'<div class="msg" id="m42ShM" role="alert"></div>'}
-async function sharedLoad(force){if(ROLE!=='manager')return;const now=Date.now();if(!force&&SH_multiRoleAccounts&&now-SHT_multiRoleAccounts<4000){sharedDraw();return}SHT_multiRoleAccounts=now;sharedDraw();try{SH_multiRoleAccounts=await api('pwSharedGet');sharedDraw()}catch(e){const b=sharedBox();if(b)b.innerHTML='<b>رمز مشترک کارتابل‌ها</b><p class="note">'+esc(e.message)+'</p>'}}
+async function loadSharedPasswords(force){if(ROLE!=='manager')return;const now=Date.now();if(!force&&SH_multiRoleAccounts&&now-SHT_multiRoleAccounts<4000){sharedDraw();return}SHT_multiRoleAccounts=now;sharedDraw();try{SH_multiRoleAccounts=await api('pwSharedGet');sharedDraw()}catch(e){const b=sharedBox();if(b)b.innerHTML='<b>رمز مشترک کارتابل‌ها</b><p class="note">'+esc(e.message)+'</p>'}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m42sh]');if(!t||!SH_multiRoleAccounts)return;const r=t.dataset.m42sh,off=!SH_multiRoleAccounts.off[r],n=SH_multiRoleAccounts.count[r]||0;
   if(off){const y=await uxAsk({title:'خاموش کردن رمز مشترک «'+L_multiRoleAccounts(r)+'»',msg:n?'از این به بعد فقط با رمز شخصی می‌شود وارد این کارتابل شد ('+fa(n)+' حساب شخصی فعال). کسانی که با رمز مشترک وارد شده‌اند بیرون می‌افتند.':'هیچ حساب شخصی فعالی با این نقش نیست. اگر خاموش کنید، تا ساختن حساب شخصی هیچ‌کس نمی‌تواند وارد این کارتابل شود. مطمئن هستید؟',ok:'خاموش کن',danger:true});if(!y)return}
   t.disabled=true;try{SH_multiRoleAccounts=await api('pwShared',{role:r,off:off?1:0,ack:off&&!n?1:0});SHT_multiRoleAccounts=Date.now();sharedDraw()}catch(err){t.disabled=false;const m=$('m42ShM');if(m){m.className='msg err';m.textContent=err.message}}});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{pwShared:'رمز مشترک کارتابل'})}catch(e){}
-window.m42={choose,sharedLoad};
