@@ -142,7 +142,3 @@ async function saveLabExternalOrder() { takeNewLabOrderFiles(); return saveLabEx
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
 
 
-/* ===== «همه‌ی سفارش‌ها»: our own column names and order ===== */
-try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: 'مشتری', doc: 'پزشک', wt: 'نوع کار', teeth: 'دندان‌ها', dept: 'مرحله‌ی فعلی', st: 'وضعیت', due: 'تحویل', enter: 'ورود', box: 'جعبه', color: 'رنگ', stage: 'مرحله‌ی کار', inv: 'صورت‌حساب', act: 'کارها', code: 'کد مشتری', wo: 'شماره دستورکار', note: 'توضیح', created: 'ثبت در سایت', last: 'آخرین مرحله‌ی انجام‌شده', time: 'مدت', file: 'شماره پرونده', sys: 'سیستم ایمپلنت' },
-    O = ['row', 'no', 'name', 'acct', 'doc', 'wt', 'teeth', 'dept', 'st', 'due', 'enter', 'box', 'color', 'stage', 'inv', 'code', 'wo', 'note', 'created', 'last', 'time', 'file', 'sys', 'act'];
-  L6C.forEach(c => { if (N[c[0]]) c[1] = N[c[0]] }); L6C.sort((a, b) => { const i = O.indexOf(a[0]), j = O.indexOf(b[0]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) }) } catch (e) { console.error('m36 cols', e) }

@@ -26,22 +26,37 @@ function addLabOrderSheetFields(action,body){try{if((action==='labNew'||action==
 /* ===== side menu: deleted orders ===== */
 try{L5MENU[1].items.push(['o/del','سفارشات حذف‌شده']);L5T['o/del']='سفارشات حذف‌شده';const g=L5SET.find(x=>x[1].some(f=>f[0]==='address'));if(g)g[1].push(['bank','متن حساب بانکی روی فاکتور'])}catch(e){}
 /* ===== orders list like Hani ===== */
-const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور']];
+const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور'],['mrj','مرجوعی']];
 const l6MsVal=id=>[...document.querySelectorAll('#'+id+' input[type=checkbox]:checked')].map(i=>i.value);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('l6mq')){const v=t.value.trim();t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!l.textContent.includes(v))}});
 document.addEventListener('change',e=>{const t=e.target;const d=t&&t.closest&&t.closest('details.l6ms');if(d){const n=d.querySelectorAll('input[type=checkbox]:checked').length;d.querySelector('summary').textContent=n?fa(n)+' مورد':'همه'}});
 document.addEventListener('click',e=>{document.querySelectorAll('details.l6ms[open],details.l6cc[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 const l6Wt=x=>{const d=x.data||{};return (d.parts||[]).length?d.parts.map(p=>`<div><small class="l6pt">${l6Esc(p.label)}</small> ${l6Esc(p.wt)}</div>`).join(''):l6Esc(d.wt||l4Lbl(l4F(x))||'—')};
-const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],['acct','پزشک / کلینیک',1,x=>l6Esc(x.acctName||(x.data||{}).acctName||'—')],['doc','درخواست کننده',1,x=>l6Esc(x.doc||'—')],['no','شماره سفارش',1,x=>`<b class="tnum">${l2No(x.no)}</b>`],['code','کد پزشک',0,x=>l6Esc(faD(x.acctCode||''))],
+/* the columns: key, name, shown by default, cell. Order = order on the page */
+const L6C=[['row','ردیف',1,(x,i)=>fa(i+1)],
+  ['no','شماره',1,x=>`<b class="tnum">${l2No(x.no)}</b>`],
   ['name','بیمار',1,x=>`<b>${l6Esc(x.name)}</b>${labOrderChangeBadges(x)?'<div class="l5bds">'+labOrderChangeBadges(x)+'</div>':''}${(x.data||{}).test?'<div class="l5bds"><span class="l5bd warn">در حال تست</span></div>':''}${(x.data||{}).del?`<div class="meta late">حذف: ${l6Esc(x.data.del.reason)} · ${l6Esc(x.data.del.by)} · ${l6Esc(jd(x.data.del.at))}</div>`:''}`],
-  ['wo','شماره دستورکار',0,x=>`<span class="tnum">${l2No(x.no)}</span>`],['wt','نوع کار',1,l6Wt],['dept','دپارتمان',1,x=>x.st==='making'?l6Esc(x.cur||'—'):'<span class="meta">—</span>'],['teeth','تعداد دندان',1,x=>labToothCrossHtml((x.data||{}).teeth)],
-  ['box','شماره جعبه',1,x=>(x.data||{}).box?`<span class="l6box">${l6Esc(faD(x.data.box))}</span>`:'—'],['color','رنگ‌ها',1,x=>l6Esc([(x.data||{}).shade].concat((x.data||{}).colors||[]).filter(Boolean).join('، ')||'—')],
-  ['note','توضیحات',0,x=>{const d=x.data||{};return `<div class="l6note">${l6Esc(d.txt||d.note||'')}</div>`}],['created','تاریخ ثبت در سیستم',0,x=>l6Esc(jt(x.created))],['enter','تاریخ ورود به لابراتوار',1,x=>l6Esc(jd(x.created))],
-  ['due','تاریخ تحویل',1,x=>{const late=x.due&&x.due<tDay()&&!['ready','done','cancel'].includes(x.st);return `<span class="${late?'late':''}">${l6Esc(jDay(x.due)||'—')}</span>`}],['last','زمان آخرین دپارتمان',0,x=>x.lastAt?`${l6Esc(jt(x.lastAt))}<div class="meta">${l6Esc(x.lastDept)}</div>`:'—'],
-  ['stage','مرحله',1,x=>l6Esc(l4Lbl(l4F(x)))],['st','وضعیت کلی',1,x=>`<span class="pill ${LSTC[x.st]||''}">${l6Esc((x.data||{}).del?'حذف‌شده':LST[x.st]||x.st)}</span>${x.nsteps?`<div class="meta">${fa(x.ndone)} از ${fa(x.nsteps)} مرحله</div>`:''}${(x.data||{}).redo?`<div class="meta late">اصلاح ${fa(x.data.redo)}</div>`:''}`],
-  ['time','محاسبه زمان',0,x=>{const dd=Math.max(0,Math.round((Date.now()-Date.parse(x.created))/864e5));return fa(dd)+' روز از ورود'}],['file','شماره پرونده',0,x=>l6Esc(faD((x.data||{}).file||''))||'—'],['sys','نوع سیستم ایمپلنت',0,x=>l6Esc((x.data||{}).sys||'—')],
-  ['inv','فاکتور',1,x=>x.inv?`<button type="button" class="btn sm ghost" data-l5inv="${l6Esc(x.inv.id)}">${l5M(x.inv.total)}${x.inv.fac?' · صادرشده':''}</button>`:(l5Sup()&&['making','ready','done'].includes(x.st)&&!(x.data||{}).del?`<button type="button" class="btn sm ghost" data-l5mkinv="${l6Esc(x.id)}">صدور</button>`:'—')],
-  ['act','جزئیات',1,x=>`<div class="acts"><button type="button" class="btn sm ghost" data-l6menu="${l6Esc(x.id)}" aria-label="عملیات">☰</button><button type="button" class="btn sm ghost" data-l4open="${l6Esc(x.id)}">مشاهده</button></div>`]];
+  ['acct','مشتری',1,x=>l6Esc(x.acctName||(x.data||{}).acctName||'—')],
+  ['doc','پزشک',1,x=>l6Esc(x.doc||'—')],
+  ['wt','نوع کار',1,l6Wt],
+  ['teeth','دندان‌ها',1,x=>labToothCrossHtml((x.data||{}).teeth)],
+  ['dept','مرحله‌ی فعلی',1,x=>x.st==='making'?l6Esc(x.cur||'—'):'<span class="meta">—</span>'],
+  ['st','وضعیت',1,x=>`<span class="pill ${LSTC[x.st]||''}">${l6Esc((x.data||{}).del?'حذف‌شده':LST[x.st]||x.st)}</span>${x.nsteps?`<div class="meta">${fa(x.ndone)} از ${fa(x.nsteps)} مرحله</div>`:''}${(x.data||{}).redo?`<div class="meta late">اصلاح ${fa(x.data.redo)}</div>`:''}`],
+  ['due','تحویل',1,x=>{const late=x.due&&x.due<tDay()&&!['ready','done','cancel'].includes(x.st);return `<span class="${late?'late':''}">${l6Esc(jDay(x.due)||'—')}</span>`}],
+  ['enter','ورود',1,x=>l6Esc(jd(x.created))],
+  ['box','جعبه',1,x=>(x.data||{}).box?`<span class="l6box">${l6Esc(faD(x.data.box))}</span>`:'—'],
+  ['color','رنگ',1,x=>l6Esc([(x.data||{}).shade].concat((x.data||{}).colors||[]).filter(Boolean).join('، ')||'—')],
+  ['stage','مرحله‌ی کار',1,x=>l6Esc(l4Lbl(l4F(x)))],
+  ['inv','صورت‌حساب',1,x=>x.inv?`<button type="button" class="btn sm ghost" data-l5inv="${l6Esc(x.inv.id)}">${l5M(x.inv.total)}${x.inv.fac?' · صادرشده':''}</button>`:(l5Sup()&&['making','ready','done'].includes(x.st)&&!(x.data||{}).del?`<button type="button" class="btn sm ghost" data-l5mkinv="${l6Esc(x.id)}">صدور</button>`:'—')],
+  ['code','کد مشتری',0,x=>l6Esc(faD(x.acctCode||''))],
+  ['wo','شماره دستورکار',0,x=>`<span class="tnum">${l2No(x.no)}</span>`],
+  ['note','توضیح',0,x=>{const d=x.data||{};return `<div class="l6note">${l6Esc(d.txt||d.note||'')}</div>`}],
+  ['created','ثبت در سایت',0,x=>l6Esc(jt(x.created))],
+  ['last','آخرین مرحله‌ی انجام‌شده',0,x=>x.lastAt?`${l6Esc(jt(x.lastAt))}<div class="meta">${l6Esc(x.lastDept)}</div>`:'—'],
+  ['time','مدت',0,x=>{const dd=Math.max(0,Math.round((Date.now()-Date.parse(x.created))/864e5));return fa(dd)+' روز از ورود'}],
+  ['file','شماره پرونده',0,x=>l6Esc(faD((x.data||{}).file||''))||'—'],
+  ['sys','سیستم ایمپلنت',0,x=>l6Esc((x.data||{}).sys||'—')],
+  ['act','کارها',1,x=>`<div class="acts"><button type="button" class="btn sm ghost" data-l6menu="${l6Esc(x.id)}" aria-label="عملیات">☰</button><button type="button" class="btn sm ghost" data-l4open="${l6Esc(x.id)}">مشاهده</button></div>`]];
 const l6Cols=()=>{const p=l6Pref('cols');return L6C.filter(c=>p&&p[c[0]]!==undefined?p[c[0]]:c[2])};
 function labColumnPickerHtml(){const p=l6Pref('cols')||{};return `<details class="l6cc"><summary class="btn sm ghost">ستون‌ها</summary><div class="l6msb">${L6C.map(c=>`<label><input type="checkbox" data-l6col="${c[0]}"${(p[c[0]]!==undefined?p[c[0]]:c[2])?' checked':''}> ${l6Esc(c[1])}</label>`).join('')}</div></details>`}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l6col){const p=l6Pref('cols')||{};p[t.dataset.l6col]=t.checked;l6Pref('cols',p);const v=L5.sec.slice(2),F=L5.list[v];const box=$('l5ol');if(box&&F&&F.items)box.innerHTML=labOrdersTableHtml(F.items,v)+(F.items.length<F.total?`<div class="acts"><button type="button" class="btn sm ghost" id="l5more">بیشتر (${fa(F.total-F.items.length)})</button></div>`:'')}});
