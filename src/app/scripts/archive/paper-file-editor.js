@@ -13,7 +13,7 @@ const A6CAT=[
  {k:'tn1',t:'جراحی دندان نهفته ۱',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},{k:'tn2',t:'جراحی دندان نهفته ۲',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},{k:'tn3',t:'جراحی دندان نهفته ۳',s:'R',g:'tn',m:'n',p:()=>A6P('surg_w')||A6P('surg_c')},
  {k:'pon',t:'پایه پونتیک',s:'R',m:'t',p:()=>A6P('pon')},
  {k:'sub',t:'ایمپلنت ساب‌پریوستئال',s:'R',m:'t',p:()=>A6P('sub')},
- {k:'aox',t:'All on X',s:'R',m:'n',u:'فک',p:()=>A6P('aox')||19000000},
+ {k:'aox',t:'All on X',s:'R',m:'n',u:'فک',p:()=>aoxProsTariff((SET&&SET.prices)||{})},
  {k:'vip',t:'جراحی VIP / GBR',s:'R',m:'n',p:()=>A6P('vip_cgf')},
  {k:'ram',t:'پیوند استخوان بلاک راموس',s:'R',m:'t',p:()=>A6P('ram')},
  {k:'ovd',t:'اوردنچر',s:'R',m:'n',u:'فک',p:()=>A6P('ovd')},
