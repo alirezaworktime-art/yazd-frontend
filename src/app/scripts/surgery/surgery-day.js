@@ -67,8 +67,15 @@ function td2AoxKo(rec,S,im,b){try{const A=rec&&rec.s&&rec.s.aox;if(!(A&&A.isel&&
   const fx=Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)).map(k=>(im||{})[k]).filter(m=>m&&m.b);if(!fx.length)return 0;
   const ko=fx.filter(m=>m.g==='ko'||(!BRANDS.some(x=>x.k===m.g)&&b==='ko')).length,n=Math.min(Pn,ko+(b==='ko'?Math.max(0,Pn-fx.length):0));
   return n*(kp-cb)-(b==='ko'?Pn*(kp-cb):0)}catch(e){return 0}}
+/* owner, 2026-12-22: All on X done on the surgery day while the plan has none: its prosthesis is the formula too (the plan's crown price × 1.7 for every base),
+   not the unused All on X price stored in the plan. The session keeps the price it was recorded with (ses.axp); a session without it (recorded earlier, or the
+   plan itself has All on X) is priced from the plan exactly as before. */
+const hasClassicAox=S=>!!(S&&S.aox&&chipSel(S.aox)&&!S.aox.isel['t:long']);
+const sessionSecPrice=(P,ss,id)=>id==='aox'&&num(ss&&ss.axp)?num(ss.axp):P[id].price;
+function sessionAoxPrice(){const e=sgEditedSession();if(e&&hasClassicAox(secFrom(e.old.s||{})))return num(e.old.axp);/* a correction keeps the recorded price */
+  const P=SURG.rec.s;return hasClassicAox(SURG.s)&&!chipSel(P.aox)&&!P.aox.isel['t:long']?aoxProsPrice(P.crw.price):0}
 function surgActual(rec,sessions){let t,pr=0;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
-  (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=P[x.id].price;S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
+  (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});
     const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
@@ -119,7 +126,8 @@ const sgSig=()=>{try{return JSON.stringify([sgDraftObj(),SURG.oth||[],SURG.sut||
 function sgDraftSave(){if(!SURG||SURG.arc||!SURG.dirty||$('viewSurg').hidden)return;
   try{if(SURG.b0&&sgSig()===SURG.b0){localStorage.removeItem(SGDK(SURG.id));return}localStorage.setItem(SGDK(SURG.id),JSON.stringify(Object.assign({d:jalali(new Date()).slash},sgDraftObj())))}catch(e){}}
 /* td4 #11: a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
-function sgEditedUcv(){const e=[window.m43b,window.m42d].map(x=>x&&x.state().edit).find(x=>x&&x.id===SURG.id&&x.old);return e?(Number(e.old.ucv)?1:0):1}
+const sgEditedSession=()=>[window.m43b,window.m42d].map(x=>x&&x.state().edit).find(x=>x&&x.id===SURG.id&&x.old);/* the recorded session being corrected now */
+function sgEditedUcv(){const e=sgEditedSession();return e?(Number(e.old.ucv)?1:0):1}
 function sgDraftLoad(){let dr=null;try{dr=JSON.parse(localStorage.getItem(SGDK(SURG.id))||'null')}catch(e){}
   if(!dr||dr.n!==SURG.prev.length){sgDraftDrop(SURG.id);return}
   SURG.s=secFrom(dr.s||{});SURG.imp=dr.imp||{};if(dr.asst)SURG.asst=dr.asst;SURG.sa=dr.sa||{};SURG.sa2=dr.sa2||{};SURG.st=dr.st||{};SURG.unc=dr.unc||3;SURG.uncT=!!dr.uncT;SURG.ucv=dr.ucv===0||dr.ucv===1?dr.ucv:sgEditedUcv();SURG.dirty=true;
@@ -223,7 +231,7 @@ function surgSave(t){if(!SURG)return;const m=$('sgMsg');m.className='msg err';
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=SECTIONS.filter(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SOLO.includes(x.id))return;if(SURG.sa[x.id]&&SURG.sa[x.id]!==SURG.asst&&(SURG.arc||!p5Units(SURG.s[x.id]).length))sa[x.id]=SURG.sa[x.id];/* td4: a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(SURG.sa2[x.id])sa2[x.id]=SURG.sa2[x.id]});
   const unc=$('sg_unc').checked?SURG.unc:0;
-  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(SURG.ucv===0?{}:{ucv:1})/* td4: a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:secDoc(SURG.s),imp,...(sel.some(k=>SURG.imp[k]&&SURG.imp[k].rs==='redo')?{rh:1}:{})/* re-implant: the surgery of that tooth at half tariff (finance/treatment-flow-exceptions.js reimplantHalfAdj) */};
+  const ses={fu,n:SURG.prev.length+1,at:new Date().toISOString(),jalali:jalali(new Date()).slash,by,asst:needA&&SURG.asst?SURG.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(SURG.ucv===0?{}:{ucv:1})/* td4: a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:secDoc(SURG.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(sel.some(k=>SURG.imp[k]&&SURG.imp[k].rs==='redo')?{rh:1}:{})/* re-implant: the surgery of that tooth at half tariff (finance/treatment-flow-exceptions.js reimplantHalfAdj) */};
   const fin=$('sg_fin').checked,all=SURG.prev.concat([ses]);
   const left=fin?secLines(remainingS(SURG.plan,all)):[];
   SGP={ses,fin,all};
