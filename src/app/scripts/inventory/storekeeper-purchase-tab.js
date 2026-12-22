@@ -12,7 +12,7 @@ async function i9View(B,force){const T=[['buy','خریدها و تأمین‌ک�
   await i9Load()}
 async function i9Load(){const O=$('i9Out');if(!O)return;const r=i9Rng();
   try{if(I9.tab==='buy'){const j=await api('invFin',{op:'buy',from:r.from,to:r.to});
-      O.innerHTML=`<section class="card"><h3>خریدهای ثبت‌شده در حسابداری</h3>${i9T([{k:'no',l:'سند'},{k:'day',l:'تاریخ',d:1},{k:'pname',l:'تأمین‌کننده'},{k:'desc',l:'شرح / فاکتور'},{k:'amount',l:'مبلغ',m:1}],j.buys,['amount'])}</section>
+      O.innerHTML=`<section class="card"><h3>خریدهای ثبت‌شده در حسابداری</h3>${journalMoreNote(j)}${i9T([{k:'no',l:'سند'},{k:'day',l:'تاریخ',d:1},{k:'pname',l:'تأمین‌کننده'},{k:'desc',l:'شرح / فاکتور'},{k:'amount',l:'مبلغ',m:1}],j.buys,['amount'])}</section>
         <section class="card"><h3>مانده‌ی تأمین‌کنندگان (تا امروز)</h3>${i9T([{k:'pname',l:'تأمین‌کننده'},{k:'buy',l:'خرید',m:1},{k:'paid',l:'پرداخت',m:1},{k:'owe',l:'بدهی ما',m:1},{k:'last',l:'آخرین گردش',d:1}],j.vendors,['buy','paid','owe'])}</section>`}
     else if(I9.tab==='cost'){const j=await api('invFin',{op:'cost',from:r.from,to:r.to});
       O.innerHTML=`<p class="note">مصرف انبار هر بیمار × «بهای اقلام انبار».</p><section class="card">${i9T([{k:'name',l:'بیمار'},{k:'docs',l:'پزشکان'},{k:'imp',l:'ایمپلنت و قطعات (بهای مصرف)',m:1}],j.rows,['imp'])}</section>`}
