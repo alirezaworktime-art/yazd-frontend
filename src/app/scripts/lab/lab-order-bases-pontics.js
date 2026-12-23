@@ -1,4 +1,4 @@
-/* ---------- lab15 #7 (owner, 2026-12-13): lab reception / supervisor change the implant bases and pontics of an order, tooth by tooth
+/* ---------- owner, 2026-12-13: lab reception / supervisor change the implant bases and pontics of an order, tooth by tooth
    (none → پایه → پونتیک). The server re-makes the open invoice (the amount follows the teeth) and keeps the change in the order's history; a
    delivered or invoiced order only by the supervisor. Left of the chart = the patient's right. ---------- */
 const FDI_QUADRANT_NUMBERS = [['UR', 1], ['UL', 2], ['LR', 4], ['LL', 3]];

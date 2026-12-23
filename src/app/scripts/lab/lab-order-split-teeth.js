@@ -1,5 +1,5 @@
-/* ---------- lab15 #9: «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
-   own work type and stages, all at the same time (lab/036 parts; the start sheet opens with these groups). ---------- */
+/* ---------- «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
+   own work type and stages, all at the same time (the start sheet opens with these groups). ---------- */
 function addLabSplitTeethButton() { const sh = $('l4nSheet'); if (!sh || sh.hidden || sh.querySelector('#l15split')) return; const at = sh.querySelector('.h9charts') || sh.querySelector('.l15nb'); if (!at) return;
   at.insertAdjacentHTML('afterend', '<div class="acts l15sp"><button type="button" class="btn sm ghost" id="l15split">جدا کردن دندان‌ها</button><span class="meta" id="l15splitT"></span></div>'); updateSplitTeethText() }
 function updateSplitTeethText() { const t = $('l15splitT'), S = newLabOrder && newLabOrder.split; if (t) t.textContent = S && S.length > 1 ? S.map(g => g.label + ': ' + formatNumber(g.teeth.length) + ' دندان').join(' · ') : 'همه‌ی دندان‌ها یک کار' }

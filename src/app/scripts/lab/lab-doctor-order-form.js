@@ -1,7 +1,6 @@
-
-/* ---------- m59a (owner, 2026-11-20): the lab order form of the doctor = «طرح ۱ — یک نگاه»: what is known about the patient on top (from the file),
+/* ---------- owner, 2026-11-20: the lab order form of the doctor = «طرح ۱ — یک نگاه»: what is known about the patient on top (from the file),
    three questions (ساخت برای، نوع روکش، رنگ) + the base / pontic chart, all filled from the history; the full sheet stays under «جزئیات بیشتر».
-   No field is mandatory for any doctor order (m58b's free order for every doctor order). ---------- */
+   No field is mandatory for any doctor order. ---------- */
 const CROWN_WORK_KINDS={zs:['زیرکونیا پیچ‌شونده',['Implant (zirconia)','پیچ شونده'],['مونولیتیک']],zc:['زیرکونیا سمانی',['Implant (zirconia)','سمان شونده'],['مونولیتیک']],
   pfm:['PFM سمانی',['Implant (PFM)','سمان شونده'],['پرسلن']],sc:['اسکروسمنت',['Implant (zirconia)','اسکروسمنت'],['مونولیتیک']]};
 const doctorOrderFormState={more:false,lo:null};
@@ -39,7 +38,7 @@ function renderLabOrderBlock(j){const H=labOrderDraft.h9,h=(fromDoc(currentPatie
 function addDoctorOrderQuestions(h,j){try{if(doctorOrderFormState.lo!==labOrderDraft){doctorOrderFormState.lo=labOrderDraft;doctorOrderFormState.more=false}
   return h.replace('<div class="payform h9form">','<div class="payform h9form m59x'+(doctorOrderFormState.more?'':' m59c')+'">'+renderLabOrderBlock(j))}catch(e){console.error('m59 form',e);return h}}
 
-/* every doctor order is free (m58b) */
+/* every doctor order is free of mandatory fields */
 async function prepareDoctorLabOrder(){prosthesisCardOrderPlanId=currentPatientFile.id;try{readWorkOrderFields();applyWorkOrderTeeth();if((labOrderDraft.h9&&labOrderDraft.h9.base||[]).length)await syncWorkOrderToothMap()}catch(e){}}
 
 function redrawLabOrderForm(){try{readWorkOrderFields()}catch(e){}try{applyWorkOrderTeeth()}catch(e){}const sc=document.querySelector('#pfSheet .in'),y=sc?sc.scrollTop:0;renderFile();if(sc)sc.scrollTop=y}

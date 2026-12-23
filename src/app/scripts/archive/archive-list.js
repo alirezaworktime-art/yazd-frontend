@@ -29,7 +29,7 @@ function renderArchiveRows(files){const q=toEnglishDigits($('q').value.trim()).t
 
 async function loadList(){try{const j=await api('list');archiveFiles=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
-/* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, from the same «get») */
+/* the record of a file, with its payments from the same «get» */
 async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
   ['status','jalali','emailStatus','emailError','pdfName','edits'].forEach(k=>{if(j[k]!==undefined&&j[k]!=='')r[k]=j[k]});
   if(Array.isArray(j.pays))r.pays=j.pays;return r}

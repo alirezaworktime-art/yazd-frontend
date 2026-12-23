@@ -1,9 +1,9 @@
-/* ---------- patch-pdf: PDF کامل پرونده‌ی بیمار (همه‌ی نقش‌ها) ---------- */
+/* ---------- PDF کامل پرونده‌ی بیمار (همه‌ی نقش‌ها) ---------- */
 const buildFullPdfIconHtml=(id,name)=>id?`<span class="pdfi" role="button" tabindex="0" data-pdfall="${esc(id)}" data-pdfn="${esc(name||'')}" title="PDF کامل پرونده" aria-label="PDF کامل پرونده">📄</span>`:'';
 const PDF_APPOINTMENT_STATUS={set:'تعیین‌شده',done:'انجام شد',noshow:'نیامد',cancel:'لغو'};
 const truncateText=(s,n=60)=>{s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
 const formatPdfDay=d=>d?formatJalaliDay(String(d).slice(0,10)):'—';
-/* pdf2: one table block that keeps its rows; fullFilePDF fills the rest of a page with as many rows as fit and goes on, header again, on the next */
+/* one table block that keeps its rows; fullFilePDF fills the rest of a page with as many rows as fit and goes on, header again, on the next */
 const buildPdfTableBlock=(rows,cols)=>{if(!rows.length)return buildPdfTable([cols.map((c,i)=>i===0?'موردی ثبت نشده':'')],cols);return Object.assign(buildPdfTable(rows,cols),{rows,cols})};
 const buildPdfGapBlock=h=>({h,draw(){}});
 const buildPdfPageBreak=()=>({h:0,pageBreak:true,draw(){}});
@@ -19,7 +19,7 @@ function listPatientStatusPdfLines(j,r,sg){const h=r.h||{},L=[];
   if(sg.finished&&sg.finishedAt)L.push('پایان جراحی: '+formatJalaliDateTime(sg.finishedAt));
   if(j.lost&&j.lost.at)L.push((j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر (':'تصمیم نگرفت (')+formatJalaliDateTime(j.lost.at)+'): '+(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''));
   if(j.lost&&j.lost.closed)L.push('انصراف قطعی ('+formatJalaliDateTime(j.lost.closed)+')'+(j.lost.cr?': '+j.lost.cr:''));
-  if(h.ref)L.push('معرف: '+h.ref);{const n=String(((j.data||{}).note)||h.note||'').trim();if(n)L.push('توضیحات پذیرش: '+n)}/* td3 #4: the note is stored in data.note */
+  if(h.ref)L.push('معرف: '+h.ref);{const n=String(((j.data||{}).note)||h.note||'').trim();if(n)L.push('توضیحات پذیرش: '+n)}/* the note is stored in data.note */
   if((j.files||[]).length)L.push('پیوست‌ها: '+formatNumber(j.files.length)+' فایل ('+j.files.map(f=>truncateText(f.name||f.kind||'',25)).slice(0,6).join('، ')+(j.files.length>6?'، …':'')+')');
   return L}
 function buildPlanPdfBlocksWithoutPrices(r){const B=[];let plans=[getPlanView(r,1)];if(r.alt&&r.alt.mode==='full'&&(r.sx||r.s2))plans=plans.concat((r.sx||[r.s2]).map((_,i)=>getPlanView(r,i+2)));
@@ -46,7 +46,7 @@ function buildFinancePdfBlocks(j,r,sg){const B=[buildPdfSectionTitle('مالی')
   (j.refunds||[]).forEach(x=>rows.push([x.st==='paid'?formatJalaliDate(x.paidAt):formatJalaliDate(x.at),'استرداد به بیمار','—',formatNumber(x.amount||0),x.st==='paid'?'پرداخت شد'+(x.method?' ('+({cash:'نقد',card:'کارت',bank:'بانک'}[x.method]||x.method)+')':''):'در انتظار پرداخت',truncateText(x.note,40)]));
   B.push(buildPdfTableBlock(rows,[['تاریخ / سررسید',0.15],['نوع',0.13],['پارت',0.11],['مبلغ (تومان)',0.17],['وضعیت',0.17],['شماره · بانک · توضیح',0.27]]));
   return B}
-/* pdf2 (owner 2026-12-08): the full PDF in the owner's order — patient, plan, money, consent, surgery works, prosthesis works,
+/* owner 2026-12-08: the full PDF in the owner's order — patient, plan, money, consent, surgery works, prosthesis works,
    then every appointment and follow-up (cancelled ones too) in one date-ordered table at the end. Rows sort by a Tehran-time key. */
 const getTehranTimeSortKey=s=>{s=String(s||'');if(/T\d\d:/.test(s)){const d=new Date(s);if(!isNaN(d))return new Date(d.getTime()+3.5*36e5).toISOString().slice(0,16).replace('T',' ')}return s.slice(0,16)};
 const PDF_HISTORY_COLUMNS=[['تاریخ',0.17],['مورد',0.27],['پزشک / ثبت',0.17],['وضعیت',0.14],['توضیح',0.25]];
@@ -55,7 +55,7 @@ function buildPdfSubtitleBlock(t){return {h:58,keep:true,draw(cx,top){drawPdfTex
 /* sorted items → blocks: rows next to each other share one table; a surgery session gets its own sub-title, works table and implants */
 function buildHistoryPdfBlocks(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B.push(buildPdfTableBlock(rows,PDF_HISTORY_COLUMNS));B.push(buildPdfGapBlock(14));rows=[]}};
   items.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{if(x.ses){flush();const sb=surgBlocks({sessions:[x.ses]});sb[0]=buildPdfSubtitleBlock(`جلسه‌ی ${formatNumber(x.ses.n||0)} جراحی — ${x.ses.jalali||formatJalaliDate(x.ses.at||x.ses.savedAt)||''}${getRecorderName(x.ses.wrec)?' · ثبت: '+getRecorderName(x.ses.wrec):''}${getRecorderName(x.ses.we)&&getRecorderName(x.ses.we)!==getRecorderName(x.ses.wrec)?' · ویرایش: '+getRecorderName(x.ses.we):''}`);
-    sb.forEach((b,i)=>{if(i&&b.h<=60&&sb[i+1])b.keep=true;B.push(b)});B.push(buildPdfGapBlock(14))}else rows.push(x.row)});flush();return B} /* a short label («کارهای انجام‌شده», «ایمپلنت‌ها») stays with its table */
+    sb.forEach((b,i)=>{if(i&&b.h<=60&&sb[i+1])b.keep=true;B.push(b)});B.push(buildPdfGapBlock(14))}else rows.push(x.row)});flush();return B}
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function buildSurgeryPdfBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:getTehranTimeSortKey(ss.at||ss.savedAt),ses:ss}));
@@ -64,14 +64,13 @@ function buildSurgeryPdfBlocks(j,sg){const I=[],pr=j.pros||{};
   if(sg.dis)I.push({d:getTehranTimeSortKey(sg.dis.at),row:[formatJalaliDate(sg.dis.at),'ترخیص',formatPerformerRecorderLines(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',truncateText(sg.dis.note,40)]});
   if(sg.rxAt)I.push({d:getTehranTimeSortKey(sg.rxAt),row:[formatJalaliDate(sg.rxAt),'تحویل نسخه و دستورات بعد از جراحی','—','—','']});
   if(!I.length)return [];return [buildPdfPageBreak(),buildPdfSectionTitle('کارهای جراحی')].concat(buildHistoryPdfBlocks(I))}
-/* buildProsthesisPdfBlocks: prosthesis works — the state, every recorded step (repeats too) and lab order by date; m58a (full long notes of the steps) +
-   m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
+/* prosthesis works — the state, every recorded step (repeats too) with its full notes, lab orders by date, tooth stages, surgeon holds and the next step. Implant failures logged on the
+   prosthesis card are in the surgery works. */
 function buildProsthesisPdfBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)return [];
   const B=[buildPdfPageBreak(),buildPdfSectionTitle('کارهای پروتز')];
   if(pr){const L=['مرحله‌ی فعلی: '+(prosStageTxt(j)||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+formatPdfDay(pr.ready));
     if(pr.map&&Object.keys(pr.map).length){const M=pr.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');L.push('پایه‌ها: '+(toothTxt(A)||'—')+(P.length?' · پونتیک: '+toothTxt(P):'')+(pr.mapBy?' · ثبت '+pr.mapBy:''))}
     B.push(textBlock('',L))}
-  /* m61a */
   try{const p=pr||{},L=[];
   if(p.ts&&Object.keys(p.ts).length)L.push('مرحله‌ی دندان‌ها: '+Object.keys(p.ts).map(k=>{const v=typeof getCurrentToothStage==='function'?getCurrentToothStage(p,k):p.ts[k];return toothTxt([k])+' '+(PROSTHESIS_STAGE_NAMES[v]||v)}).join('، '));
   if(p.hold)L.push('منتظر معاینه‌ی جراح — '+toothTxt(p.hold.teeth||[]));
@@ -81,7 +80,6 @@ function buildProsthesisPdfBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!la
   const I=[];prosLogOf(j).filter(g=>g.k!=='fail'&&!FAILURE_NOTE_PATTERN.test(String(g.note||''))).forEach(g=>I.push({d:getTehranTimeSortKey(g.at),row:[formatJalaliDateTime(g.at),(PROSTHESIS_STAGE_NAMES[g.k]||g.k)+(g.rep?' (تکرار)':''),formatPerformerRecorderLines(g.by,g.wrec),'ثبت شد',truncateText(localizeRecordedText(g.note),40)]}));
   labs.forEach(l=>{const d=l.data||{};I.push({d:getTehranTimeSortKey(l.created),row:[formatJalaliDate(l.created),'سفارش لابراتوار: '+(d.for&&LAB_ORDER_PURPOSES[d.for]?LAB_ORDER_PURPOSES[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),formatPerformerRecorderLines('',l.wrec),LAB_STATUS_LABELS[l.st]||l.st||'—',truncateText([l.due?'سررسید '+formatPdfDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));buildHistoryPdfBlocks(I).forEach(b=>B.push(b))}
-  /* m58a */
   try{const lg=prosLogOf(j).filter(g=>localizeRecordedText(g.note).replace(/\s+/g,' ').trim().length>40);
   if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>formatJalaliDateTime(g.at)+' · '+(PROSTHESIS_STAGE_NAMES[g.k]||g.k)+': '+localizeRecordedText(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
   return B}

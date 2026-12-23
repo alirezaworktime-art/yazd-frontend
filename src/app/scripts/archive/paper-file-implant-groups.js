@@ -1,5 +1,4 @@
-
-/* ---------- m34 (owner, 2026-11-16): paper files — «پایه ایمپلنت»: «جدید / کاشت مجدد اول / کاشت مجدد دوم» are three independent tabs of one session
+/* ---------- owner, 2026-11-16: paper files — «پایه ایمپلنت»: «جدید / کاشت مجدد اول / کاشت مجدد دوم» are three independent tabs of one session
    (each tab = its own line: teeth, brand/size, tariff, date, doctor); a new tab takes date and doctor from the tab it was opened from.
    Lines of one session share l.grp (kept on the server). ---------- */
 const getImplantGroupKey = l => l.grp || l.id;
@@ -35,4 +34,3 @@ function dropEmptyImplantTabs() { try { if (paperFile) { const G = {}; paperFile
 
 /* every line keeps its group on the way to the server */
 function addPaperFileImplantGroups(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && paperFile) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = paperFile.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} }
-

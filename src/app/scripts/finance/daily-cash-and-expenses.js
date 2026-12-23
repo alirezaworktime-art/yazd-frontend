@@ -3,8 +3,8 @@ const EXPENSE_CATEGORIES=[['salary','حقوق و دستمزد'],['rent','اجا�
 const PAYMENT_METHOD_LABELS={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک',arc:'پرداخت قبلی'};
 const cashBoxState={day:'',from:'',to:''};
 function initAccountingView(){if(!$('ac_day').value)$('ac_day').value=getTodayJalaliPersianDigits();if(!$('ae_day').value)$('ae_day').value=getTodayJalaliPersianDigits();$('ae_cat').innerHTML=EXPENSE_CATEGORIES.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');loadCash();loadAccRep()}
-/* fa1 K: the cash box carries over — opening (the last close's count + days not closed), in, out, transfers, expected, counted, difference; a closed day shows what
-   was stored by its close (a day closed before fa1 K has no stored opening / transfers: only its own rows) */
+/* the cash box carries over — opening (the last close's count + days not closed), in, out, transfers, expected, counted, difference; a closed day shows what
+   was stored by its close (a day closed by an older version has no stored opening / transfers: only its own rows) */
 function cashSumHTML(j){const c=j.closed,S=c&&c.expected!=null?c:null,L=S||j,sg=v=>v<0?'− '+formatToman(-v):formatToman(v),am=(v,k)=>`<td style="white-space:nowrap">${k&&v?k+' ':''}${formatToman(v||0)}</td>`;
   const R=(l,v,k,n)=>`<tr><td>${l}${n?`<br><small class="note">${n}</small>`:''}</td>${am(v,k)}</tr>`;
   let rows='';
@@ -14,7 +14,7 @@ function cashSumHTML(j){const c=j.closed,S=c&&c.expected!=null?c:null,L=S||j,sg=
       +(L.accIn?R('سایر سندهای حسابداری: دریافت',L.accIn,'+'):'')+(L.accOut?R('سایر سندهای حسابداری: پرداخت',L.accOut,'−'):'')+`<tr><td><b>نقد مورد انتظار در صندوق</b></td><td style="white-space:nowrap"><b id="acExpV">${sg(L.expected)}</b></td></tr>`}
   if(c)rows+=R('نقد شمرده‌شده',c.counted)+`<tr><td>اختلاف</td><td style="white-space:nowrap">${c.diff===0?'<b>بدون اختلاف</b>':c.diff>0?'<b>'+formatToman(c.diff)+' بیشتر</b>':'<b class="late">'+formatToman(-c.diff)+' کمتر</b>'}</td></tr>`;
   return `<div class="diffbox" style="margin-top:10px"><table class="tbl"><tbody>${rows}</tbody></table>${c?`<div class="note" style="margin-top:6px">صندوق بسته شد: ${esc(c.by||'')} ${esc(formatJalaliDateTime(c.at))}${c.note?' · «'+esc(c.note)+'»':''}</div>`:''}${S&&S.expected!==j.expected?'<div class="note" style="margin-top:4px">ثبت‌ها بعد از بستن صندوق تغییر کرده است؛ این اعداد مال همان بستن است. برای به‌روز شدن، حسابدار صندوق را دوباره ببندد.</div>':''}</div>`}
-/* loadCash — p5 base + ui/ux8 (UX8.cashDay = the day whose totals are on screen; the cash close checks it; ux8 is a later script, so any error here is ignored) */
+/* the cash box of a day; inputGuardState.cashDay = the day whose totals are on screen (the cash close checks it; that script comes later, so any error here is ignored) */
 async function loadCash(){try{const v=$('ac_day').value.trim();inputGuardState.cashDay=v?parseJalaliDate(v):getTehranDayIso()}catch(e){}
   const day=parseJalaliDate($('ac_day').value.trim())||getTehranDayIso();
   try{await ensurePos();const j=await api('cashDay',{day}),c=j.closed;cashBoxState.cash=j;
@@ -43,14 +43,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     t.disabled=true;try{const j=await api('expAdd',{sendId:uuid(),e:{day,cat:$('ae_cat').value,amount:parseWholeNumber($('ae_amt').value),pay:$('ae_pay').value,note:$('ae_note').value}});m.className='msg ok';m.textContent='هزینه ثبت شد.'+(j&&j.carry?' '+cashCarryMsg(j.carry):'');$('ae_amt').value='';$('ae_note').value='';loadCash();loadAccRep()}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.expdel){if(!confirmBySecondTap(t))return;t.disabled=true;try{const j=await api('expDel',{eid:t.dataset.expdel});if(j&&j.carry)toast(cashCarryMsg(j.carry),j.carry.diff<0);loadCash();loadAccRep()}catch(err){toast(err.message,1)}return}});
 document.addEventListener('input',e=>{const t=e.target;
-  /* rev4: the opening is digits only; a minus, a decimal point or a letter is said, not silently dropped */
+  /* the opening is digits only; a minus, a decimal point or a letter is said, not silently dropped */
   if(t&&t.id==='ac_open'){const m=$('acMsg'),bad=/[-−.٫eE+a-zA-Z]/.test(t.value);if(bad){t.value='';if(m){m.className='msg err';m.textContent='«موجودی اول روز» فقط رقم است — بدون منفی، اعشار یا حرف (اگر صندوق خالی بود ۰). خانه خالی شد؛ دوباره بنویسید.'}}}
-  if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=parseWholeNumber(t.value);t.value=n?formatNumber(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?formatNumber(0):''} /* rev4: a typed 0 stays (an empty box at the start of the day, a count of 0) */
-  /* fa1 K: the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
+  if(t&&(t.id==='ae_amt'||t.id==='ac_cnt'||t.id==='ac_open')){const n=parseWholeNumber(t.value);t.value=n?formatNumber(n):t.id!=='ae_amt'&&/[0-9۰-۹٠-٩]/.test(t.value)?formatNumber(0):''} /* a typed 0 stays (an empty box at the start of the day, a count of 0) */
+  /* the entered opening of a first close (or of its re-close) moves the opening and expected cash on screen (the server computes the same) */
   if(t&&t.id==='ac_open'){const k=calcCashBoxOpening(),sg=v=>v<0?'− '+formatToman(-v):formatToman(v);if(k){if($('acOpenV'))$('acOpenV').textContent=sg(k.o);if($('acExpV'))$('acExpV').textContent=sg(k.x)}}});
-/* rev4: the opening / expected the close will use: the typed opening, or (empty) the one the server keeps (an entered one, else 0) */
+/* the opening / expected the close will use: the typed opening, or (empty) the one the server keeps (an entered one, else 0) */
 function calcCashBoxOpening(){const j=cashBoxState.cash,op=$('ac_open');if(!j||!op)return null;const s=op.value.trim(),o=s?parseWholeNumber(s):j.opening;return {o,x:j.expected-j.opening+o,typed:!!s}}
-/* fa1 K: a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */
+/* a change on a day that was not closed moved the next closed day (its opening, expected cash and difference; its count stays) */
 function cashCarryMsg(k){return 'موجودی اول روز '+formatJalaliDay(k.day)+' (روز بسته‌شده‌ی بعدی) هم به‌روز شد؛ اختلاف آن روز: '+(k.diff===0?'بدون اختلاف':formatToman(Math.abs(k.diff))+(k.diff>0?' بیشتر':' کمتر'))+'.'}
 
 /* unpaid invoices of people without a file: read-only, with a sum of their own */

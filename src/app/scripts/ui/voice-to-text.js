@@ -1,4 +1,4 @@
-/* stt1 (owner, 2026-12-04): voice to text in every note box (every editable <textarea>), on the device itself.
+/* owner, 2026-12-04: voice to text in every note box (every editable <textarea>), on the device itself.
    Speech is turned into Persian text by Vosk (vosk-browser 0.0.8 + vosk-model-small-fa-0.42, both Apache-2.0) running in a Web Worker
    in this browser. The voice never leaves the device and is never stored; the site only serves the two files (/stt/, from the clinic's
    own server), downloaded once per device and then kept by the browser (the model in IndexedDB, keyed by its versioned name).

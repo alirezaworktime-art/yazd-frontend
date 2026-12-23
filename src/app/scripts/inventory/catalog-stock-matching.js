@@ -1,5 +1,4 @@
-/* finalize / confirmPlan: the surgery-difference question (confirmSurgeryDiffBeforeSave) is now part of their single definitions in pdf/background-send-queue-doctor-never.js */
-/* A7: storekeeper — stock ↔ surgery catalog */
+/* storekeeper — stock ↔ surgery catalog */
 const inventoryCatalog={j:null,sel:{}};
 const normalizeCatalogText=v=>toEnglishDigits(String(v==null?'':v)).trim().replace(/\s+/g,' ').toLowerCase();
 const normalizeCatalogNumber=v=>{const t=toEnglishDigits(String(v==null?'':v)).trim().replace(/[\/٫,]/g,'.');const f=parseFloat(t);return isFinite(f)&&/^[\d.]+$/.test(t)?String(f):normalizeCatalogText(t)};

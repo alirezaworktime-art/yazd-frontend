@@ -1,4 +1,4 @@
-/* ---------- arc6: paper (archive) file editor — every treatment with its own sessions (date, doctor, teeth / count, tariff, suture),
+/* ---------- paper (archive) file editor — every treatment with its own sessions (date, doctor, teeth / count, tariff, suture),
    levels ۱/۲/۳, uncovering on the right list and «بستن هیلینگ» on the left, panels stay open, discount (clinic + doctor share),
    earlier payments with method (cash / card-to-card / POS / cheque), «حساب تسویه است» / «مانده‌ی بدهی طبق پرونده», paper file number,
    duplicate warnings, no silent change of the total; PDF of a paper file; dated payments in «مالی بیماران» ---------- */
@@ -42,19 +42,19 @@ const getTariffPrice=k=>{const P=(settings&&settings.prices)||{};return parseNum
 const getImplantTariffByBrand=b=>{const P=((settings&&settings.prices)||{}).imp||{},g=b?guessBrandGroupFromName(b):'ko';return parseNumber((P.bp||{})[g]||(P.bp||{}).ko)};
 let paperFile=null,paperFileDoctorsCache=null,pendingPaymentDay='',paymentDayText='';
 const createLocalId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const getDayOfTimestamp=at=>at?getTehranDayIso(new Date(at)):'';/* arc8: a text date */
+const getDayOfTimestamp=at=>at?getTehranDayIso(new Date(at)):'';/* a text date */
 const getPaperLineLabel=l=>l.k==='pros'||(l.k==='imp'&&+l.ri>0)?buildPaperStepLineLabel(l):l.k==='oth'?(l.txt||'سایر'):(PAPER_TREATMENT_BY_KEY[l.k]||{}).t||l.k;
 const calcPaperLineAmount=l=>parseNumber(l.n)*parseNumber(l.price);
 function loadPaperFileDoctors(){if(paperFileDoctorsCache)return Promise.resolve(paperFileDoctorsCache);return api('arc6Meta').then(j=>{paperFileDoctorsCache=(j.docs||[]).filter(Boolean);return paperFileDoctorsCache}).catch(()=>{paperFileDoctorsCache=null;return listPaperFileDoctors()})}
-/* listPaperLineDoctorChoices — pdf/arc10 replaced the first archive/arc6 version: the settings list + the accounting doctors, a name written two ways shown once
-   (getDoctorNameKey, in pdf/arc10); openPaperFileEditor empties A6D so the list is fetched again on every open */
+/* the doctors of a paper-file line: the settings list + the accounting doctors, a name written two ways shown once (getDoctorNameKey);
+   openPaperFileEditor empties the list so it is fetched again on every open */
 function listPaperLineDoctorChoices(cur) { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); const k = getDoctorNameKey(d); if (!d || seen.has(k)) return; seen.add(k); L.push(d) };
   (paperFileDoctorsCache || []).forEach(add); listPaperFileDoctors().forEach(add); add(ARC_DOC); if (cur && !L.includes(cur)) L.push(cur); return L }
 
 /* no «پزشک پرونده»: the file doctor is the doctor of the first treatment */
 function takeFileDoctorFromFirstTreatment() { try { if (paperFile) { const f = paperFile.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)))[0]; paperFile.doc = (f && f.doc) || paperFile.doc || '' } } catch (e) { } }
 
-/* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
+/* doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
 const getDoctorNameKey = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
-/* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
+/* settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const PAPER_FILE_TARIFFS = [['arc_unc', 'آنکاوری · هر واحد', 500000], ['arc_heal', 'بستن هیلینگ · هر واحد', 160000], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

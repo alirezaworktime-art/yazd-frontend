@@ -1,10 +1,8 @@
-/* ---------- ux5: usability round (owner, 2026-11-04) ---------- */
-/* (2) one in-app confirmation dialog: askDialog / confirmDialog / promptDialog; askLabDialog and every «دوباره بزنید» button use it */
+/* ---------- one in-app dialog (owner, 2026-11-04) ---------- */
+/* one in-app confirmation dialog: askDialog / confirmDialog / promptDialog; askLabDialog and every «دوباره بزنید» button use it */
 var activeDialog=null;
-/* askDialog — merged patch layers, in call order:
-   m33 (archive/m33-paper-files-clearer-question.js): the «بیمار مشابه» question gets a clearer text (who was found, what matched);
-   m13 (archive/m13-every-leave-without-saving.js): the older «خروج بدون ذخیره» questions (paper file, archive surgery day) ask the same thing as askUnsavedDataAction;
-   ux5 (base): the in-app dialog. formatTimestampAsJalaliDay / askUnsavedDataAction / savePaperSurgeryForm / savePaperFile come from those later files (only used when such a question is asked). */
+/* the in-app dialog. The «بیمار مشابه» question gets a clearer text (who was found, what matched); the «خروج بدون ذخیره» questions (paper file, archive surgery day)
+   ask the same thing as askUnsavedDataAction. formatTimestampAsJalaliDay / askUnsavedDataAction / savePaperSurgeryForm / savePaperFile come from later files (only used when such a question is asked). */
 function askDialog(o){
   try { if (o && o.title === 'بیمار مشابه' && typeof o.msg === 'string') { const m = o.msg.match(/ثبت شده است: ([\s\S]*?)\. اگر همان بیمار/); const who = m ? m[1] : '';
     const L = who.split(' ؛ ').map(x => x.trim()).filter(Boolean);
@@ -35,7 +33,7 @@ const promptDialog=(label,def,type,ok,title)=>askDialog({title:title||label.repl
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeDialog){e.preventDefault();e.stopImmediatePropagation();activeDialog.done(null)}},true);
 document.addEventListener('pointerdown',e=>{if(activeDialog&&e.target===activeDialog.s){e.stopImmediatePropagation();activeDialog.done(null)}},true);
 document.addEventListener('click',e=>{if(activeDialog&&e.target===activeDialog.s){e.stopImmediatePropagation();e.preventDefault()}},true);
-/* every «… دوباره بزنید» button: the second tap is replaced by the dialog */
+/* every «… دوباره بزنید» button: the dialog asks instead of a second tap */
 const TAP_AGAIN_PATTERN=/دوباره بزنید|دوباره بزن/;
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a');if(b&&!b.dataset.armed&&!b._uxGo)b._uxTxt=b.textContent.trim()},true);
 function buildButtonSelector(b){const a=[...b.attributes].filter(x=>x.name.startsWith('data-')&&x.name!=='data-armed').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?b.tagName.toLowerCase()+a:''}

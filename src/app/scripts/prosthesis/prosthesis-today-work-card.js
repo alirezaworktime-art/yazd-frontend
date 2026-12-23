@@ -1,4 +1,4 @@
-/* ---------- m61a (owner, 2026-11-23): prosthesis — two buttons on every patient card: «ادامه درمان» (design B: on the tooth chart) and «سفارش لابراتوار».
+/* ---------- owner, 2026-11-23: prosthesis — two buttons on every patient card: «ادامه درمان» (on the tooth chart) and «سفارش لابراتوار».
    «ادامه درمان»: a stage for every implant tooth; today's work on the chosen teeth (prosSess); failure with 4 choices; the next step (→ reception);
    the doctor from the login, the assistant optional. Nothing is mandatory. ---------- */
 const CARD_SESSION_WORKS={impr:'قالب‌گیری',rabt:'تست اباتمنت',frame:'تست فریم',tryin:'تست رزین',deliv:'تحویل روکش',other:'سایر'};
@@ -10,7 +10,7 @@ const SUGGESTED_NEXT_STEP={impr:'tryin',rabt:'tryin',frame:'tryin',tryin:'deliv'
 let continueTreatmentState=null;
 const listUniqueProsthesisStages=pr=>{const P=[];(PROSTHESIS_WORKFLOW.PATH[getProsthesisWorkType(pr)]||PROSTHESIS_WORKFLOW.PATH.fix).forEach(s=>{if(!P.includes(s))P.push(s)});return P};
 const getTeethContinuedWithout=pr=>{const g=new Set();((pr&&pr.fails)||[]).filter(f=>f&&f.cont&&!f.end).forEach(f=>(f.teeth||[]).forEach(k=>g.add(k)));return g};
-/* audit2 #17: a tooth behind the patient's stage (the stage moved on elsewhere) is shown at the patient's stage */
+/* a tooth behind the patient's stage (the stage moved on elsewhere) is shown at the patient's stage */
 const getCurrentToothStage=(pr,k)=>{const P=listUniqueProsthesisStages(pr),v=pr.ts&&pr.ts[k],si=P.indexOf(pr.stage);return !P.includes(v)||(si>=0&&P.indexOf(v)<si)?pr.stage:v};
 function prosthesisCardState(id,name,j){const pr=j.pros||{},imp=Object.keys(implantsOf(j)).filter(isTooth),gone=getTeethContinuedWithout(pr),live=imp.filter(k=>!gone.has(k)),ts={};
   live.forEach(k=>ts[k]=getCurrentToothStage(pr,k));
@@ -20,7 +20,7 @@ function renderProsthesisChart(){const S=continueTreatmentState,map=(S.pr.map||{
     return `<button type="button" class="m61t${im&&!g?' im':''}${po&&(!im||g)?' po':''}${g&&!po?' fl':''}${f&&!g?' fx':''}${S.sel===k?' sel':''}" ${im&&!g?`data-m61t="${k}"`:''} title="${esc(toothTxt([k]))}">${formatNumber(Number(k[2]))}</button>`};
   const row=j=>{let r='';for(let i=8;i>=1;i--)r+=T(j+'R'+i);r+='<span class="m61md"></span>';for(let i=1;i<=8;i++)r+=T(j+'L'+i);return `<div class="m61jw">${r}</div>`};
   return `<div class="m61ch">${row('U')}${row('L')}</div><div class="m61lg"><i class="im"></i>ایمپلنت<i class="po"></i>پونتیک<i class="fx"></i>فیل (امروز)<i class="fl"></i>از پروتز خارج</div>`}
-/* audit2 #6 (M2): every live implant failed — «پونتیک» / «بدون این دندان» cannot work (the server refuses them), only «ارجاع به جراح» or «توقف» */
+/* every live implant failed — «پونتیک» / «بدون این دندان» cannot work (the server refuses them), only «ارجاع به جراح» or «توقف» */
 const areAllLiveImplantsFailed=()=>{const S=continueTreatmentState;return !!S&&S.live.length>0&&S.live.every(k=>S.ft.includes(k))};
 function renderProsthesisFailureBox(){const S=continueTreatmentState;return `<div class="m61red"><b>فیل ایمپلنت — ${esc(toothTxt(S.ft))}</b>
   <div class="m61op">${Object.keys(IMPLANT_FAILURE_OPTIONS).filter(k=>!(areAllLiveImplantsFailed()&&(k==='pon'||k==='wo'))).map(k=>`<button type="button" data-m61g="fo" data-v="${k}" aria-pressed="${S.fo===k}"><b>${IMPLANT_FAILURE_OPTIONS[k][0]}</b><small>${IMPLANT_FAILURE_OPTIONS[k][1]}</small></button>`).join('')}</div>
@@ -28,7 +28,7 @@ function renderProsthesisFailureBox(){const S=continueTreatmentState;return `<di
   ${S.fo==='surg'?'<p class="note">منشی نوبت معاینه می‌دهد؛ جراح «مشکلی ندارد»، توقف، پونتیک یا بدون دندان را می‌زند و بیمار به پروتز برمی‌گردد.</p>':''}</div>`}
 function renderProsthesisNextStep(){const S=continueTreatmentState;if(S.ft.length&&(S.fo==='surg'||S.fo==='stop'))return `<span class="pill wait">${S.fo==='surg'?'منتظر معاینه‌ی جراح':'منتظر کاشت دوباره'} — مرحله‌ی بعد بعداً</span>`;
   return `<div class="chips">${renderProsthesisChips(NEXT_VISIT_STEP_NAMES,S.nx,'nx')}</div>${S.nx?`<div class="chips">${renderProsthesisChips(NEXT_VISIT_INTERVALS,S.day||S.dayTx?'':S.days,'days')}<input id="m61day" class="m61in" placeholder="تاریخ دلخواه ۱۴۰۵/۰۹/۱۵" value="${esc(S.day?formatJalaliDate(S.day+'T12:00:00Z'):S.dayTx)}"></div>`:''}`}
-/* audit2 #31: a referral that holds every live implant — «پونتیک» / «بدون این دندان» cannot work there, only «توقف» */
+/* a referral that holds every live implant — «پونتیک» / «بدون این دندان» cannot work there, only «توقف» */
 const areAllLiveImplantsOnHold=()=>{const S=continueTreatmentState,t=(S&&S.pr.hold&&S.pr.hold.teeth)||[];return !!S&&S.live.length>0&&S.live.every(k=>t.includes(k))};
 function renderProsthesisSurgeonHold(){const S=continueTreatmentState,h=S.pr.hold;return `<div class="m61red"><b>منتظر معاینه‌ی جراح — ${esc(toothTxt(h.teeth||[]))}</b><p class="note">ارجاع ${esc(formatJalaliDateTime(h.at))}${h.by?' · '+esc(h.by):''}${h.note?' — '+esc(h.note):''}</p>
   <b class="m61s">نظر جراح</b><div class="m61op">${Object.entries(Object.assign({ok:['مشکلی ندارد، ادامه','پروتز از همان مرحله ادامه می‌دهد.'],stop:IMPLANT_FAILURE_OPTIONS.stop},areAllLiveImplantsOnHold()?{}:{pon:IMPLANT_FAILURE_OPTIONS.pon,wo:IMPLANT_FAILURE_OPTIONS.wo})).map(([k,v])=>`<button type="button" data-m61g="dec" data-v="${k}" aria-pressed="${S.dec===k}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>
@@ -55,4 +55,3 @@ function renderProsthesisHoldList(){const v=$('viewPday');if(!v)return;let b=$('
   b.hidden=!L.length;b.innerHTML=L.length?`<div class="qhead"><h2>منتظر معاینه‌ی جراح <small class="note">${formatNumber(L.length)} بیمار</small></h2></div><div class="list">${L.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">مشکل ایمپلنت ${esc(toothTxt(x.hold.teeth||[]))}${x.hold.by?' · ارجاع '+esc(x.hold.by):''}</div></div><span class="pill wait">منتظر جراح</span></div><div class="acts" data-m61d="1"><button class="btn sm" type="button" data-m61hold="${esc(x.id)}" data-m61n="${esc(x.name)}">معاینه و نظر جراح</button></div></div>`).join('')}</div>`:''}
 /* lab order while waiting for the surgeon */
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m58lab]');if(!t)return;const x=(prosthesisDayState.pros||[]).find(p=>p.id===t.dataset.m58lab);if(x&&x.hold){e.stopImmediatePropagation();e.preventDefault();toast('این بیمار منتظر معاینه‌ی جراح است؛ بعد از نظر جراح سفارش بدهید.',1)}},true);});
-/* PDF of the file: the stage of every tooth, the next step, the surgeon — in buildProsthesisPdfBlocks, finance/patch-pdf-pdf.js */

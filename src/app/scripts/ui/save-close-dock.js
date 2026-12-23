@@ -1,4 +1,4 @@
-/* ---------- m41 (owner, 2026-11-17): (1) the save / close buttons of a long page are repeated in a dock at the bottom of the screen while the real ones
+/* ---------- owner, 2026-11-17: (1) the save / close buttons of a long page are repeated in a dock at the bottom of the screen while the real ones
    are out of sight (the dock only presses the real button); in long windows the button row stays at the bottom; (2) paper files: the balance shown while
    typing is the one the server will store, and a line under «مانده‌ی بدهی طبق پرونده» says what the field means. ---------- */
 /* the message bar (#m38Bar) stands above whatever is fixed at the bottom of the page (--dockh), the page is longer by its height (--m38h),

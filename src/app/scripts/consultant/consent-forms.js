@@ -1,19 +1,16 @@
-/* (surgActual − calcReimplantReduction: merged into surgery/surgery-day.js) */
-/* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
-/* h) who signs the consent: the patient, or a guardian with name and relation */
+/* who signs the consent: the patient, or a guardian with name and relation */
 function readGuardianSigner() { if (!planForm) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
   if (!on) { delete planForm.h.guard; return true } const name = ($('ex1_gname') || {}).value || '', rel = ($('ex1_grel') || {}).value || '';
   if (!name.trim()) { $('sgnMsg').className = 'msg err'; $('sgnMsg').textContent = 'نام ولی / قیم را بنویسید.'; return false }
   planForm.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
 function bindGuardianChips() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
-/* openSign: the guardian chips are set in its single definition (consultant/consent-signature.js) */
 
-/* ---------- cl15 #13 (owner, 2026-12-12): the clinic's implant contract and its three consent forms join the consent ----------
+/* ---------- owner, 2026-12-12: the clinic's implant contract and its three consent forms join the consent ----------
    Texts: the owner's Word files (REV.4 قرارداد ایمپلنت, رضایت‌نامه‌ی دندان سالم / نزدیک به عصب / بیهوشی), word for word except the blanks.
    - the contract: for every plan (it is signed when the patient accepts); the payment lines come from this patient's own terms (buildPaymentTermsText).
    - healthy tooth: the plan doctor's chip «دندان سالم» (section رضایت‌نامه).
-   - near the nerve: the chip «نزدیک به عصب» or an impacted-tooth surgery (consentClauseKeys 'nerve'); replaces the short cons2 clause.
-   - anesthesia: the chip «بیهوشی» or the plan's anesthesia time (consentClauseKeys 'sed'); replaces the short cons2 clause.
+   - near the nerve: the chip «نزدیک به عصب» or an impacted-tooth surgery (consentClauseKeys 'nerve'); instead of a short clause.
+   - anesthesia: the chip «بیهوشی» or the plan's anesthesia time (consentClauseKeys 'sed'); instead of a short clause.
    Blanks are filled from the file (name, national id, paper / site file number); what the file does not have stays a blank line. */
 const CONSENT_BLANK_LINE = '……………………';
 function consentPatientIdentity(r) { const h = (r && r.h) || {}; return { name: String(h.name || '').trim() || CONSENT_BLANK_LINE, nid: h.nid ? toPersianDigits(String(h.nid)) : CONSENT_BLANK_LINE, file: h.file ? toPersianDigits(String(h.file)) : CONSENT_BLANK_LINE } }
@@ -61,5 +58,5 @@ ${head} با توجه به اینکه دندان ${CONSENT_BLANK_LINE} نیاز 
 اینجانب ${w.name} با توجه به اینکه جهت درمان دندانها نیاز به بیهوشی کامل میباشد و کادر درمان اطلاعات کافی در خصوص بیهوشی و عواقب آن را در اختیار اینجانب گذاشته اند بدین وسیله رضایت کامل خود را از انجام بیهوشی فوق اعلام میدارم و پزشکان و کادر درمان این مرکز را از کلیه اقدامات درمانی که در مورد نامبرده به اجرا خواهند گذاشت بری الذمه و بری الدیه میدانم.
 شاهد: ${CONSENT_BLANK_LINE}`;
   return '' }
-/* everything added after the clinic's consent text: the contract, then each form this plan needs (consentText, consultant/consent-signature.js) */
+/* everything added after the clinic's consent text: the contract, then each form this plan needs (consentText) */
 function buildConsentDocumentsText(r) { try { return '\n\n' + implantContractText(r) + consentFormKeys(r).map(k => '\n\n' + consentFormText(k, r)).join('') } catch (e) { console.error('cl15 consents', e); return '' } }

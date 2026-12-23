@@ -1,7 +1,7 @@
-/* ---------- arc10: پرونده‌های جا مانده (درخواست مالک ۱۸ آبان) — (۱) گرافی PDF: هر صفحه در مرورگر به عکس تبدیل می‌شود (pdf.js داخل سایت)؛ (۲) جدول هزینه: یک ردیف برای هر گروه برند ایمپلنت
+/* ---------- پرونده‌های جا مانده (درخواست مالک ۱۸ آبان) — (۱) گرافی PDF: هر صفحه در مرورگر به عکس تبدیل می‌شود (pdf.js داخل سایت)؛ (۲) جدول هزینه: یک ردیف برای هر گروه برند ایمپلنت
    با تعرفه‌ی همان گروه؛ (۳) عوض کردن پزشک جدول را فوراً تازه می‌کند؛ (۴) پزشک پونتیک/آنکاوری فقط «پزشک کلینیک»؛ (۵) توضیح برای پزشک آنکاوری / پزشک پروتز / لابراتوار در انتهای فرم،
    نمایش در پرونده، روز جراحی، جلسه‌ی پروتز و سفارش لاب؛ (۶) فهرست پزشک = تنظیمات + حسابداری، هر بار تازه؛ (۷) تعرفه‌ی آنکاوری/هیلینگ/گاید/نسج سخت در تنظیمات؛ (۸) شماره پرونده‌ی کاغذی = شماره پرونده‌ی سایت (قابل ویرایش). ---------- */
-/* (1) PDF → page images */
+/* PDF → page images */
 let pdfReaderPromise = null;
 function loadPdfReader() { if (!pdfReaderPromise) pdfReaderPromise = import(new URL('pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', location.href).href; return m }).catch(e => { pdfReaderPromise = null; throw new Error('خواننده‌ی PDF بارگذاری نشد؛ صفحه را یک بار تازه کنید.') }); return pdfReaderPromise }
 const isPdfFile = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));

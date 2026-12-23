@@ -4,10 +4,10 @@ const savedTileByRole=(()=>{try{return JSON.parse(localStorage.getItem('implantT
 const countDueTasks=(ks,h)=>receptionTasks.filter(t=>!t.done&&ks.includes(t.kind)&&countDaysBetween(t.due,getTehranDayIso())<=h).length;
 const countTodayAppointments=f=>queueAppointments.filter(a=>a.st==='set'&&a.day===getTehranDayIso()&&f(a.kind)).length;
 const SURGERY_APPOINTMENT_KINDS=['surg','tooth','soft'],CHECKUP_APPOINTMENT_KINDS=['chks','postop','suture','chkp','check'];
-const listUndischargedPatients=()=>queueItems.filter(x=>x.sg&&x.sg.lastDay&&!x.sg.dis);/* m45b: no 60-day limit */
+const listUndischargedPatients=()=>queueItems.filter(x=>x.sg&&x.sg.lastDay&&!x.sg.dis);/* no 60-day limit */
 /* «مالی»: one page for the manager and the accountant; their older finance tiles are folded under «بیشتر ▾» */
 const financeTile=()=>({k:'m1',c:'fin',l:'مالی',s:'دریافتی، بدهی بیماران، سهم پزشکان، سود',n:0,m1:1});
-/* the folded tiles (open when the last used tile was one of them; «mrep» = the old reports tile, now inside «dash») and the «بیشتر / کمتر» button */
+/* the folded tiles (open when the last used tile was one of them; «mrep» = the reports, inside «dash») and the «بیشتر / کمتر» button */
 function financeMoreTiles(folded,lastTile){if(!financeOverview.more&&(folded.some(t=>t.k===lastTile)||(lastTile==='mrep'&&folded.some(t=>t.k==='dash'))))financeOverview.more=true;
   return [...(financeOverview.more?folded:[]),{k:'m1more',c:'set',l:financeOverview.more?'کمتر ▴':'بیشتر ▾',s:financeOverview.more?'پنهان کردن بخش‌های پیشرفته':folded.map(t=>t.l).join('، '),n:0,m1more:1}]}
 /* the home tiles of every role, in the order shown */

@@ -41,10 +41,8 @@ function buildMultiSelectHtml(id,label,opts,sel){sel=(sel||[]).map(String);const
 document.addEventListener('change',e=>{const d=e.target&&e.target.closest&&e.target.closest('details.l6ms');if(!d)return;const n=[...d.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.closest('label').textContent.trim());const s=d.querySelector('summary');s.textContent=n.length?n.join('، '):'همه';s.classList.add('l8mss')});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('l6mq'))return;const v=normalizeLabSearchText(t.value);t.closest('.l6msb').querySelectorAll('label').forEach(l=>l.hidden=!!v&&!normalizeLabSearchText(l.textContent).includes(v))},true);
 
-/* ---------- m28 (owner, 2026-11-13, full-site test): three fixes. (1) error messages raised outside the patient form were written into a hidden box and never seen (about 70 places in the lab cartable, inventory…) — they now show as a red toast; (2) roles without access to the card-reader list no longer ask the server for it on every patient file ---------- */
-/* (1) alertMsg: the red toast outside the patient form is now part of the single definition in pdf/confirm-flow.js */
-/* (2) is in ensurePos, finance/pos-which-card-reader-received.js */
-/* (3) the searchable dropdown stayed open after its tab was redrawn (live refresh or another tab); picking from it then did nothing and threw */
+/* ---------- searchable picker (owner, 2026-11-13) ---------- */
+/* the searchable dropdown closes when its tab is redrawn (live refresh or another tab) */
 function closePickerOfRedrawnList(){try{if(labViewState.ss&&(!labViewState.ss.sel.isConnected||!labViewState.ss.b.isConnected))closeSearchablePicker()}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',e=>{try{if(labViewState.ss&&e.target.closest&&e.target.closest('#l8ssP')&&!labViewState.ss.sel.isConnected){e.preventDefault();e.stopPropagation();closeSearchablePicker()}}catch(x){}},true);});

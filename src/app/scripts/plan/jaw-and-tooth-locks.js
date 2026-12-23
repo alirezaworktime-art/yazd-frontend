@@ -11,7 +11,7 @@ function getPlanJawConflict(id,j){if(surgeryDay)return '';const S=getActiveSecti
 function enforceLocks(){if(surgeryDay)return;const c=getActiveSections().crw;if(!c)return;let ch=[];['U','L'].forEach(j=>{if(!getPlanJawConflict('crw',j))return;let x=false;Object.keys(c.sel).forEach(k=>{if(isTooth(k)&&k[0]===j&&c.sel[k]){delete c.sel[k];x=true}});if(parseNumber(c.jc[j])){c.jc[j]='';x=true}if(x)ch.push(j==='U'?'بالا':'پایین')});
   if(ch.length)toast('«فقط روکش» فک '+ch.join(' و ')+' پاک شد؛ این فک درمان کامل دارد.')}
 function getJawBlockingTreatment(id,j){const xb=getPlanJawConflict(id,j);if(xb)return xb;if(!EXCLUSIVE_JAW_SECTIONS.includes(id))return '';const Ss=surgeryDay?[surgeryDay.s,surgeryDay.plan]:[getActiveSections()];if(Ss.some(S=>isJawUsedBySection(S,id,j)))return '';for(const o of EXCLUSIVE_JAW_SECTIONS){if(o!==id&&Ss.some(S=>isJawUsedBySection(S,o,j)))return PLAN_SECTION_BY_ID[o].t}return ''}
-/* refreshRelatedSections: base + pl9 (consultant/pl9-implant-pontic-never-same.js: implant / pontic redraw each other; also on surgery day) */
+/* implant and pontic redraw each other, also on the surgery day */
 function refreshRelatedSections(sid){if(!surgeryDay&&PLAN_SECTION_BY_ID[sid]&&(PLAN_SECTION_BY_ID[sid].cnt||sid==='aox'))rerenderPlanSection(sid);if(EXCLUSIVE_JAW_SECTIONS.includes(sid))EXCLUSIVE_JAW_SECTIONS.forEach(o=>{if(o!==sid)rerenderPlanSection(o)});if(!surgeryDay){const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(PLAN_SECTION_BY_ID[o])rerenderPlanSection(o)})}}
   try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) rerenderPlanSection(o) } catch (e) { }
 }

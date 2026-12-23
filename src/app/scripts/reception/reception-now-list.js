@@ -1,6 +1,6 @@
 let NOW_ALL=false;
 function getTehranMinutesNow(){try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return (+p.hour)*60+(+p.minute)}catch(e){const d=new Date();return d.getHours()*60+d.getMinutes()}}
-/* renderNow: base + ux6 (3) (only in «صف من», without the late-appointment rows that «صف من» already lists) */
+/* only in «صف من», without the late-appointment rows that «صف من» already lists */
 function renderNow(){const el=$('rNow');if(!el)return;const td=getTehranDayIso(),now=getTehranMinutesNow(),R=[],mins=iso=>Math.round((Date.now()-Date.parse(iso))/60000);
   queueItems.forEach(x=>{if((x.queue==='waiting'||x.queue==='consult')&&x.queuedAt){const m=mins(x.queuedAt);if(m>=20)R.push({w:m>=40?2:1,o:-m,t:`<b>${esc(x.name)}</b> — ${waitTxt(m)} ${x.queue==='waiting'?'منتظر پزشک':'منتظر مشاور'}`,a:`<button class="btn sm ghost" type="button" data-rtab="ex">دیدن صف</button>`})}});
   const here=new Set(queueItems.map(x=>x.id));
@@ -13,10 +13,10 @@ function renderNow(){const el=$('rNow');if(!el)return;const td=getTehranDayIso()
   const tm=queueAppointments.filter(a=>a.day===addDays(td,1)&&a.st==='set'),un=tm.filter(a=>!a.sms&&a.phone);
   if(un.length)R.push({w:1,o:3,t:`فردا ${formatNumber(tm.length)} نوبت؛ <b>${formatNumber(un.length)} پیامک یادآوری</b> فرستاده نشده`,a:`<button class="btn sm" type="button" data-remgo>فرستادن یادآوری‌ها</button>`});
   R.sort((a,b)=>b.w-a.w||a.o-b.o);el.hidden=false;
-  if(!R.length)el.innerHTML='<div class="rnh ok">✓ کار فوری ندارید</div>';/* (ux6 below then hides the box: no .rn rows) */
+  if(!R.length)el.innerHTML='<div class="rnh ok">✓ کار فوری ندارید</div>';/* with no row left the box is hidden below */
   else{const V=NOW_ALL?R:R.slice(0,4);
   el.innerHTML=`<div class="rnh">کارهای الان <b>${formatNumber(R.length)}</b></div>${V.map(r=>`<div class="rn${r.w>1?' bad':''}"><div class="tx">${r.t}</div><div class="acts">${r.a}</div></div>`).join('')}${R.length>4?`<button class="btn sm ghost" type="button" data-nowall>${NOW_ALL?'کمتر':'نمایش '+formatNumber(R.length-4)+' مورد دیگر'}</button>`:''}`}
-  /* ux6 (3): drop the late-appointment rows, recount, hide when empty */
+  /* drop the late-appointment rows, recount, hide when empty */
   try{if(!el.hidden){el.querySelectorAll('.rn').forEach(x=>{if(x.querySelector('[data-ast]'))x.remove()});
   const n=el.querySelectorAll('.rn').length;if(!n){el.hidden=true;el.innerHTML=''}else{const b=el.querySelector('.rnh b');if(b)b.textContent=formatNumber(n);const m=el.querySelector('[data-nowall]');if(m&&n<=4&&!NOW_ALL)m.remove()}}}catch(e){}}
 setInterval(()=>{try{if(currentRole==='staff'&&!$('viewRecep').hidden&&!document.hidden)renderNow()}catch(e){}},60000);

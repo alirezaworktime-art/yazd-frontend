@@ -1,4 +1,3 @@
-/* ===== multi-part start ===== */
 /* ===== میز کار like Hani ===== */
 
 const findLabStepPart=(x,s)=>{const p=((x.data||{}).parts||[]).find(q=>q.p===s.part);return p};
@@ -13,7 +12,7 @@ async function showLabOrderProduction(lid){let j;try{j=await loadLabOrderSteps(l
   const s=createSheet('l6ProdSh',`<h3>جزییات تولید — #${formatLabOrderNumber(o.no)} ${escapeTextOrEmpty(o.name)}</h3><div class="l5tw"><table class="tbl l5t"><thead><tr><th>ردیف</th><th>دپارتمان</th><th>کارمند</th><th>مقدار کل / کار شده</th><th>وضعیت</th><th>پذیرش تا تکمیل</th></tr></thead><tbody>${j.steps.map((x,i)=>{const p=P.find(q=>q.p===x.part);
     return `<tr><td>${formatNumber(i+1)}</td><td>${p?`<small class="l6pt">${escapeTextOrEmpty(p.label)}</small> `:''}${escapeTextOrEmpty(x.dname)}</td><td>${escapeTextOrEmpty(x.done_name||x.acc_name||x.asg_name||'—')}</td><td>${formatNumber(T(p))} / ${formatNumber(isLabStepFinished(x)?T(p):(x.dc||0))}</td><td><span class="pill ${LAB_STEP_STATUS_CLASSES[x.st]||''}">${escapeTextOrEmpty(LAB_STEP_STATUS_LABELS[x.st]||x.st)}</span></td><td>${x.acc_at?escapeTextOrEmpty(formatJalaliDateTime(x.acc_at)):'—'}${x.done_at?' ← '+escapeTextOrEmpty(formatJalaliDateTime(x.done_at)):''}<div class="meta">${dur(x.acc_at,x.done_at)}</div></td></tr>`}).join('')}</tbody></table></div><div class="btns"><button class="btn ghost" type="button" id="l6ProdX">بستن</button></div>`);
   s.style.zIndex=64;s.hidden=false;$('l6ProdX').onclick=()=>s.hidden=true}
-/* runLabBenchOperation: base + lab7 (hideLabEditButtons) + lab8 (change a step's department) + m27 (outsourcing) + m37 (own wording, no duplicate entries) */
+/* the workbench actions: change of a step's department, outsourcing, no duplicate entries; plain staff get no «ویرایش» */
 async function runLabBenchOperation(b){let r;bench:{const lid=b.dataset.lid,sid=b.dataset.sid,x=labBoard.items.find(i=>i.id===lid),s=x&&(x.steps||[]).find(v=>v.id===sid),op=b.dataset.l6b;
   try{if(op==='prod'){r=showLabOrderProduction(lid);break bench}
     if(op==='acc'){if(!s)break bench;let D;try{D=await loadLabDefinitions()}catch(e){D={staff:[]}}const S=D.staff.filter(u=>u.active),dep=Number(s.dept),A=S.filter(u=>(u.depts||[]).map(Number).includes(dep)),O=S.filter(u=>!(u.depts||[]).map(Number).includes(dep));

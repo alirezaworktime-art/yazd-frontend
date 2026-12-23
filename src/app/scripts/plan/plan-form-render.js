@@ -39,7 +39,7 @@ function renderPlanSwitch(){const m=planForm.alt.mode;
   document.getElementById('planSw').innerHTML=`<button type="button" class="ps" data-plan="1" aria-pressed="${currentPlanNumber===1}">طرح ۱</button>`+
     (m==='none'?`<button type="button" class="ps add" id="altAdd">+ طرح دوم</button>`:m==='text'?`<button type="button" class="ps" data-plan="2" aria-pressed="${currentPlanNumber===2}">طرح ۲ (توضیحات)</button>`:Array.from({length:N},(_,i)=>`<button type="button" class="ps" data-plan="${i+2}" aria-pressed="${currentPlanNumber===i+2}">طرح ${formatNumber(i+2)}</button>`).join('')+((currentRole==='doctor'||currentRole==='consultant')?`<button type="button" class="ps add" id="altAdd">+ طرح دیگر</button>`:''))}
 const MAIN_DOC='دکتر علویکیا';
-/* doc1: name */let otherPlanDoctorSelected=false;
+let otherPlanDoctorSelected=false;
 function hdocSync(){const i=$('h_doc');if(!i)return;i.hidden=!otherPlanDoctorSelected;document.querySelectorAll('[data-hdoc]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hdoc==='o')===otherPlanDoctorSelected))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hdoc]');if(!b)return;otherPlanDoctorSelected=b.dataset.hdoc==='o';planForm.h.doc=otherPlanDoctorSelected?'':MAIN_DOC;$('h_doc').value=planForm.h.doc;hdocSync();markPlanChanged();if(otherPlanDoctorSelected)$('h_doc').focus()});
 const markPlanChanged=()=>{planFormDirty=true;if(planForm.status==='confirmed')planForm.status='modified'};

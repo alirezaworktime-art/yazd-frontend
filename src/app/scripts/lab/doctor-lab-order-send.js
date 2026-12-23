@@ -1,4 +1,4 @@
-/* openProsthesisLabOrder: base + ponly (opens the abutment/pontic map when none is set; also after an early exit of the base) + hani (toothMapPromptSkipUntil first: openPmap waits 3 s) */
+/* opens the abutment/pontic map when none is set (openPmap waits 3 s after it was closed: toothMapPromptSkipUntil) */
 async function openProsthesisLabOrder(id,name,aid){toothMapPromptSkipUntil=Date.now()+3000;
   open:{labOrderReferralContext={plan:id,aid:aid||''};labOrderDraftFiles=[];await openFile(id,name,'pros');if(!currentPatientFile||currentPatientFile.id!==id)break open;const pr=currentPatientFile.j.pros;
   if(!pr){toast('مرحله‌ی پروتز این بیمار شروع نشده؛ در پرونده «شروع از قالب‌گیری» را بزنید.',1);break open}
@@ -35,7 +35,6 @@ async function sendLabOrder(t){readLabOrderForm();const m=$('loMsg');if(!labOrde
   refreshFile();pollQueue(true);try{if(!$('viewPros').hidden)loadPros();if(!$('viewPday').hidden)loadPday()}catch(e){}}
 
 /* ---------- ponly: prosthesis-only patients, abutment/pontic required in the lab order, full patient info for the prosthesis doctor ---------- */
-/* reception */
 /* prosthesis doctor: patient info on top of the lab order */
 function prosthesisPatientInfoHtml(j){const r=fromDoc(currentPatientFile.id,j.data||{}),h=r.h||{},imp=implantsOf(j),ms=summarizeMedicalHistory(r.med);let lines=[];try{lines=listPlanSectionLines(r.s||{})}catch(e){}
   const kv=[['نام',h.name],['سن',h.age&&toPersianDigits(h.age)],['موبایل',h.phone&&toPersianDigits(h.phone)],['پزشک طرح',h.doc],['پذیرش',h.date]].filter(x=>x[1]);

@@ -7,7 +7,7 @@ let LAST_ACT=Date.now(),LAST_POLL=0;
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,()=>{const idle=Date.now()-LAST_ACT>QUEUE_IDLE_MS;LAST_ACT=Date.now();if(idle)pollQueue(false)},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentRole)pollQueue(false)});
 const QUEUE_IDLE_MS=15*60*1000;
-/* QH = the hash of the content on the screen (set in applyQueue with it): when a change elsewhere left it as it is, the server answers «same» with the new version.
+/* the hash of the content on the screen (set in applyQueue with it): when a change elsewhere left it as it is, the server answers «same» with the new version.
    A forced poll clears it, so also when it meets a running one the next change brings the full answer. */
 async function pollQueue(force){if(currentRole==='inventory'||currentRole==='lab'||currentRole==='accountant')return;if(force)queueHash='';if(!currentRole||queuePollBusy)return;if(!force){if(document.hidden)return;if(Date.now()-LAST_ACT>QUEUE_IDLE_MS&&Date.now()-LAST_POLL<30000)return}LAST_POLL=Date.now();if(FIRESTORE_ENABLED&&firestoreUnsubscribers.length){rebuildFirestoreQueue(currentRole);return}queuePollBusy=true;
   try{const j=await api('queue',{ver:force?'':queueVersion,qhash:queueVersion?queueHash:''},{prio:'poll'});setLive(true);applyQueue(j);if(j&&j.same&&j.qh&&j.qh===queueHash&&j.ver!==queueVersion)queueSameContent(j.ver);if(j&&j.sv&&settingsVersion&&j.sv!==settingsVersion){settingsVersion=j.sv;api('ping',{},{prio:'bg'}).then(p=>{if(p.settings)applySettings(p.settings)}).catch(()=>{})}if(j&&j.sv)settingsVersion=j.sv}
@@ -41,7 +41,7 @@ function setLive(ok){['qLive','rLive'].forEach(id=>{const el=$(id);el.classList.
 
 let dueCheques=[],undecidedPlans=[],queueAppointments=[];
 
-/* A16: «ذخیره شد» only for a few seconds after something was really saved */
+/* «ذخیره شد» only for a few seconds after something was really saved */
 var connectionPillState={last:'',until:0};
 function updateConnectionPill(){const p=$('netPill');if(!p||!currentRole)return;const n=(typeof pendingSendJobs!=='undefined'?pendingSendJobs.filter(o=>(o.role||'doctor')===currentRole).length:0);
   let c='ok',t='';if(!navigator.onLine){c='bad';t='بدون اینترنت'}else if(n){c='warn';t='در حال ارسال '+formatNumber(n)}else if(typeof planFormDirty!=='undefined'&&planFormDirty&&!$('viewForm').hidden){c='warn';t='تغییر ذخیره‌نشده'}

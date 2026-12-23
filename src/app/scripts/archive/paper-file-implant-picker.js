@@ -1,4 +1,4 @@
-/* arcb1: (owner, 2026-11-05) paper (archive) file — implant brand and size for each tooth: tapping a tooth opens a small
+/* owner, 2026-11-05: paper (archive) file — implant brand and size for each tooth: tapping a tooth opens a small
    window (brand → diameter → length; all three required); the tariff comes from each brand's group (Iranian / Korean /
    Italian / Swiss) and can be changed per group. On save, a mixed session is sent as one line per brand group (server
    unchanged: one tariff per line); on opening, those lines are joined again into one session. */
@@ -10,7 +10,7 @@ const getCatalogBrandGroup=b=>{const c=findCatalogSystem(b);return c&&BRAND_GROU
 const getDefaultImplantTariff=g=>{const P=((settings&&settings.prices)||{}).imp||{},bp=P.bp||{};return parseNumber(bp[g]||bp.ko)};
 const getImplantLineTariff=(l,g)=>+l.ri>0?(l.gp&&l.gp[g]!=null&&l.gp[g]!==''?parseNumber(l.gp[g]):0):l.gp&&l.gp[g]!=null&&l.gp[g]!==''?parseNumber(l.gp[g]):getDefaultImplantTariff(g);
 const groupTeethByBrandGroup=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]||{};const g=m.b?getCatalogBrandGroup(m.b):'';(o[g]=o[g]||[]).push(t)});return o};
-const calcImplantLineAmount=l=>{if(typeof overdentureImplantsAmount==='function'){const v=overdentureImplantsAmount(l);if(v!=null)return v}if(!l||l.k!=='imp')return parseNumber(l&&l.n)*parseNumber(l&&l.price);let s=0;const G=groupTeethByBrandGroup(l),fp=l.fp!=null&&l.fp!==''?parseNumber(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?getImplantLineTariff(l,g):0)),0);return s};/* m2: «فیل اولیه» tariff */
+const calcImplantLineAmount=l=>{if(typeof overdentureImplantsAmount==='function'){const v=overdentureImplantsAmount(l);if(v!=null)return v}if(!l||l.k!=='imp')return parseNumber(l&&l.n)*parseNumber(l&&l.price);let s=0;const G=groupTeethByBrandGroup(l),fp=l.fp!=null&&l.fp!==''?parseNumber(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?getImplantLineTariff(l,g):0)),0);return s};/* «فیل اولیه» tariff */
 const listTeethMissingImplantDetails=l=>(l.teeth||[]).filter(t=>{const m=(l.imp||{})[t]||{};return !m.b||!m.d||!m.l});
 /* opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
 function joinImplantSessions(S){try{const out=[],by={};
@@ -39,8 +39,8 @@ function openImplantPicker(l,t){const m=(l.imp||{})[t]||{},last=implantPickerSta
   try { if (implantPickerState.p) { implantPickerState.p.f = isInitiallyFailedImplant(l, t); implantPickerState.p.orig = (l.imp || {})[t]; implantPickerState.p.m3 = 1; renderImplantPicker() } } catch (e) {}
   showSecondFixtureChoice(l,t)}
 
-/* renderImplantPicker — layers: archive/arcb1 base + prosthesis/m2 (m3: success / initial failure) + inventory/m44b (second fixture after a failure).
-   Both added rows need ARB.p, so the early return without it covers them too. */
+/* the tooth window: success / initial failure and the second fixture after a failure.
+   Both rows need the picker state, so the early return without it covers them too. */
 function renderImplantPicker(){const P=implantPickerState.p;if(!P)return;const C=listCatalogSystems()||[],c=P.c,chip=(on,attr,txt)=>`<button type="button" class="chip" ${attr} aria-pressed="${!!on}">${esc(txt)}</button>`;
   const br=BRAND_GROUP_ORDER.concat(['']).map(g=>{const L=C.filter(x=>(BRAND_GROUP_LABELS[x.g]?x.g:'')===g);if(!L.length)return '';return `<div class="arbg"><span>${g?BRAND_GROUP_LABELS[g]:'سایر'}</span><div class="chips">${L.map(x=>chip(c===x,`data-arbb="${esc(getCatalogSystemLabel(x))}"`,getCatalogSystemLabel(x))).join('')}</div></div>`}).join('');
   const ds=c?c.d:[],ls=c?(listLengthsForDiameter(c,P.d)||[]):[];
@@ -89,7 +89,6 @@ function splitPaperFileImplantsByBrand(action,payload){try{if(action==='fxArc'&&
     gs.forEach((g,i)=>{const T=G[g];out.push(Object.assign({},x,{id:i===0?x.id:(String(x.id).slice(0,36)+'-'+(g||'xx')),teeth:T,n:T.length,price:g?getImplantLineTariff(l,g):0,imp:Object.fromEntries(T.map(t=>{const m=(l.imp||{})[t]||{};return [t,Object.assign({b:m.b||'',d:m.d||'',l:m.l||''},m.f?{f:1}:{})]}))}))})}
   payload.arc.lines=out}}catch(e){}}
 
-/* file box and PDF: every tooth with its own brand and size */
-/* buildImplantBrandSummary — layers: archive/arcb1 base + prosthesis/m2 (m3: the initial failures); r = the base text (empty without brands) */
+/* the brands of the session and its initial failures; r = the text (empty without brands) */
 function buildImplantBrandSummary(l,html){const I=l.imp||{},T=(l.teeth||[]).filter(t=>I[t]&&I[t].b);if(!T.length)return '';const s=T.map(t=>toothTxt([t])+' '+I[t].b+(I[t].d&&I[t].l?' '+toPersianDigits(String(I[t].d))+'×'+toPersianDigits(String(I[t].l)):'')).join('، ');const r=html?' ('+esc(s)+')':' ('+s+')';
   try { const F = (l.teeth || []).filter(t => isInitiallyFailedImplant(l, t)); if (!F.length || !r) return r; const add = ' — فیل اولیه: ' + toothTxt(F); return html ? r.replace(/\)$/, esc(add) + ')') : r.replace(/\)$/, add + ')') } catch (e) { return r }}

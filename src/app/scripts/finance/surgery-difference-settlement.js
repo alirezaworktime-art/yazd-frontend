@@ -1,9 +1,9 @@
-/* ---------- pros2: surgery difference settlement (consultant + reception) ---------- */
+/* ---------- surgery difference settlement (consultant + reception) ---------- */
 let settlementState=null,settlementQueue=[];
 /* «رایگان» forgives a positive difference, e.g. a warranty re-implant */
 const SETTLEMENT_METHODS=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)'],['later','بعداً (به مانده اضافه شود)']];
 function buildSettlementFormHtml(d){ensurePos();return `<div class="payform" id="stForm"><b>نحوه‌ی دریافت ${formatNumber(d)} تومان اضافه</b><div class="chips" id="stKind" style="margin-top:6px">${SETTLEMENT_METHODS.map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
-/* renderSettlementFields: pros2 base + fx4 («رایگان» waive) + fix7d M3 (card-to-card destination) */
+/* the fields of the settlement: «رایگان» (waive) and the card-to-card destination too */
 function renderSettlementFields(){const f=$('stF');if(!f||!settlementState)return;document.querySelectorAll('[data-stk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stk===settlementState.k));
   if(settlementState.k==='cash'||settlementState.k==='card')f.innerHTML=`<div class="fields"><label class="f">مبلغ دریافتی (تومان)<input id="st_amt" class="price" inputmode="numeric" value="${formatNumber(settlementState.d)}"></label></div>`+(settlementState.k==='card'?`<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('stpos',settlementState.pos,{})}</div>`:'');
   else if(settlementState.k==='chq'){f.innerHTML=`<div class="fields"><label class="f">تعداد چک<select id="st_n">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${settlementState.n===i+1?' selected':''}>${formatNumber(i+1)}</option>`).join('')}</select></label><label class="f">سررسید چک اول (شمسی)<input id="st_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(settlementState.first||'')}"></label><label class="f">بانک *<input id="st_bank" value="${esc(settlementState.bank||'')}"></label></div><div id="stPrev" class="note"></div>`;renderSettlementCheques()}
@@ -13,17 +13,17 @@ function renderSettlementFields(){const f=$('stF');if(!f||!settlementState)retur
   try{if(settlementState.k==='waive')f.innerHTML=`<div class="fields"><label class="f">مبلغ رایگان (تومان)<input id="fx4_wv" inputmode="numeric" value="${formatNumber(settlementState.d)}"></label><label class="f">دلیل (الزامی)<input id="fx4_wvn" maxlength="300" placeholder="مثلاً: کاشت دوباره‌ی ایمپلنت شکست‌خورده — گارانتی"></label></div><p class="note">اگر فقط بخشی رایگان است، مبلغ همان بخش را بنویسید؛ باقی‌مانده برای پذیرش به‌صورت «وصول مانده» پیگیری می‌شود.</p>`}catch(e){}
   try{if(settlementState.k==='card'){const ch=document.querySelector('#stF .poschips');if(ch&&!document.querySelector('[data-fin1w="stacct"]'))ch.closest('.f').insertAdjacentHTML('afterend',buildTransferAccountHtml('stacct',settlementState.pos==='xfer',settlementState.acct||''))}}catch(e){}}
 function listSettlementChequeRows(){const x=splitPay(settlementState.d,0,settlementState.n),iso=parseJalaliDate(settlementState.first||'');return Array.from({length:settlementState.n},(_,i)=>({amount:x.am[i],due:iso?addJalaliMonths(iso,i):''}))}
-/* renderSettlementCheques: id1 version (replaced the base): one cheque-number input per cheque */
+/* one cheque-number input per cheque */
 function renderSettlementCheques () { const el = $('stPrev'); if (!el || !settlementState) return; settlementState.nos = settlementState.nos || {}; el.innerHTML = listSettlementChequeRows().map((r, i) => `<div class="id1st">چک ${formatNumber(i + 1)}: <b>${formatNumber(r.amount)}</b> تومان — ${r.due ? esc(formatJalaliDay(r.due)) : 'سررسید؟'} <input class="id1no" data-stno="${i}" inputmode="numeric" placeholder="شماره چک *" value="${esc(settlementState.nos[i] || '')}" aria-label="شماره چک ${formatNumber(i + 1)}"></div>`).join('') }
-/* collectSettlementPayments: pros2 base + fx4 («رایگان»: nothing to collect) + fix7d M3 (card-to-card destination account) + id1 (number per cheque, bank required) */
+/* the payments typed in the settlement: «رایگان» collects nothing, card-to-card needs its destination account, every cheque its number and the bank */
 function collectSettlementPayments(){if(settlementState&&settlementState.k==='waive')return [];
   const m=$('sdMsg'),err=x=>{m.className='msg err';m.textContent=x;return null};if(!settlementState||!(settlementState.d>0)||!$('stForm'))return [];
   if(!settlementState.k)return err('نحوه‌ی دریافت مبلغ اضافه را انتخاب کنید.');if(settlementState.k==='later')return [];
   if(settlementState.k==='cash'||settlementState.k==='card'){const a=parseInt(toEnglishDigits($('st_amt').value).replace(/[^\d]/g,''),10)||0;if(!a)return err('مبلغ را وارد کنید.');if(settlementState.k==='card'&&!settlementState.pos)return err('کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.');const r=[{kind:settlementState.k,amount:a,pos:settlementState.k==='card'?getCardReaderId(settlementState.pos):'',note:'تسویه‌ی اختلاف جراحی'}];
-    /* fix7d M3: card-to-card needs the destination account */
+    /* card-to-card needs the destination account */
     try{if(settlementState.k==='card'&&settlementState.pos==='xfer'){if(!settlementState.acct){const m=$('sdMsg');m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return null}r[0].acct=settlementState.acct}}catch(e){}return r}
   const R=listSettlementChequeRows();if(!R[0].due)return err('سررسید چک اول را درست وارد کنید (مثلاً ۱۴۰۵/۰۹/۰۱).');const r=R.map(r=>({kind:'chq',amount:r.amount,due:r.due,bank:settlementState.bank||'',note:'تسویه‌ی اختلاف جراحی'}));
-  /* id1: every cheque needs a number, and the bank */
+  /* every cheque needs a number, and the bank */
   const miss = r.map((p, i) => (settlementState.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(formatNumber).join('، ') + ' را بنویسید.'; return null } if (!String(settlementState.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return null } r.forEach((p, i) => { p.no = settlementState.nos[i] }); return r}
 function renderSetl(){const L=$('setlList');if(!L)return;L.dataset.n=settlementQueue.length;
   L.innerHTML=settlementQueue.length?settlementQueue.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.diff>0?'باید <b>'+formatNumber(x.diff)+'</b> تومان بیشتر بپردازد':'<b>'+formatNumber(-x.diff)+'</b> تومان کمتر از طرح (از مانده کم می‌شود)'}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</div></div><span class="pill settle">تسویه</span></div>
@@ -41,14 +41,14 @@ async function addSettlementAmounts(action,payload,opt,next){
       if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* the cash discount only on the surgery part */}}}catch(e){}}}
   return next(action,payload,opt)}
 
-/* A3: re-confirm of an operated patient — the consultant decides about the earlier surgery difference */
+/* re-confirm of an operated patient — the consultant decides about the earlier surgery difference */
 function confirmSurgeryDiffBeforeSave(){return new Promise(async res=>{try{
   if(currentRole!=='consultant'||!planForm||!planForm.id||!(planForm.status==='confirmed'||planForm.status==='modified')){if(planForm)delete planForm._sgd;return res(true)}
   let sg=planForm.surg||null;if(!sg&&HAS_SERVER){try{const g=await api('get',{id:planForm.id},{timeout:8000});if(g.surg&&(g.surg.sessions||[]).length){sg=g.surg;planForm.surg=sg}}catch(e){}}
   const d=sg?Number(sg.diff)||0:0;if(!d){delete planForm._sgd;return res(true)}
   const s=createSheet('fx6SgSheet','<h3>اختلاف هزینه‌ی جراحی قبلی</h3><p>هزینه‌ی جراحیِ انجام‌شده‌ی این بیمار <b>'+formatNumber(Math.abs(d))+' تومان '+(d>0?'بیشتر':'کمتر')+'</b> از طرح قبلی بود'+(Number(sg.settledDiff)?' و تسویه شده است':'')+'.</p><p class="note">اگر طرح تازه همان کارهای انجام‌شده را دارد، اختلاف را صفر کنید تا دو بار حساب نشود. اگر طرح تازه فقط کارهای دیگر را دارد، اختلاف بماند.</p><div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fx6SgKeep" style="flex:1 1 200px">اختلاف بماند (جدا از طرح تازه)</button><button class="btn ghost" type="button" id="fx6SgZero" style="flex:1 1 200px">اختلاف صفر شود (در طرح تازه آمده)</button><button class="btn ghost" type="button" id="fx6SgNo">انصراف</button></div>');
   const done=v=>{s.hidden=true;if(v)planForm._sgd=v;res(!!v)};$('fx6SgKeep').onclick=()=>done('keep');$('fx6SgZero').onclick=()=>done('zero');$('fx6SgNo').onclick=()=>done('');s.hidden=false;setTimeout(()=>{try{$('fx6SgKeep').focus()}catch(e){}},60)}catch(e){res(true)}})}
-/* M3: the surgery-difference settlement asks the card-to-card destination too (its render is in renderSettlementFields, its check in collectSettlementPayments) */
+/* the surgery-difference settlement asks the card-to-card destination too (its render is in renderSettlementFields, its check in collectSettlementPayments) */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.stacct!==undefined&&settlementState){settlementState.acct=pickChoiceChip(t,'stacct');const m=$('sdMsg');if(m&&/حساب مقصد/.test(m.textContent))m.textContent='';return}
   if(d.stpos!==undefined)setTimeout(()=>{if(settlementState)toggleTransferAccountBox('stacct',settlementState.pos==='xfer')},0)},true);

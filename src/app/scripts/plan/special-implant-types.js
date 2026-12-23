@@ -1,8 +1,8 @@
-/* ---------- m55a (owner, 2026-11-18): «موارد خاص» of the implant row in the plan form — the doctor picks the kind of implant from a list:
+/* ---------- owner, 2026-11-18: «موارد خاص» of the implant row in the plan form — the doctor picks the kind of implant from a list:
    روت، اشترومن، زایگوما، نازال، تریگوئید (diameter and length stay). Each special implant is priced with its own tariff and the other implants of
-   the row with the plan's brand: روت and اشترومن with the Root / Swiss tariff of the implant row (m43a), زایگوما / نازال / تریگوئید with their own
+   the row with the plan's brand: روت and اشترومن with the Root / Swiss tariff of the implant row, زایگوما / نازال / تریگوئید with their own
    tariffs (settings «پایه ایمپلنت · زایگوما / نازال / تریگوئید»; empty = the All on X tariff of the same kind). The three tariffs are stored in
-   the plan (imp.ip.spz / spn / spt) and can be changed for one patient in the box. Approved plans keep their price (same rule as m43a). ---------- */
+   the plan (imp.ip.spz / spn / spt) and can be changed for one patient in the box. Approved plans keep their price. ---------- */
 const SPECIAL_IMPLANT_TYPES = [['روت', 'rt'], ['اشترومن', 'sw'], ['زایگوما', 'z'], ['نازال', 'n'], ['تریگوئید', 't']];
 const SPECIAL_IMPLANT_TYPE_NAMES = { z: 'زایگوما', n: 'نازال', t: 'تریگوئید' }, SPECIAL_IMPLANT_TARIFF_KEYS = { z: 'aox_z', n: 'aox_n', t: 'aox_t' };
 const detectSpecialImplantType = b => { b = String(b || ''); return /زایگوما|zygoma/i.test(b) ? 'z' : /نازال|nasal/i.test(b) ? 'n' : /تریگوئید|پتریگوئید|pteryg/i.test(b) ? 't' : /root|روت/i.test(b) ? 'rt' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : '' };
@@ -38,6 +38,3 @@ function splitSpecialImplantTypePriceLines(r, x, L) { try { if (x && x.id === 'i
 __onReady(()=>{document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('select[data-sp][data-spf="b"],select[data-sp][data-spf="k"]')) return; setTimeout(() => { try { const z = ['z', 'n', 't'], s = getActiveSections().imp, had = !!document.querySelector('[data-sec="imp"] .m55p'), need = (s.sp || []).some(r => z.includes(detectSpecialImplantType(r.b)));
   if (had !== need || need) rerenderPlanSection('imp'); else recalcPlanForm() } catch (x) { } }, 0) });
 document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m55p) return; try { const s = getActiveSections().imp; s.ip['sp' + i.dataset.m55p] = i.value; markPlanChanged(); recalcPlanForm() } catch (x) { } });});
-/* surgery day: an implant placed on a tooth that the plan marks as زایگوما / نازال / تریگوئید is priced with that tariff (not the brand of the fixture),
-   so the surgery amount equals the plan and no false difference is made */
-/* (surgActual: this layer is merged into surgery/surgery-day.js) */

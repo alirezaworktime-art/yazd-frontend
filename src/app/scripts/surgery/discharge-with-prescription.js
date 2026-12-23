@@ -1,4 +1,4 @@
-/* 4. one tap: prescription + discharge */
+/* one tap: prescription + discharge */
 let dischargeAfterPrescriptionId='';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;dischargeAfterPrescriptionId=t.dataset.sdall;openPrescriptionSheet(t.dataset.sdall,t.dataset.sdn)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!dischargeAfterPrescriptionId||!prescriptions.give||prescriptions.give.pid!==dischargeAfterPrescriptionId)return;const pid=dischargeAfterPrescriptionId;

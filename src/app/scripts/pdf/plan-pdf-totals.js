@@ -7,7 +7,7 @@ function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBra
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh*(rows.length+1),null,PDF_RULE_COLOR,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
 /* surgery part per brand, prosthesis part once (the same for every brand) */
 function partTotalsTables(r,title){const T0=calcPlanTotals(r),p=r.pay||{},nb=needBrand(r),eb=getEffectiveBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?parseNumber(p.n1):1,n3=parseNumber(p.n3)||1;
-  const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* td2 #3: only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
+  const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
   const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),formatNumber(S),formatNumber(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,getSurgeryCashFractionOrAmount(r),n1,p.opt)]}});
   const t1=pdfTableBlock(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
   if(!P)return t1;const S0=T0.surg[eb]||0;

@@ -1,4 +1,4 @@
-/* ---------- xl3: «دفتر اکسل» — the accountant's menu with the Excel's sheets, the form «1», day works, tariffs ---------- */
+/* ---------- «دفتر اکسل»: the accountant's menu with the Excel's sheets, the form «1», day works, tariffs ---------- */
 const EXCEL_MENU_SECTIONS=[['xform','فرم ثبت (۱)'],['xs2','پرونده‌ها (۲)'],['xdocs','محاسبات پزشکان'],['xpats','محاسبات بیماران'],['xbank','بانک · بیماران'],['xl','گزارش‌ها و آرشیو ایمپلنت'],['xinfo','اطلاعات ایمپلنت'],['xtp','تعرفه‌ی بیماران'],['xtd','تعرفه‌ی پزشکان']];
 const usesLimitedInvoiceForm=()=>currentRole==='staff'||currentRole==='consultant'||currentRole==='surgery';
 const getFinanceSectionTitle=k=>((EXCEL_MENU_SECTIONS.find(x=>x[0]===k)||FINANCE_SECTIONS.find(x=>x[0]===k)||['',''])[1]);

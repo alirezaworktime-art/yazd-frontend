@@ -1,12 +1,11 @@
-/* ---------- sig1 (owner, 2026-12-02): the consent signature had too little room, and the clinic bought a fingerprint scanner.
-   (1) Full-screen signing: «امضا در صفحه‌ی کامل» (or a tap on the small pad) turns the whole screen into the signing area (Fullscreen API when
-   the browser allows it, a fixed layer otherwise), canvas at device-pixel resolution, a baseline with the signer's name (patient, or the guardian
-   of ex1), pen pressure when the pen gives it; while a pen is in use the palm / hand is ignored (M21 of core/palm-while-pen-use.js plus: once a pen
+/* ---------- owner, 2026-12-02: the consent signature had too little room, and the clinic bought a fingerprint scanner.
+   Full-screen signing: «امضا در صفحه‌ی کامل» (or a tap on the small pad) turns the whole screen into the signing area (Fullscreen API when
+   the browser allows it, a fixed layer otherwise), canvas at device-pixel resolution, a baseline with the signer's name (patient, or the guardian), pen pressure when the pen gives it; while a pen is in use the palm / hand is ignored (core/pen-palm-rejection.js, plus: once a pen
    was seen in this view every touch is ignored, and touch ink of the last second is dropped when the pen lands). Mouse and finger work without a pen.
    «تأیید امضا» shows the ink in the small pad and keeps a PNG cropped to the ink (up to 1200 x 480, transparent like the small pad, under
    SIGNATURE_MAX_LENGTH characters) that signData() returns. Esc / «انصراف» = cancel (the strokes before opening come back).
-   (2) Fingerprint (optional): the helper on this PC (yazd-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
-   The image is kept as F.fprint (data URL, at most 512 px on the long side, JPEG or PNG, whichever is smaller) with the finger F.fprintF; both go
+   Fingerprint (optional): the helper on this PC (yazd-frontend/tools/fp-helper, http://127.0.0.1:17917, GET /status, POST /capture).
+   The image is kept as planForm.fprint (data URL, at most 512 px on the long side, JPEG or PNG, whichever is smaller) with the finger planForm.fprintF; both go
    with the confirm like the signature. Without it everything works as before. ---------- */
 const fullSignature={strokes:[],cur:null,pen:false,open:false,fs:false,closing:false,snap:null,W:0,H:0,dpr:1};
 const SIGNATURE_MAX_WIDTH=1200,SIGNATURE_MAX_HEIGHT=480,SIGNATURE_MAX_LENGTH=280000,SIGNATURE_INK_COLOR='#0b1f4a';
@@ -24,7 +23,7 @@ function resizeFullSignature(){const c=$('sgnFull'),a=$('sgfArea');if(!c||!a||!f
   fullSignature.W=w;fullSignature.H=h;fullSignature.dpr=d;const bw=Math.round(w*d),bh=Math.round(h*d);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}redrawFullSignature()}
 function getSignaturePoint(e){const c=$('sgnFull'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/(r.width||1)*fullSignature.W,(e.clientY-r.top)/(r.height||1)*fullSignature.H]}
 function getSignatureStrokeWidth(e,s){if(e.pointerType==='pen'&&e.pressure>0){const p=s&&s.pp!=null?s.pp*.6+e.pressure*.4:e.pressure;if(s)s.pp=p;return getSignatureBaseWidth()*(.35+1.3*Math.min(1,p))}return getSignatureBaseWidth()}
-/* sg1has: the pad has a signature (its hint text is hidden); «امضا در صفحه‌ی کامل» is in its own row above the pad, never over the ink */
+/* class sg1has: the pad has a signature (its hint text is hidden); «امضا در صفحه‌ی کامل» is in its own row above the pad, never over the ink */
 function markSignaturePadDrawn(){const w=$('sgnPadW');if(w)w.classList.toggle('sg1has',!!signatureState.drawn)}
 function resetFullSignature(){fullSignature.strokes=[];fullSignature.cur=null;fullSignature.snap=null;signatureState.full=null;markSignaturePadDrawn()}
 function openFullSignature(){const o=$('sgnFS');if(!o||fullSignature.open||$('sgnSheet').hidden)return;const s=getSignatureSigner();$('sgfWho').textContent=s.who;$('sgfName').textContent=s.name;

@@ -1,6 +1,6 @@
-/* ---------- pos: which card reader received the money ---------- */
+/* ---------- which card reader received the money ---------- */
 let cardReaders=null,cardReadersRequest=null;
-/* ensurePos: base + m28 (roles without access to the card-reader list never ask the server: an empty list) */
+/* roles without access to the card-reader list never ask the server: an empty list */
 function ensurePos(force){try{if(!['consultant','staff','manager','accountant'].includes(currentRole)){cardReaders=cardReaders||[];return Promise.resolve(cardReaders)}}catch(e){}if(cardReaders&&!force)return Promise.resolve(cardReaders);if(cardReadersRequest&&!force)return cardReadersRequest;
   cardReadersRequest=api('posList').then(j=>{cardReaders=j.items||[];cardReadersRequest=null;return cardReaders}).catch(()=>{cardReadersRequest=null;cardReaders=cardReaders||[];return cardReaders});return cardReadersRequest}
 const getCardReaderName=id=>{const p=(cardReaders||[]).find(x=>x.id===id);return p?p.name:''};

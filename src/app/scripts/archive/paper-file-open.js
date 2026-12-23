@@ -1,4 +1,4 @@
-/* lines of an older paper file (arc3–arc5 sessions + fx2 visits), priced with the tariffs stored in each session */
+/* lines of an older paper file (dated sessions and visits), priced with the tariffs stored in each session */
 const SECTION_TO_TREATMENT={ext:'ext',imp:'imp',gbr:'gbr1',alv:'alv1',pon:'pon',surg:'tn1',sub:'sub',aox:'aox',vip:'vip',crw:'crw',ram:'ram',ovd:'ovd',fgg:'fgg',tmp:'tmp',cbct:'cbct',anes:'anes'};
 function convertOldPaperLines(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
   (sg.sessions||[]).filter(x=>x&&x.arc).forEach(x=>{const day=String(x.at||'').slice(0,10),S=restorePlanSections(x.s||{});
@@ -47,8 +47,7 @@ function createPaperFileState(j){
   return S}
 const pickPaperPaymentFields=p=>({id:p.id,day:p.day,amount:parseNumber(p.amount),meth:p.meth,pos:p.pos,acct:p.acct,bank:p.bank,no:p.no,due:p.due,note:p.note});
 const stripOldPaymentPrefix=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
-/* openPaperFileEditor — layers: archive/arc6 base + finance/arc9 (no pending radiographs) + pdf/arc10 (the doctor list is fetched again)
-   + surgery/what-unsaved m4 (offers to restore an unsaved draft of this file) + archive/m51a (the repeated-file check starts again) */
+/* opens the editor: no pending radiographs, the doctor list is fetched again, an unsaved draft of this file is offered back and the repeated-file check starts again */
 function openPaperFileEditor(j){duplicateFileCheck.told = {}; duplicateFileCheck.key = ''; duplicateFileCheck.res = null;
   paperFileDoctorsCache = null;
   paperRadiographState.pend = [];

@@ -1,4 +1,4 @@
-/* (4) item 8, the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
+/* the surgery days recorded before: the manager rebuilds their automatic invoices once (settings) — a dry count first */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (!t || currentRole !== 'manager') return; setTimeout(() => { try { const i = $('td1mkt') || $('m57sms') || $('set_phone'); if (!i || $('td1Rs')) return; const l = i.closest('label') || i;
   l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که در کارت آن درمان («پزشک انجام‌دهنده») برایش علامت خورده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1Rs'); if (!t || t.disabled) return; e.preventDefault(); t.disabled = true;

@@ -1,4 +1,4 @@
-/* ---------- p6: accounting panel (accountant role) ---------- */
+/* ---------- accounting panel (accountant role) ---------- */
 /* every table on the panel is drawn with FT(), which keeps its data for Excel and print */
 const financeTables={};
 const JALALI_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -12,7 +12,7 @@ function buildAndStoreFinanceTable(id,title,cols,rows,o={}){financeTables[id]={t
     ${sums?`<tfoot><tr>${cols.map((c,i)=>`<td${sums[i]!==null?' class="num"':''}>${i===0?'جمع':sums[i]!==null?formatAccountingNumber(sums[i]):''}</td>`).join('')}${o.act?'<td></td>':''}</tr></tfoot>`:''}</table></div>${rows.length>cap?`<p class="note">${formatNumber(cap)} ردیف از ${formatNumber(rows.length)} نمایش داده شد؛ خروجی اکسل و چاپ همه را دارد.</p>`:''}</div>`}
 function buildFinanceTableExcelSheet(id){const d=financeTables[id];if(!d)return null;const sums=d.sum.length?d.cols.map((c,i)=>i===0?'جمع':d.sum.includes(c.k)?d.rows.reduce((a,r)=>a+(Number(c.v?c.v(r):r[c.k])||0),0):''):null;
   return {name:d.title,title:d.title+(settings.clinic?' — '+settings.clinic:''),sub:[d.sub,'مبالغ به تومان','تهیه: '+(currentUserName||ROLE_LBL[currentRole]||'')+' · '+toEnglishDigits(toJalaliDate(new Date()).slash)].filter(Boolean).join(' · '),head:d.cols.map(c=>c.l),rows:d.rows.map(r=>d.cols.map(c=>getFinanceCellExportValue(c,r))),foot:sums}}
-/* the printed table(s) of one FT table: a table wider than the paper (W px) wraps its headings; when that is not enough it is printed in parts, each part
+/* the printed table(s) of one table: a table wider than the paper (W px) wraps its headings; when that is not enough it is printed in parts, each part
    with the row number, date, file number and name again, so no column falls off the paper */
 function splitTableForPrint(d,W,sums){const cx=document.createElement('canvas').getContext('2d'),M={},all=d.cols.map((_,i)=>i),P=13;
   const w=(t,b)=>{t=String(t??'');const k=(b?'b':'')+t;if(M[k]===undefined)M[k]=t?Math.max(...['Vazirmatn,Tahoma,sans-serif','Tahoma,sans-serif'].map(f=>{cx.font=(b?'bold ':'')+'10.5px '+f;return cx.measureText(t).width}))*1.03:0;return M[k]};

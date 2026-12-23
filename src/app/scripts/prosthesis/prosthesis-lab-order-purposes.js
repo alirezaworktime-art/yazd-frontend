@@ -1,5 +1,5 @@
-/* ---------- fix7c: prosthesis and lab flow — order purposes by path (W9) incl. «پروتز موقت» (A2), doctor's name for clinical decisions by reception / consultant (R6),
-   confirmation for a delivery with no lab order (R7) ---------- */
+/* ---------- prosthesis and lab flow: order purposes by path, incl. «پروتز موقت»; the doctor's name for clinical decisions by reception / consultant;
+   confirmation for a delivery with no lab order ---------- */
 const LAB_PURPOSE_FALLBACK_LABELS={tryin:'رزین پیچ‌شونده',rabt:'رزین اباتمنت',deliv:'کار نهایی',abut:'اباتمنت',frame:'فریم (برای تست)',bite:'موم و بایت',jig:'جیگ (برای تست)',tmp:'پروتز موقت'};
 const LAB_PURPOSES_BY_PATH={fix:['tryin','rabt','deliv','abut'],tmp1:['tryin','rabt','deliv','abut'],aox:['frame','tryin','deliv'],ovd:['bite','tryin','deliv']};
 function listAllowedLabOrderPurposes(j){const pr=(j&&j.pros)||{};if(!pr.stage)return ['tryin','rabt','deliv','abut'];const t=getProsthesisWorkType(pr),a=(LAB_PURPOSES_BY_PATH[t]||LAB_PURPOSES_BY_PATH.fix).slice();return pr.stage==='tmpx'?['tmp']:pr.stage==='tmpd'?['tmp'].concat(a):a}

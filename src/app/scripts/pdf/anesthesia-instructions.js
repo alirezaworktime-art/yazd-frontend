@@ -1,6 +1,6 @@
 /* ---------- Anesthesia instructions for the patient (owner, 2026-12-21) ----------
    Printed on its own page of the plan PDF when the plan has «بیهوشی عمومی» or «سدیشن» ticked (or the old anesthesia time).
-   The text is the manager's setting «متن بیهوشی» (SET.anesText); empty = the clinic's paper note below. The Eitaa number is a
+   The text is the manager's setting «متن بیهوشی» (settings.anesText); empty = the clinic's paper note below. The Eitaa number is a
    build-time value (tools/assets.mjs PHONES, from the private secrets file); while it is not set, the number is left out of the
    line instead of printing the placeholder. */
 const DEFAULT_ANES_TEXT = `اقدامات لازم جهت بیهوشی:

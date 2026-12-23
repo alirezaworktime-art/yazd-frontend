@@ -5,9 +5,9 @@ const DEFAULT_CONSENT=`اینجانب {name} با آگاهی کامل و با ر
 ۳. سابقه‌ی پزشکی، داروهای مصرفی و حساسیت‌های خود را به‌طور کامل و صحیح اعلام کرده‌ام و مسئولیت اعلام نکردن آن‌ها با خودم است.
 ۴. متعهد می‌شوم دستورات بهداشتی و دارویی پزشک را رعایت کنم، در نوبت‌های کنترل حاضر شوم و از استعمال دخانیات در دوره‌ی درمان پرهیز کنم.
 ۵. هزینه‌ها و شرایط پرداخت که در این طرح درمان نوشته شده است را مطالعه کرده و می‌پذیرم. قیمت‌ها تقریبی است و تغییر طرح درمان می‌تواند هزینه را تغییر دهد.`;
-const consentText=r=>(settings.consent||DEFAULT_CONSENT).replace(/\{name\}/g,(r.h.name||'').trim()||'……………').replace(/\{clinic\}/g,settings.clinic||'کلینیک')+consentClausesText(r)+(typeof buildConsentDocumentsText==='function'?buildConsentDocumentsText(r):'');/* cl15 #13: contract + forms (consultant/cl15-consents.js) */
+const consentText=r=>(settings.consent||DEFAULT_CONSENT).replace(/\{name\}/g,(r.h.name||'').trim()||'……………').replace(/\{clinic\}/g,settings.clinic||'کلینیک')+consentClausesText(r)+(typeof buildConsentDocumentsText==='function'?buildConsentDocumentsText(r):'');
 
-/* ---- cons2: extra consent clauses chosen by the plan ---- */
+/* ---- extra consent clauses chosen by the plan ---- */
 const DEFAULT_CONSENT_CLAUSES={
  ext:'کشیدن دندان‌ها: به اطلاع من رسیده که به نظر پزشک معالج دندان‌های تعیین‌شده در این طرح قابلیت نگهداری ندارند. با علم به این موضوع، رضایت کامل خود را از کشیدن این دندان‌ها اعلام می‌دارم.',
  nerve:'جراحی نزدیک به عصب: به اطلاع من رسیده که جراحی دندان‌های تعیین‌شده نیاز به جراحی دارد و احتمال آسیب دیدن عصب و بی‌حسی موقت یا دائمی لب، چانه و فک وجود دارد. با علم به این عوارض، رضایت کامل خود را از انجام این جراحی اعلام می‌دارم.',
@@ -24,6 +24,6 @@ function consentClauseKeys(r){const S=(r&&r.s)||{},K=[];const sel=x=>x&&x.sel?x.
   if(planHasAnesthesia(S))K.push('sed');
   const age=parseNumber((r&&r.h&&r.h.age)||'');if(age&&age<18)K.push('minor');
   return K}
-/* cl15 #13: «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms now (consultant/cl15-consents.js), not short clauses */
+/* «نزدیک به عصب» and «بیهوشی» are the clinic's own full forms (consultant/consent-forms.js), not short clauses */
 function consentClausesText(r){const C=Object.assign({},DEFAULT_CONSENT_CLAUSES,settings.cons2||{});const K=consentClauseKeys(r).filter(k=>C[k]&&!(typeof buildConsentDocumentsText==='function'&&(k==='nerve'||k==='sed')));if(!K.length)return '';
   return '\n\nبندهای تکمیلی:\n'+K.map((k,i)=>(i+1)+'. '+C[k]).join('\n')}

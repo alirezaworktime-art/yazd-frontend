@@ -16,5 +16,5 @@ function buildLabOrderEditBadgesHtml(x){const S=labOrSessionState.seenNf||{},d=x
 function markLabOrderSeen(lid){const x=labBoard.items.find(i=>i.id===lid);if(labOrSessionState.seenNf&&x){labOrSessionState.seenNf[lid]=x.nf||0;try{localStorage.setItem('l5nf',JSON.stringify(labOrSessionState.seenNf))}catch(e){}}
   const c=x&&(x.data||{}).cntChange;if(c&&!c.seen){c.seen=1;api('lab5',{op:'seen',lid}).catch(()=>{})}}
 
-/* ---------- m23 (owner, 2026-11-13): lab ↔ prosthesis — paused-prosthesis warning on lab orders, «اصلاح» before the lab starts is an edit, past delivery date and same-day impression ask first ---------- */
+/* ---------- owner, 2026-11-13: lab ↔ prosthesis — paused-prosthesis warning on lab orders, «اصلاح» before the lab starts is an edit, past delivery date and same-day impression ask first ---------- */
 function buildPausedProsthesisBadge(d){const z=d&&d.pz;if(!z)return '';return `<span class="m23pz" title="${esc(z.note||'')}">پروتز بیمار متوقف است${z.stop?' — بیمار ادامه نمی‌دهد':z.until?' · تماس دوباره '+esc(formatJalaliDay(z.until)):''}</span>`}

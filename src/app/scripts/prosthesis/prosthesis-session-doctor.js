@@ -3,7 +3,6 @@ let prosthesisPaymentClickedAt = 0;
 
 /* 4 */
 __onReady(()=>{window.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-m10pp]')) prosthesisPaymentClickedAt = Date.now() }, true);});
-/* the prosthesis-remainder button (data-m10pp) on appointment cards is in apptCard (appointments/appointments-calendar.js) */
 /* 5 */
 let selectedProsthesisDoctor = '';
 const listProsthesisDoctorChoices = () => listDecisionDoctors();

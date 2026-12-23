@@ -1,4 +1,4 @@
-/* the window drafts live on the device (3 hours): kept ones (BD.drafts) and the live text of an open window, so a closed tab keeps it too */
+/* the window drafts live on the device (3 hours): kept ones (windowDrafts.drafts) and the live text of an open window, so a closed tab keeps it too */
 const SHEET_DRAFT_KEY_PREFIX = 'implantM4Bd:', getSheetDraftKey = w => SHEET_DRAFT_KEY_PREFIX + w + ':' + currentRole;
 const readSheetDrafts = w => { try { return JSON.parse(localStorage.getItem(getSheetDraftKey(w)) || '{}') || {} } catch (e) { return {} } }, writeSheetDrafts = (w, o) => { try { localStorage.setItem(getSheetDraftKey(w), JSON.stringify(o)) } catch (e) {} };
 function persistSheetDrafts() { const o = {}; windowDrafts.drafts.forEach((v, k) => { if (Date.now() - v.at < 3 * 3600e3) o[k] = v }); writeSheetDrafts('kept', o) }

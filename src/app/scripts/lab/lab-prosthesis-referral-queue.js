@@ -6,7 +6,7 @@ function readProsthesisReferrals(j){if(j&&!j.same&&j.items){prosthesisReferrals=
     if(currentRole==='surgery'){const ids=new Set(prosthesisReferrals.map(p=>p.id));if(seenProsthesisReferralIds&&prosthesisReferrals.some(p=>!seenProsthesisReferralIds.has(p.id))){try{playBeep()}catch(e){}toast('بیمار تازه برای پروتز ارجاع شد.')}seenProsthesisReferralIds=ids}}}
 function refreshProsthesisReferralViews(){try{if(currentRole==='surgery'&&$('viewPday')&&!$('viewPday').hidden)renderProsthesisReferralQueue();renderTiles()}catch(e){}}
 
-/* reception: in the patient file (the button on today's appointments is buildAppointmentReferralButton, appointments/appt1) */
+/* reception: in the patient file (the button on today's appointments is buildAppointmentReferralButton) */
 
 async function referToProsthesisDoctor(id,aid,b){if(b)b.disabled=true;try{await api('prosRef',{id,aid:aid||'',op:'set',by:currentUserName||ROLE_LBL[currentRole]});toast('به پزشک پروتز ارجاع شد.');await pollQueue(true);if(currentPatientFile&&currentPatientFile.id===id&&!$('pfSheet').hidden)renderFile()}catch(e){alertMsg(e.message);toast(e.message,1)}finally{if(b)b.disabled=false}}
 async function clearProsthesisReferral(id,b){if(b)b.disabled=true;try{await api('prosRef',{id,op:'clear'});toast('ارجاع برداشته شد.');await pollQueue(true);if(currentPatientFile&&currentPatientFile.id===id&&!$('pfSheet').hidden)renderFile();if(currentRole==='surgery')renderProsthesisReferralQueue()}catch(e){alertMsg(e.message)}finally{if(b)b.disabled=false}}

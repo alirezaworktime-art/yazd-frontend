@@ -1,4 +1,4 @@
-/* ---------- m42d (owner, 2026-11-17): surgery-day cartable — the sessions recorded today are listed with «ویرایش جلسه»; the surgery sheet opens
+/* ---------- owner, 2026-11-17: surgery-day cartable — the sessions recorded today are listed with «ویرایش جلسه»; the surgery sheet opens
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 
 const sameDaySessions={edit:null,items:[],t:0,busy:false};
@@ -14,7 +14,7 @@ async function loadSameDaySessions(force){if(currentRole!=='surgery'){sameDaySes
 
 function leaveSurgeryDaySessionEdit(v){try{if(v!=='surg'&&sameDaySessions.edit)clearSurgeryCorrection();if(v==='queue'&&currentRole==='surgery')setTimeout(()=>loadSameDaySessions(true),400)}catch(e){}}
 
-/* the correction ends: called by clearSurgeryCorrection (surgery/surgery-day.js) */
+/* the correction ends: called by clearSurgeryCorrection */
 function endSameDaySessionEdit(){if(!sameDaySessions.edit)return;sameDaySessions.edit=null;const b=$('m42dBan');if(b)b.remove()}
 
 function forgetSurgeryDaySessions(){sameDaySessions.items=[];sameDaySessions.t=0}

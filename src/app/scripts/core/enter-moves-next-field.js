@@ -1,4 +1,4 @@
-/* ---------- cl15 #7 (owner, 2026-12-12): in every cartable Enter moves to the next field ----------
+/* ---------- owner, 2026-12-12: in every cartable Enter moves to the next field ----------
    Enter in a text box or a menu → the next visible field of the same sheet / page; after the last field the save button gets the focus (it is
    not pressed): a second Enter saves. Multi-line boxes (textarea) keep Enter as a new line. Handlers that already use Enter (search bars,
    dialogs, the dropdown list, the consultant form, the paper-file editor) run first and stop it (defaultPrevented), or are skipped below. */

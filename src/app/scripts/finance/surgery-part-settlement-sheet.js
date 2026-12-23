@@ -1,12 +1,10 @@
-/* ---------- m52a (owner, 2026-11-18):
-   (1) reception «تعیین تکلیف مالی» after the surgery day: the surgery part and the prosthesis part are settled separately («هر دو» is gone,
-       the sheet opens on the part that is still open), and the cash discount is «نقد جراحی با ۵٪ تخفیف» — only on the surgery part
-       (server action m52SurgDisc: the amount is taken off the patient's account; the plan and the prosthesis part stay as they are);
+/* ---------- owner, 2026-11-18:
+   (1) reception «تعیین تکلیف مالی» after the surgery day: the surgery part and the prosthesis part are settled separately (no «هر دو»; the sheet opens on the part that is still open), and the cash discount is «نقد جراحی با ۵٪ تخفیف» — only on the surgery part
+       (the amount is taken off the patient's account; the plan and the prosthesis part stay as they are);
    (2) a patient whose plan the doctor has opened but not yet sent to the consultant is still «منتظر پزشک» with the waiting time (no «نزد پزشک»);
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
-/* (1) */
 
-async function openSurgeryPartSettlementSheet() { if (!paymentSheet || !paymentSheet._o || !$('pl11Pt')) return; const id = paymentSheet.id, j = fetchedPlansById[id]; if (!j || !patientHasSurgery(id)) return; /* fa1 M: the same rule as m50PayMode (a paper course's sessions are not the surgery of a new plan) */
+async function openSurgeryPartSettlementSheet() { if (!paymentSheet || !paymentSheet._o || !$('pl11Pt')) return; const id = paymentSheet.id, j = fetchedPlansById[id]; if (!j || !patientHasSurgery(id)) return; /* the same rule as the change of the way of payment (a paper course's sessions are not the surgery of a new plan) */
   const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (currentRole === 'staff' || currentRole === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!paymentSheet || paymentSheet.id !== id) return }

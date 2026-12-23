@@ -1,11 +1,10 @@
-
-/* ---------- arc11: paper files — (1) next stage «آنکاوری»: 1…7 months after the last treatment; (2) «ایمپلنت مجدد» inside «پایه ایمپلنت» (which tooth was re-implanted,
+/* ---------- paper files — (1) next stage «آنکاوری»: 1…7 months after the last treatment; (2) «ایمپلنت مجدد» inside «پایه ایمپلنت» (which tooth was re-implanted,
    price typed by the clinic, default 0); (3) «جراحی GBR*» beside GBR ۱/۲/۳, with a count, GBR tariff ---------- */
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a11re]');if(!t||!paperFile)return;e.preventDefault();e.stopPropagation();
   paperFile.op.add('imp');paperFile.op.add('reimp');const l=addPaperLine('reimp');paperFile.dirty=true;const sc=window.scrollY;renderPaperFileEditor();window.scrollTo(0,sc);
   const el=document.querySelector(`.a6l[data-l="${l.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},true);});
-/* (1) uncover: 1…7 months after the last treatment */
+/* uncover: 1…7 months after the last treatment */
 const getLastPaperTreatmentDay=()=>paperFile.lines.map(l=>l.day).filter(Boolean).sort().pop()||getTehranDayIso();
 function showUncoverMonthsChoice(){const i=$('a6Due');if(!i||!paperFile||paperFile.stage!=='unc')return;const lab=i.closest('label');if(!lab||$('a11M'))return;
   const last=getLastPaperTreatmentDay(),cur=paperFile.dueJ?parseJalaliDate(paperFile.dueJ):'';

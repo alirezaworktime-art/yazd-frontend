@@ -1,12 +1,12 @@
-/* ---------- cl15 #1 (owner, 2026-12-12): cheques «ثبت‌نشده» / «برگشتی» and an alarm when the patient comes ----------
-   Server: yazd-backend finance/191. A waiting cheque can be marked «ثبت‌نشده» in the patient file (and unmarked when registered); «برگشت خورد» is
+/* ---------- owner, 2026-12-12: cheques «ثبت‌نشده» / «برگشتی» and an alarm when the patient comes ----------
+   A waiting cheque can be marked «ثبت‌نشده» in the patient file (and unmarked when registered); «برگشت خورد» is
    the existing state. Until cleared: a red badge on every reception card of that patient, a banner at the top of the patient file, and a warning
    when the patient comes (appointment «انجام شد», send to the doctor, a new treatment period). */
 let chequeAlarms = {};
 const buildChequeAlarmText = x => [x.b ? `${formatNumber(x.b)} چک برگشتی (${formatNumber(x.bs)} تومان)` : '', x.u ? `${formatNumber(x.u)} چک ثبت‌نشده (${formatNumber(x.us)} تومان)` : ''].filter(Boolean).join(' و ');
 function readChequeAlarms(j) { try { if (j && !j.same && j.items) { chequeAlarms = j.cl15Chq || {}; setTimeout(renderReceptionChequeBadges, 150) } } catch (e) { } }
 
-/* reception cards: the same way rcm1 finds the patient of a card (data-* = the plan / its task / its appointment) */
+/* reception cards: the same way the balance badges find the patient of a card (data-* = the plan / its task / its appointment) */
 function renderReceptionChequeBadges() { if (currentRole !== 'staff') return; const root = $('viewRecep'); if (!root) return; const I = {};
   Object.keys(chequeAlarms).forEach(id => I[id] = id);
   try { (receptionTasks || []).forEach(t => { if (t && t.id && t.plan && chequeAlarms[t.plan]) I[t.id] = t.plan }) } catch (e) { }

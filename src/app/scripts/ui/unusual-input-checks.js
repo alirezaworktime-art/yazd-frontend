@@ -1,8 +1,5 @@
-/* undo toast: 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */
-/* (the 10 s undo toast is merged into toastUndo in reception/patch-ux.js) */
-/* toast: the second message line under a live undo button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
-/* (2) accuracy: Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
-/* more money fields take digits only (same check and message as the fx7 ones) */
+/* accuracy: Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
+/* more money fields take digits only (same check and message as the others) */
 const EXTRA_AMOUNT_SELECTOR='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
 __onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(EXTRA_AMOUNT_SELECTOR))markInvalidAmountInput(t,isInvalidAmountText(t.value))},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn,button[id$="Go"],button[data-mvgo]');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
@@ -26,12 +23,10 @@ async function confirmUnusualInputs(action,payload,opt,next){payload=payload||{}
   let fp='';if(['finMove','expAdd','invMove','finChqo','finXlWork','fx4Refund','inv3'].includes(action)&&payload.sendId){fp=buildRequestFingerprint(action,payload);const old=inputGuardState.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else inputGuardState.sid[fp]={id:payload.sendId,t:Date.now()}}
   const r=await next(action,payload,opt);if(fp)delete inputGuardState.sid[fp];else if((action==='finXlWork'&&payload.op==='del')||(action==='finChqo'&&/^(void|bounce)$/.test(payload.op))||action==='fx4RefundCancel')inputGuardState.sid={};/* the record was seen and taken back: the same form typed again is a new one */if(!READ_ACTION_PATTERN.test(action)&&WRITE_ACTION_PATTERN.test(action))inputGuardState.dirty=false;return r}
 
-/* errors raised above show in the usual place: the callers already catch and show e.message */
-/* (4) typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */
+/* typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */
 const GUARDED_FIELD_ID_PATTERN=/^(rc_|mv_|by_|xf_|py_|ae_|ac_|lo_|vf|pr_|ic_|ap_|st_|rf_|pc_|p2_|inv|ir_|ex_)/;
 __onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,textarea,select')||t.type==='search'||t.type==='checkbox'&&!t.closest('.sheet'))return;
   if(t.closest('#uxAskSh,#lgSheet,.lgbox,#login'))return;if(/جست|search|filter|فیلتر/i.test((t.placeholder||'')+(t.id||'')+(t.className||'')))return;
   if(t.closest('.sheet:not([hidden])')||GUARDED_FIELD_ID_PATTERN.test(t.id||'')||t.closest('#viewFin,#viewInv,#viewLab,#viewAcc,#viewArc6'))inputGuardState.dirty=true},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.sheet .btn.ghost,[id$="Cancel"],[id$="Close"]:not(#acClose)');if(t&&/انصراف|بستن|بی‌خیال|لغو/.test(t.textContent||''))setTimeout(()=>{if(!document.querySelector('.sheet:not([hidden]):not(#uxAskSh)'))inputGuardState.dirty=false},0)},true);
 window.addEventListener('beforeunload',e=>{if(inputGuardState.dirty&&currentRole){e.preventDefault();e.returnValue=''}});});
-/* (sendToDoctor: the half-filled form question is merged into surgery/roles-live-queue-reception.js) */

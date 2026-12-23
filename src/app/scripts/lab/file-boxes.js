@@ -1,6 +1,5 @@
-/* ---------- lab15 (owner, 2026-12-13): lab cartable requests.
-   #8 one drop box per file kind (عکس دستورکار، عکس بیمار، اسکن، طراحی، سایر): drag and drop or click, with the count of each kind.
-   #3 the department's own kind (اسکن → scan, طراحی → design; flags.fk overrides) is the file «پایان کار بخش» needs. ---------- */
+/* ---------- owner, 2026-12-13: One drop box per file kind (عکس دستورکار، عکس بیمار، اسکن، طراحی، سایر): drag and drop or click, with the count of each kind.
+   The department's own kind (اسکن → scan, طراحی → design; flags.fk overrides) is the file «پایان کار بخش» needs. ---------- */
 const LAB_FILE_BOX_KINDS = [['ophoto', 'عکس دستورکار'], ['pphoto', 'عکس بیمار'], ['scan', 'اسکن'], ['design', 'طراحی'], ['other', 'سایر']];
 const LAB_FILE_BOX_LABELS = Object.fromEntries(LAB_FILE_BOX_KINDS.concat([['photo', 'عکس']]));
 const pendingLabFiles = {}; /* box id → File[] waiting to be uploaded */
@@ -32,10 +31,9 @@ const countLabFilesOfKind = (F, k) => (F || []).filter(f => f.done !== 0 && (f.k
 __onReady(()=>{document.addEventListener('l15change', async e => { const root = e.target.closest && e.target.closest('[data-l15auto]'); if (!root || root.dataset.busy) return; const lid = root.dataset.l15auto, m = $('l2upM');
   root.dataset.busy = '1'; try { const n = await uploadAllLabBoxFiles(root, lid, (nm, q) => { if (m) m.textContent = 'بارگذاری «' + nm + '» — ' + formatNumber(Math.round(q * 100)) + '٪' }); if (n) { toast(formatNumber(n) + ' فایل بارگذاری شد.'); openLabOrderSheet(lid) } }
   catch (er) { if (m) m.textContent = er.message; alertMsg('بارگذاری کامل نشد: ' + er.message) } finally { delete root.dataset.busy } });});
-/* new work: boxes for the work-order photo, the patient photo, scan and others (the old «عکس‌ها چه هستند؟» choice is not needed); their files join
+/* new work: boxes for the work-order photo, the patient photo, scan and others; their files join
    the form's files with their kind (file.l15k, used by uploadLabOrderFile) when the work is saved */
 function addNewLabOrderFileBoxes() { const body = $('l4nSheet'); if (!body || body.hidden || body.querySelector('.l15boxes')) return; const at = body.querySelector('#m36pk') || body.querySelector('.l3files'); if (!at) return;
   const K = LAB_FILE_BOX_KINDS.filter(([k]) => k !== 'design'); at.insertAdjacentHTML('afterend', `<div class="grp l15nb"><span>فایل‌ها — هر فایل را در کادر خودش بکشید و رها کنید</span><div class="l15boxes">${K.map(([k, l]) => buildLabFileBoxHtml('l4n:' + k, k, l, 0)).join('')}</div></div>`);
   const pk = $('m36pk'); if (pk) pk.hidden = true }
 function takeNewLabOrderFiles() { if (typeof labOrderDraftFiles === 'undefined') return 0; let n = 0; LAB_FILE_BOX_KINDS.forEach(([k]) => { takeLabBoxFiles('l4n:' + k).forEach(f => { try { f.l15k = k } catch (e) { } labOrderDraftFiles.push(f); n++ }) }); return n }
-

@@ -27,7 +27,7 @@ function drawChipLines(draws,lines,mh){lines.forEach((ln,li)=>{const yy=mh+li*36
     else if(it.note){drawPdfText(cx,it.note,cur,y,{s:19,w:700});cur-=it.w}
     else{drawPdfCheckbox(cx,cur,y,it.on);drawPdfText(cx,it.text,cur-28,y,{s:20,w:it.on?800:400,c:it.on?PDF_INK_COLOR:'#777'});cur-=it.w}})})});
   return lines.length*36}
-/* perf2: PDF logo = login logo */const CLINIC_LOGO_IMAGE=new Image();
+/* the PDF logo is the login logo */const CLINIC_LOGO_IMAGE=new Image();
 CLINIC_LOGO_IMAGE.src=(document.querySelector('img.hero-logo')||{}).src||'';
 const logoReady=CLINIC_LOGO_IMAGE.decode?CLINIC_LOGO_IMAGE.decode().catch(()=>{}):Promise.resolve();
 function drawLogo(cx,x,y,h){if(!CLINIC_LOGO_IMAGE.naturalWidth)return 0;const w=h*CLINIC_LOGO_IMAGE.naturalWidth/CLINIC_LOGO_IMAGE.naturalHeight;cx.drawImage(CLINIC_LOGO_IMAGE,x,y,w,h);return w}

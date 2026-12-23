@@ -1,7 +1,7 @@
 /* ---------- consultant: undecided plans, cheques due ---------- */
 let undecidedForm={why:''},UND_ALL=false;
 function renderConx(){const w=$('conxW');w.hidden=currentRole!=='consultant'||!HAS_SERVER;if(w.hidden)return;const td=getTehranDayIso();
-  /* audit2 #33: a plan changed after surgery waits for the re-confirmation (task «reconf», closed by the confirm) */
+  /* a plan changed after surgery waits for the re-confirmation (task «reconf», closed by the confirm) */
   {const R=receptionTasks.filter(t=>!t.done&&t.kind==='reconf');$('rcfW').hidden=!R.length;$('rcfList').innerHTML=R.map(t=>`<div class="item"><div class="row1"><div><span class="nm">${esc(t.name||'')}</span><div class="meta"><b class="late">طرح بعد از جراحی تغییر کرد؛ تأیید دوباره و امضای بیمار لازم است.</b></div><div class="meta">تا این تأیید، جلسه‌ی بعد جراحی و تحویل پروتز انجام نمی‌شود.</div></div><span class="pill ${countDaysBetween(t.due,td)<0?'settle':'wait'}">${buildDueDateLabel(t.due)}</span></div>
     <div class="acts"><button class="btn sm" type="button" data-open="${esc(t.plan)}">باز کردن طرح و تأیید</button><button class="btn sm ghost" type="button" data-file="${esc(t.plan)}" data-fname="${esc(t.name||'')}">پرونده</button></div></div>`).join('')}
   $('chqList').innerHTML=dueCheques.length?dueCheques.map(c=>{const n=countDaysBetween(c.due,td);return `<div class="item"><div class="row1"><div><span class="nm">${esc(c.name)}</span><div class="meta">چک ${formatNumber(c.amount)} تومان${c.no?' · شماره '+esc(toPersianDigits(c.no)):''}${c.bank?' · '+esc(c.bank):''}</div></div><span class="pill ${c.st==='bounce'?'settle':n<0?'settle':n===0?'wait':''}">${c.st==='bounce'?'برگشت خورده':buildDueDateLabel(c.due)}</span></div>
@@ -17,35 +17,28 @@ function renderConx(){const w=$('conxW');w.hidden=currentRole!=='consultant'||!H
 function openUndecided(mode){delete $('unGo').dataset.sid;/* the send id belongs to one patient's form */undecidedForm={why:'',mode:mode||''};const L=undecidedForm.mode==='lost',O=undecidedForm.mode==='other';if(O)undecidedForm.why='سایر';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':O?'نتیجه‌ی مشاوره: سایر':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':(O?'متن را بنویسید. ':'')+'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';{const g=$('unWhyG');if(g)g.hidden=O;const l=$('unNoteL');if(l)l.textContent=O?'متن «سایر» (الزامی)':'توضیح (اختیاری)';$('un_note').placeholder=O?'مثلاً: منتظر جواب بیمه است':'مثلاً: بعد از عید تماس بگیریم'}$('unWhy').innerHTML=UNDECIDED_REASONS.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
 /* typing the text clears the «write the text» message */
 __onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id==='un_note'){const m=$('unMsg');if(m&&m.textContent)m.textContent=''}})});
-/* sendUndecided = one definition of its former patch layers, in their run order (outermost first):
-   m57a (consultant/m57a.js): M57.think is on while saving, so buildPDF adds the SMS block to the «think» PDF;
-   m17 (pdf/not-saved-no-pdf.js): after a successful save the plan PDF downloads (not when the save did not happen);
-   fx3 (finance/fx3-payment-warning-reason-collection.js): the reason «استعلام قیمت» stores F.quote before the save;
-   base: the save itself. M57, loadKoreanSmsNumber and PRICE_QUOTE_REASON come from those files and are read only when the button is clicked.
-   The m57a and m17 parts run only once their file has run (flags koreanSmsReady, undecidedPdfDownloadReady set where their layer used to be installed). */
+/* saves an undecided / lost patient: the reason «استعلام قیمت» stores planForm.quote before the save; the «think» PDF carries the SMS block (patientTabsState.think is on while saving);
+   after a successful save the plan PDF downloads. patientTabsState, loadKoreanSmsNumber and PRICE_QUOTE_REASON come from later scripts and are read only when the button is clicked;
+   the SMS and PDF parts run only once their file has run (flags koreanSmsReady, undecidedPdfDownloadReady). */
 async function sendUndecided(t){
   const m57 = typeof koreanSmsReady !== 'undefined', m17 = typeof undecidedPdfDownloadReady !== 'undefined';
-  /* m57a */
   if (m57) { patientTabsState.think = !(undecidedForm && undecidedForm.mode === 'lost'); try { if (patientTabsState.think) await loadKoreanSmsNumber(true) } catch (e) { } }
   try {
-    /* m17: what the plan was before the save */
+    /* what the plan was before the save */
     const F0 = planForm, nm = String((F0 && F0.h && F0.h.name) || '').trim();
-    /* fx3 */
     if(undecidedForm&&undecidedForm.why===PRICE_QUOTE_REASON){const u=parseJalaliDate(($('fx3_until')||{}).value||'');planForm.quote={at:getTehranDayIso(),until:u&&u>=getTehranDayIso()?u:addDays(getTehranDayIso(),30)}}
-    /* base */
     const m=$('unMsg'),O=undecidedForm.mode==='other';if(!undecidedForm.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else if(O&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus()}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
     const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm)},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(undecidedForm.mode==='lost')await api('undecidedSet',{id:uj.id||planForm.id,to:'lost',reason:undecidedForm.why,note:$('un_note').value.trim()});
     $('unSheet').hidden=true;leaveForm(undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-    /* m17: PDF only when the plan was saved and left (also runs after the «choose a reason» message, where it does nothing) */
+    /* PDF only when the plan was saved and left (also runs after the «choose a reason» message, where it does nothing) */
     if (m17) try { if (planForm === F0 || !nm || !$('unSheet').hidden) return; /* not saved: no PDF */
       const j = toJalaliDate(new Date()), fname = `${safeName(nm)} - ${j.dash}.pdf`, R = Object.assign({}, F0, { jalali: j.slash, pdfName: fname });
       const pdf = await buildPDF(R, { jalali: j.slash, undecided: 1 }); downloadBlob(pdf.blob, fname) }
     catch (e) { alertMsg('ثبت انجام شد ولی PDF ساخته نشد: ' + (e && e.message || e)) }
   } finally { if (m57) patientTabsState.think = false } }
 
-/* ---------- m17: consultant outcome «مردد» (think / «تصمیم نگرفت») and «انصراف» (lost): after a successful save the plan PDF downloads on the consultant's device, same content and file name as the other outcomes (owner, 2026-11-11); download only, nothing stored on the server ---------- */
-/* this layer is now part of the single sendUndecided (consultant/consultant-undecided-plans-cheques-due.js), from here on */
+/* ---------- consultant outcome «مردد» (think / «تصمیم نگرفت») and «انصراف» (lost): after a successful save the plan PDF downloads on the consultant's device, same content and file name as the other outcomes (owner, 2026-11-11); download only, nothing stored on the server ---------- */
 var undecidedPdfDownloadReady = 1;

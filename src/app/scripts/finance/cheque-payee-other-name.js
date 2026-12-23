@@ -1,4 +1,4 @@
-/* ---------- q10: accounts «K70» → «K700», «پاد» → «K10»; cheque payees + مائده سادات، مبینا سادات، نگارین، «سایر» (typed name) ---------- */
+/* ---------- accounts «K70» → «K700», «پاد» → «K10»; cheque payees + مائده سادات، مبینا سادات، نگارین، «سایر» (typed name) ---------- */
 const OTHER_PAYEE_VALUE='*';
 function toggleOtherPayeeInput(t,attr,obj){const w=t.closest('.chips');if(!w)return;let inp=w.parentElement.querySelector('input.q10other');const on=t.dataset[attr]===OTHER_PAYEE_VALUE;
   if(on){if(!inp){w.insertAdjacentHTML('afterend','<input class="q10other" maxlength="60" placeholder="نام گیرنده‌ی چک را بنویسید" style="margin-top:6px">');inp=w.parentElement.querySelector('input.q10other');inp.addEventListener('input',()=>{obj.payee=inp.value.trim()||OTHER_PAYEE_VALUE})}inp.hidden=false;obj.payee=inp.value.trim()||OTHER_PAYEE_VALUE;setTimeout(()=>{try{inp.focus()}catch(e){}},30)}
@@ -11,5 +11,5 @@ function restoreOtherPayeeInput(){[['pype',typeof paymentFormState!=='undefined'
 __onReady(()=>{document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))setTimeout(restoreOtherPayeeInput,30)},true);
 document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.classList&&i.classList.contains('q10other')))return;const w=i.closest('.f,.fin1w')||i.parentElement;const ch=w&&w.querySelector('[data-pype],[data-pcpe]');if(!ch)return;const obj=ch.dataset.pype!==undefined?paymentFormState:paymentSheet;if(obj)obj.payee=i.value.trim()||OTHER_PAYEE_VALUE});});
 
-/* 2 — selectedPaymentPayee is read by buildChequeSheetDocument (m8) */
+/* selectedPaymentPayee is read by buildChequeSheetDocument */
 function selectedPaymentPayee() { if (!paymentSheet || !paymentSheet.payee) return ''; if (paymentSheet.payee !== '*') return paymentSheet.payee; const i = document.querySelector('#pcSheet input.q10other'); return i ? i.value.trim() : '' }

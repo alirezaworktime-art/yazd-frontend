@@ -1,4 +1,4 @@
-/* ---------- m43c (owner, 2026-11-17): manager cartable — tile «تعرفه و سهم پزشکان»: (1) patient tariff of every accounting service, (2) doctor share of
+/* ---------- owner, 2026-11-17: manager cartable — tile «تعرفه و سهم پزشکان»: (1) patient tariff of every accounting service, (2) doctor share of
    every service for all doctors as «مبلغ» or «درصد», (3) exceptions for one doctor; implant surgery has a row per brand. First week: a change is also
    applied to today's automatic invoices; recorded amounts of earlier days stay fixed (owner). ---------- */
 const doctorShareTariff={d:null,tab:'exc',who:'',busy:false};/* per-doctor tab first */
@@ -19,7 +19,7 @@ const unsaved=()=>{const b=$('m43Body');return !!b&&!!doctorShareTariff.d&&([...
 /* before the fields are drawn again or the window closes */
 async function leave(go){if(unsaved()){if(doctorShareTariff.busy)return;const p=doctorShareTariff.tab==='exc'?docs().find(x=>x.id===doctorShareTariff.who):null;if(await askUnsavedDataAction({what:'تعرفه و سهم پزشکان',who:p?p.name:'',save})==='back')return}go()}
 function tabs(){return `<div class="seg" role="group" aria-label="بخش" style="margin:10px 0"><button type="button" data-m43t="exc" aria-pressed="${doctorShareTariff.tab==='exc'}">سهم هر پزشک</button><button type="button" data-m43t="price" aria-pressed="${doctorShareTariff.tab==='price'}">تعرفه‌ی بیمار</button><button type="button" data-m43t="share" aria-pressed="${doctorShareTariff.tab==='share'}">سهم مشترک (اختیاری)</button></div>`}
-function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic'&&normalizePersonName(s.name)!==normalizePersonName('پوینتیک');/* td2: the pontic is clinic income with a share the manager sets */
+function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.id,'*'),clinic=s.rule==='clinic'&&normalizePersonName(s.name)!==normalizePersonName('پوینتیک');/* the pontic is clinic income with a share the manager sets */
   if(clinic)return `<tr><td>${esc(s.name)}</td><td class="num">${Number(s.price)?formatNumber(Number(s.price)):'—'}</td><td colspan="3"><small class="note">خدمت کلینیک؛ سهم پزشک ندارد</small></td></tr>`;
   const hint=payee==='*'?(r?'':'<small class="note">بدون قاعده؛ مبلغ قبلی هر پزشک می‌ماند</small>'):(r?'':def?`<small class="note">طبق همه: ${def.mode==='p'?toPersianDigits(def.val)+'٪':formatNumber(def.val)} = ${formatNumber(amtOf(def,s.price))}</small>`:`<small class="note">الان: ${formatNumber(feeOf(s.id,payee))}</small>`);
   const out=r?formatNumber(amtOf(r,s.price)):(payee==='*'?'—':formatNumber(feeOf(s.id,payee)));

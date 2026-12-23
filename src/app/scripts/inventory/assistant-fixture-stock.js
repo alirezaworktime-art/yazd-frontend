@@ -1,5 +1,4 @@
-
-/* ---------- m60a (owner, 2026-11-23): surgery day — «موجودی فیکسچر» for the assistant: what we don't have, by brand, and which diameter × length we have.
+/* ---------- owner, 2026-11-23: surgery day — «موجودی فیکسچر» for the assistant: what we don't have, by brand, and which diameter × length we have.
    Read-only from the stock (invGet) + the settings catalog. «نداریم» = موجودی صفر یا منفی. Buttons: top of the surgery day + inside the implant sheet. ---------- */
 const fixtureStockFilter={b:'',only:false};
 function fixtureStockData(){const Q={},key=(b,s,d,l)=>buildImplantSystemKey(b,s)+'|'+normalizeSizeKey(d)+'|'+normalizeSizeKey(l),S=new Map();

@@ -1,4 +1,4 @@
-/* ---------- q6: patient radiographs and photos in two groups — «قبل از جراحی» (OPG, CBCT, pre-op, intra-oral) and «بعد از جراحی» (post-op) — plus documents.
+/* ---------- patient radiographs and photos in two groups — «قبل از جراحی» (OPG, CBCT, pre-op, intra-oral) and «بعد از جراحی» (post-op) — plus documents.
    Reception / consultant upload (several files, JPG or PDF), tap to view, delete each file alone. The doctor sees the same thumbnails in the plan form,
    on the surgery-day page, in the prosthesis session and in the uncover / visit sheet. ---------- */
 const RADIOGRAPH_GROUPS=[['pre','گرافی و عکس‌های قبل از جراحی',['opg','cbct','pre','intra']],['post','گرافی و عکس‌های بعد از جراحی',['post']],['doc','مدارک و سایر',['doc','other']]];

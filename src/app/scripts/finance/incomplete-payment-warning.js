@@ -1,5 +1,5 @@
-/* ---------- fx3: payment warning with a reason · collection tasks · consultant price quote · photos (camera / gallery / scanner, before–after) ---------- */
-/* ---- 1. payment warning: the server asks for a reason; the call is repeated with it ---- */
+/* ---------- payment warning with a reason · collection tasks · consultant price quote · photos (camera / gallery / scanner, before–after) ---------- */
+/* ---- payment warning: the server asks for a reason; the call is repeated with it ---- */
 const INCOMPLETE_PAYMENT_STEP_LABELS={surg:'ارجاع به جراحی',dis:'ترخیص',deliv:'تحویل پروتز'};
 function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ پرداخت بیمار کامل نیست</h3>
   <p><b>${esc(INCOMPLETE_PAYMENT_STEP_LABELS[step]||'')}</b>: ${esc(msg)}${short?` <b>${formatNumber(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`:''}</p>
@@ -17,9 +17,7 @@ async function askReasonForIncompletePayment(action,payload,opt,next){
 async function allowUnpaidStep(t){const id=t.dataset.fx4allow,step=t.dataset.fx4step;const reason=await confirmIncompletePayment(0,step,'پزشک می‌خواهد ادامه دهد.');if(!reason)return;t.disabled=true;
   try{const j=await api('fx4Allow',{id,step,reason});toast('ثبت شد؛ پزشک حالا می‌تواند ادامه دهد'+(j.short?' (برای مانده کار «وصول» ساخته شد).':'.'));pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 
-/* (10) reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
-/* (buildPaymentsTabHtml: the «allow referral without settlement» button — merged into finance/patient-file-extra-tabs.js) */
+/* reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   const v = await askDialog({ title: 'اجازه‌ی ارجاع بدون تسویه', msg: 'منشی می‌تواند بیمار را با پرداخت ناقص به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
   t.disabled = true; try { const r = await api('fx4Allow', { id: t.dataset.pl10allow, step: 'surg', reason: v.reason, sendId: uuid() }); toast('اجازه ثبت شد' + (r && r.short ? ' (' + formatNumber(r.short) + ' تومان مانده)' : '') + '.') } catch (err) { toast(err.message, 1) } finally { t.disabled = false } }, true);});
-/* opt 3: the remaining 30 % on the impression appointment card is in apptCard (appointments/appointments-calendar.js) */

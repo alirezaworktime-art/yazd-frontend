@@ -1,4 +1,4 @@
-/* ---------- m31 (owner, 2026-11-16, before the surgery part goes live): surgery sheet — (1) a «فیل اولیه» entry in the treatment list: tap it, tap the tooth, and the implant window opens
+/* ---------- owner, 2026-11-16: surgery sheet — (1) a «فیل اولیه» entry in the treatment list: tap it, tap the tooth, and the implant window opens
    (brand / size like «پایه ایمپلنت») with the reason «فیل اولیه» already chosen; (2) «سایر درمان‌ها»: free name + amount rows of the session (session.oth), added to the actual cost ---------- */
 const listInitialFailureTeeth=()=>{try{return Object.keys(surgeryDay.s.imp.sel||{}).filter(k=>surgeryDay.s.imp.sel[k]&&isTooth(k)&&(surgeryDay.imp[k]||{}).rs==='fail').sort()}catch(e){return []}};
 const getOtherServicesDraftKey=id=>getSurgeryStorageKey('implantSurgOth:',id);
@@ -30,11 +30,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!surgeryDay||!surgeryDay.oth)return;
   if(i.dataset.m31on!==undefined){const o=surgeryDay.oth[Number(i.dataset.m31on)];if(o){o.t=i.value;surgeryDay.dirty=true;keepSurgeryOtherTreatments();renderSurgeryFailureChips()}}
   else if(i.dataset.m31oa!==undefined){const o=surgeryDay.oth[Number(i.dataset.m31oa)];if(o){const n=parseNumber(i.value);o.amt=n?String(n):'';i.value=n?fmtInput(String(n)):'';surgeryDay.dirty=true;keepSurgeryOtherTreatments();const s=$('m31OSum');if(s)s.textContent=buildOtherServicesTotalText();renderSurgeryFailureChips()}}});});
-/* (surgActual + calcSessionOtherServices: merged into surgery/surgery-day.js) */
 function forgetSurgeryDraftAfterSave(action,payload,opt,next){const p=next(action,payload,opt);try{if(action==='surgSave'&&payload&&payload.id){const k=getOtherServicesDraftKey(payload.id);Promise.resolve(p).then(()=>{try{localStorage.removeItem(k)}catch(e){}}).catch(()=>{})}}catch(e){}return p}
 
-/* (openDone «سایر درمان‌ها»: merged into surgery/surgery-day.js) */
-
-/* ---------- m50c (owner, 2026-11-18): surgery day — the «فیل اولیه» choice moves from the plan treatments (right panel, beside «پایه ایمپلنت»)
-   to the top of the out-of-plan list (left panel): it is recorded only if it happens. Page only. ---------- */
+/* ---------- owner, 2026-11-18: surgery day — the «فیل اولیه» choice is at the top of the out-of-plan list (left panel): it is recorded only if it happens. ---------- */
 function styleInitialFailureChip() { try { const B = $('sgPick2'); if (!B) return; const pf = document.querySelector('#sgPick [data-m31pf],#sgPick2 [data-m31pf]'); if (!pf) return; pf.classList.add('m50cpf'); const hd = B.querySelector('.sgh'), first = hd ? hd.nextElementSibling : B.firstElementChild; if (first !== pf) { if (hd) hd.insertAdjacentElement('afterend', pf); else B.insertBefore(pf, B.firstElementChild) } } catch (e) { } }

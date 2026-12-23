@@ -5,9 +5,8 @@ const getWindowFieldKey=(e,i)=>e.id||e.name||(e.dataset&&Object.keys(e.dataset).
 const getWindowFieldValue=e=>e.type==='checkbox'||e.type==='radio'?(e.checked?'1':''):String(e.value);
 const getWindowDraftId=sh=>{const h=sh.querySelector('h2,h3');return sh.id+'|'+(h?h.textContent.trim().slice(0,80):'')+(sh.id==='pfSheet'&&typeof currentPatientFile!=='undefined'&&currentPatientFile?'|'+currentPatientFile.id:'')};
 function readWindowValues(sh){const o={};listWindowFields(sh).forEach((e,i)=>o[getWindowFieldKey(e,i)]=getWindowFieldValue(e));return o}
-/* restoreWindowDraft — merged patch layers: bdrop (base, below) + m4 (surgery/what-unsaved-screen-now-who.js, first part).
-   m4: opening rcSheet / pfSheet, the kept or live device text of the last 3 hours comes back into BD.drafts (the bdrop part restores it).
-   M4T / readSheetDrafts / writeSheetDrafts live in that later file; before it has run the m4 part fails at M4T and is swallowed, as when that layer was not there yet. */
+/* the kept text of a window comes back when it opens; for the reception and patient-file windows also the live text of the last 3 hours kept on the device.
+   readSheetDrafts / writeSheetDrafts live in a later file; before it has run that part fails and is ignored. */
 function restoreWindowDraft(sh){try { if (['rcSheet', 'pfSheet'].includes(sh.id)) { userEditedSheets.delete(sh); const head = getWindowDraftId(sh), K = readSheetDrafts('kept'), L = readSheetDrafts('live'), x = windowDrafts.drafts.get(head) || K[head] || L[head];
       if (x && Date.now() - x.at < 3 * 3600e3) { const cur = readWindowValues(sh); for (const k in x.v || {}) if (cur[k] === '' || cur[k] === undefined) x.v[k].from = cur[k] || ''; windowDrafts.drafts.set(head, x) } delete K[head]; delete L[head]; writeSheetDrafts('kept', K); writeSheetDrafts('live', L) } } catch (e) {}
   windowDrafts.snap.set(sh,{vals:readWindowValues(sh),head:getWindowDraftId(sh)});const k=getWindowDraftId(sh),d=windowDrafts.drafts.get(k);if(!d)return;windowDrafts.drafts.delete(k);if(Date.now()-d.at>3*3600e3)return;
@@ -25,5 +24,3 @@ document.addEventListener('pointerdown',e=>{windowDrafts.down=e.target&&e.target
 document.addEventListener('click',e=>{const sh=e.target;if(!sh||!sh.classList||!sh.classList.contains('sheet')||sh.hidden||windowDrafts.down!==sh)return;windowDrafts.down=null;
   if(sh.dataset.asks){pressWindowCloseButton(sh);return}
   const kept=saveWindowDraft(sh);closeWindow(sh);if(kept)toast('پنجره بسته شد؛ نوشته‌ها موقت نگه داشته شد و با باز کردن دوباره برمی‌گردد.')});
-/* the lab order form inside the patient file */
-/* (its restore when the file opens: in openFile, finance/patient-file-timeline.js) */

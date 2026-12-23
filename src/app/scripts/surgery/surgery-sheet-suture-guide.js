@@ -1,19 +1,19 @@
-/* ---------- m45a (owner, 2026-11-17): surgery sheet —
+/* ---------- owner, 2026-11-17: surgery sheet —
    (1) «بخیه‌ی این جلسه»: ندارد / جذبی / غیرجذبی (kept with the session; «دو هفته بعد: کشیدن بخیه» follows it);
    (2) «سرجیکال گاید» in the treatment list: jaw + amount, written as a row of «سایر درمان‌ها» (amount from the manager's tariff);
    (3) before a session is saved: a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation.
-   The suture draft (implantSurgSut:<id>) is dropped with the session draft once the session is saved (deleteSurgeryDraft in surgCommit, surgery/surgery-day.js).
-   td4 #7 (owner, 2026-12-21): no question when the cost differs from the plan; the difference goes to «تسویه اختلاف» as before. ---------- */
+   The suture draft (implantSurgSut:<id>) is dropped with the session draft once the session is saved (deleteSurgeryDraft).
+   owner, 2026-12-21: no question when the cost differs from the plan; the difference goes to «تسویه اختلاف». ---------- */
 
 const GUIDE_JAW_LABELS={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT_surgerySheetSutureGuide={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},SURGICAL_GUIDE_NAME='سرجیکال گاید';
 const getSutureDraftKey=id=>getSurgeryStorageKey('implantSurgSut:',id);
-/* ---- (1) suture ---- */
+/* ---- suture ---- */
 function renderSutureChoice(){if(!surgeryDay)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
   if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT_surgerySheetSutureGuide).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT_surgerySheetSutureGuide[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
   w.hidden=!!surgeryDay.arc;w.querySelectorAll('[data-m45sut]').forEach(b=>b.setAttribute('aria-pressed',String(surgeryDay.sut===b.dataset.m45sut)))}
 function restoreSutureChoice(){try{if(surgeryDay){surgeryDay.sut='';surgeryDay.m45ack='';const d=JSON.parse(localStorage.getItem(getSutureDraftKey(surgeryDay.id))||'null');if(d&&SUT_surgerySheetSutureGuide[d.sut])surgeryDay.sut=d.sut;renderSutureChoice();renderGuideChip()}}catch(e){console.error('m45a open',e)}}
 
-/* ---- (2) surgical guide ---- */
+/* ---- surgical guide ---- */
 const surgicalGuideRow=()=>((surgeryDay&&surgeryDay.oth)||[]).find(o=>String(o.t||'').trim().startsWith(SURGICAL_GUIDE_NAME))||null;
 const getGuideJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
 /* a guide the plan already charges is not charged again: the jaws of the plan's guide, and those of a choice the plan does not have */

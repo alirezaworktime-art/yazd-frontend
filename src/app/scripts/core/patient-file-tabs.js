@@ -5,7 +5,6 @@ function buildPatientFileTabsHtml(j){const T=[['tl','سیر درمان'],['hist'
   if(!T.some(t=>t[0]===currentPatientFile.tab))currentPatientFile.tab='tl';return `<div class="seg pftabs" role="group" aria-label="بخش پرونده" style="margin:12px 0">${T.map(([k,l])=>`<button type="button" data-pft="${k}" aria-pressed="${currentPatientFile.tab===k}">${l}</button>`).join('')}</div>`}
 
 function buildPatientFileTabContentHtml(tab,j,r){try{if(tab==='cm')return buildFileCommentsHtml(j);if(tab==='hist')return buildPatientHistoryHtml(j);if(tab==='pay')return buildPaymentsTabHtml(j,r);if(tab==='pros')return buildProsthesisTabHtml(j,r);if(tab==='ap')return buildAppointmentsTabHtml(j);if(tab==='img')return buildPatientImagesTabHtml(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}return ''}
-/* (submitLabOrderDraft: the one in use is in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copy here never ran — the later declaration of the same script wins) */
 /* appointments in the file */
 function buildAppointmentsTabHtml(j){const A=(j.appts||[]).slice().sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time)),td=getTehranDayIso(),C=a=>apptCard(a,{date:1,nofile:1});
   const part=(L,ttl,g,bk,bl)=>{const up=L.filter(a=>a.day>=td&&a.st==='set').reverse(),past=L.filter(a=>!(a.day>=td&&a.st==='set'));if(!L.length&&!bk)return '';

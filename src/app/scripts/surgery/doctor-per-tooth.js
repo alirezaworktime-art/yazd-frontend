@@ -1,19 +1,17 @@
-/* ---------- pa5: assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
+/* ---------- assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
 const implantFailure={teeth:[],unc:[],imp:{},plan:'',kind:''};
 const listSectionUnits=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
 function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',q1:'بالا راست',q2:'بالا چپ',q4:'پایین راست',q3:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
-/* who did each unit: {name:[keys]} — from a saved session or the live SURG */
-function groupUnitsByDoctor(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SURGEON_ONLY_SECTIONS.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||getDefaultSurgeon()/* td2: nobody named = the default surgeon; td1: a unit not marked for another doctor is the surgeon's (server: surgery/assistant-per-tooth.js) */,st=(ses.st||{})[id]||{},out={};listSectionUnits(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
+/* who did each unit: {name:[keys]} — from a saved session or the live surgeryDay */
+function groupUnitsByDoctor(ses,id){const S=(ses&&ses.s)||{},s=S[id];if(!s||SURGEON_ONLY_SECTIONS.includes(id))return null;const a1=ses.by||(ses.sa||{})[id]||ses.asst||getDefaultSurgeon()/* nobody named = the default surgeon; a unit not marked for another doctor is the surgeon's  */,st=(ses.st||{})[id]||{},out={};listSectionUnits(s).forEach(k=>{const w=st[k]||a1;if(!w)return;(out[w]=out[w]||[]).push(k)});return out}
 function surgeryUnitDoctorsTextBase(ses,x){const w=groupUnitsByDoctor(ses,x.id);if(!w)return '';const names=Object.keys(w);if(names.length<=1){const a2=(ses.sa2||{})[x.id];return names.join('')+(a2&&a2!==names[0]?' و '+a2:'')}return names.map(n=>n+': '+w[n].map(k=>surgeryUnitLabel(x,k)).join('، ')).join(' — ')}
-/* surgeryUnitDoctorsText layer 1 (was app/scripts/surgery/surgery-day-gbr-totals.js) */
 function surgeryUnitDoctorsText(ses, x) { try { const g = x && x.id === 'gbr' && ses && ses.s && getGbrTotals(ses.s.gbr); if (g) { const f = normalizeGbrTotals(g, ses.by || ''), N = {};
   Object.entries(f.by).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[0] += q }); Object.entries(f.sby).forEach(([d, q]) => { (N[d] = N[d] || [0, 0])[1] += q }); const K = Object.keys(N); if (K.length === 1) return K[0];
   return K.map(d => d + ': ' + [N[d][0] ? formatNumber(N[d][0]) + ' GBR' : '', N[d][1] ? formatNumber(N[d][1]) + ' GBR ستاره‌دار' : ''].filter(Boolean).join('، ')).join(' — ') } } catch (e) { } return surgeryUnitDoctorsTextBase.apply(this, arguments) }
-/* surgery form, per-tooth doctor row. renderSurgeryDoctorSplit: the pa5 base was replaced by pl9 (consultant/pl9-implant-pontic-never-same.js, (5) doctor per tooth)
-   and wrapped by m9 (surgery/no-per-section-assistant-menu.js: on the surgery day, sections canAssignSectionDoctor() shows one short line «کدام پزشک کدام دندان» instead) */
+/* surgery form, per-tooth doctor row; on the surgery day the sections of canAssignSectionDoctor() show one short line «کدام پزشک کدام دندان» instead */
 function renderSurgeryDoctorSplit(x) {
   if (x && canAssignSectionDoctor(x.id)) { if (x.kind === 'none' || x.id === 'gbr') return ''; const U = listSectionUnits(surgeryDay.s[x.id]), pen = surgerySectionPen(x.id), w = {}; U.forEach(k => { const n = getUnitDoctor(x.id, k) || '—'; (w[n] = w[n] || []).push(surgeryUnitLabel(x, k)) });
-    /* td4: the card's legend — who did which tooth/area; with another doctor picked in the menu and none of his units marked yet, one line says what to do */
+    /* the card's legend — who did which tooth/area; with another doctor picked in the menu and none of his units marked yet, one line says what to do */
     const hint = pen !== getDefaultUnitDoctor(x.id) && !w[pen] ? `<small class="m9hint" style="--c:${getDoctorColor(pen)}">دندان‌ها/ناحیه‌هایی را که <b>${esc(pen)}</b> انجام داد روی نمودار همین کارت بزنید؛ بقیه با جراح.</small>` : '';
     return U.length || hint ? `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${getDoctorColor(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}${hint}</div>` : '' }
   if (!surgeryDay || surgeryDay.arc || SURGEON_ONLY_SECTIONS.includes(x.id)) return ''; const s = surgeryDay.s[x.id], U = listSectionUnits(s); if (U.length < 2) return '';
@@ -22,7 +20,7 @@ function renderSurgeryDoctorSplit(x) {
     <div class="chips">${U.map(k => { const w = st[k] || a1; return `<button type="button" class="chip${st[k] && st[k] !== a1 ? ' p5b' : ' p5a'}" data-pl9u="${esc(x.id)}|${esc(k)}">${esc(surgeryUnitLabel(x, k))} · <b>${esc(w || '—')}</b></button>` }).join('')}</div>${B ? `<div class="p5all"><button type="button" class="btn sm ghost" data-pl9all="${esc(x.id)}">همه با ${esc(B)}</button></div>` : ''}</div>` }
 function addDoctorSplitToCard(x,h){try{if(surgeryDay){surgeryDay.st=surgeryDay.st||{};if(surgeryDay.sa2[x.id]===undefined)delete surgeryDay.st[x.id];const sp=renderSurgeryDoctorSplit(x);if(sp){const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+sp+h.slice(i+5)}}}catch(e){}return h}
 
-/* the st map that is saved with the session: the units done by another doctor than the section's assistant. surgeryUnitDoctorState: the pa5 base was replaced by pl9 ((5) doctor per tooth) */
+/* the st map that is saved with the session: the units done by another doctor than the section's assistant */
 function surgeryUnitDoctorState(usedX) { const out = {}; if (!surgeryDay) return out; const M = surgeryDay.pl9st || surgeryDay.st || {}; usedX.forEach(x => { if (SURGEON_ONLY_SECTIONS.includes(x.id)) return; const a1 = getSurgerySheetSurgeon(), m = M[x.id] || {}, o = {}; listSectionUnits(surgeryDay.s[x.id]).forEach(k => { if (m[k] && m[k] !== a1) o[k] = m[k] }); if (Object.keys(o).length) out[x.id] = o }); return out }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!surgeryDay)return;
   if(t.dataset.p5u){const [id,k]=t.dataset.p5u.split('|'),a1=surgeryDay.sa[id]||surgeryDay.asst,a2=surgeryDay.sa2[id];surgeryDay.st[id]=surgeryDay.st[id]||{};surgeryDay.st[id][k]=(surgeryDay.st[id][k]===a2?a1:a2);surgeryDay.dirty=true;rerenderPlanSection(id);return}

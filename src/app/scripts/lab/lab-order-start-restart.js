@@ -1,5 +1,5 @@
 /* ---------- start / restart an order ---------- */
-/* openLabOrderStart: base + lab4 (resin process preselected) + lab6 (multi-part order) + lab7 (part names on the redo chips) + lab8 (box select) + m36 (first step assigned to a person) */
+/* the start of an order: resin process preselected, multi-part orders, part names on the redo chips, the box, the first step given to a person */
 async function openLabOrderStart(lid){const x4=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.order:null);
   open:{const x=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?Object.assign({},labWorkflow.ord.order,{steps:labWorkflow.ord.steps}):null);if(!x)break open;
   let D;try{D=await loadLabDefinitions()}catch(e){alertMsg(e.message);break open}const d=x.data||{},steps=x.steps||[],redo=steps.length>0;
@@ -27,7 +27,7 @@ async function openLabOrderStart(lid){const x4=labBoard.items.find(i=>i.id===lid
   const x=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.order:null);if(!x)break part;const steps=x.steps||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.steps:[])||[];if(steps.length&&$('l2From'))break part;
   const D=await loadLabDefinitions(),d=x.data||{},T=(d.teeth||[]).filter(isQuadrantToothKey),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
   const st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
-  if(Array.isArray(d.split)&&d.split.length>1){st.parts=d.split.map(g=>({label:g.label,teeth:(g.teeth||[]).filter(k=>T.includes(k)),wt:d.wtid||'',proc:''})).filter(p=>p.teeth.length);st.on=st.parts.length>1}/* lab15 #9: the groups chosen in the work order */
+  if(Array.isArray(d.split)&&d.split.length>1){st.parts=d.split.map(g=>({label:g.label,teeth:(g.teeth||[]).filter(k=>T.includes(k)),wt:d.wtid||'',proc:''})).filter(p=>p.teeth.length);st.on=st.parts.length>1}/* the groups chosen in the work order */
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active);
   const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${escapeTextOrEmpty(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
       <div class="chips">${T.map(k=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}">${convertToothKeyToFdi(k)}</button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>

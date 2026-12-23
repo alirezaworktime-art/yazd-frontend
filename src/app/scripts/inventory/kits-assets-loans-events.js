@@ -1,4 +1,4 @@
-/* ---------- inv3: امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
+/* ---------- امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
 /* events */
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.i3close){$(d.i3close).hidden=true;return}

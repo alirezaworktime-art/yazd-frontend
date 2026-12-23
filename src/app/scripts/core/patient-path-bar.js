@@ -1,5 +1,5 @@
-/* ---------- patch-ux: مربع‌های تازه، نوار مسیر بیمار، جست‌وجو با دکمه‌ی کار، برگرداندن، یک‌ضرب‌ها، صدا، وضعیت ذخیره، راهنما، فرم پذیرش ---------- */
-/* 2. patient path bar */
+/* ---------- مربع‌های تازه، نوار مسیر بیمار، جست‌وجو با دکمه‌ی کار، برگرداندن، یک‌ضرب‌ها، صدا، وضعیت ذخیره، راهنما، فرم پذیرش ---------- */
+/* patient path bar */
 /* a paper file that waits only for «معاینه» / «پیگیری» (arc.sub): saved closed for the queues and the money, but nothing says the treatment was finished.
    Gives the day of every step that is really recorded (paper lines, visits and stages on the site); null for every other file. */
 function paperSubSteps(j){const d=(j&&j.data)||{},a=d.arc;if(!a||!a.sub||!a.sub.k)return null;
@@ -9,7 +9,7 @@ function paperSubSteps(j){const d=(j&&j.data)||{},a=d.arc;if(!a||!a.sub||!a.sub.
   const visit=k=>noon((j.appts||[]).filter(x=>x.kind===k&&x.st==='done').map(x=>x.day).sort().pop()),ses=((j.surg||{}).sessions||[]).find(x=>x&&!x.arc);
   return {surg:noon(lines.filter(l=>!NS[l.k]).map(l=>l.day).sort()[0])||(ses?ses.savedAt||ses.at:''),sut:visit('suture'),unc:line(l=>l.k==='unc')||visit('uncover'),impr:lg('impr')||step('impr','crimpr')||visit('impr'),lab:lg('lab')||lg('tryin')||step('rscr','rabt')||visit('tryin')||visit('rscr')||visit('rabt'),
     deliv:lg('done')||step('deliv','deliv2')||((j.pros||{}).stage==='done'?visit('deliv'):'')}} /* a done delivery visit before that is the immediate temporary */
-/* drawn by pathBar (finance/patient-file-treatment-course.js), which first marks «طرح درمان» done when a plan was already written */
+/* drawn by pathBar, which first marks «طرح درمان» done when a plan was already written */
 function drawPathBar(j){
   /* the stages, from the file's own dates */
   const base=j=>{const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=getTehranDayIso();

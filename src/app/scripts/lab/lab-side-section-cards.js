@@ -1,6 +1,6 @@
-/* ---------- m39 (owner, 2026-11-17): the side sections of the lab cartable follow the workbench: tiles on top to move inside a group («سفارش‌ها», «تنظیم‌های پایه»),
-   and every list drawn as cards with the column name above each value. Only the drawing changes — data, filters, buttons and their actions are the old ones.
-   On a wide screen «جدول» brings the old table back (remembered on the device). ---------- */
+/* ---------- owner, 2026-11-17: the side sections of the lab cartable follow the workbench: tiles on top to move inside a group («سفارش‌ها», «تنظیم‌های پایه»),
+   and every list drawn as cards with the column name above each value. Only the drawing is different; data, filters, buttons and their actions are those of the lists.
+   On a wide screen «جدول» shows the table (remembered on the device). ---------- */
 (function(){
 const K='m39view';let TBL=false;try{TBL=localStorage.getItem(K)==='t'}catch(e){}
 const wide=()=>{try{return matchMedia('(min-width:1000px)').matches}catch(e){return true}};

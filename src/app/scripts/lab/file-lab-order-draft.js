@@ -1,10 +1,8 @@
 /* prosthesis + lab */
 let labOrderDraft=null;
 function implantsOf(j){const out={};((j.surg||{}).sessions||[]).forEach(s=>Object.keys(s.imp||{}).forEach(k=>out[k]=s.imp[k]));return out}
-/* (buildProsthesisTabHtml: the one in use is in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copy here never ran — the later declaration of the same script wins) */
 const LAB_ORDER_OPTIONS={type:['روکش تک','بریج','اوردنچر','All-on-X','موقت'],mat:['زیرکونیا','PFM','E.max','PMMA'],abut:['آماده','سفارشی','مولتی‌یونیت','لوکیتور','بار'],ret:['پیچی','سمانی']};
-/* (initLabOrderForm, buildLabOrderFormHtml: the ones in use are in prosthesis/pros2-prosthesis-workflow-v2-work.js; the older copies here never ran) */
-/* readLabOrderForm: base + hani (lab/hani-lab-work-order-sheet.js: the work-order sheet fields, readWorkOrderFields + applyWorkOrderTeeth — they run also when there is no LO) */
+/* the lab order as typed, with the fields of the work-order sheet (readWorkOrderFields + applyWorkOrderTeeth, also when there is no draft) */
 function readLabOrderForm(){if(labOrderDraft){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)labOrderDraft[k]=v});const d=g('lo_due');if(d!==undefined){const iso=parseJalaliDate(d);labOrderDraft.dueTxt=d;if(iso)labOrderDraft.due=iso;else labOrderDraft.due=''}}try{readWorkOrderFields();applyWorkOrderTeeth()}catch(e){}}
 
 /* a new lab order of the open file, filled from the impression details, the implants and the tooth map */

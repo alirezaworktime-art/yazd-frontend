@@ -15,7 +15,6 @@ REPORT_RENDERERS.perf=(j,T)=>T('perf','عملکرد افراد (از روی سا
 REPORT_RENDERERS.att=(j,T)=>T('att','حضور و ساعت کار',[buildTextColumn('name','نام'),buildTextColumn('role','نقش'),buildCountColumn('days','روز حضور'),{k:'hrs',l:'جمع ساعت',v:r=>formatReportNumber(r.hrs)},{k:'avg',l:'میانگین ساعت در روز',v:r=>formatReportNumber(r.avg)},{k:'inm',l:'میانگین ورود',v:r=>formatMinutesAsClock(r.inm)},{k:'outm',l:'میانگین خروج',v:r=>formatMinutesAsClock(r.outm)},buildCountColumn('noout','روز بدون ثبت خروج')],j.rows.sort((a,b)=>b.days-a.days),{sum:['days']});
 REPORT_RENDERERS.asst=(j,T)=>{const F=j.fails||{};return `<div class="kpis">${buildKpiHtml('شکست پایه در انتظار برداشتن',formatNumber(F.wait||0))}${buildKpiHtml('منتظر کاشت دوباره',formatNumber(F.due||0))}${buildKpiHtml('کاشت دوباره انجام شد',formatNumber(F.re||0))}${buildKpiHtml('شکست کامل (پروتز متوقف)',formatNumber(F.open||0))}</div>`+
   T('asst','کار هر دستیار در جلسه‌های جراحی',[buildTextColumn('by','دستیار'),buildTextColumn('sec','بخش',r=>(PLAN_SECTION_BY_ID[r.sec]||{}).t||r.sec),buildCountColumn('n','تعداد (دندان / مورد)'),buildCountColumn('ses','جلسه'),buildCountColumn('pl','بیمار')],(j.rows||[]).sort((a,b)=>String(a.by).localeCompare(b.by,'fa')||b.n-a.n),{sum:['n','ses']})};
-/* booking reports: drawn in plan/booking-reports.js */
 REPORT_RENDERERS.cl15wait=(j,T)=>waitingForSurgeryReport(j,T);
 REPORT_RENDERERS.cl15unc=(j,T)=>uncoveringMonthReport(j,T);
 REPORT_RENDERERS.cl15impr=(j,T)=>waitingForImpressionReport(j,T);

@@ -1,10 +1,10 @@
-/* ---------- m46a (owner, 2026-11-17): (1) reception — a confirmed patient waiting for a surgery appointment («نوبت جراحی» in the work list) can be sent
-   straight to the surgery cartable, without booking an appointment: «ارجاع مستقیم به جراحی». The usual checks of the referral stay (payment gate,
+/* ---------- owner, 2026-11-17: (1) reception — a confirmed patient waiting for a surgery appointment («نوبت جراحی» in the work list) can be sent
+   straight to the surgery cartable, without booking an appointment: «ارجاع مستقیم به جراحی». The usual checks of the referral apply (payment gate,
    «plan not chosen yet» and «brand not chosen yet» sheets). (2) surgery sheet and patient file — the implant brand of the patient is written at the
    top of the plan summary (with the special teeth of other brands), so the surgeon sees it. ---------- */
 
 const getReferralBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:(g||'')};
-/* ---- (1) direct referral ---- */
+/* ---- direct referral ---- */
 function addBtns(){if(currentRole!=='staff'||typeof receptionTasks==='undefined')return;const put=(anchor,plan,name)=>{const acts=anchor.closest('.acts')||anchor.parentElement;if(!acts||acts.querySelector('[data-m46]'))return;
     anchor.insertAdjacentHTML('beforebegin',`<button class="btn sm main" type="button" data-tosurg="${esc(plan)}" data-m46="1" data-m46n="${esc(name||'')}">ارجاع مستقیم به جراحی</button>`)};
   document.querySelectorAll('button[data-tbook]').forEach(b=>{const k=receptionTasks.find(x=>x.id===b.dataset.tbook);if(k&&k.kind==='book'&&!k.done&&k.plan)put(b,k.plan,k.name)});

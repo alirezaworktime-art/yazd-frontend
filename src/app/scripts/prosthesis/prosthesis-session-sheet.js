@@ -1,9 +1,7 @@
-/* ---------- psess: «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
-/* L5: earlier initial value (null) replaced by the layer below, folded away */
-/* L5 layer 1 (was app/scripts/lab/lab-side-menu.js) */
+/* ---------- «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
 var labOrSessionState={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}},todayProsthesisSessions=[];
-/* openProsthesisSession: base + pk4 (plan/pk4-login-step-types-paper.js: a session without pk4 data gets resetProsthesisSessionStep + redraw; this part runs on every
-   non-throwing exit, also when the file is not the one asked for or has no prosthesis stage) */
+/* a session without step data gets resetProsthesisSessionStep + redraw; this part runs on every
+   non-throwing exit, also when the file is not the one asked for or has no prosthesis stage */
 async function openProsthesisSession(id,name,aid){labOrderDraftFiles=[];await openFile(id,name,'pros');
   if(currentPatientFile&&currentPatientFile.id===id){
   if(!currentPatientFile.j.pros)toast('مرحله‌ی پروتز این بیمار شروع نشده؛ در پرونده «شروع از قالب‌گیری» را بزنید.',1);
@@ -28,7 +26,6 @@ function drawProsthesisSessionSheet(){const {j}=currentPatientFile,s=labOrSessio
   $('pfBody').innerHTML=`<p class="l5ro">پرونده فقط برای دیدن است؛ مشخصات و کارهای انجام‌شده از این صفحه تغییر نمی‌کند.</p>`+buildWorkOrderSummary(j)+w;
   $('pfActs').innerHTML=`<button class="btn main" type="button" id="l5Save">ثبت کار امروز</button><button class="btn ghost sm" type="button" id="l5Full">پرونده‌ی کامل</button><button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
 
-/* (openFile clears L5: finance/patient-file-timeline.js) */
 /* «ثبت جلسه»; withLab = together with a lab order */
 async function submitProsthesisSession(withLab,b){
   if(withLab&&labOrSessionState&&labOrSessionState.m47&&labOrderDraft&&currentPatientFile&&currentPatientFile.sess===labOrSessionState)return submitProsthesisSessionWithWorkType(b);
@@ -73,4 +70,3 @@ function renderProsthesisStaffSection(){if(currentRole!=='staff')return;const pi
   const L=$('l5List');b.hidden=!todayProsthesisSessions.length;L.innerHTML=todayProsthesisSessions.map(x=>{const lab=x.lid?(x.lno?`سفارش لابراتوار #${toPersianDigits(x.lno)} رفت`:'سفارش لابراتوار رفت'):x.work==='impr'?'<b class="late">سفارش لابراتوار ثبت نشد</b>':'';
     return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta"><b>${esc(SESSION_STEP_NAMES[x.work]||x.work||'')}${x.res?(x.res==='ok'?' — تأیید':' — اصلاح'):''}</b> انجام شد${formatPerformerWithRecorder(x.by,x.wrec)?' · '+esc(formatPerformerWithRecorder(x.by,x.wrec)):''}${lab?' · '+lab:''}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${x.next?'<span class="pill done">نوبت بعدی دارد</span>':x.stage==='done'?'<span class="pill done">تحویل شد</span>':'<span class="pill wait">نوبت بعدی لازم</span>'}</div>
       <div class="acts"><button class="btn sm${x.next?' ghost':' main'}" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و نوبت بعدی</button></div></div>`}).join('')}
-/* (renderProsthesisStaffSection is called from renderIdleProsthesisList in reception/patch-walk.js) */

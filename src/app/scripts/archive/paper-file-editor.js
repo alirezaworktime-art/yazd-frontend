@@ -1,5 +1,4 @@
-/* buildPaperStageOptionsHtml — the stage list. Layers: archive/arc7 (one list, PAPER_FILE_STAGES; replaced the arc6 version) + prosthesis/m2 (a marker-only file: only the
-   stages of that kind; may move A6.stage to the first one left) + archive/m29 (the two sub-stages) */
+/* the stage list (PAPER_FILE_STAGES); a file with only All on X / overdenture shows only the stages of that kind (the chosen stage may move to the first one left); the two sub-stages follow */
 function buildPaperStageOptionsHtml(){const cur=paperFile?paperFile.stage:'';let h=PAPER_FILE_STAGES.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('');
   const o = getPaperFileTreatmentScope(); if (o) {
   const d = document.createElement('select'); d.innerHTML = h; [...d.options].forEach(x => { const ok = o === 'i' ? IMPLANT_ONLY_STAGES.includes(x.value) : !PROSTHESIS_ONLY_HIDDEN_STAGES.includes(x.value); if (!ok) x.remove() });
@@ -7,7 +6,7 @@ function buildPaperStageOptionsHtml(){const cur=paperFile?paperFile.stage:'';let
   [...d.options].forEach(x => { x.selected = paperFile && x.value === paperFile.stage; if (x.selected) x.setAttribute('selected', ''); else x.removeAttribute('selected') }); h = d.innerHTML }
   try{h+=`<optgroup label="مراحل فرعی (مرحله‌ی اصلی درمان عوض نمی‌شود)">${Object.keys(FOLLOW_UP_SUB_STAGES).map(k=>`<option value="${k}"${paperFile.stage===k?' selected':''}>${FOLLOW_UP_SUB_STAGES[k]}</option>`).join('')}</optgroup>`}catch(e){}
   return h}
-/* calcDefaultNextStageDue — layers: archive/arc6 base + finance/layer m15 (after an uncover the impression follow-up defaults to two weeks later) */
+/* the default date of the next stage; after an uncover the impression follow-up is two weeks later */
 function calcDefaultNextStageDue(){const last=paperFile.lines.map(l=>l.day).filter(Boolean).sort().pop()||getTehranDayIso(),st=paperFile.stage,ko=paperFile.lines.some(l=>l.k==='imp'&&guessBrandGroupFromName(l.b)==='ko');
   if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?addDays(last,14):addMonths(last,st==='unc'&&ko?4:3);const clamp=d<getTehranDayIso();if(clamp)d=getTehranDayIso();
   try { if (paperFile && paperFile.stage === 'imprw') { const u = paperFile.lines.filter(l => l.k === 'unc' && l.day).map(l => l.day).sort().pop(); if (u) { let d = addDays(u, 14); const clamp = d < getTehranDayIso(); if (clamp) d = getTehranDayIso(); return { d, clamp } } } } catch (e) { }
@@ -91,6 +90,6 @@ function handlePaperFileInput(e){const R=$('a6Root'),i=e.target;if(!paperFile||!
 document.addEventListener('input',handlePaperFileInput);
 document.addEventListener('change',handlePaperFileInput);
 
-/* (2) Enter moves to the next field (textarea keeps Enter; buttons and selects keep their own Enter) */
+/* Enter moves to the next field (textarea keeps Enter; buttons and selects keep their own Enter) */
 __onReady(()=>{document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing) return; const t = e.target, R = document.getElementById('a6Root'); if (!R || !t || !R.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])')) return;
   e.preventDefault(); const F = [...R.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled]),textarea:not([disabled])')].filter(x => x.offsetParent !== null); const i = F.indexOf(t); const n = F[i + 1]; if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') try { n.select() } catch (x) { } } else { const s = document.getElementById('a6Save'); if (s) s.focus() } }, true);});

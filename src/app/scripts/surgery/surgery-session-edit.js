@@ -1,4 +1,4 @@
-/* ---------- m43b (owner, 2026-11-17; td2 #10 2026-12-17: also the surgery login, its own section): the manager opens the surgery sheet of a recorded session from the patient file («اصلاح جلسه‌ی جراحی») on any
+/* ---------- owner, 2026-11-17; 2026-12-17: also the surgery login, its own section: the manager opens the surgery sheet of a recorded session from the patient file («اصلاح جلسه‌ی جراحی») on any
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const surgerySessionCorrection={edit:null,busy:false};
@@ -13,12 +13,12 @@ function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surg
 
 function leaveSurgerySessionCorrection(v){try{if(v!=='surg'&&surgerySessionCorrection.edit)clearSurgeryCorrection()}catch(e){}}
 
-/* the correction ends: called by clearSurgeryCorrection (surgery/surgery-day.js) */
+/* the correction ends: called by clearSurgeryCorrection */
 function endSurgerySessionCorrection(){if(!surgerySessionCorrection.edit)return;surgerySessionCorrection.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}
 
 /* the button in the patient file */
 
-function addSurgerySessionEditButton(){if((currentRole==='manager'||currentRole==='surgery')&&currentPatientFile&&currentPatientFile.j){/* td2 #10 (owner, 2026-12-17): the surgery login corrects its own sessions on any day, the manager all */const S=((currentPatientFile.j.surg||{}).sessions)||[],a=$('pfActs');
+function addSurgerySessionEditButton(){if((currentRole==='manager'||currentRole==='surgery')&&currentPatientFile&&currentPatientFile.j){/* owner, 2026-12-17: the surgery login corrects its own sessions on any day, the manager all */const S=((currentPatientFile.j.surg||{}).sessions)||[],a=$('pfActs');
     if(S.some(s=>s&&!s.arc)&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(currentPatientFile.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}
 
 async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return;surgerySessionCorrection.busy=true;try{

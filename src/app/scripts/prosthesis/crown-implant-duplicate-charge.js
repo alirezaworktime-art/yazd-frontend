@@ -1,4 +1,4 @@
-/* ---------- pa8: «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice (the implant already carries its crown) ---------- */
+/* ---------- «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice (the implant already carries its crown) ---------- */
 function crownImplantDuplicateTeeth(r){try{const S=r&&r.s,c=S&&S.crw,i=S&&S.imp;if(!c||!i)return [];return Object.keys(c.sel).filter(k=>c.sel[k]&&isTooth(k)&&i.sel[k])}catch(e){return []}}
 function deductCrownsOnImplants(r,x,o){if(x&&x.id==='crw'){const d=crownImplantDuplicateTeeth(r).length;if(d&&x.price==='unit')o.flat=Math.max(0,o.flat-d*parseNumber(r.s.crw.price))}}
 

@@ -1,4 +1,4 @@
-/* ---- 1. joint settlement with another file ---- */
+/* ---- joint settlement with another file ---- */
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
 function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };

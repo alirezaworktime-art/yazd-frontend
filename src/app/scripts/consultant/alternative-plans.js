@@ -1,12 +1,12 @@
-/* unlimited plans: plan n (n>=2) lives in F.sx[n-2]; the first extra plan is still stored as s2 for older code */
+/* unlimited plans: plan n (n>=2) lives in planForm.sx[n-2]; the first extra plan is still stored as s2 for older code */
 function planCopy(S){const n=restorePlanSections(serializePlanSections(S)),B=blankSections();['imp','sub','aox','ovd','crw','pon'].forEach(id=>{if(B[id]){n[id]=B[id]}});return n}
-/* renderPlanPicker: fin2 base + q7 (the consultant also gets «پذیرش روز جراحی انتخاب می‌کند») */
+/* the plan picker; the consultant also gets «پذیرش روز جراحی انتخاب می‌کند» */
 function renderPlanPicker(){const b=$('pkSheet').querySelector('.btns');if(!b)return;const n=planForm.alt.mode==='full'?(planForm.sx||[]).length+1:2;let h='';for(let i=1;i<=n;i++)h+=`<button class="btn" data-pick="${i}" type="button">طرح ${formatNumber(i)}</button>`;b.innerHTML=h+'<button class="btn ghost" id="pkClose" type="button">انصراف</button>';
   try{if(currentRole==='consultant'){const b=$('pkSheet').querySelector('.btns');if(b&&!b.querySelector('#q7Later'))b.insertAdjacentHTML('afterbegin','<button class="btn ghost" id="q7Later" type="button">پذیرش روز جراحی انتخاب می‌کند</button>')}}catch(e){}}
 
-/* ---------- q7 (owner, 2026-11-10): (1) when the consultant picks one of the proposed plans the other plans are kept in the record («طرح‌های دیگر») instead of being deleted, with a «بازگرداندن» button;
-   (2) in the consultant's totals the «ارجاع به مشاور» card becomes «ارجاع به پذیرش جهت نوبت‌دهی»: brand AND plan are chosen by reception on the surgery day (brand-later of pl10 + plan-later);
-   (3) reception: «ارجاع به جراحی» first asks for the plan (sheet), then the brand (pl10 sheet). ---------- */
+/* ---------- owner, 2026-11-10: (1) when the consultant picks one of the proposed plans the other plans are kept in the record («طرح‌های دیگر») instead of being deleted, with a «بازگرداندن» button;
+   (2) in the consultant's totals the «ارجاع به مشاور» card becomes «ارجاع به پذیرش جهت نوبت‌دهی»: brand AND plan are chosen by reception on the surgery day (brand later + plan later);
+   (3) reception: «ارجاع به جراحی» first asks for the plan (sheet), then the brand sheet. ---------- */
 function archiveConsultantPlanChoice(n){try{const u=confirmFlowState.undo||{};const all=[u.s||planForm.s].concat((u.sx&&u.sx.length)?u.sx:(u.s2?[u.s2]:[]));const mode=(u.alt||planForm.alt||{}).mode||'full';
   planForm.alts={at:new Date().toISOString(),pick:n,mode,text:(u.alt||planForm.alt||{}).text||'',plans:all.map((p,i)=>({no:i+1,s:p}))}}catch(e){}planForm.s2=null;planForm.sx=[];planForm.alt={mode:'none',text:''}}
 function alternativePlanSumText(p){try{const T=calcPlanTotals({s:p,brand:planForm.brand,pay:planForm.pay});const B=brandsFor({s:p}),mn=Math.min(...B.map(b=>T.surg[b.k])),mx=Math.max(...B.map(b=>T.surg[b.k]));return (mn===mx?formatNumber(mn):formatNumber(mn)+' تا '+formatNumber(mx))+(T.pros?' + پروتز '+formatNumber(T.pros):'')}catch(e){return ''}}

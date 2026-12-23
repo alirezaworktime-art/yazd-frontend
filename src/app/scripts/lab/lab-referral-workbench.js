@@ -1,6 +1,6 @@
-/* ---------- m36 (owner, 2026-11-16): lab cartable by referral. New workbench of our own design: counter tiles + one card per order with the path of its steps
+/* ---------- owner, 2026-11-16: lab cartable by referral. counter tiles + one card per order with the path of its steps
    and one clear next action; «کارهای من» for each person; finish + hand on to the next person; send back to reception; label 90×15 mm; new-work form for
-   another clinic without required fields; photo kind of the work order; our own names for the lab menu. ---------- */
+   another clinic without required fields; photo kind of the work order. ---------- */
 const referralBenchState = { tile: '', q: '', stwt: {}, upk: '' };
 const isFinalShippingStep = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname) || ''));
 function addLabStepAssignee(action, body) {

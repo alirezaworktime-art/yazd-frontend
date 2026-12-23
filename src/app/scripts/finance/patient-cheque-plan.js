@@ -1,6 +1,6 @@
-/* ---------- pros2: cheques of this patient, amounts and dates from the file ---------- */
+/* ---------- cheques of this patient, amounts and dates from the file ---------- */
 let chequePlanState=null;
-/* buildChequePlan: pros2 base + o3s (option 3: no cheque plan) */
+/* the cheque plan of the patient; option 3 has none */
 function buildChequePlan(){const j=currentPatientFile.j||{},r=fromDoc(currentPatientFile.id,j.data||{}),pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
   if(S){if(p.opt==='1'){const n=parseNumber(p.n1);if(n){const x=splitPay(S,getSurgeryCashFractionOrAmount(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'s',amount:x.am[i]})}}else{const x=splitPay(S,getSurgeryCashFractionOrAmount(r),1);if(x.rest)out.push({part:'s',amount:x.rest})}}
   if(P){const n=parseNumber(p.n3);if(n){const x=splitPay(P,getProsthesisCashFractionOrAmount(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}

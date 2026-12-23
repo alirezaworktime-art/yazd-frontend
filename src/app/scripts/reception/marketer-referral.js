@@ -1,4 +1,4 @@
-/* ---------- td1 (owner, 2026-12-14): «ارجاع توسط بازاریاب» at admission. The manager keeps the marketers' names in settings (one per line);
+/* ---------- owner, 2026-12-14: «ارجاع توسط بازاریاب» at admission. The manager keeps the marketers' names in settings (one per line);
    reception ticks «ارجاع توسط بازاریاب» beside «معرف» and picks the name; «معرف» becomes «بازاریاب: <name>» (reports by referrer group it;
    the marketer's share comes later). ---------- */
 const marketerReferral = { list: null, P: 'بازاریاب: ' };
@@ -14,7 +14,6 @@ function syncMarketerReferral() { mountMarketerSelect(); const r = $('rc_ref'), 
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t) return;
   if (t.id === 'rc_mkt') { const r = $('rc_ref'), s = $('rc_mktn'); if (!r || !s) return; if (t.checked) { r.value = ''; loadMarketerList(true).then(() => { fillMarketerOptions(''); s.hidden = false; r.hidden = true; try { s.focus() } catch (x) { } }) } else { r.value = ''; r.hidden = false; s.hidden = true } }
   if (t.id === 'rc_mktn') { const r = $('rc_ref'); if (r) r.value = t.value ? marketerReferral.P + t.value : '' } });});
-
 
 function marketerNameIsMissing() { const c = $('rc_mkt'), s = $('rc_mktn');
   if (!(c && c.checked && !(s && s.value))) return false;

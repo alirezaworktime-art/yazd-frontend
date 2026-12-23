@@ -1,4 +1,4 @@
-/* ---------- p4: personal accounts + change log (manager) ---------- */
+/* ---------- personal accounts + change log (manager) ---------- */
 /* Persian name of every recorded action (change log and «عملکرد هر نفر») */
 const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزشک پروتز',labStart:'شروع کار لابراتوار',labStep:'مرحله‌ی لابراتوار',labFile:'فایل لابراتوار',labDefs:'تعریف‌های لابراتوار',save:'ذخیره‌ی طرح',toConsult:'ارسال به مشاور',
   confirm:'تأیید طرح',queueAdd:'پذیرش بیمار',queueUpdate:'ویرایش پذیرش',queueReopen:'ارسال به پزشک',queueDelete:'حذف از صف',queueOpen:'باز کردن از صف',toSurgery:'ارسال به جراحی',surgSave:'ثبت جلسه‌ی جراحی',

@@ -1,4 +1,4 @@
-/* ---------- q4: «فقط ایمپلنت» (reception tick): the doctor/consultant form hides the prosthesis sections (روکش، روکش موقت، پروتز All on X / ساب‌پریوستئال) and the consultant's prosthesis cash/cheque fields; only the surgery part is calculated (pl11 already zeroes the prosthesis part). ---------- */
+/* ---------- «فقط ایمپلنت» (reception tick): the doctor/consultant form hides the prosthesis sections (روکش، روکش موقت، پروتز All on X / ساب‌پریوستئال) and the consultant's prosthesis cash/cheque fields; only the surgery part is calculated. ---------- */
 function applyImplantOnlyPlanForm(){try{if(typeof planForm==='undefined'||!planForm||!planForm.h||(typeof surgeryDay!=='undefined'&&surgeryDay))return;const io=!!planForm.h.iOnly;
   ['crw','tmp'].forEach(id=>{const c=document.querySelector('[data-sec="'+id+'"]');if(c)c.classList.toggle('q4hide',io)});
   ['pr_aox','pr_sub'].forEach(id=>{const e=$(id),l=e&&e.closest('label');if(l)l.classList.toggle('q4hide',io)});

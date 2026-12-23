@@ -5,7 +5,7 @@ function addNoteAuthorAndRecipients(action, payload) {
   if (action === 'fxNote' && payload && (payload.op === 'add' || payload.op === 'edit')) { const b = $('nt2By'); payload.author = b ? b.value.trim() : (payload.author || ''); payload.to = noteFormState ? noteFormState.to.slice() : (payload.to || []);
     if (!payload.author) { if (b) b.focus(); throw new Error('نویسنده‌ی توضیح را بنویسید.') } } }
 
-/* ---------- pk3: (1) notes (date · author · recipient) on every stage screen — reception edit sheet, plan form (doctor / consultant), surgery day,
+/* ---------- (1) notes (date · author · recipient) on every stage screen — reception edit sheet, plan form (doctor / consultant), surgery day,
    prosthesis session, the patient file and the lab's order card; each screen shows «+ توضیح» with the stage preset and the notes addressed to this login first.
    (2) patient images carry a stage + teeth tag (stored in the file's note as [st=…;t=…]), with a stage filter in «تصاویر». ---------- */
 var stageNotesState={cache:{},tag:{st:'',t:[]},filt:''};
@@ -26,7 +26,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk3more){sec.dataset.pk3open='1';fillStageNotesPanel(sec);return}
   if(t.dataset.pk3ed){const c=stageNotesState.cache[sec.dataset.pk3plan];const n=c&&c.n.find(x=>x.id===t.dataset.pk3ed);if(n)openNoteEditor(sec.dataset.pk3plan,{note:n});return}
   openNoteEditor(t.dataset.pk3add,{stage:sec.dataset.pk3st||ROLE_NOTE_STAGE[currentRole]||'',name:t.dataset.pk3n2||''})},true);});
-/* after a note is saved / edited / deleted: refresh every panel of that plan */
 /* (a) plan form: doctor / consultant */
 function mountPlanFormStageNotes(){try{const pc=$('pCard');if(pc&&planForm&&planForm.id&&['doctor','consultant'].includes(currentRole))mountStageNotesPanel(pc.parentElement,planForm.id,ROLE_NOTE_STAGE[currentRole],{name:(planForm.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
   if(pc&&planForm&&planForm.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}}

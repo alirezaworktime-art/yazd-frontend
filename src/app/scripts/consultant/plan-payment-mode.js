@@ -1,5 +1,5 @@
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-unc]'); if (t && surgeryDay) surgeryDay.pl9um = true }, true);
-/* (4) payment: «نقد کامل» (amount, method, cash discount) or «اقساط» (cash % and cheques per part); (6) what was received today: deposit or treatment cash */
+/* payment: «نقد کامل» (amount, method, cash discount) or «اقساط» (cash % and cheques per part); and what was received today: deposit or treatment cash */
 (function () {
   const pc = $('payCard'); if (!pc || $('pl9Pm')) return; const h = pc.querySelector('h2');
   h.insertAdjacentHTML('afterend', `<div class="seg pl9pm" id="pl9Pm" role="group" aria-label="روش پرداخت"><button type="button" data-pl9pm="cash" aria-pressed="false">نقد کامل</button><button type="button" data-pl9pm="inst" aria-pressed="false">اقساط (نقد + چک)</button></div><div id="pl9Cash" class="fields" hidden></div>`);
@@ -30,4 +30,3 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   else if (t.dataset.pl9rk) p.rk = p.rk === t.dataset.pl9rk ? '' : t.dataset.pl9rk; else p.mt = p.mt === t.dataset.pl9mt ? '' : t.dataset.pl9mt;
   markPlanChanged(); recalcPlanForm() }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'pl9_rcv' || !planForm || !planForm.pay) return; const v = toEnglishDigits(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; planForm.pay.rcv = v; markPlanChanged(); try { updatePlanPaymentModeUI() } catch (x) { } }, true);});
-/* after the final confirmation the collection sheet starts from what the consultant wrote; for reception it is «تعیین تکلیف مالی» */

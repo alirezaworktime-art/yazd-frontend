@@ -1,8 +1,5 @@
-/* ---------- m54a (owner, 2026-11-18) — second audit:
-   patient file: card «مشخصات تکمیلی» (gender, birth date, second phone, address, job, insurance, SMS consent; smoking, anticoagulant, bisphosphonate,
-   breast-feeding; cheque owner / guarantor; warranty; satisfaction; complaint), red alerts for every role, «بستن پرونده» with a reason;
-   reception form: the same sheet before the patient is sent to the doctor; surgery day: «ثبت تکمیلی جراحی» (anaesthesia, complication, graft / membrane
-   lot, per implant lot / expiry / torque / ISQ / bone) and the medical alerts; follow-up calls (numb / week / pweek) ask for the result; two new tasks. ---------- */
+/* ---------- patient file (owner, 2026-11-18): «بستن پرونده» with a reason (the card shows the closed banner and the close / open button); follow-up calls
+   (numb / week / pweek) ask for the result; the automatic tasks ---------- */
 const patientExtraDetails = { c: {}, pend: null, sx: null };
 const EXTRA_DETAIL_FIELDS = [['h', 'مشخصات'], ['g', 'جنسیت', 'sel', ['', 'زن', 'مرد']], ['bd', 'تاریخ تولد (شمسی)', 'txt', '۱۳۶۵/۰۴/۱۲'], ['ph2', 'شماره‌ی دوم / تماس اضطراری', 'tel'], ['emn', 'نام همراه یا تماس اضطراری', 'txt'], ['addr', 'آدرس', 'txt'], ['job', 'شغل', 'txt'], ['ins', 'بیمه', 'txt'], ['sms', 'بیمار اجازه‌ی ارسال پیامک داده است', 'chk'],
   ['h', 'سابقه‌ی پزشکی (هشدار برای پزشک و اتاق جراحی)'], ['antic', 'داروی ضد انعقاد خون (وارفارین، آسپرین، …)', 'chk'], ['bis', 'پوکی استخوان / داروی بیس‌فسفونات', 'chk'], ['smoke', 'سیگار یا قلیان', 'chk'], ['bf', 'شیردهی', 'chk'],
@@ -34,16 +31,10 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
     openHtmlSheet('m54SgSh', `<h3>ثبت تکمیلی جراحی</h3><p class="note">اختیاری است و با «ثبت جلسه» ذخیره می‌شود.</p><div class="fields">${SURGERY_EXTRA_FIELDS.map(f => buildExtraFieldHtml('m54s_', f, x[f[0]])).join('')}</div>${teeth.length ? `<div class="m54h">ایمپلنت‌ها</div><div class="m54imp"><b>دندان</b><small>LOT / سریال</small><small>انقضا</small><small>تورک (Ncm)</small><small>ISQ</small><small>نوع استخوان</small></div>` + teeth.map(k => { const v = (x.imp || {})[k] || {}; return `<div class="m54imp" data-m54t="${esc(k)}"><b>${esc(k)}</b><input data-m54i="lot" value="${esc(v.lot || '')}" maxlength="60"><input data-m54i="exp" value="${esc(v.exp || '')}" maxlength="20" placeholder="2028-05"><input data-m54i="tq" value="${esc(v.tq || '')}" inputmode="numeric" maxlength="10"><input data-m54i="isq" value="${esc(v.isq || '')}" inputmode="numeric" maxlength="10"><input data-m54i="bone" value="${esc(v.bone || '')}" maxlength="20" placeholder="D1–D4"></div>` }).join('') : '<p class="note">هنوز ایمپلنتی در این جلسه ثبت نشده؛ بعد از ثبت ایمپلنت‌ها دوباره باز کنید.</p>'}<div class="btns"><button type="button" class="btn" id="m54SgSave">تأیید</button><button type="button" class="btn ghost" id="m54SgNo">انصراف</button></div>`); return }
   if (t.id === 'm54SgSave' && surgeryDay) { const x = readExtraFields('m54s_', SURGERY_EXTRA_FIELDS), imp = {}; document.querySelectorAll('#m54SgSh [data-m54t]').forEach(r => { const v = {}; r.querySelectorAll('[data-m54i]').forEach(i => { if (i.value.trim()) v[i.dataset.m54i] = i.value.trim() }); if (Object.keys(v).length) imp[r.dataset.m54t] = v }); if (Object.keys(imp).length) x.imp = imp;
     patientExtraDetails.sx = Object.keys(x).length ? { id: surgeryDay.id, x } : null; hideSheetById('m54SgSh'); const b = $('m54SgB'); if (b) b.textContent = patientExtraDetails.sx ? 'ثبت تکمیلی جراحی ✓' : 'ثبت تکمیلی جراحی'; return } }, true);});
-/* reception form + surgery day */
 /* the extra fields are not used any more (owner): their buttons and sheets are taken away wherever they are still on the page */
 function mountExtraDetailsButtons() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } patientExtraDetails.pend = null; patientExtraDetails.sx = null } catch (e) { } }
 
 function refreshSurgeryExtraDetails(){try { mountExtraDetailsButtons(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
   setTimeout(async () => { try { const id = surgeryDay && surgeryDay.id; if (!id) return; if (patientExtraDetails.sx && patientExtraDetails.sx.id !== id) patientExtraDetails.sx = null; const D = await loadPatientExtraDetails(id, true); if (!surgeryDay || surgeryDay.id !== id) return; const A = Object.keys(MEDICAL_ALERT_LABELS).filter(k => (D.p || {})[k]).map(k => MEDICAL_ALERT_LABELS[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { }}
 
-/* ---------- m54c (owner, 2026-11-18): the extra fields of m54a are not needed — taken away: the «مشخصات تکمیلی» card and sheet (patient file and
-   reception form), the medical alerts (file and surgery day), cheque owner / warranty / satisfaction / complaint, and «ثبت تکمیلی جراحی».
-   What stays from m54a: «بستن پرونده» (the card now shows only the closed banner and the close / open button), the result of follow-up calls,
-   and the automatic tasks. ---------- */
-/* (renderFileCloseCard: this version replaced the m54a one in finance/m54a-second-audit.js) */
 __onReady(()=>{mountExtraDetailsButtons();});

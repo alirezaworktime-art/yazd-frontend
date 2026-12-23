@@ -5,7 +5,7 @@ function signOut(){forgetSurgeryDaySessions();forgetWorkingRole();
   try{renderSameDaySessions()}catch(e){}}
 function returnToSignIn(){activeTile='';delete document.body.dataset.tile;const el=$('tiles');if(el)el.hidden=true;apiConnection.pw='';apiConnection.t='';currentRole='';currentUserName='';requestQueue.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});requestQueue.list=[];if(requestQueue.cur){requestQueue.cur.aborted=true;requestQueue.cur.ctrl&&requestQueue.cur.ctrl.abort()}queueVersion='';seenQueueIds=null;queueItems=[];stopPoll();saveApi();showView('login');$('lg_pw').type='password';$('lgShow').checked=false;prefillSavedPassword();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=apiConnection.url||''}
 
-/* applySettings layers merged here: base, ux6 (attendance button by account type, at the end) */
+/* applies the settings to the page; the attendance button follows the account type */
 function applySettings(s){if(s)settings={...DEFAULT_SET,...s};settings.prices=settings.prices||{};try{fillRecep()}catch(e){}try{$('lgClinic').textContent=settings.clinic||'';if(currentRole)$('whoami').textContent=(currentUserName?currentUserName+' · ':'')+(ROLE_LBL[currentRole]||'')+(settings.clinic?' · '+settings.clinic:'')}catch(e){}try{localStorage.setItem('implantPlanSettings',JSON.stringify(settings))}catch(e){}
   if(planForm.status==='new'&&!planFormDirty){planForm=blankForm();renderForm()}markNoUserBodyClass()}
 async function hashPassword(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('implant|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
@@ -17,7 +17,7 @@ function prefillSavedPassword(){const sv=readSavedPasswords();$('lg_user').value
 function rememberPassword(role,pw){const sv=readSavedPasswords(),on=$('lgSave').checked;if(on&&pw)sv[role]=pw;else delete sv[role];
   try{localStorage.setItem('implantPw',JSON.stringify(sv));localStorage.setItem('implantPwOn',on?'1':'0')}catch(e){}
   if(on&&pw&&window.PasswordCredential&&navigator.credentials&&!IN_APP){try{navigator.credentials.store(new PasswordCredential({id:role,password:pw,name:ROLE_LBL[role]||role})).catch(()=>{})}catch(e){}}}
-/* signs in to the role chosen on the page; login() (manager/multi-role-accounts.js) decides first whether the account has several roles */
+/* signs in to the role chosen on the page; submitLogin() (core/sign-in-role-choice.js) decides first whether the account has several roles */
 async function loginToChosenRole(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
   if(!API_URL_DEFAULT&&!IN_GAS)apiConnection.url=$('lg_url').value.trim();apiConnection.pw=$('lg_pw').value;
   // a password that worked on this device before: go straight in with the cached inbox, verify in the background

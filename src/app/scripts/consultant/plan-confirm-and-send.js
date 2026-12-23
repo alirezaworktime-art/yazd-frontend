@@ -2,7 +2,7 @@
 let lastPDF=null,confirmBusy=false;
 const confirmFlowState={btn:null};
 
-/* leaveForm — base + m48a (removes the «درمان‌های انتخاب‌نشده» bar button) + m57a (closes the patient's tab in the consultant's open-patients bar) */
+/* leaving the form also removes the «درمان‌های انتخاب‌نشده» bar button and closes the patient's tab in the consultant's open-patients bar */
 function leaveForm(msg){const id=planForm&&planForm.id;try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}
   toast(msg);if(planForm.id)deletePlanDraft(planForm.id);planFormDirty=false;planForm=blankForm();currentPlanNumber=1;renderForm();showView('queue');renderQueue();
   try{if(id){dropConsultantPatientTab(id);renderPatientTabsBar()}}catch(e){}}
@@ -12,22 +12,22 @@ function sendToConsult(t){
   const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
   enqueueSendJob({kind:'consult',id:planForm.id,name,payload:{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm)}}});
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
-/* audit2 M2 review: the plan's live non-cheque payments (the same sum as buildDepositWarningHtml) */
+/* the plan's live non-cheque payments (the same sum as buildDepositWarningHtml) */
 function sumNonChequePayments(pays){return (pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='chq').reduce((s,p)=>s+(Number(p.amount)||0),0)}
-/* audit2 #5 (M2): is the consultation deposit of this plan in the file? any 'dep-<id36>-' row (also a voided one: the chain was handled) or a live «بیعانه» row */
+/* is the consultation deposit of this plan in the file? any 'dep-<id36>-' row (also a voided one: the chain was handled) or a live «بیعانه» row */
 function isDepositRecorded(id,pays){const pre='dep-'+String(id||'').slice(0,36)+'-';return (pays||[]).some(p=>p&&(String(p.id||'').startsWith(pre)||(p.st!=='del'&&p.kind!=='chq'&&String(p.note||'').includes('بیعانه'))))}
 /* consultant: final approval → PDF downloads on this device now; Drive + email in the background */
-/* finalize — one definition of the old layers, run in this order:
-   dep1 (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
-   fa1: the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
-   audit2 #5 (M2): the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
+/* the final approval, in this order:
+   (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
+   the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
+   the same deposit typed again on a plan whose consultation deposit was never recorded (no 'dep-<id36>-' row at all, nothing on this
    device's send queue) records it now (depEdit fill); the consultant's first confirm with a deposit stops here, the form still open, when today's cash
-   day is closed (depDay) — the deposit could not be recorded; audit2 M2 review: the fill only for the consultant, only while the plan's live payments
-   are less than the deposit, and only after the consultant says yes (never silently); audit2 money R2-B: the dialog asks the day the money was
+   day is closed (depDay) — the deposit could not be recorded; the fill only for the consultant, only while the plan's live payments
+   are less than the deposit, and only after the consultant says yes (never silently); the dialog asks the day the money was
    received (today by default; the server takes it only from the plan's first save to today, with that day's cash-day guards); no correction while this plan's confirm or deposit still waits
    in this device's send queue (the server copy would be old),
-   pk1 (a total discount needs its reason), fix6b A3 (an operated patient: the consultant decides about the earlier surgery difference; F._sgd is
-   cleared afterwards), then the base (PDF on this device now, Drive + email in the background). */
+   a total discount needs its reason, (an operated patient: the consultant decides about the earlier surgery difference; planForm._sgd is
+   cleared afterwards), then the approval itself (PDF on this device now, Drive + email in the background). */
 async function finalizePlan(t){
   try{const ed=HAS_SERVER&&planForm&&planForm.id&&(planForm.status==='confirmed'||planForm.status==='modified')&&['consultant','manager','staff'].includes(currentRole)&&planForm.pay&&String(planForm.pay.rcv==null?'':planForm.pay.rcv).trim()!=='';
     if(ed&&pendingSendJobs.some(o=>o.id===planForm.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
@@ -58,7 +58,7 @@ async function finalizePlan(t){
   confirmBusy=true;const old=t.textContent;t.disabled=true;t.textContent='در حال ساخت PDF…';
   try{const j=toJalaliDate(new Date()),fname=`${safeName(planForm.h.name||'بیمار')} - ${j.dash}.pdf`;
     const wasConfirmed=planForm.status==='confirmed'||planForm.status==='modified';
-    let sv=null;if(HAS_SERVER&&planForm.id&&wasConfirmed&&(!planForm.surg||!planForm.sign||!planForm.fprint)){try{const g=await api('get',{id:planForm.id},{timeout:8000});if(!planForm.surg&&g.surg&&(g.surg.sessions||[]).length)planForm.surg=g.surg;sv=g}catch(e){}} /* sig1: and the saved signature / fingerprint for the PDF */
+    let sv=null;if(HAS_SERVER&&planForm.id&&wasConfirmed&&(!planForm.surg||!planForm.sign||!planForm.fprint)){try{const g=await api('get',{id:planForm.id},{timeout:8000});if(!planForm.surg&&g.surg&&(g.surg.sessions||[]).length)planForm.surg=g.surg;sv=g}catch(e){}} /* and the saved signature / fingerprint for the PDF */
     planForm.status='confirmed';planForm.jalali=j.slash;planForm.pdfName=fname;if(wasConfirmed)planForm.edits=(planForm.edits||0)+1;
     const pdf=await withSavedSignatureFields(planForm,sv,()=>buildPDF(planForm,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
@@ -66,7 +66,7 @@ async function finalizePlan(t){
     const nx=planForm._next,snapF=wasConfirmed?null:Object.assign({},planForm,{_dep1st:1});delete planForm._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(currentRole==='consultant'&&HAS_SERVER&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{confirmBusy=false;t.disabled=false;t.textContent=old}}finally{if(planForm)delete planForm._sgd}}
-/* confirmPlan — base + fix6b A3 (when not busy and a PDF is ready: first the earlier-surgery-difference question; cancel stops here) */
+/* when not busy and a PDF is ready: first the earlier-surgery-difference question; cancel stops here */
 async function confirmPlan(){if(confirmBusy||!lastPDF)return;if(!(await confirmSurgeryDiffBeforeSave()))return;if(confirmBusy||!lastPDF)return;if(planForm.brand==='ref'&&needBrand(planForm)&&!(planForm.pay&&planForm.pay.blater)){alertMsg('اول برند بیمار را انتخاب کنید.');return}confirmBusy=true;
   try{const wasConfirmed=planForm.status==='confirmed'||planForm.status==='modified';
     planForm.status='confirmed';planForm.jalali=lastPDF.jalali.slash;planForm.pdfName=lastPDF.name;if(wasConfirmed)planForm.edits=(planForm.edits||0)+1;
@@ -82,9 +82,9 @@ async function confirmPlan(){if(confirmBusy||!lastPDF)return;if(!(await confirmS
     processOutbox();if(currentRole==='consultant'&&HAS_SERVER)setTimeout(()=>{try{openPostConfirm(snap)}catch(e){console.error(e)}},300)}
   finally{confirmBusy=false}}
 
-/* audit2 #14: a re-confirm of a patient who came back through a cartable (reception's «ارسال به پزشک», «بیمار برگشت», the archive after انصراف) and has
+/* a re-confirm of a patient who came back through a cartable (reception's «ارسال به پزشک», «بیمار برگشت», the archive after انصراف) and has
    no surgery, no open booking and no coming surgery appointment yet gets the outcome sheet as on the first confirm (prosthesis only: no impression yet).
-   G1 review: impression work fix7c puts back after the confirm of a lost prosthesis-only patient (tasks closed «انصراف بیمار (فقط پروتز)», appointments in
+   Impression work put back after the confirm of a lost prosthesis-only patient (tasks closed «انصراف بیمار (فقط پروتز)», appointments in
    pros.f7cCa) counts as booked, as on the server. Answer: false = no sheet; {s:1} = a signed plan (the server refuses «فکر کند» / «پشیمان شد»: those two are hidden) */
 function toggleUndecidedOutcomes(on){document.querySelectorAll('#outSheet [data-out=think],#outSheet [data-out=other],#outSheet [data-out=lost]').forEach(b=>b.hidden=!on)}
 async function checkOutcomeStillNeeded(id){try{const g=await api('get',{id},{timeout:8000});if(!g||!['consult','consulting','undecided','lost'].includes(g.queue||''))return false;
@@ -93,7 +93,7 @@ async function checkOutcomeStillNeeded(id){try{const g=await api('get',{id},{tim
   if(((g.data||{}).h||{}).pOnly){const st=(g.pros||{}).stage||'',ca=((g.pros||{}).f7cCa||[]).map(String);return (!st||st==='impr')&&!tk.some(x=>x.kind==='impr'&&(!Number(x.done)||x.note==='انصراف بیمار (فقط پروتز)'))&&!ap.some(a=>a.kind==='impr'&&a.day>=td&&(a.st==='set'||(a.st==='cancel'&&ca.includes(String(a.id)))))?out():false}
   return !Number(g.surgN)&&!((g.surg||{}).sessions||[]).length&&!tk.some(x=>x.kind==='book'&&!Number(x.done))&&!ap.some(a=>['surg','tooth','soft'].includes(a.kind)&&a.st==='set'&&a.day>=td)?out():false}catch(e){return false}}
 
-/* R8: consultant «برگشت به پزشک طرح درمان» (required note) */
+/* consultant «برگشت به پزشک طرح درمان» (required note) */
 function toggleConsultantBackButton(){const b=$('fx7Back');if(!b)return;let on=false;try{const x=currentRole==='consultant'&&planForm&&planForm.id?(queueItems||[]).find(v=>v.id===planForm.id):null;on=!!x&&['consult','consulting'].includes(x.queue)}catch(e){}b.hidden=!on}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#fx7Back');if(!t)return;e.preventDefault();e.stopPropagation();if(!planForm||!planForm.id)return;
   const v=await askDialog({title:'برگشت به پزشک طرح درمان',who:(planForm.h&&planForm.h.name)||'',msg:'طرح به کارتابل پزشک طرح درمان برمی‌گردد و توضیح شما روی کارت بیمار دیده می‌شود.'+(planFormDirty?' تغییرهای ذخیره‌نشده‌ی این فرم ثبت نمی‌شود.':''),fields:[{k:'note',l:'توضیح برای پزشک طرح درمان (الزامی)',type:'textarea',req:true,full:1}],ok:'برگرداندن به پزشک'});

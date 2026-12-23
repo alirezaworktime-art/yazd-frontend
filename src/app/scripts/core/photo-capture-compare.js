@@ -1,4 +1,4 @@
-/* ---- 3. photos: camera / gallery or file / scanner, drag and drop, before–after side by side ---- */
+/* ---- photos: camera / gallery or file / scanner, drag and drop, before–after side by side ---- */
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='imgCam'||t.id==='imgScan')&&t.files&&t.files.length&&!imageUploadState.busy){const F2=[...t.files];t.value='';uploadPatientImages(F2)}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#fx3Drop');if(!d)return;e.preventDefault();d.classList.add('on')});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#fx3Drop');if(d)d.classList.remove('on')});
@@ -10,4 +10,3 @@ function photoCompareHtml(F){const pq=pairBeforeAfterPhotos(F);if(!pq)return '';
 async function photoComparePdfImages(j){const pq=pairBeforeAfterPhotos(j.files);if(!pq)return [];try{const g=async f=>{const r=await api('fileGet',{fid:f.id});const im=await new Promise(z=>{const i=new Image();i.onload=()=>z(i);i.onerror=()=>z(null);i.src='data:'+r.file.mime+';base64,'+r.file.data});return im};
   const [a,b]=await Promise.all([g(pq[0][0]),g(pq[1][0])]);if(!a||!b)return [];const w=Math.floor((PDF_COLUMNS.R-PDF_COLUMNS.L-30)/2),ha=w*a.height/a.width,hb=w*b.height/b.width,h=Math.min(Math.max(ha,hb),700),da=pq[0][0].at,db=pq[1][0].at;
   return [buildPdfSectionTitle('مقایسه‌ی قبل و بعد از درمان'),{h:h+50,keep:true,draw(cx,top){[[a,PDF_COLUMNS.R-w,'قبل · '+formatJalaliDate(da)],[b,PDF_COLUMNS.L,'بعد · '+formatJalaliDate(db)]].forEach(([im,x,l])=>{const s=Math.min(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;cx.drawImage(im,x+(w-iw)/2,top+6,iw,ih);drawPdfBox(cx,x,top+6,w,h,null,'#bbb',1);drawPdfText(cx,l,x+w/2,top+h+28,{s:18,w:700,a:'center'})})}}]}catch(e){return []}}
-/* ---- consultant: the settings sheet also opens for the manager ---- */

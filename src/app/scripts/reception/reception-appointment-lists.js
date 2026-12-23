@@ -5,13 +5,13 @@ function renderFilteredAppointments(A,keys,fsel,fEl,lEl,emp){const cnt={};A.forE
   $(fEl).innerHTML=[['all','همه',A.length],...keys.filter(k=>k!=='tryin'&&k!=='postop'&&k!=='check'||cnt[k]).map(k=>[k,APPOINTMENT_FILTER_LABELS[k]||APPOINTMENT_KIND_LABELS[k],cnt[k]||0])].map(([k,l,n])=>`<button type="button" class="chip" data-raf="${fEl}:${k}" aria-pressed="${fsel===k}">${esc(l)} <b>${formatNumber(n)}</b></button>`).join('');
   const V=fsel==='all'?A:A.filter(a=>a.kind===fsel);$(lEl).dataset.n=A.length;$(lEl).innerHTML=V.length?V.map(a=>apptCard(Object.assign({},a))).join(''):`<div class="empty">${emp}</div>`}
 let collapsedSections=(()=>{try{return JSON.parse(localStorage.getItem('implantSecC')||'{}')}catch(e){return {}}})();
-/* tidySecs: base + archive/ui (tileEmpty also runs for non-staff roles; its errors are swallowed) */
+/* tidies the sections of the page; empty tiles are marked for the other roles too (errors are ignored) */
 function tidySecs(){if(currentRole==='staff')document.querySelectorAll('#viewRecep .rpane, #rAll').forEach(pn=>{let vis=0;pn.querySelectorAll('.rsec').forEach(sec=>{const L=sec.querySelector('.list');if(!L||sec.dataset.tile==='plan'||!sec.dataset.tile)return;const k=L.id,n=L.dataset.n!==undefined?+L.dataset.n:L.querySelectorAll(':scope>.item').length;
     const has=n||!!L.querySelector('[data-tall]');sec.hidden=!has;if(has)vis++;sec.classList.toggle('col',!!collapsedSections[k]);const h=sec.querySelector('.rsh');if(h){h.dataset.sec=k;let b=h.querySelector('.rsc');if(!b){b=document.createElement('b');b.className='rsc';h.appendChild(b)}b.textContent=formatNumber(n)}});
     let em=pn.querySelector('.rpEmpty');if(!em){em=document.createElement('div');em.className='empty rpEmpty';em.textContent='در این بخش فعلاً کاری نیست.';pn.appendChild(em)}em.hidden=!!vis||pn.dataset.rpane==='ex'||pn.id==='rAll'});
   try{tileEmpty()}catch(e){}}
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rsec>.rsh[data-sec]');if(!h||e.target.closest('button,a'))return;const k=h.dataset.sec;collapsedSections[k]=!collapsedSections[k];if(!collapsedSections[k])delete collapsedSections[k];try{localStorage.setItem('implantSecC',JSON.stringify(collapsedSections))}catch(x){}h.parentNode.classList.toggle('col',!!collapsedSections[k])});
-/* renderRecepAppts: base + appt1 (refresh the booked-appointments tile) */
+/* the booked appointments; their tile is refreshed too */
 function renderRecepAppts(){if(currentRole==='staff'&&$('raSg')){const day=convertDayChoiceToDate(receptionDayChoice),dl=receptionDayChoice==='t'?'امروز':'فردا',A=queueAppointments.filter(a=>a.st==='set'&&a.day===day).sort(compareAppointmentTimes);
   document.querySelectorAll('[data-rad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rad===receptionDayChoice));
   renderFilteredAppointments(A.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)),SURGERY_APPOINTMENT_KINDS,receptionKindFilters.sg,'raSgF','raSg',dl+' نوبت جراحی ثبت نشده.');

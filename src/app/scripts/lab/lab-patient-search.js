@@ -5,7 +5,7 @@ function openLabSearchSheet(){const s=createSheet('l4sSheet',`<h3>جست‌وج�
 async function runLabOrderSearch(){const box=$('l4sRes');if(!box)return;const q=convertDigitsToEnglish(labOrderSearch.q).trim(),n=++labOrderSearch.n;if(!q){box.innerHTML='<div class="empty">نام بیمار یا شماره‌ی کار را بنویسید.</div>';return}
   try{const j=await api('lab4Find',{q});if(n!==labOrderSearch.n)return;box.innerHTML=(j.items||[]).length?j.items.map(renderLabStageCard).join('').replace(/data-l2open=/g,'data-l4open='):'<div class="empty">کاری پیدا نشد.</div>'}catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 
-/* ---------- lab15 #5 (owner, 2026-12-13): patient-name search everywhere in the lab — one search at the top of every lab page (all works of
+/* ---------- owner, 2026-12-13: patient-name search everywhere in the lab — one search at the top of every lab page (all works of
    the lab, the «جست‌وجوی کار» server search) and a «نام بیمار» filter above every table of a page that has no patient search of its own. ---------- */
 const normalizePatientSearchText = s => toEnglishDigits(String(s || '')).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function renderLabPatientSearchBar() { if (currentRole !== 'lab') return; const head = document.querySelector('#viewLab .qhead'); if (!head) return;

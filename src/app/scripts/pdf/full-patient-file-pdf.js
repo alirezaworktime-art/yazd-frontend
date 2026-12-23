@@ -1,4 +1,4 @@
-/* fullFilePDF: base + arc6 (card readers loaded first; a paper file (arc.v6) gets its own PDF, exportPaperFilePdf) + pdf2 (the owner's order) */
+/* the full PDF of a patient: the card readers are loaded first; a paper file (arc.v6) gets its own PDF (exportPaperFilePdf); the order is the owner's */
 async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.data)||{}).arc;if(a&&a.v6)return exportPaperFilePdf(j);
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(z=>setTimeout(z,1500))])}catch(e){}
@@ -19,7 +19,7 @@ async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.dat
   const start=first=>{const cv=document.createElement('canvas');cv.width=PDF_PAGE_WIDTH;cv.height=PDF_PAGE_HEIGHT;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PDF_PAGE_WIDTH,PDF_PAGE_HEIGHT);pg={cv,cx};pages.push(pg);y=PDF_PAGE_MARGIN;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
   start(true);{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h+10}
-  /* pdf2 layout: a title and the labels after it stay with the start of what follows (no title alone at the foot of a page); a long table fills
+  /* layout: a title and the labels after it stay with the start of what follows (no title alone at the foot of a page); a long table fills
      the page and goes on on the next; a hard break (the consent) always starts a page */
   let fresh=true;const top0=()=>{start(false);fresh=true};
   const place=b=>{if(y+b.h>bottom&&!fresh){if(b.rows){const cap=Math.floor((bottom-y-16)/44)-1;if(cap>=3&&cap<b.rows.length){const t1=buildPdfTable(b.rows.slice(0,cap),b.cols);t1.draw(pg.cx,y);y+=t1.h;top0();const rest=b.rows.slice(cap);place(Object.assign(buildPdfTable(rest,b.cols),{rows:rest,cols:b.cols}));return}}

@@ -1,9 +1,9 @@
-/* ---------- m40 (owner, 2026-11-17): a plain lab employee (not supervisor, not reception) gets a cartable of his own work only: «برای من آمده», «نیمه‌تمام»,
+/* ---------- owner, 2026-11-17: a plain lab employee (not supervisor, not reception) gets a cartable of his own work only: «برای من آمده», «نیمه‌تمام»,
    «تمام‌کرده‌ام». No side menu, no lists of other orders, no search over the lab, no money. The server enforces the same limits. ---------- */
 
 const employeeCartableState={tile:'',done:null,days:30,busy:false,ver:''};
 const isPlainLabEmployee=()=>{try{const me=(typeof labWorkflow!=='undefined'&&labWorkflow&&labWorkflow.me)||null;return typeof currentRole!=='undefined'&&currentRole==='lab'&&!!me&&!!me.id&&me.id!=='shared'&&!me.sup&&!me.recep}catch(e){return false}};
-/* lab15 #2: «پذیرش کار تازه» adds the tile of the new works of the whole lab (they start them) */
+/* «پذیرش کار تازه» adds the tile of the new works of the whole lab (they start them) */
 const EMPLOYEE_CARTABLE_TILES={n_new:['کار تازه','دریافت و شروع کار','lapis'],m_new:['برای من آمده','هنوز شروع نکرده‌اید','lapis'],m_do:['نیمه‌تمام','شروع کرده‌اید و تمام نشده','accent'],m_done:['تمام‌کرده‌ام','','ok']};
 async function loadEmployeeFinishedWork(days){if(employeeCartableState.busy)return;employeeCartableState.busy=true;try{const j=await api('lab5',{op:'m40mine',days});employeeCartableState.done=j.items||[];employeeCartableState.days=days;employeeCartableState.err=''}catch(e){employeeCartableState.err=(e&&e.message)||'خطا';if(!employeeCartableState.done)employeeCartableState.done=[]}finally{employeeCartableState.busy=false;try{if(labOrSessionState.sec==='bench')renderLab()}catch(e){}}}
 function doneCard(x){const id=escapeTextOrEmpty(x.lid);let cross='';try{cross=x.teeth&&x.teeth.length?buildToothCrossHtml(x.teeth):''}catch(e){}

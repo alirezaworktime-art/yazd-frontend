@@ -1,5 +1,4 @@
-
-/* ---------- lf3: (1) tooth buttons ignore the phone's double-tap zoom, so two quick taps = pontic; (2) a page left open after a release shows
+/* ---------- (1) tooth buttons ignore the phone's double-tap zoom, so two quick taps = pontic; (2) a page left open after a release shows
    «نسخه‌ی تازه‌ی سایت آمده — تازه کنید» (the page's ETag is checked every minute and when the tab comes back) ---------- */
 const siteUpdateState={tag:null,shown:false,busy:false};
 async function checkForSiteUpdate(){if(siteUpdateState.shown||siteUpdateState.busy||!navigator.onLine)return;siteUpdateState.busy=true;

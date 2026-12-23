@@ -1,4 +1,4 @@
-/* ---------- lab4 (owner, 2026-10-28): lab cartable = 4 stage tabs (the prosthesis doctor picks the stage), «آماده و ارسال»,
+/* ---------- owner, 2026-10-28: lab cartable = 4 stage tabs (the prosthesis doctor picks the stage), «آماده و ارسال»,
    floating «+ کار جدید» (Hani sheet + stage, site patient or another clinic) and «جست‌وجو»; internal steps hidden ---------- */
 const LAB_STAGE_TABS=[['tryin','رزین پیچ‌شونده'],['rabt','رزین اباتمنت'],['deliv','کار نهایی'],['abut','اباتمنت']];
 const getLabOrderStage=x=>{const f=(x.data||{}).for;return f==='rabt'||f==='deliv'||f==='abut'?f:'tryin'};
@@ -6,7 +6,7 @@ const isLabOrderActive=x=>['new','recv','making','redo'].includes(x.st);
 const getLabStageLabel=k=>(LAB_STAGE_TABS.find(t=>t[0]===k)||[,''])[1];
 const convertDigitsToEnglish=v=>String(v||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 var newLabOrder=null;
-/* renderLabStageCard: base + lab5 (badges, «ویرایش») + lab7 (no «ویرایش» for plain staff) */
+/* the card of a stage, with badges and «ویرایش» (not for plain staff) */
 function renderLabStageCard(x){const d=x.data||{};let h=renderLabOrderCard(x);
   h=h.replace('<div class="meta">دندان‌ها:',`<div class="meta l4st">مرحله: <b>${esc(getLabStageLabel(getLabOrderStage(x)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div><div class="meta">دندان‌ها:`);
   h=h.replace('class="item labcard l2c','class="item labcard l4c l2c');const b=buildLabOrderBadgesHtml(x);if(b)h=h.replace('<div class="meta l4st">',`<div class="l5bds">${b}</div><div class="meta l4st">`);

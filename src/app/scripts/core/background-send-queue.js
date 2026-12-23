@@ -4,7 +4,7 @@ const sendingPlanIds=new Set();
 try{pendingSendJobs=JSON.parse(localStorage.getItem('implantOutbox')||'[]')||[]}catch(e){pendingSendJobs=[]}
 pendingSendJobs.forEach(o=>o.id&&o.kind!=='dep'&&sendingPlanIds.add(o.id));
 function saveOutbox(){try{localStorage.setItem('implantOutbox',JSON.stringify(pendingSendJobs))}catch(e){}}
-/* audit2 #5 (M2): a consultation deposit (kind 'dep', enqueueConsultationDeposit) waits in the same queue, behind its confirm, until the server records it.
+/* a consultation deposit (kind 'dep', enqueueConsultationDeposit) waits in the same queue, behind its confirm, until the server records it.
    A refused deposit stays on this bar (red, lasting) until the patient file is opened from it; the patient file keeps its own warning (buildDepositWarningHtml). */
 let failedDeposits=[];
 try{failedDeposits=JSON.parse(localStorage.getItem('implantDepErr')||'[]')||[]}catch(e){failedDeposits=[]}
@@ -17,9 +17,9 @@ function renderSendQueueBar(){const el=$('obBar'),M=pendingSendJobs.filter(o=>(o
   const w=n?`${formatNumber(n)} طرح درمان`+(nd?` و ${formatNumber(nd)} بیعانه`:''):`${formatNumber(nd)} بیعانه`;
   el.textContent=err?`ارسال ${w} انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${w} در پس‌زمینه…`}
 /* a server refusal of a deposit (closed cash day, …) is final: it is not retried; network errors are.
-   audit2 M2 review: only a known refusal is final; any other error (a temporary server error, …) is retried like the network, at most 20 times.
-   audit2 money R3 (#9): a deposit job queued by an older page (no rcvAt) is sent with the time it was queued (o.at) as the time of receipt;
-   audit2 money R3-B (round 3): with the device clock at send time (sentAt), so the server corrects rcvAt by the device clock's difference */
+   Only a known refusal is final; any other error (a temporary server error, …) is retried like the network, at most 20 times.
+   a deposit job queued by an older page (no rcvAt) is sent with the time it was queued (o.at) as the time of receipt;
+   with the device clock at send time (sentAt), so the server corrects rcvAt by the device clock's difference */
 const isTemporarySendError=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|aborted|هنوز در حال انجام است)/.test(String(m||''));
 const isFinalDepositError=(m,n)=>!isTemporarySendError(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|دوره‌ی بسته|این کار با|اجازه|دسترسی/.test(String(m||'')));
 function addFailedDeposit(x){failedDeposits=failedDeposits.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(failedDeposits))}catch(e){}}

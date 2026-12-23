@@ -1,4 +1,4 @@
-/* A14: every field has a name for screen readers; scroll boxes can be reached with the keyboard */
+/* every field has a name for screen readers; scroll boxes can be reached with the keyboard */
 function addMissingFieldLabels(root){try{(root||document).querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(e=>{
     if(e.id&&document.querySelector(`label[for="${CSS.escape(e.id)}"]`))return;if(e.closest('label'))return;
     let n=e.getAttribute('placeholder')||e.getAttribute('title')||'';
@@ -11,7 +11,7 @@ function addMissingFieldLabels(root){try{(root||document).querySelectorAll('inpu
   (root||document).querySelectorAll('[data-pick][tabindex="-1"]').forEach(e=>{if(e.closest('button')&&e.closest('button')!==e)e.removeAttribute('tabindex')});
   (root||document).querySelectorAll('button [tabindex]:not([data-pick]),button [role=button]:not([data-pick])').forEach(e=>{e.removeAttribute('tabindex');if(e.getAttribute('role')==='button')e.removeAttribute('role');e.setAttribute('aria-hidden','true')})}catch(err){}}
 
-/* A2 / A4 / A5 / A18 / A19 / A20: one quiet pass over the text that is shown
+/* one quiet pass over the text that is shown
    «·» next to Persian digits looks like a zero → «،»; raw amounts get separators; Gregorian dates become Jalali;
    «… دقیقه گذشته» above 90 minutes becomes hours / days; one spelling for آنکاوری / امتحان رزین / جست‌وجو; negative numbers read −۴ */
 const WORDING_FIXES=[[/انکاوری/g,'آنکاوری'],[/آآنکاوری/g,'آنکاوری'],[/تست رزین/g,'امتحان رزین'],[/جستجو/g,'جست‌وجو']];
@@ -33,7 +33,7 @@ function fixChangedTextNodes(){textFixFrame=0;const Q=[...changedTextNodes];chan
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){changedTextNodes.add(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)changedTextNodes.add(n)})}if(changedTextNodes.size&&!textFixFrame)textFixFrame=requestAnimationFrame(fixChangedTextNodes)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 document.addEventListener('DOMContentLoaded',()=>{fixDisplayedText(document.body);addMissingFieldLabels(document)});
 
-/* ttl1: a field with a suggestion list (doctor, city, service…) shows the whole list again when tapped: the current value
+/* a field with a suggestion list (doctor, city, service…) shows the whole list again when tapped: the current value
    moves to the placeholder while the field is focused and comes back if nothing new is typed or picked */
 document.addEventListener('focusin',e=>{const i=e.target;if(!i||i.tagName!=='INPUT'||!i.getAttribute('list')||!i.value||i.readOnly||i.disabled)return;
   i.dataset.dlPrev=i.value;i.dataset.dlPh=i.getAttribute('placeholder')||'';i.setAttribute('placeholder',i.value);i.value=''});

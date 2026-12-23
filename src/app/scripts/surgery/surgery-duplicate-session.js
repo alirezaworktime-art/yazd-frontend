@@ -1,4 +1,4 @@
-/* ---------- td1 (owner, 2026-12-14): a surgery session recorded twice by mistake.
+/* ---------- owner, 2026-12-14: a surgery session recorded twice by mistake.
    (1) surgery day: the server refuses a second session like the last one on the same day (same implant teeth) until it is confirmed here;
    (2) patient file, manager: «حذف جلسه‌ی تکراری» removes the last session with a reason — fixtures back to the store, follow-ups and the surgery
        amount as before that session; payments are not touched. ---------- */

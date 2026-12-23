@@ -1,4 +1,4 @@
-/* ---------- m44b (owner, 2026-11-17): paper files — a tooth marked «فیل اولیه» can also carry the implant that was placed after it: the second fixture
+/* ---------- owner, 2026-11-17: paper files — a tooth marked «فیل اولیه» can also carry the implant that was placed after it: the second fixture
    is its own row of «پایه ایمپلنت» (same date and doctor, same tooth) with its own brand, size and tariff. In the tooth window, with «فیل اولیه»,
    «بله، فیکسچر دوم کاشته شد» makes that row and opens the window for the second fixture. Both fixtures leave the store (the server already
    counts a tooth that is in two rows twice). ---------- */

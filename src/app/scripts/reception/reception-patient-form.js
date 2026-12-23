@@ -25,7 +25,7 @@ async function submitReceptionForm(t){if(isManagerRole()&&editedPatientId)return
   {
   const m = $('rcMsg'), ph = toEnglishDigits(($('rc_phone') || {}).value || '').replace(/\D/g, ''), np = $('rc_nophone') && $('rc_nophone').checked;
   if (!np && !MOBILE_NUMBER_PATTERN.test(ph)) { m.className = 'msg err'; m.textContent = 'شماره موبایل بیمار را وارد کنید (۰۹ و ۹ رقم)؛ اگر موبایل ندارد، «موبایل ندارد» را بزنید.'; try { $('rc_phone').focus() } catch (e) { } return }
-  /* rcp1 (owner 2026-12-10): a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes */
+  /* owner 2026-12-10: a national id or mobile already on another file asks «ادامه / انصراف / پرونده‌ی قبلی»; the server refuses it without that yes */
   t._rcpDup = 0; if (!reopenedPatientId && !previousFileId) { if (t.disabled) return; t.disabled = true; let h; try { h = await checkReceptionDuplicatePatient() } finally { t.disabled = false } if (h) { const a = await askReceptionDuplicateChoice(h, !editedPatientId); if (a === 'old') { await useExistingReceptionPatient(h); return } if (!a) return; t._rcpDup = 1 } } }
   try{if(t&&!t._uxOk){const nm=($('rc_name')&&$('rc_name').value||'').trim(),ph=toEnglishDigits(($('rc_phone')&&$('rc_phone').value)||'').replace(/[\s\-()]/g,'');
   if(!nm&&!ph){const ok=await confirmDialog('نام و شماره‌ی موبایل خالی است. بیمار بدون نام و بدون شماره به کارتابل پزشک فرستاده شود؟','ارسال بدون نام',false,'بیمار بدون نام');if(!ok){$('rc_name').focus();return}}
@@ -40,6 +40,6 @@ async function submitReceptionForm(t){if(isManagerRole()&&editedPatientId)return
     m.className='msg ok';m.textContent=editedPatientId?'تغییرات ذخیره شد.':`${p.name||'بیمار بدون نام'} به کارتابل پزشک رفت.`;toast(m.textContent);m.textContent='';resetReceptionForm();showSavedAndClose('rcSheet');receptionTab='ex';renderRecepBar();pollQueue(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
-/* A3: an empty admission or a wrong-looking mobile number asks first (both stay optional — owner rule pa7) */
+/* an empty admission or a wrong-looking mobile number asks first (both stay optional — owner rule) */
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='rc_phone')return;const ph=toEnglishDigits(t.value||'').replace(/[\s\-()]/g,'');let m=$('ux2PhW');if(!m){m=document.createElement('small');m.id='ux2PhW';m.className='ux2w';t.insertAdjacentElement('afterend',m)}
   m.textContent=ph&&ph.length>=2&&!/^(\+98|0098|98)?0?9\d{0,9}$/.test(ph)?'شماره‌ی موبایل باید با ۰۹ شروع شود.':ph.length>11&&/^09/.test(ph)?'شماره‌ی موبایل بیشتر از ۱۱ رقم است.':'';t.setAttribute('aria-invalid',m.textContent?'true':'false')});

@@ -1,9 +1,9 @@
-/* ---- 3. reception: each section has its own week / month calendar ---- */
+/* ---- reception: each section has its own week / month calendar ---- */
 var tileCalendarViews=(()=>{try{return JSON.parse(localStorage.getItem('implantFx2Cv')||'{}')}catch(e){return {}}})(),tileAppointmentsCache={};
-const TILE_CALENDAR_SOURCES={plan:{ap:a=>a.kind==='visit'||getAppointmentKindGroup(a.kind)==='ot',tk:[]},fol:{ap:()=>false,tk:['fol1','fol4','fol3','numb','week','pweek']},surg:{ap:a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind),tk:['book']},sdone:{ap:a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)&&a.st==='done',tk:[]},chk:{ap:a=>getAppointmentKindGroup(a.kind)==='ck',tk:['suture']},unc:{ap:a=>a.kind==='uncover',tk:['uncover','recall']},pros:{ap:a=>getAppointmentKindGroup(a.kind)==='pr',tk:['labready','impr','pcall','pfail','repair']},/* cv3: */bkd:{ap:()=>true,tk:[]}};
+const TILE_CALENDAR_SOURCES={plan:{ap:a=>a.kind==='visit'||getAppointmentKindGroup(a.kind)==='ot',tk:[]},fol:{ap:()=>false,tk:['fol1','fol4','fol3','numb','week','pweek']},surg:{ap:a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind),tk:['book']},sdone:{ap:a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)&&a.st==='done',tk:[]},chk:{ap:a=>getAppointmentKindGroup(a.kind)==='ck',tk:['suture']},unc:{ap:a=>a.kind==='uncover',tk:['uncover','recall']},pros:{ap:a=>getAppointmentKindGroup(a.kind)==='pr',tk:['labready','impr','pcall','pfail','repair']},bkd:{ap:()=>true,tk:[]}};
 const getCalendarViewRange=(m,anc)=>m==='month'?getJalaliMonthBounds(anc):[weekStart(anc),addDays(weekStart(anc),6)];
 async function loadAppointmentsCached(from,to){const k=from+'|'+to,c=tileAppointmentsCache[k];if(c&&Date.now()-c.t<30000)return c.items;try{const j=await api('apptList',{from,to});tileAppointmentsCache={[k]:{t:Date.now(),items:j.items||[]}};return j.items||[]}catch(e){return c?c.items:[]}}
-/* cv2: */function buildCalendarDayPanelHtml(st,m,from,to,A,T){const s=st.sel;if(!s||s<from||s>to)return '';
+function buildCalendarDayPanelHtml(st,m,from,to,A,T){const s=st.sel;if(!s||s<from||s>to)return '';
   const L=A.filter(a=>a.day===s).sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:1),K=T.filter(t=>t.due===s);
   const stl=a=>a.st==='done'?'<span class="cv2s dn">انجام شد</span>':a.st==='noshow'?'<span class="cv2s ns">نیامد</span>':'<span class="cv2s">در انتظار</span>';
   const nm=(id,n)=>id?`<button type="button" class="nm" data-file="${esc(id)}" data-fname="${esc(n||'')}">${esc(n||'—')}</button>`:`<b>${esc(n||'—')}</b>`;
@@ -22,12 +22,12 @@ async function renderTileCalendar(){const host=$('rAll'),box=$('fx2Cal');if(!box
   let grid='';if(m==='week'){const D=[];for(let i=0;i<7;i++)D.push(addDays(from,i));grid=`<div class="fx2g wk">${D.map(d=>day(d,0)).join('')}</div>`}
   else{const s0=weekStart(from),D=[];for(let d=s0;d<=to||D.length%7;d=addDays(d,1))D.push(d);grid=`<div class="fx2wh">${['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].map(x=>`<span>${x}</span>`).join('')}</div><div class="fx2g mo">${D.map(d=>day(d,3)).join('')}</div>`}
   box.innerHTML=`<div class="fx2nav"><button class="btn sm ghost" type="button" data-fx2nav="-1" aria-label="قبلی">‹ قبلی</button><b>${esc(title)}</b><button class="btn sm ghost" type="button" data-fx2nav="1" aria-label="بعدی">بعدی ›</button><button class="btn sm ghost" type="button" data-fx2nav="0">امروز</button><small>${formatNumber(A.length)} نوبت${T.length?' · '+formatNumber(T.length)+' کار':''}</small></div>${grid}${buildCalendarDayPanelHtml(st,m,from,to,A,T)}${def.tk.length&&to>addDays(td,60)?'<p class="note">کارهای بیشتر از ۶۰ روز بعد اینجا نمی‌آیند.</p>':''}`}
-/* renderTileCalendarHeader — layers: archive/fx2 base + ui/ux6 (updateStaffTileActions, also when there is no head) */
+/* the header of the tile calendar; it also updates the staff tile actions (updateStaffTileActions), when there is no head too */
 function renderTileCalendarHeader(){const host=$('rAll');document.body.removeAttribute('data-fx2cal');const old=$('fx2Cal');if(old)old.remove();
   const h=currentRole==='staff'&&host&&TILE_CALENDAR_SOURCES[activeTile]?host.querySelector('.tilehd'):null;
   if(h){const m=(tileCalendarViews[activeTile]||{}).m||'list',a=h.querySelector('.acts');
   if(a&&!a.querySelector('.fx2cv'))a.insertAdjacentHTML('afterbegin',`<span class="seg fx2cv" role="group" aria-label="نمایش">${[['list','فهرست'],['week','هفته'],['month','ماه']].map(([k,l])=>`<button type="button" data-fx2cv="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</span>`);
-  /* cv1: */if(a)a.querySelectorAll('[data-fx2cv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fx2cv===m)));
+  if(a)a.querySelectorAll('[data-fx2cv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fx2cv===m)));
   if(m!=='list'){document.body.dataset.fx2cal='1';const c=document.createElement('div');c.id='fx2Cal';c.className='fx2cal';c.innerHTML='<div class="empty">در حال بارگذاری تقویم…</div>';h.after(c);renderTileCalendar()}}
   try{updateStaffTileActions()}catch(e){}}
 function setTileCalendarView(o){tileCalendarViews[activeTile]=Object.assign({},tileCalendarViews[activeTile]||{},o);try{localStorage.setItem('implantFx2Cv',JSON.stringify(tileCalendarViews))}catch(e){}renderTileCalendarHeader()}

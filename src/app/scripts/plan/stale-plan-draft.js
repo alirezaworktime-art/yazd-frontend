@@ -1,10 +1,9 @@
-/* ---------- fix6b: money consistency, versioned saves, surgery difference choice, inventory ↔ surgery catalog ---------- */
+/* ---------- money consistency, versioned saves, surgery difference choice, inventory ↔ surgery catalog ---------- */
 const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',STALE_DRAFT_KEY_PREFIX='implantStale:';
-/* A9: the cash note says what the typed amount means (in cashNoteRender) */
-/* A4: the version the form was opened with travels with every save / confirm */
+/* the version the form was opened with travels with every save / confirm */
 function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(STALE_DRAFT_KEY_PREFIX+rec.id,JSON.stringify({role:currentRole,at:Date.now(),d}));deletePlanDraft(rec.id);
-  if(ob){try{if(paymentSheet&&paymentSheet.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;paymentSheet=null}}catch(e){}const n=pendingSendJobs.length;/* audit2 M2 review: a dropped deposit stays as the lasting red bar until the kept plan is confirmed again (which queues it again) */
+  if(ob){try{if(paymentSheet&&paymentSheet.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;paymentSheet=null}}catch(e){}const n=pendingSendJobs.length;/* a dropped deposit stays as the lasting red bar until the kept plan is confirmed again (which queues it again) */
     pendingSendJobs.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{addFailedDeposit({id:o.id,name:o.name,amt:parseNumber(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||currentRole,at:Date.now()})}catch(e){}});
     pendingSendJobs=pendingSendJobs.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(pendingSendJobs.length!==n){saveOutbox();try{sendingPlanIds.delete(rec.id)}catch(e){}try{renderSendQueueBar()}catch(e){}}}}catch(e){}}
 function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(STALE_DRAFT_KEY_PREFIX+id)||'null');return x&&x.role===currentRole&&x.d?x:null}catch(e){return null}}

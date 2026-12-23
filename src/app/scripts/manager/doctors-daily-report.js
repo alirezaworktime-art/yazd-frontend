@@ -1,4 +1,4 @@
-/* ---------- m35 (owner, 2026-11-16): manager «گزارش پزشکان» (daily sheet like the clinic's Excel, work in detail, per doctor with the amount to pay),
+/* ---------- owner, 2026-11-16: manager «گزارش پزشکان» (daily sheet like the clinic's Excel, work in detail, per doctor with the amount to pay),
    drug tracking code at discharge, per-level paper-file tariffs. ---------- */
 const doctorsReport = { pk: 't', per: null, tab: 'day', doc: '', d: null, seq: 0, map: null };
 const DAILY_REPORT_SERVICE_ORDER = ['GBR 1', 'GBR 2', 'GBR ستاره‌دار', 'اصلاحیه', 'آلوئولوپلاستی', 'آنکاوری', 'بستن هیلینگ', 'پوینتیک', 'تحویل پایه', 'چسب مجدد', 'خرید ژل', 'سدیشن 1', 'سینوس باز 1', 'سینوس بسته', 'کشیدن بخیه', 'متفرقه', 'معاینه', 'نسج سخت 1', 'هزینه جراحی ایتالیایی', 'هزینه جراحی کره ای', 'هزینه هلینگ', 'قالبگیری پایه', 'قالبگیری پوینتیک', 'نسج سخت 2', 'امتحان رزین', 'وضعیت بخیه', 'دندان عقل', 'دندان نهفته', 'ممبران'];

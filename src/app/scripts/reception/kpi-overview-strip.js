@@ -8,7 +8,6 @@ function renderKpi(){const el=currentRole==='staff'?$('kpiStripR'):$('kpiStrip')
   else if(currentRole==='surgery'){K.push(['امروز در جراحی',queueItems.filter(x=>x.queue==='surgery').length,'warn']);if(HAS_SERVER)K.push(['نوبت جراحی امروز',queueAppointments.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)).length]);if(HAS_SERVER)K.push(['چکاپ و انکاوری امروز',queueAppointments.filter(a=>CHECKUP_APPOINTMENT_KINDS.includes(a.kind)||a.kind==='uncover').length])}
   el.hidden=!K.length;el.innerHTML=K.map(([l,n,c])=>`<div class="kpi mini${c&&n?' '+c:''}"><b>${formatNumber(n)}</b><span>${l}</span></div>`).join('')}
 
-/* (3) */
 function renderDoctorPlanCounts() { const L = $('list'); let b = $('m52Cnt'); if (!L || currentRole !== 'doctor' || !listLoaded) { if (b) b.remove(); return }
   const day = at => { const t = Date.parse(at); return isNaN(t) ? '' : new Date(t + 3.5 * 36e5).toISOString().slice(0, 10) }, td = getTehranDayIso(), jm = formatJalaliDay(td).slice(0, 7);
   const P = archiveFiles.filter(d => !d.arc && d.consultAt); let n1 = 0, n2 = 0; P.forEach(d => { const x = day(d.consultAt); if (x === td) n1++; if (x && formatJalaliDay(x).slice(0, 7) === jm) n2++ });

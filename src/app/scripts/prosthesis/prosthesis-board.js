@@ -1,6 +1,5 @@
 /* ---------- prosthesis board ---------- */
 const prosthesisBoardState={items:[],f:'all',loaded:false,t:0,m:(()=>{try{return localStorage.getItem('implantPrMode')||'b'}catch(e){return 'b'}})()};
-/* buildProsthesisBoardCardHtml, prosCard, renderPros: one definition each in pros2-prosthesis-workflow-v2-work.js (the base versions here were always replaced) */
 async function loadPros(){try{const j=await api('prosList');prosthesisBoardState.items=j.items||[];prosthesisBoardState.loaded=true;$('prLive').classList.remove('off');renderPros()}catch(e){$('prLive').classList.add('off');if(!prosthesisBoardState.loaded)$('prList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 const NEXT_PROSTHESIS_STAGE={heal:'impr',deliv:'done',tmpd:'impr',tmpx:'heal'};
 const NEXT_LBL={heal:'آنکاوری انجام شد؛ آماده‌ی قالب‌گیری',tryin:'تست رزین انجام شد؛ دستور کار بعدی',rabt:'تست رزین اباتمنت انجام شد؛ دستور کار روکش نهایی',deliv:'روکش نهایی تحویل بیمار شد',tmpd:'آنکاوری / ترمیم تمام شد؛ آماده‌ی قالب‌گیری',tmpx:'موقت فوری تحویل شد؛ دوره‌ی جوش خوردن'};

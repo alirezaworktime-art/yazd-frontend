@@ -1,4 +1,4 @@
-/* ---------- pl11: owner 2026-11-05 — reception «فقط ایمپلنت» / «فقط اوردنچر» beside «فقط پروتز»; «تعیین تکلیف مالی» by part (surgery / prosthesis / both) ---------- */
+/* ---------- owner 2026-11-05 — reception «فقط ایمپلنت» / «فقط اوردنچر» beside «فقط پروتز»; «تعیین تکلیف مالی» by part (surgery / prosthesis / both) ---------- */
 __onReady(()=>{(function () { const p = $('rc_ponly'), lb = p && p.closest('label'); if (!lb || $('rc_ionly')) return;
   lb.insertAdjacentHTML('afterend', '<label class="chk full rcponly"><input type="checkbox" id="rc_ionly"> فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود</label><label class="chk full rcponly"><input type="checkbox" id="rc_oonly"> فقط اوردنچر</label>') })();});
 const SINGLE_TREATMENT_CHECKBOX_IDS = ['rc_ponly', 'rc_ionly', 'rc_oonly'];
@@ -11,7 +11,6 @@ const markPlanImplantOnly = r => { if (!r || !r.h) return; const on = !!r.h.iOnl
 let implantOnlyCalcActive = false;
 function dropProsthesisOfImplantOnlyPlan(r, x, o) { try { if ((r && r.s && r.s._io) || implantOnlyCalcActive) { o.pros = 0; if (x && x.pros) o.flat = 0 } } catch (e) { } }
 
-/* (surgActual: the implantOnlyCalcActive flag around the base is merged into surgery/surgery-day.js) */
 /* tag + «فقط اوردنچر» layout in the plan form */
 let hiddenPlanSectionsShown = false;
 function markSurgeryOrProsthesisOnlyForm() { if (!planForm || !planForm.h) return; markPlanImplantOnly(planForm); const io = !!planForm.h.iOnly, oo = !!planForm.h.oOnly, sn = $('staffNote'); let t = $('pl11Tag');

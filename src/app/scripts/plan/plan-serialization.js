@@ -30,7 +30,7 @@ function restorePlanSections(d){const S=storedSelections(d);
   restoreGbrTotals(S,d);
   return S}
 
-/* toDoc layers: base + fx3 (price quote) + fix6b (version _v, surgery difference sgDiff) + q7 (archived plans «طرح‌های دیگر» in alts) */
+/* the plan as stored: price quote, the version (_v), the surgery difference (sgDiff) and the archived plans «طرح‌های دیگر» (alts) */
 function toDoc(r){const o={h:{...r.h},med:normalizeMedicalHistory(r.med),s:serializePlanSections(r.s),s2:r.alt.mode==='full'&&r.sx&&r.sx[0]?serializePlanSections(r.sx[0]):null,sx:r.alt.mode==='full'&&r.sx?r.sx.map(serializePlanSections):[],alt:{...r.alt},brand:r.brand,pay:{...r.pay},status:r.status==='new'?'draft':r.status};
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});
   if(r&&r.quote)o.quote=r.quote;
@@ -51,12 +51,12 @@ function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h|
   if(d&&typeof d._v==='string')r._v=d._v;
   return r}
 const BRAND_SEC=['imp','ovd'];
-/* td2 #3: a plan view needs a brand choice when more than one brand is offered for it (All on X: Italian only, or Italian / Korean with «کره‌ای هم مجاز») */
+/* a plan view needs a brand choice when more than one brand is offered for it (All on X: Italian only, or Italian / Korean with «کره‌ای هم مجاز») */
 const needBrand=r=>[getPlanView(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>getPlanView(r,i+2)):[]).some(p=>brandsFor(p).length>1&&(BRAND_SEC.some(id=>isSectionUsed(p,PLAN_SECTION_BY_ID[id]))||hasAllOnX(p)));
-/* td2 #3: a brand the plan no longer offers (e.g. «ایرانی» kept on an All on X plan) is never used: the cheapest offered brand instead */
+/* a brand the plan no longer offers (e.g. «ایرانی» kept on an All on X plan) is never used: the cheapest offered brand instead */
 const getEffectiveBrand=r=>{const B=brandsFor(r);if(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand))return r.brand;const T0=calcPlanTotals(r);return B.reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,B[0].k)};
-const planTotal=r=>{const T0=calcPlanTotals(getPlanView(r,1)),S=T0.surg[getEffectiveBrand(getPlanView(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,cashDiscBase(getPlanView(r,1),S))}catch(e){}return g-d};/* cl15 #9: the cash discount of the surgery part only */
-/* layers: base + fix6b (the version the server returns travels with the form and its queue item) */
+const planTotal=r=>{const T0=calcPlanTotals(getPlanView(r,1)),S=T0.surg[getEffectiveBrand(getPlanView(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,cashDiscBase(getPlanView(r,1),S))}catch(e){}return g-d};
+/* the version the server returns travels with the form and its queue item */
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
   const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});
   r.id=j.id;planFormDirty=false;deletePlanDraft(r.id);const q=queueItems.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}

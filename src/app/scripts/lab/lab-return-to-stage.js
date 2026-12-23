@@ -1,7 +1,6 @@
-
-/* ---------- lb1 (owner, 2026-12-08): «برگشت به مراحل قبلی» on every order card in the making (reception and the lab supervisor): choose any stage of the path
+/* ---------- owner, 2026-12-08: «برگشت به مراحل قبلی» on every order card in the making (reception and the lab supervisor): choose any stage of the path
    — an earlier one (it and the stages after it wait again) or a later one (the stages between become «رد شد») — and the employee who gets it; reason optional.
-   Server: labStep op 'goto' (yazd-backend lab/184). ---------- */
+    ---------- */
 const listCurrentLabSteps = (S, pt) => S.filter(s => (s.part || '') === pt && !isFinalShippingStep(s) && (s.st === 'acc' || (s.st === 'pend' && isLabStepAvailable(S, s))));
 function canReturnLabStage(x) { if (!x || x.st !== 'making' || (x.data || {}).del || !isLabReceptionOrSupervisor()) return false; const S = x.steps || [];
   return S.some(s => !isFinalShippingStep(s) && !listCurrentLabSteps(S, s.part || '').includes(s)) }

@@ -1,14 +1,14 @@
-/* ---------- m50b (owner, 2026-11-18):
+/* ---------- owner, 2026-11-18:
    (1) reception «تعیین تکلیف مالی»: the patient may change the way of payment there — «نقدی کامل با ۵٪ تخفیف» or back to «طبق طرح مشاور».
        The plan total, the two parts and the terms are stored again (server action m50PayMode); the consultant's terms are kept (pay.m50o) so that they can come back;
-   (2) surgery day: «پزشک کلینیک» is in the list of assistant doctors (page anchor in ASSTS); the server already counts it without a doctor share;
-   (3) plan form: «ارجاع به پزشک دیگر» with the name of the doctor typed (h.rdoc, h.rdocN) in the card of m48a; banner in the form and in the patient file;
+   (2) surgery day: «پزشک کلینیک» is in the list of assistant doctors (page anchor in listAssistantDoctors); the server already counts it without a doctor share;
+   (3) plan form: «ارجاع به پزشک دیگر» with the name of the doctor typed (h.rdoc, h.rdocN) in the card of the general-dentist visit; banner in the form and in the patient file;
        reception gets the same kind of task as for the general-dentist visit (server). ---------- */
 const CASH_DISCOUNT_PAY_FIELDS = ['cs', 'cp', 'cash', 'n1', 'n3', 'disc', 'opt', 'mode'];
 const buildFullCashPayment = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(parseNumber(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
 const copyPlanWithPayment = (r, pay) => Object.assign({}, r, { pay });
 const calcPlanPartTotals = r => { const T = calcPlanTotals(getPlanView(r, 1)), b = getEffectiveBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
-/* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then m52 «نقد جراحی با تخفیف»). The same rule as the server:
+/* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then «نقد جراحی با تخفیف»). The same rule as the server:
    any surgery session, except — on a paper file with a new confirmed plan (data.fx4c) — the paper course's sessions (s.arc). null = not known yet. */
 function patientHasSurgery(id) { const j = fetchedPlansById[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
 const CASH_DISCOUNT_AFTER_SURGERY_NOTE = 'بعد از روز جراحی تخفیف نقدی فقط روی پارت جراحی است.';

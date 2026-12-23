@@ -1,4 +1,4 @@
-/* ---------- mgr2: management reports (manager only; counts and sums, no patient names) ---------- */
+/* ---------- management reports (manager only; counts and sums, no patient names) ---------- */
 const managementReport={rep:'funnel',per:null,pk:'m',f:{},p:{},res:null,docs:[],chart:null};
 const REPORT_GROUPS=[
  ['بیمار و فروش',[['funnel','مسیر بیماران (قیف تبدیل)','r',['doc','brand']],['conv','نرخ تأیید طرح به تفکیک','r',['doc','brand'],['g']],['lost','دلیل تأیید نکردن و بازگشت بیماران','r',['doc','brand']],['times','زمان بین مراحل درمان','r',['doc','brand']],['monthly','روند ماهانه‌ی کلینیک','r',['doc','brand']],['svc','خدمات طرح‌های تأییدشده','r',['doc','brand']]]],
@@ -20,8 +20,8 @@ const isReportsPageOpen=()=>currentRole==='manager'&&activeTile==='mrep';
 const calcPercent=(a,b)=>b?Math.round(a/b*1000)/10:null;
 const formatReportNumber=v=>v===null||v===undefined||v===''?'—':toPersianDigits(String(v));
 const formatMinutesAsClock=m=>m===null||m===undefined?'—':toPersianDigits(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
-/* toggleReportsPage layers: base + ux6 (manager «داشبورد و گزارش‌ها» in one tile: with UX6.mr on, TILE is 'mrep' while this runs and is restored
-   afterwards even on an error; then the «داشبورد / گزارش‌های مدیریتی» buttons, also when the dashboard is hidden) */
+/* the manager's «داشبورد و گزارش‌ها» is one tile: with expandedSectionState.mr on, activeTile is 'mrep' while this runs and is restored
+   afterwards even on an error; then the «داشبورد / گزارش‌های مدیریتی» buttons, also when the dashboard is hidden */
 function toggleReportsPage(){let sw=false,t0;if(currentRole==='manager'&&activeTile==='dash'&&expandedSectionState.mr){t0=activeTile;activeTile='mrep';sw=true}
   try{const v=$('viewDash');if(v&&!v.hidden){const on=isReportsPageOpen();let B=$('mrBody');if(!B){B=document.createElement('div');B.id='mrBody';B.hidden=true;$('dBody').after(B)}
   $('dPer').hidden=on;$('dBody').hidden=on;$('dAt').hidden=on;B.hidden=!on;const h=v.querySelector('.dhead h2');if(h)h.textContent=on?'گزارش‌های مدیریتی':'داشبورد مدیریت';if(on)renderManagementReports()}}

@@ -1,4 +1,4 @@
-/* ---------- 3) the full plan, read only ---------- */
+/* ---------- the full plan, read only ---------- */
 let planPreviewSeq=0;
 async function openPlanPreview(id,name){const tok=++planPreviewSeq;const s=createSheet('rcpPlSheet',`<h3>طرح درمان · ${esc(name||'')}</h3><p class="note">فقط برای دیدن؛ تغییر طرح با پزشک و مشاور است. برای بزرگ‌تر دیدن روی صفحه بزنید.</p><div class="rcppl" id="rcpPlBody"><div class="empty">در حال آماده کردن طرح…</div></div>
   <div class="btns"><button class="btn ghost" type="button" id="rcpPlClose" style="flex:1">بستن</button></div>`);s.classList.add('wide');s.hidden=false;

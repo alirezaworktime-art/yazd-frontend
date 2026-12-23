@@ -1,5 +1,5 @@
-/* ---------- q5: «سرجیکال گاید» at the end of the treatment-plan form (doctor / consultant): jaw (none / upper / lower / both) + optional teeth + note, kept in F.h.sgd.
-   The consultant's guide box (pk1) is pre-filled with the doctor's jaw choice; reception sees it in the patient file and the surgeon on the surgery-day page. ---------- */
+/* ---------- «سرجیکال گاید» at the end of the treatment-plan form (doctor / consultant): jaw (none / upper / lower / both) + optional teeth + note, kept in planForm.h.sgd.
+   The consultant's guide box is pre-filled with the doctor's jaw choice; reception sees it in the patient file and the surgeon on the surgery-day page. ---------- */
 const PLAN_GUIDE_JAW_NAMES={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 function getSurgicalGuideData(){if(!planForm.h.sgd||typeof planForm.h.sgd!=='object')planForm.h.sgd={j:'',t:[],note:''};const g=planForm.h.sgd;if(!Array.isArray(g.t))g.t=[];return g}
 function surgicalGuideText(h){const g=h&&h.sgd;if(!g||!PLAN_GUIDE_JAW_NAMES[g.j])return '';return PLAN_GUIDE_JAW_NAMES[g.j]+(g.t&&g.t.length?' · دندان‌ها: '+g.t.join('، '):'')+(g.note?' · '+g.note:'')}
@@ -18,7 +18,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   else{const k=t.dataset.q5t;const i=g.t.indexOf(k);if(i>=0)g.t.splice(i,1);else g.t.push(k)}
   markPlanChanged();mountSurgicalGuideCard();try{recalcPlanForm()}catch(x){}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&planForm&&planForm.h){getSurgicalGuideData().note=e.target.value.slice(0,200);markPlanChanged();const s=document.querySelector('#q5Card .q5sum');if(s)s.innerHTML=surgicalGuideText(planForm.h)?'<b class="q5kv">'+esc(surgicalGuideText(planForm.h))+'</b>':''}});});
-/* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 
 /* patient file head + surgery-day meta */
 function addSurgicalGuideRow(){const h=fromDoc(currentPatientFile.id,currentPatientFile.j.data||{}).h,t=surgicalGuideText(h),kv=document.querySelector('#pfBody .pf-head .kv');if(t&&kv&&!kv.querySelector('[data-q5]'))kv.insertAdjacentHTML('beforeend',`<span data-q5="1">سرجیکال گاید</span><span class="q5kv">${esc(t)}</span>`)}

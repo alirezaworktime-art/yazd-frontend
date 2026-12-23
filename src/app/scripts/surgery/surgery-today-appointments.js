@@ -1,4 +1,3 @@
-/* (the refresh after a printed prescription is merged into openPrescriptionSheet in reception/p5-online-intake-post-op.js) */
 /* surgery role («پزشک»): today's checkups and uncoverings, recorded with the doctor who did them */
 function renderSurgeryTodayAppointments(){const el=$('qAppt');if(!el||currentRole!=='surgery')return;
   const A=queueAppointments.filter(a=>a.day===getTehranDayIso()&&a.st==='set').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);
@@ -7,7 +6,7 @@ function renderSurgeryTodayAppointments(){const el=$('qAppt');if(!el||currentRol
   const blk=(tile,ttl,L,sg,emp)=>`<div data-tile="${tile}"><div class="qhead"><h2>${ttl}</h2></div><div class="list">${L.length?L.map(a=>card(a,sg)).join(''):`<div class="empty">${emp}</div>`}</div></div>`;
   el.innerHTML=blk('surg','نوبت‌های جراحی امروز',A.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)),true,'امروز نوبت جراحی ثبت نشده.')+blk('chk','ویزیت و کشیدن بخیه',A.filter(a=>CHECKUP_APPOINTMENT_KINDS.includes(a.kind)),false,'امروز بیماری برای چکاپ یا بخیه ارجاع نشده.')+blk('unc','انکاوری',A.filter(a=>a.kind==='uncover'),false,'امروز بیماری برای انکاوری ارجاع نشده.')}
 let visitDoctorPick=null;
-/* openVisitDoctorPicker — layers: archive/ui base + surgery/q6 (uncover / visit: the patient's radiographs and photos above the message) */
+/* uncover / visit: the patient's radiographs and photos are above the message */
 function openVisitDoctorPicker(aid,name){visitDoctorPick={aid};const docs=[getDefaultSurgeon(),...listAssistantDoctors()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=createSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;

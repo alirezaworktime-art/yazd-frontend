@@ -23,7 +23,7 @@ function describePlanSection(S,x){const s=S[x.id];if(!s)return '';const p=[];con
   let t=p.join(' — ');
   /* GBR units per tooth */
   try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && parseNumber((s.icnt || {})['gn:' + k]) > 1).map(k => toothTxt([k]) + ': ' + formatNumber(parseNumber(s.icnt['gn:' + k])) + ' عدد'); if (L.length) t += (t ? ' — ' : '') + 'تعداد GBR: ' + L.join('، ') } } catch (e) { }
-  try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && parseNumber((s.icnt || {})['gs:' + k]) > 0).map(k => toothTxt([k]) + ': ' + formatNumber(parseNumber(s.icnt['gs:' + k]))); if (L.length) t += (t ? ' — ' : '') + '★ GBR ستاره‌دار (سهم جراح): ' + L.join('، ') } } catch (e) { } /* td1 */
+  try { if (x && x.id === 'gbr') { const s = S[x.id] || {}; const L = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k) && parseNumber((s.icnt || {})['gs:' + k]) > 0).map(k => toothTxt([k]) + ': ' + formatNumber(parseNumber(s.icnt['gs:' + k]))); if (L.length) t += (t ? ' — ' : '') + '★ GBR ستاره‌دار (سهم جراح): ' + L.join('، ') } } catch (e) { }
   /* surgery session: the GBR totals */
   try { const g = x && x.id === 'gbr' && S && getGbrTotals(S.gbr); if (g && (clampGbrUnits(g.n) + clampGbrUnits(g.s))) { const p = [];
   if (clampGbrUnits(g.n)) p.push('GBR: ' + formatNumber(clampGbrUnits(g.n)) + ' عدد'); if (clampGbrUnits(g.s)) p.push('GBR ستاره‌دار: ' + formatNumber(clampGbrUnits(g.s)) + ' عدد'); t = p.join(' — ') + (t ? ' — ' + t : '') } } catch (e) { }

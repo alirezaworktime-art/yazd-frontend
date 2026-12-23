@@ -1,4 +1,4 @@
-/* (9) anesthesia / sedation: the chosen option's own tariff replaces the old single price */
+/* anesthesia / sedation: the chosen option's own tariff replaces the old single price */
 function applyAnesthesiaTariff(r, x, o) { try { if (x && x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) o.flat = parseNumber(s.ip[it.k]) } } catch (e) { } }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = getActiveSections().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];

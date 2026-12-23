@@ -26,7 +26,7 @@ const PERSIAN_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','ت�
 const getJalaliDateParts=d=>toEnglishDigits(formatJalaliDay(d)).split('/').map(Number);
 function getJalaliMonthBounds(d){const m=getJalaliDateParts(d)[1];let a=d,b=d;for(let i=0;i<32&&getJalaliDateParts(addDays(a,-1))[1]===m;i++)a=addDays(a,-1);for(let i=0;i<32&&getJalaliDateParts(addDays(b,1))[1]===m;i++)b=addDays(b,1);return [a,b]}
 
-/* ---------- pros2: monthly jalali dates ---------- */
+/* ---------- monthly jalali dates ---------- */
 function addJalaliMonths(iso,n){if(!iso)return '';if(!n)return iso;const p=toEnglishDigits(formatJalaliDay(iso)).split('/').map(Number);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}const ml=m<=6?31:m<=11?30:(parseJalaliDate(y+'/12/30')&&toEnglishDigits(formatJalaliDay(parseJalaliDate(y+'/12/30'))).endsWith('/12/30')?30:29);return parseJalaliDate(y+'/'+m+'/'+Math.min(p[2],ml))}
 
 const getTodayJalaliPersianDigits=()=>toJalaliDate(new Date(getTehranDayIso()+'T12:00:00')).slash;

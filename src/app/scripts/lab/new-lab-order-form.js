@@ -1,12 +1,11 @@
 /* new work */
-/* openNewLabOrder: base + lab5, lab8 (load the lab5 data, then draw again) */
+/* the data of the side menu is loaded, then the form is drawn again */
 function openNewLabOrderBase(){labOrderDraftFiles=[];newLabOrder={pid:'',mode:'site',pq:'',res:[],clinic:'',n:0,t:null};
   labOrderDraft={teeth:[],all:[],pon:[],type:'',mat:'',abut:'',ret:'',shade:'',meth:'',sys:'',doc:'',note:'',due:addDays(getTehranDayIso(),10),for:'',F:LAB_STAGE_TABS.map(t=>t[0])};
   labOrderDraft.h9={doc:'',brand:'',asst:'',name:'',file:'',day:formatJalaliDay(getTehranDayIso()),shade:'',age:'',photo:'',crown:[],imp:[],itype:[],imat:[],base:[],pon:[],draw:'',drawN:0};
   const s=createSheet('l4nSheet','<h3>ایجاد کار جدید</h3><div id="l4nBody"></div><div class="msg" id="l4nMsg"></div><div class="btns"><button class="btn" type="button" id="l4nSave">ثبت کار</button><button class="btn ghost" type="button" id="l4nX">انصراف</button></div>');
   s.classList.add('l4nsheet');s.hidden=false;$('l4nX').onclick=()=>{s.hidden=true;newLabOrder=null;labOrderDraft=null;labOrderDraftFiles=[]};$('l4nSave').onclick=e=>saveNewLabOrder(e.currentTarget);renderNewLabOrderForm();
   loadLabBootData().then(()=>{if(newLabOrder)renderNewLabOrderForm()}).catch(()=>{});loadLabBootData(true).then(()=>{if(newLabOrder)renderNewLabOrderForm()}).catch(()=>{})}
-/* openNewLabOrder layer 1 (was app/scripts/lab/file-boxes.js) */
 function openNewLabOrder() { resetLabFileBoxes('l4n:'); return openNewLabOrderBase.apply(this, arguments) }
 function readNewLabOrderInputs(){if(!newLabOrder)return;const c=$('l4cl');if(c)newLabOrder.clinic=c.value;const q=$('l4pq');if(q)newLabOrder.pq=q.value}
 function renderNewLabPatientMatches(){if(!newLabOrder||!newLabOrder.res.length)return newLabOrder&&newLabOrder.pq.trim().length>1?'<div class="meta">بیماری با این نام پیدا نشد.</div>':'';return newLabOrder.res.map((p,i)=>`<button type="button" class="btn sm ghost l4pp" data-l4pick="${i}">${esc(p.name)}${p.age?' · '+esc(toPersianDigits(p.age)):''}${p.doc?' · '+esc(p.doc):''}</button>`).join('')}
@@ -41,7 +40,7 @@ function drawNewLabOrderForm(fresh){try { if (newLabOrder && labOrderDraft && ne
 
 function pickNewLabOrderPatient(p){const H=labOrderDraft.h9,M=p.map||{},K=Object.keys(M);newLabOrder.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{applyWorkOrderTeeth()}catch(e){}renderNewLabOrderForm(true)}
-/* saveNewLabOrder: base + lab5 (طرف حساب, required colour) + lab7 (the cards view follows the new work's stage) + lab8 (checkLabWorkOrderComplete) + m36 (another clinic: saveLabExternalOrder; photo kind while uploading) */
+/* saves the new work: طرف حساب and the colour are required, the cards view follows the new work's stage; another clinic's work goes through saveLabExternalOrder; photos carry their kind */
 async function saveNewLabOrderBase(b){if(newLabOrder&&labOrderDraft&&newLabOrder.mode==='ext')return saveLabExternalOrder(b);referralBenchState.upk=(newLabOrder&&newLabOrder.m36pk)||'ophoto';
   try{if(newLabOrder&&labOrderDraft&&!checkLabWorkOrderComplete('l4nMsg'))return;const seg=labBoard.seg;
   save:{const S=(labOrSessionState.boot||{}).set||{};if(newLabOrder){const s=$('l5nac');if(s)newLabOrder.acct=s.value;if(newLabOrder.mode==='ext'&&newLabOrder.acct&&!String(newLabOrder.clinic||'').trim()){const a=findLabAccount(newLabOrder.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
@@ -65,5 +64,4 @@ async function saveNewLabOrderBase(b){if(newLabOrder&&labOrderDraft&&newLabOrder
     toast(`کار #${formatLabOrderNumber(r.no)} در تب «${getLabStageLabel(f0)}» ثبت شد.`);pollLab(true)}
   catch(e){err(e.message);b.disabled=false}}
   try{if(labBoard.seg!==seg&&/^s_/.test(labBoard.seg)&&labStageFilter.stage!=='all')labStageFilter.stage=labBoard.seg.slice(2)}catch(e){}}finally{referralBenchState.upk=''}}
-/* saveNewLabOrder layer 1 (was app/scripts/lab/file-boxes.js) */
 async function saveNewLabOrder() { takeNewLabOrderFiles(); return saveNewLabOrderBase.apply(this, arguments) }

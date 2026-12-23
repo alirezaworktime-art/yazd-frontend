@@ -9,7 +9,7 @@ function hideSheet(id){const s=$(id);if(s)s.hidden=true}
 /* queue: the next free file number */
 function readNextFileNumber(j){if(j&&!j.same&&j.fnext!==undefined)nextFileNumber=String(j.fnext||'')}
 
-/* ---- 1. file number ---- */
+/* ---- file number ---- */
 async function openFileNumberSheet(id,cur){let nx='';if(!cur){try{const r=await api('fxFile',{op:'next'});nx=r.next||''}catch(e){}}
   openHtmlSheet('fxFnSheet',`<h3>شماره پرونده</h3><p class="note">شماره پرونده‌ی بیمار بعد از جراحی توسط پذیرش داده می‌شود. شماره‌ی پیشنهادی، شماره‌ی بعدی آزاد است؛ می‌توانید آن را عوض کنید. شماره‌ی تکراری پذیرفته نمی‌شود.</p>
   <label class="f">شماره پرونده<input id="fxFnIn" inputmode="numeric" maxlength="20" value="${esc(cur?toPersianDigits(cur):toPersianDigits(nx))}"></label><div class="msg" id="fxFnMsg"></div>

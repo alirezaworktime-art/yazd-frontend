@@ -20,7 +20,7 @@ function buildPdfTable(rows,cols0){const rh=44,cols=cols0||[['دندان',0.22],
       xx-=w})})}}}
 
 const buildImplantRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];return [toothTxt([k]),[m.b,m.sys].filter(Boolean).join(' '),(m.d?'Ø'+m.d:'')+(m.d&&m.l?' × ':'')+(m.l?m.l:''),m.ht?baseCoverLabel(m.ht)+(m.hs?' '+m.hs:''):'—']});
-/* surgBlocks: base + m31 (other treatments of every session) */
+/* the surgery report, with the other treatments of every session */
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(buildPdfTitleBlock(`جلسه‌ی ${formatNumber(ss.n||0)} جراحی — ${ss.jalali||formatJalaliDate(ss.at||ss.savedAt)||''}`));
     const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
@@ -28,7 +28,7 @@ function surgBlocks(sg){const blocks=[];
     const rows=buildImplantRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(buildPdfTable(rows))}
     const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('پزشک انجام‌دهنده '+PLAN_SECTION_BY_ID[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('دستیار دوم '+PLAN_SECTION_BY_ID[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('تفکیک '+PLAN_SECTION_BY_ID[id].t+': '+surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),PLAN_SECTION_BY_ID[id]))});if(o.length)blocks.push(textBlock('',o))});
   if(sg.finished)blocks.push(textBlock('',['درمان جراحی به پایان رسید.']));
-  /* m31: «سایر درمان‌ها» of every session */
+  /* «سایر درمان‌ها» of every session */
   try{const L=[];((sg||{}).sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach((o,i)=>L.push(`جلسه‌ی ${formatNumber(ss.n||0)}: ${o.t}${o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):''}`)));if(L.length&&Array.isArray(blocks))blocks.push(textBlock('سایر درمان‌ها',L))}catch(e){}
   return blocks}
 async function surgReportPDF(r,sg){const blocks=surgBlocks(sg);

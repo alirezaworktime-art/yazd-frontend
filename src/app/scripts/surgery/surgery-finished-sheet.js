@@ -1,6 +1,6 @@
 /* finished surgery: downloads (assistant) and settlement (consultant) */
 let finishedSurgery=null;
-/* openDone: base + m31 (surgery/m31-before-surgery-part-goes.js: «سایر درمان‌ها» of the sessions) + m50a (finance/m50a.js: M50 reset first; reception settlement form) */
+/* opens the sheet at the end of a session, with «سایر درمان‌ها» of the sessions; the settlement form starts empty */
 function openDone(rec,sg,settle){surgeryDifferenceSettlement = null;finishedSurgery={rec,sg};const d=(sg.actual||0)-(sg.planned||0)-(sg.settledDiff||0);
   $('sdTitle').textContent=(settle?'تسویه‌ی اختلاف · ':'جراحی ثبت شد · ')+(rec.h.name||'');
   const imps=[];(sg.sessions||[]).forEach(ss=>Object.keys(ss.imp||{}).forEach(k=>imps.push(toothTxt([k])+' — '+describeImplant(ss.imp[k]))));
@@ -15,7 +15,7 @@ function openDone(rec,sg,settle){surgeryDifferenceSettlement = null;finishedSurg
 function openSettle(x){const rec=fromDoc(x.id,x.data||{});if(!rec.h.name)rec.h.name=x.name;openDone(rec,x.surg||{},true)}
 async function surgRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});['status','jalali'].forEach(k=>{if(j[k])r[k]=j[k]});return {r,sg:j.surg||{sessions:[]},settle:j.settle}}
 
-/* ---------- flow4: partial surgery — patient does not continue ---------- */
+/* ---------- partial surgery — patient does not continue ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-surgstop]');if(!t)return;
   if(!confirmBySecondTap(t,'جراحی بسته شود؟ دوباره بزنید'))return;t.disabled=true;
   try{const j=await api('surgStop',{id:t.dataset.surgstop,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});toast(j.settle==='pending'?'جراحی بسته شد؛ تسویه‌ی اختلاف هزینه را تعیین تکلیف کنید.':'جراحی بسته شد.');if(j.warn)askDialog({title:'حسابداری تغییر نکرد',msg:j.warn,ok:'متوجه شدم',cancel:'بستن'});pollQueue(true);try{if(typeof currentPatientFile!=='undefined'&&currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(e2){}}catch(err){toast(err.message,1);t.disabled=false}},true);

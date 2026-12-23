@@ -5,18 +5,17 @@ async function openProsthesisActionSheet(id,name){let s=$('m61Sheet');if(!s){s=d
   try{const j=await api('get',{id});continueTreatmentState=prosthesisCardState(id,name||((fromDoc(id,j.data||{}).h||{}).name)||'',j);
     const k0=getProsthesisTodayDone(id);if(k0){continueTreatmentState.sid=k0.sid||{};continueTreatmentState.did=k0.did||{};const L=Object.keys(continueTreatmentState.did).map(k=>CARD_SAVE_STEP_NAMES[k]).filter(Boolean);if(L.length){const m=$('m61Msg');m.className='msg';m.textContent='از ثبت قبلی امروز روی این دستگاه ثبت شده و دوباره ثبت نمی‌شود: '+L.join('، ')+'.'}}
     drawProsthesisCard()}catch(e){$('m61Body').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-/* audit2 M2 review: the per-step sendIds and done steps of a save are kept on the device for the patient and the Tehran day (localStorage
+/* the per-step sendIds and done steps of a save are kept on the device for the patient and the Tehran day (localStorage
    'm61Did:'+id), so closing the sheet or reloading the page after a partial save never records the session (and its invoice line) twice;
    cleared after a full save */
 const getTodayDoneStorageKey=id=>'m61Did:'+id;
 function getProsthesisTodayDone(id){try{const x=JSON.parse(localStorage.getItem(getTodayDoneStorageKey(id))||'null');if(x&&x.day===getTehranDayIso()&&x.role===currentRole&&x.u===(currentUserName||''))return x;if(x)localStorage.removeItem(getTodayDoneStorageKey(id))}catch(e){}return null}
 function saveProsthesisTodayDone(S){try{if(Object.keys(S.sid).length||Object.keys(S.did).length)localStorage.setItem(getTodayDoneStorageKey(S.id),JSON.stringify({day:getTehranDayIso(),role:currentRole,u:currentUserName||'',sid:S.sid,did:S.did}));else localStorage.removeItem(getTodayDoneStorageKey(S.id))}catch(e){}}
-/* audit2 #32: every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error;
-   audit2 review: a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
-/* audit2 money R3 (#4) + R2-B (round 2): the session's own key — patient + Tehran day + work + type + teeth + result (not the free-text note, not the
+/* every step has its own stable sendId and a step already done is not sent again when the doctor saves once more after an error; a done step whose choices were changed since is not sent with the new ones (it would be a second record): a clear message instead */
+/* the session's own key — patient + Tehran day + work + type + teeth + result (not the free-text note, not the
    assistant, not who saved it). The server keys the session the same way; a session it already holds today (from another device or login too, or the
    form filled in again) answers dup1, and the doctor is asked whether to record it again: only «بله» sends force:true (a second session) */
-/* audit2 money R3-B (round 3): the key's teeth are only the teeth the doctor picked (dkt; none picked = empty), never the plan's pontic teeth or the
+/* the key's teeth are only the teeth the doctor picked (dkt; none picked = empty), never the plan's pontic teeth or the
    live-teeth fallback of pt, which a failure → pontic recorded the same visit changes; the server keys on dkt the same way */
 function prosthesisDedupKey(id,b){const pt=(b.dkt||[]).slice().sort().join(','),t=[id,getTehranDayIso(),b.work||'',b.ty||'',b.result||'',pt].join('|');let h1=0x811c9dc5,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'm61|'+getTehranDayIso()+'|'+h1.toString(36)+h2.toString(36)+t.length.toString(36)}
 const CARD_SAVE_STEP_NAMES={dec:'نظر جراح',sess:'جلسه‌ی امروز',fail:'فیل ایمپلنت',pon:'پونتیک',ts:'مرحله‌ی دندان‌ها',next:'مرحله‌ی بعد'};
@@ -30,7 +29,7 @@ async function saveContinueTreatment(btn){const S=continueTreatmentState;if(!S||
     else{
       const teeth=S.wt.filter(k=>!S.ft.includes(k)),asst=S.asst?'دستیار: '+S.asst:'';
       const note=[teeth.length&&S.work?'دندان '+toothTxt(teeth):'',S.ev==='prob'&&S.prob?'مشکل: '+S.prob:'',S.note,asst].filter(Boolean).join(' — ');
-      /* audit2 #6 (M2): the failure choice is checked before anything is recorded (it was checked after the session, so a second save recorded it again) */
+      /* the failure choice is checked before anything is recorded  */
       if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
       if(S.ft.length&&(S.fo==='pon'||S.fo==='wo')&&areAllLiveImplantsFailed())throw new Error('همه‌ی ایمپلنت‌ها فیل شده‌اند؛ «'+IMPLANT_FAILURE_OPTIONS[S.fo][0]+'» ممکن نیست. «ارجاع به جراح» یا «توقف پروتز تا کاشت دوباره» را بزنید.');
       if(S.nx&&S.dayTx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))throw new Error('تاریخ مرحله‌ی بعد درست نیست؛ مثل ۱۴۰۵/۰۹/۱۵ بنویسید یا یکی از مدت‌ها را بزنید.');
@@ -46,7 +45,7 @@ async function saveContinueTreatment(btn){const S=continueTreatmentState;if(!S||
         else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
         else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},S.fo==='wo'?{wo:1}:{},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+IMPLANT_FAILURE_OPTIONS[S.fo][0])}
-      /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
+      /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; only the
          teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
       const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];if(v!==S.ts0[k])ts[k]=v});
       if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */

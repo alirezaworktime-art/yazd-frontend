@@ -1,4 +1,4 @@
-/* ---------- pa9: «خرید و بهای انبار» in the storekeeper's cartable ---------- */
+/* ---------- «خرید و بهای انبار» in the storekeeper's cartable ---------- */
 const purchaseTabState={tab:'buy',from:null,to:null,res:{}};
 const isStorekeeper=()=>currentRole==='inventory';
 function getPurchaseTabRange(){if(!purchaseTabState.from){const td=getTehranDayIso();purchaseTabState.to=td;purchaseTabState.from=addDays(td,-30)}return {from:purchaseTabState.from,to:purchaseTabState.to}}

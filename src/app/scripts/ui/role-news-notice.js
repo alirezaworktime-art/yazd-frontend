@@ -7,5 +7,4 @@ function uncoverFailureHintHtml(){if(!currentRole||currentRole==='doctor'||$('p5
     manager:['<b>گزارش تازه:</b> «کار دستیاران به تفکیک دندان» در گزارش‌های مدیریتی، و شمار شکست‌های پایه با تاریخ کاشت دوباره.','<b>بیعانه:</b> مشاور می‌تواند فقط بیعانه بگیرد و مانده را بعداً از پرونده ثبت کند.'],
     accountant:['<b>فاکتور:</b> پیشنهاد فاکتور، کشیدن دندان‌ها را به تفکیک هر دستیار می‌آورد.']};
   const L=T[currentRole]||[];if(!L.length)return '';return `<div class="p5hint" id="p5Note"><b>تغییرهای تازه‌ی سایت (۵ آبان)</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn sm" type="button" id="p5NoteOk">متوجه شدم</button></div>`}
-/* (the one-time notice is added to hintHTML in reception/patch-ux.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#p5NoteOk');if(!t)return;try{localStorage.setItem('p5seen_'+currentRole,'1')}catch(e2){}const n=$('p5Note');if(n)n.remove()});

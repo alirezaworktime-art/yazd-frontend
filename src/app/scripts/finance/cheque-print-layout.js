@@ -1,4 +1,4 @@
-/* ---------- m7: cheque print laid out for the clinic's cheque (بانک مهر ایران، صیادی ۱۷۵×۸۰ میلی‌متر): تاریخ (عدد + حروف)، مبلغ به حروف (ریال)، در وجه، کد ملی، مبلغ به عدد (ریال) + «چاپ آزمایشی» with the field boxes ---------- */
+/* ---------- cheque print laid out for the clinic's cheque (بانک مهر ایران، صیادی ۱۷۵×۸۰ میلی‌متر): تاریخ (عدد + حروف)، مبلغ به حروف (ریال)، در وجه، کد ملی، مبلغ به عدد (ریال) + «چاپ آزمایشی» with the field boxes ---------- */
 /* positions in mm from the cheque's left / top edge (measured on the owner's photo); [left, top, width, align] */
 const CHEQUE_PRINT_FIELDS = { day: [108, 15.5, 32, 'c'], dayW: [70, 21, 66, 'r'], amtW: [20, 32.5, 110, 'r'], to: [92, 41.5, 72, 'r'], nid: [38, 40.5, 34, 'c'], amt: [12, 56.5, 57, 'r'] };
 function chequePrintHtml(o, test) {
@@ -19,12 +19,12 @@ function readChequePrintForm(test) {
   chequePrintSettings.set('dx', String(o.dx)); chequePrintSettings.set('dy', String(o.dy)); chequePrintSettings.set('unit', u); if (!test) { chequePrintSettings.set('to', to); chequePrintSettings.set('nid', $('cp_nid').value.trim()) }
   return o
 }
-/* printChq: m7 (replaces the first version of the patient file tabs) */
+/* prints one cheque */
 function printChq() { const o = readChequePrintForm(false); if (!o) return; printHTML(chequePrintHtml(o, false)); const m = $('cpMsg'); m.className = 'msg ok'; m.textContent = 'به پرینتر فرستاده شد. در پنجره‌ی چاپ اندازه را «۱۰۰٪ / Actual size» بگذارید.' }
 __onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.target.id !== 'cpTest') return; const o = readChequePrintForm(true); if (!o) return; printHTML(chequePrintHtml(o, true)); const m = $('cpMsg'); m.className = 'msg ok'; m.textContent = 'برگه‌ی آزمایشی فرستاده شد: آن را روی چک بگذارید و جلوی نور ببینید؛ اگر جابه‌جا بود، «جابه‌جایی» را تنظیم کنید.' });});
 
-/* ---------- m8: the cheques of «تعیین تکلیف مالی» (برگه‌ی چک‌های طرح، چاپ چندتایی buildChequeSheetDocument) use the m7 layout of the clinic's Mehr Iran cheque too ---------- */
-/* buildChequeSheetDocument: m8 (replaces the pros2 version) + m10 (2) (the «در وجه» chosen in the collection sheet, with its national id only when it is the saved payee) */
+/* ---------- the cheques of «تعیین تکلیف مالی» (برگه‌ی چک‌های طرح، چاپ چندتایی buildChequeSheetDocument) use the layout of the clinic's Mehr Iran cheque too ---------- */
+/* the sheet of cheques; the «در وجه» chosen in the collection sheet, with its national id only when it is the saved payee */
 function buildChequeSheetDocument(list) {
   const pe = selectedPaymentPayee(), u = chequePrintSettings.get('unit', 'r'), to = pe ? pe : chequePrintSettings.get('to', settings.clinic || ''), nid = pe ? (chequePrintSettings.get('to', '') === pe ? chequePrintSettings.get('nid', '') : '') : chequePrintSettings.get('nid', ''), dx = parseFloat(chequePrintSettings.get('dx', '0')) || 0, dy = parseFloat(chequePrintSettings.get('dy', '0')) || 0;
   const pages = (list || []).map(x => { const o = { iso: x.due, to, nid, u, v: u === 'r' ? (Number(x.amount) || 0) * 10 : (Number(x.amount) || 0), dx, dy }, h = chequePrintHtml(o, false); return '<div class="pg">' + h.replace(/^[\s\S]*<body>/, '').replace(/<\/body>[\s\S]*$/, '') + '</div>' });

@@ -1,6 +1,6 @@
-/* ---------- pros2: prosthesis day (doctor) + abutment / pontic map ---------- */
+/* ---------- prosthesis day (doctor) + abutment / pontic map ---------- */
 const prosthesisDayState={day:'t',appts:[],pros:[],loaded:false};
-/* loadPday: base + appt1 (appointments/appt1-reception-one-big-button.js: the prosthesis doctor's day view shows today only the referred appointments) */
+/* the day view shows only the referred appointments of today */
 async function loadPday(){const day=prosthesisDayState.day==='f'?addDays(getTehranDayIso(),1):getTehranDayIso();try{const [a,p]=await Promise.all([api('apptList',{from:day,to:day}),api('prosList')]);prosthesisDayState.appts=(a.items||[]).filter(x=>x.st!=='cancel'&&getAppointmentDepartment(x.kind)==='pr').sort(compareAppointmentTimes);prosthesisDayState.pros=p.items||[];prosthesisDayState.loaded=true;renderPday()}catch(e){if(!prosthesisDayState.loaded)$('pdList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
   try{if(currentRole==='surgery'&&prosthesisDayState&&prosthesisDayState.appts){const td=getTehranDayIso();prosthesisDayState.appts=prosthesisDayState.appts.filter(a=>a.day!==td||a.ref||findProsthesisReferral(a.plan)||a.st==='done');renderPday()}}catch(e){}}
 function buildAbutmentPonticSummaryHtml(M){if(!M||!Object.keys(M).length)return '<span class="late">پایه و پونتیک هنوز ثبت نشده</span>';const A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');return 'پایه‌ها: '+esc(toothTxt(A)||'—')+(P.length?' · پونتیک: '+esc(toothTxt(P)):'')}

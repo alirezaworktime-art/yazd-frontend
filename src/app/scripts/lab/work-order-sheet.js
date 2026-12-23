@@ -1,6 +1,6 @@
-/* ---------- hani: the lab work-order sheet («لابراتوار تخصصی حانی») replaces the lab order form; drop zone for scans;
+/* ---------- the lab work-order sheet («لابراتوار تخصصی حانی») is the lab order form; drop zone for scans;
    «توضیحات» = full white page for the tablet pen; the filled sheet goes to the lab as an image with the order ---------- */
-const WORK_ORDER_OPTIONS={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پترن','رزین پیچ شونده','pmma','essix','کار نهایی'],/* lab15 #6: «کار نهایی» */
+const WORK_ORDER_OPTIONS={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پترن','رزین پیچ شونده','pmma','essix','کار نهایی'],/* «کار نهایی» */
   itype:['Implant (zirconia)','Implant (PFM)','سمان شونده','پیچ شونده','اسکروسمنت'],imat:['مونولیتیک','پرسلن']};
 const TOOTH_NUMBERS_FROM_BACK=[8,7,6,5,4,3,2,1];
 function workOrderImplantBrands(j){const imp=implantsOf(j);return [...new Set(Object.keys(imp).map(k=>imp[k].b).filter(Boolean))]}
@@ -9,15 +9,13 @@ function initWorkOrderBase(j){if(!labOrderDraft)return;if(labOrderDraft.h9)retur
   const ses=((j.surg||{}).sessions||[]),asst=(ses.length&&ses[ses.length-1].asst)||'';
   labOrderDraft.h9={doc:getDefaultProsthesisDoctor()||currentUserName||labOrderDraft.doc||'',brand:workOrderImplantBrands(j).join('، ')||labOrderDraft.sys||'',asst,name:h.name||'',file:'',day:formatJalaliDay(getTehranDayIso()),shade:labOrderDraft.shade||'',age:h.age||'',
     photo:'',crown:[],imp:[],itype:[],imat:[],base:base.filter(k=>isTooth(k)),pon:pon.filter(k=>isTooth(k)),draw:'',drawN:0};return labOrderDraft.h9}
-/* initWorkOrder layer 1 (was app/scripts/finance/surgery-teeth-chart-toggle.js) */
 function initWorkOrderWithFileNo(j) { const fresh = !(labOrderDraft && labOrderDraft.h9); const r = initWorkOrderBase.apply(this, arguments); try { if (fresh && r && !r.file && currentPatientFile) { const h = (fromDoc(currentPatientFile.id, (j && j.data) || {}).h) || {}; r.file = String(h.file || h.pfile || '') } } catch (e) { } return r }
-/* initWorkOrder layer 2 (was app/scripts/lab/lab-doctor-order-form.js) */
 function initWorkOrder(j,purposes){const fresh=!!labOrderDraft&&!labOrderDraft.h9;const H=initWorkOrderWithFileNo.apply(this,arguments);if(fresh&&H&&isDoctorOrderForm())fillLabOrderFromHistory(j,H,purposes);return H}
 function workOrderToothChartHtml(g,sel){const row=j=>`<div class="h9row" dir="ltr">${TOOTH_NUMBERS_FROM_BACK.map(n=>workOrderToothButtonHtml(g,j+'R'+n,n,sel)).join('')}<b class="h9mid"></b>${TOOTH_NUMBERS_FROM_BACK.slice().reverse().map(n=>workOrderToothButtonHtml(g,j+'L'+n,n,sel)).join('')}</div>`;
   return `<div class="h9chart"><div class="h9ct">${g==='base'?'پایه':'پونتیک'}</div>${row('U')}<div class="h9line"></div>${row('L')}</div>`}
 function workOrderToothButtonHtml(g,k,n,sel){return `<button type="button" class="h9t" data-h9t="${g}" data-k="${k}" aria-pressed="${sel.includes(k)}">${n}</button>`}
 function workOrderOptionHtml(g,v){const on=(labOrderDraft.h9[g]||[]).includes(v);return `<button type="button" class="h9o" data-h9o="${g}" data-v="${esc(v)}" aria-pressed="${on}"><i></i><span dir="auto">${esc(v)}</span></button>`}
-/* workOrderFieldHtml: hani (text input) + h9b (doctor / brand / assistant / shade are picked from lists, except in the lab) */
+/* a field of the sheet: doctor / brand / assistant / shade are picked from lists, except in the lab */
 function workOrderFieldHtml(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||currentRole==='lab')return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(labOrderDraft.h9[k]||'')}"${o||''}></label>`;const v=labOrderDraft.h9[k]||'',L=workOrderFieldOptions(k);if(v&&!L.includes(v))L.unshift(v);
   return `<label class="h9f"><span>${l}</span><select data-h9f="${k}"${k==='shade'?' class="ltr"':''}><option value="">—</option>${L.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
 /* the sheet; «ساخت برای» offers only the purposes of this patient's path */
@@ -47,7 +45,7 @@ const LAB_ORDER_MESSAGE='<div class="msg" id="loMsg"></div>';
 function insertAboveLabOrderMessage(h,html){return h.replace(LAB_ORDER_MESSAGE,html+LAB_ORDER_MESSAGE)}
 
 /* sheet → order fields the lab system already understands */
-/* applyWorkOrderTeeth: base + voice (voice notes in the note) + lab6 (brand per tooth, typed text) */
+/* the teeth, brands per tooth, voice notes and typed text of the sheet go into the order */
 function applyWorkOrderTeeth(){const H=labOrderDraft&&labOrderDraft.h9;if(!H)return;const base=H.base.filter(isTooth),pon=H.pon.filter(isTooth),all=[...new Set(base.concat(pon))];
   labOrderDraft.teeth=all;labOrderDraft.all=[...new Set((labOrderDraft.all||[]).concat(all))];labOrderDraft.pon=pon;labOrderDraft.shade=H.shade;labOrderDraft.sys=H.brand;labOrderDraft.doc=H.doc;
   const has=(g,v)=>(H[g]||[]).includes(v);labOrderDraft.mat=has('itype','Implant (zirconia)')||has('crown','Zirconia')?'زیرکونیا':has('itype','Implant (PFM)')||has('crown','PFM')?'PFM':labOrderDraft.mat;
@@ -59,7 +57,6 @@ function applyWorkOrderTeeth(){const H=labOrderDraft&&labOrderDraft.h9;if(!H)ret
     if(k.length){labOrderDraft.sys=[...new Set(Object.values(X.tbrand))].join('، ');ex.push('برند هر دندان: '+k.map(t=>convertToothKeyToFdi(t)+' '+X.tbrand[t]).join('، '))}
     if(X.txt)ex.push('توضیحات: '+X.txt);if(ex.length)labOrderDraft.note=(String(labOrderDraft.note||'')+' · '+ex.join(' · ')).slice(0,1000)}catch(e){}}
 function readWorkOrderFields(){if(!labOrderDraft||!labOrderDraft.h9)return;document.querySelectorAll('[data-h9f]').forEach(i=>{labOrderDraft.h9[i.dataset.h9f]=i.value});const d=$('lo_due');if(d){const iso=parseJalaliDate(d.value);labOrderDraft.dueTxt=d.value;labOrderDraft.due=iso||''}}
-/* (readLabOrderForm calls readWorkOrderFields + applyWorkOrderTeeth: finance/patient-file-extra-tabs.js) */
 /* the base / pontic chart is the prosthesis map: save it before the order (the server refuses an order without it) */
 async function syncWorkOrderToothMap(){const H=labOrderDraft&&labOrderDraft.h9;if(!H||!currentPatientFile)return;const M={};H.base.forEach(k=>M[k]='a');H.pon.forEach(k=>M[k]='p');if(!Object.keys(M).length)return;
   const cur=(currentPatientFile.j.pros||{}).map||{};if(JSON.stringify(Object.keys(cur).sort().map(k=>k+cur[k]))===JSON.stringify(Object.keys(M).sort().map(k=>k+M[k])))return;
@@ -79,7 +76,7 @@ async function prepareSessionWorkOrder(){if(!(labOrderDraft&&labOrderDraft.h9))r
   try{readLabOrderForm();await syncWorkOrderToothMap()}catch(e){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=e.message}return false}
   try{const f=await drawWorkOrderSheetImage();labOrderDraftFiles=labOrderDraftFiles.filter(x=>!/^برگه-دستورکار-/.test(x.name));labOrderDraftFiles.unshift(f)}catch(e){}return true}
 
-var toothMapPromptSkipUntil=0;/* read by openPmap (prosthesis/pros2-prosthesis-day-doctor-abutment.js) */
+var toothMapPromptSkipUntil=0;/* read by openPmap */
 /* sheet clicks */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!labOrderDraft||!labOrderDraft.h9)return;e.stopPropagation();readWorkOrderFields();const H=labOrderDraft.h9;
   if(b.dataset.h9t){const g=b.dataset.h9t,k=b.dataset.k,o=g==='base'?'pon':'base';H[g]=H[g].includes(k)?H[g].filter(v=>v!==k):H[g].concat(k);H[o]=H[o].filter(v=>v!==k);applyWorkOrderTeeth();renderFile();return}
@@ -99,7 +96,7 @@ function buildWorkOrderSummary(j){const r=fromDoc(currentPatientFile.id,j.data||
   return `<section class="l4info h9sum"><div class="l2info">${kv.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="meta"><b>سابقه‌ی پزشکی:</b> ${ms?`<span class="late">${esc(ms)}</span>`:'مورد خاصی ثبت نشده'}</div></section>`}
 
-/* ---------- h9b: sheet fields are picked from lists (doctor, brand, assistant, shade); one choice per section;
+/* ---------- sheet fields are picked from lists (doctor, brand, assistant, shade); one choice per section;
    the sheet opens for every work of the prosthesis session ---------- */
 var labShadeColors=null;
 async function loadLabShadeColors(){if(labShadeColors)return labShadeColors;try{const d=await api('labDefs',{},{timeout:8000});labShadeColors=[...new Set((d.colors||[]).map(x=>String(x).trim()).filter(Boolean))]}catch(e){}

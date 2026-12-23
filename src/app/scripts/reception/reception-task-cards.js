@@ -1,4 +1,4 @@
-/* ---------- m18 (owner, 2026-11-12, from the flow audit of m17): (1) «انجام شد» on booking-type tasks opens three choices (appointment / patient is not coming + reason → «بازگشت بیماران» / follow up on another day) instead of closing the task; (2) reception sees «طرح تغییر کرده؛ منتظر تأیید مشاور» on the tasks of a plan the doctor changed after approval; (3) «بازگشت بیماران»: search by name or phone and «نمایش بیشتر» instead of the first 300 only ---------- */
+/* ---------- owner, 2026-11-12: (1) «انجام شد» on booking-type tasks opens three choices (appointment / patient is not coming + reason → «بازگشت بیماران» / follow up on another day); (2) reception sees «طرح تغییر کرده؛ منتظر تأیید مشاور» on the tasks of a plan the doctor changed after approval; (3) «بازگشت بیماران»: search by name or phone and «نمایش بیشتر» ---------- */
 const BOOKING_TASK_KINDS = ['book', 'reno', 'impr', 'uncover', 'suture', 'labready', 'pfail', 'repair'];
 let closingTask = null;
 function getTaskCloseSheet() { let s = $('m18Sheet'); if (s) return s; s = document.createElement('div'); s.className = 'sheet'; s.id = 'm18Sheet'; s.hidden = true;
@@ -20,10 +20,9 @@ function getTaskCloseSheet() { let s = $('m18Sheet'); if (s) return s; s = docum
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = receptionTasks.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !BOOKING_TASK_KINDS.includes(tk.kind)) return;
   e.preventDefault(); e.stopImmediatePropagation(); closingTask = tk; const s = getTaskCloseSheet(); $('m18T').textContent = (tk.name || '') + ' — ' + ((TASK_LABELS[tk.kind] || [tk.kind])[0]); $('m18Why').value = ''; $('m18Msg').textContent = '';
   $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);});
-/* (2) label on reception's task cards */
+/* label on reception's task cards */
 function labelChangedPlanTasks() {
   try { if (currentRole === 'staff') { const W = new Set((typeof queueItems !== 'undefined' ? queueItems : []).filter(x => (x.queue === 'consult' || x.queue === 'consulting') && x.status === 'modified').map(x => x.id)); if (W.size) { const P = new Set(receptionTasks.filter(t => !t.done && W.has(t.plan)).map(t => t.id));
     document.querySelectorAll('button[data-tdone]').forEach(b => { if (!P.has(b.dataset.tdone)) return; const c = b.closest('.item'), nm = c && c.querySelector('.nm'); if (nm && !c.querySelector('.m18pill')) nm.insertAdjacentHTML('beforeend', '<span class="pill settle m18pill">طرح تغییر کرده؛ منتظر تأیید مشاور</span>') }) } } } catch (e) { } }
 
-/* (3) win-back list: «نمایش بیشتر» button (search + paging merged into renderWinBackList in p5-online-intake-post-op.js) */
 __onReady(()=>{{ document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { winBack.n += 300; renderWinBackList() } }) }});

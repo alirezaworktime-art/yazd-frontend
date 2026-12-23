@@ -1,10 +1,7 @@
 const REFER_TO_OTHER_DOCTOR_LABEL = 'ارجاع به پزشک دیگر';
-/* leaveForm: removing the bar button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
-/* (2) */
 const GENERAL_DENTIST_NEEDED_TEXT='بیمار نیاز به مشاوره‌ی دندانپزشک عمومی دارد';
 function canEditGeneralAnesthesia(){return currentRole==='doctor'||currentRole==='consultant'}
-/* mountGeneralAnesthesiaCard = base + the m50b (3) layer (finance/m50b.js: «ارجاع به پزشک دیگر» in the same card); the m50b part runs after the base part,
-   also when the base part removed the card */
+/* the card «بیمار نیاز به مشاوره…» with «ارجاع به پزشک دیگر»; the second part is drawn after the first, also when the first removed the card */
 function mountGeneralAnesthesiaCard(){try{const old=$('m48Gen'),ob=$('m48GenB');if(!planForm||!planForm.h||(typeof surgeryDay!=='undefined'&&surgeryDay)){if(old)old.remove();if(ob)ob.remove()}else{
   const on=!!planForm.h.gen,ro=!canEditGeneralAnesthesia(),h=`<section class="card" id="m48Gen"><h2>مشاوره‌ی عمومی <span class="tag">دندانپزشک عمومی</span></h2><label class="chk full"><input type="checkbox" id="m48GenC"${on?' checked':''}${ro?' disabled':''}> ${GENERAL_DENTIST_NEEDED_TEXT}</label><p class="note">با زدن این گزینه، مشاور و پذیرش می‌بینند که باید برای بیمار وقت ویزیت با دندانپزشک عمومی گذاشته شود.</p><label class="f"${on?'':' hidden'}>برای چه کاری؟ (اختیاری)<input id="m48GenN" maxlength="200" value="${esc(planForm.h.genN||'')}" placeholder="مثلاً ترمیم، عصب‌کشی، جرم‌گیری"${ro?' disabled':''}></label></section>`;
   const tc=$('q5Card')||$('totalsCard');if(old)old.outerHTML=h;else if(tc)tc.insertAdjacentHTML('beforebegin',h);

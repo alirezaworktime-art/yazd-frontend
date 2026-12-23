@@ -1,6 +1,6 @@
-/* ---------- arc13: paper files — (1) one field «مراحل پروتز» on the left: step type, abutment/pontic teeth on the chart, «مجدد» (free), cement for «چسب مجدد»,
-   one amount per session typed by hand; (2) «پایه ایمپلنت»: each session is «جدید / کاشت مجدد اول / کاشت مجدد دوم» (re-implant = free); the separate
-   re-implant box (arc11/arc12) is retired — old re-implant lines open as «کاشت مجدد اول» ---------- */
+/* ---------- paper files — (1) one field «مراحل پروتز» on the left: step type, abutment/pontic teeth on the chart, «مجدد» (free), cement for «چسب مجدد»,
+   one amount per session typed by hand; (2) «پایه ایمپلنت»: each session is «جدید / کاشت مجدد اول / کاشت مجدد دوم» (re-implant = free);
+   older re-implant lines open as «کاشت مجدد اول» ---------- */
 const PAPER_PROSTHESIS_STEP_TYPES=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['deliv2','تحویل مجدد روکش نهایی'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
 const PAPER_PROSTHESIS_STEP_NAMES=Object.fromEntries(PAPER_PROSTHESIS_STEP_TYPES),PAPER_STEPS_WITH_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1,pmma:1,pmmail:1},PAPER_CEMENT_NAMES={kerr:'Kerr',gc:'GC',pc:'PC'},PAPER_IMPLANT_ROUND_LABELS={0:'جدید',1:'کاشت مجدد اول',2:'کاشت مجدد دوم'};
 const isFreePaperLine=l=>l.k==='pros'?!!(l.redo&&PAPER_STEPS_WITH_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
@@ -50,7 +50,7 @@ function addPaperFileProsthesisLines(action,payload){try{if(action==='fxArc'&&pa
   if(x.k==='imp'){x.ri=+l.ri||0;if(x.ri)x.price=0}
   if(x.k==='pros'){x.ty=l.ty;x.cem=l.cem||'';x.redo=!!(l.redo&&PAPER_STEPS_WITH_TEETH[l.ty]);x.teeth=PAPER_STEPS_WITH_TEETH[l.ty]?l.teeth.slice():[];x.pt=Object.fromEntries(x.teeth.map(t=>[t,(l.pt||{})[t]==='p'?'p':'a']));x.n=1;if(x.redo)x.price=0}})}catch(e){}}
 
-/* ---------- arc15: «مراحل پروتز» — a notes box per session (up to 1000 characters), shown in the form, the file table and the PDF ---------- */
+/* ---------- «مراحل پروتز» — a notes box per session (up to 1000 characters), shown in the form, the file table and the PDF ---------- */
 function addProsthesisStepNote(h,l){if(!l||l.k!=='pros')return h;try{
   h=h.replace('<div class="a6sut">',`<div class="fields a15n"><label class="f">توضیحات<textarea data-a15n="${l.id}" rows="2" maxlength="1000" placeholder="اختیاری">${esc(l.note||'')}</textarea></label></div><div class="a6sut">`)}catch(e){}return h}
 

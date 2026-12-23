@@ -1,5 +1,4 @@
-
-/* ---------- pk4: «جلسه‌ی پروتز» (login «پزشک») = the 12 step types of the paper file («مراحل پروتز», arc13/arc14): type, abutment / pontic teeth on the chart,
+/* ---------- «جلسه‌ی پروتز» (login «پزشک») = the 12 step types of the paper file («مراحل پروتز»): type, abutment / pontic teeth on the chart,
    «مجدد» (free), cement brand for «چسب مجدد», an amount for accounting (empty = the accounting catalog tariff), note, optional lab order. ---------- */
 const SESSION_STEP_TYPES=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود'],['deliv2','تحویل مجدد روکش نهایی']];
 const SESSION_STEP_NAMES=Object.fromEntries(SESSION_STEP_TYPES),SESSION_STEPS_WITH_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1},SESSION_CEMENT_NAMES={kerr:'Kerr',gc:'GC',pc:'PC'};
@@ -33,5 +32,3 @@ function checkProsthesisStepFields(withLab){try{readProsthesisSessionForm();cons
     if(withLab&&currentPatientFile&&currentPatientFile.j&&currentPatientFile.j.pros&&!hasAbutmentTeeth(currentPatientFile.j)&&Object.values(s.pt||{}).includes('a'))currentPatientFile.j.pros.map=Object.assign({},s.pt)}}catch(e){}return true}
 
 function addProsthesisSessionStep(action,payload){try{if(action==='prosSess'&&payload&&labOrSessionState&&currentPatientFile&&currentPatientFile.sess===labOrSessionState){payload.ty=labOrSessionState.work;payload.pt=Object.assign({},labOrSessionState.pt||{});payload.redo=!!labOrSessionState.redo&&!!SESSION_STEPS_WITH_TEETH[labOrSessionState.work];payload.cem=labOrSessionState.work==='cem'?labOrSessionState.cem:'';payload.amt=labOrSessionState.redo?0:(parsePositiveAmount(labOrSessionState.amt)||'')}}catch(e){}}
-
-/* the lab order after the session no longer needs a separate «تعیین پایه و پونتیک» when the teeth were marked here (the server stores the map from the session) */

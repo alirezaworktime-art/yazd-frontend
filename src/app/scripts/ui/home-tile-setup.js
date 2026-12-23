@@ -24,7 +24,7 @@ function tileInitQueue(){const v=$('viewQueue');if(!v||v.dataset.tiled)return;v.
   const cx=$('conxW');cx.dataset.tile='chq und';const H=[...cx.querySelectorAll(':scope>.qhead')];const w1=document.createElement('div');w1.dataset.tile='chq';cx.insertBefore(w1,H[0]);w1.appendChild(H[0]);w1.appendChild($('chqList'));const w2=document.createElement('div');w2.dataset.tile='und';cx.appendChild(w2);w2.appendChild(H[1]);w2.appendChild($('folList'))}
 try{tileInitStaff();tileInitQueue()}catch(e){console.error(e)}
 
-/* (1) tiles fold into a strip after a section is chosen; a tap on the open section (or «همه‌ی بخش‌ها») unfolds them */
+/* tiles fold into a strip after a section is chosen; a tap on the open section (or «همه‌ی بخش‌ها») unfolds them */
 const tileStripState={tc:false,role:''};
 function updateTileStrip(){if(tileStripState.role!==currentRole){tileStripState.role=currentRole;tileStripState.tc=false}const el=$('tiles');const on=!!(tileStripState.tc&&currentRole&&el&&!el.hidden&&activeTile);document.body.classList.toggle('ux2tc',on);
   if(el){el.querySelectorAll('.htile').forEach(b=>{const l=(b.querySelector('.hl,.tl')||{}).textContent||'',n=(b.querySelector('.hn,.tn')||{}).textContent||'';b.setAttribute('aria-label',l+(n&&n!=='—'?' ('+n+')':''));if(on)b.title=l+(n&&n!=='—'?' — '+n+' مورد':'')});

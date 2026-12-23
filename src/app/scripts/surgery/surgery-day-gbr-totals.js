@@ -1,10 +1,10 @@
-/* ---------- td2 (owner, 2026-12-17): surgery day GBR without a tooth chart — the session's total GBR and total GBR ستاره‌دار (GBR*), then
+/* ---------- owner, 2026-12-17: surgery day GBR without a tooth chart — the session's total GBR and total GBR ستاره‌دار (GBR*), then
    «چند تا با کدام پزشک» for each (default: all the surgeon's; what no other doctor was given stays the surgeon's, so the split always adds up).
    Kept in the section itself: s.gbr.gt = { n, s, by: { doctor: count }, sby: { doctor: count } } and s.gbr.cnt = n + s, so the patient pays
-   (n + s) × the plan's GBR tariff through the same totals as before (qty, surgActual, isSectionUsed). The server books «GBR 1» and «GBR ستاره‌دار» per doctor
-   from by / sby (finance/044 getGbrTotals). Sessions recorded before (teeth + icnt gn: / gs:) keep their shape and bill as before; an old-shape draft or a
+   (n + s) × the plan's GBR tariff through the same totals as before. The server books «GBR 1» and «GBR ستاره‌دار» per doctor
+   from by / sby. Sessions recorded before (teeth + icnt gn: / gs:) keep their shape and bill as before; an old-shape draft or a
    session the manager reopens is turned into the totals (each tooth's doctor kept, its stars the surgeon's as they were billed). Paper course
-   (SURG.arc): unchanged. ---------- */
+   (surgeryDay.arc): its own shape. ---------- */
 const MAX_GBR_UNITS = 40;
 const getGbrTotals = s => (s && s.gt && typeof s.gt === 'object') ? s.gt : null;
 const getGbrTotalsOrEmpty = s => getGbrTotals(s) || { n: 0, s: 0, by: {}, sby: {} };
@@ -59,8 +59,3 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* the surgeon's name changes: the rest moves to the new name */
 ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!surgeryDay || surgeryDay.arc || !e.target || e.target.id !== 'sg_by') return; try { const s = surgeryDay.s.gbr; if (getGbrTotals(s)) { applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon())); if (document.querySelector('[data-sec="gbr"]')) rerenderPlanSection('gbr') } } catch (x) { } }));});
 function settleGbrTotals() { try { if (surgeryDay && !surgeryDay.arc) { const s = surgeryDay.s.gbr; if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon(), true)) } } catch (e) { } }
-
-/* the line of the section (file, review, PDF, report) and the doctors of it */
-
-
-/* review warning (td1 item 8): an assistant given GBR units did work; the GBR assistant with none of them is named */

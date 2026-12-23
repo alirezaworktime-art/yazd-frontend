@@ -2,7 +2,7 @@
 const SKIPPED_STAGES_AFTER_TEST={fix:['frame'],tmp1:['frame']};
 async function openNextStageLabOrder(id){try{if(!currentPatientFile||currentPatientFile.id!==id||$('pfSheet').hidden){await openFile(id,'','pros');if(!currentPatientFile||currentPatientFile.id!==id)return}else{const j=await api('get',{id},{timeout:12000});if(!currentPatientFile||currentPatientFile.id!==id)return;currentPatientFile.j=j}
   currentPatientFile.tab='pros';labOrderDraft=null;labOrderDraftFiles=[];initLabOrderForm(currentPatientFile.j);renderFile();setTimeout(()=>{const f=$('loSend');if(f){const p=f.closest('.payform');(p||f).scrollIntoView({behavior:'smooth',block:'start'})}},80);toast('سفارش مرحله‌ی بعد را برای لابراتوار ثبت کنید.')}catch(e){}}
-/* fix6a: «سفارش لاب ثبت نشده» — reception (prosthesis tile) and the doctor («پروتز») */
+/* «سفارش لاب ثبت نشده» — reception (prosthesis tile) and the doctor («پروتز») */
 let missingLabOrderPatients=[];
 function readMissingLabOrders(j){if(j&&!j.same&&j.items){missingLabOrderPatients=Array.isArray(j.f6no)?j.f6no:[];if(Array.isArray(j.pidle)&&missingLabOrderPatients.length){const ids=new Set(missingLabOrderPatients.map(x=>x.id));j.pidle=j.pidle.filter(x=>!(x.stage==='lab'&&ids.has(x.id)))}}}
 
@@ -13,8 +13,7 @@ function renderReceptionMissingLabOrders(){if(currentRole!=='staff')return;const
 function renderDoctorMissingLabOrders(){if(currentRole!=='surgery')return;const pd=$('pdList');if(!pd)return;let b=$('f6SecS');
   if(!b){b=document.createElement('div');b.id='f6SecS';pd.parentNode.insertBefore(b,pd)}
   b.hidden=!patientsNeedingLabOrder.length;b.innerHTML=patientsNeedingLabOrder.length?`<div class="qhead"><h2>سفارش لاب ثبت نشده <small class="note">${formatNumber(patientsNeedingLabOrder.length)} بیمار</small></h2></div><div class="list">${patientsNeedingLabOrder.map(x=>buildMissingLabOrderCard(x,`<button class="btn sm main" type="button" data-l3lab="${esc(x.id)}" data-l3n="${esc(x.name||'')}" data-aid="">ثبت سفارش لابراتوار</button><button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}" data-ftab="pros">پرونده</button>`)).join('')}</div>`:''}
-/* (renderReceptionMissingLabOrders is called from renderIdleProsthesisList in reception/patch-walk.js) */
-/* fix6a: «تحویل شد» while the lab is still making an order asks first */
+/* «تحویل شد» while the lab is still making an order asks first */
 function confirmDeliveryBeforeLabFinish(msg){return new Promise(res=>{const s=openHtmlSheet('f6LabSheet',`<h3>⚠ کار لابراتوار هنوز تمام نشده</h3><p>${esc(msg)}</p><p class="note">اگر کار نهایی واقعاً تحویل بیمار شده، «بله، تحویل شد» را بزنید. در غیر این صورت «انصراف» را بزنید تا لابراتوار کار را تمام کند.</p><div class="btns"><button class="btn" type="button" id="f6LabGo" style="flex:1">بله، تحویل شد</button><button class="btn ghost" type="button" id="f6LabNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('f6LabGo').onclick=()=>done(true);$('f6LabNo').onclick=()=>done(false)})}
 async function confirmDeliveryWithOpenLabWork(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^F6LAB\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;

@@ -1,5 +1,4 @@
-/* ---------- m42b (owner, 2026-11-17): patient file — (1) «سیر درمان» shows the treatment-plan step as soon as a plan was written (it was
-   missing until the consultant's final approval, e.g. for undecided patients in reception's follow-up); (2) a tab «همه‌ی توضیح‌ها»: every comment
+/* ---------- owner, 2026-11-17: patient file — (1) «سیر درمان» shows the treatment-plan step as soon as a plan was written, before the consultant's final approval too; (2) a tab «همه‌ی توضیح‌ها»: every comment
    of the file in one list (who, when, which part), for every role; money comments only for the manager, the consultant and reception. ---------- */
 
 const FIN_patientFileTreatmentCourse=()=>['manager','consultant','staff'].includes(currentRole);
@@ -8,7 +7,7 @@ const getPlanSectionTitle=k=>{try{const x=PLAN_SECTIONS.find(s=>s.id===k);return
 function patientNoteList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=trimCommentText(text);if(!text)return;out.push({at:at||'',sec,by:trimCommentText(by),text,fin:!!fin})};
   try{(j.notes||[]).forEach(n=>add(n.at,(typeof NOTE_STAGE_LABELS==='object'&&NOTE_STAGE_LABELS[n.stage])||'سایر',n.by,(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+trimCommentText(n.text)||(n.kind==='pen'?'(نوشته‌ی دستی)':''),false))}catch(e){}
   const planAt=j.queuedAt||j.createdAt;
-  add(j.createdAt||planAt,'پذیرش',h.asst,d.note);/* td3 #4: «توضیحات برای پزشک» is written by reception */
+  add(j.createdAt||planAt,'پذیرش',h.asst,d.note);/* «توضیحات برای پزشک» is written by reception */
   try{Object.keys(d.s||{}).forEach(k=>add(planAt,'طرح درمان · '+getPlanSectionTitle(k),h.doc,(d.s[k]||{}).text))}catch(e){}
   if(d.alt&&d.alt.mode==='text')add(planAt,'طرح درمان · طرح دوم',h.doc,d.alt.text);
   if(h.sgd)add(planAt,'طرح درمان · سرجیکال گاید',h.doc,h.sgd.note);

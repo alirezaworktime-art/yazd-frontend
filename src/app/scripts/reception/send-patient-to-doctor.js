@@ -1,6 +1,5 @@
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
-/* sendToDoctor: base + ux6 (ui/ux6-duplicate-unused-options-removed.js: open the reception tile first) + ux8 (ui/ux8-error-prevention-confirm-irreversible.js:
-   a half-filled admission form asks before it is cleared); run order: ux8 question, ux6 tile, base */
+/* a half-filled admission form asks before it is cleared; then the reception tile is opened and the patient is sent */
 async function sendToDoctor(pid,name,phone){try{if(currentRole==='staff'&&!editedPatientId&&((($('rc_name')||{}).value||'').trim()||(($('rc_phone')||{}).value||'').trim())){const ok=await askDialog({title:'فرم پذیرش نیمه‌کاره',msg:'فرم پذیرش «'+($('rc_name').value.trim()||$('rc_phone').value.trim())+'» هنوز ارسال نشده و پاک می‌شود. ادامه می‌دهید؟',ok:'بله، پاک شود',cancel:'نه، برگرد',danger:true});if(!ok)return}}catch(e){}
   try{if(currentRole==='staff'&&$('viewRecep').hidden)openRoleTile('plan')}catch(e){}
   if(currentRole!=='staff')return;resetReceptionForm();let note='';

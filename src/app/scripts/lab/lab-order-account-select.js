@@ -23,7 +23,6 @@ function fillLabOrderAccountSelectBase(){const N=newLabOrder,s=$('l5nac');if(!N|
   s.onchange=()=>{N.acct=s.value;const a=findLabAccount(s.value),c=$('l4cl');if(a&&c&&!c.value)c.value=a.kind==='clinic'?a.name:(a.clinic||a.name);autoFillLabOrderDoctor()};
   const i=findLabOrderDoctorInput();if(i&&!i.dataset.l8)i.dataset.l8='1',i.addEventListener('input',()=>{if(newLabOrder)newLabOrder.autoDoc=''});
   updateLabOrderDoctorList();if(!(labOrderDraft.h9.doc||'').trim())autoFillLabOrderDoctor()}
-/* fillLabOrderAccountSelect layer 1 (was app/scripts/lab/lab-new-order-clinic-doctor.js) */
 function fillLabOrderAccountSelect() { const r = fillLabOrderAccountSelectBase.apply(this, arguments); try { const s = $('l5nac'), N = newLabOrder; if (s && N) {
     const sp = s.closest('.grp') && s.closest('.grp').querySelector(':scope>span'); if (sp) sp.textContent = '۱. کلینیک';
     const cur = N.acct || '', C = listLabCenters(cur), cl = C.filter(a => a.kind === 'clinic'), dr = C.filter(a => a.kind !== 'clinic');

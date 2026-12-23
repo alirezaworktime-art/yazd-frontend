@@ -1,5 +1,4 @@
-
-/* ---------- m27 (owner, 2026-11-13): «برون‌سپاری دپارتمان» like the lab's own site — from the row menu of the workbench, a badge on the row, and the list «دپارتمان‌های برون‌سپاری‌شده» ---------- */
+/* ---------- owner, 2026-11-13: «برون‌سپاری دپارتمان» like the lab's own site — from the row menu of the workbench, a badge on the row, and the list «دپارتمان‌های برون‌سپاری‌شده» ---------- */
 const canOutsourceLabStep=()=>{const me=labWorkflow.me||{};return isLabSupervisor()||!!me.recep};
 const findActiveOutsourcing=(x,sid)=>{const o=x&&x.data&&x.data.outs&&x.data.outs[sid];return o&&o.st==='out'?o:null};
 let recentOutsourcingCompanies=[];
@@ -12,11 +11,10 @@ async function recordOutsourcingReturn(lid,sid,after){const ms=$('l6MenuSh');if(
 function decorateLabOutsourceButtons(){try{const V=$('viewLab');if(!V)return;V.querySelectorAll('[data-l6b="more"]').forEach(b=>{const tr=b.closest('tr');if(!tr||tr.querySelector('.m27o'))return;const x=labBoard.items.find(i=>i.id===b.dataset.lid),o=findActiveOutsourcing(x,b.dataset.sid);if(!o)return;const tb=tr.closest('table'),ths=tb?[...tb.querySelectorAll('thead th')]:[],i=ths.findIndex(t=>t.textContent.includes('دپارتمان')),td=(i>=0&&tr.children[i])||b.closest('td');
   td.insertAdjacentHTML('beforeend',` <span class="pill wait m27o" title="${esc(o.note||'')}">برون‌سپاری: ${esc(o.co)}</span>`)})}catch(e){}}
 
-
 /* the list */
 const outsourcedListState={st:'out',from:'',to:'',items:null,err:''};
 async function renderLabOutsourcedList(L){if(!L)return;const draw=()=>{const I=outsourcedListState.items||[];
-  /* fa1 Q: the list is drawn again by every lab poll (8 s, after any change); a filter chosen or a date typed but not yet sent with «فیلتر» is kept, with the focus */
+  /* the list is drawn again by every lab poll (8 s, after any change); a filter chosen or a date typed but not yet sent with «فیلتر» is kept, with the focus */
   const P={};['m27st','m27f','m27t'].forEach(k=>{const e=L.querySelector('#'+k);if(e)P[k]=e.value});const fo=document.activeElement,fid=fo&&L.contains(fo)&&/^m27(st|f|t)$/.test(fo.id)?fo.id:'',ss=fid&&fo.selectionStart!=null?[fo.selectionStart,fo.selectionEnd]:null;
   const st='m27st' in P?P.m27st:outsourcedListState.st,fv='m27f' in P?P.m27f:formatLabDate(outsourcedListState.from),tv='m27t' in P?P.m27t:formatLabDate(outsourcedListState.to);
   L.innerHTML=`<div id="m27box"><div class="fields m25f"><label class="f">وضعیت<select id="m27st">${[['out','نزد شرکت بیرونی'],['back','برگشته'],['','همه']].map(([v,l])=>`<option value="${v}"${st===v?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">از تاریخ<input id="m27f" inputmode="numeric" placeholder="${esc(formatLabDate(getTehranDayIso()))}" value="${esc(fv)}"></label><label class="f">تا تاریخ<input id="m27t" inputmode="numeric" value="${esc(tv)}"></label><div class="acts m25a"><button type="button" class="btn sm" data-m27go="1">فیلتر</button></div></div>`+
@@ -27,6 +25,6 @@ async function renderLabOutsourcedList(L){if(!L)return;const draw=()=>{const I=o
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m27],[data-m27go],[data-m27lb]');if(!t)return;
   if(t.dataset.m27==='out')return outsourceLabStep(t.dataset.lid,t.dataset.sid);if(t.dataset.m27==='back')return recordOutsourcingReturn(t.dataset.lid,t.dataset.sid);
-  /* fa1 Q: after «برگشت» from the list the orders are read again at once (pollLab), so the workbench card no longer shows the old «برون‌سپاری: …» badge until the next poll */
+  /* after «برگشت» from the list the orders are read again at once (pollLab), so the workbench card drops its «برون‌سپاری: …» badge at once */
   if(t.dataset.m27lb)return recordOutsourcingReturn(t.dataset.m27lb,t.dataset.sid,()=>{toast('برگشت ثبت شد.');outsourcedListState.items=null;renderLab();try{Promise.resolve(pollLab(true)).catch(()=>{})}catch(e){}});
   if(t.dataset.m27go){outsourcedListState.st=$('m27st').value;const f=toEnglishDigits($('m27f').value.trim()),u=toEnglishDigits($('m27t').value.trim());outsourcedListState.from=f?parseJalaliDate(f)||'':'';outsourcedListState.to=u?parseJalaliDate(u)||'':'';if((f&&!outsourcedListState.from)||(u&&!outsourcedListState.to)){toast('تاریخ را مثل ۱۴۰۵/۰۸/۲۲ بنویسید.',1);return}outsourcedListState.items=null;renderLab()}});});

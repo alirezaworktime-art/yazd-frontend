@@ -9,7 +9,7 @@ const getMinutesLate=a=>{if(!a.time)return 0;const n=getTehranMinutesNow(),t=+a.
 const buildCallButtonHtml=p=>p?`<a class="btn sm ghost" href="tel:${esc(toEnglishDigits(p))}">تماس</a>`:'<span class="pill settle">بدون شماره</span>';
 const fileBtn=(id,name,tab)=>id?`<button class="btn sm ghost" type="button" data-file="${esc(id)}" data-fname="${esc(name||'')}"${tab?` data-ftab="${tab}"`:''}>پرونده</button>${typeof NOTE_WRITER_ROLES!=='undefined'&&NOTE_WRITER_ROLES[currentRole]?`<button class="btn sm ghost nt3b" type="button" data-nt3="${esc(id)}" data-ntn="${esc(name||'')}" title="توضیحات این بیمار (دیدن و نوشتن)" aria-label="توضیحات ${esc(name||'بیمار')}">📝 توضیحات<span class="nt3c"></span></button>`:''}`:'';
 /* one row of the queue: {c:color key, name, why, w (sort weight, higher first), act (html of the main button), extra (html)} */
-/* listMyQueueItems: base + pa5 (re-implant within a week) + perf1 (cap) */
+/* the reception queue: patients with a re-implant within a week, capped while drawing */
 function listMyQueueItems(){const td=getTehranDayIso(),R=[],inQ=new Set(queueItems.filter(x=>['surgery','surgdone','surgpart','waiting','reviewing','consult','consulting'].includes(x.queue)).map(x=>x.id));
   const A=queueAppointments.filter(a=>a.day===td&&a.st==='set');
   if(currentRole==='staff'){
@@ -41,14 +41,13 @@ function listMyQueueItems(){const td=getTehranDayIso(),R=[],inQ=new Set(queueIte
     A.filter(a=>!SURGERY_APPOINTMENT_KINDS.includes(a.kind)&&a.kind!=='visit'&&a.kind!=='other').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1).forEach(a=>{const pr=APPOINTMENT_KIND_GROUPS.pr.includes(a.kind);R.push({pid:a.plan,c:pr?'pros':'chk',name:a.name,why:`${a.time?toPersianDigits(a.time)+' · ':''}${APPOINTMENT_KIND_LABELS[a.kind]||a.kind}${a.doc?' · '+esc(a.doc):''}${getMinutesLate(a)>15?' · <b class="late">'+waitTxt(getMinutesLate(a))+' گذشته</b>':''}`,w:pr?30:35,act:pr?`<button class="btn sm main" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" data-ftab="pros">پرونده و مراحل</button>`:`<button class="btn sm main" type="button" data-adoc="${esc(a.id)}" data-adn="${esc(a.name)}" data-adp="${esc(a.plan||'')}" data-adk="${esc(a.kind||'')}">ثبت انجام</button>`,extra:(pr&&a.plan?`<button class="btn sm ghost" type="button" data-pmap="${esc(a.plan)}" data-pmn="${esc(a.name)}">پایه و پونتیک</button>`:'')+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`})});
   }
   R.sort((a,b)=>b.w-a.w);
-  /* pa5: reception «صف من» — the re-implant date is within a week (after the sort, as before) */
+  /* reception «صف من» — the re-implant date is within a week (after the sort) */
   if(currentRole==='staff'){const td=getTehranDayIso();
   receptionTasks.filter(t=>!t.done&&t.kind==='book'&&t.info==='reimp'&&countDaysBetween(t.due,td)>0&&countDaysBetween(t.due,td)<=7).forEach(t=>R.push({pid:t.plan,c:'surg',name:t.name,why:`کاشت دوباره‌ی ایمپلنت ${esc(formatJalaliDay(t.due))} (${formatNumber(countDaysBetween(t.due,td))} روز دیگر)؛ تماس بگیرید و نوبت جراحی بدهید${t.note?' · '+esc(t.note):''}`,w:60,act:`<button class="btn sm main" type="button" data-tbook="${esc(t.id)}">تعیین نوبت</button>`,extra:buildCallButtonHtml(t.phone)+fileBtn(t.plan,t.name,'pros')}));}
-  /* perf1: capped list while renderMyQueue draws */
+  /* capped list while renderMyQueue draws */
   if(!myQueueDrawing)return R;myQueueTotal=R.length;return R.slice(0,isSectionSearchOnFor('myq')?1e9:myQueueLimit)}
 function listLaterAppointments(){const td=getTehranDayIso(),now=getTehranMinutesNow();return queueAppointments.filter(a=>a.day===td&&a.st==='set'&&a.time&&(+a.time.slice(0,2)*60+ +a.time.slice(3))>now-15).sort((a,b)=>a.time<b.time?-1:1).slice(0,12)}
-/* renderMyQueue: base + reception/patch-ux.js (count notice, sound button, quick hint: also when the base draws nothing) + surgery/appt2-asks-what-each-purpose.js
-   (perf1: capped list, myQueueDrawing while drawing, «show more» button in finally) */
+/* draws the queue: count notice, sound button and quick hint (also when there is nothing to draw), «show more» button */
 function renderMyQueue(){myQueueDrawing=true;myQueueTotal=0;try{const el=$('myq');if(el&&HOME_QUEUE_ROLES[currentRole]){if(currentRole==='manager'){renderBoard(el)}else{
   const R=listMyQueueItems(),L=listLaterAppointments(),done=queueAppointments.filter(a=>a.day===getTehranDayIso()&&a.st==='done').length;
   el.innerHTML=`<div class="mqh"><h2>صف من</h2><small>${R.length?formatNumber(R.length)+' کار منتظر شماست':'کاری منتظر شما نیست'}${done?' · '+formatNumber(done)+' نوبت امروز انجام شد':''}</small></div>`+

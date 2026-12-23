@@ -1,5 +1,5 @@
-/* ---------- m51a (owner, 2026-11-18): paper files — a repeated file number or national id is announced while it is typed (a red box under the header
-   and one alarm per value), not only at «ذخیره». The checks at saving stay. ---------- */
+/* ---------- owner, 2026-11-18: paper files — a repeated file number or national id is announced while it is typed (a red box under the header
+   and one alarm per value), not only at «ذخیره». The same is checked again at saving. ---------- */
 const duplicateFileCheck = { t: 0, seq: 0, told: {} };
 function duplicateFileAlertBox() { let b = $('m51Dup'); if (b) return b; const i = document.querySelector('[data-a6h="pfile"],#fxa_file'); const g = i && (i.closest('.a6g2') || i.closest('.fields')); if (!g) return null; g.insertAdjacentHTML('afterend', '<div class="m51dup" id="m51Dup" hidden role="alert"></div>'); return $('m51Dup') }
 function readFileNumberInputs() { const f = document.querySelector('[data-a6h="pfile"],#fxa_file'), n = document.querySelector('[data-a6h="nid"],#fxa_nid'); if (!f && !n) return null; return { file: f ? toEnglishDigits(f.value).trim() : '', nid: n ? toEnglishDigits(n.value).replace(/\D/g, '') : '', id: (typeof paperFile !== 'undefined' && paperFile && paperFile.id) || '' } }

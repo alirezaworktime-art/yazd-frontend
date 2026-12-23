@@ -7,7 +7,7 @@ function blankSections(){const S=defaultPlanSections();
   fillSpecialImplantTariffs(S);
   return S}
 function blankForm(){return {id:null,med:blankMed(),h:{date:toJalaliDate(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-let planForm=null;   // the open plan form; filled at the start of core/boot.js, when every section function exists
+let planForm=null;   // the open plan form; filled at the start of core/start-app.js, when every section function exists
 let currentPlanNumber=1; // which plan is on screen (1 or 2)
 let archiveFiles=[];
 let planFormDirty=false;

@@ -1,4 +1,3 @@
-/* definitions: accounts */
 /* definitions: boxes */
 async function editLabBox(no){const B=labOrSessionState.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
   const r=await askLabDialog('جعبه‌ی '+formatNumber(no)+(b.used?' — سفارش #'+formatNumber(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;

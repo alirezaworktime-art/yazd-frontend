@@ -1,7 +1,6 @@
 const canSeePaperMoney=()=>['staff','consultant','accountant','manager'].includes(currentRole);
-/* calcPaperTotals — the money of a paper file. Layers: archive/arcb1 (implants priced per brand group; replaced the arc6 version) + finance/arc8
-   (the per-line discounts are synced first) + finance/m41 (the same arithmetic as the server) + finance/m41b (earlier payments above the cost after
-   discount: the patient in credit, unless settled or a remaining debt is given) */
+/* the money of a paper file: implants priced per brand group, the per-line discounts synced first, the same arithmetic as the server; earlier payments above the
+   cost after discount: the patient in credit, unless settled or a remaining debt is given */
 function calcPaperTotals(){try { syncPaperDiscountTotals() } catch (e) { }
   const S=paperFile,cost=S.lines.reduce((s,l)=>s+calcImplantLineAmount(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEnglishDigits(String(p.v)).replace(/[^\d.]/g,''))||0)/100):parseNumber(p.v);return v};
   const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+parseNumber(x.amount),0);
@@ -11,8 +10,8 @@ function calcPaperTotals(){try { syncPaperDiscountTotals() } catch (e) { }
   try{const S=paperFile,rem=S.rem===''||S.rem==null?null:parseNumber(S.rem),want=C.paid+(!S.settled&&rem!=null?rem:0),vt=Math.max(C.net-C.imp,want>C.net?want:0);C.m41over=vt-(C.net-C.imp);C.bal=vt-C.paid}catch(e){}
   try{const S=paperFile;if(!S.settled&&(S.rem===''||S.rem==null)){C.m41over=0;C.bal=C.net-C.imp-C.paid}}catch(e){}
   return C}
-/* buildPaperMoneyHtml — layers: archive/arc6 base + finance/arc8 (per-treatment discounts: the file-level discount inputs become their sum) + finance/m41
-   (what «remaining debt» means; the amount added to the file) + finance/m41b (the patient in credit). Each hint calls calcPaperTotals() again. */
+/* the money card: with per-treatment discounts the file-level discount inputs become their sum; hints say what «remaining debt» means, the amount added to the
+   file and a credit of the patient. Each hint calls calcPaperTotals() again. */
 function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?toPersianDigits(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${formatNumber(w==='c'?C.dc:C.dd)}</b></div>`};
   let h=`<h2>هزینه‌ها، تخفیف و پرداخت‌ها</h2>${S.warn?`<div class="banner info">${esc(S.warn)}</div>`:''}
    <div id="a6Tab">${buildPaperCostTableHtml(C)}</div>${archiveGlobalDiscountHtml()}
@@ -34,8 +33,7 @@ function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{co
     const hint=`<p class="m41hint" id="m41bCr">پرداخت‌ها ${formatNumber(-C.bal)} تومان بیشتر از هزینه پس از تخفیف است؛ بیمار همین مقدار <b>بستانکار</b> ثبت می‌شود و در درمان بعدی از بدهی او کم می‌شود.</p>`;
     h=h.replace('<div class="a6sum"><span>جمع پرداخت‌ها</span>',hint+'<div class="a6sum"><span>جمع پرداخت‌ها</span>')}}catch(e){}
   return h}
-/* buildPaperCostTableHtml — the cost table: the plan/reopening m16 version (rows by kind and tariff, buildPaperFileCostRows) is the one in use; it replaced
-   finance/layer m15, pdf/arc10 and finance/arc9, which replaced the arc6 version and its archive/arcb1 wrapper */
+/* the cost table: rows by kind and tariff (buildPaperFileCostRows) */
 function buildPaperCostTableHtml(C) { const rows = paperFile.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day))).flatMap(l => buildPaperFileCostRows(l).map(r => `<tr><td>${esc(l.dayJ || '')}</td><td>${esc(r.lab)}</td><td>${esc(l.doc || '')}</td><td>${formatNumber(r.n)} × ${formatNumber(r.p)}</td><td>${formatNumber(r.a)}</td></tr>`)).join('');
   return `<table class="a6ct a9ct"><thead><tr><th>تاریخ</th><th>شرح درمان</th><th>نام پزشک</th><th>تعداد × تعرفه</th><th>مبلغ کل</th></tr></thead><tbody>${rows || '<tr><td colspan="5">هنوز درمانی وارد نشده.</td></tr>'}</tbody><tfoot><tr><td colspan="4">هزینه‌ی کل</td><td>${formatNumber(C.cost)}</td></tr></tfoot></table>` }
 function buildPaperPaymentRowHtml(p){const pos=(cardReaders||[]).filter(x=>Number(x.active)||x.id===p.pos);
@@ -48,8 +46,7 @@ function buildPaperPaymentRowHtml(p){const pos=(cardReaders||[]).filter(x=>Numbe
    <label class="f">توضیح<input data-a6pf="note" data-p="${p.id}" value="${esc(p.note||'')}"></label><button type="button" class="btn sm ghost danger" data-a6pdel="${p.id}">حذف</button></div>`}
 function redrawPaperMoney(){const m=$('a6Money');if(!m||!paperFile)return;const f=document.activeElement,fid=f&&f.closest&&f.closest('#a6Money')?(f.dataset.a6dv?'[data-a6dv="'+f.dataset.a6dv+'"]':f.id?'#'+f.id:f.dataset.a6pf?`[data-a6pf="${f.dataset.a6pf}"][data-p="${f.dataset.p}"]`:''):'',ss=fid&&f.selectionStart;
   m.innerHTML=buildPaperMoneyHtml();if(fid){const n=m.querySelector(fid);if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
-/* light refresh of the money summary while typing (keeps the focused field) */
-/* updatePaperMoneyTotals — layers: archive/arc6 base + finance/gd2 (the whole-file discount amount, also without the money card) */
+/* the money totals on the page: the whole-file discount amount, also without the money card */
 function updatePaperMoneyTotals(){const m=$('a6Money');if(m){const C=calcPaperTotals();m.querySelectorAll('.a6sum b,.a6dr b').forEach(()=>{});
   const tb=$('a6Tab');if(tb)tb.innerHTML=buildPaperCostTableHtml(C);
   const dr=m.querySelectorAll('.a6disc .a6dr b');if(dr[0])dr[0].textContent=formatNumber(C.dc);if(dr[1])dr[1].textContent=formatNumber(C.dd);if(dr[2])dr[2].textContent=formatNumber(C.dc+C.dd);
@@ -58,5 +55,5 @@ function updatePaperMoneyTotals(){const m=$('a6Money');if(m){const C=calcPaperTo
 /* payment kind with the card reader's name in the PDF table */
 const getPaperPaymentKindLabel=p=>p.kind==='tr'?getPaymentKindLabel(p):p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(PAPER_PAYMENT_METHODS[p.meth]||''):(PAYMENT_KIND_NAMES[p.kind]||p.kind||'—');
 
-/* (3) a doctor change refreshes the table at once */
+/* a doctor change refreshes the table at once */
 __onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { updatePaperMoneyTotals() } catch (x) { } }, 0) }));});

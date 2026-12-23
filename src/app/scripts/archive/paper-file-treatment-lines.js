@@ -60,17 +60,17 @@ function buildTreatmentPanelHtml(k){if(k==='reimp')return '';
 function buildTreatmentGroupPanelHtml(g){const K=PAPER_TREATMENTS.filter(x=>x.g===g);
   return `<section class="card a6p a6grp" data-a6p="${g}"><h3>${esc(PAPER_TREATMENT_GROUPS[g])}</h3><div class="chips" role="group" aria-label="${esc(PAPER_TREATMENT_GROUPS[g])}">${K.map(x=>{const n=paperFile.lines.filter(l=>l.k===x.k).length;return `<button type="button" class="chip" data-a6lv="${x.k}" aria-pressed="${paperFile.op.has(x.k)}">${esc(x.t)}${n?' ✓':''}</button>`}).join('')}</div>
    ${K.filter(x=>paperFile.op.has(x.k)).map(x=>buildTreatmentPanelHtml(x.k)).join('')}</section>`}
-/* addPaperLine — layers: archive/arc6 base + archive/ux7 (one suture field) + finance/arc9 (pontic / uncover doctor; the guide scan) + pdf/arc10
-   (the locked doctor) + prosthesis/arc13 (prosthesis steps; the re-implant flag) + archive/m29 (implant failure) + prosthesis/m43d (Essix / denture; PMMA steps) */
+/* adds a line to the paper file with the defaults of its kind: suture, the pontic / uncover doctor, the guide scan, the locked doctor, prosthesis steps, the re-implant flag,
+   implant failure, Essix / denture, PMMA steps */
 function addPaperLine(k){const c=PAPER_TREATMENT_BY_KEY[k],last=paperFile.lines.filter(l=>l.k===k).pop()||{};const l={id:createLocalId('l'),k,dayJ:paperFile.last.dayJ||'',day:paperFile.last.day||'',doc:last.doc||paperFile.last.doc||'',teeth:[],n:c.m==='t'?0:'',price:0,sut:'',txt:'',imp:{},b:last.b||''};l.price=c.p(l)||0;paperFile.lines.push(l);
   try{if(paperFile)l.sut=paperFile.sut||''}catch(e){}
-  try { if (l && (k === 'pon' || k === 'unc') && !l.doc) l.doc = ARC_DOC; /* (1) */ if (l && k === 'sgd') { l.scan = 'U'; l.n = 1 } } catch (e) { }
+  try { if (l && (k === 'pon' || k === 'unc') && !l.doc) l.doc = ARC_DOC; if (l && k === 'sgd') { l.scan = 'U'; l.n = 1 } } catch (e) { }
   if (l && FIXED_DOCTOR_LINE_KINDS[k]) l.doc = ARC_DOC;
   if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;
   try{if(l&&k==='ifail'){l.price=0;l.rm=''}}catch(e){}
   try{if(l&&(k==='esx'||k==='dnt')){l.scan='U';l.n=1;l.teeth=[]}if(l&&k==='pros'){l.m43new=1;l.pm=0}}catch(e){}
   return l}
 
-/* (4) pontic + uncover: «پزشک کلینیک» only */
+/* pontic + uncover: «پزشک کلینیک» only */
 function showLockedClinicDoctor(h, l) { if (!l || !FIXED_DOCTOR_LINE_KINDS[l.k]) return h;
   try { h = h.replace(/<select data-a6f="doc"[^>]*>[\s\S]*?<\/select>/, `<select data-a6f="doc" data-l="${l.id}" disabled title="فقط پزشک کلینیک"><option selected>${esc(ARC_DOC)}</option></select>`) } catch (e) { } return h }

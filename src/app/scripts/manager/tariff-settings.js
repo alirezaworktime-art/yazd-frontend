@@ -1,6 +1,6 @@
 /* ---------- tariff settings ---------- */
 const unitLbl=x=>x.ul?' · '+x.ul:(x.price==='unit'||x.price==='brandUnit'?' · هر واحد':'');
-/* renderPriceSettings layers: base + pl9 + arc10 + m14 + m35 + m43d + m55a (each added part has its own try, as the wrappers had) */
+/* the tariffs of the settings page (each added part has its own try) */
 function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<input class="price" inputmode="numeric" data-tp="${k}" ${b?`data-tb="${b}"`:''} value="${esc(fmtInput(v))}">`;
   $('set_prices').innerHTML=PLAN_SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.id]||{},bp=t.bp||{};
     if(x.price==='aox'){const ib=((P.imp||{}).bp||{}).it;return `<div class="grp"><span>All on X کلاسیک · پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)</span><input class="price" id="set_aox_pros" readonly value="${esc(fmtInput(getAllOnXProsthesisTariff(P)))}"></div>`+x.xp.map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def||ib)}</div>`).join('')}
@@ -10,26 +10,26 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
     if(x.items)return `<div class="grp"><span>${x.t}${unitLbl(x)}</span>${inp(x.id,t.price)}</div>`+extra;
     const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.id,t.price);
     return `<div class="grp"><span>${x.t}${unitLbl(x)}${x.pros?' (پروتز)':''}</span>${inner}</div>`}).join('')+'<p class="note">اوردنچر از تعرفه‌ی «پایه ایمپلنت» هر برند حساب می‌شود.</p>';
-  /* pl9: no anaesthesia tariff box here */
+  /* no anaesthesia tariff box here */
   try { const i = document.querySelector('#set_prices [data-tp="anes"]'); const g = i && i.closest('.grp'); if (g) g.remove() } catch (e) { }
-  /* arc10: tariffs of the paper-file form (PAPER_FILE_TARIFFS) */
+  /* tariffs of the paper-file form (PAPER_FILE_TARIFFS) */
   try { const w = $('set_prices'), P = settings.prices || {}; if (w && !w.querySelector('[data-tp="arc_unc"]')) w.insertAdjacentHTML('beforeend', `<h4 class="a10ph">پرونده‌ی جا مانده</h4>` + PAPER_FILE_TARIFFS.map(([k, l, d]) => `<div class="grp"><span>${l}</span><input class="price" inputmode="numeric" data-tp="${k}" value="${esc(fmtInput((P[k] || {}).price || (d ? String(d) : '')))}"></div>`).join('')) } catch (e) { }
-  /* m14: CT scan and anaesthesia (paper file) tariffs */
+  /* CT scan and anaesthesia (paper file) tariffs */
   try { const w = $('set_prices'), P = settings.prices || {}; if (w) {
   [['cbct', 'CT scan / CBCT · هر مورد'], ['anes', 'زمان بیهوشی · پرونده‌ی کاغذی']].forEach(([k, l]) => { if (w.querySelector(`[data-tp="${k}"]`)) return; w.insertAdjacentHTML('beforeend', `<div class="grp"><span>${l}</span><input class="price" inputmode="numeric" data-tp="${k}" value="${esc(fmtInput((P[k] || {}).price || ''))}"></div>`) }) } } catch (e) { }
-  /* m35: a separate tariff for each level of a paper-file treatment (PAPER_FILE_LEVEL_TARIFFS) */
+  /* a separate tariff for each level of a paper-file treatment (PAPER_FILE_LEVEL_TARIFFS) */
   try { const w = $('set_prices'), P = settings.prices || {}; if (w && !w.querySelector('[data-tp^="lv_"]'))
   w.insertAdjacentHTML('beforeend', `<h4 class="a10ph">پرونده‌ی جا مانده — تعرفه‌ی جدای هر سطح (خالی = همان تعرفه‌ی پایه)</h4>` + PAPER_FILE_LEVEL_TARIFFS.map(([k, l]) => `<div class="grp"><span>${l}</span><input class="price" inputmode="numeric" data-tp="${getLevelTariffKey(k)}" value="${esc(fmtInput((P[getLevelTariffKey(k)] || {}).price || ''))}" placeholder="همان پایه"></div>`).join('')) } catch (e) {}
-  /* m43d: temporary prosthesis PMMA / Essix / denture and the default amounts of the prosthesis steps */
+  /* temporary prosthesis PMMA / Essix / denture and the default amounts of the prosthesis steps */
   try{const stepU=k=>PAPER_STEPS_WITH_TEETH[k]?'هر دندان':k==='essix'?'هر فک':'هر جلسه';const w=$('set_prices'),P=settings.prices||{};if(w&&!w.querySelector('[data-tp="tmp_es"]')){
   const inp=(k,l)=>`<div class="grp"><span>${l}</span><input class="price" inputmode="numeric" data-tp="${k}" value="${esc(fmtInput((P[k]||{}).price||''))}"></div>`;
   const t=w.querySelector('[data-tp="tmp"]'),g=t&&t.closest('.grp');
   if(g){const sp=g.querySelector('span');if(sp)sp.textContent='روکش موقت PMMA · هر واحد (پروتز)';g.insertAdjacentHTML('afterend',inp('tmp_es','روکش موقت Essix · هر فک (پروتز)')+inp('tmp_dn','روکش موقت دنچر · هر فک (پروتز)'))}
   w.insertAdjacentHTML('beforeend','<h4 class="a10ph">مراحل پروتز در پرونده‌ی جا مانده — پیش‌فرض مبلغ</h4>'+PAPER_PROSTHESIS_STEP_TYPES.map(([k,n])=>inp('pr_'+k,esc(n)+' · '+stepU(k))).join(''))}}catch(e){console.error('m43d set',e)}
-  /* cl15 #14: healing per implant for «فقط پایه ایمپلنت» patients */
+  /* healing per implant for «فقط پایه ایمپلنت» patients */
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="io_heal"]')) { const h = `<div class="grp"><span>هیلینگ · هر واحد (بیمار فقط پایه ایمپلنت)</span><input class="price" inputmode="numeric" data-tp="io_heal" value="${esc(fmtInput((P.io_heal || {}).price || ''))}"></div>`;
     const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('cl15 set', e) }
-  /* m55a: the three «موارد خاص» implant tariffs */
+  /* the three «موارد خاص» implant tariffs */
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="sp_z"]')) {
   const h = ['z', 'n', 't'].map(k => `<div class="grp"><span>پایه ایمپلنت · ${SPECIAL_IMPLANT_TYPE_NAMES[k]} (موارد خاص) · هر واحد</span><input class="price" inputmode="numeric" data-tp="sp_${k}" value="${esc(fmtInput((P['sp_' + k] || {}).price || ''))}" placeholder="خالی = تعرفه‌ی All on X ${SPECIAL_IMPLANT_TYPE_NAMES[k]}"></div>`).join('');
   const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('m55a set', e) }}

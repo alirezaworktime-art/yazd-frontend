@@ -1,4 +1,4 @@
-/* ---------- m44a (owner, 2026-11-17): surgery sheet — «فیل اولیه» + «کاشت» on one tooth are two fixtures, each with its own brand and size. In the
+/* ---------- owner, 2026-11-17: surgery sheet — «فیل اولیه» + «کاشت» on one tooth are two fixtures, each with its own brand and size. In the
    implant window, with «فیل اولیه» and «فیکسچر دوم کاشته شد», the second fixture can be chosen apart (default: the same as the first). Both leave the
    store; the patient pays the tariff of the brand that was placed. ---------- */
 

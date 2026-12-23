@@ -7,7 +7,7 @@ async function renderLabReturnsView(L){const F=labWorkflow.retF;L.innerHTML=`<se
       <div class="ftsc"><table class="tbl ftbl"><thead><tr><th>تاریخ</th><th>#</th><th>بیمار</th><th>نوع</th><th>مرحله</th><th>طراح</th><th>کارمند مرحله</th><th>دلیل</th><th>ثبت‌کننده</th></tr></thead><tbody>${I.map(r=>`<tr><td>${esc(formatJalaliDate(r.at))}</td><td class="tnum">${formatLabOrderNumber(r.no)}</td><td>${esc(r.name||'')}</td><td>${esc(LAB_RETURN_KIND_LABELS[r.kind]||r.kind)}</td><td>${esc(r.dname||'')}</td><td>${esc(r.designer||'')}</td><td>${esc(r.suser||'')}</td><td>${esc(r.reason||'')}</td><td>${esc(r.by||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">در این بازه برگشتی ثبت نشده.</div>'}`}
   catch(e){const O=$('l2rOut');if(O)O.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 
-/* ---------- m25 (owner, 2026-11-13): lab order lists like the lab's own site — «مرجوع سفارش» (free / cost / who pays), status filter «مرجوعی», and «سفارشات تجدیدشده» as one row per renewal ---------- */
+/* ---------- owner, 2026-11-13: lab order lists like the lab's own site — «مرجوع سفارش» (free / cost / who pays), status filter «مرجوعی», and «سفارشات تجدیدشده» as one row per renewal ---------- */
 const findLabOrderInLists=id=>{try{const F=(labOrSessionState.list||{})[String(labOrSessionState.sec||'').slice(2)];return ((F&&F.items)||[]).find(x=>x.id===id)||(labBoard.items||[]).find(x=>x.id===id)||null}catch(e){return null}};
 function buildReturnedOrderBadge(x){const r=x&&x.data&&x.data.mrj;return r?`<span class="l5bd warn" title="${esc(r.note||'')}">مرجوعی${r.free?' (رایگان)':''}</span>`:''}
 

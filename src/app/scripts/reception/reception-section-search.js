@@ -1,11 +1,11 @@
-/* ---------- rsq1 (owner, 2026-12-09): reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
+/* ---------- owner, 2026-12-09: reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
    While the box #rS has text and a reception section tile is open, the section's own cards are filtered in place: the row caps and
    «نمایش بیشتر» limits are lifted (renderTasks, renderDischargeSection, listMyQueueItems, renderBookedAppointments read isSectionSearchOnFor()), cards of other patients, empty groups and
-   empty sections are hidden. Inside a section no patient-wide list is shown (rsq2); «صف من» and the archive keep it.
+   empty sections are hidden. Inside a section no patient-wide list is shown; «صف من» and the archive keep it.
    Nothing is sent to the server and no card is drawn differently: the cards are the section's own. */
 var sectionSearchText='',sectionSearchWasOn=false,sectionSearchHitCount=0;
-const SECTION_SEARCH_CARD_SELECTOR='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* rsq2: «صف من» keeps the patient-wide list (as the archive) */
-/* search mode: reception, a section tile open, text in the box (RSQ first, so nothing else is read before the first search) */
+const SECTION_SEARCH_CARD_SELECTOR='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* «صف من» keeps the patient-wide list (as the archive) */
+/* search mode: reception, a section tile open, text in the box (sectionSearchText first, so nothing else is read before the first search) */
 function isSectionSearchOn(){return !!sectionSearchText&&currentRole==='staff'&&!!activeTile&&!RSQ_SKIP.includes(activeTile)&&!!$('viewRecep')&&!$('viewRecep').hidden}
 /* the limit is lifted only for a list of the open section (id = the list) */
 function isSectionSearchOnFor(id){if(!isSectionSearchOn())return false;const e=$(id),s=e&&e.closest('#rAll>[data-tile]');return !s||s.dataset.tile.split(/\s+/).includes(activeTile)}
@@ -33,7 +33,7 @@ function applySectionSearch(){sectionSearchHitCount=0;document.querySelectorAll(
 /* lifted caps need a fresh draw when search mode starts, ends or moves to another section (sectionSearchWasOn = the section it is on) */
 function rerenderReceptionLists(){try{renderQueue()}catch(e){}try{renderTasks()}catch(e){}try{renderDischargeSection()}catch(e){}try{renderMyQueue()}catch(e){}try{renderBookedAppointments()}catch(e){}}
 function setSectionSearch(q){sectionSearchText=q||'';const now=isSectionSearchOn()?activeTile:false;if(now!==sectionSearchWasOn){sectionSearchWasOn=now;rerenderReceptionLists()}applySectionSearch()}
-/* rsq2 (owner, 2026-12-09): inside a section only that section's cards — no patient-wide list under the box (that list stays in «صف من» and the archive) */
+/* owner, 2026-12-09: inside a section only that section's cards — no patient-wide list under the box (that list stays in «صف من» and the archive) */
 function buildNoSearchHitHtml(){return sectionSearchHitCount?'':'<div class="rsqh">در این بخش بیماری با این مشخصات نیست.</div>'}
 /* any redraw of the reception lists (poll, a button, a tile change) filters again and refreshes the list under the box */
 let RSQ_OBS=null,RSQ_RAF=0;

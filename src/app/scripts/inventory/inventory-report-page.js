@@ -1,5 +1,5 @@
 /* ---- view ---- */
-/* updateInventoryTabs / renderInventoryTab merge three layers: inv2 (rep/cnt/po), pa9 (storekeeper tab «ifin»: isStorekeeper, renderPurchaseTab) and fix6b A7 (storekeeper tab «icat»: renderInventoryCatalogView). */
+/* the tabs of the inventory page: reports / count / orders, the storekeeper's purchases (renderPurchaseTab) and the storekeeper's catalog check (renderInventoryCatalogView) */
 function updateInventoryTabs(){const r=canReadStockReports();document.querySelectorAll('[data-iseg="rep"],[data-iseg="po"]').forEach(b=>b.hidden=!r);document.querySelectorAll('[data-iseg="cnt"]').forEach(b=>b.hidden=!canManageStock());
   if((!r&&['rep','po'].includes(inventoryState.seg))||(!canManageStock()&&inventoryState.seg==='cnt'))inventoryState.seg='fix';
   document.querySelectorAll('[data-iseg="ifin"]').forEach(b=>b.hidden=!isStorekeeper());if(!isStorekeeper()&&inventoryState.seg==='ifin')inventoryState.seg='fix';

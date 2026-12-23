@@ -1,4 +1,4 @@
-/* 5. tomorrow's reminders on one sheet */
+/* tomorrow's reminders on one sheet */
 function openTomorrowReminders(){const td=getTehranDayIso(),tm=queueAppointments.filter(a=>a.day===addDays(td,1)&&a.st==='set'&&a.time).sort((a,b)=>a.time<b.time?-1:1);
   const nums=tm.filter(a=>a.phone).map(a=>toEnglishDigits(a.phone));
   const s=createSheet('remSheet',`<h3>یادآوری نوبت‌های فردا <small class="muted">(${formatNumber(tm.length)} نوبت)</small></h3><p class="note">روی هر ردیف بزنید تا پیامک همان بیمار با متن آماده باز شود؛ بعد از برگشتن، ردیف سبز می‌شود.</p>

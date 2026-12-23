@@ -1,13 +1,13 @@
-/* ---------- arc8: paper files — discount per treatment (clinic / doctor / total; % or amount), Enter moves to the next field,
+/* ---------- paper files — discount per treatment (clinic / doctor / total; % or amount), Enter moves to the next field,
    no «پزشک پرونده», past payment dates kept on edit, next-stage box on edit, extraction 1/2/3, «نسج سخت» hidden ---------- */
-/* (1) discount per treatment line */
+/* discount per treatment line */
 const LINE_DISCOUNT_KINDS = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
 const getLineAmountBeforeDiscount = l => (typeof calcImplantLineAmount === 'function' ? calcImplantLineAmount(l) : calcPaperLineAmount(l));
 const convertDiscountToAmount = (p, base) => { if (!p || p.v === '' || p.v == null) return 0; const v = Number(toEnglishDigits(String(p.v)).replace(/[^\d.]/g, '')) || 0; return p.m === 'p' ? Math.round(base * Math.min(100, v) / 100) : Math.round(v) };
 /* total, when given, is the whole discount of the line; the doctor share stays as typed and the clinic takes the rest */
 function calcLineDiscount(l) { const base = getLineAmountBeforeDiscount(l), ds = l.ds || {}; const d = Math.min(base, convertDiscountToAmount(ds.d, base)); let c, t = convertDiscountToAmount(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, convertDiscountToAmount(ds.c, base)); t = c + d } return { base, c, d, t } }
 const hasLineDiscounts = () => (paperFile && paperFile.lines || []).some(l => l.ds && ['c', 'd', 't'].some(k => l.ds[k] && String(l.ds[k].v || '') !== '' && Number(toEnglishDigits(String(l.ds[k].v)).replace(/[^\d.]/g, ''))));
-/* syncPaperDiscountTotals: arc8 base + arc9 (6) (the whole-file discount is added to the clinic share) */
+/* the discount totals of the file; the whole-file discount is added to the clinic share */
 function syncPaperDiscountTotals() { if (paperFile && hasLineDiscounts()) { let c = 0, d = 0; paperFile.lines.forEach(l => { const r = calcLineDiscount(l); c += r.c; d += r.d }); paperFile.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } } }
   try { const g = calcWholeFileDiscount(); if (g) { if (!hasLineDiscounts()) { let d = 0; paperFile.lines.forEach(l => { d += calcLineDiscount(l).d }); paperFile.disc = { c: { m: 'a', v: String(g) }, d: { m: 'a', v: String(d) } } } else paperFile.disc.c = { m: 'a', v: String(parseNumber(paperFile.disc.c.v) + g) } } } catch (e) { } }
 function buildLineDiscountHtml(l) {

@@ -1,7 +1,7 @@
-/* surgery-day draft (sgo1, owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
+/* surgery-day draft (owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
    on leaving the sheet, switching patient, hiding / closing / reloading the page, and every 3 seconds; restored whenever the patient is opened again (any day),
-   unless a session was recorded for the patient in between. The side drafts of the same session (m31 «سایر خدمات» getOtherServicesDraftKey, m45a suture, m46c extras) live and die with it. */
-/* while a recorded session is being corrected (surgery-day-session-list.js, surgery-session-edit.js) SGFIX is its patient and that sheet has its own keys
+   unless a session was recorded for the patient in between. The side drafts of the same session («سایر خدمات» getOtherServicesDraftKey, suture, extras) live and die with it. */
+/* while a recorded session is being corrected (surgery-day-session-list.js, surgery-session-edit.js) correctedSessionPatientId is its patient and that sheet has its own keys
    (':fix'), so the unsaved draft of the patient's new session is never overwritten or dropped */
 let correctedSessionPatientId='';
 const getSurgeryStorageKey=(p,id)=>p+id+(id&&id===correctedSessionPatientId?':fix':'');
@@ -10,7 +10,7 @@ const listSurgeryDraftKeys=id=>['implantSurgDraft:','implantSurgOth:','implantSu
 function deleteSurgeryDraft(id,keys){if(!id)return;(keys||listSurgeryDraftKeys(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
 /* the recorded session n (ses) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
 function prepareSurgeryCorrectionDraft(id,n,ses){const today=toJalaliDate(new Date()).slash;if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
-  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* td4: the edit keeps the session's uncovery rule */}))}catch(e){clearSurgeryCorrection();return false}
+  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */}))}catch(e){clearSurgeryCorrection();return false}
   try{const [,oth,sut]=listSurgeryDraftKeys(id),put=(k,on,v)=>on?localStorage.setItem(k,JSON.stringify(Object.assign({d:today},v))):localStorage.removeItem(k);
     put(oth,Array.isArray(ses.oth)&&ses.oth.length,{oth:ses.oth});put(sut,ses.sut,{sut:ses.sut})}catch(e){}
   keepSessionExtras(id,ses);return true}
@@ -22,7 +22,7 @@ function buildSurgeryDraft(){return {n:surgeryDay.prev.length,s:serializePlanSec
 const getSurgeryDraftSignature=()=>{try{return JSON.stringify([buildSurgeryDraft(),surgeryDay.oth||[],surgeryDay.sut||''])}catch(e){return ''}};
 function saveSurgeryDraft(){if(!surgeryDay||surgeryDay.arc||!surgeryDay.dirty||$('viewSurg').hidden)return;
   try{if(surgeryDay.b0&&getSurgeryDraftSignature()===surgeryDay.b0){localStorage.removeItem(getSurgeryDraftKey(surgeryDay.id));return}localStorage.setItem(getSurgeryDraftKey(surgeryDay.id),JSON.stringify(Object.assign({d:toJalaliDate(new Date()).slash},buildSurgeryDraft())))}catch(e){}}
-/* td4 #11: a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
+/* a draft without ucv (written by an older page) takes the edited session's own uncovery rule; a new session's draft takes 1 */
 const surgerySessionMarks=S=>(S||[]).map(x=>{const r=Object.values(x.imp||{}).map(m=>(((m&&m.rpLog)||[]).slice(-1)[0]||{}).at||'').filter(Boolean).join();return (x.savedAt||'')+'|'+((x.edited||{}).at||'')+(r?'|'+r:'')});/* the recorded sessions a correction sheet was opened from: the server refuses it when they changed since */
 const getCorrectedSession=()=>[surgerySessionCorrection.edit,sameDaySessions.edit].find(x=>x&&x.id===surgeryDay.id&&x.old);/* the recorded session being corrected now */
 function getEditedSessionUncoverRule(){const e=getCorrectedSession();return e?(Number(e.old.ucv)?1:0):1}
@@ -38,7 +38,7 @@ setInterval(saveSurgeryDraft,3000);
 addEventListener('pagehide',()=>{try{saveSurgeryDraft()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{try{saveSurgeryDraft()}catch(e){}});
 
-/* ---------- m50d (owner, 2026-11-18): surgery day defaults — «این آخرین جلسه است» starts ticked, «فردا: چک بی‌حسی» starts unticked.
-   A draft of the same day keeps its own follow-up ticks; the edit of a stored session (m43b) and paper files set their own values after this. Page only. ---------- */
+/* ---------- owner, 2026-11-18: surgery day defaults — «این آخرین جلسه است» starts ticked, «فردا: چک بی‌حسی» starts unticked.
+   A draft of the same day keeps its own follow-up ticks; the edit of a stored session and paper files set their own values after this. ---------- */
 /* asked before the sheet opens: opening restores the draft */
 function hasSurgeryDraft(x) { try { return !!localStorage.getItem(getSurgeryDraftKey(x && x.id)) } catch (e) { return false } }

@@ -5,9 +5,8 @@ function readSettlementRefund(){if(!settlementState||!(settlementState.d<0)||!$(
   const a=parseInt(toEnglishDigits(($('rf_amt')||{}).value||'').replace(/[^\d]/g,''),10)||0;if(!a)return err('مبلغ قابل پرداخت به بیمار را وارد کنید.');if(a>-settlementState.d)return err('مبلغ از بستانکاری بیمار بیشتر است.');
   return {amount:a,note:(($('rf_note')||{}).value||'').trim()}}
 
-/* ---------- fx4: one balance everywhere, approvals for doctor / surgery, refunds, free (waived) surgery difference ---------- */
+/* ---------- one balance everywhere, approvals for doctor / surgery, refunds, free (waived) surgery difference ---------- */
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
-/* (collectSettlementPayments: «رایگان» returns nothing to collect — merged into pros2-surgery-difference-settlement-consultant.js) */
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fx4_wv'){const n=parseWholeNumber(t.value);t.value=n?formatNumber(n):''}});
 /* refunds: a refund for a creditor (lost patient, plan confirmed again for less, over-payment) and cancelling an open refund */
 async function openRefundSheet(t){const id=t.dataset.fx4rf,max=Number(t.dataset.fx4max)||0,nm=t.dataset.fx4n||'';
@@ -23,6 +22,6 @@ function creditorsListHtml(j){const L=j.cred||[];if(currentRole==='staff')return
   <div class="list">${L.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">${d.q==='lost'?'انصراف · ':''}هزینه ${formatToman(d.total)} · پرداخت ${formatToman(d.paid)}${d.rfOpen?' · استرداد باز '+formatToman(d.rfOpen):''}${d.phone?' · '+esc(toPersianDigits(d.phone)):''}</div></div><div class="acts"><b>${formatToman(d.credit)}</b>${['consultant','accountant'].includes(currentRole)?`<button class="btn sm" type="button" data-fx4rf="${esc(d.id)}" data-fx4max="${d.credit}" data-fx4n="${esc(d.name)}">ثبت استرداد</button>`:''}<button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بستانکاری نیست.</div>'}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx4allow],[data-fx4rf],[data-fx4rfc]');if(!t)return;e.preventDefault();
   if(t.dataset.fx4allow!==undefined)allowUnpaidStep(t);else if(t.dataset.fx4rf)openRefundSheet(t);else cancelRefund(t)});
-/* W2: deleting / bouncing a payment that a refund relies on asks first */
+/* deleting / bouncing a payment that a refund relies on asks first */
 async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
   if(!(await confirmDialog(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}

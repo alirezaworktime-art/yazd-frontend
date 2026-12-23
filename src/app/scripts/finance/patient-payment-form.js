@@ -1,6 +1,6 @@
 function readPaymentForm(){const g=id=>($(id)||{}).value;['amount','note','due','no','bank','repl'].forEach(k=>{const v=g('py_'+k);if(v!==undefined)paymentFormState[k]=v})}
 function updateChequeDueHint(){const v=$('py_due').value.trim(),iso=parseJalaliDate(v),h=$('py_dueH');if(!h)return;h.className='dhint'+(v&&!iso?' bad':'');h.textContent=v?(iso?buildDayHint(iso):'تاریخ را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'):''}
-/* addPayment: base + fix7d M7 (the payments tab checks the amount itself too; the form may be redrawn between typing and the click) */
+/* the payments tab checks the amount itself too; the form may be redrawn between typing and the click */
 async function addPayment(t){const i=$('py_amount');if(i&&isInvalidAmountInput(i)){markInvalidAmountInput(i,true);const m=$('pyMsg');if(m){m.className='msg err';m.textContent=INVALID_AMOUNT_MESSAGE}return}
   readPaymentForm();const m=$('pyMsg'),amount=parseNumber(paymentFormState.amount);if(!amount){m.className='msg err';m.textContent='مبلغ را وارد کنید.';return}
   const due=paymentFormState.kind==='chq'?parseJalaliDate(paymentFormState.due||''):'';if(paymentFormState.kind==='chq'&&!due){m.className='msg err';m.textContent='تاریخ سررسید چک را درست وارد کنید.';return}
@@ -11,7 +11,6 @@ async function addPayment(t){const i=$('py_amount');if(i&&isInvalidAmountInput(i
   catch(e){m.className='msg err';m.textContent=e.message;t.disabled=false}}
 
 /* ---- «مالی بیماران» / payments tab: payment date (an earlier date is an earlier payment, not today's cash box) ---- */
-/* (buildPaymentsTabHtml: the payment date field — merged into finance/patient-file-extra-tabs.js) */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pyAdd');if(!t)return;const i=$('py_day');pendingPaymentDay='';if(!i)return;const v=i.value.trim(),d=v?parseJalaliDate(v):getTehranDayIso(),m=$('pyMsg');
   if(!d||d>getTehranDayIso()){e.preventDefault();e.stopImmediatePropagation();if(m){m.className='msg err';m.textContent=!d?'تاریخ پرداخت درست نیست.':'تاریخ پرداخت نمی‌تواند بعد از امروز باشد.'}return}if(d<getTehranDayIso()){pendingPaymentDay=d;setTimeout(()=>{pendingPaymentDay=''},0)}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='py_day')paymentDayText=e.target.value.trim()});

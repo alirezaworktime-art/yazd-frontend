@@ -1,5 +1,5 @@
 /* row menu */
-/* openLabOrderMenu: base + lab7 (hideLabEditButtons) */
+/* the menu of an order row; plain staff get no «ویرایش» */
 function openLabOrderMenuBase(lid){menu:{const F=Object.values(labOrSessionState.list).flatMap(v=>v.items||[]),x=F.find(i=>i.id===lid)||labBoard.items.find(i=>i.id===lid);if(!x)break menu;const d=x.data||{},sup=isLabSupervisor(),B=[];
   const b=(attr,l,cls)=>B.push(`<button type="button" class="btn ${cls||'ghost'}" ${attr}>${l}</button>`);
   if(!d.del){b(`data-l5edit="${escapeTextOrEmpty(lid)}"`,'ویرایش');if(sup)b(`data-l6a="del" data-lid="${escapeTextOrEmpty(lid)}"`,'حذف','ghost danger')}else if(sup)b(`data-l6a="undel" data-lid="${escapeTextOrEmpty(lid)}"`,'برگرداندن سفارش حذف‌شده','main');
@@ -11,7 +11,6 @@ function openLabOrderMenuBase(lid){menu:{const F=Object.values(labOrSessionState
   const s=createSheet('l6MenuSh',`<h3>سفارش #${formatLabOrderNumber(x.no)} — ${escapeTextOrEmpty(x.name)}</h3><div class="l6mbtn">${B.join('')}</div><div class="btns"><button class="btn ghost" type="button" id="l6MenuX">بستن</button></div>`);s.style.zIndex=62;s.hidden=false;
   $('l6MenuX').onclick=()=>s.hidden=true;s.onclick=e=>{if(e.target.closest('.l6mbtn button'))s.hidden=true}}
   hideLabEditButtons($('l6MenuSh'))}
-/* openLabOrderMenu layer 1 (was app/scripts/lab/lab-order-returns-renewals.js) */
 function openLabOrderMenu(id){const r=openLabOrderMenuBase.apply(this,arguments);Promise.resolve(r).then(()=>{try{const s=$('l6MenuSh'),box=s&&!s.hidden&&s.querySelector('.l6mbtn'),x=findLabOrderInLists(id);if(!box||!x||box.querySelector('[data-m25ret],[data-m25undo]'))return;const d=x.data||{};if(d.del)return;
   if(d.mrj)box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25undo="${esc(id)}">لغو مرجوعی</button>`);
   else if(['ready','done'].includes(x.st))box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25ret="${esc(id)}">مرجوع سفارش</button>`)}catch(e){}});return r}

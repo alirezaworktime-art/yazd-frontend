@@ -1,4 +1,4 @@
-/* ---------- lab6 (owner, 2026-11-03): Hani parity — orders list (filters, columns, row menu), میز کار, دفتر معین with grouped invoices,
+/* ---------- owner, 2026-11-03: Hani parity — orders list (filters, columns, row menu), میز کار, دفتر معین with grouped invoices,
    delete / restore, multi-part orders + change process midway; work-order sheet: typed notes, brand per tooth ---------- */
 var labTablesState={bv:'tbl',bf:{},bt:'all',bp:20,bpage:0,mo:{v:'accts'},opts:null,stats:null,statsAt:0};
 const convertToothKeyToFdi=k=>{const m=/^([UL])([RL])([1-8])$/.exec(String(k||''));return m?String({UR:1,UL:2,LL:3,LR:4}[m[1]+m[2]])+m[3]:String(k||'')};

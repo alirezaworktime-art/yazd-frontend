@@ -1,5 +1,5 @@
 /* the filled sheet as an image (A5) for the lab and the file */
-/* drawWorkOrderSheetImage: base + voice (a line about the voice notes) + lab6 (brand per tooth, typed text under the sheet) */
+/* draws the sheet: a line about the voice notes, the brand per tooth and the typed text under it */
 async function drawWorkOrderSheetImage(){const H=labOrderDraft.h9,W=1240,Hh=1754,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),F=getComputedStyle(document.body).fontFamily||'sans-serif';
   x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.direction='rtl';x.textBaseline='middle';const G='#1f4d3a',T=(t,X,Y,s,w,col,al)=>{x.font=`${w||400} ${s||28}px ${F}`;x.fillStyle=col||'#111';x.textAlign=al||'right';x.fillText(String(t||''),X,Y)};
   const C=(X,Y,on)=>{x.beginPath();x.arc(X,Y,15,0,7);x.strokeStyle='#a08a3c';x.lineWidth=2.5;x.stroke();if(on){x.beginPath();x.arc(X,Y,9,0,7);x.fillStyle=G;x.fill()}};

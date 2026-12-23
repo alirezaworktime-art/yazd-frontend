@@ -1,7 +1,7 @@
-/* ---------- td2 #10 (owner, 2026-12-17): «اجازه‌ی ویرایش در همه بخش‌ها» — reception edits its own section (who the patient is: name, national id,
+/* ---------- owner, 2026-12-17: «اجازه‌ی ویرایش در همه بخش‌ها» — reception edits its own section (who the patient is: name, national id,
    phone, age, city, referrer, medical history, note) from the patient file at any stage, not only while the patient waits for the doctor.
    The treatment type (فقط پروتز / فقط پایه / فقط اوردنچر) can be changed at any stage too (owner, 2026-12-20): the page prices the prosthesis part of the
-   stored plan and the server changes the plan total, balance and history (plans/treatment-type-change.js).
+   stored plan and the server changes the plan total, balance and history.
    The manager edits every section, this one too: the same sheet, without the mobile and national id (the manager login never sees them; the server
    keeps the recorded ones). ---------- */
 
@@ -38,7 +38,6 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
   t.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';
   try{await api('queueUpdate',{id,patient:p,p0:originalReceptionValues||undefined,type:treatmentTypeAmounts(id)});m.textContent='';resetReceptionForm();await showSavedAndClose('rcSheet','تغییرات ذخیره شد.');try{if(currentPatientFile&&currentPatientFile.id===id)openFile(id,p.name||'')}catch(e){}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-
 
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
    and with the new one (parts); the server keeps the surgery part as stored;

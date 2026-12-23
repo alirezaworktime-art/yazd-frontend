@@ -1,14 +1,14 @@
 /* ---------- appointment sheet ---------- */
 let appointmentDraft=null;
-var bookingReviewPick={day:''};   // bk1: the day picked in the booking review (read once by openAppt)
+var bookingReviewPick={day:''};   // the day picked in the booking review (read once by openAppt)
 function listClinicDoctors(){const L=(settings.docs||[]).filter(Boolean);if(!L.length&&settings.doctor)L.push(settings.doctor.split('·')[0].trim());return L}
-/* kinds: in a reception booking mode (appt1: surgery / prosthesis / other) only that mode's kinds; otherwise grouped */
+/* kinds: in a reception booking mode (surgery / prosthesis / other) only that mode's kinds; otherwise grouped */
 function renderAppointmentKinds(){
   if(appointmentDraft&&appointmentDraft.mode&&BOOKING_MODES[appointmentDraft.mode]){const M=BOOKING_MODES[appointmentDraft.mode];
     $('apKind').innerHTML=`<div class="akg bkk"><div class="chips">${M.k.map(k=>`<button type="button" class="chip" data-apk="${k}" aria-pressed="${k===appointmentDraft.kind}">${esc(BOOKING_KIND_LABELS[k]||APPOINTMENT_KIND_LABELS[k]||k)}</button>`).join('')}</div></div><button type="button" class="btn sm ghost" data-apall="1" style="margin-top:6px">نمایش همه‌ی انواع نوبت</button>`;return}
   const G={sg:['sg','cs'],pr:['pr','cp']}[appointmentDraft.grp];
   $('apKind').innerHTML=[['جراحی','sg'],['پروتز','pr'],['چکاپ جراحی','cs'],['چکاپ پروتز','cp'],['سایر','ot']].filter(([l,g])=>appointmentDraft.book?g==='sg':!G||G.includes(g)).map(([l,g])=>`<div class="akg"><small>${l}</small><div class="chips">${APPOINTMENT_KIND_GROUPS[g].map(k=>`<button type="button" class="chip" data-apk="${k}" aria-pressed="${k===appointmentDraft.kind}">${APPOINTMENT_KIND_LABELS[k]}</button>`).join('')}</div></div>`).join('')+(!appointmentDraft.book&&G?`<button type="button" class="btn sm ghost" data-apall="1" style="margin-top:6px">نمایش همه‌ی انواع نوبت</button>`:'')}
-/* o.mode (appt1): reception booking mode → its title and kinds; BK1.day (bk1): the day picked in the booking review */
+/* o.mode: reception booking mode → its title and kinds; bookingReviewPick.day: the day picked in the booking review */
 function openAppt(o){o=o||{};if(bookingReviewPick.day&&!o.day)o=Object.assign({},o,{day:bookingReviewPick.day});bookingReviewPick.day='';
   const td=getTehranDayIso();appointmentDraft=Object.assign({aid:'',newId:uuid(),plan:'',name:'',phone:'',kind:'surg',day:'',time:'',dur:0,doc:'',note:'',task:'',onl:'',book:0},o);
   if(!appointmentDraft.dur)appointmentDraft.dur=getDefaultAppointmentMinutes(appointmentDraft.kind);appointmentDraft.grp=o.grp||(o.kind?getAppointmentDepartment(o.kind):'')||'all';
@@ -50,7 +50,7 @@ async function saveAppointment(t){const m=$('apMsg');if(appointmentDraft.free){a
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-qsappt]');if(t)openAppt({plan:t.dataset.qsappt,name:t.dataset.qsn,phone:t.dataset.qsp,kind:'other'})});
 
-/* ---- fix7a: patient journey (reception «بیمار رفت», consultant «برگشت به پزشک طرح درمان», nameless booking, surgery-booking warnings) ---- */
+/* ---- patient journey (reception «بیمار رفت», consultant «برگشت به پزشک طرح درمان», nameless booking, surgery-booking warnings) ---- */
 async function askPatientNameForAppointment(id,msg){const v=await askDialog({title:'نام بیمار',msg:msg||'این بیمار نام ندارد. برای گرفتن نوبت، نام بیمار لازم است؛ نام در پرونده هم ثبت می‌شود.',fields:[{k:'name',l:'نام و نام خانوادگی بیمار',req:true}],ok:'ثبت نام در پرونده'});
   if(!v||!v.name)return '';const j=await api('fx7aName',{id,name:v.name});toast('نام بیمار در پرونده ثبت شد.');return (j&&j.name)||v.name}
 async function answerAppointmentQuestions(action,payload,opt,next){

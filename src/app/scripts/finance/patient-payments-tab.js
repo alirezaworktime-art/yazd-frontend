@@ -1,8 +1,8 @@
 /* payments */
-/* getPaymentSummary: base + fx4 (the balance the server computes) */
+/* the balance is the one the server computes */
 function getPaymentSummary(j){if(j&&j.bal&&typeof j.bal==='object'){const b=j.bal;return {total:b.total,got:b.paid,wait:b.wait,bounce:b.bounce,rest:b.rest,credit:b.credit,rfOpen:b.rfOpen,waived:b.waived}}const P=j.pays||[],sg=j.surg||{},sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);
   const total=(Number(j.total)||0)+(j.settle&&sg.diff?Number(sg.diff):0),got=sum(p=>p.st==='ok')-(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+(Number(x.amount)||0),0),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bounce=sum(p=>p.st==='bounce');return {total,got,wait,bounce,rest:total-got-wait}}
-/* listSuggestedPayments: base + o3s (option 3: two rows for the rest, no cheque) */
+/* the suggested payments; option 3: two rows for the rest, no cheque */
 function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPlanTotals(getPlanView(r,1)),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(r,S);return [['cash','s',C,`نقد قبل از جراحی (${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی)`],['cash','s',Math.max(0,S-C),'مانده‌ی پارت جراحی — تا روز قالب‌گیری'],['cash','p',P,'پارت پروتز — تا روز قالب‌گیری']].filter(s=>s[2]>0)}}catch(e){}
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
@@ -11,7 +11,7 @@ let paymentFormState={kind:'cash',part:'s'};
 /* the payments tab: balance, payments, refunds, corrections, the new-payment form; a waiting cheque can be marked «ثبت‌نشده» */
 function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff',td=getTehranDayIso();let pt={};try{pt=buildPaymentTermsText(getPlanView(r,1),getEffectiveBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${formatNumber(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
-  let dsc=0;try{const T0=calcPlanTotals(getPlanView(r,1)),sg=T0.surg[getEffectiveBrand(getPlanView(r,1))];dsc=discAmt(r,cashDiscBase(getPlanView(r,1),sg))}catch(e){}/* cl15 #9: surgery part only */
+  let dsc=0;try{const T0=calcPlanTotals(getPlanView(r,1)),sg=T0.surg[getEffectiveBrand(getPlanView(r,1))];dsc=discAmt(r,cashDiscBase(getPlanView(r,1),sg))}catch(e){}/* surgery part only */
   let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+formatNumber(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
   if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${formatToman(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
@@ -35,13 +35,12 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
         ${buildChequeTypeAndPayeeHtml('py',paymentFormState)}<div class="chips">${[1,2,3,4,5,6].map(n=>`<button type="button" class="chip" data-pydq="${addMonths(td,n)}">${formatNumber(n)} ماه بعد</button>`).join('')}</div></div>
       <div class="msg" id="pyMsg"></div><div class="btns"><button class="btn" type="button" id="pyAdd">ثبت پرداخت</button></div></div>`;
     h+=buildInstallmentCalculatorHtml(Math.max(0,N.rest-N.wait))}
-  /* arc6: the payment date (a past date is an earlier payment, not today's cash) */
+  /* the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(formatJalaliDay(getTehranDayIso()))}" value="${esc(paymentDayText||formatJalaliDay(getTehranDayIso()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
-  /* ux6 */
   try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
-  /* pl10 (10): the consultant / manager can allow a referral without settlement */
+  /* the consultant / manager can allow a referral without settlement */
   try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && getPaymentSummary(j).rest > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
-  /* m12: «مغایرت» banner */
+  /* «مغایرت» banner */
   try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   /* the cheque marks and the alarm banner are filled in once the tab is on the page */
   if(currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff'||currentRole==='manager')setTimeout(()=>loadPatientChequeAlarm(),0);

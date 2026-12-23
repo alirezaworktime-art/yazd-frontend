@@ -1,10 +1,10 @@
-/* ---------- arc4: paper file — uncovering and GBR by count, cost of the chosen works by the tariffs, payments only when editing;
+/* ---------- paper file — uncovering and GBR by count, cost of the chosen works by the tariffs, payments only when editing;
    surgery-day treatment lists stay below the header / tiles while scrolling ---------- */
 let ARC_UNC=null;
 function loadUncoverTariff(){if(ARC_UNC!==null)return Promise.resolve(ARC_UNC);return api('finCatalog').then(j=>{const s=(j.svc||[]).find(x=>x.active!==0&&/آ?نکاوری/.test(x.name||''));ARC_UNC=s?Number(s.price)||0:0;return ARC_UNC}).catch(()=>{ARC_UNC=0;return 0})}
 ['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(surgeryDay&&surgeryDay.arc&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))setTimeout(()=>{if(e.target.id==='arc_unc'){const A=surgeryDay.arc,c=A.ses[A.cur];if(c)c.uncN=Math.min(40,parseNumber(toEnglishDigits(e.target.value)))}updatePaperCostBox()},0)}));
 
-/* ---------- arc5: paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
+/* ---------- paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
    priced by the brand picked for each tooth (JD → Italian, Avita → Iranian, Straumann → Swiss, any other → Korean); no tariff lines
    under the tables. On save the works are grouped into one surgery session per date (and surgeon). ---------- */
@@ -15,7 +15,6 @@ function buildPaperSectionHeadHtml(x){const m=getPaperSectionMeta(x.id),solo=SUR
   const who=solo?`<input class="arcsb" data-arcsb="${x.id}" list="dlSgDoc" placeholder="جراح *" value="${esc(m.by||'')}" aria-label="جراح ${esc(x.t)}">`
     :`<select class="sgas" data-arcsa="${x.id}" aria-label="پزشک انجام‌دهنده ${esc(x.t)}"><option value="">پزشک انجام‌دهنده *</option>${SURG_ASSTS(m.asst).map(n=>`<option value="${esc(n)}"${n===m.asst?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
   return `<span class="arcsh"><input class="arcsd" data-arcsd="${x.id}" placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(m.dayJ||'')}" aria-label="تاریخ ${esc(x.t)}" autocomplete="off">${who}</span>`}
-/* asstSel: the arc5 layer (paper file → buildPaperSectionHeadHtml) is merged into surgery/form-render.js */
 function buildPaperUncoverSectionHtml(){const u=surgeryDay.arc.unc||(surgeryDay.arc.unc={n:'',dayJ:'',by:''});
   return `<section class="card" data-sec="${PAPER_UNCOVER_SECTION}"><h2><span class="h2t">آنکاوری</span><span class="arcsh"><input class="arcsd" data-arcud placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(u.dayJ||'')}" aria-label="تاریخ آنکاوری" autocomplete="off"><input class="arcsb" data-arcub list="dlSgDoc" placeholder="پزشک *" value="${esc(u.by||'')}" aria-label="پزشک آنکاوری"></span></h2>
     <label class="f" style="max-width:220px">تعداد آنکاوری<input data-arcun inputmode="numeric" placeholder="۰" value="${u.n?esc(toPersianDigits(String(u.n))):''}"></label></section>`}
@@ -40,7 +39,6 @@ function calcPaperSectionCost(id,c){const P=blankSections(),S=blankSections(),sr
   if(FIXTURE_SECTIONS.includes(id)&&id==='imp'){let v=0;Object.keys(t.sel).filter(k=>t.sel[k]&&isTooth(k)).forEach(k=>{const g=guessBrandGroupFromName((c.imp[k]||{}).b);v+=parseNumber(P.imp.bp[g]||P.imp.bp.ko)});['U','L'].forEach(j=>v+=parseNumber(t.jc[j])*parseNumber(P.imp.bp.ko));return v}
   const b=id==='aox'?'it':(()=>{const k=Object.keys(t.sel).find(k=>t.sel[k]&&isTooth(k)&&c.imp[k]&&c.imp[k].b);return k?guessBrandGroupFromName(c.imp[k].b):'ko'})();
   const T=calcPlanTotals({s:S,brand:b,pay:{}});return T.surg[b]+T.pros}
-/* calcPaperCosts, updatePaperCostBox: arc4 base replaced by arc5 */
 function calcPaperCosts(){const A=surgeryDay&&surgeryDay.arc;if(!A)return {rows:[],tot:0};const c=A.ses[0],pv={s:c.s,brand:'ko',pay:{}},rows=[];
   PLAN_SECTIONS.forEach(x=>{if(!isSectionUsed(pv,x))return;const m=(A.meta||{})[x.id]||{};rows.push({t:x.t,d:m.dayJ,v:calcPaperSectionCost(x.id,c)})});
   const u=A.unc||{};if(parseNumber(u.n))rows.push({t:'آنکاوری '+formatNumber(parseNumber(u.n))+' عدد'+(ARC_UNC?' × '+formatNumber(ARC_UNC):' (تعرفه‌ی آنکاوری در خدمات حسابداری تعریف نشده)'),d:u.dayJ,v:parseNumber(u.n)*(ARC_UNC||0)});
@@ -48,7 +46,7 @@ function calcPaperCosts(){const A=surgeryDay&&surgeryDay.arc;if(!A)return {rows:
 function updatePaperCostBox(){const el=$('arcCost');if(!el||!surgeryDay||!surgeryDay.arc)return;const {rows,tot}=calcPaperCosts();
   el.innerHTML=`<h3>هزینه‌ی کل بیمار (بر اساس تعرفه‌ها و کارهای انتخاب‌شده)</h3>${rows.length?`<table class="arcct"><tbody>${rows.map(r=>`<tr><td>${esc(r.t)}${r.d?' · '+esc(toPersianDigits(r.d)):''}</td><td>${formatNumber(r.v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>جمع کل</td><td>${formatNumber(tot)} تومان</td></tr></tfoot></table>`:'<p class="note">هنوز کاری علامت نخورده.</p>'}
   <p class="note">${paperFileForm&&paperFileForm.id?'پرداخت‌ها را پایین همین صفحه یا در «مالی بیماران» اصلاح کنید.':'پرداخت‌های بیمار را بعد از ثبت، در «مالی بیماران» یا با «ویرایش» همین پرونده وارد کنید.'}</p>`}
-/* save: one session per date (and surgeon); savePaperSurgeryForm: arc3 base replaced by arc5 */
+/* save: one session per date (and surgeon) */
 async function savePaperSurgeryForm(btn){const A=readPaperFileForm(),m=$('fxaMsg'),err=(t,id)=>{m.className='msg err';m.textContent=t;if(id){const s=document.querySelector(`#surgSecs [data-sec="${id}"]`);if(!s&&surgeryDay.openSecs){surgeryDay.openSecs=new Set([id]);renderSurg()}const s2=document.querySelector(`#surgSecs [data-sec="${id}"]`);if(s2)s2.scrollIntoView({behavior:'smooth',block:'center'})}};
   if(!A.name){err('نام بیمار را بنویسید.');$('fxa_name').focus();return}
   const day=A.dayJ?parseJalaliDate(A.dayJ):'';if(A.dayJ&&!day)return err('تاریخ اولین مراجعه درست نیست.');const due=A.dueJ?parseJalaliDate(A.dueJ):'';if(A.dueJ&&!due)return err('تاریخ پیگیری درست نیست.');

@@ -3,7 +3,7 @@ function renderFileCloseCard() { const B = $('pfBody'); if (!B || !currentPatien
   const c = D.c; if (!c && !canCloseFile()) return;
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${canCloseFile() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
 
-/* audit2 #10: before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
+/* before a file is closed, what is still open in money (waiting / bounced cheques, open refund, debt) is shown — a warning, not a refusal */
 const formatTomanAmount = n => formatNumber(n) + ' تومان';
 async function warnBeforeFileClose(id) { const w0 = $('m54ClW'), go = $('m54CloseGo'); let w = null, err = '';
   try { const j = await api('m54Close', { id, op: 'check' }, { timeout: 15000 }); w = j.w || null } catch (e) { err = e.message || '' }

@@ -1,9 +1,9 @@
-/* ---------- q2: the sum of each brand (qty × unit price) is shown under its own brand input instead of one long line ---------- */
+/* ---------- the sum of each brand (qty × unit price) is shown under its own brand input ---------- */
 function paintSectionBrandSums(){try{if(typeof planForm==='undefined'||!planForm||surgeryDay)return;const S=getActiveSections();document.querySelectorAll('small.q2sum').forEach(el=>{const x=PLAN_SECTION_BY_ID[el.dataset.q2s],s=S[el.dataset.q2s];if(!x||!s){el.innerHTML='';return}const q=getSectionQuantity(s,x),u=parseNumber((s.bp||{})[el.dataset.q2b]);el.innerHTML=q&&u?`${formatNumber(q)} × ${formatNumber(u)} = <b>${formatNumber(q*u)}</b>`:''})}catch(e){}}
 
-/* ---------- m43g (owner, 2026-11-17): the patient file shows the implant cost split by brand — «count × tariff» for every brand group — in «سیر درمان»:
+/* ---------- owner, 2026-11-17: the patient file shows the implant cost split by brand — «count × tariff» for every brand group — in «سیر درمان»:
    under «تأیید طرح درمان» (the plan: plan brand + the special teeth of other brands) and under every surgery session (the fixtures that were really
-   placed). Before, only one brand name stood beside the total. Only for the roles that see prices. The totals themselves are not changed. ---------- */
+   placed). Only for the roles that see prices. ---------- */
 
 const getImplantBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 const canSee=()=>['consultant','staff','manager','accountant'].includes(currentRole);

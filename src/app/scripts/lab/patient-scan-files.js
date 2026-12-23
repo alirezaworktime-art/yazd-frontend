@@ -1,11 +1,10 @@
-/* ---------- up2: بارگذاری فایل (درخواست مالک ۱۸ آبان) — (۱) خطای بارگذاری فایل لاب دیگر پنهان نمی‌ماند: فراخوان خطا را می‌گیرد و «بارگذاری شد» فقط وقتی همه رسیدند؛
+/* ---------- بارگذاری فایل (درخواست مالک ۱۸ آبان) — (۱) خطای بارگذاری فایل لاب دیگر پنهان نمی‌ماند: فراخوان خطا را می‌گیرد و «بارگذاری شد» فقط وقتی همه رسیدند؛
    (۲) اسکن داخل دهانی (STL، PLY، OBJ، ZIP، RAR، 7Z، DCM تا ۱۲۰ مگ) در «تصاویر» پرونده: بارگذاری تکه‌تکه، فهرست، نمایش سه‌بعدی، دانلود، حذف؛
    (۳) در دستور کار لابراتوار اسکن‌های پرونده تیک می‌خورند و بدون بارگذاری دوباره به سفارش می‌روند. ---------- */
 const SCAN_FILE_PATTERN = /\.(stl|ply|obj|zip|rar|7z|dcm|3oxz|constructioninfo)$/i, SCAN_FILE_ACCEPT = '.stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo';
 const patientScanFiles = { c: {}, busy: '', sel: new Set() };
-/* (1) a failed file is no longer hidden (uploadLabOrderFile throws it, see order-sheet-steps-files-returns.js); uploadLabOrderFiles reports every failed file */
 
-/* (2) scans in the patient file */
+/* scans in the patient file */
 async function uploadScanFile(pid, file, onp) { if (!SCAN_FILE_PATTERN.test(file.name)) throw new Error('نوع فایل اسکن نیست'); if (file.size > 120 * 1024 * 1024) throw new Error('حجم بیش از ۱۲۰ مگابایت است');
   let buf = new Uint8Array(await file.arrayBuffer()), gz = 0;
   if (window.CompressionStream && !/\.(zip|rar|7z)$/i.test(file.name)) { try { const z = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); if (z.length < buf.length * 0.92) { buf = z; gz = 1 } } catch (e) { } }
@@ -26,14 +25,13 @@ async function uploadPatientScans(files) { if (!currentPatientFile || !currentPa
   if (ok.length) toast(formatNumber(ok.length) + ' فایل اسکن در پرونده ثبت شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')) }
 
 /* the photo inputs and the drop box send scans here, pictures/PDF to «تصاویر» as before */
-/* uploadPatientImages: sending scans to uploadPatientScans is now part of the single definition in pdf/p4-patient-images-radiographs.js */
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'up2In' && t.files && t.files.length && !patientScanFiles.busy) { const F = [...t.files]; t.value = ''; uploadPatientScans(F) } });});
 const findPatientScanFile = id => { for (const k in patientScanFiles.c) { const f = patientScanFiles.c[k].files.find(x => x.id === id); if (f) return f } return null };
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-up2v],[data-up2d],[data-up2x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;
   if (d.up2v) { const L = (patientScanFiles.c[currentPatientFile.id] || { files: [] }).files.filter(f => /\.(stl|ply)$/i.test(f.name) && (d.up2v === 'all' || f.id === d.up2v)); if (L.length) openViewer(L.map(f => ({ id: f.id, name: f.name, label: 'اسکن پرونده', get: async onp => (await fetchLabFileBlob(f, onp)).arrayBuffer() })), 'اسکن‌های پرونده'); return }
   if (d.up2d) { const f = findPatientScanFile(d.up2d); if (!f) return; t.disabled = true; try { downloadBlob(await fetchLabFileBlob(f, p => { t.textContent = formatNumber(Math.round(p * 100)) + '٪' }), f.name) } catch (x) { alertMsg(x.message) } finally { t.disabled = false; t.textContent = 'دانلود' } return }
   if (d.up2x) { const f = findPatientScanFile(d.up2x); if (!f || !(await confirmDialog('فایل «' + f.name + '» از پرونده حذف شود؟'))) return; try { await api('labFile', { op: 'del', fid: f.id }); await loadPatientScanFiles(currentPatientFile.id, true); $('up2Box').outerHTML = patientScanFilesHtml(currentPatientFile.id); toast('حذف شد.') } catch (x) { alertMsg(x.message) } } }, true);});
-/* (3) the lab work order: tick the file's scans; they go to the order after it is made */
+/* the lab work order: tick the file's scans; they go to the order after it is made */
 function patientScanPicksHtml() { try { const pid = currentPatientFile && currentPatientFile.id, F = pid && patientScanFiles.c[pid] ? patientScanFiles.c[pid].files : [];
     if (pid && !patientScanFiles.c[pid]) loadPatientScanFiles(pid).then(f => { if (f.length && currentPatientFile && currentPatientFile.id === pid && labOrderDraft) { try { readLabOrderForm() } catch (x) { } renderFile() } }).catch(() => { });
     if (F.length) return `<div class="grp up2pick"><span>اسکن‌های پرونده برای این سفارش (بدون بارگذاری دوباره)</span><div class="chips">${F.map(f => `<button type="button" class="chip" data-up2a="${esc(f.id)}" aria-pressed="${patientScanFiles.sel.has(f.id)}" dir="ltr">${esc(f.name)}</button>`).join('')}</div></div>` } catch (e) { } return '' }

@@ -5,9 +5,9 @@ function waitPill(x){const q=x.queue==='reviewing'?'waiting':x.queue;/* «نزد
 setInterval(()=>{try{if((currentRole==='doctor'||currentRole==='consultant')&&!$('viewQueue').hidden&&!document.hidden)renderQueue()}catch(e){}},60000);
 function buildQueuePillHtml(x){if(currentRole==='consultant'&&x.settle==='pending'){const d=x.surg&&((x.surg.diff||0)-(x.surg.settledDiff||0))||0;return `<span class="pill settle">تسویه اختلاف ${d>0?'+':'−'}${formatNumber(Math.abs(d))}</span>`}
   const l=QUEUE_STATUS_LABELS[x.queue]||['draft',x.queue];return `<span class="pill ${l[0]}">${l[1]}</span>`}
-/* audit2 #33: the plan changed after it was confirmed (after surgery) — the next surgery step and the delivery wait for the consultant's re-confirmation */
+/* the plan changed after it was confirmed (after surgery) — the next surgery step and the delivery wait for the consultant's re-confirmation */
 function planChangedWaitBadge(x){return x&&x.fx4w?'<b class="late fx4w">⚠ طرح تغییر کرده؛ منتظر تأیید دوباره‌ی مشاور</b>':''}
-/* buildQueueMetaHtml: base + arc6 R8 (archive/arc6-paper-archive-file-editor.js: why the consultant sent the plan back) */
+/* the meta line of a queue card, with why the consultant sent the plan back */
 function buildQueueMetaHtml(x){const s=[x.age?'سن '+toPersianDigits(x.age):'',x.city?x.city:'',x.phone?toPersianDigits(x.phone):'',x.nid?'کد ملی '+toPersianDigits(x.nid):'',currentRole==='surgery'?'در جراحی از ساعت '+formatClockTime(x.surgAt):'پذیرش '+formatClockTime(x.queuedAt),currentRole==='surgery'&&x.surgN?formatNumber(x.surgN)+' جلسه ثبت شده':'',x.asst&&currentRole!=='surgery'?'توسط '+x.asst:''].filter(Boolean).map(esc).join(' · ');return x&&x.back?s+` · <b class="fx7bk">${esc('↩ برگشت از مشاور: '+x.back)}</b>`:s}
 function renderSurgeryQueue(){const now=queueItems.filter(x=>x.queue==='surgery'),wait=queueItems.filter(x=>x.wait&&x.queue!=='surgery');
   const card=(x,i,w)=>`<button type="button" class="qitem${newQueueItemIds.has(x.id)?' fresh':''}" data-qopen="${esc(x.id)}">
@@ -46,7 +46,7 @@ function renderQueue(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppt
 let receptionQueueFilter='all';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rqf]');if(!t)return;receptionQueueFilter=t.dataset.rqf;renderQueue()});
 async function openQueuePatient(t){if(t.disabled)return;const id=t.dataset.qopen,x=queueItems.find(v=>v.id===id);
-  if(currentRole==='surgery'&&x){/* sgo1: the patient stays in the open-patients bar (consultant/m57a.js) */const tab=()=>{try{if(surgeryDay&&surgeryDay.id===id){addConsultantPatientTab(id,(surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name)||x.name);renderPatientTabsBar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
+  if(currentRole==='surgery'&&x){/* the patient stays in the open-patients bar (consultant/open-patient-tabs.js) */const tab=()=>{try{if(surgeryDay&&surgeryDay.id===id){addConsultantPatientTab(id,(surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name)||x.name);renderPatientTabsBar()}}catch(e){}};if(x.data){openSurg(x);tab();return}
     t.disabled=true;t.classList.add('loading');try{const j=await api('get',{id});openSurg(Object.assign({},x,{file:j,data:j.data||{},surg:j.surg||{sessions:[]},jalali:j.jalali||x.jalali}));tab()}catch(e){if(e.message!=='aborted')showQueueError(e.message)}finally{t.disabled=false;t.classList.remove('loading')}return}
   if(currentRole==='consultant'&&x&&x.settle==='pending'&&x.queue==='surgdone'){openSettle(x);return}
   const docName=()=>settings.doctor?settings.doctor.split('·')[0].trim():'';

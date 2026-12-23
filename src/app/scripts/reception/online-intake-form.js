@@ -1,4 +1,4 @@
-/* ---------- p5: online intake, post-op instructions/prescriptions, win-back, attendance, performance, simple accounting ---------- */
+/* ---------- online intake, post-op instructions/prescriptions, win-back, attendance, performance, simple accounting ---------- */
 var onlineIntakeForms=[],receptionIntakeToken='';
 /* -- online intake form: reception sends a link, the patient fills it at home, reception admits from it -- */
 function renderIntake(){const W=$('ikW');if(!W)return;const F=onlineIntakeForms.filter(x=>x.st==='filled'),N=onlineIntakeForms.filter(x=>x.st==='new');

@@ -12,7 +12,7 @@ const fingerprintState={cur:null,busy:false,gen:0,st:null};
 const FINGERPRINT_APP_MISSING_MESSAGE=['برنامه‌ی اسکنر روی این رایانه باز نیست؛ ',['start-fp-helper'],' را اجرا کنید.'];
 /* a device that never used the scanner (tablets, PCs without one) never contacts the helper on its own: Chrome / Edge would ask every such device
    for «Local Network Access». The helper is asked only when «گرفتن اثر انگشت» is pressed, or on open on a device that already reached it once
-   (localStorage isFingerprintScannerUsed; sig1 fix) */
+   (localStorage isFingerprintScannerUsed) */
 const FINGERPRINT_FIRST_USE_MESSAGE='اگر اسکنر دارید «گرفتن اثر انگشت» را بزنید؛ بار اول Chrome یک بار «اجازه» می‌خواهد.';
 const isFingerprintScannerUsed=()=>{try{return localStorage.getItem('fpUsed')==='1'}catch(e){return false}};
 const markFingerprintScannerUsed=()=>{try{localStorage.setItem('fpUsed','1')}catch(e){}};
@@ -31,7 +31,7 @@ function showFingerprintPreview(u,ready){const i=$('fpImg'),p=$('fpPh'),t=++fing
   if(u&&ready)on(u);else if(u){i.removeAttribute('src');i.hidden=true;normalizeFingerprintImage(u).then(v=>{if(t===fingerprintPreviewSeq)on(v)})}else{i.removeAttribute('src');i.hidden=true;p.removeAttribute('hidden')}}
 function updateFingerprintButton(){const b=$('fpGo');if(b)b.textContent=fingerprintState.cur||(planForm&&planForm.fprint)?'دوباره':'گرفتن اثر انگشت'}
 /* a press may be the first contact with the helper: Chrome / Edge hold that request until the clerk answers the one-time «اجازه» (Local Network
-   Access) prompt, so a press waits up to a minute for /status (with a line about the prompt after a moment); the check on open keeps 2.5 s (sig1 fix) */
+   Access) prompt, so a press waits up to a minute for /status (with a line about the prompt after a moment); the check on open keeps 2.5 s */
 const FINGERPRINT_PRESS_TIMEOUT_MS=60000,FINGERPRINT_PERMISSION_MESSAGE='در حال بررسی اسکنر… اگر Chrome «اجازه» خواست، «اجازه» (Allow) را بزنید.';
 async function checkFingerprintScanner(ms){const j=await fetchFingerprintApp('/status',{method:'GET'},ms||2500);
   if(!j||j.app!=='impyar-fp')return {app:false,dev:false,msg:FINGERPRINT_APP_MISSING_MESSAGE,k:'warn'};markFingerprintScannerUsed();

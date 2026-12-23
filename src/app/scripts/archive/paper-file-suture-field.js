@@ -1,4 +1,4 @@
-/* ux7: one suture field for the paper file */
+/* one suture field for the paper file */
 const findFirstSuture=S=>(S&&S.lines||[]).map(l=>l.sut).find(Boolean)||'';
 function readOneSuture(S){try{S.sut=findFirstSuture(S)}catch(e){}}
 

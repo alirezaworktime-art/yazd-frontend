@@ -1,18 +1,18 @@
-/* ---------- td1 #16 (owner, 2026-12-14): healing deposit of «فقط پایه ایمپلنت» patients
-   (1) surgery day: the bases closed with a healing (ses.hl, ticked per base since td3); the surgery amount takes hl × the plan's
-       healing tariff (plan/implant-only-healing.js surgeryHealingDepositAmount), so the patient pays it with the surgery difference;
+/* ---------- owner, 2026-12-14: healing deposit of «فقط پایه ایمپلنت» patients
+   (1) surgery day: the bases closed with a healing (ses.hl, ticked per base); the surgery amount takes hl × the plan's
+       healing tariff (surgeryHealingDepositAmount), so the patient pays it with the surgery difference;
    (2) the patient file: «هیلینگ امانی» card — closed / returned / left, and «ثبت عودت هیلینگ» (reception, consultant, accountant, manager): the file's
-       cost falls by the returned healings and what was paid for them becomes an open refund (server: surgery/196). ---------- */
-/* td3 (owner, 2026-12-20), td4: the surgery day records, base by base, which ones were closed with a healing (the base sheet's choice «هیلینگ» /
-   «کاستومایز هیلینگ», surgery/surgery-day.js); the healing deposit is those bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
+       cost falls by the returned healings and what was paid for them becomes an open refund (on the server). ---------- */
+/* owner, 2026-12-20: the surgery day records, base by base, which ones were closed with a healing (the base sheet's choice «هیلینگ» /
+   «کاستومایز هیلینگ»); the healing deposit is those bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
    healings are a deposit too). ses.hl = their number, ses.hlk = their teeth. */
 const isImplantOnlySurgery = () => !!(surgeryDay && surgeryDay.rec && ((surgeryDay.rec.h && surgeryDay.rec.h.iOnly) || (surgeryDay.rec.s && surgeryDay.rec.s._io)));
 function healingDepositBases() { if (!surgeryDay) return []; const io = isImplantOnlySurgery(); return listSessionFixtures().filter(o => io || o.id === 'ovd').map(o => o.k) }
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
-/* td4 #4: a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing: the session records none */
+/* a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing: the session records none */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
 function surgeryHealingSessionFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
-/* td2 (owner, 2026-12-17): the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
+/* owner, 2026-12-17: the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
    summary says so clearly — the healings are then charged nothing */
 function getSurgeryHealingTariff() { try { const ip = ((((surgeryDay.rec || {}).s || {}).imp || {}).ip) || {}; return (String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : 0) || getHealingTariff() } catch (e) { return 0 } }
 function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; const B = surgeryDay ? healingDepositBases() : []; w.hidden = !B.length;
@@ -23,7 +23,7 @@ function paintSurgeryHealingSummary() { const w = $('sgHlW'); if (!w) return; co
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 
-/* (2) the patient file */
+/* the patient file */
 var healingReturnByFile = {};
 const canReturnHealing = () => ['staff', 'consultant', 'accountant', 'manager'].includes(currentRole);
 async function renderHealingDepositCard() { const B = $('pfBody'); if (!B || !currentPatientFile || !currentPatientFile.j || currentPatientFile.sess) return; const id = currentPatientFile.id, j = currentPatientFile.j, io = !!(((j.data || {}).h || {}).iOnly);

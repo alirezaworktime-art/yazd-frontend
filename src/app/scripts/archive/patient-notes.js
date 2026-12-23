@@ -1,4 +1,4 @@
-/* ---- 2. notes ---- */
+/* ---- notes ---- */
 function createHandwritingPad(cv){const cx=cv.getContext('2d');let dn=false,last=null,dirty=false;const ink='#14213d';
   const reset=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);dirty=false};reset();cx.lineCap='round';cx.lineJoin='round';
   const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
@@ -42,7 +42,7 @@ async function saveNote(btn){if(!noteDraft)return;const m=$('fxNtMsg'),stage=$('
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function deleteNote(btn){if(!noteDraft||!noteDraft.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
   btn.disabled=true;try{await api('fxNote',{op:'del',id:noteDraft.plan,nid:noteDraft.nid,by:getCurrentUserLabelForNotes()});hideSheet('fxNtSheet');toast('توضیح حذف شد.');const p=noteDraft.plan;noteDraft=null;if(currentPatientFile&&currentPatientFile.id===p)refreshFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
-/* buildNoteItemHtml — finance/nt2 (writer and recipients) replaced the first archive/fx1 version */
+/* one note with its writer and recipients */
 function buildNoteItemHtml(n) { const can = NOTE_WRITER_ROLES[currentRole] && (currentRole === 'manager' || !n.role || n.role === currentRole); let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
   return `<div class="fxn"><div class="fxn-h"><b>${esc(NOTE_STAGE_LABELS[n.stage] || 'سایر')}</b><small>${esc(formatJalaliDateTime(n.at))} · نویسنده: ${esc((typeof formatPerformerWithRecorder === 'function' ? formatPerformerWithRecorder(n.author || n.by || ROLE_LBL[n.role] || '', n.wrec) : '') || n.author || n.by || ROLE_LBL[n.role] || '')}${n.role && ROLE_LBL[n.role] && (n.author || n.by) ? ' <span class="nt3r">' + esc(noteCartableLabel(n.role)) + '</span>' : ''}${to.length ? ' · برای ' + esc(to.map(k => NOTE_RECIPIENT_LABELS[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(formatJalaliDateTime(n.upd)) + (n.updBy || (typeof getRecorderName === 'function' && getRecorderName(n.wupd)) ? ' (' + esc(typeof formatPerformerWithRecorder === 'function' && n.wupd ? formatPerformerWithRecorder(n.updBy, n.wupd) : n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(NOTE_STAGE_LABELS[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
 function buildNotesSectionHtml(id,j){const N=(j.notes||[]).slice().reverse(),all=currentPatientFile&&currentPatientFile.ntAll,show=all?N:N.slice(0,3);
@@ -61,7 +61,6 @@ async function buildNotePdfItems(j){const N=j.notes||[];if(!N.length)return [];c
 const NOTES_PRINT_CSS='body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:12pt;color:#111;margin:14mm}h1{font-size:15pt;margin:0 0 4mm}.m42bc{border:1px solid #999;border-radius:6px;padding:3mm 4mm;margin:0 0 3mm;break-inside:avoid}.m42bh{display:flex;justify-content:space-between;gap:6mm;font-size:10.5pt}.m42bh small{color:#444}p{margin:2mm 0 0;white-space:pre-wrap}img{max-width:100%;margin-top:2mm;border:1px solid #bbb}';
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48CmPrint');if(!t||!currentPatientFile||!currentPatientFile.j)return;e.preventDefault();const L=document.querySelector('#pfBody .m42bl');if(!L)return;const h=(currentPatientFile.j.data||{}).h||{};
   printHTML(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>توضیح‌های پرونده</title><style>${NOTES_PRINT_CSS}</style></head><body><h1>توضیح‌های پرونده‌ی ${esc(h.name||'بیمار')}${h.file?' · شماره پرونده '+esc(toPersianDigits(String(h.file))):''}</h1>${L.innerHTML}</body></html>`)},true);});
-/* (5) PDFs */
+/* PDFs */
 async function loadPatientNotes(id){try{if(currentPatientFile&&currentPatientFile.id===id&&currentPatientFile.j&&Array.isArray(currentPatientFile.j.notes))return currentPatientFile.j.notes;return await loadPlanStageNotes(id,true)}catch(e){return []}}
 async function buildNotesPdfBlocks(j){try{const nb=await buildNotePdfItems(j||{});return nb.length?[buildPdfGapBlock(16)].concat(nb):[]}catch(e){return []}}
-/* buildPDF: the notes blocks (window.M48PB) are now part of the single definition in pdf/built-pdf-writer-a4-pages.js */

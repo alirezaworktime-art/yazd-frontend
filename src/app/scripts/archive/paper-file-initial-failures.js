@@ -12,7 +12,5 @@ function markInitialFailures(h, l) {
 
 __onReady(()=>{document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m3fp || !paperFile) return; const l = findPaperLine(i.dataset.m3fp); if (!l) return; const raw = toEnglishDigits(i.value).replace(/[^\d]/g, ''); l.fp = raw === '' ? '' : Number(raw); i.value = raw === '' ? '' : +raw === 0 ? '0' : fmtInput(i.value); paperFile.dirty = true;
   try { syncAllOnXOverdentureLines() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = formatNumber(calcImplantLineAmount(l)); try { updateAllOnXOverdentureTotals() } catch (x) {} try { updatePaperMoneyTotals() } catch (x) {} });});
-/* file box and PDF */
-/* buildImplantBrandSummary «فیل اولیه» (m3): merged into archive/arcb1-paper-archive-file-implant.js */
 /* paper file: the failed-implant tariff (fp) goes with its line */
 function addPaperFileFailedImplantTariff(action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && paperFile) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = paperFile.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && countInitiallyFailedImplants(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {} }

@@ -1,4 +1,4 @@
-/* ---------- patch-flow3: روند بی‌گم‌شدگی — نیامد، نوبت‌های گذشته، پروتز بی‌نوبت، لاب دیرکرده، ترخیص ۷ روزه، رضایت‌نامه/پرداخت، بازگشت بیماران ---------- */
+/* ---------- روند بی‌گم‌شدگی — نیامد، نوبت‌های گذشته، پروتز بی‌نوبت، لاب دیرکرده، ترخیص ۷ روزه، رضایت‌نامه/پرداخت، بازگشت بیماران ---------- */
 let unresolvedPastAppointments=[],idleProsthesisPatients=[],overdueLabOrders=[],patientsNeedingLabOrder=[];
 const APPOINTMENT_KIND_BY_PROSTHESIS_STAGE={impr:'impr',tryin:'tryin',rabt:'rabt',deliv:'deliv',lab:'tryin',heal:'uncover',tmpx:'deliv',tmpd:'uncover',jig:'tryin',frame:'tryin',bite:'tryin',repair:'rpr',fail:'rmv',reimp:'surg'};
 const countDaysSince=d=>{const n=countDaysBetween(getTehranDayIso(),String(d||'').slice(0,10));return isFinite(n)?n:0};

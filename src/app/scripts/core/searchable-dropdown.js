@@ -1,6 +1,5 @@
-
-/* ---------- m32 (owner, 2026-11-16): every drop-down list opens a searchable picker (type part of a name to narrow the list).
-   The native <select> stays in the page (value, change/input events and all existing code keep working); only the way it opens changes. */
+/* ---------- owner, 2026-11-16: every drop-down list opens a searchable picker (type part of a name to narrow the list).
+   The native <select> stays in the page (value, change/input events and all existing code keep working); only the way it opens is different. */
 let activeDropdown = null;
 const normalizeDropdownText = s => String(s == null ? '' : s).toLowerCase()
   .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))

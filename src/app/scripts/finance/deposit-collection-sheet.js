@@ -1,5 +1,5 @@
-/* ---------- pay4: «فقط بیعانه» in the consultant's collection sheet; the rest is collected later by the consultant from the patient file, as before ---------- */
-/* setDepositOnlyMode: pay4 base + fin1 (cheque kind / payee box follows the mode) */
+/* ---------- «فقط بیعانه» in the consultant's collection sheet; the rest is collected later by the consultant from the patient file, as before ---------- */
+/* the cheque kind / payee box follows the mode */
 function setDepositOnlyMode(dep){if(paymentSheet){paymentSheet.dep=!!dep;document.querySelectorAll('#p4Mode .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p4mode==='dep'?paymentSheet.dep:!paymentSheet.dep)));
   const ci=$('pc_cash'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent=paymentSheet.dep?'مبلغ بیعانه (تومان)':'نقد دریافتی امروز (تومان)';
   if(paymentSheet.dep){paymentSheet.p4keep=paymentSheet.rcash;paymentSheet.rcash=0;if(ci){ci.value='';ci.placeholder='مبلغ بیعانه';setTimeout(()=>{try{ci.focus()}catch(e){}},50)}}else if(paymentSheet.p4keep!==undefined){paymentSheet.rcash=paymentSheet.p4keep;if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰'}
@@ -16,11 +16,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
       m.className='msg ok';m.textContent=(q&&q.dup?'این بیعانه قبلاً ثبت شده بود.':'بیعانه‌ی '+formatNumber(a)+' تومان در پرونده ثبت شد.');toast(m.textContent);setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;paymentSheet=null},800)}
     catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
 
-/* ---------- dep1 (owner, 2026-11-26): editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
-/* finalize: the deposit correction is now the first part of the single definition in pdf/background-send-queue-doctor-never.js */
-/* audit2 #5 (M2): a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» (no deposit row and the live
-   payments are less than it); it says whether it still waits on this device's send queue or how to record it (isDepositRecorded: pdf/background-send-queue).
-   audit2 M2 review: a refusal the server kept in the history (event depmiss) keeps the warning even when other payments reached the amount; the
+/* ---------- owner, 2026-11-26: editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
+/* a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» (no deposit row and the live
+   payments are less than it); it says whether it still waits on this device's send queue or how to record it (isDepositRecorded).
+   a refusal the server kept in the history (event depmiss) keeps the warning even when other payments reached the amount; the
    accountant is told to check with the consultant first (the deposit may still wait on the consultant's device) and to note it «بیعانه» */
 function buildDepositWarningHtml(id,j){try{if(!['consultant','staff','manager','accountant'].includes(currentRole)||!j||!(j.status==='confirmed'||j.status==='modified'))return '';
   const a=parseNumber(((j.data||{}).pay||{}).rcv);if(!(a>0)||isDepositRecorded(id,j.pays))return '';

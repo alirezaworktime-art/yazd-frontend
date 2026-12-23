@@ -2,7 +2,7 @@
 function buildFixtureChartHtml(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
 /* surgery day: plan used «total count»; the teeth have to be picked now */
 function needHTML(x){return surgeryDay&&surgeryDay.need&&surgeryDay.need[x.id]?`<p class="need" data-need="${x.id}"></p>`:''}
-/* td1 (owner, 2026-12-14): GBR — every tooth counts with its number of GBR units (pl9 «تعداد GBR استفاده‌شده روی هر دندان»), not as one */
+/* owner, 2026-12-14: GBR — every tooth counts with its number of GBR units («تعداد GBR استفاده‌شده روی هر دندان»), not as one */
 const countPickedUnits=(id,s,j)=>{if(id!=='gbr'||!s||!s.icnt)return teethSel(s,j);let e=0;Object.keys(s.sel||{}).forEach(k=>{if(s.sel[k]&&isTooth(k)&&(!j||k[0]===j)){const c=parseNumber(s.icnt['gn:'+k]);if(c>1)e+=c-1}});return teethSel(s,j)+e};
 function needUpd(){if(!surgeryDay)return;document.querySelectorAll('[data-need]').forEach(el=>{const id=el.dataset.need,x=PLAN_SECTION_BY_ID[id],s=surgeryDay.s[id];const parts=[];let ok=true;
   ['U','L'].forEach(j=>{const want=getRequiredToothCount(id,j);if(!want)return;const got=countPickedUnits(id,s,j);if(got!==want)ok=false;parts.push(`فک ${j==='U'?'بالا':'پایین'}: ${formatNumber(want)} عدد — زده‌شده ${formatNumber(got)}`)});

@@ -1,4 +1,4 @@
-/* bk1: booking review */
+/* booking review */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bk1day],[data-bk1v],#bkmX');if(!t)return;
   if(t.id==='bkmX'){bookingReviewPick.day='';return}
   if(t.dataset.bk1day){e.preventDefault();e.stopPropagation();bookingReviewPick.day=t.dataset.bk1day;openBookingModeSheet();return}

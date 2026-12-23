@@ -1,5 +1,5 @@
-/* ---------- fx1: file number after surgery · notes on every stage · archive of paper files ---------- */
-/* ---- 3. archive of paper files ---- */
+/* ---------- file number after surgery · notes on every stage · archive of paper files ---------- */
+/* ---- archive of paper files ---- */
 const PROSTHESIS_STAGE_LABELS={impr:'قالب‌گیری',lab:'ساخت پروتز در لابراتوار',rabt:'امتحان اباتمنت',frame:'امتحان فریم',jig:'تست جیگ',bite:'ثبت بایت',tryin:'امتحان پروتز',deliv:'تحویل پروتز'};
 const PROSTHESIS_TYPE_LABELS={fix:'تک‌واحد و بریج',aox:'All-on-X',ovd:'اوردنچر',tmp1:'روکش موقت فوری تک‌واحد'};
 const PROSTHESIS_STAGE_PATHS={fix:['heal','impr','lab','rabt','frame','tryin','deliv'],tmp1:['tmpd','heal','impr','lab','rabt','frame','tryin','deliv'],aox:['tmpx','heal','impr','jig','lab','frame','tryin','deliv'],ovd:['heal','impr','lab','bite','tryin','deliv']};
@@ -13,7 +13,7 @@ function buildPaperImplantRowHtml(x,i){const dl=x.dayJ!==undefined?x.dayJ:(x.day
   <label>تاریخ جراحی<input data-k="day" placeholder="۱۴۰۲/۰۵/۱۰" value="${esc(dl)}"></label><label>جراح<input data-k="by" list="fxDocs" value="${esc(x.by||'')}"></label><button class="btn sm ghost x" type="button" data-fxirm="${i}" aria-label="حذف این ایمپلنت">✕</button></div>`}
 function readPaperFileForm(){const g=id=>($(id)||{}).value||'';const A=paperFileForm;A.name=g('fxa_name').trim();A.phone=toEnglishDigits(g('fxa_phone')).trim();A.nid=toEnglishDigits(g('fxa_nid')).trim();A.age=toEnglishDigits(g('fxa_age')).trim();A.city=g('fxa_city').trim();A.doc=g('fxa_doc').trim();A.file=toEnglishDigits(g('fxa_file')).trim();A.dayJ=g('fxa_day').trim();A.other=g('fxa_other');A.note=g('fxa_note');A.type=g('fxa_type')||A.type||'fix';A.stage=g('fxa_stage')||A.stage;A.dueJ=g('fxa_due').trim();
   A.imps=[...document.querySelectorAll('#fxArcSheet .fximp')].map(r=>{const v=k=>(r.querySelector('[data-k="'+k+'"]')||{}).value||'';return {t:convertFdiToChartTooth(v('t')),tRaw:v('t'),b:v('b').trim(),d:toEnglishDigits(v('d')).trim(),l:toEnglishDigits(v('l')).trim(),dayJ:v('day').trim(),day:parseJalaliDate(v('day')),by:v('by').trim()}});A.visits=readArchiveVisits();return A}
-/* renderPaperFileForm: base + arc3 (archive surgery-day page) */
+/* on the archive surgery-day page the paper file is drawn there */
 function renderPaperFileForm(){if(surgeryDay&&surgeryDay.arc)return renderPaperSurgeryForm();const A=paperFileForm,br=[...new Set((settings.catalog||[]).map(c=>c.b).filter(Boolean))],docs=settings.docs||[];
   openHtmlSheet('fxArcSheet',`<h3>${A.id?'ویرایش اطلاعات پرونده‌ی جا مانده':'افزودن پرونده‌ی جا مانده (بیماران قبلی / پرونده‌ی کاغذی)'}</h3>
   <p class="note">برای بیماران قبلی که پرونده‌ی کاغذی دارند. اگر درمانشان تمام نشده (مثلاً روکش را تحویل نگرفته‌اند) «باز» را بزنید تا از همان مرحله در سایت ادامه دهند. بعد از ذخیره، اسکن یا عکس پرونده‌ی کاغذی را در بخش «تصاویر» پرونده اضافه کنید.</p>
@@ -35,9 +35,8 @@ function renderPaperFileForm(){if(surgeryDay&&surgeryDay.arc)return renderPaperS
    <label class="f">تاریخ پیگیری / نوبت (برای آنکاوری یا قالب)<input id="fxa_due" placeholder="امروز" value="${esc(A.dueJ||'')}"></label></div>`}
   <div class="msg" id="fxaMsg"></div>
   <div class="btns"><button class="btn" type="button" id="fxaGo" style="flex:1">${A.id?'ذخیره‌ی تغییرات':'ثبت در بایگانی'}</button><button class="btn ghost" type="button" data-fxclose="fxArcSheet">انصراف</button></div>`)}
-/* openPaperFile: base + arc3 (surgery-day page) + arc6 (replaced by the a6 editor) */
 function openPaperFile(j){openPaperFileEditor(j)}
-/* savePaperFileForm: base + arc3 (archive surgery-day page) */
+/* on the archive surgery-day page the paper file is saved from there */
 async function savePaperFileForm(btn){if(surgeryDay&&surgeryDay.arc)return savePaperSurgeryForm(btn);const A=readPaperFileForm(),m=$('fxaMsg'),err=t=>{m.className='msg err';m.textContent=t};
   if(!A.name)return err('نام بیمار را بنویسید.');
   const bad=A.imps.find(x=>(x.tRaw||x.b||x.d||x.l||x.dayJ)&&!x.t);if(bad)return err('شماره‌ی دندان «'+(bad.tRaw||'خالی')+'» درست نیست؛ شماره‌ی دو رقمی بین‌المللی بنویسید (مثلاً ۳۶).');
@@ -48,7 +47,7 @@ async function savePaperFileForm(btn){if(surgeryDay&&surgeryDay.arc)return saveP
   btn.disabled=true;try{const r=await api('fxArc',{id:A.id||'',arc,by:getCurrentUserLabelForNotes()},{timeout:20000});hideSheet('fxArcSheet');toast(A.id?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی کاغذی ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
     paperFileForm=null;try{loadList()}catch(e){}pollQueue(true);openFile(r.id,arc.name,A.id?'tl':'img')}catch(e){err(e.message)}finally{btn.disabled=false}}
 
-/* buildPaperFileInfoHtml — layers: archive/fx1 (older paper files) + archive/arc6 (v6 paper files) + ui/m30 (sub-stage and re-implant months, before the table).
+/* the box of a paper file: files with dated sessions and visits (older) and files of the paper-file editor (v6), with the sub-stage and re-implant months before the table.
    h = the box html; the v6 branch has its own h (= d.h) inside its block. */
 function buildPaperFileInfoHtml(id,j){let h=(()=>{const d=j.data||{},a=d.arc;
   if(a&&a.v6){const h=d.h||{},mo=canSeePaperMoney()&&a.cost!=null,can=['staff','consultant','accountant'].includes(currentRole);

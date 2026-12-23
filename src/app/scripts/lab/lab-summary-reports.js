@@ -1,4 +1,3 @@
-/* accounting: «دفتر معین فاکتورها» */
 /* comprehensive reports */
 async function renderLabReport(L){const F=labOrSessionState.repF=labOrSessionState.repF||{};
   L.innerHTML=`<div class="l5fb"><label class="f">از تاریخ<input id="l5rf" inputmode="numeric" value="${esc(formatLabDate(F.from||addDays(getTehranDayIso(),-30)))}"></label><label class="f">تا تاریخ<input id="l5rt" inputmode="numeric" value="${esc(formatLabDate(F.to||getTehranDayIso()))}"></label><button type="button" class="btn sm main" id="l5rgo">نمایش</button><button type="button" class="btn sm ghost" id="l5rxl">اکسل</button></div><div id="l5rb"><div class="empty">در حال بارگذاری…</div></div>`;

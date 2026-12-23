@@ -13,7 +13,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const needA=PLAN_SECTIONS.some(x=>!SURGEON_ONLY_SECTIONS.includes(x.id)&&isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
   if(surgeryDay.arc){const needA0=PLAN_SECTIONS.some(x=>!SURGEON_ONLY_SECTIONS.includes(x.id)&&isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
   if(needA0&&!surgeryDay.asst){m.textContent='پزشک دستیار امروز را از بالای صفحه انتخاب کنید.';$('sgAsst').scrollIntoView({behavior:'smooth',block:'center'});return}}
-  /* td2 (owner, 2026-12-17; replaces cl15 #10's «choose the assistant»): a section without an assistant is the surgeon's (default دکتر علوی‌کیا) */
+  /* owner, 2026-12-17: a section without an assistant is the surgeon's (default دکتر علوی‌کیا) */
   const keys=listSessionFixtures(),sel=keys.map(o=>o.k);
   const miss=sel.filter(k=>!(surgeryDay.imp[k]&&surgeryDay.imp[k].b&&surgeryDay.imp[k].d&&surgeryDay.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
@@ -21,20 +21,20 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const bad=[];PLAN_SECTIONS.forEach(x=>{const st=surgeryDay.s[x.id];['U','L'].forEach(j=>{const want=getRequiredToothCount(x.id,j),got=countPickedUnits(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
     if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${formatNumber(want)} پایه، ولی ${formatNumber(got)} دندان زده شده`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
-  /* cl15 #6 + td4 #7 (owner, 2026-12-21): more work than the plan is recorded without a question; its cost goes into the surgery difference («تسویه اختلاف») */
+  /* owner, 2026-12-21: more work than the plan is recorded without a question; its cost goes into the surgery difference («تسویه اختلاف») */
   const used=PLAN_SECTIONS.some(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
   if(!used&&!(typeof hasNamedOtherService==='function'&&hasNamedOtherService())){m.textContent='هیچ کاری برای این جلسه علامت نخورده. از فهرست‌های کناری درمان انجام‌شده را باز کنید و علامت بزنید.';return}
   m.textContent='';
   const imp={};sel.forEach(k=>imp[k]=surgeryDay.imp[k]);
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
-  const usedX=PLAN_SECTIONS.filter(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SURGEON_ONLY_SECTIONS.includes(x.id))return;if(surgeryDay.sa[x.id]&&surgeryDay.sa[x.id]!==surgeryDay.asst&&(surgeryDay.arc||!listSectionUnits(surgeryDay.s[x.id]).length))sa[x.id]=surgeryDay.sa[x.id];/* td4: a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(surgeryDay.sa2[x.id])sa2[x.id]=surgeryDay.sa2[x.id]});
+  const usedX=PLAN_SECTIONS.filter(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SURGEON_ONLY_SECTIONS.includes(x.id))return;if(surgeryDay.sa[x.id]&&surgeryDay.sa[x.id]!==surgeryDay.asst&&(surgeryDay.arc||!listSectionUnits(surgeryDay.s[x.id]).length))sa[x.id]=surgeryDay.sa[x.id];/* a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(surgeryDay.sa2[x.id])sa2[x.id]=surgeryDay.sa2[x.id]});
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
-  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1})/* td4: a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(sel.some(k=>surgeryDay.imp[k]&&surgeryDay.imp[k].rs==='redo')?{rh:1}:{})/* re-implant: the surgery of that tooth at half tariff (finance/treatment-flow-exceptions.js reimplantHalfAdj) */};
+  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(sel.some(k=>surgeryDay.imp[k]&&surgeryDay.imp[k].rs==='redo')?{rh:1}:{})/* re-implant: the surgery of that tooth at half tariff  */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
   const left=fin?listPlanSectionLines(getRemainingPlanSections(surgeryDay.plan,all)):[];
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
-  $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* td4: a doctor picked in a card with none of his teeth / areas marked */+
+  $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
     `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${formatNumber(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${esc(describeImplant(surgeryDay.imp[k]))}</li>`).join('')}</ul>`:'')+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
@@ -52,7 +52,7 @@ async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.i
 async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
   const a0=surgActual(surgeryDay.rec,all),prs=surgeryProsthesisShare(surgeryDay.rec,surgActual.pr),actual=surgeryNetAfterCashDiscount(surgeryDay.rec,a0),planned=planTotal(surgeryDay.rec);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,actual,planned,prs,pm:1/* merge (rcp1): priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(surgeryDay.rec))?discPct(surgeryDay.rec):0/* audit2 #1: the cash discount % taken off; the server works out the money from the full plan */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: the server adds what a correction moved since */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
+  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,actual,planned,prs,pm:1/* priced with the plan's money keys */,cq:(typeof discOn==='function'&&discOn(surgeryDay.rec))?discPct(surgeryDay.rec):0/* the cash discount % taken off; the server works out the money from the full plan */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: the server adds what a correction moved since */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
     const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
@@ -60,7 +60,7 @@ async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)retur
     if(r&&r.warn)askDialog({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})/* a closed period, or an invoice made by hand: the server did not change the books */}
   catch(e){if(isSurgerySheetOnScreen(S)&&!$('sgRev').hidden){m.className='msg err';m.textContent=e.message}else toast('جلسه‌ی جراحی '+(S.rec.h.name||'')+' ثبت نشد: '+e.message,1)}finally{t.disabled=false}}
 
-/* ---- (3) the same tooth again ---- */
+/* ---- the same tooth again ---- */
 function repeatedImplants(){const had={};(surgeryDay.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
   return Object.keys(surgeryDay.imp||{}).filter(k=>isTooth(k)&&had[k]&&(surgeryDay.imp[k]||{}).b&&!['redo','fail'].includes((surgeryDay.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}
 function askAboutRepeatedImplant(t){try{if(surgeryDay&&!surgeryDay.arc){const D=repeatedImplants(),key=D.map(d=>d.k).sort().join();

@@ -16,7 +16,7 @@ function findUnsavedFormData() {
   /* surgery day: «بله» runs «ثبت جلسه» (its checks, then the session review where the session is recorded); the page stays so nothing is recorded unseen */
   try { if (surgeryDayChanged()) return { who: (surgeryDay.rec && surgeryDay.rec.h && surgeryDay.rec.h.name) || '', what: 'روز جراحی', save: async () => { surgSave($('sgSave')); return 'stay' }, drop: () => { deleteSurgeryDraft(surgeryDay.id); surgeryDay.dirty = false } } } catch (e) {}
   return null }
-/* the surgery sheet differs from how it was opened (a click alone sets SURG.dirty; getSurgeryDraftSignature / SURG.b0 compare the content) */
+/* the surgery sheet differs from how it was opened (a click alone sets surgeryDay.dirty; getSurgeryDraftSignature / surgeryDay.b0 compare the content) */
 function surgeryDayChanged() { return !!(typeof surgeryDay !== 'undefined' && surgeryDay && !surgeryDay.arc && surgeryDay.dirty && isElementVisible('viewSurg') && !(surgeryDay.b0 && getSurgeryDraftSignature() === surgeryDay.b0)) }
 /* askUnsavedDataAction(d): the one dialog for every file form — «آیا تغییرات ذخیره شوند؟» بله / خیر / انصراف; Escape or a click outside = انصراف.
    d.save() → true (saved: go on), false (not saved: stay, with a toast) or 'stay' (the form shows its own next step: stay quietly). Resolves 'save' / 'drop' / 'back'. */

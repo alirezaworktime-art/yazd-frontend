@@ -8,7 +8,7 @@ function buildLabOrderLogHtml(log){return (log||[]).length?`<ul class="llog">${l
 
 async function setLabOrderStatus(lid,st,note,btn){if(btn)btn.disabled=true;try{await api('labSet',{lid,st:st||'',note:note||'',by:currentRole==='lab'?'لابراتوار':ROLE_LBL[currentRole]});if(currentRole==='lab')pollLab(true);else{if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();if(!$('viewPros').hidden)loadPros()}toast(st?'وضعیت سفارش: '+(LAB_STATUS_LABELS[st]||st):'پیام ارسال شد.')}catch(e){alertMsg(e.message)}finally{if(btn)btn.disabled=false}}
 
-/* ---------- lab2: lab workflow — departments, steps, workbench, files, returns, printing ---------- */
+/* ---------- lab workflow — departments, steps, workbench, files, returns, printing ---------- */
 const labWorkflow={me:null,defs:null,dv:'',all:false,dept:0,q:'',ord:null,ret:null,retF:{from:'',to:''},dseg:'dept',blobs:new Map()};
 const LAB_STEP_STATUS_LABELS={pend:'در نوبت',acc:'در دست',done:'انجام شد',skip:'رد شد'},LAB_STEP_STATUS_CLASSES={pend:'',acc:'rev',done:'done',skip:'draft'};
 const LAB_FILE_KIND_LABELS={scan:'اسکن / قالب دیجیتال',design:'فایل طرح',photo:'عکس',ophoto:'عکس دستورکار',pphoto:'عکس بیمار',other:'سایر'};
@@ -18,7 +18,7 @@ const formatLabOrderNumber=v=>toPersianDigits(String(v||0));
 const formatFdiTeeth=t=>(t||[]).map(convertQuadrantToothToFdi).sort().map(formatNumber).join(' ');
 const isLabStepFinished=s=>s.st==='done'||s.st==='skip';
 const areAllLabStepsFinished=x=>{const s=x.steps||[];return s.length>0&&s.every(isLabStepFinished)};
-/* isLabStepAvailable: base + lab6 (only the steps of the same part) */
+/* only the steps of the same part count */
 function isLabStepAvailable(steps,s){if(s&&s.part)steps=(steps||[]).filter(t=>(t.part||'')===s.part);if(s.st!=='pend')return false;for(const t of steps){if(t.idx>=s.idx)continue;if(t.grp>0&&t.grp===s.grp)continue;if(!isLabStepFinished(t))return false}return true}
 const isLabStepMine=s=>{const me=labWorkflow.me||{};return !!me.id&&(me.sup||(s.asg?s.asg===me.id:((me.depts||[]).map(Number).includes(Number(s.dept))||(me.free||[]).map(Number).includes(Number(s.dept)))))};
 const findLabDepartment=id=>(labWorkflow.defs&&labWorkflow.defs.depts.find(d=>d.id===Number(id)))||{flags:{}};
@@ -32,15 +32,15 @@ function buildLabOrderOpenButtonHtml(l){return `<div class="acts" style="margin-
 /* ---------- lab: lateness of steps, what plain staff may not do, orders still to be sent ---------- */
 var labStageFilter={stage:'all'};
 
-/* W4: the lateness of a waiting step counts only its own part */
+/* the lateness of a waiting step counts only its own part */
 function isLabStepLate(x,s){const f=findLabDepartment(s.dept).flags||{},now=Date.now(),pt=s.part||'';
   if(s.st==='pend'){const lim=(+f.acceptMin||0)*6e4+(+f.acceptDay||0)*864e5;if(!lim)return false;const prev=(x.steps||[]).filter(t=>t.idx<s.idx&&(t.part||'')===pt&&t.done_at&&!(t.grp&&t.grp===s.grp)).map(t=>t.done_at).sort().pop()||(x.data||{}).startAt||x.upd;return prev&&now-Date.parse(prev)>lim}
   if(s.st==='acc'){const lim=(+f.doneMin||0)*6e4+(+f.doneDay||0)*864e5;return !!lim&&s.acc_at&&now-Date.parse(s.acc_at)>lim}return false}
-/* A3: actions plain staff cannot do are not shown */
+/* actions plain staff cannot do are not shown */
 const canEditLabOrders=()=>{const me=labWorkflow.me||{};return isLabSupervisor()||!!me.recep};
 function hideLabEditButtons(root){if(!root||canEditLabOrders())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
 
-/* ---------- lab8: lab cartable — centers + doctors, boxes, «نظارت», upload, mandatory implant fields, workbench by order, 70×40 label, searchable pickers, process delete, department change ---------- */
+/* ---------- lab cartable — centers + doctors, boxes, «نظارت», upload, mandatory implant fields, workbench by order, 70×40 label, searchable pickers, process delete, department change ---------- */
 var labViewState={evF:{from:'',to:'',user:'',act:'',q:''},boxF:'all',boxQ:'',showHid:0,ss:null,up:[],upT:0};
 const normalizeLabSearchText=s=>toEnglishDigits(String(s??'')).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[‌‏]/g,' ').toLowerCase().trim();
 const isLabReceptionOrSupervisor=()=>{const me=labWorkflow.me||{};return isLabSupervisor()||!!me.recep};

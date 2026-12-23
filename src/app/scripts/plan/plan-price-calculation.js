@@ -26,7 +26,7 @@ function sectionTariffTotals(r,x){const s=r.s[x.id],q=getSectionQuantity(s,x),o=
   else if(x.price==='brandUnit')BRANDS.forEach(b=>o.brand[b.k]=q*parseNumber(s.bp[b.k]));
   if(x.id==='imp'&&r.s.crw)o.pros=q*parseNumber(r.s.crw.price);
   else if(x.price==='implantBrand')BRANDS.forEach(b=>o.brand[b.k]=q*parseNumber(r.s.imp.bp[b.k]));
-  if(x.price==='aox'){if(s.isel['t:long']){const on=q||chipSel(s);o.flat=on?parseNumber(s.ip.lt):0;o.pros=on?parseNumber(s.ip.lq):0;return o}o.flat=calcAllOnXBaseCost(s);o.pros=q*parseNumber(s.price);try{const P=countAllOnXPlusBases(s),k=getKoreanImplantTariff(r);if(P&&k)o.brand.ko=P*(k-parseNumber(s.ip.cb))}catch(e){}return o}/* q3: prosthesis per base */
+  if(x.price==='aox'){if(s.isel['t:long']){const on=q||chipSel(s);o.flat=on?parseNumber(s.ip.lt):0;o.pros=on?parseNumber(s.ip.lq):0;return o}o.flat=calcAllOnXBaseCost(s);o.pros=q*parseNumber(s.price);try{const P=countAllOnXPlusBases(s),k=getKoreanImplantTariff(r);if(P&&k)o.brand.ko=P*(k-parseNumber(s.ip.cb))}catch(e){}return o}/* prosthesis per base */
   if(x.prosJaw)o.pros=chipSel(s)*parseNumber(s.price);
   else if(x.price==='items')o.flat=x.items.reduce((a,it)=>a+itemCost(x,s,it),0)+(x.base?teethQty(s,x)*parseNumber(s.price):0);
   if(x.items&&x.price&&x.price!=='items')o.flat+=x.items.reduce((a,it)=>a+itemQty(s,it)*parseNumber(s.ip[it.k]),0);
@@ -42,31 +42,28 @@ function calcSectionTotals(r,x){const o=sectionTariffTotals(r,x);
   applySpecialImplantTypeTotals(r,x,o);
   return o}
 
-/* totals: base + pk1 (plan/pk1-consultant-form-clinic-doctor.js, skipped while PK1.off): the guide added to the surgery part of every brand;
-   the global discount taken off the surgery / prosthesis parts (percent per part; a toman amount split by the selected brand's parts).
-   PK1 exists only once the pk1 script has run; before that (e.g. renderForm in core/boot.js and the later scripts' load) totals is the bare base, as before */
+/* the totals of a plan: the guide is added to the surgery part of every brand; the global discount is taken off the surgery / prosthesis parts (percent per part; a toman
+   amount split by the selected brand's parts). Both are skipped while guideDiscountSwitch.off is on and before the script of the guide has run */
 function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
   PLAN_SECTIONS.forEach(x=>{const t=calcSectionTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
-  /* td1 #16 (owner, 2026-12-14): the healing of «فقط پایه ایمپلنت» plans is no longer in the plan total; it is charged on the surgery day as a refundable deposit (plan/implant-only-healing.js).
-     td4 #4 (owner, 2026-12-21): a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (PK1.off, surgActual) never take it */
+  /* owner, 2026-12-14: the healing of «فقط پایه ایمپلنت» plans is not in the plan total; it is charged on the surgery day as a refundable deposit (plan/implant-only-healing.js).
+     owner, 2026-12-21: a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (guideDiscountSwitch.off, surgActual) never take it */
   const T={surg,pros};if(typeof guideDiscountSwitch==='undefined'||guideDiscountSwitch.off)return T;try{const p=(r&&r.pay)||{};const sg=readSurgicalGuideCharge(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=readConsultantGuideDiscount(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
     const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
-  /* td4 #4: the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
+  /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
 const ONE_MILLION=1e6,roundToMillion=v=>v>=ONE_MILLION?Math.round(v/ONE_MILLION)*ONE_MILLION:Math.round(v);
 function splitPay(T,pct,n){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundToMillion(T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const getSurgeryCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=parseNumber(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
 const getProsthesisCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r),P=getProsthesisPartTotal(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=parseNumber(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
-/* cashFor: base + option 3 (isPartialCashOption): o3s (finance/o3s-option-agreed-default-surgery.js: pct% of the surgery part) first,
-   pl10 (consultant/pl10-duplicate-alarm-national-id.js: pct% of the whole plan) only if o3s fails */
+/* the cash of a plan; option 3 (isPartialCashOption): pct% of the surgery part, or of the whole plan only if that fails */
 function cashFor(r,S,P){try{if(isPartialCashOption(r))return calcAgreedSurgeryCash(r,S)}catch(e){}
   try { if (isPartialCashOption(r)) return calcPartialCashAmount(r, S, P) } catch (e) { }
   const c=splitPay(S,getSurgeryCashFractionOrAmount(r),1).c+splitPay(P,getProsthesisCashFractionOrAmount(r),1).c;return discOn(r)?c-planCashDisc(r,S):c}
-/* buildPaymentTermsText: base (on fillBlankChequeCounts(rIn): fix7d, finance/fix7d-money-rv4-m3-settle.js — an empty cheque count is one cheque)
-   + pl10 (consultant/pl10-duplicate-alarm-national-id.js: option 3 = pct% of the whole plan) + o3s (finance/o3s-option-agreed-default-surgery.js:
-   option 3 = pct% of the surgery part; wins over pl10). pl10 and o3s read the caller's rIn */
+/* the payment terms in words: an empty cheque count is one cheque (fillBlankChequeCounts); option 3 = pct% of the surgery part.
+   The option 3 texts read the caller's rIn */
 function buildPaymentTermsText(rIn,brand){const r=fillBlankChequeCounts(rIn),T=calcPlanTotals(r),b=brand||getEffectiveBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=getSurgeryCashPercent(r),pp=getProsthesisCashPercent(r);
   {const chk=x=>{const g=[];(x.am||[x.per]).forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.length===1?`هر چک ${formatNumber(g[0][0])}`:g.map(([v,k])=>k>1?`${formatNumber(k)} چک هر کدام ${formatNumber(v)}`:`یک چک ${formatNumber(v)}`).join(' و ')};
   if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${formatNumber(d)}٪ تخفیف: ${formatNumber(S-planCashDisc(r,S))} (به جای ${formatNumber(S)})`}

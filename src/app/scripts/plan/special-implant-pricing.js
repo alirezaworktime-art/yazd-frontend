@@ -1,5 +1,5 @@
-/* ---------- m43a (owner, 2026-11-17): «موارد خاص» in the implant row are priced by their own brand — each special tooth × the tariff of its brand group
-   (e.g. Root), the other implants × the tariff of the plan's brand. Before, the special rows were text only and every implant was priced with one brand.
+/* ---------- owner, 2026-11-17: «موارد خاص» in the implant row are priced by their own brand — each special tooth × the tariff of its brand group
+   (e.g. Root), the other implants × the tariff of the plan's brand.
    Only a special row on a tooth that is selected in the implant row and whose brand is known counts. The split is shown as «count × tariff» in the
    form and in the PDF. Plans that are already finally approved keep the price they were approved with. ---------- */
 
@@ -8,7 +8,7 @@ const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';try{const C=s
 const getSpecialImplantGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 /* {n, by:{group:count}, sum} for the special rows that change the price */
 function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=parseNumber(s.bp[g])})}catch(e){}return o}
-/* which plans use the new rule: every new form and every plan that is not finally approved yet; an approved plan keeps the price it was approved with
+/* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with
    (the mark travels with the plan in imp.ip.m43) */
 function markSpecialBrandPricing(S){try{S.imp.ip.m43='1'}catch(e){}}
 function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}}

@@ -1,4 +1,4 @@
-/* ---------- m42 (owner, 2026-11-17): staff accounts — (1) a person with several roles picks the cartable after login and may switch later;
+/* ---------- owner, 2026-11-17: staff accounts — (1) a person with several roles picks the cartable after login and may switch later;
    (2) the manager ticks several roles for one account; (3) the manager switches the shared password of a cartable off / on. ---------- */
 
 const ALL_multiRoleAccounts=['staff','doctor','consultant','surgery','lab','inventory','manager','accountant'];

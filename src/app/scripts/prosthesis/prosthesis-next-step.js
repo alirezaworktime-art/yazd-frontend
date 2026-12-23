@@ -1,4 +1,4 @@
-/* ---------- pros2: prosthesis workflow v2 (work types, تأیید/اصلاح on test steps, remakes, implant failure, pause, repair after delivery) ---------- */
+/* ---------- prosthesis workflow (work types, تأیید/اصلاح on test steps, remakes, implant failure, pause, repair after delivery) ---------- */
 const PROSTHESIS_WORKFLOW={PATH:{fix:['heal','impr','lab','tryin','rabt','frame','deliv','done'],tmp1:['tmpd','heal','impr','lab','tryin','rabt','frame','deliv','done'],aox:['tmpx','heal','impr','jig','lab','frame','tryin','deliv','done'],ovd:['heal','impr','lab','bite','lab','tryin','deliv','done']},
   TEST:['rabt','frame','jig','bite','tryin'],OPT:{fix:['rabt','frame'],tmp1:['rabt','frame'],aox:[],ovd:[]},
   TL:{fix:'تک‌واحد و بریج',aox:'All-on-X با موقت فوری',ovd:'اوردنچر',tmp1:'روکش موقت فوری تک‌واحد'},
@@ -10,7 +10,7 @@ let prosthesisDecisionQueue=[],prosthesisActionState={id:'',f:'',teeth:[],kind:'
 const isWaitingForDischarge=id=>{try{return listUndischargedPatients().some(x=>x.id===id)}catch(e){return false}};
 const getProsthesisWorkType=pr=>pr&&PROSTHESIS_WORKFLOW.PATH[pr.type]?pr.type:'fix';
 const getProsthesisStageLabel=(s,t)=>s==='tryin'&&t==='ovd'?'تست چیدمان دندان':s==='tryin'&&t==='aox'?'تست چیدمان / رزین':s==='deliv'&&t==='ovd'?'تحویل و نصب اتچمنت':s==='impr'&&t==='aox'?'قالب نهایی':(PROSTHESIS_STAGE_NAMES[s]||s);
-/* getNextProsthesisStage: base + fix6a (lab/lab7-stage-tabs-removed-cards.js: after an approved test (PR2.TEST) the next piece goes to the lab first, skipping SKIPPED_STAGES_AFTER_TEST steps) */
+/* after an approved test (PROSTHESIS_WORKFLOW.TEST) the next piece goes to the lab first, skipping the SKIPPED_STAGES_AFTER_TEST steps */
 function getNextProsthesisStage(t,st){const P=PROSTHESIS_WORKFLOW.PATH[t]||PROSTHESIS_WORKFLOW.PATH.fix,i=P.indexOf(st);if(i<0)return null;const n=P[i+1];
   if(n!=='lab'){if(!PROSTHESIS_WORKFLOW.TEST.includes(st)||n==='done')return {st:n};let j=i+1;while(j<P.length-1&&(P[j]==='lab'||(SKIPPED_STAGES_AFTER_TEST[t]||[]).includes(P[j])))j++;return {st:'lab',for:P[j]}}
   let j=i+2;while(j<P.length-1&&(PROSTHESIS_WORKFLOW.OPT[t]||[]).includes(P[j]))j++;return {st:'lab',for:P[j]}}

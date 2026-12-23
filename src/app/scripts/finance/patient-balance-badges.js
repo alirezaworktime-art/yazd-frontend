@@ -1,13 +1,12 @@
-/* (B) */
-/* td3 #9 / #12 / #14: owed now with what it is for (the session(s) done while the surgery goes on), what waits (not today), or a credit */
+/* owed now with what it is for (the session(s) done while the surgery goes on), what waits (not today), or a credit */
 function markSurgeryDoneOwing() { if (currentRole !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = queueItems.find(v => v.id === c.dataset.sd); if (!x || !(x.owe > 0 || x.cred > 0 || (x.oweL || []).length) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
   const L = (x.oweL || []).map(l => `<span class="owel1">${esc(l.t)}: <b class="td2n">${formatNumber(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('');
   const tx = x.owe > 0 ? `مانده‌ی حساب بیمار برای امروز: <b>${formatNumber(x.owe)}</b> تومان${x.oweW ? ` <span class="owew">(بابت ${esc(x.oweW)})</span>` : ''}<small>اگر بیمار بعد از جراحی پرداخت می‌کند، از همین‌جا نقد و چک‌ها را ثبت کنید.</small>` : x.cred > 0 ? `بیمار بستانکار است: <b>${formatNumber(x.cred)}</b> تومان` : 'امروز بدهی ندارد';
   sdc.insertAdjacentHTML('beforeend', `<div class="sdr m50owe${x.owe > 0 ? '' : ' ok'}"><span class="ck">${x.owe > 0 ? '' : '✓'}</span><div class="tx">${tx}${L ? `<span class="owel">${L}</span>` : ''}</div><button class="btn sm${x.owe > 0 ? ' main' : ' ghost'}" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button></div>`) }) }
 
-/* ---- 2. badges on reception cards (td2 #9, owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
+/* ---- badges on reception cards (owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
    those roles too — never to the surgery / doctor logins) ---- */
-const BALANCE_BADGE_ROLES = { staff: 1, consultant: 1, manager: 1, accountant: 1 }; /* td3 #9: the accountant's cartable too */
+const BALANCE_BADGE_ROLES = { staff: 1, consultant: 1, manager: 1, accountant: 1 }; /* the accountant's cartable too */
 function readReceptionBalances(j) { try { if (j && !j.same && j.items && BALANCE_BADGE_ROLES[currentRole]) patientBalanceState.bal = j.rcmBal || {} } catch (e) { } }
 
 let balanceBadgeTimer = 0;
@@ -23,7 +22,7 @@ function showBalanceBadges() { if (!BALANCE_BADGE_ROLES[currentRole]) return; co
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
     const b = pid && B[pid], key = b ? (b.d ? 'd' + b.d : b.c ? 'c' + b.c : '') + (b.l ? 'l' + b.l : '') : '', olds = it.querySelectorAll('.rcmb'), old = olds[0];
     if (old && old.dataset.k === key) return; olds.forEach(x => x.remove()); if (!b) return;
-    /* td3 #14: «بدهکار» says what for (title); an amount owed later (next surgery session, option 3's remaining %) is its own soft badge, never «بدهکار» */
+    /* «بدهکار» says what for (title); an amount owed later (next surgery session, option 3's remaining %) is its own soft badge, never «بدهکار» */
     const h = (b.d || b.c ? `<span class="rcmb ${b.d ? 'd' : 'c'}" data-k="${key}" title="${esc(b.d ? 'بابت ' + (b.w || 'مانده‌ی پرداخت بیمار') : 'بیمار بستانکار است')}">${b.d ? 'بدهکار' : 'بستانکار'} ${formatNumber(b.d || b.c)}</span>` : '')
       + (b.l ? `<span class="rcmb l" data-k="${b.d || b.c ? 'x' : key}" title="${esc((b.lw || '') + ' — بدهی امروز نیست')}">بعداً ${formatNumber(b.l)}</span>` : '');
     nm.insertAdjacentHTML(nm.tagName === 'DIV' ? 'beforeend' : 'afterend', h) }) }

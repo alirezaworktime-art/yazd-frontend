@@ -1,13 +1,13 @@
-/* ---------- rcm1 (owner, 2026-12-10): reception money requests — «تعیین تکلیف مالی» and reception cards
+/* ---------- owner, 2026-12-10: reception money requests — «تعیین تکلیف مالی» and reception cards
    1 joint payment with another file (rcmJoint: every payment split between the two files — owner 2026-12-20: the first file's surgery part first, never typed; one cheque = two shares)
    2 «بدهکار» / «بستانکار» badge on every reception card (server: queue rcmBal, >= 100,000 toman); discharge with a debt asks its reason as before
-   3 (server) the surgery sheet prices uncovery, guide and global discount like the plan — no false credit at discharge; old files: a warning here
+   3 the surgery sheet prices uncovery, guide and global discount like the plan (server); older files: a warning here
    4 the patient's money history and the extra work of every surgery session, inside «تعیین تکلیف مالی»
    5 all cash: no cheque kind / «در وجه» / bank / first date asked (and not shown) while there is no cheque
    6 the surgery-part total set at the consultation, at the top of the sheet
    7 card readers right under «نقد دریافتی امروز»; «تاریخ اولین چک» and «بانک چک» beside the cheques
    8 re-implant tariff per tooth (default free) changed by reception on the surgery day (rcmRedo)
-   9 «تسویه‌ی اختلاف هزینه» leaves the discharge card and comes inside «تعیین تکلیف مالی» with what it is for
+   9 «تسویه‌ی اختلاف هزینه» is not on the discharge card but inside «تعیین تکلیف مالی» with what it is for
   10 صیادی / دیجیتال per cheque ---------- */
 const patientBalanceState = { j: null, id: '', bal: {}, seq: 0 };
 const parseAmountText = v => Math.max(0, Math.round(Number(toEnglishDigits(String(v == null ? '' : v)).replace(/[^\d]/g, '')) || 0));
@@ -60,12 +60,12 @@ function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanc
   h += buildSurgeryDifferenceHtml(j) + buildReimplantListHtml(j) + buildMoneyHistoryHtml(j) + '</div>';
   const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h) }
 
-/* td1 (owner, 2026-12-14): the deposit (بیعانه) paid at the consultation, said plainly at the top: amount, date, how */
+/* owner, 2026-12-14: the deposit (بیعانه) paid at the consultation, said plainly at the top: amount, date, how */
 const isDepositPayment = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه/.test(String(p.note || ''));
 function buildDepositNoticeHtml(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && isDepositPayment(p)); if (!D.length) return '';
   return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${formatNumber(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(formatJalaliDay(getTehranDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(buildPaymentLabel(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
-function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s; PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (ses || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = calcSectionTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * parseNumber((rec.pay || {}).unc) /* td4 #11: uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, S, ss.imp, b) /* td2 #3: Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
+function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s; PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (ses || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = calcSectionTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * parseNumber((rec.pay || {}).unc) /* uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, S, ss.imp, b) /* Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
     const o0 = calcSectionTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } }) } catch (e) { } return out }
 function buildSurgeryDifferenceHtml(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return '';
   const ses = sg.sessions || [], L = []; let rec = null; try { rec = fromDoc(j.id, j.data || {}) } catch (e) { }
@@ -94,5 +94,5 @@ function buildMoneyHistoryHtml(j) { const P = (j.pays || []).filter(p => p.st !=
   return `<details class="rcmh"><summary>تاریخچه‌ی مالی و کارهای روز جراحی</summary>
     ${rows.length ? `<div class="tblw"><table class="rcmht"><thead><tr><th>تاریخ</th><th>نوع</th><th>بخش</th><th>مبلغ</th><th>توضیح</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="note">هنوز پرداختی ثبت نشده.</p>'}
     ${S.length ? `<b class="rcmhs">جلسه‌های جراحی</b><ul class="rcmses">${S.join('')}</ul>${Number.isFinite(Number(sg.actual)) ? `<p class="note">هزینه‌ی ثبت‌شده‌ی روز جراحی ${formatNumber(Number(sg.actual) || 0)} · طبق طرح ${formatNumber(Number(sg.planned) || 0)}</p>` : ''}` : ''}</details>` }
-/* 10 in «تسویه‌ی اختلاف» (m50a): the kind of each cheque */
+/* «تسویه‌ی اختلاف»: the kind of each cheque */
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.m50ck === undefined || typeof surgeryDifferenceSettlement === 'undefined' || !surgeryDifferenceSettlement) return; const c = surgeryDifferenceSettlement.chq[+t.dataset.m50ck]; if (c) c.ct = t.value });});

@@ -23,7 +23,7 @@ const getPayeeName=id=>((financeState.cat.payees||[]).find(p=>p.id===id)||{}).na
 const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))return getPayeeName(p.slice(2));if(p.startsWith('s:'))return ((financeState.cat.emps||[]).find(e=>e.id===p.slice(2))||{}).name||p;return p};
 const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند چک بیمار',payroll:'حقوق'};
 async function loadFinanceCatalog(force){if(!financeState.cat||force){financeState.cat=await api('finCatalog')}return financeState.cat}
-/* FIN.plq: the request on its way — a second caller waits for it */
+/* financeState.plq: the request on its way — a second caller waits for it */
 async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
 function showFinanceMessage(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
 

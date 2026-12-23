@@ -1,4 +1,4 @@
-/* ---------- m38 (owner, 2026-11-17): (1) a surgery session that cannot reach the server (no internet) is kept on this device and sent by itself when the
+/* ---------- owner, 2026-11-17: (1) a surgery session that cannot reach the server (no internet) is kept on this device and sent by itself when the
    connection is back — same operation id, so it is never recorded twice; (2) a patient left in the surgery cartable from an earlier day is shown to
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 
@@ -18,14 +18,12 @@ async function keepSurgerySessionWhenOffline(action,payload,opt,next){
     if(!saveOfflineSessions()){offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);throw e}
     justQueuedSession=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}}
 
-
 function closeSheetOfUnsentSession(S,id,nm,keys){
   if(!justQueuedSession||justQueuedSession.id!==id)return;const o=justQueuedSession;justQueuedSession=null;o.name=nm;saveOfflineSessions();
   deleteSurgeryDraft(id,keys);try{dropConsultantPatientTab(id)}catch(e){}
   if(isSurgerySheetOnScreen(S)){try{surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
     try{showView('queue')}catch(e){}}else try{renderPatientTabsBar()}catch(e){}showOfflineSurgeryBar();
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}}
-
 
 function warnSessionWaitsForInternet(x){if(!(x&&offlineSurgerySessions.some(o=>o.id===x.id)))return false;try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}return true}
 

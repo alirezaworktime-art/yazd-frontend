@@ -1,7 +1,7 @@
-/* ===== (2) paper files: PMMA / Essix / denture as treatments ===== */
+/* ===== paper files: PMMA / Essix / denture as treatments ===== */
 const isTemporaryJawLine=l=>l&&(l.k==='esx'||l.k==='dnt');
 const countTemporaryLineJaws=l=>l.scan==='B'?2:1;
-/* ===== (3) «مراحل پروتز»: default amount of a step ===== */
+/* ===== «مراحل پروتز»: default amount of a step ===== */
 const prosthesisStepUnits=l=>PAPER_STEPS_WITH_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
 const prosthesisStepDefaultPrice=l=>{if(!l||!l.ty||l.redo)return 0;return PRT_temporaryProsthesisPricing('pr_'+l.ty)*prosthesisStepUnits(l)};
 function readTemporaryProsthesisJaws(S){try{(S.lines||[]).forEach(l=>{if(isTemporaryJawLine(l)){l.scan=TEMPORARY_JAW_LABELS[l.scan]?l.scan:(parseNumber(l.n)>=2?'B':'U');l.n=countTemporaryLineJaws(l)}if(l.k==='pros')l.pm=1})}catch(e){}}

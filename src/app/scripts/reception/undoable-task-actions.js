@@ -1,4 +1,4 @@
-/* 3. undo toast — patch-ux base + ui/ux8 (the toast stays 10 s; el._ux8u lets a plain toast() keep a live undo button) */
+/* undo toast: it stays 10 s; el._ux8u lets a plain toast() keep a live undo button */
 function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
   if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
   el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}

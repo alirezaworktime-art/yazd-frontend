@@ -1,4 +1,3 @@
-/* (3) reception «کارهای الان»: merged into renderNow (appointments/views-polling.js) */
 /* booking tiles: one time control — امروز | فردا | هفته | ماه; the calendar tile keeps فهرست | هفته | ماه + «تقویم کامل» */
 const BOOKING_TILES={surg:1,chk:1,unc:1,pros:1};
 function updateStaffTileActions(){if(currentRole!=='staff')return;const h=$('rAll')&&$('rAll').querySelector('.tilehd');if(!h)return;const a=h.querySelector('.acts');if(!a)return;

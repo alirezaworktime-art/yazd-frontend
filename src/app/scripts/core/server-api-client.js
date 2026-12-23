@@ -9,7 +9,7 @@ if(HAS_SERVER)apiConnection.url=SERVER_URL;
 const saveApi=()=>{try{localStorage.setItem('implantApi',JSON.stringify(apiConnection))}catch(e){}};
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 function getFirestoreErrorMessage(e){const c=e&&e.code||'';if(c==='permission-denied')return 'auth';if(c==='unavailable'||c==='deadline-exceeded'||/network|fetch|offline/i.test(String(e&&e.message)))return 'اتصال به سرور برقرار نشد. اینترنت را چک کنید.';return String(e&&e.message||e)}
-/* the request itself; api() in finance/api-request-steps.js runs every step before and after it */
+/* the request itself; api() in core/api-request-steps.js runs every step before and after it */
 async function sendApiRequest(action,payload={},opt={}){
   if(FIRESTORE_ENABLED&&action!=='resend'&&action!=='gasConfirm'&&action!=='gasSettings'){let j;
     try{j=await callFirestoreApi(action,payload)}catch(e){const m=getFirestoreErrorMessage(e);j=m==='auth'?{ok:false,error:'auth'}:null;if(!j)throw new Error(m)}

@@ -29,7 +29,7 @@ function renderLabBench(){const me=labWorkflow.me||{},B=collectLabBenchItems(),D
       <div class="meta">${esc(d.wt||'')}${d.wt?' · ':''}دندان ${esc(formatFdiTeeth(d.teeth)||'—')}${d.shade?' · رنگ '+esc(d.shade):''}${d.box?' · جعبه '+esc(toPersianDigits(d.box)):''} · تحویل ${esc(formatJalaliDay(x.due)||'—')}${d.prio==='urgent'?' · <b class="late">فوری</b>':''}</div>
       <div class="meta">${s.st==='acc'?'در دست '+esc(s.acc_name||'')+' · '+formatElapsedTime(s.acc_at):'در نوبت'}${s.asg_name?' · ارجاع به '+esc(s.asg_name):''} · مرحله‌ی ${formatNumber(s.idx+1)} از ${formatNumber((x.steps||[]).length)}${late?' · <b class="late">دیرکرد</b>':''}</div>${buildLabStepDotsHtml(x.steps)}</div>`}).join('')}
 
-/* pollLab: lab2 list (replaces the dental-lab base) + lab5 (boots the lab5 data after the list poll; a parallel request would cancel the first poll) + lab6 (bench stats) */
+/* the lab list, then the data of the side menu and the workbench counts (a parallel request would cancel the first poll) */
 async function pollLab(force){if(!(currentRole!=='lab'||document.hidden&&!force)){
   try{const j=await api('labList',{ver:force?'':labBoard.ver},{prio:'poll'});$('lbLive').classList.remove('off');$('lbLive').textContent='زنده';
     if(j.me)labWorkflow.me=j.me;if(j.dv&&(!labWorkflow.defs||labWorkflow.defs.v!==j.dv)){labWorkflow.dv=j.dv;await loadLabDefinitions(true).catch(()=>{})}

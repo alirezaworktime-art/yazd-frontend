@@ -9,7 +9,7 @@
 const TEMPORARY_JAW_LABELS={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},TEMPORARY_JAW_OPTIONS=['بالا','پایین'],LRM_temporaryProsthesisPricing='‎';
 const PRT_temporaryProsthesisPricing=k=>{try{return parseNumber((((settings&&settings.prices)||{})[k]||{}).price)}catch(e){return 0}};
 
-/* ===== (1) plan form ===== */
+/* ===== plan form ===== */
 const TEMPORARY_CROWN_SECTION=PLAN_SECTION_BY_ID.tmp;
 const hasTemporaryJawPrices=s=>!!(s&&s.ip&&s.ip.m43d);
 const countTemporaryJaws=(s,g)=>TEMPORARY_JAW_OPTIONS.filter(o=>s.sel[g+':'+o]).length;

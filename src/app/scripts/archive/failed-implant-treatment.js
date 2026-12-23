@@ -1,5 +1,4 @@
-
-/* ---------- m29 (owner, 2026-11-14): paper files («پرونده‌ی جا مانده») — (1) treatment «فیلد شدن ایمپلنت» beside «پایه ایمپلنت», with «کاشت مجدد N ماه بعد» (a reception task
+/* ---------- owner, 2026-11-14: paper files («پرونده‌ی جا مانده») — (1) treatment «فیلد شدن ایمپلنت» beside «پایه ایمپلنت», with «کاشت مجدد N ماه بعد» (a reception task
    on that date); (2) «معاینه» and «پیگیری» as the patient's next step (sub-stages with a date; the main stage is not changed); (3) reception finds a paper file by name,
    file number or national id (quick search and archive) and continues it with «ادامه‌ی درمان» ---------- */
 const REIMPLANT_REMINDER_MONTHS=[1,2,3,4,5,6,7,8,9,10,11,12,18,24],FOLLOW_UP_SUB_STAGES={exam:'معاینه',fup:'پیگیری'};
@@ -23,6 +22,6 @@ function validateFollowUpDate(){try{const S=paperFile;if(S){S.m29due=undefined;i
 function addPaperFileFailedImplants(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&paperFile){(payload.arc.lines||[]).forEach(x=>{if(x.k!=='ifail')return;const l=paperFile.lines.find(y=>y.id===x.id);if(l){x.rm=l.rm||'';x.price=0}});
   if(payload.arc.open&&FOLLOW_UP_SUB_STAGES[payload.arc.stage]&&paperFile.m29due)payload.arc.due=paperFile.m29due}}catch(e){}}
 
-/* (3) continue a paper file from the quick search and the archive */
+/* continue a paper file from the quick search and the archive */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
   try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;openPaperFile(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});

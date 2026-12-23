@@ -1,6 +1,6 @@
-/* ---------- fin1: card-to-card destination account, cheque kind (صیادی / دیجیتال) and payee, consultant takes only the deposit,
+/* ---------- card-to-card destination account, cheque kind (صیادی / دیجیتال) and payee, consultant takes only the deposit,
    «مالی بیماران» tile (search a patient → his payments) ---------- */
-const TRANSFER_ACCOUNTS=['K10','K700','K797','نگارین','ربی طب','مائده سادات','حسین علویکیا']; /* q10 */
+const TRANSFER_ACCOUNTS=['K10','K700','K797','نگارین','ربی طب','مائده سادات','حسین علویکیا'];
 const CHEQUE_PAYEES=['مجتبی سادات‌الحسینی','مریم بیرجندی','ربابه کاظمی','سید مجتبی علویکیا','مائده سادات','مبینا سادات','نگارین',['*','سایر']];
 const CHEQUE_TYPE_OPTIONS=[['sayad','صیادی'],['digi','دیجیتال']];
 const buildChoiceChipsHtml=(attr,L,sel)=>`<div class="chips">${L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`}).join('')}</div>`;
@@ -19,7 +19,6 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(d.pcpos!==undefined)setTimeout(()=>toggleTransferAccountBox('pcacct',paymentSheet&&paymentSheet.via==='xfer'),0);
   /* «مالی بیماران»: a patient picked from the list opens on his payments */
   if(d.file!==undefined&&activeTile==='pay'&&['staff','consultant'].includes(currentRole)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openFile(d.file,d.fname,'pay');return}},true);
-/* consultant: the collection sheet after confirmation takes only the deposit (reception collects the rest) */
 
 /* the deposit / full collection need the account (card-to-card) and the cheque kind and payee */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcSave');if(!t||!paymentSheet)return;const m=$('pcMsg'),bad=x=>{e.preventDefault();e.stopImmediatePropagation();m.className='msg err';m.textContent=x};
@@ -27,5 +26,5 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(paymentSheet.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!paymentSheet.via)return bad(paymentSheet.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&paymentSheet.via==='xfer'&&!paymentSheet.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
-  /* rcm1: only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
+  /* only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
   if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((paymentSheet.cts&&paymentSheet.cts[i])||paymentSheet.ctype));if(k>=0)return bad('نوع چک '+formatNumber(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);

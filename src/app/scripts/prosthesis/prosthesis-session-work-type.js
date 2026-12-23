@@ -1,4 +1,4 @@
-/* ---------- m47a (owner, 2026-11-17): «جلسه‌ی پروتز» — first the work of the session (type + the tooth chart with پایه / پونتیک), and at the end of it
+/* ---------- owner, 2026-11-17: «جلسه‌ی پروتز» — first the work of the session (type + the tooth chart with پایه / پونتیک), and at the end of it
    the button «ارسال کار برای لابراتوار». The lab work order (the sheet, the delivery date, files) opens only with that button; none of its fields is mandatory
    and the files are uploaded in the same place. Without the button the session is stored alone («ثبت جلسه»). ---------- */
 function fillProsthesisWorkType(){try{const H=labOrderDraft&&labOrderDraft.h9,pt=(labOrSessionState&&labOrSessionState.pt)||{};if(!H)return;const K=Object.keys(pt).filter(isTooth);if(!K.length)return;

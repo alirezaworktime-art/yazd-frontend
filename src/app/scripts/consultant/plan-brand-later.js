@@ -1,10 +1,10 @@
-/* (4) brand later: a fifth choice in the treatment total */
+/* brand later: a fifth choice in the treatment total */
 const isBrandChosenLater = () => !!(planForm && planForm.pay && planForm.pay.blater && planForm.brand === 'ref');
 function addPlanBrandButton() { const bt = $('brandTotals'); if (!bt || currentRole === 'doctor' || !bt.querySelector('[data-brand]') || !needBrand(planForm)) return; /* no brand to choose: no «later» choice (the «ارجاع به مشاور» card alone) */ if (!bt.querySelector('[data-pl10bl]')) bt.insertAdjacentHTML('beforeend', `<button type="button" class="tot ref pl10bl" data-pl10bl="1" aria-pressed="false"><small>برند</small><b>بیمار بعداً انتخاب می‌کند</b><small>روز درمان به پذیرش می‌گوید</small></button>`);
   const on = isBrandChosenLater(); bt.querySelector('[data-pl10bl]').setAttribute('aria-pressed', String(on)); const rf = bt.querySelector('[data-brand="ref"]'); if (rf && on) rf.setAttribute('aria-pressed', 'false') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10bl],#brandTotals [data-brand]'); if (!t || !planForm || !planForm.pay) return; if (t.dataset.pl10bl) { e.preventDefault(); e.stopImmediatePropagation(); planForm.brand = 'ref'; planForm.pay.blater = 1; markPlanChanged(); recalcPlanForm(); return } planForm.pay.blater = 0 }, true);});
 /* reception: a «brand later» plan first asks the brand; then the same collection sheet with that brand's amounts */
-/* openPatientBrandSheet: base + m11 (8) (All on X: Iranian/Swiss chips off) + m57a (1) (title) */
+/* for an All on X plan the Iranian / Swiss chips are off, with its own title */
 function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calcPlanTotals(pv), id = snap.id;
   const s = createSheet('pl10BrSh', `<h3>برند ایمپلنت بیمار · ${esc((snap.h || {}).name || '')}</h3><p class="note">مشاور «بیمار بعداً انتخاب می‌کند» زده است. برندی را که بیمار می‌گوید بزنید؛ مبلغ و نقد و چک‌ها با همان شرایط مشاور حساب می‌شود.</p>
     <div class="brand-totals pl10brs">${brandsFor(getPlanView(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${formatNumber(planTotal(r2))}</b><small>نقد: ${formatNumber(cashFor(getPlanView(r2, 1), T.surg[b.k], T.pros))}</small></button>` }).join('')}</div>

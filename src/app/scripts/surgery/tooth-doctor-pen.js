@@ -1,10 +1,9 @@
-/* (8) GBR units per tooth of the sessions recorded before td2 (s.icnt['gn:UR4']; default 1) — td2 (surgery/td2-gbr.js): the surgery day now records only the session's totals */
-/* (5) surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
+/* GBR units per tooth of older sessions (s.icnt['gn:UR4']; default 1); the surgery day records only the session's totals (surgery/surgery-day-gbr-totals.js) */
+/* surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
 const listSurgeryDoctors = () => { const L = SURG_ASSTS(), s = getDefaultSurgeon(); if (s && !L.includes(s)) L.push(s); return L };
 /* keep the per-tooth doctors across a redraw of the card: once before the card is made, once after */
 function keepToothDoctorsBeforeRedraw(x) { try { if (surgeryDay) { surgeryDay.pl9st = surgeryDay.pl9st || {}; if (surgeryDay.st && surgeryDay.st[x.id] && !surgeryDay.pl9st[x.id]) surgeryDay.pl9st[x.id] = Object.assign({}, surgeryDay.st[x.id]) } } catch (e) { } }
 function restoreToothDoctorsAfterRedraw(x) { try { if (surgeryDay && surgeryDay.pl9st && surgeryDay.pl9st[x.id]) { surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[x.id] = surgeryDay.pl9st[x.id] } } catch (e) { } }
-/* renderSurgeryDoctorSplit and surgeryUnitDoctorState of (5): merged into surgery/pa5-assistant-per-tooth-non.js */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !surgeryDay) return;
   if (t.dataset.pl9b) { e.stopImmediatePropagation(); const id = t.dataset.pl9b; surgeryDay.pl9b = surgeryDay.pl9b || {}; surgeryDay.pl9b[id] = surgeryDay.pl9b[id] === t.dataset.n ? '' : t.dataset.n; rerenderPlanSection(id); return }
   const set = (id, k, B) => { const a1 = surgeryDay.sa[id] || surgeryDay.asst || ''; surgeryDay.pl9st = surgeryDay.pl9st || {}; const m = surgeryDay.pl9st[id] = surgeryDay.pl9st[id] || {}; if (B === a1) delete m[k]; else m[k] = B; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m };

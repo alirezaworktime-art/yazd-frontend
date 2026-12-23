@@ -1,7 +1,7 @@
 /* ---------- manager dashboard ---------- */
 const dashboardState={data:null,per:'m1'};
 async function loadDash(){try{const j=await api('stats',{},{timeout:20000});dashboardState.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* fa1 (night clock): a stored time (UTC ISO) is on its Tehran day, as the server's reports (tehranDay) — not the UTC date of the first 10 characters */
+/* a stored time (UTC ISO) is on its Tehran day, as the server's reports (tehranDay) — not the UTC date of the first 10 characters */
 const toLocalDay=iso=>{if(!iso)return '';const s=String(iso);if(s.length===10)return s;const t=new Date(s);return isNaN(t)?s.slice(0,10):getTehranDayIso(t)};
 const getJalaliMonthSlashKey=iso=>{if(!iso)return '';const s=toEnglishDigits(toJalaliDate(new Date(toLocalDay(iso)+'T12:00:00Z')).slash);return s.slice(0,7)};
 function getDashboardPeriodStart(per){const td=getTehranDayIso(),k=toEnglishDigits(formatJalaliDay(td)).split('/').map(Number);if(per==='all')return '';let y=k[0],m=k[1]-(per==='m1'?0:per==='m3'?2:11);while(m<1){m+=12;y--}return parseJalaliDate(`${y}/${m}/1`)}
@@ -46,7 +46,6 @@ function buildRoundedBarPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);retu
 (function(){let tip=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.className='dtip';document.body.appendChild(tip)}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),Z=(window.ZM?ZM():1),tw=tip.offsetWidth*Z;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))/Z+'px';tip.style.top=Math.max(8,r.top-38*Z)/Z+'px'})})();
 
 var expandedSectionState={pay:{},mr:false};
-/* ux6 applySettings layer (markNoUserBodyClass after): merged into applySettings in manager/views.js */
 function renderManagerDashboardSegments(){const v=$('viewDash');if(!v||currentRole!=='manager')return;const hd=v.querySelector('.dhead');if(!hd)return;let s=$('ux6DSeg');
   if(!s){s=document.createElement('div');s.id='ux6DSeg';s.className='seg ux6dseg';s.setAttribute('role','group');s.setAttribute('aria-label','بخش');s.innerHTML='<button type="button" data-ux6d="0">داشبورد</button><button type="button" data-ux6d="1">گزارش‌های مدیریتی</button>';hd.after(s)}
   s.querySelectorAll('[data-ux6d]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ux6d==='1')===expandedSectionState.mr)))}
@@ -62,5 +61,5 @@ function unpackDashboardStats(j) {
   if (j.wait) pays.push({ plan: '', kind: 'chq', amount: j.wait, due: '9999-12-31', st: 'wait', at: '' });
   (j.okd || []).forEach(([c, d, sum]) => pays.push(c ? { plan: '', kind: 'chq', amount: sum, due: d, st: 'ok', at: '' } : { plan: '', kind: 'cash', amount: sum, due: '', st: 'ok', at: d }));
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
-  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN } } /* fa1 G: «طلب از بیماران» = the server's debtors list */
+  return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN } } /* «طلب از بیماران» = the server's debtors list */
 function buildDashboardFromCompactStats(action, payload, opt, next) { const p = next(action, payload, opt); return action === 'stats' ? Promise.resolve(p).then(unpackDashboardStats) : p }

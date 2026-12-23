@@ -1,4 +1,4 @@
-/* ---------- arc12: re-implant (paper files) picks tooth + brand + diameter + length in the same window as «پایه ایمپلنت»; price stays typed by the clinic ---------- */
+/* ---------- re-implant (paper files) picks tooth + brand + diameter + length in the same window as «پایه ایمپلنت»; price stays typed by the clinic ---------- */
 function showReimplantBrands(h,l){if(!l||l.k!=='reimp')return h;try{
   h=h.replace(/<label class="f">برند<input data-a6f="b"[^>]*><\/label>/,'');
   h=h.replace(/<div class="a6dl">[\s\S]*?<\/span><\/div>/,'');
@@ -16,7 +16,7 @@ function reimplantBrandsChosen(){try{for(const l of (paperFile&&paperFile.lines|
 function addPaperFileReimplantBrands(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&paperFile)(payload.arc.lines||[]).forEach(x=>{if(x.k!=='reimp')return;const l=paperFile.lines.find(y=>y.id===x.id);if(!l)return;
   x.imp=Object.fromEntries((l.teeth||[]).map(t=>{const m=(l.imp||{})[t]||{};return [t,{b:m.b||l.b||'',d:m.d||'',l:m.l||''}]}));const b0=Object.values(x.imp).map(m=>m.b).find(Boolean);if(b0){x.b=b0;l.b=b0}})}catch(e){}}
 
-/* ---------- arc16: «کاشت مجدد اول/دوم» has a tariff again — per implant, one box per brand group, default 0 (arc13 made it always free) ---------- */
+/* ---------- «کاشت مجدد اول/دوم» has a tariff — per implant, one box per brand group, default 0 ---------- */
 function showReimplantTariff(h,l){if(!l||l.k!=='imp'||!(+l.ri>0))return h;try{
   h=h.replace('<div class="a6l a13free" data-l=','<div class="a6l" data-l=');
   h=h.replace('<small>کاشت مجدد رایگان است؛ مبلغ این جلسه صفر.</small>','<small>تعرفه‌ی هر ایمپلنت کاشت مجدد را پایین وارد کنید (پیش‌فرض صفر).</small>');

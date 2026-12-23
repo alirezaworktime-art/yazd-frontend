@@ -1,10 +1,10 @@
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
-/* td1 (owner, 2026-12-14): a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
-const getSurgerySheetSurgeon=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||getDefaultSurgeon()}catch(e){return ''}};/* td2: nobody named = the default surgeon *//* td1: the surgeon of the surgery-day sheet */
+/* owner, 2026-12-14: a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
+const getSurgerySheetSurgeon=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||getDefaultSurgeon()}catch(e){return ''}};/* nobody named = the default surgeon *//* the surgeon of the surgery-day sheet */
 const ALL_ON_X_BRANDS=['it','ko'];
 const hasAllOnX=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&PLAN_SECTION_BY_ID.aox&&(getSectionQuantity(s,PLAN_SECTION_BY_ID.aox)||chipSel(s)))}catch(e){return false}};
-/* td2 #3 (owner, 2026-12-17): All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
+/* owner, 2026-12-17: All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
    then Italian and Korean are both offered and priced. An older plan that already chose Korean keeps Korean. */
 const isKoreanAllOnXAllowed=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
 const brandsFor=r=>hasAllOnX(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&isKoreanAllOnXAllowed(r))):BRANDS;

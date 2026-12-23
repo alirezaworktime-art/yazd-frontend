@@ -1,4 +1,4 @@
-/* (3) tabs of open patients — the consultant (plan form) and, since sgo1 (owner 2026-12-09), the surgery cartable (surgery sheet; opened from the queue) */
+/* tabs of open patients — the consultant (plan form) and (owner, 2026-12-09) the surgery cartable (surgery sheet; opened from the queue) */
 const PATIENT_TABS_KEY_PREFIX = 'm57tabs:', MAX_PATIENT_TABS = 5;
 const canUsePatientTabs = () => currentRole === 'consultant' || currentRole === 'surgery';
 const loadPatientTabs = () => { try { const a = JSON.parse(sessionStorage.getItem(PATIENT_TABS_KEY_PREFIX + currentRole) || '[]'); patientTabsState.tabs = Array.isArray(a) ? a.filter(x => x && x.id).slice(0, MAX_PATIENT_TABS) : [] } catch (e) { patientTabsState.tabs = [] } };
@@ -17,7 +17,6 @@ function addConsultantPatientTab(id, nm) { if (!canUsePatientTabs() || !id) retu
   if (i >= 0) patientTabsState.tabs[i].name = nm || patientTabsState.tabs[i].name; else { patientTabsState.tabs.push({ id, name: nm }); if (patientTabsState.tabs.length > MAX_PATIENT_TABS) { const j = patientTabsState.tabs.findIndex(t => t.id !== id); patientTabsState.tabs.splice(j, 1) } } storePatientTabs() }
 function dropConsultantPatientTab(id) { loadPatientTabs(); patientTabsState.tabs = patientTabsState.tabs.filter(t => t.id !== id); storePatientTabs() }
 
-/* leaveForm: closing the patient's tab is now part of the single definition in pdf/background-send-queue-doctor-never.js; the surgery sheet: openQueuePatient (surgery/roles-live-queue-reception.js) adds the tab, surgCommit drops it */
 function keepConsultantDraftOnLeave(v) { try { if (currentRole === 'consultant' && v !== 'form' && planForm && planForm.id && planFormDirty && !$('viewForm').hidden) savePlanDraft() } catch (e) { } }
 
 async function openConsultantPatientTab(id) { if (getOpenPatientId() === id) return; stashOpenPatientDraft();
@@ -31,12 +30,12 @@ async function openConsultantPatientTab(id) { if (getOpenPatientId() === id) ret
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m57o],[data-m57c],[data-m57q]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m57q) { showView('queue'); return }
   if (t.dataset.m57c) { const id = t.dataset.m57c, open = getOpenPatientId() === id;
-    /* unsaved changes: the one question «آیا تغییرات ذخیره شوند؟» (surgery/unsaved-data-guard.js). The patient on screen: بله = the form's save; another
+    /* unsaved changes: the one question «آیا تغییرات ذخیره شوند؟» (ui/unsaved-data-guard.js). The patient on screen: بله = the form's save; another
        patient's device draft: بله = open that patient to save it there; خیر = the draft is deleted and the tab closes; انصراف = nothing changes */
     const tab = patientTabsState.tabs.find(x => x.id === id) || {}, d = open ? findUnsavedFormData() : (hasPatientDraft(id) ? { who: tab.name || '', what: currentRole === 'surgery' ? 'روز جراحی' : 'فرم طرح درمان', save: async () => { await openConsultantPatientTab(id); return 'stay' }, drop: () => { try { if (currentRole === 'surgery') deleteSurgeryDraft(id); else deletePlanDraft(id) } catch (x) { } } } : null);
     if (d) { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop() }
     else if (open) stashOpenPatientDraft();
     dropConsultantPatientTab(id); if (open) showView('queue'); else renderPatientTabsBar(); return }
   t.disabled = true; try { await openConsultantPatientTab(t.dataset.m57o) } finally { t.disabled = false; renderPatientTabsBar() } }, true);
-/* a reload with a saved login (core/boot.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
+/* a reload with a saved login (core/start-app.js) shows the cartable before this script runs: draw the bar of the tabs kept in this browser tab once now */
 try { if (canUsePatientTabs()) { loadPatientTabs(); renderPatientTabsBar() } } catch (e) { }});

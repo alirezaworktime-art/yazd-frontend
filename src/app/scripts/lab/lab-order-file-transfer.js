@@ -1,11 +1,10 @@
-/* uploadLabOrderFiles: earlier versions replaced by the layer below (dead at run time), folded away */
-/* uploadLabOrderFiles layer 1 (was app/scripts/lab/file-upload.js) */
+/* uploads the files of an order and reports every one that failed */
 async function uploadLabOrderFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
   for (const f of files) { try { await uploadLabOrderFile(lid, f, k, p => { if (M) M.textContent = f.name + ' — ' + formatNumber(Math.round(p * 100)) + '٪' }); ok++ } catch (e) { bad.push(f.name + ': ' + e.message) } }
   if (M) M.textContent = ''; if (ok) toast(formatNumber(ok) + ' فایل بارگذاری شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')); loadLabOrder(lid, true); if (currentRole === 'lab') pollLab(true) }
 const encodeBytesToBase64=u8=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('خواندن فایل ناموفق بود'));r.readAsDataURL(new Blob([u8]))});
-/* uploadLabOrderFile: base + voice (voice notes go as «other») + lab8 (long names cut, progress rows, errors shown in the row) + up2 (a failed file is thrown when the caller follows the progress) + m36 (photo kind of the work order) */
-async function uploadLabOrderFile(lid,file,kind,onp){if(file&&file.l15k)kind=file.l15k;/* lab15 #8: the kind of the box it was dropped in */try { if (referralBenchState.upk && kind === 'photo') kind = /^برگه-دستورکار-/.test(file.name || '') ? 'ophoto' : referralBenchState.upk } catch (e) { }
+/* uploads one file: voice notes go as «other», long names are cut, progress and errors show in the file's row, a failed file is thrown when the caller follows the progress; photos carry the kind of the work order */
+async function uploadLabOrderFile(lid,file,kind,onp){if(file&&file.l15k)kind=file.l15k;/* the kind of the box it was dropped in */try { if (referralBenchState.upk && kind === 'photo') kind = /^برگه-دستورکار-/.test(file.name || '') ? 'ophoto' : referralBenchState.upk } catch (e) { }
   const n0 = (labViewState.up || []).length;if(file&&file.name&&file.name.length>120){const m=file.name.match(/(\.[A-Za-z0-9]{1,16})$/),ext=m?m[1]:'';file=new File([file],file.name.slice(0,119-ext.length).trim()+'…'+ext,{type:file.type})}
   const r=addLabUploadRow(file);r.retry=()=>uploadLabOrderFile(lid,file,kind);
   try{const k=file&&AUDIO_FILE_PATTERN.test(file.name)?'other':kind,up=q=>{setLabUploadProgress(r,q);if(onp)onp(q)};if(file.size>120*1024*1024)throw new Error('حجم «'+file.name+'» بیش از ۱۲۰ مگابایت است.');
@@ -22,7 +21,7 @@ async function fetchLabFileBlob(f,onp){if(labWorkflow.blobs.has(f.id))return lab
 const findOpenLabOrderFile=id=>((labWorkflow.ord&&labWorkflow.ord.files)||[]).find(f=>f.id===id);
 
 /* download with the work's name: «شماره-بیمار-نام فایل» */
-/* downloadLabOrderFile — single definition (fe2): base core/3d-viewer-stl-ply-scans.js (download with the file name) replaced by lab5 (download as «شماره-بیمار-نام فایل»); the base never ran after load */
+/* downloads a file as «شماره-بیمار-نام فایل» */
 async function downloadLabOrderFile(fid,b){const f=findOpenLabOrderFile(fid);if(!f)return;const o=(labWorkflow.ord&&labWorkflow.ord.order)||{};if(b)b.disabled=true;
   try{const bl=await fetchLabFileBlob(f,p=>{if(b)b.textContent=formatNumber(Math.round(p*100))+'٪'});downloadBlob(bl,buildLabDownloadName(o.no,o.name,f.name))}catch(e){alertMsg(e.message)}finally{if(b){b.disabled=false;b.textContent='دانلود'}}}
 const buildLabDownloadName=(no,pn,fn)=>[no?String(no):'',String(pn||'').replace(/[\\/:*?"<>|]/g,'').trim(),fn].filter(Boolean).join('-');

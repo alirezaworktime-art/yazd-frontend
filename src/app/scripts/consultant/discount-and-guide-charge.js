@@ -1,8 +1,8 @@
 /* the surgical guide the doctor asked for goes into the consultant's payment terms with the tariff of the settings */
 function fillGuideChargeFromPlan(){try{if(currentRole==='consultant'&&planForm&&planForm.h&&planForm.pay){const g=planForm.h.sgd;if(g&&PLAN_GUIDE_JAW_NAMES[g.j]&&!planForm.pay.sgdj){planForm.pay.sgdj=g.j;if(!(Number(toEnglishDigits(String(planForm.pay.sgda||''))))){const d=getTariffPrice('arc_sgd');if(d)planForm.pay.sgda=String(d)}recalcPlanForm()}}}catch(e){}}
 
-/* ---------- pk1: consultant form — «تخفیف کلی» (clinic / doctor / total share, reason required) and «گاید جراحی» (amount per jaw typed by the consultant;
-   default from settings «سرجیکال گاید · هر فک» when set). Both live in F.pay (gdm/gdv/gdw/gdwhy, sgdj/sgda) and flow into the totals, the cash/cheque split,
+/* ---------- consultant form — «تخفیف کلی» (clinic / doctor / total share, reason required) and «گاید جراحی» (amount per jaw typed by the consultant;
+   default from settings «سرجیکال گاید · هر فک» when set). Both live in planForm.pay (gdm/gdv/gdw/gdwhy, sgdj/sgda) and flow into the totals, the cash/cheque split,
    the PDF and (server) the day's auto invoice in accounting. ---------- */
 const DISCOUNT_SHARE_LABELS={c:'سهم کلینیک',d:'سهم پزشک',t:'کل (به نسبت سهم‌ها)'},SURGICAL_GUIDE_JAW_LABELS={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 var guideDiscountSwitch={off:false};
@@ -10,9 +10,6 @@ const parseDecimalText=v=>{const n=Number(toEnglishDigits(String(v==null?'':v)).
 function readSurgicalGuideCharge(p){p=p||{};const j=SURGICAL_GUIDE_JAW_LABELS[p.sgdj]?p.sgdj:'';const a=Math.round(parseDecimalText(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
 function readConsultantGuideDiscount(p){p=p||{};const v=parseDecimalText(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:DISCOUNT_SHARE_LABELS[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
 function consultantGuideDiscountAmount(p,gross){const g=readConsultantGuideDiscount(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
-/* totals: guide + global discount — merged into totals (prosthesis/calc.js), switched off by PK1.off */
-/* the recorded sessions' actual cost: sessions priced without the file-level items, then the guide once and the surgery share of the discount once */
-/* (surgActual: guide / discount layer merged into surgery/surgery-day.js) */
 /* form block (consultant) */
 function consultantDiscountGuideHtml(){const p=(planForm&&planForm.pay)||{},sg=readSurgicalGuideCharge(p),g=readConsultantGuideDiscount(p),chip=(k,v,on,l)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
   return `<div class="pk1" id="pk1Box"><div class="grp"><span>گاید جراحی (اختیاری)</span><div class="chips" id="pk1Jaw">${chip('pk1j','',!SURGICAL_GUIDE_JAW_LABELS[p.sgdj],'ندارد')}${Object.keys(SURGICAL_GUIDE_JAW_LABELS).map(k=>chip('pk1j',k,p.sgdj===k,SURGICAL_GUIDE_JAW_LABELS[k])).join('')}</div></div>
@@ -34,9 +31,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!parseDecimalText(p.sgda)){const d=getTariffPrice('arc_sgd');if(d)p.sgda=String(d)}}
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}
   markPlanChanged();recalcPlanForm();if(t.dataset.pk1j&&!parseDecimalText(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);});
-/* reason required before the final confirmation */
-/* finalize: the reason check is now part of the single definition in pdf/background-send-queue-doctor-never.js */
-/* PDF: the guide and the discount under «شرایط پرداخت» */
 
 /* patient file summary (consultant / reception): one line */
 function showGuideAndDiscountLine(){try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+formatNumber(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+formatNumber(T.gd.d)+' تومان ('+esc(DISCOUNT_SHARE_LABELS[T.gd.w])+')':''}</div>`)}}catch(e){}}

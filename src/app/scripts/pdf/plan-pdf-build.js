@@ -14,8 +14,7 @@ function jpegPDF(pages,land){const enc=new TextEncoder(),parts=[],offs=[];let le
   push(xr+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
 
-/* buildPDF — one definition of the old layers: base + m48a (a saved, non-quote plan: its notes as extra blocks, via window.M48PB)
-   + m57a (patient «می‌خواهد فکر کند»: the SMS block, via window.M57PB). Both lists are set before the pages are drawn and cleared when done. */
+/* builds the plan PDF: a saved, non-quote plan carries its notes (window.M48PB), a patient who «می‌خواهد فکر کند» the SMS block (window.M57PB). Both lists are set before the pages are drawn and cleared when done. */
 async function buildPDF(r,meta){
   let pb57=[];try{if(patientTabsState.think&&r&&r.h)pb57=[buildKoreanSmsBlock(r,patientTabsState.sms||'')]}catch(e){}window.M57PB=pb57;try{
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await loadPatientNotes(r.id);if(N&&N.length)pb48=await buildNotesPdfBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
@@ -24,7 +23,7 @@ async function buildPDF(r,meta){
   const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await normalizeFingerprintImage(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
   const p1=getPlanView(r,1),blocks=[];
   {const used=PLAN_SECTIONS.filter(x=>isSectionUsed(p1,x));(used.length?used:PLAN_SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
-  try{const hl=implantOnlyHealingLine(Object.assign({},p1,{s:r.s}));if(hl)blocks.push(textBlock('',[hl],{c:'#111'}))}catch(e){}/* cl15 #14 */
+  try{const hl=implantOnlyHealingLine(Object.assign({},p1,{s:r.s}));if(hl)blocks.push(textBlock('',[hl],{c:'#111'}))}catch(e){}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(buildPaymentTermsPdfBlock(p1));
   if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=getPlanView(r,i+2),no=formatNumber(i+2);
     blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(buildPdfTitleBlock('طرح درمان پیشنهادی '+no));blocks.push(tableHead());
@@ -33,7 +32,7 @@ async function buildPDF(r,meta){
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
     blocks.push({h:20,draw(){}});blocks.push(buildPdfTitleBlock('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+formatJalaliDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
-  try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
+  try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* reception call note (pdf/reception-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
   try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
   if(HAS_SERVER&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(buildPdfTitleBlock('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}

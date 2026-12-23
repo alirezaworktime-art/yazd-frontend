@@ -1,7 +1,7 @@
-/* ---------- m12: «تعیین تکلیف مالی» — cheque amounts and due dates are editable, cheques can be added or removed; a total different from the cheque part warns but is saved, and the patient card shows «مغایرت» until the file is settled (owner, 2026-11-11) ---------- */
+/* ---------- «تعیین تکلیف مالی» — cheque amounts and due dates are editable, cheques can be added or removed; a total different from the cheque part warns but is saved, and the patient card shows «مغایرت» until the file is settled (owner, 2026-11-11) ---------- */
 const getChequeEditorState = () => { if (!paymentSheet) return null; if (!paymentSheet.m12 || paymentSheet.m12.src !== paymentSheet.chq) paymentSheet.m12 = { src: paymentSheet.chq, E: (paymentSheet.chq || []).reduce((a, x) => a + (Number(x.amount) || 0), 0), C: Number(paymentSheet.rcash) || 0, L: null }; return paymentSheet.m12 };
-/* the edited cheque rows come out of listSheetCheques (fin2) */
-const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!st || !st.L) return { s: 0, E: 0, d: 0 }; const s = st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0); const c = paymentSheet.dep ? 0 : (Number(paymentSheet.rcash) || 0), C = paymentSheet.dep ? 0 : (st.C || 0); return { s, E: st.E, c, C, d: (s + c) - (st.E + C) } }; /* td1 (owner, 2026-12-14): the measure is the total received (cash + cheques) against what was left — moving money between cheques and cash is no mismatch */
+/* the edited cheque rows come out of listSheetCheques */
+const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!st || !st.L) return { s: 0, E: 0, d: 0 }; const s = st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0); const c = paymentSheet.dep ? 0 : (Number(paymentSheet.rcash) || 0), C = paymentSheet.dep ? 0 : (st.C || 0); return { s, E: st.E, c, C, d: (s + c) - (st.E + C) } }; /* owner, 2026-12-14: the measure is the total received (cash + cheques) against what was left — moving money between cheques and cash is no mismatch */
 function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d } = calcChequeEditorTotals(); el.className = 'm12sum' + (d ? ' warn' : '');
   el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان` + (!d && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset) return;
@@ -18,8 +18,6 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
   const d = calcChequeEditorTotals().d; paymentSheet.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
 function markDiscrepancyCheque(action, payload) { try { if (action === 'payAdd' && paymentSheet && paymentSheet.m12d && payload && payload.id === paymentSheet.id && payload.pay && payload.pay.kind === 'chq' && !/مغایرت/.test(payload.pay.note || '')) payload.pay.note = (payload.pay.note || '') + ' (مغایرت)' } catch (e) { } }
 
-/* the patient card */
-
 
 /* every reception card of that patient (tasks, appointments, lists) and the patient file */
 let chequeMismatchByPlan = {};
@@ -32,7 +30,5 @@ function decorateChequeAmountItems() { clearTimeout(chequeMismatchTimer); cheque
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
     if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', buildChequeMismatchPillHtml(chequeMismatchByPlan[id])) }) } catch (e) { } }, 30) }
 
-/* (buildPaymentsTabHtml: the «مغایرت» banner — merged into patient-file-extra-tabs.js) */
-
-/* td1: typing the cash amount updates the sum line at once */
+/* typing the cash amount updates the sum line at once */
 __onReady(()=>{document.addEventListener('input', e => { if (e.target && e.target.id === 'pc_cash' && paymentSheet && paymentSheet.m12 && paymentSheet.m12.L) setTimeout(() => { try { renderChequeAmountsSum() } catch (x) { } }, 0) });});

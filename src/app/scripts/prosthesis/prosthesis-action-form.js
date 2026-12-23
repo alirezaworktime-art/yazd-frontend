@@ -9,11 +9,11 @@ function renderProsthesisActionForm(j,pr,t){const f=prosthesisActionState.f,ch=(
       <div class="grp"><span>اباتمنت</span><div class="chips">${PROSTHESIS_WORKFLOW.ABUT.map(s=>ch('p2ab',s,prosthesisActionState.abut===s)).join('')}</div></div><div class="grp"><span>نوع اتصال</span><div class="chips">${PROSTHESIS_WORKFLOW.RET.map(s=>ch('p2rt',s,prosthesisActionState.ret===s)).join('')}</div></div>
       <div class="msg" id="p2Msg"></div><div class="btns"><button class="btn" type="button" data-p2go="impr">ثبت جزئیات</button><button class="btn ghost" type="button" data-p2f="">بستن</button></div></div>`}
   return ''}
-/* runProsthesisAction: base + fix6a (lab/lab7-stage-tabs-removed-cards.js: after «ok»/«skip» lands on the lab stage, the order form opens via openNextStageLabOrder) */
+/* after «ok» / «skip» lands on the lab stage, the order form opens (openNextStageLabOrder) */
 async function runProsthesisAction(op,x,btn){if(!currentPatientFile&&!(x&&x.id))return;const id=(x&&x.id)||currentPatientFile.id;if(btn)btn.disabled=true;let res;
   try{const r=await api('prosAct',Object.assign({id,op,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]},x||{}));prosthesisActionState.f='';prosthesisActionState.teeth=[];prosthesisActionState.kind='';toast(r&&r.evt?r.evt[0]:'ثبت شد.');if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();if(!$('viewPros').hidden)loadPros();pollQueue(true);res=r}
   catch(e){const m=$('p2Msg');if(m){m.className='msg err';m.textContent=e.message}else alertMsg(e.message)}finally{if(btn)btn.disabled=false}
-  /* fix6a: only after a successful «ok» / «skip» to the lab stage (res is undefined on the early return and on error) */
+  /* only after a successful «ok» / «skip» to the lab stage (res is undefined on the early return and on error) */
   try{const id=(x&&x.id)||(currentPatientFile&&currentPatientFile.id);if(res&&res.ok&&(op==='ok'||op==='skip')&&res.pros&&res.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(currentRole))await openNextStageLabOrder(id)}catch(e){}return res}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
   if(D.p2type&&currentPatientFile){if(t.getAttribute('aria-pressed')==='true')return;runProsthesisAction('type',{type:D.p2type},t);return}

@@ -1,4 +1,4 @@
-/* ---------- cl15 #2–#5 (owner, 2026-12-12): «نوبت‌دهی» — four manager reports with the patients' names and file numbers (server: reports/192) ---------- */
+/* ---------- owner, 2026-12-12: «نوبت‌دهی» — four manager reports with the patients' names and file numbers ---------- */
 const isBookingReport = k => /^cl15/.test(k);
 function bookingReportMonthOptions() { const t = toEnglishDigits(formatJalaliDay(getTehranDayIso())).split('/').map(Number), L = []; for (let i = -3; i <= 8; i++) { let y = t[0], m = t[1] + i; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } L.push(y + '-' + String(m).padStart(2, '0')) } return L }
 const getCurrentJalaliMonthKey = () => { const t = toEnglishDigits(formatJalaliDay(getTehranDayIso())).split('/').map(Number); return t[0] + '-' + String(t[1]).padStart(2, '0') };

@@ -8,15 +8,14 @@ function applyRole(){document.body.dataset.role=currentRole||'';try{$('attBtn').
   mountExtraDetailsButtons();
   try{if(BALANCE_BADGE_ROLES[currentRole])on_receptionMoneyRequests()}catch(e){}}
 
-/* home: base + archive/ui.js (open the role's tile) + surgery/queue.js («صف من» tile first);
-   the two tile parts run after every branch of the base. */
+/* the home page of the role: its tile is opened and the «صف من» tile comes first, for every role */
 function openHomePage(){
   if(HOME_QUEUE_ROLES[currentRole]){activeTile=savedTileByRole[currentRole]&&savedTileByRole[currentRole]!=='q'&&tileList(1).some(t=>t.k===savedTileByRole[currentRole])?savedTileByRole[currentRole]:'q'}
   if(currentRole==='lab'){showView('lab')}else if(currentRole==='accountant'){showView('fin')}else if(currentRole==='manager'){showView('dash')}else if(currentRole==='inventory'){showView('inv');renderInv();pollInv(true)}else{if(currentRole==='staff'){showView('recep');resetReceptionForm()}else showView('queue');renderQueue();pollQueue(false);if(HAS_SERVER&&(currentRole==='doctor'||currentRole==='consultant'))pollInv(true)}
   try{if(!activeTile||!tileList(1).some(t=>t.k===activeTile))activeTile=savedTileByRole[currentRole]||'';openRoleTile(activeTile||(tileList(1)[0]||{}).k,{keep:1})}catch(e){console.error(e)}
   try{if(currentRole==='manager'){mountMyQueue();openRoleTile('q',{keep:1})}}catch(e){console.error(e)}}
 
-const canAppt=()=>currentRole==='staff';/* bk1: only reception books */
+const canAppt=()=>currentRole==='staff';/* only reception books */
 const canPros=()=>['staff','consultant','doctor','surgery'].includes(currentRole);
 const canLab=()=>['doctor','surgery'].includes(currentRole);
 const seesMoney=()=>['consultant','manager','staff','accountant'].includes(currentRole);
@@ -37,5 +36,5 @@ function showExtra(v){['cal','pros','lab','dash','pday','users','wb','acc','rx',
   if(v==='lab'){pollLab(true);viewRefreshTimer=setInterval(()=>pollLab(false),8000)}
   if(v==='dash'){loadDash();try{toggleReportsPage()}catch(e){}}}
 
-/* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
+/* «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function markNoUserBodyClass(){try{document.body.classList.toggle('ux6nouser',!!currentRole&&!currentUserName&&currentRole!=='manager')}catch(e){}}

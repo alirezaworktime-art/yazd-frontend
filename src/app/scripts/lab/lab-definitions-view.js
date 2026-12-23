@@ -1,5 +1,5 @@
 /* ---------- definitions (lab supervisor, manager) ---------- */
-/* renderLabDefinitionsView: base + lab5 (no tabs inside the side menu) + lab8 (enhanceLabDefinitionsList) */
+/* the definitions page: no tabs inside the side menu; the list is completed by enhanceLabDefinitionsList */
 async function renderLabDefinitionsView(L){L.innerHTML='<div class="empty">در حال بارگذاری…</div>';view:{let D;try{D=await loadLabDefinitions(true)}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;break view}
   const T=[['dept','دپارتمان‌ها (مراحل)'],['proc','پروسه‌ها'],['wt','نوع کارها'],['col','رنگ‌ها']],dn=id=>(D.depts.find(d=>d.id===Number(id))||{}).name||'؟';
   let h=`<div class="seg l2seg" role="group" aria-label="تعریف‌ها" style="margin-bottom:10px">${T.map(([k,l])=>`<button type="button" data-l2ds="${k}" aria-pressed="${labWorkflow.dseg===k}">${l}</button>`).join('')}</div>`;

@@ -1,6 +1,6 @@
 const listOtherServices=()=>((surgeryDay&&surgeryDay.oth)||[]).map(o=>Object.assign({t:String(o.t||'').trim(),amt:parseNumber(o.amt||'')},o.u?{u:1}:{})).filter(o=>o.t||o.amt);
-/* td4 #5 (owner, 2026-12-21): the amount typed in a row is the price of ONE unit (row.u = 1) and the row costs count × amount (count = the row's «تعداد»,
-   else its teeth, else 1). A row saved before td4 has no u: its amount stays the row's whole cost. One rule for the patient cost, the summary and the prints. */
+/* owner, 2026-12-21: the amount typed in a row is the price of ONE unit (row.u = 1) and the row costs count × amount (count = the row's «تعداد»,
+   else its teeth, else 1). An older row has no u: its amount stays the row's whole cost. One rule for the patient cost, the summary and the prints. */
 const otherServiceCount=x=>Math.max(1,Math.min(99,Number(x&&x.n)||(x&&Array.isArray(x.teeth)?x.teeth.length:0)||1));
 const otherServiceRowTotal=(o,x)=>{const a=Number(o&&o.amt)||0;return o&&o.u?a*otherServiceCount(x):a};
 const otherServiceAmountText=(o,x)=>{const a=Number(o&&o.amt)||0;if(!a)return '';const n=otherServiceCount(x);return o&&o.u&&n>1?formatNumber(n)+' × '+formatNumber(a)+' = '+formatNumber(a*n)+' تومان':formatNumber(otherServiceRowTotal(o,x))+' تومان'};
@@ -13,12 +13,12 @@ const buildOtherServicesTotalText=()=>{const s=((surgeryDay&&surgeryDay.oth)||[]
 function restoreOtherServicesDraft(){try{if(surgeryDay){surgeryDay.oth=[];const d=JSON.parse(localStorage.getItem(getOtherServicesDraftKey(surgeryDay.id))||'null');if(d&&Array.isArray(d.oth)){surgeryDay.oth=d.oth.slice(0,20).map(o=>Object.assign({t:String(o.t||''),amt:String(o.amt||'')},o.u?{u:1}:{}));surgeryDay.m31oth=surgeryDay.oth.length>0}renderSurg()}}catch(e){}}
 /* the session, the review and the money */
 function otherServicesHaveNames(){const m=$('sgMsg');try{if(surgeryDay){const bad=listOtherServices().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+formatNumber(bad.amt)+' نام درمان نوشته نشده است.';surgeryDay.m31oth=true;renderSurg();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return false}}}catch(e){}return true}
-function addOtherServicesToReview(){try{if(surgeryDay&&pendingSessionReview&&pendingSessionReview.ses){const L=listOtherServices().filter(o=>o.t),XS=surgeryDay.oth.filter(o=>String(o.t||'').trim()).map(o=>o.x) /* td4 #5: each row's own extras, by its place (two rows may share a name) */;if(L.length){pendingSessionReview.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map((o,i)=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+otherServiceAmountText(o,XS[i]):' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete pendingSessionReview.ses.oth}}catch(e){}}
+function addOtherServicesToReview(){try{if(surgeryDay&&pendingSessionReview&&pendingSessionReview.ses){const L=listOtherServices().filter(o=>o.t),XS=surgeryDay.oth.filter(o=>String(o.t||'').trim()).map(o=>o.x) /* each row's own extras, by its place (two rows may share a name) */;if(L.length){pendingSessionReview.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map((o,i)=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+otherServiceAmountText(o,XS[i]):' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete pendingSessionReview.ses.oth}}catch(e){}}
 
 const calcSessionOtherServices=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o,i)=>a+otherServiceRowTotal(o,(Array.isArray(ss.othx)?ss.othx:[])[i]),0);
 
-/* ---------- m46c (owner, 2026-11-17): surgery sheet «سایر خدمات» (was «سایر درمان‌ها») — for work nobody expected, so the session never stops:
-   every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
+/* ---------- owner, 2026-11-17: surgery sheet «سایر خدمات» — for work nobody expected, so the session never stops:
+   every row has the name of the service, the amount, the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */
 
 const getServiceExtrasKey=id=>getSurgeryStorageKey('implantSurgOthX:',id),LBL_surgeryOtherServices='سایر خدمات';
@@ -30,14 +30,14 @@ function relabelOtherServices(){try{const c=document.querySelector('#sgPick2 [da
     const n=document.querySelector('#m31Oth p.note');if(n&&!n.dataset.m46){n.dataset.m46='1';n.textContent='نام خدمت و مبلغ یک عدد را بنویسید؛ دندان‌ها، تعداد و پزشک انجام‌دهنده را هم می‌توانید ثبت کنید. هزینه = تعداد × مبلغ (تعداد خالی: به تعداد دندان‌های انتخاب‌شده، بدون دندان یک عدد) و به «هزینه‌ی کارهای انجام‌شده» اضافه می‌شود؛ اگر رایگان است یا مبلغ را نمی‌دانید خالی بگذارید.'}}catch(e){}}
 function renderServiceExtras(){try{if(!surgeryDay||!surgeryDay.oth)return;const D=listServiceDoctors();document.querySelectorAll('#m31Oth .m31or').forEach((r,i)=>{const o=surgeryDay.oth[i];if(!o||(r.nextElementSibling&&r.nextElementSibling.classList.contains('m46x')))return;const x=ensureServiceExtras(o);
     r.insertAdjacentHTML('afterend',`<div class="m46x"><button type="button" class="btn sm ghost" data-m46t="${i}">${x.teeth.length?'دندان‌ها: '+esc(toothTxt(x.teeth)):'انتخاب دندان‌ها (اختیاری)'}</button><input data-m46n="${i}" inputmode="numeric" placeholder="تعداد" value="${esc(x.n?formatNumber(Number(x.n)):'')}" aria-label="تعداد ${formatNumber(i+1)}"><select data-m46d="${i}" aria-label="پزشک انجام‌دهنده ${formatNumber(i+1)}"><option value="">پزشک انجام‌دهنده…</option>${D.concat(x.doc&&!D.includes(x.doc)?[x.doc]:[]).map(d=>`<option${d===x.doc?' selected':''}>${esc(d)}</option>`).join('')}</select></div>`)})}catch(e){console.error('m46c',e)}}
-/* each row's extras by its place among the named rows (td4 #5: two rows may share a name and must keep their own count, teeth and doctor) */
+/* each row's extras by its place among the named rows (two rows may share a name and must keep their own count, teeth and doctor) */
 const extrasList=L=>L.map(([t,x])=>x&&((x.teeth||[]).length||x.n||x.doc)?{t:String(t||'').trim(),teeth:(x.teeth||[]).slice(),n:x.n?String(x.n):'',doc:x.doc||''}:null);
 const saveExtras=(id,a)=>{if(a.some(Boolean))localStorage.setItem(getServiceExtrasKey(id),JSON.stringify({d:toJalaliDate(new Date()).slash,a}));else localStorage.removeItem(getServiceExtrasKey(id))};
 const saveServiceExtrasDraft=()=>{try{if(!surgeryDay)return;saveExtras(surgeryDay.id,extrasList(otherServiceRows().map(o=>[o.t,o.x])))}catch(e){}};
 const saveOtherServicesDraft=()=>{try{if(typeof keepSurgeryOtherTreatments==='function')keepSurgeryOtherTreatments()}catch(e){}saveServiceExtrasDraft()};
 
 /* extras typed today come back when the same session is opened again on this tablet (draft, same-day edit) */
-function restoreOtherServiceDetails(){try{if(surgeryDay&&Array.isArray(surgeryDay.oth)){const d=JSON.parse(localStorage.getItem(getServiceExtrasKey(surgeryDay.id))||'null');if(d&&(d.a||d.m))otherServiceRows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: kept by name before td4 */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}}
+function restoreOtherServiceDetails(){try{if(surgeryDay&&Array.isArray(surgeryDay.oth)){const d=JSON.parse(localStorage.getItem(getServiceExtrasKey(surgeryDay.id))||'null');if(d&&(d.a||d.m))otherServiceRows().forEach((o,i)=>{const k=String(o.t||'').trim(),e=Array.isArray(d.a)?d.a[i]:d.m&&d.m[k] /* d.m: an older draft, kept by name */,e0=!o.x||(!(o.x.teeth||[]).length&&!o.x.n&&!o.x.doc);if(e&&(!d.a||e.t===k)&&e0)o.x={teeth:(e.teeth||[]).slice(),n:e.n||'',doc:e.doc||''}});try{renderSurgeryFailureCards()}catch(e){}}}catch(e){}}
 
 /* tooth chart */
 let chartedServiceIndex=-1;
@@ -60,10 +60,10 @@ function addOtherServiceDetailsToReview(){try{if(surgeryDay&&typeof pendingSessi
 /* patient file: the other services of every session */
 function showOtherServicesOfSessions(){if(currentPatientFile&&currentPatientFile.j&&(currentPatientFile.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(currentRole);
     (((currentPatientFile.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      /* pdf2: each other service on its own line, after the works of the session */
+      /* each other service on its own line, after the works of the session */
       const li=O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
       if(ul){ul.classList.add('m46o');const last=[...ul.children].reverse().find(x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent));let at=last;while(at&&at.previousElementSibling&&/^(توضیحات|جراح|دستیار): /.test(at.previousElementSibling.textContent))at=at.previousElementSibling;if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
       else el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`)})}}}
 
-/* td4 #5: a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
+/* a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};

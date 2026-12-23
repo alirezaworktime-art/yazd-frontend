@@ -1,5 +1,3 @@
-/* ===== label 90 × 15 mm ===== */
-
 
 /* ===== «ایجاد کار جدید» ===== */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m36pk]'); if (!t || !newLabOrder) return; newLabOrder.m36pk = t.dataset.m36pk; document.querySelectorAll('[data-m36pk]').forEach(b => b.setAttribute('aria-pressed', b === t)) });});
@@ -18,7 +16,5 @@ async function saveLabExternalOrderBase(b) { const m = $('l4nMsg'), err = t => {
     if (bad) alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد (' + bad + '). از «برگه و فایل‌ها» دوباره بگذارید.');
     toast(`کار #${formatLabOrderNumber(r.no)} ثبت شد.`); pollLab(true) }
   catch (e) { err(e.message); b.disabled = false } }
-/* saveLabExternalOrder layer 1 (was app/scripts/lab/file-boxes.js) */
+/* the files dropped in the boxes go with the order */
 async function saveLabExternalOrder() { takeNewLabOrderFiles(); return saveLabExternalOrderBase.apply(this, arguments) }
-
-/* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */

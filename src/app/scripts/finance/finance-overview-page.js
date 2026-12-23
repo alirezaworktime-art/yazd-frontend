@@ -1,4 +1,4 @@
-/* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
+/* ---------- «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The other finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
 const financeOverview = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, doc: '', isz: '', ibr: '' };
 const PERIOD_PRESETS = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
 const RECEIPT_KIND_LABELS = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };
@@ -9,7 +9,7 @@ function openFinanceOverviewTile(opt) { if (typeof planFormDirty !== 'undefined'
   activeTile = 'm1'; savedTileByRole[currentRole] = activeTile; try { localStorage.setItem('implantTile', JSON.stringify(savedTileByRole)) } catch (e) {} document.body.dataset.tile = activeTile;
   showView('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); renderFinanceOverview(); loadFinanceOverview() }
 function financeOverviewPeriod() { if (!financeOverview.per) { financeOverview.per = presetDateRange('m'); financeOverview.pk = 'm' } return financeOverview.per }
-/* loadFinanceOverview: base, replaced by m49a: the last request wins (an older answer that comes later is dropped) */
+/* the last request wins (an older answer that comes later is dropped) */
 let financeOverviewRequestSeq = 0;
 async function loadFinanceOverview() { const my = ++financeOverviewRequestSeq, p = financeOverviewPeriod(); financeOverview.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== financeOverviewRequestSeq) return; financeOverview.d = j } catch (e) { if (my !== financeOverviewRequestSeq) return; financeOverview.d = { error: e.message } } finally { if (my === financeOverviewRequestSeq) financeOverview.busy = false } renderFinanceOverview() }
 function financeOverviewHeaderHtml() { const p = financeOverviewPeriod(), c = financeOverview.pk === 'c';
@@ -17,19 +17,19 @@ function financeOverviewHeaderHtml() { const p = financeOverviewPeriod(), c = fi
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="m1From" inputmode="numeric" value="${esc(formatJalaliDay(p.from))}"></label><label class="f">تا<input id="m1To" inputmode="numeric" value="${esc(formatJalaliDay(p.to))}"></label><button type="button" class="btn sm" id="m1Go">نمایش</button></div>
     <small class="note">بازه: ${esc(formatJalaliDay(p.from))} تا ${esc(formatJalaliDay(p.to))}</small></div>
     <div class="m1links">${currentRole === 'manager' ? '<button type="button" class="btn sm ghost" data-m1go="acc">ثبت هزینه / صندوق</button><button type="button" class="btn sm ghost" data-m1go="dash">داشبورد</button>' : '<button type="button" class="btn sm ghost" data-m1go="xl">دفتر اکسل</button><button type="button" class="btn sm ghost" data-m1go="chq">چک‌های سررسید</button>'}<button type="button" class="btn sm ghost" data-m1go="fin">حسابداری کامل</button></div></div>` }
-/* financeOverviewCardsHtml: base + m5 (fifth card) */
+/* the cards at the top of the page */
 function financeOverviewCardsHtml() { const d = financeOverview.d || {}, ok = d && d.ok, v = x => ok ? formatAccountingNumber(x) : '—';
   const C = [['rcv', 'دریافتی از بیماران', ok ? d.rcv.total : 0, ok ? `نقد ${formatAccountingNumber(d.rcv.by.cash)} · کارت ${formatAccountingNumber(d.rcv.by.card)} · چک ${formatAccountingNumber(d.rcv.by.chq)}` : 'در حال بارگذاری…'],
     ['debt', 'بدهی بیماران (تا امروز)', ok ? d.debt.total : 0, ok ? `${formatNumber(d.debt.n)} بیمار` : ''],
     ['docs', 'سهم پزشکان', ok ? d.docs.total : 0, ok ? `${formatNumber(d.docs.by.length)} پزشک / همکار` : ''],
     ['pl', 'سود', ok ? d.profit : 0, ok ? `هزینه‌ها ${formatAccountingNumber(d.exp.total)} · مواد ${formatAccountingNumber(d.mat.total)}` : '']];
   const h = `<div class="kpis m1k">${C.map(([k, l, n, s]) => `<button type="button" class="kpi${k === 'pl' && ok && n < 0 ? ' out' : ''}" data-m1sec="${k}" aria-pressed="${financeOverview.sec === k}"><span>${l}</span><b>${v(n)}</b><span>${esc(s)}</span></button>`).join('')}</div>`;
-  /* m5: a fifth card «ایمپلنت‌های مصرفی» */
+  /* a fifth card «ایمپلنت‌های مصرفی» */
   { const d = financeOverview.d || {}, ok = d && d.ok && d.imp;
   return h.replace(/<\/div>$/, `<button type="button" class="kpi" data-m1sec="imp" aria-pressed="${financeOverview.sec === 'imp'}"><span>ایمپلنت‌های مصرفی</span><b>${ok ? formatNumber(d.imp.n) : '—'}</b><span>${ok ? 'به تفکیک سایز و بیمار' : ''}</span></button></div>`) } }
-/* financeOverviewSectionHtml: base + m5 («سهم پزشکان»: one doctor's detail) + m49a («ایمپلنت‌های مصرفی»). m5 also had an «ایمپلنت‌های مصرفی» layer; m49a always answered that tab before it, so it is not repeated. */
+/* the table of the chosen card: «سهم پزشکان» with one doctor's detail, «ایمپلنت‌های مصرفی» by brand and size */
 function financeOverviewSectionHtml() { const d = financeOverview.d; if (!d) return '<div class="card"><p class="note">در حال بارگذاری…</p></div>'; if (!d.ok) return `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>`;
-  /* m49a: «ایمپلنت‌های مصرفی» by brand and size, the files of the chosen ones (it replaced the first version of m5) */
+  /* «ایمپلنت‌های مصرفی» by brand and size, the files of the chosen ones */
   if (financeOverview.sec === 'imp') {
   const I = d.imp || { rows: [] }, sub = `${formatJalaliDay(d.from)} تا ${formatJalaliDay(d.to)}`;
   const agg = (rows, keyf) => { const S = {}; rows.forEach(r => { const k = keyf(r) || '—', x = S[k] || (S[k] = { k, b: r.b, d: r.d, l: r.l, n: 0, ok: 0, redo: 0, fail: 0, p: new Set() }); x.n += r.n; x[getImplantOutcomeKey(r)] += r.n; x.p.add(r.id || (r.pat + '|' + r.file)) }); return Object.values(S).map(x => { x.pc = x.p.size; return x }) };
@@ -51,7 +51,7 @@ function financeOverviewSectionHtml() { const d = financeOverview.d; if (!d) ret
     ${buildAndStoreFinanceTable('m1rcv', 'ریز دریافتی‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'name', l: 'بیمار' }, { k: 'kind', l: 'نوع', v: r => (RECEIPT_KIND_LABELS[r.kind] || r.kind) + (r.kind === 'chq' ? (r.st === 'ok' ? ' (وصول)' : r.st === 'bounce' ? ' (برگشتی)' : ' (در انتظار)') : '') }, { k: 'no', l: 'شماره / بانک', v: r => [r.no, r.bank].filter(Boolean).join(' — ') }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.rcv.rows, { sum: ['amount'], sub, cap: 500 })}</div>`;
   if (financeOverview.sec === 'debt') return `<div class="card"><h3>بدهی بیماران</h3><p class="note">مانده‌ی بیمارانی که درمانشان شروع شده (تا امروز؛ وابسته به بازه نیست).</p>
     ${buildAndStoreFinanceTable('m1debt', 'بدهی بیماران', [{ k: 'name', l: 'بیمار' }, { k: 'total', l: 'کل درمان', t: 'm' }, { k: 'paid', l: 'پرداخت‌شده', t: 'm' }, { k: 'wait', l: 'چک در انتظار', t: 'm' }, { k: 'rest', l: 'مانده', t: 'm' }], d.debt.rows, { sum: ['total', 'paid', 'wait', 'rest'], sub: 'تا ' + formatJalaliDay(d.to), cap: 500 })}</div>`;
-  if (financeOverview.sec === 'docs') { /* m5: pick one doctor (his services, Excel / print), Excel / print of all doctors */
+  if (financeOverview.sec === 'docs') { /* pick one doctor (his services, Excel / print), Excel / print of all doctors */
   const names = d.docs.by.map(x => x.name); if (financeOverview.doc && !names.includes(financeOverview.doc)) financeOverview.doc = '';
   const bar = `<div class="m5bar"><label class="f">ریز سهم<select id="m5Doc"><option value="">همه‌ی پزشکان و همکاران</option>${names.map(n => `<option value="${esc(n)}"${n === financeOverview.doc ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <button type="button" class="btn sm ghost" id="m5AllX">⬇ اکسل همه به تفکیک پزشک</button><button type="button" class="btn sm ghost" id="m5AllP">🖨 چاپ همه (هر پزشک یک صفحه)</button></div>`;
@@ -71,8 +71,8 @@ function financeOverviewSectionHtml() { const d = financeOverview.d; if (!d) ret
     ${buildAndStoreFinanceTable('m1exp', 'هزینه‌ها به تفکیک', [{ k: 'cat', l: 'دسته', v: r => getExpenseCategoryLabel(r.cat) }, { k: 'amount', l: 'مبلغ', t: 'm' }], d.exp.by, { sum: ['amount'], sub })}
     ${buildAndStoreFinanceTable('m1expr', 'ریز هزینه‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'cat', l: 'دسته', v: r => getExpenseCategoryLabel(r.cat) }, { k: 'note', l: 'شرح' }, { k: 'pay', l: 'پرداخت', v: r => RECEIPT_KIND_LABELS[r.pay] || r.pay }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.exp.rows, { sum: ['amount'], sub, cap: 500 })}
     ${buildAndStoreFinanceTable('m1mat', 'ایمپلنت و مواد مصرف‌شده', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'item', l: 'قلم' }, { k: 'pat', l: 'بیمار' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'cost', l: 'بها', t: 'm' }], d.mat.rows, { sum: ['n', 'cost'], sub, cap: 500 })}</div>` }
-/* renderFinanceOverview: base + m5 (rows of «جمع سهم هر پزشک» open that doctor; rows of «به تفکیک سایز» pick a size) + m49a (brand rows, the chosen brand / size marked).
-   The three added passes run after every draw, also when nothing was drawn (so the draw has no early return). */
+/* rows of «جمع سهم هر پزشک» open that doctor, rows of «به تفکیک سایز» pick a size, brand rows mark the chosen brand / size.
+   The three passes run after every draw, also when nothing was drawn (so the draw has no early return). */
 function renderFinanceOverview() { { const el = $('m1Root'); if (el && !$('viewM1').hidden) el.innerHTML = financeOverviewHeaderHtml() + financeOverviewCardsHtml() + financeOverviewSectionHtml() }
   try { if (financeOverview.sec === 'docs' && financeOverview.d && financeOverview.d.ok) { const t = document.querySelector('[data-ft="m1docs"] tbody'); if (t) [...t.querySelectorAll('tr')].forEach(tr => { const td = tr.querySelector('td'); if (!td) return; const n = td.textContent.trim(); if (!financeOverview.d.docs.by.some(x => x.name === n)) return; tr.classList.add('m5pick'); tr.dataset.m5n = n; tr.title = 'ریز سهم ' + n; tr.setAttribute('tabindex', '0') }) } } catch (e) {}
   try { if (financeOverview.sec === 'imp') document.querySelectorAll('[data-ft="m5isz"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m5s = td.textContent.trim(); tr.setAttribute('tabindex', '0') }) } catch (e) {}

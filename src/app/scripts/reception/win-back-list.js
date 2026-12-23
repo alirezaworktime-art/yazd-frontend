@@ -7,7 +7,7 @@ function buildWinBackMessage(x){const n=x.name||'',c=settings.clinic||'کلین�
     :x.kind==='recall'?`سلام ${n} عزیز، زمان چکاپ دوره‌ای ایمپلنت‌های شما در ${c} رسیده است. برای گرفتن نوبت با ما تماس بگیرید.${p}`
     :`سلام ${n} عزیز، برای ادامه‌ی مرحله‌ی پروتز ایمپلنت‌ها در ${c} منتظر شما هستیم. برای گرفتن نوبت با ما تماس بگیرید.${p}`}
 async function loadWinBackList(){try{const j=await api('winback');winBack.items=j.items||[];renderWinBackList()}catch(e){$('wbList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* renderWinBackList: base (p5 win-back list, now the inner wbDraw) + m18 (3) (search box + page-by-page «نمایش بیشتر») */
+/* the win-back list with its search box and page-by-page «نمایش بیشتر» */
 function renderWinBackList(){function wbDraw(){const A=winBack.items,cnt={};A.forEach(x=>cnt[x.kind]=(cnt[x.kind]||0)+1);
   $('wbF').innerHTML=[['all','همه',A.length],...Object.keys(WIN_BACK_KINDS).map(k=>[k,WIN_BACK_KINDS[k][0],cnt[k]||0])].map(([k,l,n])=>`<button type="button" class="chip" data-wbk="${k}" aria-pressed="${winBack.k===k}">${esc(l)} <b>${formatNumber(n)}</b></button>`).join('');
   const V=winBack.k==='all'?A:A.filter(x=>x.kind===winBack.k);

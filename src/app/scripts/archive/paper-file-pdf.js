@@ -1,5 +1,4 @@
 /* ---- PDF of a paper file: patient, performed treatments, costs (with discount), payments ---- */
-/* (the paper-file branch of fullFilePDF: in finance/patch-pdf-pdf.js) */
 async function exportPaperFilePdf(j){
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(z=>setTimeout(z,1500))])}catch(e){}

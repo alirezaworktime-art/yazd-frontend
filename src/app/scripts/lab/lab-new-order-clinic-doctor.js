@@ -1,5 +1,5 @@
-/* ---------- lab15 #4 (owner, 2026-12-13): «ایجاد کار جدید» in two steps — ۱. the clinic (centers of «تعاریف › طرف حساب»), ۲. a doctor of that
-   clinic only (its doctors under it). «پزشک تازه» adds a doctor under the chosen clinic. Billing stays as before (the center, lab/035 l5AcctOf). ---------- */
+/* ---------- owner, 2026-12-13: «ایجاد کار جدید» in two steps — ۱. the clinic (centers of «تعاریف › طرف حساب»), ۲. a doctor of that
+   clinic only (its doctors under it). «پزشک تازه» adds a doctor under the chosen clinic. The bill goes to the center. ---------- */
 function renderLabClinicDoctorSelect() { const N = newLabOrder, s = $('l5nac'); if (!N || !s) return; const a = findLabAccount(N.acct), K = a ? listDoctorsOfCenter(a.id) : [], cur = ((labOrderDraft && labOrderDraft.h9 && labOrderDraft.h9.doc) || '').trim();
   let g = $('l15docG'); if (!g) { const g1 = s.closest('.grp'); if (!g1) return; g1.insertAdjacentHTML('afterend', '<div class="grp" id="l15docG"><span>۲. پزشک</span><div class="l15row"><select id="l15doc" aria-label="پزشک"></select><button type="button" class="btn sm ghost" id="l15docAdd">＋ پزشک تازه</button></div><small class="note" id="l15docH"></small></div>'); g = $('l15docG') }
   const sel = $('l15doc'), h = $('l15docH'), add = $('l15docAdd');

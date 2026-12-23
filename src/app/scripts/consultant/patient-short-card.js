@@ -1,4 +1,4 @@
-/* ux2: doctor/consultant see a short patient summary (filled by reception) and go straight to the treatment sections */
+/* doctor/consultant see a short patient summary (filled by reception) and go straight to the treatment sections */
 let expandedPatientCardId=null;
 function renderPatientSummary(){renderPatientShortCard();showGuideAndDiscountLine()}
 function renderPatientShortCard(){const c=$('pCard');if(!c)return;const h=planForm.h||{},on=(currentRole==='doctor'||currentRole==='consultant')&&!!String(h.name||'').trim()&&expandedPatientCardId!==(planForm.id||'new');c.classList.toggle('pcol',on);if(!on)return;

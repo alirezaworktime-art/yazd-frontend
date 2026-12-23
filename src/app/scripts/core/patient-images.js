@@ -1,15 +1,14 @@
-/* ---------- p4: patient images / radiographs ---------- */
+/* ---------- patient images / radiographs ---------- */
 const IMAGE_KINDS=[['opg','OPG (پانورکس)'],['cbct','CBCT'],['pre','گرافی / عکس قبل از جراحی'],['intra','عکس داخل دهان'],['post','گرافی / عکس بعد از جراحی'],['doc','مدارک و فرم‌ها'],['other','سایر']],IMAGE_KIND_LABELS=Object.fromEntries(IMAGE_KINDS);
 let imageUploadState={kind:'opg',busy:false},imageViewerState=null;
 const canImg=()=>currentRole==='staff'||currentRole==='consultant';
-/* buildPatientImagesTabHtml — base + pk3 (stage / tooth tags: the tag picker before the upload buttons, a stage filter, a label on each tagged image) */
+/* the images tab: upload buttons, the images grouped before / after surgery, a stage filter and a label on each tagged image */
 function buildPatientImagesTabHtml(j){const F=j.files||[];let h='';
   if(canImg())h+=`<div class="payform"><b>افزودن عکس، رادیوگرافی یا مدرک</b><div class="chips" style="margin:8px 0">${IMAGE_KINDS.map(([k,l])=>`<button type="button" class="chip" data-imk="${k}" aria-pressed="${imageUploadState.kind===k}">${l}</button>`).join('')}</div>
     <div class="fx3up"><label class="btn${imageUploadState.busy?' disabled':''}">📷 عکس با دوربین<input type="file" id="imgCam" accept="image/*" capture="environment" hidden${imageUploadState.busy?' disabled':''}></label><label class="btn ghost${imageUploadState.busy?' disabled':''}">🖼 از گالری یا فایل<input type="file" id="imgIn" accept="image/*,application/pdf" multiple hidden${imageUploadState.busy?' disabled':''}></label><label class="btn ghost${imageUploadState.busy?' disabled':''}">🖨 از اسکنر<input type="file" id="imgScan" accept="image/*,application/pdf" multiple hidden${imageUploadState.busy?' disabled':''}></label></div><div class="fx3drop" id="fx3Drop">فایل اسکن‌شده یا عکس را اینجا بکشید و رها کنید</div><p class="note">اسکنر: عکس یا برگه را با برنامه‌ی اسکنر کامپیوتر به‌صورت JPG یا PDF اسکن کنید، بعد «از اسکنر» را بزنید و فایل را از پوشه‌ی اسکن انتخاب کنید (یا همین‌جا بکشید). در آیفون، «از گالری یا فایل» ← «اسکن اسناد» هم کار می‌کند.</p><p class="note" id="imgMsg">${imageUploadState.busy?esc(imageUploadState.busy):'عکس‌ها خودکار کوچک می‌شوند تا سریع باز شوند. PDF تا حدود ۱٫۴ مگابایت.'}</p></div>`;
   if(!F.length)h+='<div class="empty">هنوز عکس یا مدرکی برای این بیمار ثبت نشده.</div>';
   else{h+=photoCompareHtml(F);
-  h+=radiographGroupsHtml(F);} /* q6: grouped before / after surgery, delete per file */
-  /* pk3 */
+  h+=radiographGroupsHtml(F);} /* grouped before / after surgery, delete per file */
   try{const F2=j.files||[];
   if(canImg())h=h.replace('<div class="fx3up">',stageNoteTagsHtml(j)+'<div class="fx3up">');
   const sts=[...new Set(F2.map(f=>parseImageTag(f).st).filter(Boolean))];
@@ -24,8 +23,7 @@ async function prepareImageFile(file){
   const draw=(max,q)=>{const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
   let d=draw(2200,0.85);if(d.length>1.85e6)d=draw(1800,0.75);if(d.length>1.85e6)d=draw(1400,0.7);
   return {mime:'image/jpeg',data:d.split(',')[1],thumb:draw(260,0.7)}}
-/* uploadPatientImages — one definition of the old layers: up2 (3D scan / archive files go to the scan box, the rest continues here),
-   arc10 (a PDF too big to keep becomes page images), then the base upload. */
+/* scan files (3D scans, archives) go to the scan box; a PDF too big to keep becomes page images; the rest is uploaded here */
 async function uploadPatientImages(files){{const S=[...files].filter(f=>SCAN_FILE_PATTERN.test(f.name)),R=[...files].filter(f=>!SCAN_FILE_PATTERN.test(f.name));if(S.length)await uploadPatientScans(S);if(!R.length)return;files=R}
   {let F;try{F=await expandPdfFilesToImages(files,2200,(i,n)=>{const m=$('imgMsg');if(m){m.className='note';m.textContent=`تبدیل PDF: صفحه‌ی ${formatNumber(i)} از ${formatNumber(n)}…`}},false)}catch(e){alertMsg(e.message);return}files=F}
   if(!currentPatientFile||!files.length)return;const id=currentPatientFile.id,errs=[];let ok=0;
