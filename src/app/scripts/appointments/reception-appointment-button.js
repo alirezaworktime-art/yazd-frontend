@@ -14,7 +14,7 @@ async function apRef(aid,op,plan,b){if(b)b.disabled=true;try{await api('apptRef'
 /* «نوبت‌های داده‌شده»: upcoming appointments by day, then by kind */
 const bkdG=k=>SG_K.includes(k)||k==='uncover'||AGRP.cs.includes(k)?'sg':AGRP.pr.includes(k)||AGRP.cp.includes(k)||k==='rpr'?'pr':'ot';
 async function bkdLoad(force){if(ROLE!=='staff'||BKD.busy)return;if(!force&&BKD.ver===QV&&Date.now()-BKD.at<60000)return;BKD.busy=1;const td=tDay();
-  try{const j=await api('apptList',{from:td,to:dAdd(td,90)});BKD.items=(j.items||[]).filter(a=>a.st==='set');BKD.ver=QV;BKD.at=Date.now();bkdRender()}catch(e){}finally{BKD.busy=0}}
+  try{const j=await api('apptList',{from:td,to:dAdd(td,90)});BKD.items=(j.items||[]).filter(a=>a.st==='set');BKD.ver=QV;BKD.at=Date.now();bkdRender();renderTiles();tidySecs() /* the tile, its heading and the section badge count the loaded list */}catch(e){}finally{BKD.busy=0}}
 function bkdCount(){const td=tDay();return BKD.at?BKD.items.length:QAPPT.filter(a=>a.st==='set'&&a.day>=td).length}
 function bkdRender(){const L=$('bkdList');if(!L)return;const td=tDay(),A=BKD.items.filter(a=>BKD.f==='all'||bkdG(a.kind)===BKD.f),cnt={all:BKD.items.length,sg:0,pr:0,ot:0};BKD.items.forEach(a=>cnt[bkdG(a.kind)]++);
   $('bkdF').innerHTML=[['all','همه'],['sg','جراحی'],['pr','پروتز'],['ot','سایر']].filter(([k])=>k==='all'||cnt[k]).map(([k,l])=>`<button type="button" class="chip" data-bkdf="${k}" aria-pressed="${BKD.f===k}">${l} <b>${fa(cnt[k])}</b></button>`).join('');
