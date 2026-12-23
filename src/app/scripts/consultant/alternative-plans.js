@@ -1,0 +1,19 @@
+/* unlimited plans: plan n (n>=2) lives in F.sx[n-2]; the first extra plan is still stored as s2 for older code */
+function planCopy(S){const n=secFrom(secDoc(S)),B=blankSections();['imp','sub','aox','ovd','crw','pon'].forEach(id=>{if(B[id]){n[id]=B[id]}});return n}
+/* pkRender: fin2 base + q7 (the consultant also gets «پذیرش روز جراحی انتخاب می‌کند») */
+function pkRender(){const b=$('pkSheet').querySelector('.btns');if(!b)return;const n=F.alt.mode==='full'?(F.sx||[]).length+1:2;let h='';for(let i=1;i<=n;i++)h+=`<button class="btn" data-pick="${i}" type="button">طرح ${fa(i)}</button>`;b.innerHTML=h+'<button class="btn ghost" id="pkClose" type="button">انصراف</button>';
+  try{if(ROLE==='consultant'){const b=$('pkSheet').querySelector('.btns');if(b&&!b.querySelector('#q7Later'))b.insertAdjacentHTML('afterbegin','<button class="btn ghost" id="q7Later" type="button">پذیرش روز جراحی انتخاب می‌کند</button>')}}catch(e){}}
+
+/* ---------- q7 (owner, 2026-11-10): (1) when the consultant picks one of the proposed plans the other plans are kept in the record («طرح‌های دیگر») instead of being deleted, with a «بازگرداندن» button;
+   (2) in the consultant's totals the «ارجاع به مشاور» card becomes «ارجاع به پذیرش جهت نوبت‌دهی»: brand AND plan are chosen by reception on the surgery day (brand-later of pl10 + plan-later);
+   (3) reception: «ارجاع به جراحی» first asks for the plan (sheet), then the brand (pl10 sheet). ---------- */
+function archiveConsultantPlanChoice(n){try{const u=PK.undo||{};const all=[u.s||F.s].concat((u.sx&&u.sx.length)?u.sx:(u.s2?[u.s2]:[]));const mode=(u.alt||F.alt||{}).mode||'full';
+  F.alts={at:new Date().toISOString(),pick:n,mode,text:(u.alt||F.alt||{}).text||'',plans:all.map((p,i)=>({no:i+1,s:p}))}}catch(e){}F.s2=null;F.sx=[];F.alt={mode:'none',text:''}}
+function alternativePlanSumText(p){try{const T=totals({s:p,brand:F.brand,pay:F.pay});const B=brandsFor({s:p}),mn=Math.min(...B.map(b=>T.surg[b.k])),mx=Math.max(...B.map(b=>T.surg[b.k]));return (mn===mx?fa(mn):fa(mn)+' تا '+fa(mx))+(T.pros?' + پروتز '+fa(T.pros):'')}catch(e){return ''}}
+function alternativePlansCardHtml(){const a=F&&F.alts;if(!a||!a.plans||!a.plans.length||(F.alt&&F.alt.mode!=='none'))return '';const can=ROLE==='consultant'&&!(typeof SURG!=='undefined'&&SURG);
+  return `<section class="card" id="q7Alts"><h2>طرح‌های دیگر <span class="tag">بایگانی</span></h2><p class="note">طرح ${fa(a.pick||1)} انتخاب شد (${esc(jt?jt(a.at):'')})؛ بقیه‌ی طرح‌ها برای مراجعه نگه داشته شده‌اند.</p>${a.plans.map(p=>`<div class="q7p"><div><b>طرح ${fa(p.no)}${p.no===a.pick?' · انتخاب‌شده':''}</b><br><small>${esc(alternativePlanSumText(p.s))}</small></div></div>`).join('')}${a.text?`<p class="note">توضیح طرح جایگزین: ${esc(a.text)}</p>`:''}${can?`<div class="btns"><button type="button" class="btn sm ghost" id="q7Restore">بازگرداندن طرح‌ها به حالت انتخاب</button></div>`:''}</section>`}
+function mountAlternativePlansCard(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const old=$('q7Alts');if(old)old.remove();const html=alternativePlansCardHtml();if(!html)return;const tc=$('totalsCard');if(tc)tc.insertAdjacentHTML('afterend',html)}catch(e){}}
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#q7Restore');if(!t||!F||!F.alts)return;e.preventDefault();const a=F.alts,others=a.plans.filter(p=>p.no!==a.pick).map(p=>p.s);
+  if(!others.length)return;F.sx=others;F.s2=null;F.alt={mode:a.mode==='text'?'full':(a.mode||'full'),text:a.text||''};delete F.alts;CUR=1;touch();renderForm();toast('طرح‌ها برگشتند؛ موقع ثبت نهایی دوباره پرسیده می‌شود.')},true);});
+/* the archived plans travel with the record */
+function restoreArchivedPlans(r,d){try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:secFrom(p.s)}))})}catch(e){}}

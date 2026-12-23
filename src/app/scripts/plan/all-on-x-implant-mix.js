@@ -1,0 +1,25 @@
+function aoxTypeHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];return `<div class="grp aot"><span>نوع All on X</span><div class="chips"><button type="button" class="chip" data-aot="" aria-pressed="${!L}">کلاسیک</button><button type="button" class="chip" data-aot="long" aria-pressed="${L}">لانگ</button></div></div>`+aoxKoHTML()}
+/* td2 #3 (owner, 2026-12-17): the doctor decides in the plan whether this All on X patient may also have Korean («کره‌ای هم مجاز»); default Italian only.
+   On the surgery day (SURG) only the card's note says it (it belongs to the plan). */
+const aoxKoNow=()=>{try{return SURG?aoxKoOk(SURG.rec||{}):aoxKoOk({s:AS(),brand:F&&F.brand})}catch(e){return false}};
+function aoxKoHTML(){try{if(SURG)return '';
+  const ok=aoxKoNow();return `<div class="grp aok"><span>برند All on X</span><div class="chips"><button type="button" class="chip" data-aok="" aria-pressed="${!ok}">فقط ایتالیایی</button><button type="button" class="chip" data-aok="1" aria-pressed="${ok}">کره‌ای هم مجاز</button></div></div>`}catch(e){return ''}}
+const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نازال','mn']];
+const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
+/* aoxMix: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: All on X lower jaw = Plus only) */
+function aoxMix(s,j){if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } }const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
+/* td1: number of Plus bases; the Korean price of one Plus base = the plan's Korean implant tariff */
+const aoxPlusN=s=>['U','L'].reduce((a,j)=>a+aoxMix(s,j).p,0);
+const aoxKoP=r=>num((((r&&r.s&&r.s.imp)||{}).bp||{}).ko);
+function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a+m.p*num(s.ip.cb)+MXT.reduce((b,[k,,pk])=>b+m[k]*num(s.ip[pk]),0)},0)}
+function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
+/* aoxMixHTML: base + pl10 (consultant/pl10-duplicate-alarm-national-id.js: the lower jaw box shows only Plus and a note; no change for the '' early return) */
+function aoxMixHTML(x){const s=AS()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
+  let h=`<div class="mixw">${J.map(j=>{const m=aoxMix(s,j);return `<div class="mix"><b>فک ${j==='U'?'بالا':'پایین'} · ${fa(m.N)} پایه</b><div class="mixr"><span>پلاس</span><span class="mxv">${fa(m.p)}</span></div>${MXT.map(([k,l])=>`<div class="mixr"><span>${l}</span><span class="mxc"><button type="button" class="btn sm ghost" data-mx="${j}:${k}:-1"${m[k]?'':' disabled'} aria-label="کم کردن ${l}">−</button><span class="mxv">${fa(m[k])}</span><button type="button" class="btn sm ghost" data-mx="${j}:${k}:1"${m.p?'':' disabled'} aria-label="افزودن ${l}">+</button></span></div>`).join('')}</div>`}).join('')}<p class="note">هر پایه‌ای که زایگوما، تریگوئید یا نازال نباشد «پلاس» حساب می‌شود.</p></div>`;
+  try { const i = h.indexOf('<div class="mix"><b>فک پایین'); if (i >= 0) { const j = h.indexOf('<div class="mix">', i + 5), end = j >= 0 ? j : h.indexOf('<p class="note">', i); const blk = h.slice(i, end), k = blk.indexOf('</div>', blk.indexOf('<div class="mixr">')) + 6; h = h.slice(0, i) + blk.slice(0, k) + '<p class="note pl10lo">فک پایین فقط پایه‌ی پلاس.</p></div>' + h.slice(end) } } catch (e) { } return h}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mx]');if(!t||t.disabled)return;const [j,k,d]=t.dataset.mx.split(':'),s=AS().aox,m=aoxMix(s,j),v=m[k]+Number(d);if(v<0||(Number(d)>0&&!m.p))return;s.icnt['mx:'+j+':'+k]=String(v);reSec('aox');touch();recalc()});
+function aoxHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];
+  if(L)return aoxTypeHTML(x)+`<div class="fields dr"><label class="f full">توضیحات All on X لانگ<input data-aoxn value="${esc(s.ip.ln||'')}" placeholder="مثلاً نوع پایه‌ها، ناحیه، …"></label>
+      ${SURG?'':`<label class="f">قیمت پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lt" value="${esc(s.ip.lt)}"></label><label class="f">قیمت پروتز روی پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lq" value="${esc(s.ip.lq)}"></label>`}</div><div class="calc dr" id="pcalc_aox"></div>`;
+  return aoxTypeHTML(x)+(SURG?'':aoxMixHTML(x)+`<div class="fields pz"><label class="f">قیمت هر پایه پلاس<input class="price" inputmode="numeric" data-ip="aox" data-ik="cb" value="${esc(s.ip.cb)}"></label>${MXT.map(([k,l,pk])=>`<label class="f">قیمت هر پایه ${l}<input class="price" inputmode="numeric" data-ip="aox" data-ik="${pk}" value="${esc(s.ip[pk]||'')}"></label>`).join('')}
+      <label class="f">پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)<input id="pr_aox" class="price" readonly value="${esc(s.price)}"></label></div><div class="calc" id="pcalc_aox"></div>`)}

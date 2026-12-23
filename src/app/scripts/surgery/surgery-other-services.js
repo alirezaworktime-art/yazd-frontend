@@ -1,3 +1,22 @@
+const m31OthList=()=>((SURG&&SURG.oth)||[]).map(o=>Object.assign({t:String(o.t||'').trim(),amt:num(o.amt||'')},o.u?{u:1}:{})).filter(o=>o.t||o.amt);
+/* td4 #5 (owner, 2026-12-21): the amount typed in a row is the price of ONE unit (row.u = 1) and the row costs count × amount (count = the row's «تعداد»,
+   else its teeth, else 1). A row saved before td4 has no u: its amount stays the row's whole cost. One rule for the patient cost, the summary and the prints. */
+const otherServiceCount=x=>Math.max(1,Math.min(99,Number(x&&x.n)||(x&&Array.isArray(x.teeth)?x.teeth.length:0)||1));
+const otherServiceRowTotal=(o,x)=>{const a=Number(o&&o.amt)||0;return o&&o.u?a*otherServiceCount(x):a};
+const otherServiceAmountText=(o,x)=>{const a=Number(o&&o.amt)||0;if(!a)return '';const n=otherServiceCount(x);return o&&o.u&&n>1?fa(n)+' × '+fa(a)+' = '+fa(a*n)+' تومان':fa(otherServiceRowTotal(o,x))+' تومان'};
+const m31OthAny=()=>m31OthList().some(o=>o.t);
+function surgeryOtherTreatmentsCardHtml(){const L=SURG.oth&&SURG.oth.length?SURG.oth:(SURG.oth=[{t:'',amt:'',u:1}]);
+  return `<section class="card m31c" id="m31Oth" data-kind="surg"><h2><span class="h2t">سایر درمان‌ها</span><span class="sgdoc">کاری که در فهرست نیست</span></h2><p class="note">نام درمان و مبلغ آن را بنویسید. مبلغ به «هزینه‌ی کارهای انجام‌شده» اضافه می‌شود؛ اگر رایگان است مبلغ را خالی بگذارید.</p>
+  ${L.map((o,i)=>`<div class="m31or"><input data-m31on="${i}" maxlength="80" placeholder="نام درمان" value="${esc(o.t||'')}" aria-label="نام درمان ${fa(i+1)}"><input data-m31oa="${i}" inputmode="numeric" class="price" placeholder="${o.u?'مبلغ هر عدد (تومان)':'مبلغ کل (تومان)'}" value="${esc(o.amt?fmtInput(String(num(o.amt))):'')}" aria-label="${o.u?'مبلغ هر عدد':'مبلغ کل'} ${fa(i+1)}"><button type="button" class="btn sm ghost" data-m31ox="${i}" aria-label="حذف ردیف ${fa(i+1)}">×</button></div>`).join('')}
+  <div class="acts"><button type="button" class="btn sm ghost" data-m31oadd="1"${L.length>=20?' disabled':''}>+ ردیف دیگر</button><span class="note" id="m31OSum">${m31OthSum()}</span></div></section>`}
+const m31OthSum=()=>{const s=((SURG&&SURG.oth)||[]).reduce((a,o)=>a+otherServiceRowTotal({amt:num(o.amt||''),u:o.u},o.x),0);return s?'جمع: '+fa(s)+' تومان':''};
+function restoreOtherServicesDraft(){try{if(SURG){SURG.oth=[];const d=JSON.parse(localStorage.getItem(M31K(SURG.id))||'null');if(d&&Array.isArray(d.oth)){SURG.oth=d.oth.slice(0,20).map(o=>Object.assign({t:String(o.t||''),amt:String(o.amt||'')},o.u?{u:1}:{}));SURG.m31oth=SURG.oth.length>0}renderSurg()}}catch(e){}}
+/* the session, the review and the money */
+function otherServicesHaveNames(){const m=$('sgMsg');try{if(SURG){const bad=m31OthList().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurg();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return false}}}catch(e){}return true}
+function addOtherServicesToReview(){try{if(SURG&&SGP&&SGP.ses){const L=m31OthList().filter(o=>o.t),XS=SURG.oth.filter(o=>String(o.t||'').trim()).map(o=>o.x) /* td4 #5: each row's own extras, by its place (two rows may share a name) */;if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map((o,i)=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+otherServiceAmountText(o,XS[i]):' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){}}
+
+const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o,i)=>a+otherServiceRowTotal(o,(Array.isArray(ss.othx)?ss.othx:[])[i]),0);
+
 /* ---------- m46c (owner, 2026-11-17): surgery sheet «سایر خدمات» (was «سایر درمان‌ها») — for work nobody expected, so the session never stops:
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */

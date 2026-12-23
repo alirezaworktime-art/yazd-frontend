@@ -26,10 +26,3 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   try { const r = await api('m52SurgDisc', { id, op: on ? 'on' : 'off', by: (($('rc_asst') || {}).value || ROLE_LBL[ROLE]) }); toast(on ? 'تخفیف نقدی پارت جراحی ثبت شد.' : 'تخفیف پارت جراحی برداشته شد.'); if (r.warn) uxAsk({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'});
     try { delete PL10_GET[id] } catch (x) { } const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})); if (PF && PF.id === id && !$('pfSheet').hidden) refreshFile(); pollQ(true) }
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
-
-/* (3) */
-function m52Cnt() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !== 'doctor' || !listLoaded) { if (b) b.remove(); return }
-  const day = at => { const t = Date.parse(at); return isNaN(t) ? '' : new Date(t + 3.5 * 36e5).toISOString().slice(0, 10) }, td = tDay(), jm = jDay(td).slice(0, 7);
-  const P = ARCHIVE.filter(d => !d.arc && d.consultAt); let n1 = 0, n2 = 0; P.forEach(d => { const x = day(d.consultAt); if (x === td) n1++; if (x && jDay(x).slice(0, 7) === jm) n2++ });
-  if (!b) { L.insertAdjacentHTML('beforebegin', '<div class="m52cnt" id="m52Cnt"></div>'); b = $('m52Cnt') }
-  b.innerHTML = `طرح درمان‌های ثبت‌شده (فرستاده‌شده برای مشاور): <b>${fa(P.length)}</b> · این ماه <b>${fa(n2)}</b> · امروز <b>${fa(n1)}</b>` }

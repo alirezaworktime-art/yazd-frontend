@@ -1,0 +1,65 @@
+/* what is still left of the plan after the sessions already recorded */
+function subtractSessionsFromPlan(planS,sessions){const R=secFrom(secDoc(planS)),long=!!R.aox.isel['t:long'];const done=(sessions||[]).map(ss=>secFrom(ss.s||{}));
+  SECTIONS.forEach(x=>{const r=R[x.id];done.forEach(D=>{const d=D[x.id];
+      Object.keys(d.sel).forEach(k=>{if(d.sel[k])delete r.sel[k]});Object.keys(d.isel).forEach(k=>{if(d.isel[k])delete r.isel[k]});
+      if(x.cnt)['U','L'].forEach(j=>{const n=num(r.jc[j]);if(n){const left=Math.max(0,n-num(d.jc[j])-teethSel(d,j));r.jc[j]=left?String(left):''}});
+      if(x.both&&num(r.cnt)){const left=Math.max(0,num(r.cnt)-num(d.cnt)-Math.max(0,teethSel(d)-num(r.jc.U)-num(r.jc.L)));r.cnt=left?String(left):''}
+      Object.keys(d.icnt).forEach(k=>{if(num(r.icnt[k])){const left=Math.max(0,num(r.icnt[k])-num(d.icnt[k]));r.icnt[k]=left?String(left):''}});
+      if((d.text||'').trim())r.text=''});
+    if(done.length&&x.kind==='none')r.text='';
+    (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
+      if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&num(r.icnt[k]))r.isel[k]=true})})});
+  if(long&&chipSel(R.aox))R.aox.isel['t:long']=true;/* the jaw still left of a «لانگ» All on X is «لانگ» too */
+  return R}
+
+/* the GBR totals of the sessions take plan GBR units: first the plan's total count, then its jaw counts, then its teeth */
+function remainingS(planS, sessions) { let D = 0;
+  const S2 = (sessions || []).map(ss => { const x = ss && ss.s && ss.s.gbr, g = td2Gt(x); if (!g) return ss; D += td2Cl(g.n) + td2Cl(g.s); return Object.assign({}, ss, { s: Object.assign({}, ss.s, { gbr: Object.assign({}, x, { cnt: '' }) }) }) });
+  const R = subtractSessionsFromPlan(planS, S2); try { const r = R.gbr; if (r && D) { const take = v => { const n = num(v), t = Math.min(n, D); D -= t; return n - t ? String(n - t) : '' };
+      r.cnt = take(r.cnt); r.jc.U = take(r.jc.U); r.jc.L = take(r.jc.L); Object.keys(r.sel).filter(k => r.sel[k] && isTooth(k)).sort().forEach(k => { if (D > 0) { r.sel[k] = false; D-- } }) } } catch (e) { } return R }
+/* actual cost of the recorded sessions. surgActual: the layers in run order (each one works on the amount of the one before):
+   base — plan tariffs and the patient's brand; each implant priced by its own brand's group (PL11_IOG is on only while it runs: pl11, finance/pl11-reception-beside-part-surgery.js);
+   ex1 (finance/ex1.js) — minus the re-implant adjustment ex1Adj, never below 0 (on an error: the base amount); PK1.off is on during base + ex1;
+   pk1 (plan/pk1-consultant-form-clinic-doctor.js) — + surgical guide, − the general discount (surgery part; prosthesis part in proportion to the prosthesis counted in the sessions, whole when all of the plan's is counted), rounded, never below 0;
+   m31 (surgery/m31-before-surgery-part-goes.js) — + «سایر درمان‌ها» of every session;
+   m55a (plan/m55a-implant-row-plan-form.js) — a tooth marked زایگوما / نازال / تریگوئید in the plan is priced with that tariff */
+/* td2 #3 (owner, 2026-12-17): a plan with «کره‌ای هم مجاز»: on the surgery day each All on X Plus base is priced by the fixture placed (Korean group →
+   the Korean implant tariff, else Italian); bases without a recorded fixture keep the plan's brand. Returns the change against the plan-brand price.
+   A plan without the mark (old plans too) keeps the plan-brand price exactly as before. */
+function td2AoxKo(rec,S,im,b){try{const A=rec&&rec.s&&rec.s.aox;if(!(A&&A.isel&&A.isel['ko:ok']))return 0;const s=S.aox;if(!s||s.isel['t:long'])return 0;
+  const Pn=aoxPlusN(s),kp=aoxKoP({s:S}),cb=num(s.ip.cb);if(!Pn||!kp)return 0;
+  const fx=Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)).map(k=>(im||{})[k]).filter(m=>m&&m.b);if(!fx.length)return 0;
+  const ko=fx.filter(m=>m.g==='ko'||(!BRANDS.some(x=>x.k===m.g)&&b==='ko')).length,n=Math.min(Pn,ko+(b==='ko'?Math.max(0,Pn-fx.length):0));
+  return n*(kp-cb)-(b==='ko'?Pn*(kp-cb):0)}catch(e){return 0}}
+/* owner, 2026-12-22: All on X done on the surgery day while the plan has none: its prosthesis is the formula too (the plan's crown price × 1.7 for every base),
+   not the unused All on X price stored in the plan. The session keeps the price it was recorded with (ses.axp); a session without it (recorded earlier, or the
+   plan itself has All on X) is priced from the plan exactly as before. */
+const hasClassicAox=S=>!!(S&&S.aox&&chipSel(S.aox)&&!S.aox.isel['t:long']);
+const sessionSecPrice=(P,ss,id)=>id==='aox'&&num(ss&&ss.axp)?num(ss.axp):P[id].price;
+function sessionAoxPrice(){const e=sgEditedSession();if(e&&hasClassicAox(secFrom(e.old.s||{})))return num(e.old.axp);/* a correction keeps the recorded price */
+  const P=SURG.rec.s;return hasClassicAox(SURG.s)&&!chipSel(P.aox)&&!P.aox.isel['t:long']?aoxProsPrice(P.crw.price):0}
+/* All on X «لانگ»: its two prices (ip.lt, ip.lq) are typed for the whole treatment, so the first session that has it carries them and a later one (the
+   other jaw) adds nothing. S: the session's sections priced from the plan; seen: an earlier session had it. Returns seen for the next session. */
+function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))return seen;if(seen)s.ip=Object.assign({},s.ip,{lt:'',lq:''});return true}
+function surgActual(rec,sessions){let t,pr=0,lg=false;PK1.off=true;try{let t0;PL11_IOG = !!(rec && rec.s && rec.s._io);try{const b=effBrand(rec),P=rec.s;let tot=0;
+  (sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{});SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
+    const T=totals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
+    const impRow=rowTotals({s:S,brand:b},SEC.imp).brand[b];let imp=0;const im=ss.imp||{};
+    Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* cl15 #12: the fixture placed (surgery/cl15-surgery-brand.js) */
+    ['U','L'].forEach(j=>imp+=num(S.imp.jc[j])*num(P.imp.bp[b]));
+    tot+=t-impRow+imp+td2AoxKo(rec,S,im,b)-uncoveryFreeBases(ss,S)*num((rec.pay||{}).unc)});
+  t0=tot}finally{PL11_IOG = false}
+  try { t = Math.max(0, t0 - ex1Adj(rec, sessions)) } catch (e) { t = t0 }}finally{PK1.off=false}
+  try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
+  try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* cl15 #14: healing of the implants placed («فقط پایه ایمپلنت») */
+  /* cl15 #12: the old m55a layer (plan-marked زایگوما / نازال / تریگوئید teeth) is part of surgeryToothImplantPrice above */
+  try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}/* td4: the prosthesis charged (a re-implanted tooth's crown is not, ex1Adj) */
+  surgActual.pr=pr;surgActual.hl=hd;return t}
+/* td3 #12 (owner, 2026-12-20): the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
+   discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
+function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0;const T=totals(rec);let d=0;if(T.gd){const P0=T.pros+T.gd.dP;d=pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0)}return Math.max(0,Math.round(pr-d))}catch(e){return 0}}
+/* cl15 #9: the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
+/* td4 (owner, 2026-12-21): nor does the healing deposit of the sessions (surgActual.hl, as charged: a re-implanted tooth's at half): paid in full, given back in full */
+/* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps the td3 amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
+function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}

@@ -1,0 +1,10 @@
+const RF_M={cash:'نقد',card:'کارت',bank:'واریز بانکی'};
+const rfBtns=id=>Object.keys(RF_M).map(k=>`<button class="btn sm${k==='cash'?' main':' ghost'}" type="button" data-rfpay="${esc(id)}" data-rfm="${k}">پرداخت ${RF_M[k]}</button>`).join('')+(['consultant','accountant'].includes(ROLE)?`<button class="btn sm ghost" type="button" data-fx4rfc="${esc(id)}">لغو استرداد</button>`:'');
+function rfdHTML(items){const open=items.filter(x=>x.st==='open'),paid=items.filter(x=>x.st==='paid');
+  return `<h3>بدهی کلینیک به بیماران (استرداد)</h3>${open.length?open.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">ثبت ${esc(jt(x.at))}${wrB(x.by,x.wrec)?' · '+esc(wrB(x.by,x.wrec)):''}${x.note?' · '+esc(x.note):''}</div></div><div class="acts">${ROLE==='manager'?'<span class="pill wait">در انتظار پرداخت</span>':rfBtns(x.id)}</div></div>`).join(''):'<p class="note">موردی در انتظار پرداخت نیست.</p>'}${paid.length?`<details><summary class="note">پرداخت‌شده‌های اخیر (${fa(paid.length)})</summary>${paid.map(x=>`<div class="prow"><div><span class="amt">${fa(x.amount)}</span> <span class="note">${esc(x.name)}</span><div class="meta">پرداخت ${esc(jt(x.paidAt))} · ${RF_M[x.method]||x.method||''}${x.paidBy?' · '+esc(x.paidBy):''}</div></div></div>`).join('')}</details>`:''}`}
+let QRFD=[];
+async function rfPay(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!await uxConfirm('پرداخت '+(RF_M[m]||m)+' به بیمار ثبت شود؟','ثبت پرداخت به بیمار',false,'استرداد به بیمار'))return;t.disabled=true;
+  try{await api('refundPay',{rid:id,method:m,by:ROLE_LBL[ROLE]});toast('پرداخت به بیمار ثبت شد.');QRFD=QRFD.filter(x=>x.id!==id);try{renderMyQ()}catch(e){}
+    const c=$('rfdCard');if(c){try{const j=await api('refundList');c.innerHTML=rfdHTML(j.items||[])}catch(e){}}if(PF&&!$('pfSheet').hidden)refreshFile();pollQ(true)}
+  catch(err){alertMsg(err.message)}finally{t.disabled=false}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)rfPay(t)});

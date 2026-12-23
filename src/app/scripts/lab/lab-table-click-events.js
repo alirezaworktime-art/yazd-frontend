@@ -1,0 +1,14 @@
+/* delegated clicks */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l6menu],[data-l6a],[data-l6b],[data-l6bv],[data-l6tab],[data-l6pg],[data-l6bfx],[data-l6mo],[data-l6agg],[data-l6fst],[data-l6fdel],[data-l6fpay]');if(!t)return;
+  if(t.dataset.l6menu){openLabOrderMenu(t.dataset.l6menu);return}
+  if(t.dataset.l6a){e.stopPropagation();runLabOrderAction(t.dataset.l6a,t.dataset.lid,t);return}
+  if(t.dataset.l6b){runLabBenchOperation(t);return}
+  if(t.dataset.l6bv){L6.bv=t.dataset.l6bv;L5.mine=L6.bv==='mine'?1:0;renderLab();return}
+  if(t.dataset.l6tab){L6.bt=t.dataset.l6tab;L6.bpage=0;renderLab();return}
+  if(t.dataset.l6pg){L6.bpage=Math.max(0,L6.bpage+Number(t.dataset.l6pg));renderLab();return}
+  if(t.dataset.l6bfx){L6.bf={};L6.bpage=0;renderLab();return}
+  if(t.dataset.l6mo){const o={};if(t.dataset.acct)o.acct=t.dataset.acct;if(t.dataset.fac)o.fac=t.dataset.fac;if(t.dataset.prt)o.prt=1;l6Go(t.dataset.l6mo,o);return}
+  if(t.dataset.l6agg){l6Agg(t.dataset.acct,t.dataset.l6agg);return}
+  if(t.dataset.l6fst){api('lab5',{op:'facSt',id:t.dataset.l6fst,st:t.dataset.st}).then(()=>renderLab()).catch(x=>alertMsg(x.message));return}
+  if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{forgetLabSends();toast('فاکتور حذف شد.');renderLab()}).catch(x=>alertMsg(x.message))});return}
+  if(t.dataset.l6fpay){recordLabAccountPayment(L6.mo.acct,t.dataset.l6fpay,()=>renderLab());return}});

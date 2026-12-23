@@ -1,3 +1,12 @@
+/* ---------- patch-tidy: هر بیمار فقط در یک جا دیده می‌شود ---------- */
+const staffOwn=x=>{const q=x.queue||'',td=tDay();
+  if((q==='surgdone'||q==='surgpart')&&x.sg&&x.sg.lastDay&&dDiff(td,x.sg.lastDay)<=7&&!x.sg.dis)return true;
+  if(q==='done'&&(typeof TASKS!=='undefined'?TASKS:[]).some(t=>t.plan===x.id&&t.kind==='book'&&!t.done))return true;
+  if(q==='waiting'&&x.queuedAt&&Date.now()-Date.parse(x.queuedAt)<15*60000)return true;
+  return false};
+
+const APPT_K_OK=['visit','postop','surg','uncover','impr','tryin','deliv','suture','check','other','tooth','soft','rscr','rabt','chks','chkp','rpr','rmv'];
+
 /* ---------- patch-walk: کاشی‌های پذیرش = فهرست‌ها؛ نوبت جراحی فقط با ارجاع؛ برگرداندن انصراف ---------- */
 window.TASK_DONE = {};
 /* a «نیامد» re-booking task belongs to the tile of its appointment kind */
@@ -19,12 +28,3 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
   t.disabled = true; try { await api('bookUndo', { id: t.dataset.bkundo }); toast('انصراف برگردانده شد؛ بیمار دوباره در صف نوبت‌دهی است.'); pollQ(true); } catch (err) { toast(err.message); } finally { t.disabled = false; } }, true);
 /* after a referral from a card, refresh the open file / calendar too */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tosurg]'); if (!t) return; setTimeout(() => { try { if (PF && !$('pfSheet').hidden) refreshFile(); } catch (x) { } try { if (!$('viewCal').hidden) loadCal(); } catch (x) { } }, 1200); });
-
-/* ---- sec6: the doctor sees settings read-only (only the prescription template, in «نسخه‌ها», is editable by the doctor) ---- */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||t.id!=='tabSet')return;
-  const sh=$('sSheet');if(!sh)return;const ro=ROLE==='doctor';
-  sh.querySelectorAll('input,textarea,select').forEach(i=>{i.disabled=ro});
-  ['set_surgpw','set_invpw','set_labpw','set_mgrpw'].forEach(id=>{const i=$(id);if(!i)return;const h8=ro||id!=='set_mgrpw';const l=i.closest('label');if(l)l.hidden=h8;const n=$(id+'N');if(n)n.hidden=h8});
-  const sv=$('sSave');if(sv)sv.hidden=ro;
-  let n=$('sRoNote');if(!n){n=document.createElement('p');n.id='sRoNote';n.className='msg';sh.querySelector('.in h3').after(n)}
-  n.hidden=!ro;n.textContent=ro?'تنظیمات برای پزشک فقط خواندنی است. قالب نسخه و دستورات بعد از جراحی را از بخش «نسخه‌ها» ویرایش کنید.':''});

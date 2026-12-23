@@ -1,0 +1,31 @@
+/* generic money forms */
+function moveForm(t){const m=moneyOpts(),A=a=>accOpts(a);
+  if(t==='rcv')return `<div class="fields"><label class="f">تاریخ<input id="mv_day" value="${esc(jDay(tDay()))}" inputmode="numeric"></label><label class="f">مبلغ${mnyIn('mv_amt')}</label><label class="f">واریز به<select id="mv_from">${m}</select></label>
+    <label class="f">حساب مقابل<select id="mv_acc">${A(a=>/^(4104|3101|1109|2109|1107|2108)/.test(a.code))}${A(a=>!/^(4104|3101|1109|2109|1107|2108)/.test(a.code))}</select></label><label class="f full">شرح<input id="mv_desc" placeholder="مثلاً: آورده‌ی شریک، سود بانکی"></label></div><div class="btns"><button class="btn" type="button" data-mvgo="rcv">ثبت دریافت</button></div>`;
+  return ''}
+function payForm(){const P=FIN.pay,C=FIN.cat,m=moneyOpts();const T=[['doctor','سهم پزشک/همکار','2103'],['vendor','تأمین‌کننده','2101'],['salary','حقوق پرسنل','2104'],['advance','مساعده‌ی پرسنل','1107'],['expense','هزینه',''],['other','حساب دیگر','']];
+  const who=P.t==='doctor'?`<label class="f">پزشک/همکار<select id="py_party">${C.payees.filter(p=>p.kind!=='clinic').map(p=>`<option value="d:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`
+    :P.t==='salary'||P.t==='advance'?`<label class="f">پرسنل<select id="py_party">${C.emps.map(e=>`<option value="s:${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></label>`
+    :P.t==='vendor'?`<label class="f">تأمین‌کننده<input id="py_vendor" list="pyV" placeholder="نام شرکت یا فروشنده"></label><datalist id="pyV">${(FIN.vendors||[]).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`
+    :P.t==='expense'?`<label class="f">نوع هزینه<select id="py_acc">${accOpts(a=>/^[56]/.test(a.code))}</select></label>`:`<label class="f">حساب<select id="py_acc">${accOpts()}</select></label>`;
+  return `<div class="chips" style="margin-bottom:8px">${T.map(([k,l])=>`<button type="button" class="chip" data-pyt="${k}" aria-pressed="${P.t===k}">${l}</button>`).join('')}</div>
+   <div class="fields">${who}<label class="f">تاریخ<input id="py_day" value="${esc(jDay(tDay()))}" inputmode="numeric"></label><label class="f">مبلغ${mnyIn('py_amt')}</label>
+   <label class="f">روش پرداخت<select id="py_how"><option value="cash">از حساب نقد/بانک</option><option value="chq">با چک</option></select></label><label class="f">از حساب / بانک<select id="py_from">${m}</select></label>
+   <label class="f chqf">شماره چک<input id="py_cno"></label><label class="f chqf">سررسید چک<input id="py_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱"></label><label class="f full">شرح<input id="py_desc"></label></div><div class="btns"><button class="btn" type="button" id="pyGo">ثبت پرداخت</button></div>`}
+function payTarget(){const P=FIN.pay,T={doctor:'2103',vendor:'2101',salary:'2104',advance:'1107'};let acc=T[P.t]||($('py_acc')&&$('py_acc').value),party='',pname='';
+  if($('py_party')){party=$('py_party').value;pname=$('py_party').selectedOptions[0].textContent}if(P.t==='vendor'){pname=$('py_vendor').value.trim();party='v:'+normN(pname)}return {acc,party,pname}}
+const normN=s=>String(s||'').replace(/دکتر|^د\.|د\./g,'').replace(/[\s‌.]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');
+FREND.pay=async B=>{const p=FIN.per.pay||(FIN.per.pay=perRange('m'));const [j,v]=await Promise.all([api('finJournal',p),api('finParties',{acc:'2101',all:1})]);FIN.vendors=v.rows.map(r=>r.pname).filter(Boolean);
+  const D=j.docs.filter(d=>['pay','mpay','buy','exp','chqo','chqp','chqr'].includes(d.src)||(d.src==='man'&&d.lines.some(l=>/^[56]/.test(l.acc)))).map(d=>({no:d.no,day:d.day,desc:d.desc,src:SRCL[d.src]||d.src,amount:d.lines.reduce((a,l)=>a+l.dr,0)*(d.src==='chqr'?-1:1)/* a reversed cheque takes its amount out of the sum */,by:d.by}));
+  B.innerHTML=`<div class="fcols"><section class="card"><h3>پرداخت</h3>${payForm()}</section><section class="card"><h3>خرید نسیه از تأمین‌کننده</h3>
+    <div class="fields"><label class="f">تأمین‌کننده<input id="by_v" list="pyV2"></label><datalist id="pyV2">${FIN.vendors.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label class="f">تاریخ<input id="by_day" inputmode="numeric" value="${esc(jDay(tDay()))}"></label>
+    <label class="f">حساب خرید<select id="by_acc">${accOpts(a=>/^(1108|5102|5104|5103|1201|1202|6106|6109)/.test(a.code))}</select></label><label class="f">مبلغ (بدون ارزش افزوده)${mnyIn('by_amt')}</label><label class="f">ارزش افزوده${mnyIn('by_vat')}</label><label class="f full">شرح / شماره فاکتور<input id="by_desc"></label></div>
+    <div class="btns"><button class="btn" type="button" id="byGo">ثبت خرید</button></div></section></div>${perHTML('pay')}${journalMoreNote(j)}
+    <section class="card">${FT('fpD','پرداخت‌ها، هزینه‌ها و خریدها',[{k:'no',l:'سند',t:'n'},{k:'day',l:'تاریخ',t:'d'},{k:'desc',l:'شرح'},{k:'src',l:'نوع'},{k:'amount',l:'مبلغ',t:'m'},{k:'by',l:'ثبت'}],D,{sum:['amount'],sub:perSub('pay')})}</section>
+    <section class="card">${FT('fpV','مانده‌ی تأمین‌کنندگان',[{k:'pname',l:'تأمین‌کننده'},{k:'cr',l:'خرید',t:'m'},{k:'dr',l:'پرداخت',t:'m'},{k:'bal',l:'بدهی ما',t:'m',v:r=>-r.bal},{k:'last',l:'آخرین گردش',t:'d'}],v.rows,{sum:['cr','dr','bal']})}</section>`;payHow()};
+function payHow(){const c=$('py_how')&&$('py_how').value==='chq';document.querySelectorAll('.chqf').forEach(x=>x.hidden=!c)}
+async function payGo(t){const day=parseJ($('py_day').value.trim()),amount=mv('py_amt'),{acc,party,pname}=payTarget(),desc=$('py_desc').value.trim();
+  if(!day)return finMsg('تاریخ را درست بنویسید.',1);if(!amount)return finMsg('مبلغ را وارد کنید.',1);if(FIN.pay.t==='vendor'&&!pname)return finMsg('نام تأمین‌کننده را بنویسید.',1);
+  t.disabled=true;try{if($('py_how').value==='chq'){const due=parseJ($('py_due').value.trim());if(!due)throw new Error('سررسید چک را درست بنویسید.');const bk=moneyAccs().find(b=>b.acc===$('py_from').value);
+      await api('finChqo',{sendId:uuid(),op:'new',c:{no:$('py_cno').value.trim(),bank:bk?bk.id:'',amount,day,due,acc,party,pname:pname||accN(acc),note:desc}})}
+    else await api('finMove',{sendId:uuid(),m:{t:'pay',day,amount,acc,party,pname,from:$('py_from').value,desc:desc||('پرداخت به '+(pname||accN(acc)))}});finMsg('پرداخت ثبت شد.');finRender()}catch(e){finMsg(e.message,1)}finally{t.disabled=false}}

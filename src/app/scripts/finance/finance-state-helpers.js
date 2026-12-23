@@ -26,3 +26,10 @@ async function finCat(force){if(!FIN.cat||force){FIN.cat=await api('finCatalog')
 /* FIN.plq: the request on its way — a second caller waits for it */
 async function finPlans(){if(!FIN.pl){if(!FIN.plq)FIN.plq=api('list').then(j=>{FIN.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{FIN.plq=null});await FIN.plq}return FIN.pl}
 function finMsg(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
+
+const mvv=s=>parseInt(toEn(s||'').replace(/[^\d]/g,''),10)||0;
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mny')){const n=mvv(t.value);const pos=t.value.length-t.selectionStart;t.value=n?fa(n):'';try{t.setSelectionRange(t.value.length-pos,t.value.length-pos)}catch(x){}}});
+/* a period with more lines than the server sends (finLedger skip / finJournal more): the older lines come first as one summed row, so the totals and the
+   running balance are those of the whole period; for the journal a note says that rows are left out */
+function ledgerLines(l){const s=l.skip;return s?[{skip:1,id:'',day:'',no:'',party:'',pname:'',src:'',rec:0,desc:fa(s.n)+' ردیف قدیمی‌تر همین دوره (جمع)؛ برای دیدن آن‌ها بازه را کوتاه‌تر کنید',dr:s.dr,cr:s.cr}].concat(l.lines):l.lines}
+const journalMoreNote=j=>j.more?`<p class="note late">${fa(j.more)} سند قدیمی‌تر این دوره نیامده و در جمع‌ها نیست؛ بازه را کوتاه‌تر کنید.</p>`:'';

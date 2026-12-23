@@ -51,3 +51,13 @@ document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!(e.key==='Enter'||e.key===' '))return;
   if(t.matches('.item.l8click,[data-l8row]')){e.preventDefault();const b=t.querySelector('[data-l2de],[data-l8ac]');if(b)b.click()}
   else if(t.matches('.h9drop,.l8bx')){e.preventDefault();t.click()}});
+
+/* ---------- m26 (owner, 2026-11-13): lab definitions like the lab's own site — department «تست لازم» + description, account numbers / e-mail / region / address, bulk delete of empty boxes ---------- */
+const M26_F=[['tel','تلفن ثابت'],['m2','موبایل ۲'],['m3','موبایل ۳'],['m4','موبایل ۴'],['t2','تلفن ثابت ۲'],['t3','تلفن ثابت ۳'],['t4','تلفن ثابت ۴'],['email','ایمیل'],['region','منطقه'],['prov','استان'],['city','شهر'],['addr','آدرس']];
+const m26Ext=a=>{try{return a&&a.ext?(typeof a.ext==='string'?JSON.parse(a.ext):a.ext)||{}:{}}catch(e){return {}}};
+let M26_AC=null;
+
+/* accounts table: the other numbers, e-mail and place under the phone */
+function decorateLabAccountRows(){try{if(L5.sec!=='d/acct')return;const A=((L5.boot||{}).accts)||[];document.querySelectorAll('#viewLab tr[data-l5an]').forEach(tr=>{if(tr.dataset.m26)return;const a=A.find(x=>x.id===(tr.dataset.l8row||(tr.querySelector('[data-l8ac],[data-l5ac]')||{dataset:{}}).dataset.l8ac));if(!a)return;tr.dataset.m26='1';const x=m26Ext(a),nums=['tel','m2','m3','m4','t2','t3','t4'].map(k=>x[k]).filter(Boolean),pl=[x.region,x.prov,x.city].filter(Boolean).join('، ');if(!nums.length&&!x.email&&!pl&&!x.addr)return;const td=tr.children[3];if(!td)return;
+  tr.dataset.l5an+=' '+nums.concat([x.email,pl,x.addr].filter(Boolean)).join(' ');
+  td.insertAdjacentHTML('beforeend',`<div class="meta m26x">${nums.map(n=>`<span dir="ltr">${esc(faD(n))}</span>`).join('')}${x.email?`<span dir="ltr">${esc(x.email)}</span>`:''}${pl?`<span>${esc(pl)}</span>`:''}${x.addr?`<span>${esc(x.addr)}</span>`:''}</div>`)})}catch(e){}}

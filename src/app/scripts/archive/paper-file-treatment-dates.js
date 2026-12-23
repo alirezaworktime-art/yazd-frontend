@@ -1,3 +1,9 @@
+/* ---------- arc4: paper file — uncovering and GBR by count, cost of the chosen works by the tariffs, payments only when editing;
+   surgery-day treatment lists stay below the header / tiles while scrolling ---------- */
+let ARC_UNC=null;
+function arcUncPrice(){if(ARC_UNC!==null)return Promise.resolve(ARC_UNC);return api('finCatalog').then(j=>{const s=(j.svc||[]).find(x=>x.active!==0&&/آ?نکاوری/.test(x.name||''));ARC_UNC=s?Number(s.price)||0:0;return ARC_UNC}).catch(()=>{ARC_UNC=0;return 0})}
+['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{if(SURG&&SURG.arc&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))setTimeout(()=>{if(e.target.id==='arc_unc'){const A=SURG.arc,c=A.ses[A.cur];if(c)c.uncN=Math.min(40,num(toEn(e.target.value)))}arcCostUpd()},0)}));
+
 /* ---------- arc5: paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
    priced by the brand picked for each tooth (JD → Italian, Avita → Iranian, Straumann → Swiss, any other → Korean); no tariff lines
@@ -26,7 +32,8 @@ function arcSet(e){const t=e.target,d=t.dataset;if(!SURG||!SURG.arc)return;const
   else if(d.arcub!==undefined){A.unc.by=t.value.trim()}
   else if(d.arcun!==undefined){A.unc.n=Math.min(40,num(toEn(t.value)));try{renderPick()}catch(x){}}
   else return;arcCostUpd()}
-document.addEventListener('input',arcSet);document.addEventListener('change',arcSet);
+document.addEventListener('input',arcSet);
+document.addEventListener('change',arcSet);
 /* cost: each treatment by its tariff, each implant by its own brand's tariff, uncovering by the accounting service */
 function arcSecCost(id,c){const P=blankSections(),S=blankSections(),src=c.s[id],t=S[id];
   Object.assign(t,JSON.parse(JSON.stringify(src)),{price:P[id].price,bp:{...P[id].bp},ip:{...P[id].ip}});

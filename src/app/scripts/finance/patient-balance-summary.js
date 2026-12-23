@@ -1,0 +1,16 @@
+/* #9: the file header — owed now / credit (the same amount as the «بدهکار» / «بستانکار» badge of the cards) */
+/* td3 #9 / #12 / #14 (owner, 2026-12-20): the debt says what it is for («بابت …»), and what is owed later (next surgery session, option 3's remaining %,
+   the prosthesis part) is listed under it with when it is due — «بدهی امروز نیست» — so no money is taken early; a creditor shows as «بستانکار» */
+function patientBalanceSummaryHtml(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(ROLE)) return ''; const w = j.owe, b = j.bal || {};
+  const why = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000);
+  let v = '';
+  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${fa(w.c)} تومان</span></b>`;
+  else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${fa(w.d)} تومان</span></b>${why.length ? `<small class="owew">بابت ${why.map(x => esc(x.t) + (why.length > 1 ? ' ' + fa(x.a) : '')).join(' + ')}</small>` : ''}`;
+  else if (L.length) v = '<span class="td2ow ok">امروز بدهی ندارد</span>';
+  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح <span class="td2n">${fa(b.rest)} تومان</span></span>`;
+  else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
+  /* the later amounts take the full width of the header grid (a pair of cells, so the label / value colours of the rows after it stay in step) */
+  const lt = v && L.length && !(Number(w.c) >= 1000) ? `<span class="owel owefull">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${fa(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span><span class="owefull0"></span>` : '';
+  return v ? `<span>حساب</span><span class="oweb">${v}</span>${lt}` : '' } catch (e) { return '' } }
+/* td3 #3: the settlement sheet always at hand in the patient file header (reception) */
+function patientFileSettleButtonHtml(id) { return id && ROLE === 'staff' ? `<span>مالی</span><span><button class="btn sm pfsettle" type="button" data-p4rest="${esc(id)}">تعیین تکلیف مالی</button></span>` : '' }

@@ -1,0 +1,19 @@
+/* 8: re-implant tariff per tooth */
+function rcmRedoL(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const im = ss.imp || {}, sel = ((ss.s || {}).imp || {}).sel, has = k => Array.isArray(sel) ? sel.includes(k) : !!(sel && sel[k]);
+  Object.keys(im).forEach(k => { const m = im[k]; if (m && m.rs === 'redo' && has(k)) L.push({ n: Number(ss.n), k, rp: rcmN(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: rcmTDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
+function rcmRedoHTML(j) { const L = rcmRedoL(j); if (!L.length) return ''; const td = tDay();
+  return `<div class="rcmredo"><b>کاشت مجدد (فیکسچر جایگزین بعد از فیل — طبق قاعده‌ی کلینیک رایگان)</b>${L.map(x => { const ed = x.day === td;
+    return `<div class="rcmrr" data-rcmr="${x.n}|${esc(x.k)}"><span class="rcmrt">دندان <b>${esc(x.k)}</b> · ${x.ri === 2 ? 'کاشت مجدد دوم' : 'کاشت مجدد اول'} · ${esc(x.jal || jDay(x.day))}</span>
+      <div class="seg" role="group" aria-label="رایگان یا دریافت"><button type="button" data-rcmrf="0" aria-pressed="${!x.rp}"${ed ? '' : ' disabled'}>رایگان</button><button type="button" data-rcmrf="1" aria-pressed="${!!x.rp}"${ed ? '' : ' disabled'}>دریافت شود</button></div>
+      <label class="f">مبلغ (تومان)<input class="price" inputmode="numeric" data-rcmrp value="${x.rp ? fmtInput(String(x.rp)) : '0'}"${ed && x.rp ? '' : ' disabled'}></label>
+      ${ed ? '<button type="button" class="btn sm" data-rcmrs>ثبت مبلغ</button>' : '<small class="note">فقط همان روز جراحی؛ بعد از آن با مدیر.</small>'}</div>` }).join('')}<div class="msg" id="rcmRMsg"></div></div>` }
+__onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const row = t.closest('[data-rcmr]'); if (!row) return;
+  if (t.dataset.rcmrf !== undefined) { e.preventDefault(); row.querySelectorAll('[data-rcmrf]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = row.querySelector('[data-rcmrp]'); if (i) { i.disabled = t.dataset.rcmrf === '0'; if (i.disabled) i.value = '0'; else { if (!rcmN(i.value)) i.value = ''; i.focus() } } return }
+  if (t.dataset.rcmrs !== undefined) { e.preventDefault(); const [n, k] = row.dataset.rcmr.split('|'), m = $('rcmRMsg'), free = row.querySelector('[data-rcmrf="0"]').getAttribute('aria-pressed') === 'true', rp = free ? 0 : rcmN(row.querySelector('[data-rcmrp]').value);
+    if (!free && !rp) { m.className = 'msg err'; m.textContent = 'مبلغ را بنویسید یا «رایگان» را بزنید.'; return }
+    const id = RCM.id, delta = rcmRedoDelta(Number(n), k, rp); if (delta === null) { m.className = 'msg err'; m.textContent = 'هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را دوباره باز کنید.'; return }
+    t.disabled = true; try { const r = await api('rcmRedo', { id, n: Number(n), k, rp, delta, by: rcmWho(), sendId: uuid() }); m.className = 'msg ok'; m.textContent = r.same ? 'مبلغ همان بود؛ تغییری نکرد.' : `مبلغ کاشت مجدد دندان ${k}: ${rp ? fa(rp) + ' تومان' : 'رایگان'} — در هزینه‌ی پرونده نشست.`; toast(m.textContent);
+      try { delete PL10_GET[id] } catch (x) { } pollQ(true); setTimeout(() => rcmReopen(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);});
+/* the change of the surgery-day cost when one re-implant tariff changes: the same formula as the surgery day (surgActual, 5% cash discount) */
+function rcmRedoDelta(n, k, rp) { try { const j = RCM.j, rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1.find(s => Number(s.n) === n); if (!x || !x.imp || !x.imp[k]) return null; x.imp[k].rp = String(rp);
+  const c = S => { const a0 = surgActual(rec, S); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; const d = c(S1) - c(S0); return Number.isFinite(d) ? d : null } catch (e) { return null } }

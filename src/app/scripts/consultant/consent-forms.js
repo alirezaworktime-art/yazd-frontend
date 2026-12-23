@@ -1,3 +1,13 @@
+/* (surgActual − ex1Adj: merged into surgery/surgery-day.js) */
+/* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
+/* h) who signs the consent: the patient, or a guardian with name and relation */
+function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
+  if (!on) { delete F.h.guard; return true } const name = ($('ex1_gname') || {}).value || '', rel = ($('ex1_grel') || {}).value || '';
+  if (!name.trim()) { $('sgnMsg').className = 'msg err'; $('sgnMsg').textContent = 'نام ولی / قیم را بنویسید.'; return false }
+  F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
+function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
+/* openSign: the guardian chips are set in its single definition (consultant/consent-signature.js) */
+
 /* ---------- cl15 #13 (owner, 2026-12-12): the clinic's implant contract and its three consent forms join the consent ----------
    Texts: the owner's Word files (REV.4 قرارداد ایمپلنت, رضایت‌نامه‌ی دندان سالم / نزدیک به عصب / بیهوشی), word for word except the blanks.
    - the contract: for every plan (it is signed when the patient accepts); the payment lines come from this patient's own terms (payText).

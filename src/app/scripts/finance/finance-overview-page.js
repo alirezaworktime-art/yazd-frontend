@@ -82,6 +82,3 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e
   if (t.dataset.m1sec) { M1.sec = t.dataset.m1sec; renderFinanceOverview(); return }
   if (t.dataset.m1go) { M1.more = true; goTile(t.dataset.m1go); return }
   if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; renderFinanceOverview(); loadFinanceOverview() } });});
-/* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
-const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];
-function hideDuplicateInventoryReports(B) { try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} }

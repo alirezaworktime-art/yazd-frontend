@@ -40,3 +40,6 @@ async function pollLab(force){if(!(ROLE!=='lab'||document.hidden&&!force)){
   catch(e){if(e.message!=='aborted'){$('lbLive').classList.add('off');$('lbLive').textContent='اتصال قطع است؛ دوباره تلاش می‌شود…'}}}
   if(ROLE==='lab'&&!L5.boot&&!L5.booting){L5.booting=1;loadLabBootData().then(()=>{L5.booting=0;l5Nav()}).catch(()=>{L5.booting=0})}
   try{if(ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'&&!L6.statsBusy){L6.statsBusy=1;loadLabBenchStats().finally(()=>{L6.statsBusy=0})}}catch(e){}}
+
+/* after a reload the lab view was drawn empty until the first poll (about 10 s later): load the list right away */
+__onReady(()=>{{let n=0;const t=setInterval(()=>{try{if(++n>20){clearInterval(t);return}if(typeof ROLE==='undefined'||ROLE!=='lab')return;clearInterval(t);const v=$('viewLab');if(v&&!v.hidden&&!LB.ver)Promise.resolve(pollLab(true)).catch(()=>{})}catch(e){clearInterval(t)}},300)}});

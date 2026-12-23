@@ -37,7 +37,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='gsSave'){const x={};['vatRate','insEmp','insEr','taxRate','stdHours','otRate'].forEach(k=>x[k]=decEn($('gs_'+k).value));['taxFree','labUnit'].forEach(k=>x[k]=mv('gs_'+k));['posAcc','bankAcc','cashAcc'].forEach(k=>x[k]=$('gs_'+k).value);
     x.vatCats=[...document.querySelectorAll('[data-gvc]')].filter(i=>i.checked).map(i=>i.dataset.gvc);const ld=$('gs_lockDay').value.trim();x.lockDay=ld?parseJ(ld):'';if(ld&&!x.lockDay)return finMsg('تاریخ بستن دوره را درست بنویسید.',1);
     try{await api('finCatSave',{t:'set',x});finMsg('تنظیمات ذخیره شد.');await finCat(true)}catch(err){finMsg(err.message,1)}return}});
-function vRead(){FIN.vday=($('vf_day')||{}).value||FIN.vday;FIN.vdesc=($('vf_desc')||{}).value||'';FIN.vopen=!!($('vf_open')&&$('vf_open').checked);document.querySelectorAll('[data-vl]').forEach(i=>{const l=FIN.vl[+i.dataset.i];if(!l)return;const k=i.dataset.vl;if(k==='dr'||k==='cr')l[k]=mvv(i.value);else if(k==='party')l.pname=i.value.trim();else l[k]=i.value})}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.dataset)return;
   if(t.id==='py_how'){payHow();return}
   if(t.id==='fiQ'){FIN.invq=t.value.trim();finRender();return}

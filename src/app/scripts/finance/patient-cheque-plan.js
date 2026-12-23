@@ -34,5 +34,3 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.cqp!==undefined){const x=cqRows()[+t.dataset.cqp];if(x)cqPrint([x]);return}
   if(t.id==='cqReg'){cqRegister(t);return}});
 document.addEventListener('input',e=>{const t=e.target;if(!CQ||!t||!t.dataset)return;if(t.dataset.cqno){CQ.nos[t.dataset.cqno]=toEn(t.value).trim();return}if(!t.dataset.cqf)return;CQ.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;cqRender();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
-
-var USERNAME='';
