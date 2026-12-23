@@ -4,7 +4,7 @@
 .m54card .m54cl{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#1f2937;color:#fff;font-weight:700}
 .m54card .m54ln{margin:2px 0;color:var(--muted,#57534e)}
 .m54card .m54ln b{color:var(--ink,#1c1917)}
-.m54card .btns{margin-top:8px}
+.m54card .btns{margin-top:8px}.m54card .btns:first-child{margin-top:0}
 .m54h{margin:14px 0 6px;font-weight:800;border-bottom:1px solid var(--line,#d6d3d1);padding-bottom:4px}
 .m54imp{display:grid;grid-template-columns:70px repeat(5,1fr);gap:6px;align-items:center;margin:4px 0}
 .m54imp input{min-width:0}

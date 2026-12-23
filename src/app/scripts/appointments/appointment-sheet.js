@@ -10,7 +10,7 @@ function apKindRender(){
   $('apKind').innerHTML=[['جراحی','sg'],['پروتز','pr'],['چکاپ جراحی','cs'],['چکاپ پروتز','cp'],['سایر','ot']].filter(([l,g])=>AP.book?g==='sg':!G||G.includes(g)).map(([l,g])=>`<div class="akg"><small>${l}</small><div class="chips">${AGRP[g].map(k=>`<button type="button" class="chip" data-apk="${k}" aria-pressed="${k===AP.kind}">${AKL[k]}</button>`).join('')}</div></div>`).join('')+(!AP.book&&G?`<button type="button" class="btn sm ghost" data-apall="1" style="margin-top:6px">نمایش همه‌ی انواع نوبت</button>`:'')}
 /* o.mode (appt1): reception booking mode → its title and kinds; BK1.day (bk1): the day picked in the booking review */
 function openAppt(o){o=o||{};if(BK1.day&&!o.day)o=Object.assign({},o,{day:BK1.day});BK1.day='';
-  const td=tDay();AP=Object.assign({aid:'',plan:'',name:'',phone:'',kind:'surg',day:'',time:'',dur:0,doc:'',note:'',task:'',onl:'',book:0},o);
+  const td=tDay();AP=Object.assign({aid:'',newId:uuid(),plan:'',name:'',phone:'',kind:'surg',day:'',time:'',dur:0,doc:'',note:'',task:'',onl:'',book:0},o);
   if(!AP.dur)AP.dur=aDur(AP.kind);AP.grp=o.grp||(o.kind?apG(o.kind):'')||'all';
   $('apTitle').textContent=AP.aid?'جابه‌جایی / ویرایش نوبت':AP.book?'اخذ نوبت جراحی (بیمار تلفنی)':'نوبت جدید';$('ap_onl').checked=String(AP.onl)==='1';$('apOnlW').hidden=!AGRP.sg.includes(AP.kind);$('apMsg').textContent='';$('apWarn').hidden=true;
   renderApWho();
@@ -43,8 +43,8 @@ function apConflicts(){const w=$('apWarn');if(!AP.day){w.hidden=true;return}cons
 async function apSave(t){const m=$('apMsg');if(AP.free){AP.name=($('ap_name').value||'').trim();AP.phone=($('ap_phone').value||'').trim()}
   const a={plan:AP.plan,name:AP.name,phone:AP.phone,day:AP.day,time:$('ap_time').value,dur:$('ap_dur').value,kind:AP.kind,doc:$('ap_doc').value,note:$('ap_note').value.trim(),by:($('rc_asst')||{}).value||'',onl:AGRP.sg.includes(AP.kind)?($('ap_onl').checked?'1':'0'):''};
   if(!a.name&&a.plan){try{const nm=await askPatientNameForAppointment(a.plan);if(nm)a.name=AP.name=nm}catch(e){m.className='msg err';m.textContent=e.message;return}if(!a.name){m.className='msg err';m.textContent='برای گرفتن نوبت، نام بیمار لازم است؛ نام را در همین پنجره بنویسید.';return}}if(!a.name){m.className='msg err';m.textContent='بیمار را انتخاب کنید.';return}if(!a.day){m.className='msg err';m.textContent='تاریخ را درست وارد کنید.';return}if(!a.time){m.className='msg err';m.textContent='ساعت را انتخاب کنید.';return}
-  t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';if(!t.dataset.sid)t.dataset.sid=uuid();
-  try{await api('apptSave',{appt:a,aid:AP.aid,task:AP.task,sendId:t.dataset.sid});delete t.dataset.sid;rcpDone('apSheet');
+  t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
+  try{/* newId: one per opened form, so pressing again after a lost answer finds its own appointment */await api('apptSave',{appt:a,aid:AP.aid,newId:AP.newId,task:AP.task,sendId:uuid()});rcpDone('apSheet');
     toast(`نوبت ${AKL[a.kind]} ${a.name}: ${wDay(a.day)} ${jDay(a.day)} ساعت ${faD(a.time)}`);CAL.sel=a.day;CAL.start=weekStart(a.day);if(!$('viewCal').hidden)loadCal();pollQ(true);if(PF&&!$('pfSheet').hidden)refreshFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 

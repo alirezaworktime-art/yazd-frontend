@@ -11,7 +11,7 @@ const ffTitle=t=>Object.assign(bigTitle(t),{keep:true});
 function ffStatusLines(j,r,sg){const h=r.h||{},L=[];
   const q=j.queue||'';let st='';
   if(q&&q!=='done'&&QLBL[q])st=QLBL[q][1];else if(j.status==='draft')st='پیش‌نویس';else if(j.status==='queued')st='در صف پزشک';else if(j.status==='confirmed'||j.status==='modified')st='طرح تأیید شده';else st=j.status||'—';
-  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+(PSTN[j.pros.stage]||j.pros.stage);
+  if(sg.finished)st+=' · درمان جراحی تمام شده';if(j.pros&&j.pros.stage)st+=' · پروتز: '+prosStageTxt(j);
   L.push('وضعیت فعلی: '+st);if(h.file)L.push('شماره پرونده: '+faD(h.file));{const a=(j.data||{}).arc;if(a){L.push('ورود از پرونده‌ی کاغذی (بایگانی)'+(a.day?' · اولین مراجعه '+jDay(a.day):''));if(a.other)L.push('درمان‌های دیگر (پرونده‌ی کاغذی): '+a.other);if(a.note)L.push('توضیح بایگانی: '+a.note);(a.visits||[]).forEach(v=>L.push('مراجعه '+jDay(v.day)+': '+[v.svc,v.teeth?'دندان '+v.teeth:'',v.doc,!j.nofin&&v.cost?'هزینه '+fa(v.cost):'',!j.nofin&&v.paid?'پرداخت '+fa(v.paid)+' ('+(FX2M[v.method]||'')+')':'',v.note].filter(Boolean).join(' · ')))}}
   if(j.createdAt)L.push('پذیرش: '+jt(j.createdAt)+(h.asst?' · توسط '+h.asst:''));
   if(j.jalali)L.push('تأیید طرح درمان: '+j.jalali+(j.edits?' · '+fa(j.edits)+' بار ویرایش':''));
@@ -59,7 +59,7 @@ function ffFlow(items){const B=[];let rows=[];const flush=()=>{if(rows.length){B
 /* surgery works: every session (repeats and re-implants are sessions of their own), implant failures, end of surgery, discharge, prescription */
 function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
   (sg.sessions||[]).forEach(ss=>I.push({d:ffKey(ss.at||ss.savedAt),ses:ss}));
-  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(g.note,40)]}));
+  (pr.log||[]).filter(g=>g.k==='fail'||FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jd(g.at),g.k==='fail'?'شکست ایمپلنت':/^ایمپلنت برداشته/.test(g.note)?'برداشتن ایمپلنت':'شکست ایمپلنت (بقیه ادامه می‌دهند)',wrBy2(g.by,g.wrec),'—',ffCut(recFa(g.note),40)]}));
   if(sg.finished&&sg.finishedAt)I.push({d:ffKey(sg.finishedAt),row:[jd(sg.finishedAt),'پایان درمان جراحی','—','—','']});
   if(sg.dis)I.push({d:ffKey(sg.dis.at),row:[jd(sg.dis.at),'ترخیص',wrBy2(sg.dis.by,sg.dis.wrec),sg.dis.care?'آموزش مراقبت':'—',ffCut(sg.dis.note,40)]});
   if(sg.rxAt)I.push({d:ffKey(sg.rxAt),row:[jd(sg.rxAt),'تحویل نسخه و دستورات بعد از جراحی','—','—','']});
@@ -68,7 +68,7 @@ function ffSurgBlocks(j,sg){const I=[],pr=j.pros||{};
    m61a (ادامه درمان: tooth stages, surgeon holds, next step). Implant failures logged on the prosthesis card are in the surgery works. */
 function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)return [];
   const B=[ffBreak(),ffTitle('کارهای پروتز')];
-  if(pr){const L=['مرحله‌ی فعلی: '+(PSTN[pr.stage]||pr.stage||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
+  if(pr){const L=['مرحله‌ی فعلی: '+(prosStageTxt(j)||'—')];if(pr.ready)L.push('زمان تقریبی آنکاوری / قالب‌گیری: '+ffDay(pr.ready));
     if(pr.map&&Object.keys(pr.map).length){const M=pr.map,A=Object.keys(M).filter(k=>M[k]==='a'),P=Object.keys(M).filter(k=>M[k]==='p');L.push('پایه‌ها: '+(toothTxt(A)||'—')+(P.length?' · پونتیک: '+toothTxt(P):'')+(pr.mapBy?' · ثبت '+pr.mapBy:''))}
     B.push(textBlock('',L))}
   /* m61a */
@@ -78,12 +78,12 @@ function ffProsBlocks(j){const pr=j.pros,labs=j.labs||[];if(!pr&&!labs.length)re
   (p.holds||[]).forEach(h=>L.push('معاینه‌ی جراح '+jd(h.end)+' ('+(h.decBy||'')+'): '+({ok:'مشکلی ندارد',stop:'توقف تا کاشت دوباره',pon:'پونتیک',wo:'بدون دندان'}[h.dec]||h.dec)+' — '+toothTxt(h.teeth||[])));
   if(p.nxt)L.push('مرحله‌ی بعد: '+(M61N[p.nxt.st]||p.nxt.st)+' — '+jd(p.nxt.day+'T12:00:00Z'));
   if(L.length)B.push(textBlock('ادامه درمان',L))}catch(e){}
-  const I=[];((pr||{}).log||[]).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(g.note,40)]}));
+  const I=[];prosLogOf(j).filter(g=>g.k!=='fail'&&!FF_FAILN.test(String(g.note||''))).forEach(g=>I.push({d:ffKey(g.at),row:[jt(g.at),(PSTN[g.k]||g.k)+(g.rep?' (تکرار)':''),wrBy2(g.by,g.wrec),'ثبت شد',ffCut(recFa(g.note),40)]}));
   labs.forEach(l=>{const d=l.data||{};I.push({d:ffKey(l.created),row:[jd(l.created),'سفارش لابراتوار: '+(d.for&&LFOR[d.for]?LFOR[d.for]:[d.type,d.mat].filter(Boolean).join(' ')||'—'),wrBy2('',l.wrec),LST[l.st]||l.st||'—',ffCut([l.due?'سررسید '+ffDay(l.due):'',d.sys,d.shade&&'رنگ '+d.shade,d.note].filter(Boolean).join(' · '),40)]})});
   if(I.length){B.push(Object.assign(textBlock('مراحل و سفارش‌های لابراتوار',[]),{keep:true}));ffFlow(I).forEach(b=>B.push(b))}
   /* m58a */
-  try{const lg=((j.pros||{}).log||[]).filter(g=>String(g.note||'').replace(/\s+/g,' ').trim().length>40);
-  if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>jt(g.at)+' · '+(PSTN[g.k]||g.k)+': '+String(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
+  try{const lg=prosLogOf(j).filter(g=>recFa(g.note).replace(/\s+/g,' ').trim().length>40);
+  if(lg.length)B.push(textBlock('توضیح کامل مراحل',lg.map(g=>jt(g.at)+' · '+(PSTN[g.k]||g.k)+': '+recFa(g.note).replace(/\s+/g,' ').trim())))}catch(e){}
   return B}
 /* every appointment (done, no-show, cancelled, future) and every follow-up not made into an appointment, in date order */
 function ffTimeBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filter(Boolean));

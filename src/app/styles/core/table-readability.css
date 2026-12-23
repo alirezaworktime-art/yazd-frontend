@@ -5,6 +5,7 @@
 .i3b,.i3b small{font-size:.75rem}.i3b{width:84px}small{font-size:max(.75rem,.86em)}
 @media (max-width:520px){.jlabel{font-size:.72rem}}
 .fnadv{display:flex;flex-direction:column;gap:2px}.fnadv summary{list-style:none}.fnadv summary::before{content:'▾ ';opacity:.7}.fnadv[open] summary::before{content:'▴ '}
+@media(min-width:900.02px){.fnadv .fnb{display:block;width:100%}.fnadv .fnb+.fnb{margin-top:2px}}
 @media(max-width:900px){.fnadv{flex-direction:row;flex-wrap:wrap;gap:4px;width:100%}.fnadv summary{width:100%}}
 /* appt1: booking modes, booked-appointments tile */
 .bkbig{min-height:48px;padding:10px 22px;font-size:1.05rem;font-weight:700}

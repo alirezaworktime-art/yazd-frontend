@@ -26,16 +26,17 @@ function markSurgeryOrProsthesisOnlyForm() { if (!F || !F.h) return; pl11MarkAll
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; markSurgeryOrProsthesisOnlyForm() }, true);});
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
-function selectPaymentPartBase(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
-  if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
-  else if (k === 'p') { PC.cashS = 0; PC.cashP = o.cashP; PC.cash = o.cashP; PC.rcash = Math.max(0, o.cashP - pP) }
-  else { PC.cashS = o.cashS; PC.cashP = o.cashP; PC.cash = o.cash; PC.rcash = Math.max(0, o.cash - pS - pP) }
-  { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') PC.rcash = Math.min(Math.max(0, o.cashS - pS), cap) + (k === 'b' ? Math.max(0, o.cashP - pP) : 0) } /* td3 #12 */
+function selectPaymentPartBase(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}, bS = bouncedChequeOwed('s'), bP = bouncedChequeOwed('p'); PC.part = k;
+  if (k === 's') { PC.cashS = o.cashS + bS; PC.cashP = 0; PC.cash = PC.cashS; PC.rcash = partCashLeft('s') }
+  else if (k === 'p') { PC.cashS = 0; PC.cashP = o.cashP + bP; PC.cash = PC.cashP; PC.rcash = partCashLeft('p') }
+  else { const lS = partCashLeft('s'), lP = partCashLeft('p'), b = (PC._j || {}).bal; PC.cashS = lS; PC.cashP = lP; /* what is left of each part: «ثبت» books the surgery part's rest first, then the prosthesis part */
+    PC.cash = o.cash + bS + bP; PC.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
+  { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') PC.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) } /* td3 #12 */
   PC.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
   const ci = $('pc_cash'); if (ci && !PC.dep) ci.value = PC.rcash ? fa(PC.rcash) : '۰'; try { pcRender() } catch (e) { }
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !PC.chq.length || !!PC.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !PC.chq.length || !!PC.dep;
-  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${fa(PC.rcash)}</b> تومان${PC.chq.length ? ` · ${fa(PC.chq.length)} چک به مبلغ ${fa(PC.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${Object.keys(cq).length ? ' · چک‌های ' + Object.keys(cq).map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}` }
+  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const lv = Object.keys(cq).filter(p => PC.reg && PC.reg[p].n), bn = Math.min(PC.rcash, (k !== 'p' ? bS : 0) + (k !== 's' ? bP : 0)), n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${fa(PC.rcash)}</b> تومان${PC.chq.length ? ` · ${fa(PC.chq.length)} چک به مبلغ ${fa(PC.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${lv.length ? ' · چک‌های ' + lv.map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}${bn ? ` · ${fa(bn)} تومان آن بابت چک برگشتی` : ''}` }
 /* selectPaymentPart layer 1 (was app/scripts/finance/reception-money-requests.js) */
 function selectPaymentPartWithLayout() { const r = selectPaymentPartBase.apply(this, arguments); try { rcmLayout() } catch (e) { } return r }
 /* selectPaymentPart layer 2 (was app/scripts/finance/remaining-surgery-part-display.js) */

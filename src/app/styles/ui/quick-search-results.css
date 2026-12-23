@@ -17,7 +17,7 @@
   .appbar .brand{flex:1;min-width:0;gap:8px}
   .appbar .brand .mark{width:34px;height:34px;flex:none}
   .appbar .brand h1{font-size:1rem;line-height:1.3}
-  .appbar .brand small{max-width:calc(52vw / var(--zm,1))}
+  .appbar .brand>div{min-width:0}.appbar .brand small{max-width:min(100%,calc(52vw / var(--zm,1)))}
   nav.tabs#nav{order:0;width:auto;display:flex!important;flex:none;gap:2px;padding:2px}
   #nav #themeBtn,#nav #tabOut{min-width:44px;min-height:44px;padding:4px 6px;flex-direction:column}
   #nav #themeBtn span,#nav #tabOut span{font-size:.62rem;line-height:1.1}

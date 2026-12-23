@@ -53,7 +53,8 @@ function pfPays__0(j,r){const N=payNums(j),P=(j.pays||[]).filter(p=>p.st!=='del'
 function pfPays(j, r) { let h = pfPays__0.apply(this, arguments); try { if (!(ROLE === 'consultant' || ROLE === 'accountant' || ROLE === 'staff' || ROLE === 'manager')) return h;
     h = h.replace(/(<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="([^"]+)">[^<]*<\/button>)/g, (m, b, id) => b + `<button class="btn sm ghost cl15u" type="button" data-cl15u="${id}" aria-pressed="false">ثبت‌نشده</button>`);
     setTimeout(() => loadPatientChequeAlarm(), 0) } catch (e) { } return h }
-let IC={open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part:'s'};
+const icBlank=part=>({open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part});
+let IC=icBlank('s');
 function jmAdd(iso,n){const p=jParts(iso);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}const key=(a,b,c)=>a*600+b*40+c;let d=dAdd(iso,Math.round(n*30.44));
   for(let i=0;i<40;i++){const q=jParts(d);if(q[0]===y&&q[1]===m&&(q[2]===p[2]||(q[2]<p[2]&&jParts(dAdd(d,1))[1]!==m)))return d;d=dAdd(d,key(q[0],q[1],q[2])<key(y,m,p[2])?1:-1)}return d}
 function icPlan(){const tot=num(IC.total),pre=num(IC.pre),n=Math.max(1,Math.min(36,parseInt(toEn(IC.n),10)||1)),rest=tot-pre,first=parseJ(IC.first||'');if(!tot||rest<=0||!first)return {rows:[],rest,n};
@@ -75,9 +76,9 @@ function icRead(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','
 function icRefresh(){icRead();const P=icPlan();$('icPrev').innerHTML=icPrev(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${fa(P.rows.length||0)} چک`}
 /* icGo: id1 version (replaced the base): every cheque needs a number and the bank is required; a cheque counts as recorded only when the server wrote it */
 async function icGo(t) { icRead(); const P = icPlan(), m = $('icMsg'); if (!P.rows.length) return; const miss = P.rows.map((r, i) => (IC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; return } if (!String(IC.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return }
-  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, IC.nos), N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(fa).join('، ')} از قبل در پرونده بود` : '';
-  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[i] || '', bank: IC.bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
-    toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); IC = { open: false, total: '', pre: '', n: '6', gap: 1, first: '', bank: '', part: IC.part }; refreshFile(); pollQ(true) }
+  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, IC.nos), { id } = PF, { part, bank } = IC /* another file may be opened while the cheques are sent */, N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(fa).join('، ')} از قبل در پرونده بود` : '';
+  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(i + 1)} از ${fa(N)}…`; const q = await api('payAdd', { id, pay: { kind: 'chq', part, amount: r.amount, due: r.due, no: nos[i] || '', bank: bank || '', note: `قسط ${fa(i + 1)} از ${fa(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
+    toast(old.length ? (ok ? `${fa(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${fa(ok)} چک ثبت شد.`, !!old.length); if (PF && PF.id === id) IC = icBlank(part); refreshFile(); pollQ(true) }
   catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${fa(ok)} چک ثبت شد؛ ` : '') + (old.length ? was() + '؛ ' : '') + `چک ${fa(i + 1)}${i + 1 < N ? ' تا ' + fa(N) : ''} ثبت نشد: ` + e.message; t.disabled = false; if (ok) refreshFile() } }
 document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);icRefresh()});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('instc'))IC.open=e.target.open},true);
@@ -98,7 +99,7 @@ function cpHints(){const a=parseInt(toEn($('cp_amt').value).replace(/[^\d]/g,'')
   document.querySelectorAll('[data-cpu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cpu===u))}
 function printHTML(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(html);d.close();
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){alertMsg('چاپ در این دستگاه پشتیبانی نمی‌شود؛ از کامپیوتر چاپ کنید.')}setTimeout(()=>f.remove(),60000)},400)}
-function printChqReceipt(){if(!PF||!PF.j)return;const r=fromDoc(PF.id,PF.j.data||{}),h=r.h||{},C=(PF.j.pays||[]).filter(p=>p.kind==='chq').sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tot=C.reduce((x,p)=>x+(Number(p.amount)||0),0);
+function printChqReceipt(){if(!PF||!PF.j)return;const r=fromDoc(PF.id,PF.j.data||{}),h=r.h||{},C=(PF.j.pays||[]).filter(p=>p.kind==='chq'&&p.st!=='del').sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tot=C.reduce((x,p)=>x+(Number(p.amount)||0),0);
   if(!C.length){alertMsg('چکی برای این بیمار ثبت نشده.');return}const E=x=>esc(String(x??''));
   printHTML(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید چک‌ها</title><style>@page{size:A5;margin:12mm}body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:10.5pt;color:#000}h1{font-size:14pt;margin:0 0 2mm;text-align:center}.sub{text-align:center;margin:0 0 6mm;color:#333}table{width:100%;border-collapse:collapse;margin:4mm 0}th,td{border:1px solid #555;padding:2mm;text-align:center}th{background:#eee}.tot{font-weight:700}.sig{display:flex;justify-content:space-between;margin-top:16mm}.sig div{width:45%;border-top:1px solid #000;padding-top:2mm;text-align:center}</style></head><body>
 <h1>${E(SET.clinic||'کلینیک')}</h1><p class="sub">رسید دریافت چک — تاریخ ${E(faD(toEn(jDay(tDay()))))}</p>

@@ -8,6 +8,8 @@
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.88rem}
 .kv span:nth-child(odd){color:var(--muted)}
 .kv span:nth-child(even){min-width:0;overflow-wrap:anywhere}
+/* finance page: an amount is never broken inside the number; the label beside it wraps instead */
+#viewM1 .kv{grid-template-columns:auto minmax(min-content,1fr)}#viewM1 .kv span:nth-child(even){min-width:auto;overflow-wrap:break-word}
 .preview{display:flex;flex-direction:column;gap:8px}
 .preview img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
 .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem}

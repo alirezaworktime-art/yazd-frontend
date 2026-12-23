@@ -12,7 +12,8 @@ function tabs(){const v=document.getElementById('viewLab'),list=document.getElem
   const h=g.items.filter(i=>i[0]!=='o/new').map(i=>`<button type="button" class="m39tab" data-l5sec="${esc(i[0])}" aria-current="${i[0]===sec}">${esc((L5T[i[0]]||i[1]))}</button>`).join('');
   if(!el){el=document.createElement('div');el.id='m39tabs';el.className='m39tabs';el.setAttribute('role','navigation');el.setAttribute('aria-label',g.g||'بخش‌ها')}
   if(el._h!==h){el.innerHTML=h;el._h=h}
-  if(el.nextElementSibling!==list||el.parentElement!==list.parentElement)list.parentElement.insertBefore(el,list);
+  const bar=document.getElementById('m39bar'),nx=bar&&bar.nextElementSibling===list?bar:list; /* above the کارت / جدول bar: with both «right before the list» each run moved the row again and its scroll was lost */
+  if(el.nextElementSibling!==nx||el.parentElement!==list.parentElement)list.parentElement.insertBefore(el,nx);
   const cur=el.querySelector('[aria-current="true"]');if(cur&&el._s!==sec){el._s=sec;try{cur.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}}
 function cards(){const list=document.getElementById('lbList');if(!list)return;const sec=(typeof L5!=='undefined'&&L5&&L5.sec)||'bench';if(sec==='bench')return;
   const T=[...list.querySelectorAll('table.tbl')];let any=false;
