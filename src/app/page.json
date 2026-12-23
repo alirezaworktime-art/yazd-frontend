@@ -1805,6 +1805,12 @@
    "raw": "</script>\n<script>"
   },
   {
+   "file": "app/scripts/pdf/clinic-contact-lines.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
    "file": "app/scripts/pdf/anesthesia-instructions.js"
   },
   {

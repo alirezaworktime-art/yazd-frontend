@@ -41,7 +41,7 @@ async function buildPDF(r,meta){
   const pages=[];let pg,y;const bottom=PDF_PAGE_HEIGHT-PDF_PAGE_MARGIN-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PDF_PAGE_WIDTH;cv.height=PDF_PAGE_HEIGHT;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PDF_PAGE_WIDTH,PDF_PAGE_HEIGHT);pg={cv,cx};pages.push(pg);y=PDF_PAGE_MARGIN;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
-  start(true);{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
+  start(true);{const cb=clinicContactBlock();if(cb){cb.draw(pg.cx,y);y+=cb.h}}{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
   /* a block that does not fit goes to the next page; a long text (cut) fills this page and goes on on the next; a title (keep) goes with the start of what follows */
   const put=b=>{if(y+b.h>bottom){const p=b.cut&&b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);start(false);put(p[1]);return}start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}
       const q=y+b.h>bottom&&b.cut&&b.cut(bottom-y);if(q){q[0].draw(pg.cx,y);start(false);put(q[1]);return}}b.draw(pg.cx,y);y+=b.h};

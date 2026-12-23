@@ -7,9 +7,9 @@
 const patientTabsState = { think: false, sms: null, tabs: [] };
 async function loadKoreanSmsNumber(force) { if (patientTabsState.sms !== null && !force) return patientTabsState.sms; try { const j = await api('m57Sms', { op: 'get' }, { prio: 'bg', timeout: 10000 }); patientTabsState.sms = String(j.v || '') } catch (e) { if (patientTabsState.sms === null) patientTabsState.sms = '' } return patientTabsState.sms }
 function countPlanImplantUnits(R) { try { return UNCOVER_CHARGED_SECTIONS.reduce((a, k) => a + (R && R.s && R.s[k] && PLAN_SECTION_BY_ID[k] ? getSectionQuantity(R.s[k], PLAN_SECTION_BY_ID[k]) : 0), 0) } catch (e) { return 0 } }
-function buildKoreanSmsBlock(R, no) { const nm = String((R && R.h && R.h.name) || '').trim(), n = countPlanImplantUnits(R);
+function buildKoreanSmsBlock(R, set) { const no = set || clinicPhone('support') /* pdf/clinic-contact-lines.js */, nm = String((R && R.h && R.h.name) || '').trim(), n = countPlanImplantUnits(R);
   const txt = `${nm} مایل به درمان ${n ? formatNumber(n) + ' واحد ایمپلنت ' : ''}در یزد می‌باشم.`;
-  return textBlock('برای شروع درمان', [no ? `هر وقت تصمیم به انجام درمان گرفتید، متن زیر را به شماره‌ی ${toPersianDigits(no)} پیامک کنید:` : 'هر وقت تصمیم به انجام درمان گرفتید، متن زیر را برای کلینیک پیامک کنید:', '«' + txt + '»']) }
+  return textBlock('برای شروع درمان', [no ? `در صورت تمایل به درمان متن زیر را به شماره ${toPersianDigits(no)} پیامک بفرمایید:` : 'در صورت تمایل به درمان متن زیر را برای کلینیک پیامک بفرمایید:', '«' + txt + '»']) }
 var koreanSmsReady = 1;
 /* settings: the number (manager) */
 function mountKoreanSmsSetting() { const p = $('set_phone'); if (!p || $('m57sms')) return; const l = p.closest('label'); (l || p).insertAdjacentHTML('afterend', '<label class="f">شماره‌ی پیامک برای اعلام آمادگی درمان (در PDF بیمارِ «می‌خواهد فکر کند»)<input id="m57sms" inputmode="numeric" class="ltr" placeholder="09xxxxxxxxx" maxlength="15"></label>') }

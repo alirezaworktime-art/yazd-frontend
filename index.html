@@ -4106,7 +4106,7 @@ async function buildPDF(r,meta){
   const pages=[];let pg,y;const bottom=PDF_PAGE_HEIGHT-PDF_PAGE_MARGIN-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PDF_PAGE_WIDTH;cv.height=PDF_PAGE_HEIGHT;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PDF_PAGE_WIDTH,PDF_PAGE_HEIGHT);pg={cv,cx};pages.push(pg);y=PDF_PAGE_MARGIN;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
-  start(true);{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
+  start(true);{const cb=clinicContactBlock();if(cb){cb.draw(pg.cx,y);y+=cb.h}}{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
   /* a block that does not fit goes to the next page; a long text (cut) fills this page and goes on on the next; a title (keep) goes with the start of what follows */
   const put=b=>{if(y+b.h>bottom){const p=b.cut&&b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);start(false);put(p[1]);return}start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}
       const q=y+b.h>bottom&&b.cut&&b.cut(bottom-y);if(q){q[0].draw(pg.cx,y);start(false);put(q[1]);return}}b.draw(pg.cx,y);y+=b.h};
@@ -16176,9 +16176,9 @@ document.addEventListener('input', e => { const i = e.target; if (!i || !i.datas
 const patientTabsState = { think: false, sms: null, tabs: [] };
 async function loadKoreanSmsNumber(force) { if (patientTabsState.sms !== null && !force) return patientTabsState.sms; try { const j = await api('m57Sms', { op: 'get' }, { prio: 'bg', timeout: 10000 }); patientTabsState.sms = String(j.v || '') } catch (e) { if (patientTabsState.sms === null) patientTabsState.sms = '' } return patientTabsState.sms }
 function countPlanImplantUnits(R) { try { return UNCOVER_CHARGED_SECTIONS.reduce((a, k) => a + (R && R.s && R.s[k] && PLAN_SECTION_BY_ID[k] ? getSectionQuantity(R.s[k], PLAN_SECTION_BY_ID[k]) : 0), 0) } catch (e) { return 0 } }
-function buildKoreanSmsBlock(R, no) { const nm = String((R && R.h && R.h.name) || '').trim(), n = countPlanImplantUnits(R);
+function buildKoreanSmsBlock(R, set) { const no = set || clinicPhone('support') /* pdf/clinic-contact-lines.js */, nm = String((R && R.h && R.h.name) || '').trim(), n = countPlanImplantUnits(R);
   const txt = `${nm} مایل به درمان ${n ? formatNumber(n) + ' واحد ایمپلنت ' : ''}در یزد می‌باشم.`;
-  return textBlock('برای شروع درمان', [no ? `هر وقت تصمیم به انجام درمان گرفتید، متن زیر را به شماره‌ی ${toPersianDigits(no)} پیامک کنید:` : 'هر وقت تصمیم به انجام درمان گرفتید، متن زیر را برای کلینیک پیامک کنید:', '«' + txt + '»']) }
+  return textBlock('برای شروع درمان', [no ? `در صورت تمایل به درمان متن زیر را به شماره ${toPersianDigits(no)} پیامک بفرمایید:` : 'در صورت تمایل به درمان متن زیر را برای کلینیک پیامک بفرمایید:', '«' + txt + '»']) }
 var koreanSmsReady = 1;
 /* settings: the number (manager) */
 function mountKoreanSmsSetting() { const p = $('set_phone'); if (!p || $('m57sms')) return; const l = p.closest('label'); (l || p).insertAdjacentHTML('afterend', '<label class="f">شماره‌ی پیامک برای اعلام آمادگی درمان (در PDF بیمارِ «می‌خواهد فکر کند»)<input id="m57sms" inputmode="numeric" class="ltr" placeholder="09xxxxxxxxx" maxlength="15"></label>') }
@@ -16937,6 +16937,24 @@ function receptionCallNoteLines() {
   return [`سلام و عرض ادب، واحد پذیرش از طریق شماره‌ی ${receptionCallPhone('r')} جهت اخذ نوبت ایمپلنت با شما تماس خواهند گرفت؛ لطفاً پاسخگو باشید. چنانچه تا سه هفته‌ی آینده با شما تماس گرفته نشد، به پشتیبانی خود به شماره‌ی ${receptionCallPhone('s')} اطلاع دهید.`,
     'زمان پاسخگویی: هر روز به‌جز روزهای تعطیل، از ساعت ۷:۳۰ صبح الی ۱۵.']
 }
+</script>
+<script>/* ---------- the clinic's phones at the top of the treatment-plan sheet (owner, 2026-12-23) ----------
+   «شماره پشتیبانی» (mobile / landline with its extension) and «انتقادات و پیشنهادات», under the header of the first page of the plan PDF.
+   The support mobile is also the number a patient who wants the treatment texts (consultant/undecided-plan-sms.js), unless the manager set another in
+   settings. The numbers are build-time values (tools/assets.mjs PHONES, from the private secrets file); one that is not set is left out. */
+const CLINIC_TEL = { support: '09120000004', complaints: '09120000001', landline: '09120000006', extension: '2' };
+function clinicPhone(k) { const v = String(CLINIC_TEL[k] || ''); return !v || /^0912000000\d$/.test(v) ? '' : v }
+/* digits with a separator are kept left to right inside the Persian line (else the two parts of a landline are drawn back to front) */
+const phoneText = v => '\u2066' + toPersianDigits(v) + '\u2069';
+function clinicContactLines() {
+  const m = clinicPhone('support'), l = clinicPhone('landline'), c = clinicPhone('complaints'), L = [];
+  const s = [m && phoneText(m), l && phoneText(l) + ' داخلی ' + toPersianDigits(CLINIC_TEL.extension)].filter(Boolean).join(' / ');
+  if (s) L.push(['شماره پشتیبانی:', s]); if (c) L.push(['انتقادات و پیشنهادات:', phoneText(c)]);
+  return L }
+/* one row: support on the right half, complaints on the left half of the sheet */
+function clinicContactBlock() { const L = clinicContactLines(); if (!L.length) return null;
+  return { h: 56, draw(cx, top) { drawPdfBox(cx, PDF_COLUMNS.L, top, PDF_COLUMNS.R - PDF_COLUMNS.L, 44, PDF_FAINT_COLOR, PDF_RULE_COLOR, 1.2); const w = (PDF_COLUMNS.R - PDF_COLUMNS.L) * 0.56;
+    L.forEach(([k, v], i) => { const x = PDF_COLUMNS.R - 14 - i * w; drawPdfText(cx, k, x, top + 23, { s: 17, c: '#555' }); drawPdfText(cx, v, x - measurePdfTextWidth(cx, k, { s: 17 }) - 10, top + 23, { s: 20, w: 800 }) }) } } }
 </script>
 <script>/* ---------- Anesthesia instructions for the patient (owner, 2026-12-21) ----------
    Printed on its own page of the plan PDF when the plan has «بیهوشی عمومی» or «سدیشن» ticked (or the old anesthesia time).

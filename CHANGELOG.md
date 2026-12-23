@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 — 2026-12-24 — treatment-plan sheet
+
+- The clinic's support and complaints numbers are printed under the header of the plan sheet, and the text for starting the treatment is new. The numbers come from the private file of each server.
+
 ## 2.2.0 — 2026-12-23 — one definition each, readable names, one subject per file (no behaviour change)
 
 - No patch layers left: every function and table of the server and of the page is defined once, in the file of its subject (page: the last 338 re-definitions and the late edits of shared tables merged; nothing left "on purpose"). `tools/redef.mjs <repo> --max 0` checks it.
