@@ -5973,6 +5973,10 @@ function confirmSurgeryDiffBeforeSave(){return new Promise(async res=>{try{
   const d=sg?Number(sg.diff)||0:0;if(!d){delete planForm._sgd;return res(true)}
   const s=createSheet('fx6SgSheet','<h3>اختلاف هزینه‌ی جراحی قبلی</h3><p>هزینه‌ی جراحیِ انجام‌شده‌ی این بیمار <b>'+formatNumber(Math.abs(d))+' تومان '+(d>0?'بیشتر':'کمتر')+'</b> از طرح قبلی بود'+(Number(sg.settledDiff)?' و تسویه شده است':'')+'.</p><p class="note">اگر طرح تازه همان کارهای انجام‌شده را دارد، اختلاف را صفر کنید تا دو بار حساب نشود. اگر طرح تازه فقط کارهای دیگر را دارد، اختلاف بماند.</p><div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fx6SgKeep" style="flex:1 1 200px">اختلاف بماند (جدا از طرح تازه)</button><button class="btn ghost" type="button" id="fx6SgZero" style="flex:1 1 200px">اختلاف صفر شود (در طرح تازه آمده)</button><button class="btn ghost" type="button" id="fx6SgNo">انصراف</button></div>');
   const done=v=>{s.hidden=true;if(v)planForm._sgd=v;res(!!v)};$('fx6SgKeep').onclick=()=>done('keep');$('fx6SgZero').onclick=()=>done('zero');$('fx6SgNo').onclick=()=>done('');s.hidden=false;setTimeout(()=>{try{$('fx6SgKeep').focus()}catch(e){}},60)}catch(e){res(true)}})}
+/* M3: the surgery-difference settlement asks the card-to-card destination too (its render is in renderSettlementFields, its check in collectSettlementPayments) */
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.stacct!==undefined&&settlementState){settlementState.acct=pickChoiceChip(t,'stacct');const m=$('sdMsg');if(m&&/حساب مقصد/.test(m.textContent))m.textContent='';return}
+  if(d.stpos!==undefined)setTimeout(()=>{if(settlementState)toggleTransferAccountBox('stacct',settlementState.pos==='xfer')},0)},true);
 /* Iranian national ID checksum (warning only) */
 function isNationalIdComplete(v){const d=toEnglishDigits(v||'').replace(/\D/g,'');return d.length===10}
 
@@ -8015,6 +8019,8 @@ const discAmt=(r,T)=>discOn(r)?roundToMillion(T*discPct(r)/100):0;
 const cashDiscBase=(r,S)=>{let h=0;try{if(!(typeof guideDiscountSwitch!=='undefined'&&guideDiscountSwitch.off))h=planHealingInTotal(r)}catch(e){}return Math.max(0,(Number(S)||0)-h)};
 const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
 /* cheques and cash that follow from the plan's payment terms (same split as the patient-file cheque sheet) */
+/* M6: a remainder with an empty cheque count is one cheque everywhere (text, schedule, suggestions) */
+const fillBlankChequeCounts=r=>{try{const p=(r&&r.pay)||null;if(!p)return r;const z=v=>v===undefined||v===null||String(v).trim()===''||parseNumber(v)===0;if(!z(p.n1)&&!z(p.n3))return r;return Object.assign({},r,{pay:Object.assign({},p,{n1:z(p.n1)?'1':p.n1,n3:z(p.n3)?'1':p.n3})})}catch(e){return r}};
 /* calcCashAndCheques: fin2 base + fix7d M6 (a blank cheque count is one cheque: fillBlankChequeCounts) + pl10 (option 3, whole plan) + o3s (option 3: pct% of the
    surgery part in cash before surgery, no cheques), in that order. */
 function calcCashAndCheques(r0){const r=fillBlankChequeCounts(r0),pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
@@ -10972,6 +10978,9 @@ function creditorsListHtml(j){const L=j.cred||[];if(currentRole==='staff')return
   <div class="list">${L.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">${d.q==='lost'?'انصراف · ':''}هزینه ${formatToman(d.total)} · پرداخت ${formatToman(d.paid)}${d.rfOpen?' · استرداد باز '+formatToman(d.rfOpen):''}${d.phone?' · '+esc(toPersianDigits(d.phone)):''}</div></div><div class="acts"><b>${formatToman(d.credit)}</b>${['consultant','accountant'].includes(currentRole)?`<button class="btn sm" type="button" data-fx4rf="${esc(d.id)}" data-fx4max="${d.credit}" data-fx4n="${esc(d.name)}">ثبت استرداد</button>`:''}<button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بستانکاری نیست.</div>'}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx4allow],[data-fx4rf],[data-fx4rfc]');if(!t)return;e.preventDefault();
   if(t.dataset.fx4allow!==undefined)allowUnpaidStep(t);else if(t.dataset.fx4rf)openRefundSheet(t);else cancelRefund(t)});
+/* W2: deleting / bouncing a payment that a refund relies on asks first */
+async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
+  if(!(await confirmDialog(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
 /* ---------- fx5: «جراحی انجام نشد» ---------- */
 /* cancelTodaySurgery: fx5 base replaced by fix7b (arc6) */
 /* fix7b: «امروز جراحی نشد» — the patient goes back where he came from (booking / continue surgery / operated) */
@@ -12401,8 +12410,6 @@ async function confirmProsthesisStepResult(action,payload,opt,next){
   try{return await next(action,payload,opt)}catch(e){const m=/^F7NOLAB\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     if(!(await confirmDeliveryWithoutLabOrder(m[1])))throw new Error('تحویل ثبت نشد.');return await next(action,Object.assign({},payload||{},{noLabAck:1}),opt)}}
 /* ---------- fix7d: money (rv4 M3 settle card-to-card, M6 blank cheque count, M7 amount input, W2 refund warning) ---------- */
-/* M6: a remainder with an empty cheque count is one cheque everywhere (text, schedule, suggestions) */
-const fillBlankChequeCounts=r=>{try{const p=(r&&r.pay)||null;if(!p)return r;const z=v=>v===undefined||v===null||String(v).trim()===''||parseNumber(v)===0;if(!z(p.n1)&&!z(p.n3))return r;return Object.assign({},r,{pay:Object.assign({},p,{n1:z(p.n1)?'1':p.n1,n3:z(p.n3)?'1':p.n3})})}catch(e){return r}};
 /* (buildPaymentTermsText gets fillBlankChequeCounts — merged into prosthesis/calc.js) */
 /* (calcCashAndCheques gets fillBlankChequeCounts too — merged into fin2.js) */
 /* M7: money inputs take digits only (Persian digits and thousand separators are fine) */
@@ -12416,13 +12423,6 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   /* «نتیجه‌ی مشاوره» / «ثبت نهایی» is outside the card of the payment terms: its boxes in use are checked there (2.5% was read as 25%) */
   const cf=t.id==='confirmBtn',c=cf?$('payCard'):t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(AMOUNT_INPUT_SELECTOR)].find(i=>!i.disabled&&(!cf||i.offsetParent||(i.id==='p_disc'&&c.offsetParent&&discOn(planForm))/* out of sight in instalments, but in use when the surgery part is all cash */)&&isInvalidAmountInput(i));if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();markInvalidAmountInput(bad,true);try{bad.focus({preventScroll:false})}catch(x){}const m=c.querySelector('#uxAskM');if(m){m.className='msg err';m.textContent=INVALID_AMOUNT_MESSAGE}else toast(bad.offsetParent?INVALID_AMOUNT_MESSAGE:'درصد تخفیف نقدی اعشاری یا نادرست است؛ «نقد کامل» را بزنید و آن را با رقم صحیح بنویسید.',true)},true);
-/* M3: the surgery-difference settlement asks the card-to-card destination too (its render is in renderSettlementFields, its check in collectSettlementPayments) */
-window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.stacct!==undefined&&settlementState){settlementState.acct=pickChoiceChip(t,'stacct');const m=$('sdMsg');if(m&&/حساب مقصد/.test(m.textContent))m.textContent='';return}
-  if(d.stpos!==undefined)setTimeout(()=>{if(settlementState)toggleTransferAccountBox('stacct',settlementState.pos==='xfer')},0)},true);
-/* W2: deleting / bouncing a payment that a refund relies on asks first */
-async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
-  if(!(await confirmDialog(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
 
 /* M7: the payments-tab amount check now lives in addPayment itself (appointments/events.js) */
 /* ---------- ux6: (owner, 2026-11-04): duplicate / unused options removed ---------- */

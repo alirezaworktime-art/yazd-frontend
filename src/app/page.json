@@ -1109,7 +1109,7 @@
    "file": "app/scripts/consultant/price-quote.js"
   },
   {
-   "file": "app/scripts/pdf/photo-capture-compare.js"
+   "file": "app/scripts/core/photo-capture-compare.js"
   },
   {
    "file": "app/scripts/finance/patient-refunds.js"
@@ -1223,7 +1223,7 @@
    "file": "app/scripts/prosthesis/prosthesis-lab-order-purposes.js"
   },
   {
-   "file": "app/scripts/finance/settlement-input-checks.js"
+   "file": "app/scripts/finance/money-amount-checks.js"
   },
   {
    "file": "app/scripts/finance/receive-payment-menu.js"
@@ -1412,7 +1412,7 @@
    "file": "app/scripts/plan/stage-notes.js"
   },
   {
-   "file": "app/scripts/pdf/patient-image-tags.js"
+   "file": "app/scripts/core/patient-image-tags.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1436,7 +1436,13 @@
    "file": "app/scripts/core/patient-radiograph-groups.js"
   },
   {
+   "file": "app/scripts/plan/implant-only-plan-form.js"
+  },
+  {
    "file": "app/scripts/plan/plan-form-defaults.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-uncovering-charge.js"
   },
   {
    "file": "app/scripts/consultant/alternative-plans.js"

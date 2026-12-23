@@ -10,6 +10,8 @@ const discAmt=(r,T)=>discOn(r)?roundToMillion(T*discPct(r)/100):0;
 const cashDiscBase=(r,S)=>{let h=0;try{if(!(typeof guideDiscountSwitch!=='undefined'&&guideDiscountSwitch.off))h=planHealingInTotal(r)}catch(e){}return Math.max(0,(Number(S)||0)-h)};
 const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
 /* cheques and cash that follow from the plan's payment terms (same split as the patient-file cheque sheet) */
+/* M6: a remainder with an empty cheque count is one cheque everywhere (text, schedule, suggestions) */
+const fillBlankChequeCounts=r=>{try{const p=(r&&r.pay)||null;if(!p)return r;const z=v=>v===undefined||v===null||String(v).trim()===''||parseNumber(v)===0;if(!z(p.n1)&&!z(p.n3))return r;return Object.assign({},r,{pay:Object.assign({},p,{n1:z(p.n1)?'1':p.n1,n3:z(p.n3)?'1':p.n3})})}catch(e){return r}};
 /* calcCashAndCheques: fin2 base + fix7d M6 (a blank cheque count is one cheque: fillBlankChequeCounts) + pl10 (option 3, whole plan) + o3s (option 3: pct% of the
    surgery part in cash before surgery, no cheques), in that order. */
 function calcCashAndCheques(r0){const r=fillBlankChequeCounts(r0),pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
