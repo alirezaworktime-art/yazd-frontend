@@ -15,7 +15,7 @@ const m61Gone=pr=>{const g=new Set();((pr&&pr.fails)||[]).filter(f=>f&&f.cont&&!
 const m61TsOf=(pr,k)=>{const P=m61Path(pr),v=pr.ts&&pr.ts[k],si=P.indexOf(pr.stage);return !P.includes(v)||(si>=0&&P.indexOf(v)<si)?pr.stage:v};
 function prosthesisCardState(id,name,j){const pr=j.pros||{},imp=Object.keys(implantsOf(j)).filter(isTooth),gone=m61Gone(pr),live=imp.filter(k=>!gone.has(k)),ts={};
   live.forEach(k=>ts[k]=m61TsOf(pr,k));
-  return {id,name,j,pr,imp,live,gone,ts,ts0:Object.assign({},ts),sel:'',wt:live.slice(),work:'',res:'ok',ev:'none',prob:'',note:'',ft:[],fo:'',rem:'',mon:'3',asst:'',nx:'',days:14,day:'',dec:'',busy:false,sid:{},did:{}}}
+  return {id,name,j,pr,imp,live,gone,ts,ts0:Object.assign({},ts),sel:'',wt:live.slice(),work:'',res:'ok',ev:'none',prob:'',note:'',ft:[],fo:'',rem:'',mon:'3',asst:'',nx:'',days:14,day:'',dayTx:'',dec:'',busy:false,sid:{},did:{}}}
 function renderProsthesisChips(o,cur,g,cl){return Object.keys(o).map(k=>`<button type="button" class="chip${cl?' '+cl:''}" data-m61g="${g}" data-v="${esc(k)}" aria-pressed="${Array.isArray(cur)?cur.includes(k):String(cur)===String(k)}">${o[k]}</button>`).join('')}
 function renderProsthesisChart(){const S=M61,map=(S.pr.map||{}),T=k=>{const im=S.imp.includes(k),po=map[k]==='p',g=S.gone.has(k),f=S.ft.includes(k);
     return `<button type="button" class="m61t${im&&!g?' im':''}${po&&(!im||g)?' po':''}${g&&!po?' fl':''}${f&&!g?' fx':''}${S.sel===k?' sel':''}" ${im&&!g?`data-m61t="${k}"`:''} title="${esc(toothTxt([k]))}">${fa(Number(k[2]))}</button>`};
@@ -28,7 +28,7 @@ function renderProsthesisFailureBox(){const S=M61;return `<div class="m61red"><b
   ${S.fo&&S.fo!=='surg'?`<div><b class="m61s">ایمپلنت امروز برداشته شد؟</b><div class="chips">${renderProsthesisChips({y:'بله',n:'نه، هنوز در دهان است'},S.rem,'rem')}</div></div>${S.rem==='y'&&S.fo!=='wo'?`<div><span class="note">کاشت دوباره چند ماه بعد؟</span><div class="chips">${renderProsthesisChips({2:'۲ ماه',3:'۳ ماه',4:'۴ ماه',6:'۶ ماه'},S.mon,'mon')}</div></div>`:''}`:''}
   ${S.fo==='surg'?'<p class="note">منشی نوبت معاینه می‌دهد؛ جراح «مشکلی ندارد»، توقف، پونتیک یا بدون دندان را می‌زند و بیمار به پروتز برمی‌گردد.</p>':''}</div>`}
 function renderProsthesisNextStep(){const S=M61;if(S.ft.length&&(S.fo==='surg'||S.fo==='stop'))return `<span class="pill wait">${S.fo==='surg'?'منتظر معاینه‌ی جراح':'منتظر کاشت دوباره'} — مرحله‌ی بعد بعداً</span>`;
-  return `<div class="chips">${renderProsthesisChips(M61N,S.nx,'nx')}</div>${S.nx?`<div class="chips">${renderProsthesisChips(M61D,S.day?'':S.days,'days')}<input id="m61day" class="m61in" placeholder="تاریخ دلخواه ۱۴۰۵/۰۹/۱۵" value="${esc(S.day?jd(S.day+'T12:00:00Z'):'')}"></div>`:''}`}
+  return `<div class="chips">${renderProsthesisChips(M61N,S.nx,'nx')}</div>${S.nx?`<div class="chips">${renderProsthesisChips(M61D,S.day||S.dayTx?'':S.days,'days')}<input id="m61day" class="m61in" placeholder="تاریخ دلخواه ۱۴۰۵/۰۹/۱۵" value="${esc(S.day?jd(S.day+'T12:00:00Z'):S.dayTx)}"></div>`:''}`}
 /* audit2 #31: a referral that holds every live implant — «پونتیک» / «بدون این دندان» cannot work there, only «توقف» */
 const m61HoldAll=()=>{const S=M61,t=(S&&S.pr.hold&&S.pr.hold.teeth)||[];return !!S&&S.live.length>0&&S.live.every(k=>t.includes(k))};
 function renderProsthesisSurgeonHold(){const S=M61,h=S.pr.hold;return `<div class="m61red"><b>منتظر معاینه‌ی جراح — ${esc(toothTxt(h.teeth||[]))}</b><p class="note">ارجاع ${esc(jt(h.at))}${h.by?' · '+esc(h.by):''}${h.note?' — '+esc(h.note):''}</p>
@@ -51,7 +51,7 @@ function drawProsthesisCard(){const S=M61,b=$('m61Body');if(!S||!b)return;const 
     <div class="m61c"><div class="m61q">مرحله‌ی بعد</div>${renderProsthesisNextStep()}<div class="m61q">دستیار <small>اختیاری · پزشک: ${esc(USERNAME||'')}</small></div><div class="chips">${renderProsthesisChips(Object.fromEntries(SURG_ASSTS(S.asst).filter(n=>n!=='پزشک کلینیک').map(n=>[n,esc(n)])),S.asst,'asst')}</div></div>`;
   b.innerHTML=h}
 function prosthesisWorkLabel(w){return ({impr:'قالب‌گیری',rscr:'تست رزین',rabt:'تست اباتمنت',deliv:'تحویل روکش',other:'سایر'})[w]||w||''}
-function readProsthesisSheetFields(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.value;const p=$('m61prob');if(p)S.prob=p.value;const d=$('m61day');if(d){const v=parseJ(d.value);S.day=v||'';}}
+function readProsthesisSheetFields(){const S=M61;if(!S)return;const n=$('m61note');if(n)S.note=n.value;const p=$('m61prob');if(p)S.prob=p.value;const d=$('m61day');if(d){S.day=parseJ(d.value)||'';S.dayTx=S.day?'':d.value.trim()}/* text that is not a date stays in the box and stops the save */}
 async function openProsthesisActionSheet(id,name){let s=$('m61Sheet');if(!s){s=document.createElement('div');s.className='sheet';s.id='m61Sheet';s.hidden=true;
     s.innerHTML='<div class="in"><h3>ادامه درمان</h3><div id="m61Body"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="m61Msg"></div><div class="btns"><button class="btn" type="button" id="m61Save" style="flex:1">ثبت ادامه درمان</button><button class="btn ghost" type="button" data-m61x>بستن</button></div></div>';document.body.append(s)}
   $('m61Body').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('m61Msg').textContent='';s.hidden=false;M61=null;
@@ -86,6 +86,7 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;readProsthesisSheet
       /* audit2 #6 (M2): the failure choice is checked before anything is recorded (it was checked after the session, so a second save recorded it again) */
       if(S.ft.length&&!S.fo)throw new Error('برای فیل ایمپلنت یکی از چهار راه را انتخاب کنید یا «فیل ایمپلنت» را بردارید.');
       if(S.ft.length&&(S.fo==='pon'||S.fo==='wo')&&m61FtAll())throw new Error('همه‌ی ایمپلنت‌ها فیل شده‌اند؛ «'+M61F[S.fo][0]+'» ممکن نیست. «ارجاع به جراح» یا «توقف پروتز تا کاشت دوباره» را بزنید.');
+      if(S.nx&&S.dayTx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))throw new Error('تاریخ مرحله‌ی بعد درست نیست؛ مثل ۱۴۰۵/۰۹/۱۵ بنویسید یا یکی از مدت‌ها را بزنید.');
       let stage=pr.stage,rts=null;
       if(S.work||S.ev==='prob'||S.note){const w=S.work==='tryin'?'rscr':S.work==='frame'?'other':S.work||'other',res=S.res==='ok'?'ok':S.res?'redo':'';
         const nt=note||(S.work==='frame'?'تست فریم':w==='other'?'سایر':'')||(res==='redo'?(S.res==='redo'?'تکرار شود':'نیاز به اصلاح'):'');
@@ -96,13 +97,13 @@ async function m61Save(btn){const S=M61;if(!S||S.busy)return;readProsthesisSheet
       if(S.ft.length&&S.fo){const fb={id:S.id,teeth:S.ft,note:S.note||'',by,removed:S.rem==='y',months:S.rem==='y'?S.mon:''};
         if(S.fo==='surg')await step('fail','m61',{op:'hold',id:S.id,teeth:S.ft,note:S.note||'',by});
         else if(S.fo==='stop')await step('fail','prosAct',Object.assign({op:'fail'},fb));
-        else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
+        else{await step('fail','prosAct',Object.assign({op:'fail',cont:1},S.fo==='wo'?{wo:1}:{},fb));if(S.fo==='pon')await step('pon','m61',{op:'pon',id:S.id,teeth:S.ft,by})}
         done.push('فیل ایمپلنت: '+M61F[S.fo][0])}
       /* stages: the worked teeth take the new stage (a delivered tooth: «تحویل شد» from the session); the doctor's own changes win; audit2 review: only the
          teeth that changed are sent (with the stages the page opened with), so a stage moved meanwhile elsewhere is never pulled back */
       const ts={};S.live.filter(k=>!S.ft.includes(k)).forEach(k=>{let v=S.ts0[k];if(S.work&&teeth.includes(k)&&stage!==pr.stage)v=stage;if(S.work&&teeth.includes(k)&&rts&&rts[k]==='done')v='done';if(S.ts[k]!==S.ts0[k])v=S.ts[k];if(v!==S.ts0[k])ts[k]=v});
       if(Object.keys(ts).length||S.ft.length)await step('ts','m61',{op:'ts',id:S.id,ts,ts0:S.ts0,by}); /* a failed tooth leaves the stages */
-      if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop')))await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');
+      if(S.nx&&!(S.ft.length&&(S.fo==='surg'||S.fo==='stop'))){const r=await step('next','m61',{op:'next',id:S.id,st:S.nx,days:S.day?'':S.days,day:S.day||'',by},'مرحله‌ی بعد: '+M61N[S.nx]+' (برای منشی)');if(r&&r.has)done.push('نوبت '+jDay(r.has)+' از قبل ثبت است')}
     }
     $('m61Sheet').hidden=true;try{localStorage.removeItem(m61DidK(S.id))}catch(e){}toast(done.length?done.join(' · '):'چیزی برای ثبت نبود.');try{if(l3Of(S.id))await api('prosRef',{id:S.id,op:'clear'})}catch(e){}
     pollQ(true);try{if(!$('viewPday').hidden)loadPday();if(!$('viewPros').hidden)loadPros()}catch(e){}try{if(PF&&PF.id===S.id&&!$('pfSheet').hidden)refreshFile()}catch(e){}
@@ -116,7 +117,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   else if(d.m61st){if(S.sel)S.ts[S.sel]=d.m61st}
   else if(d.m61g){const g=d.m61g,v=d.v;
     if(Array.isArray(S[g]))S[g]=S[g].includes(v)?S[g].filter(x=>x!==v):S[g].concat(v);
-    else if(g==='days'){S.days=Number(v);S.day=''}
+    else if(g==='days'){S.days=Number(v);S.day='';S.dayTx=''}
     else S[g]=String(S[g])===v&&!['ev'].includes(g)?'':v;
     if(g==='ft'){S.wt=S.wt.filter(x=>!S.ft.includes(x));if(!S.ft.length){S.fo='';S.rem=''}}
     if(g==='work'&&S.work&&M61NX[S.work]&&!S.nx)S.nx=M61NX[S.work];

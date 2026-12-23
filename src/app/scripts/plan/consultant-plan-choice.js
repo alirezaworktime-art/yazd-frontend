@@ -25,7 +25,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    consultant's terms may depend on it, discOn) */
 function q7Tot(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mode==='full'&&r.sx&&r.sx.length))return null;
   const bs=r.brand&&r.brand!=='ref'?[r.brand]:brandsFor(PV(r,1)).map(b=>b.k);
-  return [r.s].concat(r.sx).map(s=>{const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}})}
+  return [r.s].concat(r.sx).map(s=>planBrandAmounts(r,s,bs))}
+function planBrandAmounts(r,s,bs){const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=totals(PV(r2,1)).pros>0?1:0}catch(e){}return {t,p}}
+/* the plan chosen, its brand still open: its amounts per brand, for a change of the treatment type */
+function openBrandAmounts(r){return r&&r.brand==='ref'&&r.pay&&r.pay.blater&&!r.pay.plater?planBrandAmounts(r,r.s,BRANDS.map(b=>b.k)):undefined}
 /* L-old-plan-choice (owner, 2026-12-01: «the amount must follow the final treatment plan»): a plan confirmed before fa1 J has no stored amounts
    (data.q7t); reception's page computes them from the stored plans with the same q7Tot, under the consultant's terms (pay.m50o while «نقدی کامل»),
    and sends them with the choice — the server takes them only for such a row */

@@ -17,7 +17,15 @@ const ACT_L={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزش
   userList:'کاربران',auditList:'سابقه‌ی تغییرات',prosList:'پروتزها',lab4Pats:'بیماران لابراتوار',lab4Find:'جست‌وجوی لابراتوار',lab5:'کار لابراتوار',labList:'سفارش‌های لابراتوار',labOrder:'سفارش لابراتوار',
   labRet:'برگشت کار لابراتوار',apptList:'نوبت‌ها',stats:'داشبورد',rxGet:'نسخه',winback:'بازگشت بیماران',attMe:'حضور',attReport:'گزارش حضور',perf:'عملکرد',cashDay:'صندوق روز',accReport:'گزارش حسابداری',
   fa1eBack:'ثبت سهم پزشک پرونده‌های کاغذی',pwShared:'رمز مشترک کارتابل',surgEdit:'ویرایش جلسه‌ی جراحی',surgFix:'اصلاح جلسه‌ی جراحی',m43Save:'تعرفه و سهم پزشکان',m43Apply:'اعمال تعرفه روی صورتحساب‌های امروز',
-  surgDrop:'حذف جلسه‌ی تکراری جراحی (مدیر)'};
+  surgDrop:'حذف جلسه‌ی تکراری جراحی (مدیر)',
+  m1Rep:'گزارش مالی و پرونده‌ها',invCat:'تطبیق قلم انبار با فهرست جراحی',m14Save:'خدمات و پزشکان حسابداری',m14Cat:'خدمات و پزشکان حسابداری',arc6Meta:'پرونده‌ی جا مانده',
+  m61:'ادامه‌ی درمان پروتز',hlReturn:'عودت هیلینگ',cl15ChqMark:'علامت چک ثبت‌نشده',depEdit:'اصلاح بیعانه',payEdit:'اصلاح پرداخت',creditMove:'انتقال بستانکاری',
+  m50PayMode:'روش پرداخت',rcmJoint:'تسویه‌ی مشترک',rcmRedo:'مبلغ کاشت مجدد',pl10Brand:'انتخاب برند',q7Plan:'انتخاب طرح در پذیرش',q9Allow:'ارجاع به جراحی بدون تسویه',
+  m54Close:'بستن پرونده',m54Surg:'ثبت تکمیلی جراحی',fx7aLeft:'رفتن بیمار',fx7aName:'نام بیمار',td1Reshare:'بازسازی سهم پزشکان',sec6:'اصلاح سندهای پرداخت',
+  fix5:'اصلاح تسویه‌ی تخفیف نقدی'};
+/* m1Rep carries several works: the row names the one that was done */
+const M1REP_L={ptDel:'حذف کامل پرونده',ptRest:'برگرداندن پرونده‌ی حذف‌شده',drRxc:'کد رهگیری دارو',drMapSave:'جدول تطبیق گزارش پزشکان'};
+function auditActionLabel(r){let s={};if(r.action==='m1Rep')try{s=JSON.parse(r.info||'{}')}catch(e){}return M1REP_L[s.op]||ACT_L[r.action]||r.action}
 const UA={users:[],items:[],f:{from:'',to:'',user:'',act:''},edit:null,more:true};
 function uaInfo(r){let s={};try{s=JSON.parse(r.info||'{}')}catch(e){}const o=[];
   if(s.patient)o.push(s.patient);if(s.pay)o.push((PAY_K[s.pay.kind]||s.pay.kind||'')+' '+fa(s.pay.amount||0)+(s.pay.due?' · سررسید '+jDay(s.pay.due):''));
@@ -40,8 +48,8 @@ function renderAccountList(U){const e=UA.edit||{};
   $('uaFormT').textContent=e.id?'ویرایش حساب «'+e.name+'»':'حساب تازه';$('ua_name').value=e.name||'';$('ua_role').value=e.role||'staff';$('ua_pw').value='';$('ua_pw').placeholder=e.id?'خالی بگذارید تا رمز عوض نشود':'دست‌کم ۶ حرف یا رقم';$('uaCancel').hidden=!e.id;
   const us=[...new Set(U.map(u=>u.name))];$('ua_fuser').innerHTML='<option value="">همه</option>'+us.map(n=>`<option${UA.f.user===n?' selected':''}>${esc(n)}</option>`).join('');
   $('ua_fact').innerHTML='<option value="">همه‌ی کارها</option>'+Object.keys(ACT_L).map(k=>`<option value="${k}"${UA.f.act===k?' selected':''}>${esc(ACT_L[k])}</option>`).join('');
-  $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(ACT_L[r.action]||r.action)}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
-    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.who||r.user||'رمز مشترک')}</b>${r.wk==='r'?'':' · '+esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
+  $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(auditActionLabel(r))}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
+    <div class="meta" style="text-align:left;min-width:min-content"><span style="white-space:nowrap">${esc(jt(r.at))}</span><br><b>${esc(r.who||r.user||'رمز مشترک')}</b>${r.wk==='r'?'':' · '+esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
 
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabUsers'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('users');return}

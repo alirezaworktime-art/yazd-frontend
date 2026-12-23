@@ -2,8 +2,8 @@
    connection is back — same operation id, so it is never recorded twice; (2) a patient left in the surgery cartable from an earlier day is shown to
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 
-const K_surgeryOfflineSessionQueue='implantSgQ',NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
-let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(K_surgeryOfflineSessionQueue)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];
+const K_surgeryOfflineSessionQueue='implantSgQ',STILL_RUNNING_ON_SERVER=/^هنوز در حال انجام است/,NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
+let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(K_surgeryOfflineSessionQueue)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&STILL_RUNNING_ON_SERVER.test(o.err||''))delete o.err});
 const save=()=>{try{localStorage.setItem(K_surgeryOfflineSessionQueue,JSON.stringify(offlineSurgerySessions));return true}catch(e){return false}};
 let RUN_surgeryOfflineSessionQueue=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
@@ -19,11 +19,11 @@ async function keepSurgerySessionWhenOffline(action,payload,opt,next){
     JUST=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}}
 
 
-function closeSheetOfUnsentSession(id,nm){
-  if(!JUST)return;const o=JUST;JUST=null;o.name=nm;save();
-  sgDraftDrop(id);try{dropConsultantPatientTab(id)}catch(e){}
-  try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
-  try{show('queue')}catch(e){}showOfflineSurgeryBar();
+function closeSheetOfUnsentSession(S,id,nm,keys){
+  if(!JUST||JUST.id!==id)return;const o=JUST;JUST=null;o.name=nm;save();
+  sgDraftDrop(id,keys);try{dropConsultantPatientTab(id)}catch(e){}
+  if(sgOnScreen(S)){try{SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
+    try{show('queue')}catch(e){}}else try{m57Bar()}catch(e){}showOfflineSurgeryBar();
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}}
 
 
@@ -33,7 +33,7 @@ async function sendOfflineSurgerySessions(force){if(RUN_surgeryOfflineSessionQue
   try{for(const o of offlineSurgerySessions.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
     try{await sendApiRequestAfterStep(keepSurgerySessionWhenOffline,'surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);save();
       try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQ(true)}catch(e){}}
-    catch(e){const m=(e&&e.message)||'خطا';if(NET_surgeryOfflineSessionQueue.test(m)){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
+    catch(e){const m=(e&&e.message)||'خطا';if(NET_surgeryOfflineSessionQueue.test(m)||STILL_RUNNING_ON_SERVER.test(m)/* an attempt cut off by a server stop: free again after a minute */){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
   finally{RUN_surgeryOfflineSessionQueue=false;showOfflineSurgeryBar()}}
 function detail(o){const s=(o.p&&o.p.session)||{},L=[];
   L.push('بیمار: '+(o.name||'—'));L.push('جلسه‌ی '+fa(s.n||0)+' · '+(s.jalali||'')+' · جراح: '+(s.by||'—')+(s.asst?' · دستیار: '+s.asst:''));
@@ -51,12 +51,12 @@ function showOfflineSurgeryBar(){let el=document.getElementById('m38Bar');if(!el
   bad.forEach(o=>H.push(`<div class="m38n err" role="alert"><span><b>جلسه‌ی جراحی ${esc(o.name||'')} ثبت نشد:</b> ${esc(o.err)}</span><button type="button" data-m38="det" data-i="${offlineSurgerySessions.indexOf(o)}">جزئیات</button><button type="button" class="p" data-m38="retry" data-i="${offlineSurgerySessions.indexOf(o)}">دوباره تلاش</button><button type="button" data-m38="del" data-i="${offlineSurgerySessions.indexOf(o)}">حذف</button></div>`));
   const S=stuck(),sig=S.map(x=>x.id).join(',');
   if(S.length&&sig!==HIDE)S.slice(0,4).forEach((x,i)=>H.push(`<div class="m38n stk"><span><b>${esc(x.name||'')}</b> از ${esc(jalali(new Date(Date.parse(x.surgAt))).slash)} در کارتابل جراحی مانده و جلسه‌ای برایش ثبت نشده است.${S.length>4&&i===3?' (و '+fa(S.length-4)+' بیمار دیگر)':''}</span><button type="button" class="p" data-fx5sc="${esc(x.id)}">امروز جراحی نشد</button>${i===0?'<button type="button" data-m38="later">بعداً</button>':''}</div>`));
-  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{document.body.style.setProperty('--m38h',h?Math.min(el.offsetHeight,innerHeight*.6)+'px':'0px')}catch(e){}}
+  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{placeBottomLayers()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m38]');if(!t)return;e.preventDefault();const k=t.dataset.m38,o=offlineSurgerySessions[Number(t.dataset.i)];
   if(k==='go'){sendOfflineSurgerySessions(true);return}
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';showOfflineSurgeryBar();return}
   if(!o)return;
-  if(k==='retry'){delete o.err;save();sendOfflineSurgerySessions(true);return}
+  if(k==='retry'){if(TD1_DUPRE.test(o.err||'')&&!o.p.dupOk){/* the same yes as on the surgery day; the yes is a new operation */if(!await askDuplicateSession(o.err)||!offlineSurgerySessions.includes(o))return;o.p=Object.assign({},o.p,{dupOk:1,sendId:uuid()})}delete o.err;save();sendOfflineSurgerySessions(true);return}
   if(k==='det'){const s=fxSheet('m38Det',`<h3>جلسه‌ی جراحیِ ثبت‌نشده</h3><pre id="m38DetT"></pre><div class="btns"><button class="btn ghost" type="button" id="m38DetX" style="flex:1">بستن</button></div>`);$('m38DetT').textContent=detail(o);$('m38DetX').onclick=()=>{s.hidden=true};return}
   if(k==='del'){const ok=await uxConfirm('این جلسه از این دستگاه پاک می‌شود و در پرونده ثبت نمی‌شود. اگر جراحی انجام شده، اول «جزئیات» را ببینید و جلسه را دوباره وارد کنید.','پاک شود',true,'حذف جلسه‌ی ثبت‌نشده');if(!ok)return;offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);save();showOfflineSurgeryBar()}});
 window.addEventListener('online',()=>setTimeout(()=>sendOfflineSurgerySessions(false),1500));

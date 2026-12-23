@@ -18,7 +18,7 @@ function radiographStripHtml(files,id){const pre=files.filter(f=>Q6_G[0][2].incl
 function loadPlanFormRadiographs(){try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant','manager'].includes(ROLE)){const ex=document.querySelector('#viewForm .q6strip');if(!ex||ex.dataset.q6plan!==F.id){if(ex)ex.remove();const id=F.id;loadPatientRadiographFiles(id).then(files=>{const pc2=$('pCard');if(pc2&&F&&F.id===id&&!document.querySelector('#viewForm .q6strip')){const n=pc2.nextElementSibling;(n&&n.classList&&n.classList.contains('pk3n')?n:pc2).insertAdjacentHTML('afterend',radiographStripHtml(files,id))}})}}}catch(e){}}
 
 /* surgery day */
-function showSurgeryRadiographs(x){try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());loadPatientRadiographFiles(x.id).then(files=>{const m2=$('sgMed');if(m2&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',radiographStripHtml(files,x.id))})}}catch(e){}}
+function showSurgeryRadiographs(x){try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());surgeryFile(x.id).then(j=>{const files=j.files||[];Q6C[x.id]={at:Date.now(),files};return files},()=>loadPatientRadiographFiles(x.id)).then(files=>{const m2=$('sgMed');if(m2&&SURG&&SURG.id===x.id&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',radiographStripHtml(files,x.id))})}}catch(e){}}
 
 /* prosthesis session page */
 function addRadiographsToProsthesisSession(){const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',radiographStripHtml(PF.j.files||[],PF.id))}}

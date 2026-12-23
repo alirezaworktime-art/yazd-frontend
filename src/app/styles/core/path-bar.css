@@ -8,8 +8,10 @@
 .pbar .ps.cur i{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 .pbar .ps b{font-size:.76rem;font-weight:700;color:var(--ink)}.pbar .ps.cur b{color:var(--accent)}.pbar .ps small{font-size:.68rem;min-height:1em}
 .pbar.lost .ps.cur i{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 20%,transparent)}.pbar.lost .ps.cur b,.pbar.lost .ps.cur small{color:var(--bad)}
+/* phone: a full date is 74px wide; the step in progress is scrolled into view (centerPathStep) */
+@media (max-width:620px){.pbar .ps{flex-basis:88px}}
 /* toast undo */
-.toast{display:flex;align-items:center;gap:12px}.toast .tundo{font:inherit;font-weight:800;border:0;background:transparent;color:#7fd6dc;cursor:pointer;padding:4px 6px;white-space:nowrap}
+.toast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.toast:has(.tundo){width:max-content}.toast .tundo{font:inherit;font-weight:800;border:0;background:transparent;color:#7fd6dc;cursor:pointer;padding:4px 6px;white-space:nowrap}
 /* bottom bar: buttons share the full width */
 @media (max-width:1399px){.rfab{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}}
 /* reminders sheet */

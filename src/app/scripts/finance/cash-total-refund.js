@@ -10,7 +10,7 @@ function chqDates(r,n){const iso=parseJ(((r&&r.pay)||{}).chq1||'');if(!iso)retur
 /* cashNoteRender: patch-pay3 base + fix6b A9 (100% cash with discount) + o3s (option 3: no note) */
 function cashNoteRender(){const el=$('cashNote');try{if(F&&F.pay&&String(F.pay.opt)==='3'){if(el)el.innerHTML='';return}}catch(e){}if(!el)return;const cp=cashParts(F),p=F.pay||{},L=[];
   if(cp){L.push(`نقد ${fa(cp.C)} تومان: پارت جراحی ${fa(cp.cS)} (${fa(pctS(F))}٪)${cp.P?' · پارت پروتز '+fa(cp.cP)+' ('+fa(pctP(F))+'٪)':''}${cp.extra?' · <b>'+fa(cp.extra)+' تومان بیشتر از جمع طرح</b>':''}`);
-    const a=$('p_cs'),b=$('p_cp');if(a)a.value=String(Math.round(pctS(F)));if(b)b.value=String(Math.round(pctP(F)))}
+    const a=$('p_cs'),b=$('p_cp');if(a){a.value=String(Math.round(pctS(F)));fx7Mark(a,false)}if(b){b.value=String(Math.round(pctP(F)));fx7Mark(b,false)}}
   const iso=parseJ(p.chq1||'');if(String(p.chq1||'').trim()&&!iso)L.push('<b>تاریخ اولین چک درست نیست (مثال: ۱۴۰۵/۰۹/۰۱).</b>');
   else if(iso){try{const c=chqFor(F),n=c.chq.length;if(n){const D=chqDates(F,n);L.push(`سررسید ${fa(n)} چک: `+D.map((d,i)=>`${jDay(d)} (${fa(c.chq[i].amount)})`).join('، '))}}catch(e){}}
   el.innerHTML=L.join('<br>');el.hidden=!L.length;

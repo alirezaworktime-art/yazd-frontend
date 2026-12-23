@@ -68,17 +68,19 @@ function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
   return L}
 /* the form state of a stored file (j) or of a new one; companions = the hidden implant lines of All on X / overdenture, folded into their parent afterwards */
 function buildPaperFileForm(j,companions){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
-  const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
+  const S={id:j?j.id:'',newId:'arc-'+uuid(),j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:String(h.file||h.pfile||''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},
     open:false,type:'fix',stage:'imprw',dueJ:'',dueTouched:false,dirty:false,warn:''};
   if(v6){S.lines=(a.lines||[]).filter(l=>!companions.includes(l)).map(l=>Object.assign({},l,{teeth:[...(l.teeth||[])],imp:JSON.parse(JSON.stringify(l.imp||{})),b:(Object.values(l.imp||{})[0]||{}).b||''}));if(a.disc)S.disc=JSON.parse(JSON.stringify(a.disc))}
   else if(j){S.lines=a6Legacy(j);const old=d.fx4c?num(a.vt):num(j.total),sum=S.lines.reduce((s,l)=>s+a6Amt(l),0);
     if(old>sum){S.lines.push({id:a6Id('l'),k:'oth',day:S.lines.map(l=>l.day).sort()[0]||a.day||tDay(),doc:ARC_DOC,teeth:[],n:1,price:old-sum,txt:'تفاوت با جمع ثبت‌شده‌ی قبلی'});S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' بود و جمع ثبت‌شده‌ی قبلی '+fa(old)+'؛ برای این‌که مبلغ بیمار عوض نشود ردیف «تفاوت با جمع ثبت‌شده‌ی قبلی» اضافه شد. اگر لازم نیست حذفش کنید.'}
     else if(old<sum){S.disc.c={m:'a',v:String(sum-old)};S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' شد ولی جمع ثبت‌شده‌ی قبلی '+fa(old)+' است؛ اختلاف ('+fa(sum-old)+') به‌عنوان تخفیف سهم کلینیک گذاشته شد. اگر درست نیست اصلاح کنید.'}
-    if(h.file&&!S.pfile)S.pfile='';}
+}
   S.lines.forEach(l=>{l.dayJ=l.day?jDay(l.day):'';S.op.add(A6C[l.k]&&A6C[l.k].g||l.k);S.op.add(l.k)});
   S.pays=(j&&j.pays||[]).filter(p=>p.kind==='arc'&&p.st!=='del').map(p=>{const b=String(p.bank||''),m=p.meth||(b==='کارت'?'pos':b==='واریز بانکی'?'xfer':b==='چک'?'chq':'cash');
     return {id:p.id,day:a6Day(p.at),dayJ:jDay(a6Day(p.at)),amount:String(p.amount||''),meth:m,pos:p.pos||'',acct:m==='xfer'&&FIN1_ACC.includes(b)?b:'',bank:m==='chq'?b:'',no:p.no||'',due:p.due||'',dueJ:p.due?jDay(p.due):'',note:a6NoteOf(p.note)}});
+  /* the values as loaded: the server does not let an old form undo what a colleague recorded meanwhile */
+  if(j){S.h0={name:S.name,phone:S.phone,nid:S.nid,age:S.age,city:S.city,doc:S.doc,pfile:S.pfile};const U={};(j.pays||[]).forEach(p=>{U[p.id]=p.upd||''});S.pays0=S.pays.map(p=>Object.assign(a6PayOut(p),{upd:U[p.id]}))}
   return S}
 /* each step reads its own part of the stored file and fills it in on S; the order matters */
 function a6From(j){
@@ -95,7 +97,7 @@ function a6From(j){
   restoreFollowUpSubStage(S,j);
   readTemporaryProsthesisJaws(S);
   return S}
-
+const a6PayOut=p=>({id:p.id,day:p.day,amount:num(p.amount),meth:p.meth,pos:p.pos,acct:p.acct,bank:p.bank,no:p.no,due:p.due,note:p.note});
 const a6NoteOf=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
 /* a6Open — layers: archive/arc6 base + finance/arc9 (no pending radiographs) + pdf/arc10 (the doctor list is fetched again)
    + surgery/what-unsaved m4 (offers to restore an unsaved draft of this file) + archive/m51a (the repeated-file check starts again) */
@@ -108,7 +110,7 @@ function a6Open(j){M51.told = {}; M51.key = ''; M51.res = null;
   setTimeout(async () => { try { const x = JSON.parse(localStorage.getItem(key) || 'null'); if (!x || !A6 || m4A6Key(A6) !== key) return; if (Date.now() - x.at > 7 * 864e5) { localStorage.removeItem(key); return }
     const up = j && j.updatedAt ? Date.parse(j.updatedAt) : 0; if (up && up > x.at) { localStorage.removeItem(key); return }
     const ok = await uxConfirm('پیش‌نویس ذخیره‌نشده‌ی این پرونده (' + (x.when || '') + ') روی این دستگاه پیدا شد. بازیابی شود؟ (انصراف = پیش‌نویس پاک شود)', 'بازیابی', false, 'اطلاعات موقت');
-    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
+    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.pays0 = s.pays0 || []; A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {} }, 900);
   m51Later(1200)}
 
 
@@ -318,7 +320,7 @@ function a6Input(e){const R=$('a6Root'),i=e.target;if(!A6||!R||!R.contains(i))re
     if(f==='price')l.pTouched=1;
     const a=document.querySelector(`[data-a6amt="${l.id}"]`);if(a)a.textContent=fa(a6Amt(l));if(['n','price','dayJ','b','txt'].includes(f))a6MoneyLite();return}
   if(d.a6pf){const p=a6Pp(d.p);if(!p)return;A6.dirty=true;p.ed=1;const f=d.a6pf;if(f==='amount'&&e.type==='input')i.value=fmtInput(i.value);p[f]=f==='amount'?String(num(i.value)):i.value.trim();if(f==='dayJ'){p.day=parseJ(p.dayJ)||'';if(p.day){A6.last.day=p.day;A6.last.dayJ=p.dayJ}}if(f==='dueJ')p.due=parseJ(p.dueJ)||'';a6MoneyLite();return}
-  if(d.a6dv){const w=d.a6dv,p=A6.disc[w];if(p.m!=='p'&&e.type==='input')i.value=fmtInput(i.value);p.v=p.m==='p'?toEn(i.value).replace(/[^\d.]/g,''):String(num(i.value));A6.dirty=true;a6MoneyLite();return}
+  if(d.a6dv){const w=d.a6dv,p=A6.disc[w];if(p.m!=='p'&&e.type==='input')i.value=fmtInput(i.value);p.v=p.m==='p'?percentText(i.value):String(num(i.value));A6.dirty=true;a6MoneyLite();return}
   if(i.id==='a6Set'){if(e.type!=='change')return;A6.settled=i.checked;if(i.checked)A6.rem='';A6.dirty=true;const r=$('a6Rem');if(r){r.disabled=i.checked;if(i.checked)r.value=''}a6MoneyLite();return}
   if(i.id==='a6Rem'){if(e.type==='input')i.value=fmtInput(i.value);A6.rem=i.value.trim()===''?'':String(num(i.value));A6.dirty=true;a6MoneyLite();return}
   if(i.id==='a6Type'){A6.type=i.value;const s=$('a6Stage');if(s)s.innerHTML=a6StOpts();A6.stage=s?s.value:A6.stage;A6.dirty=true;if(e.type==='change')a6Render();return}
@@ -364,11 +366,11 @@ async function sendPaperFile(btn,ack){const S=A6,m=$('a6Msg'),td=tDay();ack=ack|
   const arc={v6:1,name:S.name,phone:S.phone,nid:S.nid,age:S.age,city:S.city,doc:S.doc,pfile:S.pfile,other:S.other,note:S.note,
     lines:S.lines.map(l=>({id:l.id,k:l.k,day:l.day,doc:l.doc,teeth:l.teeth,n:num(l.n),price:num(l.price),sut:l.sut||'',txt:l.txt||'',note:l.note||'',imp:(l.k==='imp'||l.k==='sub'||l.k==='reimp')?Object.fromEntries(l.teeth.map(t=>[t,{b:l.b||'',d:((l.imp||{})[t]||{}).d||'',l:((l.imp||{})[t]||{}).l||''}])):{}})),
     disc:{c:{m:S.disc.c.m,v:S.disc.c.v||0},d:{m:S.disc.d.m,v:S.disc.d.v||0}},settled:S.settled,rem:S.rem,
-    pays:S.pays.map(p=>({id:p.id,day:p.day,amount:num(p.amount),meth:p.meth,pos:p.pos,acct:p.acct,bank:p.bank,no:p.no,due:p.due,note:p.note})),
+    pays:S.pays.map(a6PayOut),pays0:S.pays0||[],h0:S.h0,
     open:S.open,type:S.type,stage:S.stage,due};
   m.className='msg';m.textContent='در حال ذخیره…';btn.disabled=true;
-  try{const r=await api('fxArc',Object.assign({id:S.id||'',arc,by:fxBy(),sendId:uuid()},ack),{timeout:30000});
-    toast(S.id?'اطلاعات پرونده‌ی جا مانده ذخیره شد.':'پرونده‌ی جا مانده ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
+  try{const r=await api('fxArc',Object.assign({id:S.id||'',newId:S.id?'':S.newId,arc,by:fxBy(),sendId:uuid()},ack),{timeout:30000});
+    toast((S.id?'اطلاعات پرونده‌ی جا مانده ذخیره شد.':'پرونده‌ی جا مانده ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.')+(r.kept?' '+fa(r.kept)+' پرداختی که هم‌زمان ثبت یا اصلاح شده بود، همان‌طور ماند.':''));
     const ed=!!S.id,b=S.back||'list';A6=null;show(b);try{loadList()}catch(x){}pollQ(true);openFile(r.id,arc.name,ed?'tl':'img')}
   catch(x){const s=String(x.message||'');btn.disabled=false;m.textContent='';
     if(s.startsWith('A6DUP|')){if(await uxAsk({title:'بیمار مشابه',msg:'بیمار با همین نام، موبایل یا کد ملی قبلاً ثبت شده است: '+s.slice(6)+'. اگر همان بیمار است، از بایگانی همان پرونده را باز کنید. باز هم پرونده‌ی تازه ثبت شود؟',ok:'بله، پرونده‌ی تازه',cancel:'نه'}))return a6Save(btn,Object.assign(ack,{ackDup:1}));return}

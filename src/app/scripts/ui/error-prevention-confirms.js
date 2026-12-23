@@ -14,7 +14,7 @@ const UX8_ASK=[
   {s:'button[data-p2op="stop"]',t:'ادامه نمی‌دهد',m:'ثبت شود که بیمار درمان پروتز را ادامه نمی‌دهد؟ بیمار به «بازگشت بیماران» می‌رود.',ok:'بله، ادامه نمی‌دهد'},
   {s:'button[data-p2op="skip"]',t:'رد شدن از مرحله',m:'از این مرحله‌ی پروتز رد شوید؟',ok:'بله، رد شو',danger:false},
   {s:'#photoDel',t:'حذف عکس بیمار',m:'عکس بیمار حذف شود؟',ok:'بله، حذف شود'},
-  {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
+  {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',who:'کاربر',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
   {s:'#tabOut',t:'خروج',m:'',ok:'خروج',when:t=>{try{const o=(OUTBOX||[]).filter(x=>!x.role||x.role===ROLE).length;t._ux8m=o?fa(o)+' مورد هنوز به سرور نرسیده و تا ورود دوباره‌ی همین نقش روی همین دستگاه ارسال نمی‌شود. خارج می‌شوید؟':(UX8.dirty?'چیزهایی که نوشته‌اید هنوز ثبت نشده و پاک می‌شود. خارج می‌شوید؟':'');return !!t._ux8m}catch(e){return false}}}
 ];
 __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e.target;if(!el)return;let hit=null,t=null;
@@ -22,7 +22,7 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
   if(!hit)return;if(UX8.ok.has(t)){UX8.ok.delete(t);return}
   if(t._ux8block){e.preventDefault();e.stopImmediatePropagation();t._ux8block=0;return}
   e.preventDefault();e.stopImmediatePropagation();
-  const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
+  const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?((hit.who||'بیمار')+': '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
   if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
 /* undo toast: 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */
 /* (the 10 s undo toast is merged into toastUndo in reception/patch-ux.js) */
@@ -57,8 +57,8 @@ async function confirmUnusualInputs(action,payload,opt,next){payload=payload||{}
   if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+ux8Key([payload.id,payload.pay.due,payload.pay.amount,payload.pay.part||'',toEn(String(payload.pay.no||'')).trim()].join('|'))+'-'+payload.id).slice(0,60); /* number and part are in the id: two cheques with the same date and amount are two rows, a resend of one cheque is still one */
   if(action==='apptSave'&&payload.appt&&!payload.aid&&!payload._ux8){const d=payload.appt.day;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ گذشته',msg:'تاریخ این نوبت ('+jDay(d)+') گذشته است. نوبت با همین تاریخ ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ را اصلاح کنید.')}}
   if((action==='labNew'||action==='lab4New')&&payload.order&&!payload._ux8){const d=payload.order.due;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ تحویل گذشته',msg:'تاریخ تحویل لابراتوار ('+jDay(d)+') گذشته است. همین ثبت شود؟',ok:'بله',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ تحویل را اصلاح کنید.')}}
-  let fp='';if(['finMove','expAdd','invMove'].includes(action)&&payload.sendId){fp=ux8Fp(action,payload);const old=UX8.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else UX8.sid[fp]={id:payload.sendId,t:Date.now()}}
-  const r=await next(action,payload,opt);if(fp)delete UX8.sid[fp];if(!UX8_RD.test(action)&&UX8_WR.test(action))UX8.dirty=false;return r}
+  let fp='';if(['finMove','expAdd','invMove','finChqo','finXlWork','fx4Refund','inv3'].includes(action)&&payload.sendId){fp=ux8Fp(action,payload);const old=UX8.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else UX8.sid[fp]={id:payload.sendId,t:Date.now()}}
+  const r=await next(action,payload,opt);if(fp)delete UX8.sid[fp];else if((action==='finXlWork'&&payload.op==='del')||(action==='finChqo'&&/^(void|bounce)$/.test(payload.op))||action==='fx4RefundCancel')UX8.sid={};/* the record was seen and taken back: the same form typed again is a new one */if(!UX8_RD.test(action)&&UX8_WR.test(action))UX8.dirty=false;return r}
 
 /* errors raised above show in the usual place: the callers already catch and show e.message */
 /* (4) typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */

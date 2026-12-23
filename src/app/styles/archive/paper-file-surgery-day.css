@@ -15,7 +15,7 @@
 #fxArcSheet>.in{display:flex;flex-direction:column;gap:12px}
 #arcBot h2{margin:0}
 #arcBot .btns{display:flex;gap:8px;flex-wrap:wrap}#arcBot .btns #fxaGo{flex:1}
-@media (min-width:720.02px){#viewSurg .sgpick .chip{height:auto;white-space:normal;line-height:1.35;overflow-wrap:anywhere}}
+@media (min-width:720.02px){#viewSurg .sgpick .chip{flex-shrink:0;height:auto;white-space:normal;line-height:1.35;overflow-wrap:anywhere}}
 
 /* fin1: account / cheque chips */
 .fin1w{margin-top:6px}.fin1w>span{display:block;margin-bottom:4px}.fin1w[hidden]{display:none}

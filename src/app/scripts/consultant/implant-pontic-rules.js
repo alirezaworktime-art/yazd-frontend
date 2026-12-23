@@ -11,7 +11,7 @@ function showSectionCalcLines() {
   if (typeof CUR !== 'undefined' && CUR === 2 && F.alt && F.alt.mode === 'text') return; const pv = { s: AS(), brand: F.brand, pay: F.pay };
   SECTIONS.forEach(x => { const el = document.getElementById('calc_' + x.id), s = pv.s[x.id]; if (!el || !s) return;
     if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x); if (!q) return; const rt = rowTotals(pv, x), bp = x.price === 'implantBrand' ? pv.s.imp.bp : s.bp;
-      el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${fa(q)} × ${fa(num(bp[b.k]))} = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${fa(q)} × ${fa(num(pv.s.crw.price))} = <b>${fa(rt.pros)}</b>` : '') }
+      el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${fa(q)} × ${fa(num(bp[b.k]))}${m11UncAdd(pv, x)} = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${fa(q)} × ${fa(num(pv.s.crw.price))} = <b>${fa(rt.pros)}</b>` : '') }
     if (x.id === 'anes') { const it = (x.items || []).find(i => itemQty(s, i)); el.innerHTML = it ? `${esc(it.l)}: <b>${fa(num(s.ip[it.k]))}</b>` : '' } });
   document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = pl9Ltr(h) }) }
 
@@ -22,7 +22,7 @@ function formatPlanPriceLines(r, x, L) {
   if (!L || !L.length) return L; const s = r.s[x.id], out = [];
   const RX = /^(.*?)([۰-۹][۰-۹٬]*)(?:\s+([^\s×۰-۹]+))?\s*×\s*([۰-۹][۰-۹٬]*)\s*$/;
   if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x), rt = rowTotals(r, x), bp = x.price === 'implantBrand' ? r.s.imp.bp : s.bp;
-    L.forEach(o => { if (q && o.t === `${fa(q)} ${x.price === 'implantBrand' ? 'پایه' : 'واحد'}`) return; const b = BRANDS.find(b => o.t === `${b.n}: ${fa(rt.brand[b.k])}`); if (b && q) { out.push(Object.assign({}, o, { t: `${b.n}: ${PL9_LRM}${fa(q)} × ${fa(num(bp[b.k]))} = ${fa(rt.brand[b.k])}` })); return } out.push(o) }); L = out.splice(0) }
+    L.forEach(o => { if (q && o.t === `${fa(q)} ${x.price === 'implantBrand' ? 'پایه' : 'واحد'}`) return; const b = BRANDS.find(b => o.t === `${b.n}: ${fa(rt.brand[b.k])}`); if (b && q) { out.push(Object.assign({}, o, { t: `${b.n}: ${PL9_LRM}${fa(q)} × ${fa(num(bp[b.k]))}${m11UncAdd(r, x)} = ${fa(rt.brand[b.k])}` })); return } out.push(o) }); L = out.splice(0) }
   const mul = []; L.forEach((o, i) => { const m = RX.exec(o.t || ''); if (!m) { out.push(o); return } const a = pl9N(m[2]), b = pl9N(m[4]), w = m[3] && !PL9_UNIT.includes(m[3]) ? m[3] + ': ' : '';
     const pre = (m[1] || '') + w; const n = Object.assign({}, o, { t: `${pre}${PL9_LRM}${m[2]} × ${m[4]} = ${fa(a * b)}`, pl9p: a * b }); out.push(n); mul.push(n) });
   /* one multiplication: the separate total line under it is the same number */
@@ -89,7 +89,7 @@ function updatePlanPaymentModeUI() {
   document.querySelectorAll('[data-pl9mt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9mt === p.mt)));
   const n = $('pl9RcvNote'); if (n) { let t = ''; try { const c = chqFor(F), a = num(p.rcv); if (a && p.rk === 'dep') t = `مانده‌ی نقد (${fa(Math.max(0, c.cash - a))} تومان)${c.chq.length ? ' و چک‌ها' : ''} را منشی روزی که نوبت جراحی می‌دهد در «تعیین تکلیف مالی» می‌گیرد.`; else if (a && p.rk === 'cash' && a < c.cash) t = `${fa(c.cash - a)} تومان کمتر از نقد طرح است؛ مانده را منشی در «تعیین تکلیف مالی» می‌گیرد.` } catch (e) { } n.textContent = t; n.hidden = !t } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9pm],[data-pl9rk],[data-pl9mt]'); if (!t || !F || !F.pay) return; e.preventDefault(); const p = F.pay;
-  if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) i.value = v }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
+  if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) { i.value = v; fx7Mark(i, false) } }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
   else if (t.dataset.pl9rk) p.rk = p.rk === t.dataset.pl9rk ? '' : t.dataset.pl9rk; else p.mt = p.mt === t.dataset.pl9mt ? '' : t.dataset.pl9mt;
   touch(); recalc() }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'pl9_rcv' || !F || !F.pay) return; const v = toEn(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; F.pay.rcv = v; touch(); try { updatePlanPaymentModeUI() } catch (x) { } }, true);});

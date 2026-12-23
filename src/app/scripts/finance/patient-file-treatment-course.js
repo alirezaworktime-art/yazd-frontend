@@ -19,7 +19,7 @@ function patientNoteList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,t
   const sg=j.surg||{};
   (sg.sessions||[]).forEach(ss=>{const sec='جراحی · جلسه‌ی '+fa(ss.n||0),who=wrB(ss.asst||ss.by,ss.wrec);add(ss.at,sec,who,ss.note);try{Object.keys(ss.s||{}).forEach(k=>add(ss.at,sec+' · '+secT(k),who,(ss.s[k]||{}).text))}catch(e){}});
   add(sg.settledAt||sg.finishedAt,'تسویه‌ی جراحی','',sg.settleNote,true);
-  if(j.pros)(j.pros.log||[]).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),wrB(g.by,g.wrec),g.note));
+  prosLogOf(j).forEach(g=>add(g.at,'پروتز · '+((typeof PSTN==='object'&&PSTN[g.k])||g.k||''),wrB(g.by,g.wrec),recFa(g.note)));
   (j.appts||[]).forEach(a=>{if(a.by==='خودکار'||a.st==='cancel'&&!T_patientFileTreatmentCourse(a.note))return;add(a.created||(a.day?a.day+'T08:00:00Z':''),'نوبت · '+((typeof AKL==='object'&&AKL[a.kind])||''),wrB(a.by,a.wrec),a.note)});
   (j.tasks||[]).forEach(t=>{if(/^نوبت داده شد:/.test(T_patientFileTreatmentCourse(t.note)))return;add(t.doneAt||(t.due?t.due+'T08:00:00Z':''),'پیگیری · '+((typeof TLBL==='object'&&TLBL[t.kind]&&TLBL[t.kind][0])||t.kind||''),wrB(t.by,t.wrec),t.note)});
   (j.labs||[]).forEach(l=>{const dd=l.data||{},no=l.no?' '+faD(String(l.no)):'';add(l.created,'لابراتوار · دستور کار'+no,wrB(l.by||dd.by,l.wrec),dd.note);(l.log||[]).forEach(g=>add(g.at,'لابراتوار'+no,wrB(g.by,g.wrec),g.note,/تومان|مبلغ|قیمت|فاکتور|صورت.?حساب|تعرفه/.test(T_patientFileTreatmentCourse(g.note))))});

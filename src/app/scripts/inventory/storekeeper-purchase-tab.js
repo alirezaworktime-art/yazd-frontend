@@ -12,13 +12,13 @@ async function i9View(B,force){const T=[['buy','خریدها و تأمین‌ک�
   await i9Load()}
 async function i9Load(){const O=$('i9Out');if(!O)return;const r=i9Rng();
   try{if(I9.tab==='buy'){const j=await api('invFin',{op:'buy',from:r.from,to:r.to});
-      O.innerHTML=`<section class="card"><h3>خریدهای ثبت‌شده در حسابداری</h3>${i9T([{k:'no',l:'سند'},{k:'day',l:'تاریخ',d:1},{k:'pname',l:'تأمین‌کننده'},{k:'desc',l:'شرح / فاکتور'},{k:'amount',l:'مبلغ',m:1}],j.buys,['amount'])}</section>
+      O.innerHTML=`<section class="card"><h3>خریدهای ثبت‌شده در حسابداری</h3>${journalMoreNote(j)}${i9T([{k:'no',l:'سند'},{k:'day',l:'تاریخ',d:1},{k:'pname',l:'تأمین‌کننده'},{k:'desc',l:'شرح / فاکتور'},{k:'amount',l:'مبلغ',m:1}],j.buys,['amount'])}</section>
         <section class="card"><h3>مانده‌ی تأمین‌کنندگان (تا امروز)</h3>${i9T([{k:'pname',l:'تأمین‌کننده'},{k:'buy',l:'خرید',m:1},{k:'paid',l:'پرداخت',m:1},{k:'owe',l:'بدهی ما',m:1},{k:'last',l:'آخرین گردش',d:1}],j.vendors,['buy','paid','owe'])}</section>`}
     else if(I9.tab==='cost'){const j=await api('invFin',{op:'cost',from:r.from,to:r.to});
       O.innerHTML=`<p class="note">مصرف انبار هر بیمار × «بهای اقلام انبار».</p><section class="card">${i9T([{k:'name',l:'بیمار'},{k:'docs',l:'پزشکان'},{k:'imp',l:'ایمپلنت و قطعات (بهای مصرف)',m:1}],j.rows,['imp'])}</section>`}
     else{const j=await api('invFin',{op:'items'}),KN={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور',abut:'اباتمنت',other:'سایر'};
       const R=j.kinds.map(x=>{const k=x.kind+':'+(x.b||'');return {k,l:(KN[x.kind]||x.kind)+' '+(x.b||''),c:(j.costs.find(c=>c.k===k)||{}).cost||0}});
-      O.innerHTML=`<p class="note">بهای خرید هر واحد؛ در گزارش «بهای مصرف هر بیمار» و «سود هر بیمار» حسابداری به کار می‌رود.</p><div class="ftsc"><table class="tbl ftbl"><thead><tr><th>قلم</th><th>بهای هر واحد (تومان)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.l)}</td><td><input class="mny" inputmode="numeric" data-i9cost="${esc(r.k)}" value="${r.c?fa(r.c):''}"></td></tr>`).join('')||'<tr><td colspan="2" class="empty">اقلام انبار هنوز ثبت نشده.</td></tr>'}</tbody></table></div>${R.length?'<div class="btns"><button class="btn" type="button" id="i9Save">ذخیره</button></div>':''}`}
+      O.innerHTML=`<p class="note">بهای خرید هر واحد؛ در گزارش «بهای مصرف هر بیمار» و «سود هر بیمار» حسابداری به کار می‌رود.</p><div class="ftsc"><table class="tbl ftbl"><thead><tr><th>قلم</th><th>بهای هر واحد (تومان)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.l)}</td><td><input class="mny" inputmode="numeric" data-i9cost="${esc(r.k)}" value="${r.c?fa(r.c):''}"></td></tr>`).join('')||'<tr><td colspan="2" class="empty"><span>اقلام انبار هنوز ثبت نشده.</span></td></tr>'}</tbody></table></div>${R.length?'<div class="btns"><button class="btn" type="button" id="i9Save">ذخیره</button></div>':''}`}
   }catch(e){O.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-i9tab],#i9Go,#i9Save');if(!t||!i9On())return;const m=$('i9Msg');
   if(t.dataset.i9tab){I9.tab=t.dataset.i9tab;i9View($('invBody'),true);return}

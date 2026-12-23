@@ -6,7 +6,8 @@ function show(v){keepConsultantDraftOnLeave(v);
   syncTilesWithView(v);
   setTimeout(ttlSet,0);if(v==='login')ttlLoginClean();
   document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');   /* the tiles strip has its own display rule: it is hidden on the sign-in page through this class */
-  [['viewArc6','arc6'],['viewM1','m1'],['viewDr','dr']].forEach(([id,name])=>{const el=$(id);if(el)el.hidden=v!==name});
+  [['viewArc6','arc6'],['viewM1','m1'],['viewDr','dr']].forEach(([id,name])=>{const el=$(id);if(!el)return;const was=el.hidden;el.hidden=v!==name;
+    if(name==='arc6'&&was!==el.hidden)renderTiles()});   /* the open paper-file form marks its own tile */
   leaveSurgeryDaySessionEdit(v);
   leaveSurgerySessionCorrection(v);
   try{m57Load();m57Bar()}catch(e){}}
@@ -38,7 +39,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;c
   try{const d=await shrinkPhoto(f);await api('setPhoto',{id:F.id,photo:d},{timeout:20000});$('fPhoto').src=d;$('fPhoto').hidden=false;$('photoDel').hidden=false;m.className='msg ok';m.textContent='عکس ذخیره شد.'}catch(err){m.className='msg err';m.textContent=err.message}});
 document.addEventListener('click',async e=>{if(e.target.id!=='photoDel')return;const m=$('photoMsg');try{await api('setPhoto',{id:F.id,photo:''});$('fPhoto').hidden=true;$('photoDel').hidden=true;m.className='msg ok';m.textContent='عکس حذف شد.'}catch(err){m.className='msg err';m.textContent=err.message}});
 /* the open session edits, the working role and the tiles are cleared first, then the page goes back to the sign-in form */
-function logout(){forgetSurgerySessionCorrection();forgetSurgeryDaySessions();forgetWorkingRole();
+function logout(){forgetSurgeryDaySessions();forgetWorkingRole();
   returnToSignIn();
   try{swShow()}catch(e){}
   try{draw()}catch(e){}}
@@ -181,9 +182,9 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if(i.dataset.tx){AS()[i.dataset.tx].text=i.value;touch();recalc();return}
   if(i.dataset.ip&&isMil(i)){AS()[i.dataset.ip].ip[i.dataset.ik]=milVal(i.value);touch();recalc();return}
   if(i.dataset.ip){i.value=fmtInput(i.value);AS()[i.dataset.ip].ip[i.dataset.ik]=i.value;touch();recalc();return}
-  if(i.dataset.pr||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!SURG)setPlanCrownPrice(AS(),i.value);else AS()[i.dataset.pr].price=i.value}else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
+  if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!SURG)setPlanCrownPrice(AS(),i.value);else AS()[i.dataset.pr].price=i.value}else AS()[i.dataset.bp].bp[i.dataset.b]=i.value;touch();recalc();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);F.pay.cash=i.value;touch();recalc();return}
-  if(i.id==='p_cs'||i.id==='p_cp'){F.pay.cash='';const c=$('p_cash');if(c)c.value=''}
+  if(i.id==='p_cs'||i.id==='p_cp'){F.pay.cash='';const c=$('p_cash');if(c){c.value='';fx7Mark(c,false)}}
   if(i.id&&i.id.startsWith('p_')){F.pay[i.id.slice(2)]=i.value;touch();recalc()}});
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
 const isMil=i=>ROLE==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));

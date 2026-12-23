@@ -3,11 +3,13 @@
    (2) patient file, manager: «حذف جلسه‌ی تکراری» removes the last session with a reason — fixtures back to the store, follow-ups and the surgery
        amount as before that session; payments are not touched. ---------- */
 const TD1_DUPRE = /احتمالاً دوباره ثبت می‌شود/;
+/* also asked by the device queue for a session saved offline (surgery-offline-session-queue.js) */
+function askDuplicateSession(m) { return uxConfirm((m || '') + ' اگر واقعاً جلسه‌ی تازه‌ای است ثبت کنید؛ اگر همان جلسه است «انصراف» را بزنید.', 'جلسه‌ی تازه است، ثبت شود', false, 'جلسه‌ی تکراری؟') }
 async function confirmDuplicateSurgerySession(action, payload, opt, next) {
   if (action !== 'surgSave' || !payload || payload.dupOk) return next(action, payload, opt);
   try { return await next(action, payload, opt) } catch (e) {
     if (!TD1_DUPRE.test((e && e.message) || '')) throw e;
-    const ok = await uxConfirm((e.message || '') + ' اگر واقعاً جلسه‌ی تازه‌ای است ثبت کنید؛ اگر همان جلسه است «انصراف» را بزنید.', 'جلسه‌ی تازه است، ثبت شود', false, 'جلسه‌ی تکراری؟');
+    const ok = await askDuplicateSession(e.message);
     if (!ok) throw new Error('ثبت نشد: همین جلسه امروز ثبت شده بود.');
     return next(action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
 
@@ -22,7 +24,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   const why = await uxPrompt(`دلیل حذف جلسه‌ی ${fa(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
   if (!(await uxConfirm(`جلسه‌ی ${fa(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
-  t.disabled = true; try { await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } }
+  t.disabled = true; try { const r = await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + fa(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) uxAsk({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 /* (3) item 8: a doctor picked in a card's «پزشک انجام‌دهنده» but with no tooth / area of theirs marked: that work is booked to the surgeon in
    accounting — said in the review before recording it (implants, All on X, overdenture and subperiosteal always stay with the surgeon) */
@@ -42,8 +44,8 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   l.insertAdjacentHTML('afterend', '<div class="f full td1rs"><span>سهم پزشکان جراحی‌های ثبت‌شده‌ی قبلی</span><button type="button" class="btn sm ghost" id="td1Rs">بازسازی سهم هر پزشک در فاکتورهای خودکار</button><small class="note">هر کار به نام پزشکی که در کارت آن درمان («پزشک انجام‌دهنده») برایش علامت خورده؛ اول فقط شمارش نشان داده می‌شود.</small></div>') } catch (x) { } }, 120) });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1Rs'); if (!t || t.disabled) return; e.preventDefault(); t.disabled = true;
   try { const d = await api('td1Reshare', { op: 'dry' }, { timeout: 120000 });
-    if (!d.change) { alertMsg(`همه‌ی ${fa(d.days)} روز جراحی درست است؛ تغییری لازم نیست.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و باید حسابدار خودش بررسی کند.` : '')); return }
+    if (!d.change) { toast(`همه‌ی ${fa(d.days)} روز جراحی درست است؛ تغییری لازم نیست.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و باید حسابدار خودش بررسی کند.` : '')); return }
     if (!(await uxConfirm(`${fa(d.change)} روز جراحی (از ${fa(d.days)} روز) سهم پزشک دیگری می‌گیرد و فاکتور خودکارش دوباره ساخته می‌شود.` + (d.human ? ` ${fa(d.human)} روز فاکتور دستی دارد و دست نمی‌خورد (حسابدار بررسی کند).` : '') + ' انجام شود؟', 'بازسازی', false, 'سهم پزشکان'))) return;
     const r = await api('td1Reshare', { op: 'run', by: (typeof USERNAME !== 'undefined' && USERNAME) || 'مدیر' }, { timeout: 300000 });
-    alertMsg(`${fa(r.done)} روز بازسازی شد.` + (r.failed ? ` ${fa(r.failed)} روز انجام نشد.` : '') + (r.human ? ` ${fa(r.human)} روز فاکتور دستی دارد (حسابدار بررسی کند).` : '')) }
+    toast(`${fa(r.done)} روز بازسازی شد.` + (r.failed ? ` ${fa(r.failed)} روز انجام نشد.` : '') + (r.human ? ` ${fa(r.human)} روز فاکتور دستی دارد (حسابدار بررسی کند).` : ''), !!r.failed) }
   catch (er) { alertMsg('انجام نشد: ' + er.message) } finally { t.disabled = false } });});

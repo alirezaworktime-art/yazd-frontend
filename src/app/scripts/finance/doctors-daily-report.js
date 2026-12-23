@@ -1,7 +1,7 @@
 
 /* ---------- m35 (owner, 2026-11-16): manager «گزارش پزشکان» (daily sheet like the clinic's Excel, work in detail, per doctor with the amount to pay),
    drug tracking code at discharge, per-level paper-file tariffs. ---------- */
-const DR = { pk: 't', per: null, tab: 'day', doc: '', d: null, busy: false, map: null };
+const DR = { pk: 't', per: null, tab: 'day', doc: '', d: null, seq: 0, map: null };
 const DR_ORDER = ['GBR 1', 'GBR 2', 'GBR ستاره‌دار', 'اصلاحیه', 'آلوئولوپلاستی', 'آنکاوری', 'بستن هیلینگ', 'پوینتیک', 'تحویل پایه', 'چسب مجدد', 'خرید ژل', 'سدیشن 1', 'سینوس باز 1', 'سینوس بسته', 'کشیدن بخیه', 'متفرقه', 'معاینه', 'نسج سخت 1', 'هزینه جراحی ایتالیایی', 'هزینه جراحی کره ای', 'هزینه هلینگ', 'قالبگیری پایه', 'قالبگیری پوینتیک', 'نسج سخت 2', 'امتحان رزین', 'وضعیت بخیه', 'دندان عقل', 'دندان نهفته', 'ممبران'];
 const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
@@ -11,7 +11,8 @@ function openDoctorsReportTile(opt) { if (typeof dirty !== 'undefined' && dirty 
   TILE = 'dr'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
   show('dr'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); drRender(); drLoad() }
 function drPer() { if (!DR.per) { DR.per = i2Range(DR.pk) || i2Range('t') } return DR.per }
-async function drLoad() { if (DR.busy) return; DR.busy = true; const p = drPer(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } drRender() }
+/* the last request wins: an earlier period that answers late is dropped */
+async function drLoad() { const n = ++DR.seq, p = drPer(); let d; try { d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { d = { error: e.message } } if (n !== DR.seq) return; DR.d = d; drRender() }
 const drSub = () => { const d = DR.d || {}; return d.from === d.to ? jDay(d.from) : jDay(d.from) + ' تا ' + jDay(d.to) };
 function drDocs(rows) { const S = new Set(); rows.forEach(r => S.add(r.clinic ? DR_CLIN : (r.doc || 'نامشخص'))); return [...S].sort((a, b) => drKey(a).localeCompare(drKey(b), 'fa')) }
 function drHead() { const p = drPer(), c = DR.pk === 'c', d = DR.d || {}, docs = d.rows ? drDocs(d.rows).filter(x => x !== DR_CLIN) : [];
@@ -69,9 +70,9 @@ async function drMapOpen() { let j; try { j = await api('m1Rep', { op: 'drMap' }
     <div class="msg" id="drMapMsg"></div><div class="btns"><button type="button" class="btn" id="drMapOk">ذخیره</button><button type="button" class="btn ghost" data-drmapx="1">بستن</button></div>`); s.hidden = false }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
   if (t.dataset.drfee) { try { M1.more = true; FIN.sec = 'set'; FIN.stab = 'fee' } catch (x) {} goTile('fin'); return }
-  if (t.dataset.drpre) { const k = t.dataset.drpre; DR.pk = k; if (k !== 'c') { DR.per = i2Range(k); drRender(); drLoad() } else drRender(); return }
+  if (t.dataset.drpre) { const k = t.dataset.drpre; DR.pk = k; if (k !== 'c') { DR.per = i2Range(k); DR.d = null; drRender(); drLoad() } else drRender(); return }
   if (t.dataset.drtab) { DR.tab = t.dataset.drtab; drRender(); return }
-  if (t.id === 'drGo') { const f = parseJ($('drFrom').value), o = parseJ($('drTo').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } DR.per = { from: f, to: o }; DR.pk = 'c'; drRender(); drLoad(); return }
+  if (t.id === 'drGo') { const f = parseJ($('drFrom').value), o = parseJ($('drTo').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } DR.per = { from: f, to: o }; DR.pk = 'c'; DR.d = null; drRender(); drLoad(); return }
   if (t.dataset.drprint) { drPrint(); return }
   if (t.dataset.drmap) { drMapOpen(); return }
   if (t.dataset.drmapx) { const s = $('drMapSh'); if (s) s.hidden = true; return }
@@ -86,14 +87,15 @@ __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if 
 function addDrugTrackingCodeToDischarge(action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} }
 
 function showDrugTrackingCode() {
-  const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A || document.getElementById('m35Rx')) return;
+  const old = $('m35Rx'); if (old) old.remove(); /* it may be another patient's */
+  const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A) return;
     const can = ROLE === 'staff' || ROLE === 'manager' || ROLE === 'surgery';
     const box = document.createElement('div'); box.id = 'm35Rx'; box.className = 'm35rx'; box.innerHTML = `<span>ترخیص ${esc(jDay(String(dis.at || '').slice(0, 10)))}${dis.by ? ' · ' + esc(dis.by) : ''} — کد رهگیری دارو: <b>${dis.rxc ? esc(faD(dis.rxc)) : '—'}</b></span>${can ? '<button type="button" class="btn sm ghost" data-m35rx="1">' + (dis.rxc ? 'ویرایش کد' : 'ثبت کد') + '</button>' : ''}`;
     A.insertAdjacentElement('beforebegin', box) }
 
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
-  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });});
+  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); renderFile() } catch (err) { toast(err.message, 1) } });});
 
 /* ---- tariffs: each level of a paper-file treatment has its own tariff (empty = the base tariff of that treatment) ---- */
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];

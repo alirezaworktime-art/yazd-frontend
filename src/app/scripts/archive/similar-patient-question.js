@@ -15,8 +15,9 @@ function addDeleteFileButton() {
 async function deleteArchivePatientBase(id, btn) {
   if (btn) btn.disabled = true;
   try { const j = await api('m1Rep', { op: 'ptInfo', id }); const I = j.info || {};
+    if (j.stop) { await uxAsk({ title: 'این پرونده فعلاً حذف نمی‌شود', ok: 'متوجه شدم', cancel: 'بستن', msg: faD(j.stop) }); return } /* money of another file hangs on it */
     const y = await uxAsk({ title: 'حذف کامل پرونده', danger: true, ok: 'حذف کامل', cancel: 'انصراف',
-      msg: `پرونده‌ی «${j.name || ''}»${j.file ? ' (پرونده ' + faD(j.file) + ')' : ''} با همه‌ی اطلاعاتش از همه‌ی کارتابل‌ها برداشته می‌شود${(I.txt || []).length ? ' (' + I.txt.map(t => faD(t)).join('، ') + ')' : ''}${I.pays ? '؛ جمع پرداخت‌ها ' + fa(I.pays) + ' تومان از گزارش‌های مالی هم کم می‌شود' : ''}. تا ${fa(30)} روز در «پرونده‌های حذف‌شده» می‌ماند و می‌شود برگرداند.` });
+      msg: `پرونده‌ی «${j.name || ''}»${j.file ? ' (پرونده ' + faD(j.file) + ')' : ''} با همه‌ی اطلاعاتش از همه‌ی کارتابل‌ها برداشته می‌شود${(I.txt || []).length ? ' (' + I.txt.map(t => faD(t)).join('، ') + ')' : ''}${I.pays ? '؛ جمع پرداخت‌ها ' + fa(I.pays) + ' تومان از گزارش‌های مالی هم کم می‌شود' : ''}. ${j.warn ? faD(j.warn) + ' ' : ''}تا ${fa(30)} روز در «پرونده‌های حذف‌شده» می‌ماند و می‌شود برگرداند.` });
     if (!y) return;
     const r = await api('m1Rep', { op: 'ptDel', id, by: fxBy() });
     toast('پرونده‌ی «' + (r.name || '') + '» حذف شد. برای برگرداندن: بایگانی ← پرونده‌های حذف‌شده.');

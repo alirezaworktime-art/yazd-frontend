@@ -8,7 +8,8 @@ function ttlNow(){
   if(!ROLE||!$('viewLogin').hidden)return 'طرح درمان ایمپلنت';
   const vs=$('viewSurg');if(vs&&!vs.hidden)return SURG&&SURG.arc?'بایگانی · پرونده‌ی جا مانده':'روز جراحی';
   const vf=$('viewForm');if(vf&&!vf.hidden)return 'طرح درمان';
-  let t=null;try{t=tileList().find(x=>x.k===TILE)}catch(e){}
+  const vl=$('viewLab');if(ROLE==='lab'&&vl&&!vl.hidden){const l=L5T[L5.sec];if(l)return l} /* the lab moves by its own side menu, not by tiles */
+  let t=null;try{t=tileList(1).find(x=>x.k===TILE)}catch(e){}
   return t?t.l:(ROLE_LBL&&ROLE_LBL[ROLE]?'کارتابل '+ROLE_LBL[ROLE]:'طرح درمان ایمپلنت')}
 function ttlSet(){const el=document.querySelector('.appbar .brand h1');if(!el)return;const v=ttlNow();if(el.textContent!==v)el.textContent=v}
 setInterval(ttlSet,1500);

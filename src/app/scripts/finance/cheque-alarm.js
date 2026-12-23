@@ -12,7 +12,7 @@ function renderReceptionChequeBadges() { if (ROLE !== 'staff') return; const roo
   try { (TASKS || []).forEach(t => { if (t && t.id && t.plan && CL15CQ[t.plan]) I[t.id] = t.plan }) } catch (e) { }
   try { (QAPPT || []).forEach(a => { if (a && a.id && a.plan && CL15CQ[a.plan]) I[a.id] = a.plan }) } catch (e) { }
   root.querySelectorAll('.item').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
-    const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; if (I[a.value]) { pid = I[a.value]; return true } } return false };
+    const look = el => { const A = el.attributes; for (let i = 0; i < A.length; i++) { const p = I[A[i].value]; if (p && A[i].name.startsWith('data-')) { pid = p; return true } } return false };
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
     const x = pid && CL15CQ[pid], key = x ? x.b + '|' + x.u : '', old = it.querySelector('.cl15cb');
     if (old && old.dataset.k === key) return; if (old) old.remove(); if (!x || !(x.b || x.u)) return;
@@ -26,7 +26,7 @@ async function loadPatientChequeAlarm() { if (!PF || !PF.id) return; const id = 
   showChequeAlarmBanner(j.alarm) }
 function showChequeAlarmBanner(x) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
   body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(cl15CqTxt(x))} دارد؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
-function showChequeAlarmOfFile() { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE !== 'staff' && ROLE !== 'consultant') loadPatientChequeAlarm() } }
+function showChequeAlarmOfFile() { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE === 'manager' || ROLE === 'accountant') loadPatientChequeAlarm() } }
 
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await loadPatientChequeAlarm(); try { pollQ(true) } catch (x) { } }

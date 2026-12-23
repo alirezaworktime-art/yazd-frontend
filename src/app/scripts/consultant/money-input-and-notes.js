@@ -1,3 +1,4 @@
+const M50_RT = 'ارجاع به پزشک دیگر';
 /* ---------- m48a (owner, 2026-11-18) — page only:
    (1) money boxes get thousands separators while typing (also when a digit is edited in the middle); «نقد دریافتی امروز», the payment amount and the cheque amounts of
        «تعیین تکلیف مالی» also show the amount in words (میلیون / هزار) under the box;
@@ -19,12 +20,7 @@ document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))showMo
 
 /* (7) a real press on the button always asks the result again */
 __onReady(()=>{window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);});
-/* (3) mountConsultantMoreButton runs at the end of updateConsultantSectionVisibility (consultant/layer.js) */
-function mountConsultantMoreButton(){const b=$('m11More'),bar=document.querySelector('#formBar .btns');let x=$('m48BarMore');
-  if(!b||ROLE!=='consultant'||(typeof SURG!=='undefined'&&SURG)){if(x)x.remove();return}
-  const bt=b.querySelector('button');if(bt){bt.className='m48more';bt.dataset.on=M11_SHOW?'1':'0'}
-  if(!bar)return;if(!x){bar.insertAdjacentHTML('afterbegin','<button class="btn" id="m48BarMore" type="button" data-m11more="1"></button>');x=$('m48BarMore')}
-  x.textContent=M11_SHOW?'پنهان کردن انتخاب‌نشده‌ها':'درمان‌های انتخاب‌نشده'}
+/* (3) mountConsultantMoreButton is in consultant/plan-form-prep.js, beside its caller */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48BarMore');if(!t)return;setTimeout(()=>{try{if(!M11_SHOW)return;const c=document.querySelector('#viewForm .m11hide.m11show');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},60)});});
 /* leaveForm: removing the bar button is now part of the single definition in pdf/background-send-queue-doctor-never.js */
 /* (2) */
@@ -36,8 +32,6 @@ function mountGeneralAnesthesiaCard(){try{const old=$('m48Gen'),ob=$('m48GenB');
   const on=!!F.h.gen,ro=!canEditGeneralAnesthesia(),h=`<section class="card" id="m48Gen"><h2>مشاوره‌ی عمومی <span class="tag">دندانپزشک عمومی</span></h2><label class="chk full"><input type="checkbox" id="m48GenC"${on?' checked':''}${ro?' disabled':''}> ${M48_GT}</label><p class="note">با زدن این گزینه، مشاور و پذیرش می‌بینند که باید برای بیمار وقت ویزیت با دندانپزشک عمومی گذاشته شود.</p><label class="f"${on?'':' hidden'}>برای چه کاری؟ (اختیاری)<input id="m48GenN" maxlength="200" value="${esc(F.h.genN||'')}" placeholder="مثلاً ترمیم، عصب‌کشی، جرم‌گیری"${ro?' disabled':''}></label></section>`;
   const tc=$('q5Card')||$('totalsCard');if(old)old.outerHTML=h;else if(tc)tc.insertAdjacentHTML('beforebegin',h);
   const sn=$('staffNote');if(on){const t=`<div class="m48genb" id="m48GenB">⚠ ${M48_GT}${ROLE==='consultant'?'<small>به پذیرش بگویید وقت ویزیت با دندانپزشک عمومی بدهد.</small>':''}<small class="m48gn">${esc(F.h.genN||'')}</small></div>`;if(ob)ob.outerHTML=t;else if(sn)sn.insertAdjacentHTML('afterend',t)}else if(ob)ob.remove()}}catch(e){console.error('m48a gen',e)}
-  /* m50b (3): M50_RT comes from finance/m50b.js (a later script); until that script has run this part does nothing (silently), as before */
-  try { M50_RT } catch (e) { return }
   try { const card = $('m48Gen'), ob = $('m50RdB'); if (!card || !F || !F.h) { if (ob) ob.remove(); return }
   const on = !!F.h.rdoc, ro = !canEditGeneralAnesthesia(); const h2 = card.querySelector('h2'); if (h2 && h2.firstChild && h2.firstChild.nodeType === 3) h2.firstChild.textContent = 'مشاوره‌ی عمومی و ارجاع ';
   if (!card.querySelector('#m50RdC')) card.insertAdjacentHTML('beforeend', `<label class="chk full" style="margin-top:10px"><input type="checkbox" id="m50RdC"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${M50_RT}</label><label class="f"${on ? '' : ' hidden'}>به کدام پزشک؟<input id="m50RdN" maxlength="80" value="${esc(F.h.rdocN || '')}" placeholder="نام پزشک را بنویسید"${ro ? ' disabled' : ''}></label>`);

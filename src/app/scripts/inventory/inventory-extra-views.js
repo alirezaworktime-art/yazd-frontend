@@ -1,6 +1,7 @@
 /* ---------- inv3: امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
 const INV3S={chart:1,cons:1,ast:1,kit:1,gen:1};
-const i3=(op,o={})=>api('inv3',Object.assign({op},o));
+const I3RD={list:1,consign:1,assets:1,assetLog:1,kits:1,kitlog:1,gen:1,chart:1,loans:1}; /* the other operations write: each carries a sendId, so a repeated send is recorded once */
+const i3=(op,o={})=>api('inv3',Object.assign({op},I3RD[op]?{}:{sendId:uuid()},o));
 const i3W=()=>ROLE==='inventory';
 const I3ST={ok:'سالم / در حال استفاده',repair:'در تعمیر',broken:'خراب',retired:'از رده خارج',sold:'فروخته شده'};
 async function inv3Render(B){B.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{await ({chart:i3Chart,cons:i3Cons,ast:i3Assets,kit:i3Kits,gen:i3Gen}[INV.seg])(B)}catch(e){B.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
@@ -51,7 +52,7 @@ function i3KitOutForm(kid){const K=INV.i3kits||[],k=K.find(x=>x.id===kid)||K[0];
   <p class="note">چک‌لیست تحویل (تعداد موجود در کیت):</p><div id="i3koChk">${i3ChkHTML(k.parts,null)}</div>`,'i3KoOk','ثبت تحویل')}
 const i3ChkHTML=(parts,had)=>`<table class="tbl"><tbody>${parts.map(p=>{const h=had?had[p.name]:p.n;return `<tr><td>${esc(p.name)}</td><td><input data-i3chk="${esc(p.name)}" inputmode="numeric" value="${fa(h===undefined?p.n:h)}" style="width:60px"> از ${fa(h===undefined?p.n:h)}</td></tr>`}).join('')}</tbody></table>`;
 function i3KitInForm(oid){i3('kits').then(j=>{const o=j.open.find(x=>x.id===oid);if(!o)return toast('تحویل باز پیدا نشد.',1);const k=j.kits.find(x=>x.id===o.kit);
-  i3Sheet('i3KiSheet','برگشت کیت · '+k.name,`<p class="note">نزد <b>${esc(o.asst)}</b> از ${esc(jDay(o.day))}${o.pname?' · '+esc(o.pname):''}. تعداد برگشتی هر قطعه را بنویسید؛ کمتر از تحویل = گم‌شده به نام دستیار.</p><div id="i3kiChk">${i3ChkHTML(k.parts,o.chk)}</div><label class="f full">توضیح<input id="i3ki_note"></label>`,'i3KiOk','ثبت برگشت');$('i3KiOk').dataset.id=o.id})}
+  i3Sheet('i3KiSheet','برگشت کیت · '+k.name,`<p class="note">نزد <b>${esc(o.asst)}</b> از ${esc(jDay(o.day))}${o.pname?' · '+esc(o.pname):''}. تعداد برگشتی هر قطعه را بنویسید؛ کمتر از تحویل = گم‌شده به نام دستیار.</p><div id="i3kiChk">${i3ChkHTML(Object.keys(o.chk).map(n=>({name:n,n:o.chk[n]})),o.chk)}</div><label class="f full">توضیح<input id="i3ki_note"></label>`,'i3KiOk','ثبت برگشت');$('i3KiOk').dataset.id=o.id})}
 const i3ReadChk=root=>{const c={};root.querySelectorAll('[data-i3chk]').forEach(e=>c[e.dataset.i3chk]=Number(toEn(e.value))||0);return c};
 /* مصرفی عمومی */
 async function i3Gen(B){const j=await i3('gen');const w=i3W();
@@ -85,7 +86,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='i3KiOk'){try{const r=await i3('kitIn',{id:d.id,note:$('i3ki_note').value,chk:i3ReadChk($('i3kiChk'))});$('i3KiSheet').hidden=true;toast(r.lost?'برگشت ثبت شد — '+fa(r.lost)+' قطعه گم شده به نام دستیار ثبت شد.':'کیت کامل برگشت.',!!r.lost);renderInv()}catch(err){$('i3KiSheetMsg').className='msg err';$('i3KiSheetMsg').textContent=err.message}return}
   if(t.id==='i3GenNew'){i3Sheet('i3GenSheet','قلم مصرفی عمومی جدید',`<div class="fields"><label class="f">نام<input id="i3g_name" placeholder="دستکش لاتکس M"></label><label class="f">واحد<input id="i3g_unit" value="بسته"></label><label class="f">حداقل موجودی<input id="i3g_min" inputmode="numeric" value="۰" style="width:80px"></label></div>`,'i3GenOk','ثبت');return}
   if(t.id==='i3GenOk'){try{await i3('genNew',{name:$('i3g_name').value,unit:$('i3g_unit').value,min:$('i3g_min').value});$('i3GenSheet').hidden=true;toast('قلم ثبت شد.');pollInv(true);renderInv()}catch(err){$('i3GenSheetMsg').className='msg err';$('i3GenSheetMsg').textContent=err.message}return}
-  if(d.i3gmv){const type=d.i3gmv;const _ua=await uxAsk({title:type==='in'?'ورود کالا':'خروج کالا',fields:[{k:'n',l:type==='in'?'تعداد ورودی':'تعداد خروجی',type:'num',v:'1',req:1}].concat(type==='in'?[{k:'p',l:'قیمت واحد (تومان)',type:'num',v:'0'}]:[]),ok:type==='in'?'ثبت ورود':'ثبت خروج'});if(!_ua)return;const n=_ua.n;if(!n)return;let price=0;if(type==='in'){price=_ua.p||0}
+  if(d.i3gmv){const type=d.i3gmv;const _ua=await uxAsk({title:type==='in'?'ورود کالا':'خروج کالا',fields:[{k:'n',l:type==='in'?'تعداد ورودی':'تعداد خروجی',type:'num',v:'1',req:1}].concat(type==='in'?[{k:'p',l:'قیمت واحد (تومان)',type:'num',v:'',ph:'نامشخص = خالی'}]:[]),ok:type==='in'?'ثبت ورود':'ثبت خروج'});if(!_ua)return;const n=_ua.n;if(!n)return;const price=Number(_ua.p)||''; /* empty = unknown: the server takes the current average */
     try{await api('invMove',{type,item:d.id,n,price,note:type==='in'?'ورود مصرفی عمومی':'خروج مصرفی عمومی',sendId:uuid()});toast('ثبت شد.');pollInv(true);renderInv()}catch(err){toast(err.message,1)}return}});
 
 const PROSDOC=()=>(SET.prosDoc||'د. مرتضی پور');

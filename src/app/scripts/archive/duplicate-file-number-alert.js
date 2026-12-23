@@ -3,7 +3,7 @@
 const M51 = { t: 0, seq: 0, told: {} };
 function duplicateFileAlertBox() { let b = $('m51Dup'); if (b) return b; const i = document.querySelector('[data-a6h="pfile"],#fxa_file'); const g = i && (i.closest('.a6g2') || i.closest('.fields')); if (!g) return null; g.insertAdjacentHTML('afterend', '<div class="m51dup" id="m51Dup" hidden role="alert"></div>'); return $('m51Dup') }
 function readFileNumberInputs() { const f = document.querySelector('[data-a6h="pfile"],#fxa_file'), n = document.querySelector('[data-a6h="nid"],#fxa_nid'); if (!f && !n) return null; return { file: f ? toEn(f.value).trim() : '', nid: n ? toEn(n.value).replace(/\D/g, '') : '', id: (typeof A6 !== 'undefined' && A6 && A6.id) || '' } }
-async function checkDuplicateFileNumber() { const v = readFileNumberInputs(); if (!v) return; const my = ++M51.seq, box = duplicateFileAlertBox(); if (!box) return;
+async function checkDuplicateFileNumber() { if (ROLE !== 'staff' && ROLE !== 'consultant') return; /* the server answers only these two */ const v = readFileNumberInputs(); if (!v) return; const my = ++M51.seq, box = duplicateFileAlertBox(); if (!box) return;
   if (!v.file && v.nid.length < 8) { box.hidden = true; box.innerHTML = ''; return }
   const key = v.file + '|' + v.nid + '|' + v.id; let r; if (M51.key === key && M51.res) r = M51.res; else { try { r = await api('m51Dup', v, { prio: 'bg', timeout: 12000 }) } catch (e) { return } if (my !== M51.seq) return; M51.key = key; M51.res = r }
   const L = []; if (r.file) L.push({ k: 'f:' + v.file, h: `شماره پرونده‌ی <b>${esc(faD(v.file))}</b> قبلاً برای «${esc(r.file.name || 'بیمار دیگر')}» ثبت شده است.`, id: r.file.id, name: r.file.name });

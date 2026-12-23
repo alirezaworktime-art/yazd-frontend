@@ -2,7 +2,7 @@
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */
 
-const XK_surgeryOtherServices=id=>'implantSurgOthX:'+id,LBL_surgeryOtherServices='سایر خدمات';
+const XK_surgeryOtherServices=id=>sgKey('implantSurgOthX:',id),LBL_surgeryOtherServices='سایر خدمات';
 const X_surgeryOtherServices=o=>o.x||(o.x={teeth:[],n:'',doc:''});
 const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());SURG_ASSTS().forEach(put);clinicalNames(SET.docs).forEach(put)}catch(e){}return L};
 const otherServiceRows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());

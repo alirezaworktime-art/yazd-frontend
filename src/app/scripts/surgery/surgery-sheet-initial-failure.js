@@ -9,7 +9,7 @@ const otherServiceCount=x=>Math.max(1,Math.min(99,Number(x&&x.n)||(x&&Array.isAr
 const otherServiceRowTotal=(o,x)=>{const a=Number(o&&o.amt)||0;return o&&o.u?a*otherServiceCount(x):a};
 const otherServiceAmountText=(o,x)=>{const a=Number(o&&o.amt)||0;if(!a)return '';const n=otherServiceCount(x);return o&&o.u&&n>1?fa(n)+' × '+fa(a)+' = '+fa(a*n)+' تومان':fa(otherServiceRowTotal(o,x))+' تومان'};
 const m31OthAny=()=>m31OthList().some(o=>o.t);
-const M31K=id=>'implantSurgOth:'+id;
+const M31K=id=>sgKey('implantSurgOth:',id);
 function keepSurgeryOtherTreatments(){try{if(!SURG)return;const L=(SURG.oth||[]).filter(o=>String(o.t||'').trim()||String(o.amt||'').trim());if(L.length)localStorage.setItem(M31K(SURG.id),JSON.stringify({d:jalali(new Date()).slash,oth:L}));else localStorage.removeItem(M31K(SURG.id))}catch(e){}}
 function initialFailureCardHtml(){const F=m31Fails(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return jawBlocked('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!SURG.s.imp.sel[k];
     return `<button type="button" class="t${other?' pl':''}" data-m31t="${k}" aria-pressed="${on}"${blk&&!on?' disabled title="'+esc(blk)+'"':''}>${n}</button>`};
@@ -52,6 +52,6 @@ function addOtherServicesToReview(){try{if(SURG&&SGP&&SGP.ses){const L=m31OthLis
 
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o,i)=>a+otherServiceRowTotal(o,(Array.isArray(ss.othx)?ss.othx:[])[i]),0);
 /* (surgActual + m31SesOth: merged into surgery/surgery-day.js) */
-function forgetSurgeryDraftAfterSave(action,payload,opt,next){const p=next(action,payload,opt);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(p).then(()=>{try{localStorage.removeItem(M31K(id))}catch(e){}}).catch(()=>{})}}catch(e){}return p}
+function forgetSurgeryDraftAfterSave(action,payload,opt,next){const p=next(action,payload,opt);try{if(action==='surgSave'&&payload&&payload.id){const k=M31K(payload.id);Promise.resolve(p).then(()=>{try{localStorage.removeItem(k)}catch(e){}}).catch(()=>{})}}catch(e){}return p}
 
 /* (openDone «سایر درمان‌ها»: merged into surgery/surgery-day.js) */

@@ -19,7 +19,7 @@ function renderProsthesisSession(){if(L5&&L5.m47)fillProsthesisWorkType();
   runFileStep(addRadiographsToProsthesisSession);
   runFileStep(paintProsthesisWorkForm,'m47a')}
 function drawProsthesisSessionSheet(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='کار امروز · '+name;
-  const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
+  const stg=prosStageTxt(j);
   let w=`<section class="l5work"><h3>کار امروز</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(PK4_TN).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${PK4_TN[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;

@@ -15,6 +15,9 @@ b.late,.late b{color:var(--bad)}
 .rxp{padding:8px 0;border-bottom:1px solid var(--line)}
 .rxc{margin-top:10px}
 .tbl{width:100%;border-collapse:collapse;font-size:.86rem}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}.tbl th{color:var(--muted);font-weight:700;font-size:.78rem}
+/* a table without rows: one message in the middle of the visible part, also when the table is wider than the phone */
+.tbl td.empty{text-align:center;border:0;background:none}.tbl td.empty::before{position:sticky;right:calc(50% - 22px);left:calc(50% - 22px)}
+.tbl td.empty>span{display:inline-block;width:240px;position:sticky;right:calc(50% - 120px);left:calc(50% - 120px);white-space:normal}
 .tbl td:nth-child(n+2){font-variant-numeric:tabular-nums}
 .pfr{padding:6px 0;border-bottom:1px solid var(--line)}
 .attb{font:inherit;font-size:.78rem;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:99px;padding:2px 10px;margin-inline-start:6px;cursor:pointer;vertical-align:middle}
