@@ -1,4 +1,4 @@
-/* ---------- money boxes: digits only; an empty cheque count; deleting a payment that backs a refund ---------- */
+/* ---------- money boxes: digits only ---------- */
 /* money inputs take digits only (Persian digits and thousand separators are fine) */
 const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cash,#p_cash,#p_chq1,#p_cs,#p_cp,#p_disc,#ic_total,#ic_pre,#a6Rem,#ae_amt,#cp_amt,#uxAskSh input[data-ak][inputmode="numeric"]';
 const INVALID_AMOUNT_MESSAGE='فقط رقم بنویسید — بدون اعشار، منفی یا حرف (جداکننده‌ی هزارگان مجاز است).';

@@ -15,7 +15,7 @@ function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a
   const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
   /* the remaining 30 % (option 3) shows on the impression appointment card for reception */
   try { if (a && a.owe > 0 && a.kind === 'impr' && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
-  /* chart-teeth §4: the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by chart-teeth's click listener) */
+  /* the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by the click listener in prosthesis/prosthesis-session-doctor.js) */
   try { if (a && a.owe > 0 && a.oweP && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
   h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
   return h}

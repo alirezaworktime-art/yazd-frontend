@@ -5753,7 +5753,7 @@ function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a
   const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
   /* the remaining 30 % (option 3) shows on the impression appointment card for reception */
   try { if (a && a.owe > 0 && a.kind === 'impr' && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
-  /* chart-teeth §4: the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by chart-teeth's click listener) */
+  /* the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by the click listener in prosthesis/prosthesis-session-doctor.js) */
   try { if (a && a.owe > 0 && a.oweP && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
   h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
   return h}
@@ -6985,7 +6985,7 @@ FINANCE_SECTION_RENDERERS.dash=async B=>{const [y,m]=getCurrentJalaliYearMonth()
       ${buildAndStoreFinanceTable('fdM','درآمد و هزینه‌ی ماهانه',[{k:'l',l:'ماه'},{k:'inc',l:'درآمد',t:'m'},{k:'exp',l:'هزینه',t:'m'},{k:'p',l:'سود',t:'m'}],j.months.map((x,i)=>({l:months[i].l,inc:x.inc,exp:x.exp,p:x.inc-x.exp})),{sum:['inc','exp','p']})}</section>
     <section class="card">${buildAndStoreFinanceTable('fdB','موجودی حساب‌های نقد و بانک',[{k:'name',l:'حساب'},{k:'acc',l:'کد'},{k:'b',l:'مانده',t:'m'}],j.balances,{sum:['b']})}</section></div>`};
 /* ---------- accounting panel (accountant role) ---------- */
-/* every table on the panel is drawn with FT(), which keeps its data for Excel and print */
+/* every table on the panel is drawn with buildAndStoreFinanceTable(), which keeps its data for Excel and print */
 const financeTables={};
 const JALALI_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const formatAccountingNumber=v=>{const n=Math.round(Number(v)||0);return n<0?'('+formatNumber(-n)+')':formatNumber(n)};
@@ -12304,7 +12304,7 @@ async function confirmProsthesisStepResult(action,payload,opt,next){
   if(action==='prosAct'&&['staff','consultant'].includes(currentRole)&&payload&&['ok','redo','fail'].includes(payload.op)&&!payload.doc){let d=listDecisionDoctors().includes(payload.by)?payload.by:'';if(!d)d=await askDecisionDoctor();if(!d)throw new Error('ثبت نشد؛ نام پزشک انتخاب نشد.');payload=Object.assign({},payload,{doc:d})}
   try{return await next(action,payload,opt)}catch(e){const m=/^F7NOLAB\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     if(!(await confirmDeliveryWithoutLabOrder(m[1])))throw new Error('تحویل ثبت نشد.');return await next(action,Object.assign({},payload||{},{noLabAck:1}),opt)}}
-/* ---------- money boxes: digits only; an empty cheque count; deleting a payment that backs a refund ---------- */
+/* ---------- money boxes: digits only ---------- */
 /* money inputs take digits only (Persian digits and thousand separators are fine) */
 const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cash,#p_cash,#p_chq1,#p_cs,#p_cp,#p_disc,#ic_total,#ic_pre,#a6Rem,#ae_amt,#cp_amt,#uxAskSh input[data-ak][inputmode="numeric"]';
 const INVALID_AMOUNT_MESSAGE='فقط رقم بنویسید — بدون اعشار، منفی یا حرف (جداکننده‌ی هزارگان مجاز است).';

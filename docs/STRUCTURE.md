@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.4 KB |
 | `app/scripts/consultant/` | 24 | 138.1 KB |
 | `app/scripts/core/` | 39 | 209.7 KB |
-| `app/scripts/finance/` | 62 | 432.2 KB |
+| `app/scripts/finance/` | 62 | 432.1 KB |
 | `app/scripts/inventory/` | 20 | 150.5 KB |
 | `app/scripts/lab/` | 61 | 410.6 KB |
 | `app/scripts/manager/` | 22 | 158.3 KB |
@@ -445,7 +445,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 402 | `app/scripts/reception/patient-left-button.js` | 1.1 KB |
 | 403 | `app/scripts/consultant/plan-confirm-and-send.js` | 15.9 KB |
 | 404 | `app/scripts/prosthesis/prosthesis-lab-order-purposes.js` | 4.7 KB |
-| 405 | `app/scripts/finance/money-amount-checks.js` | 2.7 KB |
+| 405 | `app/scripts/finance/money-amount-checks.js` | 2.6 KB |
 | 406 | `app/scripts/finance/receive-payment-menu.js` | 2.3 KB |
 | 407 | `app/scripts/reception/staff-tile-actions.js` | 1.7 KB |
 | 408 | `app/scripts/lab/lab-centers.js` | 13.1 KB |

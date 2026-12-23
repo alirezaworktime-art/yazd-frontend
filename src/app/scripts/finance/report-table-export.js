@@ -1,5 +1,5 @@
 /* ---------- accounting panel (accountant role) ---------- */
-/* every table on the panel is drawn with FT(), which keeps its data for Excel and print */
+/* every table on the panel is drawn with buildAndStoreFinanceTable(), which keeps its data for Excel and print */
 const financeTables={};
 const JALALI_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const formatAccountingNumber=v=>{const n=Math.round(Number(v)||0);return n<0?'('+formatNumber(-n)+')':formatNumber(n)};
