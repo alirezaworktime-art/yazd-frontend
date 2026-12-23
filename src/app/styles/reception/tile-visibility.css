@@ -6,6 +6,7 @@ body[data-tile="plan"] #rAll [data-tile~="plan"]:not([hidden]),body[data-tile="f
 body[data-tile] #viewQueue [data-tile]{display:none}
 body[data-tile="cons"] #viewQueue [data-tile~="cons"]:not([hidden]),body[data-tile="chq"] #viewQueue [data-tile~="chq"]:not([hidden]),body[data-tile="und"] #viewQueue [data-tile~="und"]:not([hidden]),body[data-tile="plan"] #viewQueue [data-tile~="plan"]:not([hidden]),body[data-tile="surg"] #viewQueue [data-tile~="surg"]:not([hidden]),body[data-tile="chk"] #viewQueue [data-tile~="chk"]:not([hidden]),body[data-tile="unc"] #viewQueue [data-tile~="unc"]:not([hidden]){display:block}
 #viewQueue [data-tile] .qhead:first-child{margin-top:0}
+body:not([data-tile="q"]) #kpiStrip:not([hidden])+.qhead{margin-top:14px}#viewQueue [data-tile]>.qhead{margin-bottom:8px}
 /* discharge checklist */
 .sdc{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .sdr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}

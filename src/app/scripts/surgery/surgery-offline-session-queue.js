@@ -49,7 +49,7 @@ function bar(){let el=document.getElementById('m38Bar');if(!el){el=document.crea
   bad.forEach(o=>H.push(`<div class="m38n err" role="alert"><span><b>جلسه‌ی جراحی ${esc(o.name||'')} ثبت نشد:</b> ${esc(o.err)}</span><button type="button" data-m38="det" data-i="${Q.indexOf(o)}">جزئیات</button><button type="button" class="p" data-m38="retry" data-i="${Q.indexOf(o)}">دوباره تلاش</button><button type="button" data-m38="del" data-i="${Q.indexOf(o)}">حذف</button></div>`));
   const S=stuck(),sig=S.map(x=>x.id).join(',');
   if(S.length&&sig!==HIDE)S.slice(0,4).forEach((x,i)=>H.push(`<div class="m38n stk"><span><b>${esc(x.name||'')}</b> از ${esc(jalali(new Date(Date.parse(x.surgAt))).slash)} در کارتابل جراحی مانده و جلسه‌ای برایش ثبت نشده است.${S.length>4&&i===3?' (و '+fa(S.length-4)+' بیمار دیگر)':''}</span><button type="button" class="p" data-fx5sc="${esc(x.id)}">امروز جراحی نشد</button>${i===0?'<button type="button" data-m38="later">بعداً</button>':''}</div>`));
-  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{document.body.style.setProperty('--m38h',h?Math.min(el.offsetHeight,innerHeight*.6)+'px':'0px')}catch(e){}}
+  const h=H.join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=!h;el.dataset.sig=sig;try{window.m41.place()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m38]');if(!t)return;e.preventDefault();const k=t.dataset.m38,o=Q[Number(t.dataset.i)];
   if(k==='go'){run(true);return}
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';bar();return}

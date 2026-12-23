@@ -4,7 +4,7 @@
 @media (max-width:520px){#formBar .btns{flex-wrap:wrap}#formBar #fx7Back{flex:1 1 100%;order:3}}
 
 /* fix7b: «امروز جراحی نشد» on the surgeon's list */
-.fx7sq{display:flex;flex-direction:column;gap:4px;min-width:0}.fx7sq>.qitem{margin:0}.fx7sqa{display:flex;justify-content:flex-end;padding:0 4px 6px}.fx7sqa .btn{min-height:36px}
+/* the card and its button in one frame */.fx7sq{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--lapis);border-radius:var(--r-lg);box-shadow:var(--sh)}.fx7sq>.qitem{margin:0;border:0;background:transparent}.fx7sq>.qitem:not(.fresh){box-shadow:none}.fx7sqa{display:flex;justify-content:flex-end;padding:0 16px 14px}.fx7sqa .btn{min-height:36px}
 
 /* fix7d: money inputs */
 input.fx7bad{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}

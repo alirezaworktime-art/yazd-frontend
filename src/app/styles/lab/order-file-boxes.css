@@ -11,6 +11,7 @@
 .l15x{border:0;background:none;cursor:pointer;padding:0 2px;font:inherit;color:inherit}
 .l15g{margin:6px 0 0;flex:1 1 260px;max-width:420px}
 .l15g input{width:100%}
+@media (max-width:620px){#viewLab .qhead:has(.l15g){flex-wrap:wrap}.l15g{flex-basis:100%;max-width:none}.l15g input::placeholder{font-size:.85em}}
 .l15tfw{margin:6px 0}
 .l15tfw input{width:min(320px,100%)}
 .l15row{display:flex;gap:6px;align-items:center}

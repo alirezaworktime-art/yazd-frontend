@@ -51,6 +51,7 @@
 #h9Pad canvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;display:block}
 .h9pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #ddd;background:#fafafa;color:#111}
 .h9pbar b{margin-inline-end:auto}
+.h9pw,.h9pc{display:inline-flex;flex-wrap:wrap;gap:6px}
 .h9pw button,.h9pc button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 10px;font:inherit;color:#111;cursor:pointer;min-height:36px}
 .h9pw button[aria-pressed="true"]{background:#1f4d3a;color:#fff;border-color:#1f4d3a}
 .h9pc button{width:34px;height:34px;padding:0;background:var(--c)}.h9pc button[aria-pressed="true"]{outline:3px solid #a08a3c;outline-offset:2px}
