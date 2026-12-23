@@ -288,6 +288,8 @@ textarea{resize:vertical;min-height:84px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.88rem}
 .kv span:nth-child(odd){color:var(--muted)}
 .kv span:nth-child(even){min-width:0;overflow-wrap:anywhere}
+/* finance page: an amount is never broken inside the number; the label beside it wraps instead */
+#viewM1 .kv{grid-template-columns:auto minmax(min-content,1fr)}#viewM1 .kv span:nth-child(even){min-width:auto;overflow-wrap:break-word}
 .preview{display:flex;flex-direction:column;gap:8px}
 .preview img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
 .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem}
@@ -464,7 +466,7 @@ a.btn{text-decoration:none}
 .pf-head{display:flex;gap:14px;align-items:flex-start}.pf-noimg{display:grid;place-items:center;font-size:.72rem;color:var(--muted)}
 .pf-h{margin:8px 0 0;font-size:.95rem;font-weight:800}
 /* patient file tabs: the blocks of a tab keep the normal gap */
-#pfTab>.pf-h{margin:16px 0 8px}#pfTab>.pf-h:first-child{margin-top:8px}#pfTab>.btns+*,#pfTab>.note+.empty,#pfTab>*+.btns,#pfTab>.item+.item{margin-top:10px}#pfTab>.pf-h+.btns{margin-top:0}
+#pfTab>.pf-h{margin:16px 0 8px}#pfTab>.pf-h:first-child{margin-top:8px}#pfTab>.btns+*,#pfTab>.note+.empty,#pfTab>.banner+.note,#pfTab>*+.btns,#pfTab>.item+.item{margin-top:10px}#pfTab>.pf-h+.btns{margin-top:0}
 .tl{display:flex;flex-direction:column;gap:0;border-inline-start:2px solid var(--line2);margin-inline-start:8px;padding-inline-start:16px}
 .tl-i{position:relative;padding:4px 0 12px}.tl-i i{position:absolute;inset-inline-start:-23px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
 .tl-i.fut i{background:var(--surface);border:2px solid var(--line2)}.tl-i.warn i{background:var(--bad)}
@@ -1476,7 +1478,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 #viewArc6{max-width:1400px}
 .a6w{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:14px;align-items:start}
 .a6main,#a6Secs{display:flex;flex-direction:column;gap:14px;min-width:0}
-.a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:calc(calc(100vh / var(--zm,1)) - 110px);overflow:auto}
+.a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:max(160px,calc(calc(100vh / var(--zm,1)) - 110px - var(--dockh,0px) - var(--m38h,0px)));overflow:auto} /* ends above the bottom buttons and the message bar */
 .a6lst .chip{flex:none;height:auto;line-height:1.45;padding:8px 12px;text-align:right;justify-content:flex-start;border-radius:12px;min-height:40px;white-space:normal}
 .a6lst .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .a6lst .chip.marked:not([aria-pressed="true"]){border-color:var(--accent);color:var(--accent);font-weight:700}
@@ -2146,7 +2148,7 @@ body.m40plain #l5Nav,body.m40plain #l4Fab,body.m40plain #lbSeg,body.m40plain #m3
 body.m41dock{padding-bottom:84px}
 .sheet>.in>.btns:last-child,.sheet>.in>section>.btns:last-child,.sheet>.in>form>.btns:last-child{position:sticky;bottom:-1px;z-index:3;background:var(--surface);padding:10px 0 8px;margin-bottom:0;box-shadow:0 -8px 10px -8px rgba(0,0,0,.18)}
 /* the row reaches the bottom edge of the window (as in the signature sheet): nothing shows under it. Only where the row ends the sheet */
-.sheet>.in:has(>.btns:last-child:not([hidden])){padding-bottom:0}.sheet>.in>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+.sheet>.in:has(>.btns:last-child:not([hidden]),>section:last-child>.btns:last-child:not([hidden]),>form:last-child>.btns:last-child:not([hidden])){padding-bottom:0}.sheet>.in>.btns:last-child,.sheet>.in>section:last-child>.btns:last-child,.sheet>.in>form:last-child>.btns:last-child{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 .m41hint{font-size:.8rem;color:var(--muted);margin:4px 0 0;line-height:1.9}
 /* ---------- m42 (2026-11-17): staff accounts — role ticks, cartable chooser, shared-password switches ---------- */
 #m42Roles{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
@@ -15103,13 +15105,14 @@ function fitDock(){let d=document.getElementById('m41Dock');const row=find();let
   if(s!==sig||cur!==row){sig=s;cur=row;d.innerHTML=B.map((b,i)=>`<button type="button" class="${esc(b.className)}" data-m41i="${i}"${b.disabled?' disabled':''}>${esc(b.textContent.trim())}</button>`).join('')}
   if(d.hidden||!document.body.classList.contains('m41dock')){d.hidden=false;document.body.classList.add('m41dock');fitSideLists()}}
 /* the message bar (#m38Bar) stands above whatever is fixed at the bottom of the page (--dockh), the page is longer by its height (--m38h),
-   and the toast stands above both, or above the button row of the open window (--toastb) */
+   and the toast stands above both, or above the button row of the open window when that row is where the toast would stand (--toastb);
+   a window drawn over the toast (z-index above 20) does not move it */
 function barHeight(){const b=document.getElementById('m38Bar');return b&&!b.hidden?b.getBoundingClientRect().height:0}
 function placeBottomLayers(){const Z=window.ZM?ZM():1,B=document.body.style,set=(k,v)=>{v=Math.round(v/Z)+'px';if(B.getPropertyValue(k)===v)return false;B.setProperty(k,v);return true};
   const top=e=>{const r=e&&e.getClientRects().length?e.getBoundingClientRect():null;return r&&r.height&&r.bottom>=innerHeight-24&&r.top>0?innerHeight-r.top:0};
   const dh=Math.max(0,...['m41Dock','rFab','formBar','l4Fab'].map(id=>top(document.getElementById(id))));set('--dockh',dh);const bh=barHeight(),moved=set('--m38h',bh);
-  const row=[...document.querySelectorAll('.sheet:not([hidden])>.in>.btns:last-child')].filter(e=>e.getClientRects().length).pop();
-  set('--toastb',row?Math.max(92*Z,innerHeight-row.getBoundingClientRect().top+8*Z):Math.max(92*Z,dh+8*Z)+bh);if(moved)fitSideLists()}
+  const row=[...document.querySelectorAll('.sheet:not([hidden])>.in>.btns:last-child,.sheet:not([hidden])>.in>:is(section,form):last-child>.btns:last-child')].filter(e=>e.getClientRects().length&&!(Number(getComputedStyle(e.closest('.sheet')).zIndex)>20)).pop(),q=row&&row.getBoundingClientRect();
+  set('--toastb',q&&q.bottom>innerHeight-160*Z?Math.max(92*Z,innerHeight-q.top+8*Z):Math.max(92*Z,dh+8*Z)+bh);if(moved)fitSideLists()}
 /* the surgery-day side lists end above the dock: refit them when it shows or hides */
 function fitSideLists(){try{if(typeof sgPickTop==='function')sgPickTop()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();

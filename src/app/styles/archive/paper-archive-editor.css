@@ -5,7 +5,7 @@ html body.ttlout.ttlout #tiles.hts,html body.ttlout.ttlout #tiles,html body.ttlo
 #viewArc6{max-width:1400px}
 .a6w{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:14px;align-items:start}
 .a6main,#a6Secs{display:flex;flex-direction:column;gap:14px;min-width:0}
-.a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:calc(calc(100vh / var(--zm,1)) - 110px);overflow:auto}
+.a6lst{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh);max-height:max(160px,calc(calc(100vh / var(--zm,1)) - 110px - var(--dockh,0px) - var(--m38h,0px)));overflow:auto} /* ends above the bottom buttons and the message bar */
 .a6lst .chip{flex:none;height:auto;line-height:1.45;padding:8px 12px;text-align:right;justify-content:flex-start;border-radius:12px;min-height:40px;white-space:normal}
 .a6lst .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .a6lst .chip.marked:not([aria-pressed="true"]){border-color:var(--accent);color:var(--accent);font-weight:700}

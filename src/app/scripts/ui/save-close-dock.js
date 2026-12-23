@@ -19,13 +19,14 @@ function fitDock(){let d=document.getElementById('m41Dock');const row=find();let
   if(s!==sig||cur!==row){sig=s;cur=row;d.innerHTML=B.map((b,i)=>`<button type="button" class="${esc(b.className)}" data-m41i="${i}"${b.disabled?' disabled':''}>${esc(b.textContent.trim())}</button>`).join('')}
   if(d.hidden||!document.body.classList.contains('m41dock')){d.hidden=false;document.body.classList.add('m41dock');fitSideLists()}}
 /* the message bar (#m38Bar) stands above whatever is fixed at the bottom of the page (--dockh), the page is longer by its height (--m38h),
-   and the toast stands above both, or above the button row of the open window (--toastb) */
+   and the toast stands above both, or above the button row of the open window when that row is where the toast would stand (--toastb);
+   a window drawn over the toast (z-index above 20) does not move it */
 function barHeight(){const b=document.getElementById('m38Bar');return b&&!b.hidden?b.getBoundingClientRect().height:0}
 function placeBottomLayers(){const Z=window.ZM?ZM():1,B=document.body.style,set=(k,v)=>{v=Math.round(v/Z)+'px';if(B.getPropertyValue(k)===v)return false;B.setProperty(k,v);return true};
   const top=e=>{const r=e&&e.getClientRects().length?e.getBoundingClientRect():null;return r&&r.height&&r.bottom>=innerHeight-24&&r.top>0?innerHeight-r.top:0};
   const dh=Math.max(0,...['m41Dock','rFab','formBar','l4Fab'].map(id=>top(document.getElementById(id))));set('--dockh',dh);const bh=barHeight(),moved=set('--m38h',bh);
-  const row=[...document.querySelectorAll('.sheet:not([hidden])>.in>.btns:last-child')].filter(e=>e.getClientRects().length).pop();
-  set('--toastb',row?Math.max(92*Z,innerHeight-row.getBoundingClientRect().top+8*Z):Math.max(92*Z,dh+8*Z)+bh);if(moved)fitSideLists()}
+  const row=[...document.querySelectorAll('.sheet:not([hidden])>.in>.btns:last-child,.sheet:not([hidden])>.in>:is(section,form):last-child>.btns:last-child')].filter(e=>e.getClientRects().length&&!(Number(getComputedStyle(e.closest('.sheet')).zIndex)>20)).pop(),q=row&&row.getBoundingClientRect();
+  set('--toastb',q&&q.bottom>innerHeight-160*Z?Math.max(92*Z,innerHeight-q.top+8*Z):Math.max(92*Z,dh+8*Z)+bh);if(moved)fitSideLists()}
 /* the surgery-day side lists end above the dock: refit them when it shows or hides */
 function fitSideLists(){try{if(typeof sgPickTop==='function')sgPickTop()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m41Dock [data-m41i]');if(!t||!cur)return;e.preventDefault();
