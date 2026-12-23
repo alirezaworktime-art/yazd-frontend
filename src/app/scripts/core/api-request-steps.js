@@ -81,10 +81,10 @@ function api(action, payload = {}, opt) { return runApiSteps(apiSteps(), 0, acti
 function sendApiRequestAfterStep(step, action, payload, opt) { const steps = apiSteps(); return runApiSteps(steps, steps.findIndex(s => s.around === step) + 1, action, payload, opt) }
 
 /* money writes carry an operation id so a slow network never records them twice */
-const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','fx4Allow','payAdd','fxNote','fx5SurgCancel'];
-function addSendId(action,payload){if(payload&&typeof payload==='object'&&FX4_ONCE.includes(action)&&!payload.sendId)payload.sendId=uuid()}
+const SEND_ONCE_ACTIONS=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','fx4Allow','payAdd','fxNote','fx5SurgCancel'];
+function addSendId(action,payload){if(payload&&typeof payload==='object'&&SEND_ONCE_ACTIONS.includes(action)&&!payload.sendId)payload.sendId=uuid()}
 
 /* ---------- pf1: speed — (1) a poll that says «unchanged» does not rebuild the screen (at most once a minute, for the waiting-time labels);
    (2) the manager dashboard rebuilds the old data shape from the compact server answer, so renderDash itself is unchanged ---------- */
-let PF1_LR = 0;
-function isRepeatedUnchangedPoll(j) { if (j && j.same && !j.items && Date.now() - PF1_LR < 60000) return true; PF1_LR = Date.now(); return false }
+let lastPollRedrawAt = 0;
+function isRepeatedUnchangedPoll(j) { if (j && j.same && !j.items && Date.now() - lastPollRedrawAt < 60000) return true; lastPollRedrawAt = Date.now(); return false }

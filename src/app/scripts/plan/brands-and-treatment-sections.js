@@ -1,18 +1,18 @@
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
 /* td1 (owner, 2026-12-14): a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
-const td1Surg=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||SURGEON()}catch(e){return ''}};/* td2: nobody named = the default surgeon *//* td1: the surgeon of the surgery-day sheet */
-const AOX_BR=['it','ko'];
-const aoxIn=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&SEC.aox&&(qty(s,SEC.aox)||chipSel(s)))}catch(e){return false}};
+const getSurgerySheetSurgeon=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||getDefaultSurgeon()}catch(e){return ''}};/* td2: nobody named = the default surgeon *//* td1: the surgeon of the surgery-day sheet */
+const ALL_ON_X_BRANDS=['it','ko'];
+const hasAllOnX=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&PLAN_SECTION_BY_ID.aox&&(getSectionQuantity(s,PLAN_SECTION_BY_ID.aox)||chipSel(s)))}catch(e){return false}};
 /* td2 #3 (owner, 2026-12-17): All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
    then Italian and Korean are both offered and priced. An older plan that already chose Korean keeps Korean. */
-const aoxKoOk=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
-const brandsFor=r=>aoxIn(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&aoxKoOk(r))):BRANDS;
-const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
+const isKoreanAllOnXAllowed=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
+const brandsFor=r=>hasAllOnX(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&isKoreanAllOnXAllowed(r))):BRANDS;
+const buildBrandAmounts=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
-const SECTIONS=[
+const PLAN_SECTIONS=[
  {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
  {id:'exi',t:'EXT IMPLANT (کشیدن و کاشت فوری)',kind:'teeth',n:8,price:'unit',ul:'هر دندان'},/* owner 2026-12-20: extraction with an immediate implant; the implant of the tooth is priced in its own row */
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
@@ -34,4 +34,4 @@ const SECTIONS=[
  {id:'cons',t:'رضایت‌نامه',kind:'chips',groups:[{o:['نزدیک به عصب','دندان سالم','بیهوشی']}]},
  {id:'anes',t:'بیهوشی / سدیشن',kind:'none',text:'مدت',price:'flat',items:[{k:'ga',l:'بیهوشی عمومی',type:'toggle',pk:'anes_ga'},{k:'sd',l:'سدیشن',type:'toggle',pk:'anes_sd'}]}
 ];
-const SEC=Object.fromEntries(SECTIONS.map(x=>[x.id,x]));
+const PLAN_SECTION_BY_ID=Object.fromEntries(PLAN_SECTIONS.map(x=>[x.id,x]));

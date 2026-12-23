@@ -1,26 +1,26 @@
-/* (surgActual − ex1Adj: merged into surgery/surgery-day.js) */
+/* (surgActual − calcReimplantReduction: merged into surgery/surgery-day.js) */
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
 /* h) who signs the consent: the patient, or a guardian with name and relation */
-function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
-  if (!on) { delete F.h.guard; return true } const name = ($('ex1_gname') || {}).value || '', rel = ($('ex1_grel') || {}).value || '';
+function readGuardianSigner() { if (!planForm) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
+  if (!on) { delete planForm.h.guard; return true } const name = ($('ex1_gname') || {}).value || '', rel = ($('ex1_grel') || {}).value || '';
   if (!name.trim()) { $('sgnMsg').className = 'msg err'; $('sgnMsg').textContent = 'نام ولی / قیم را بنویسید.'; return false }
-  F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
-function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
+  planForm.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
+function bindGuardianChips() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
 /* openSign: the guardian chips are set in its single definition (consultant/consent-signature.js) */
 
 /* ---------- cl15 #13 (owner, 2026-12-12): the clinic's implant contract and its three consent forms join the consent ----------
    Texts: the owner's Word files (REV.4 قرارداد ایمپلنت, رضایت‌نامه‌ی دندان سالم / نزدیک به عصب / بیهوشی), word for word except the blanks.
-   - the contract: for every plan (it is signed when the patient accepts); the payment lines come from this patient's own terms (payText).
+   - the contract: for every plan (it is signed when the patient accepts); the payment lines come from this patient's own terms (buildPaymentTermsText).
    - healthy tooth: the plan doctor's chip «دندان سالم» (section رضایت‌نامه).
    - near the nerve: the chip «نزدیک به عصب» or an impacted-tooth surgery (consentClauseKeys 'nerve'); replaces the short cons2 clause.
    - anesthesia: the chip «بیهوشی» or the plan's anesthesia time (consentClauseKeys 'sed'); replaces the short cons2 clause.
    Blanks are filled from the file (name, national id, paper / site file number); what the file does not have stays a blank line. */
-const CL15_BL = '……………………';
-function consentPatientIdentity(r) { const h = (r && r.h) || {}; return { name: String(h.name || '').trim() || CL15_BL, nid: h.nid ? faD(String(h.nid)) : CL15_BL, file: h.file ? faD(String(h.file)) : CL15_BL } }
+const CONSENT_BLANK_LINE = '……………………';
+function consentPatientIdentity(r) { const h = (r && r.h) || {}; return { name: String(h.name || '').trim() || CONSENT_BLANK_LINE, nid: h.nid ? toPersianDigits(String(h.nid)) : CONSENT_BLANK_LINE, file: h.file ? toPersianDigits(String(h.file)) : CONSENT_BLANK_LINE } }
 function hasConsultChipMatch(r, re) { const s = ((r && r.s) || {}).cons || {}, sel = s.sel || {}; return Object.keys(sel).some(k => sel[k] && re.test(k)) }
 function consentFormKeys(r) { const K = []; let c2 = []; try { c2 = consentClauseKeys(r) } catch (e) { }
   if (hasConsultChipMatch(r, /سالم/)) K.push('healthy'); if (c2.includes('nerve') || hasConsultChipMatch(r, /عصب/)) K.push('nerve'); if (c2.includes('sed') || hasConsultChipMatch(r, /بیهوشی/)) K.push('anes'); return K }
-function consentPaymentTerms(r) { let t = {}; try { t = payText(PV(r, 1), effBrand(r)) || {} } catch (e) { } return { s: t.surg || CL15_BL, p: t.pros || 'این طرح پارت پروتز ندارد.' } }
+function consentPaymentTerms(r) { let t = {}; try { t = buildPaymentTermsText(getPlanView(r, 1), getEffectiveBrand(r)) || {} } catch (e) { } return { s: t.surg || CONSENT_BLANK_LINE, p: t.pros || 'این طرح پارت پروتز ندارد.' } }
 function implantContractText(r) { const w = consentPatientIdentity(r), p = consentPaymentTerms(r);
   return `قرارداد ایمپلنت
 این قرارداد فی مابین بیمار و کلینیک دندانپزشکی شهید رهنمون (علوی) منعقد میگردد. که از این پس طرف اول قرارداد با نام کلینیک و طرف دوم قرارداد با نام بیمار ذکر خواهد شد.
@@ -49,17 +49,17 @@ function implantContractText(r) { const w = consentPatientIdentity(r), p = conse
 داروهای تجویز شده و همچنین مراقبتها و دستورالعملهای تجویز شده بعد از جراحی و بعد از تحویل روکش برای بیمار لازم الاجرا میباشد و در صورت عدم رعایت دستورالعملها عواقب و عوارض بجا مانده بر عهده بیمار میباشد.
 گرافی های (OPG، CBCT) بیمار تا دوهفته بعد از تاریخ جراحی در کلینیک نگهداری خواهد شد لذا بیمارانی که نیاز به گرافی خود دارند یک هفته بعد از تاریخ جراحی جهت تحویل گرافی ها به کلینیک مراجعه بفرمایند.
 اینجانب ${w.name} با کد ملی ${w.nid} و شماره پرونده ${w.file} ضمن پذیرش طرح درمان پیشنهادی پزشک معالج و همچنین مطالعه دقیق کلیه بندهای قرارداد ایمپلنت موافقت خود را با انجام درمان پیشنهادی اعلام می دارم و پزشکان و کادر درمان این مرکز را از کلیه اقدامات درمانی که در مورد نامبرده به اجرا خواهند گذاشت بری الذمه و بری الدیه میدانم.` }
-function consentFormText(k, r) { const w = consentPatientIdentity(r), head = 'اینجانب ' + w.name + ' فرزند ' + CL15_BL + ' به شماره ملی ' + w.nid;
+function consentFormText(k, r) { const w = consentPatientIdentity(r), head = 'اینجانب ' + w.name + ' فرزند ' + CONSENT_BLANK_LINE + ' به شماره ملی ' + w.nid;
   if (k === 'healthy') return `رضایت‌نامه‌ی دندان سالم
 موضوع: رضایت درمان
 ${head} با توجه به اینکه نظر پزشک معالج به آن است که دندانهایم قابلیت نگهداری دارد لذا با علم به این موضوع رضایت کامل خود را از کشیدن کلیه دندانهایم اعلام میدارم و پزشکان و کادر درمان را از کلیه اقدامات درمانی که در مورد اینجانب به اجرا خواهند گذاشت را بری الذمه و بری الدیه میدانم.`;
   if (k === 'nerve') return `رضایت‌نامه‌ی نزدیک به عصب
 موضوع: رضایت درمان
-${head} با توجه به اینکه دندان ${CL15_BL} نیاز به جراحی دارد و کادر درمان عواقب احتمالی آن که آسیب دیدن عصب و بی حسی فک میباشد را به اطلاع اینجانب رسانده اند لذا رضایت کامل خود را از انجام این طرح درمان اعلام میدارم و پزشکان و کادر درمان را از کلیه اقدامات درمانی که در مورد اینجانب به اجرا خواهند گذاشت را بری الذمه و بری الدیه میدانم.`;
+${head} با توجه به اینکه دندان ${CONSENT_BLANK_LINE} نیاز به جراحی دارد و کادر درمان عواقب احتمالی آن که آسیب دیدن عصب و بی حسی فک میباشد را به اطلاع اینجانب رسانده اند لذا رضایت کامل خود را از انجام این طرح درمان اعلام میدارم و پزشکان و کادر درمان را از کلیه اقدامات درمانی که در مورد اینجانب به اجرا خواهند گذاشت را بری الذمه و بری الدیه میدانم.`;
   if (k === 'anes') return `رضایت‌نامه‌ی بیهوشی
 موضوع: رضایت درمان تحت بیهوشی
 اینجانب ${w.name} با توجه به اینکه جهت درمان دندانها نیاز به بیهوشی کامل میباشد و کادر درمان اطلاعات کافی در خصوص بیهوشی و عواقب آن را در اختیار اینجانب گذاشته اند بدین وسیله رضایت کامل خود را از انجام بیهوشی فوق اعلام میدارم و پزشکان و کادر درمان این مرکز را از کلیه اقدامات درمانی که در مورد نامبرده به اجرا خواهند گذاشت بری الذمه و بری الدیه میدانم.
-شاهد: ${CL15_BL}`;
+شاهد: ${CONSENT_BLANK_LINE}`;
   return '' }
 /* everything added after the clinic's consent text: the contract, then each form this plan needs (consentText, consultant/consent-signature.js) */
 function buildConsentDocumentsText(r) { try { return '\n\n' + implantContractText(r) + consentFormKeys(r).map(k => '\n\n' + consentFormText(k, r)).join('') } catch (e) { console.error('cl15 consents', e); return '' } }

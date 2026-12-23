@@ -25,10 +25,10 @@ function tileInitQueue(){const v=$('viewQueue');if(!v||v.dataset.tiled)return;v.
 try{tileInitStaff();tileInitQueue()}catch(e){console.error(e)}
 
 /* (1) tiles fold into a strip after a section is chosen; a tap on the open section (or «همه‌ی بخش‌ها») unfolds them */
-const UX2={tc:false,role:''};
-function uxTileSync(){if(UX2.role!==ROLE){UX2.role=ROLE;UX2.tc=false}const el=$('tiles');const on=!!(UX2.tc&&ROLE&&el&&!el.hidden&&TILE);document.body.classList.toggle('ux2tc',on);
+const tileStripState={tc:false,role:''};
+function updateTileStrip(){if(tileStripState.role!==currentRole){tileStripState.role=currentRole;tileStripState.tc=false}const el=$('tiles');const on=!!(tileStripState.tc&&currentRole&&el&&!el.hidden&&activeTile);document.body.classList.toggle('ux2tc',on);
   if(el){el.querySelectorAll('.htile').forEach(b=>{const l=(b.querySelector('.hl,.tl')||{}).textContent||'',n=(b.querySelector('.hn,.tn')||{}).textContent||'';b.setAttribute('aria-label',l+(n&&n!=='—'?' ('+n+')':''));if(on)b.title=l+(n&&n!=='—'?' — '+n+' مورد':'')});
     let tt=$('ux2TT');if(!tt){tt=document.createElement('button');tt.type='button';tt.id='ux2TT';tt.textContent='همه‌ی بخش‌ها ▾';tt.setAttribute('aria-expanded','false')}if(tt.parentElement!==el)el.appendChild(tt)}}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#tiles [data-tile],#ux2TT');if(!t)return;
-  if(t.id==='ux2TT'||(document.body.classList.contains('ux2tc')&&t.getAttribute('aria-current')==='true')){e.preventDefault();e.stopImmediatePropagation();UX2.tc=false;uxTileSync();return}
-  UX2.tc=true;setTimeout(uxTileSync,0)},true);
+  if(t.id==='ux2TT'||(document.body.classList.contains('ux2tc')&&t.getAttribute('aria-current')==='true')){e.preventDefault();e.stopImmediatePropagation();tileStripState.tc=false;updateTileStrip();return}
+  tileStripState.tc=true;setTimeout(updateTileStrip,0)},true);

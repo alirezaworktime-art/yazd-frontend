@@ -1,11 +1,11 @@
 /* ---- one-time notice to every role ---- */
-function uncoverFailureHintHtml(){if(!ROLE||ROLE==='doctor'||$('p5Note'))return '';try{if(localStorage.getItem('p5seen_'+ROLE))return ''}catch(e){return ''}
+function uncoverFailureHintHtml(){if(!currentRole||currentRole==='doctor'||$('p5Note'))return '';try{if(localStorage.getItem('p5seen_'+currentRole))return ''}catch(e){return ''}
   const T={surgery:['<b>آنکاوری و شکست پایه:</b> در «ثبت انجام» نوبت آنکاوری (و در کارت پروتز، هر مرحله‌ی بعدی) پایه‌های شکست‌خورده را انتخاب کنید و «کاشت دوباره بعد از … ماه» را تعیین کنید. بقیه‌ی پایه‌ها ادامه می‌دهند؛ نوبت کاشت دوباره خودکار برای پذیرش ساخته می‌شود.','<b>دستیارها:</b> در برگه‌ی جراحی، وقتی برای یک بخش «دستیار دوم» انتخاب می‌کنید، زیر همان بخش هر دندان را با یک لمس بین دو دستیار جابه‌جا کنید.'],
     staff:['<b>کاشت دوباره:</b> وقتی پزشک شکست پایه را ثبت کند، در «نوبت جراحی» یک پیگیری «کاشت دوباره» با تاریخِ چند ماه بعد می‌بینید؛ یک هفته قبل از آن در «صف من» یادآوری می‌شود. بیمار را تماس بگیرید و نوبت جراحی بدهید.'],
     consultant:['<b>بیعانه:</b> در برگه‌ی «دریافت نقد و چک‌ها» بعد از ثبت نهایی، «فقط بیعانه» را بزنید و مبلغ را بنویسید. مانده را بعداً از پرونده‌ی بیمار (پرداخت‌ها ← «دریافت مانده‌ی نقد و چک‌ها») بگیرید.','<b>شکست پایه:</b> اگر پایه‌ای شکست بخورد، پزشک ثبت می‌کند و نوبت کاشت دوباره چند ماه بعد در کارتابل پذیرش می‌آید؛ تسویه‌ی مالی با مدیر است.'],
     lab:['<b>شکست پایه:</b> اگر یکی از پایه‌های بیمار شکست بخورد، کار بقیه‌ی پایه‌ها ادامه دارد و سفارش شما لغو نمی‌شود؛ پایه‌ی شکست‌خورده در پرونده و سفارش مشخص می‌شود.'],
     manager:['<b>گزارش تازه:</b> «کار دستیاران به تفکیک دندان» در گزارش‌های مدیریتی، و شمار شکست‌های پایه با تاریخ کاشت دوباره.','<b>بیعانه:</b> مشاور می‌تواند فقط بیعانه بگیرد و مانده را بعداً از پرونده ثبت کند.'],
     accountant:['<b>فاکتور:</b> پیشنهاد فاکتور، کشیدن دندان‌ها را به تفکیک هر دستیار می‌آورد.']};
-  const L=T[ROLE]||[];if(!L.length)return '';return `<div class="p5hint" id="p5Note"><b>تغییرهای تازه‌ی سایت (۵ آبان)</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn sm" type="button" id="p5NoteOk">متوجه شدم</button></div>`}
+  const L=T[currentRole]||[];if(!L.length)return '';return `<div class="p5hint" id="p5Note"><b>تغییرهای تازه‌ی سایت (۵ آبان)</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn sm" type="button" id="p5NoteOk">متوجه شدم</button></div>`}
 /* (the one-time notice is added to hintHTML in reception/patch-ux.js) */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#p5NoteOk');if(!t)return;try{localStorage.setItem('p5seen_'+ROLE,'1')}catch(e2){}const n=$('p5Note');if(n)n.remove()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#p5NoteOk');if(!t)return;try{localStorage.setItem('p5seen_'+currentRole,'1')}catch(e2){}const n=$('p5Note');if(n)n.remove()});

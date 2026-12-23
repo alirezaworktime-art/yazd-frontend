@@ -1,6 +1,6 @@
 /* ---------- p4: personal accounts + change log (manager) ---------- */
 /* Persian name of every recorded action (change log and «عملکرد هر نفر») */
-const ACT_L={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزشک پروتز',labStart:'شروع کار لابراتوار',labStep:'مرحله‌ی لابراتوار',labFile:'فایل لابراتوار',labDefs:'تعریف‌های لابراتوار',save:'ذخیره‌ی طرح',toConsult:'ارسال به مشاور',
+const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزشک پروتز',labStart:'شروع کار لابراتوار',labStep:'مرحله‌ی لابراتوار',labFile:'فایل لابراتوار',labDefs:'تعریف‌های لابراتوار',save:'ذخیره‌ی طرح',toConsult:'ارسال به مشاور',
   confirm:'تأیید طرح',queueAdd:'پذیرش بیمار',queueUpdate:'ویرایش پذیرش',queueReopen:'ارسال به پزشک',queueDelete:'حذف از صف',queueOpen:'باز کردن از صف',toSurgery:'ارسال به جراحی',surgSave:'ثبت جلسه‌ی جراحی',
   settleDone:'تسویه‌ی اختلاف جراحی',payAdd:'ثبت پرداخت',paySet:'تغییر یا حذف پرداخت',prosSet:'مرحله‌ی پروتز',prosMap:'پایه و پونتیک',labNew:'سفارش لابراتوار',labSet:'تغییر سفارش لابراتوار',apptSave:'ثبت یا جابه‌جایی نوبت',
   apptSet:'وضعیت نوبت',taskDone:'کار پیگیری',undecided:'ثبت تصمیم‌نگرفته',undecidedSet:'نتیجه‌ی پیگیری طرح',patLink:'لینک بیمار',setFile:'فایل PDF طرح',setPhoto:'عکس بیمار',settings:'تغییر تنظیمات',invMove:'ورود یا خروج انبار',
@@ -24,5 +24,5 @@ const ACT_L={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزش
   m54Close:'بستن پرونده',m54Surg:'ثبت تکمیلی جراحی',fx7aLeft:'رفتن بیمار',fx7aName:'نام بیمار',td1Reshare:'بازسازی سهم پزشکان',sec6:'اصلاح سندهای پرداخت',
   fix5:'اصلاح تسویه‌ی تخفیف نقدی'};
 /* m1Rep carries several works: the row names the one that was done */
-const M1REP_L={ptDel:'حذف کامل پرونده',ptRest:'برگرداندن پرونده‌ی حذف‌شده',drRxc:'کد رهگیری دارو',drMapSave:'جدول تطبیق گزارش پزشکان'};
-function auditActionLabel(r){let s={};if(r.action==='m1Rep')try{s=JSON.parse(r.info||'{}')}catch(e){}return M1REP_L[s.op]||ACT_L[r.action]||r.action}
+const REPORT_OP_LABELS={ptDel:'حذف کامل پرونده',ptRest:'برگرداندن پرونده‌ی حذف‌شده',drRxc:'کد رهگیری دارو',drMapSave:'جدول تطبیق گزارش پزشکان'};
+function auditActionLabel(r){let s={};if(r.action==='m1Rep')try{s=JSON.parse(r.info||'{}')}catch(e){}return REPORT_OP_LABELS[s.op]||ACTION_LABELS[r.action]||r.action}

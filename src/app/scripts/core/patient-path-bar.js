@@ -12,12 +12,12 @@ function paperSubSteps(j){const d=(j&&j.data)||{},a=d.arc;if(!a||!a.sub||!a.sub.
 /* drawn by pathBar (finance/patient-file-treatment-course.js), which first marks «طرح درمان» done when a plan was already written */
 function drawPathBar(j){
   /* the stages, from the file's own dates */
-  const base=j=>{const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=tDay();
+  const base=j=>{const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=getTehranDayIso();
   const lg=k=>{const g=log.filter(x=>x.k===k);return g.length?g[g.length-1].at:''};const apDone=ks=>{const a=ap.filter(x=>ks.includes(x.kind)&&x.st==='done').sort((a,b)=>a.day<b.day?1:-1)[0];return a?a.day+'T12:00:00Z':''};
   const S=[['پذیرش',j.createdAt],['طرح درمان',j.consultAt||((j.status==='confirmed'||j.status==='modified')?j.doneAt:'')],['مشاوره',(j.status==='confirmed'||j.status==='modified')?(j.doneAt||j.updatedAt):''],['جراحی',ses.length?(ses[0].savedAt||ses[0].at):''],['بخیه',apDone(['suture'])],['انکاوری',apDone(['uncover'])||lg('impr')],['قالب',lg('impr')],['لابراتوار',lg('lab')||lg('tryin')],['تحویل',pr.stage==='done'?lg('done'):'']];
   let cur=0;S.forEach((x,i)=>{if(x[1])cur=i+1}); /* the step after the last one done; a step that was passed over stays neutral */
   const lost=j.queue==='lost'||j.queue==='undecided';
-  return `<div class="pbar${lost?' lost':''}">${S.map(([l,d],i)=>`<span class="ps${d?' ok':''}${i===cur?' cur':''}"><i></i><b>${l}</b><small>${d?esc(jd(d)):i===cur?(lost?(j.queue==='lost'?'انصراف':'مردد'):'مرحله‌ی بعدی'):''}</small></span>`).join('')}</div>`};
+  return `<div class="pbar${lost?' lost':''}">${S.map(([l,d],i)=>`<span class="ps${d?' ok':''}${i===cur?' cur':''}"><i></i><b>${l}</b><small>${d?esc(formatJalaliDate(d)):i===cur?(lost?(j.queue==='lost'?'انصراف':'مردد'):'مرحله‌ی بعدی'):''}</small></span>`).join('')}</div>`};
   /* a paper file (j.data.arc) — stages before the chosen stage and the paper lines count as done; any error keeps the plain bar */
   const A18_R = { sut: 0, unc: 1, heal: 1, imprw: 2, impr: 2, lab: 3, rabt: 3, frame: 3, jig: 3, bite: 3, tryin: 3, deliv: 4, done: 5 };
   const paper=j=>{ const html = base(j); try {
@@ -36,7 +36,7 @@ function drawPathBar(j){
     let cur = 0; S.forEach((x, i) => { if (x[1]) cur = i + 1 });
     if (rec) cur = pr.stage === 'done' ? S.length : Math.max(cur, 4 + rank); /* done: the next step is the exam or the follow-up, which is not on the bar; else the stage chosen for the file */
     const lost = j.queue === 'lost' || j.queue === 'undecided';
-    return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(jd(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
+    return `<div class="pbar${lost ? ' lost' : ''}">${S.map(([l, d], i) => `<span class="ps${d ? ' ok' : ''}${i === cur ? ' cur' : ''}"><i></i><b>${l}</b><small>${d ? esc(formatJalaliDate(d)) : i === cur ? (lost ? (j.queue === 'lost' ? 'انصراف' : 'مردد') : 'مرحله‌ی بعدی') : ''}</small></span>`).join('')}</div>`;
   } catch (e) { return html } };
   return paper(j)}
 /* the step in progress in the middle of the bar; only the bar itself scrolls, never the window around it */

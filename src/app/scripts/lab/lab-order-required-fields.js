@@ -1,28 +1,28 @@
 /* ===== work-order sheet: only one «ایمپلنت» option; nothing in it is required ===== */
 
-window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!LO||!LO.h9)return;if(t.dataset.h9o==='imp'&&!(LO.h9.imp||[]).includes(t.dataset.v))LO.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!labOrderDraft||!labOrderDraft.h9)return;if(t.dataset.h9o==='imp'&&!(labOrderDraft.h9.imp||[]).includes(t.dataset.v))labOrderDraft.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
 function missingLabWorkOrderFields(H){return [];/* lab15 #6: nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
-function labWorkOrderMissingMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
+function buildMissingWorkOrderMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
 function markMissingLabWorkOrderFields(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
-function checkLabWorkOrderComplete(msgId){try{if(typeof readWorkOrderFields==='function')readWorkOrderFields()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=missingLabWorkOrderFields(H);if(!m.length)return true;markMissingLabWorkOrderFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=labWorkOrderMissingMessage(m)}else alertMsg(labWorkOrderMissingMessage(m));return false}
+function checkLabWorkOrderComplete(msgId){try{if(typeof readWorkOrderFields==='function')readWorkOrderFields()}catch(e){}const H=labOrderDraft&&labOrderDraft.h9;if(!H)return true;const m=missingLabWorkOrderFields(H);if(!m.length)return true;markMissingLabWorkOrderFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=buildMissingWorkOrderMessage(m)}else alertMsg(buildMissingWorkOrderMessage(m));return false}
 
-function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&LO&&LO.h9){const H=LO.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
-  if(action==='lab4New'&&body&&typeof L4N!=='undefined'&&L4N&&L4N.box&&body.box===undefined)body.box=L4N.box}catch(e){}}
+function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&labOrderDraft&&labOrderDraft.h9){const H=labOrderDraft.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
+  if(action==='lab4New'&&body&&typeof newLabOrder!=='undefined'&&newLabOrder&&newLabOrder.box&&body.box===undefined)body.box=newLabOrder.box}catch(e){}}
 
 /* 4: a second open lab order for the same step asks first */
 async function confirmSecondOpenLabOrder(action, payload, opt, next) { try { return await next(action, payload, opt) } catch (e) { const m = action === 'labNew' ? /^DUP2\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || '') : null; if (!m) throw e;
-  const ok = await uxAsk({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' }); if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');
+  const ok = await askDialog({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' }); if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');
   return await next(action, Object.assign({}, payload || {}, { dup2: 1 }), opt) } }
 
-let M23_E0=0;
+let orderEditedBeforeLabStartAt=0;
 async function confirmLabOrderDates(action,payload,opt,next){
   if(action!=='labNew'&&action!=='prosSess'&&action!=='labSet')return next(action,payload,opt);
   let p=payload;
   for(let i=0;i<4;i++){
-    try{const r=await next(action,p,opt);if(action==='labSet'&&r&&r.edit0)M23_E0=Date.now();return r}
+    try{const r=await next(action,p,opt);if(action==='labSet'&&r&&r.edit0)orderEditedBeforeLabStartAt=Date.now();return r}
     catch(e){const m=/^(DUEPAST|SAMEDAY)\|([^|]*)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
       const due=m[1]==='DUEPAST';
-      const ok=await uxAsk({title:due?'تاریخ تحویل گذشته است':'قالب‌گیری در روز جراحی',msg:m[3],ok:due?'بله، همین تاریخ ثبت شود':'بله، امروز قالب گرفته شد',cancel:'نه، برمی‌گردم'});
+      const ok=await askDialog({title:due?'تاریخ تحویل گذشته است':'قالب‌گیری در روز جراحی',msg:m[3],ok:due?'بله، همین تاریخ ثبت شود':'بله، امروز قالب گرفته شد',cancel:'نه، برمی‌گردم'});
       if(!ok)throw new Error(due?'ثبت نشد؛ تاریخ تحویل را اصلاح کنید.':'ثبت نشد.');
       p=Object.assign({},p||{},due?{duePast:1}:{sameDay:1})}}
   throw new Error('ثبت نشد؛ دوباره تلاش کنید.')}

@@ -2,22 +2,22 @@
    consultant), paper file, surgery day, reception and the patient file (prosthesis session, lab order), and closing a patient's tab in the open-patients bar.
    بله = the form's own save (with its checks; a failed save stays); خیر = leave, the file stays as last saved and the device draft is deleted; انصراف = stay.
    A closed browser tab or a power cut still keeps a draft on the device and the next opening offers it back ---------- */
-var M4 = { by: false, busy: false };
-const m4Vis = id => { const e = $(id); return !!e && !e.hidden };
+var unsavedGuardState = { by: false, busy: false };
+const isElementVisible = id => { const e = $(id); return !!e && !e.hidden };
 function dirtyOpenSheets() { return ['rcSheet', 'pfSheet'].map(id => $(id)).filter(sh => sh && !sh.hidden && isSheetDirty(sh)) }
-const M4T = new WeakSet();
-__onReady(()=>{document.addEventListener('input', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);
-document.addEventListener('change', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);});
-function isSheetDirty(sh) { try { if (!M4T.has(sh)) return false; const s = BD.snap.get(sh); if (!s) return false; const now = bdVals(sh); for (const k in now) if (now[k] !== (s.vals[k] ?? '') && String(now[k]).trim() !== '') return true; return sh.id === 'pfSheet' && typeof LO !== 'undefined' && !!LO && !!(LO.teeth || []).length } catch (e) { return false } }
+const userEditedSheets = new WeakSet();
+__onReady(()=>{document.addEventListener('input', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) userEditedSheets.add(sh) }, true);
+document.addEventListener('change', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) userEditedSheets.add(sh) }, true);});
+function isSheetDirty(sh) { try { if (!userEditedSheets.has(sh)) return false; const s = windowDrafts.snap.get(sh); if (!s) return false; const now = readWindowValues(sh); for (const k in now) if (now[k] !== (s.vals[k] ?? '') && String(now[k]).trim() !== '') return true; return sh.id === 'pfSheet' && typeof labOrderDraft !== 'undefined' && !!labOrderDraft && !!(labOrderDraft.teeth || []).length } catch (e) { return false } }
 /* what is unsaved on screen now: { who, what, save(), drop() } */
 function findUnsavedFormData() {
-  try { if (typeof dirty !== 'undefined' && dirty && m4Vis('viewForm') && F) return { who: (F.h && F.h.name) || F.name || '', what: 'فرم طرح درمان', save: async () => { if (F.status === 'new') F.status = 'draft'; await saveRecord(F); dirty = false; return true }, drop: () => { try { if (F.id) ldDel(F.id) } catch (e) {} dirty = false } } } catch (e) {}
-  try { if (A6 && A6.dirty && m4Vis('viewArc6')) return { who: A6.name || '', what: 'پرونده‌ی جا مانده', save: async () => { const b = $('a6Save'); await a6Save(b); for (let i = 0; i < 40; i++) { if (!A6 || !m4Vis('viewArc6')) return true; if ($('a6Msg') && /err/.test($('a6Msg').className) && $('a6Msg').textContent.trim()) return false; await new Promise(r => setTimeout(r, 200)) } return !A6 }, drop: () => { deleteArchiveFormDraft(A6); A6.dirty = false } } } catch (e) {}
+  try { if (typeof planFormDirty !== 'undefined' && planFormDirty && isElementVisible('viewForm') && planForm) return { who: (planForm.h && planForm.h.name) || planForm.name || '', what: 'فرم طرح درمان', save: async () => { if (planForm.status === 'new') planForm.status = 'draft'; await saveRecord(planForm); planFormDirty = false; return true }, drop: () => { try { if (planForm.id) deletePlanDraft(planForm.id) } catch (e) {} planFormDirty = false } } } catch (e) {}
+  try { if (paperFile && paperFile.dirty && isElementVisible('viewArc6')) return { who: paperFile.name || '', what: 'پرونده‌ی جا مانده', save: async () => { const b = $('a6Save'); await savePaperFile(b); for (let i = 0; i < 40; i++) { if (!paperFile || !isElementVisible('viewArc6')) return true; if ($('a6Msg') && /err/.test($('a6Msg').className) && $('a6Msg').textContent.trim()) return false; await new Promise(r => setTimeout(r, 200)) } return !paperFile }, drop: () => { deleteArchiveFormDraft(paperFile); paperFile.dirty = false } } } catch (e) {}
   /* surgery day: «بله» runs «ثبت جلسه» (its checks, then the session review where the session is recorded); the page stays so nothing is recorded unseen */
-  try { if (surgeryDayChanged()) return { who: (SURG.rec && SURG.rec.h && SURG.rec.h.name) || '', what: 'روز جراحی', save: async () => { surgSave($('sgSave')); return 'stay' }, drop: () => { sgDraftDrop(SURG.id); SURG.dirty = false } } } catch (e) {}
+  try { if (surgeryDayChanged()) return { who: (surgeryDay.rec && surgeryDay.rec.h && surgeryDay.rec.h.name) || '', what: 'روز جراحی', save: async () => { surgSave($('sgSave')); return 'stay' }, drop: () => { deleteSurgeryDraft(surgeryDay.id); surgeryDay.dirty = false } } } catch (e) {}
   return null }
-/* the surgery sheet differs from how it was opened (a click alone sets SURG.dirty; sgSig / SURG.b0 compare the content) */
-function surgeryDayChanged() { return !!(typeof SURG !== 'undefined' && SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg') && !(SURG.b0 && sgSig() === SURG.b0)) }
+/* the surgery sheet differs from how it was opened (a click alone sets SURG.dirty; getSurgeryDraftSignature / SURG.b0 compare the content) */
+function surgeryDayChanged() { return !!(typeof surgeryDay !== 'undefined' && surgeryDay && !surgeryDay.arc && surgeryDay.dirty && isElementVisible('viewSurg') && !(surgeryDay.b0 && getSurgeryDraftSignature() === surgeryDay.b0)) }
 /* askUnsavedDataAction(d): the one dialog for every file form — «آیا تغییرات ذخیره شوند؟» بله / خیر / انصراف; Escape or a click outside = انصراف.
    d.save() → true (saved: go on), false (not saved: stay, with a toast) or 'stay' (the form shows its own next step: stay quietly). Resolves 'save' / 'drop' / 'back'. */
 function askUnsavedDataAction(d) { return new Promise(res => { let s = $('m4Sh'); if (!s) { s = document.createElement('div'); s.className = 'sheet'; s.id = 'm4Sh'; document.body.appendChild(s) }
@@ -30,37 +30,37 @@ function askUnsavedDataAction(d) { return new Promise(res => { let s = $('m4Sh')
     if (ok === 'stay') done('back'); else if (ok) done('save'); else { done('back'); toast('ذخیره نشد؛ پیام قرمز صفحه را ببینید و کامل کنید.', true) } };
   setTimeout(() => { const b = s.querySelector('[data-m4a="save"]'); if (b) b.focus() }, 50) }) }
 /* navigation: tiles, top tabs, logout, «انصراف» of the paper file, «بازگشت به کارتابل» of the surgery day */
-const m4Nav = t => t && (t.matches('#tiles .htile[data-tile]') && !t.matches('[data-tile="m1more"]') || /^tab[A-Z]/.test(t.id || '') || t.id === 'a6Cancel' || t.id === 'sgBack' || t.hasAttribute('data-gocal'));
-__onReady(()=>{window.addEventListener('click', async e => { if (M4.by) return; const t = e.target && e.target.closest && e.target.closest('button,a'); if (!m4Nav(t)) return;
-  const d = findUnsavedFormData(); if (!d) return; e.preventDefault(); e.stopImmediatePropagation(); if (M4.busy) return; M4.busy = true;
-  try { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop(); await new Promise(r => setTimeout(r, 0)); M4.by = true; try { continueNavigation(t) } finally { M4.by = false } } finally { M4.busy = false } }, true);});
+const isNavigationButton = t => t && (t.matches('#tiles .htile[data-tile]') && !t.matches('[data-tile="m1more"]') || /^tab[A-Z]/.test(t.id || '') || t.id === 'a6Cancel' || t.id === 'sgBack' || t.hasAttribute('data-gocal'));
+__onReady(()=>{window.addEventListener('click', async e => { if (unsavedGuardState.by) return; const t = e.target && e.target.closest && e.target.closest('button,a'); if (!isNavigationButton(t)) return;
+  const d = findUnsavedFormData(); if (!d) return; e.preventDefault(); e.stopImmediatePropagation(); if (unsavedGuardState.busy) return; unsavedGuardState.busy = true;
+  try { const a = await askUnsavedDataAction(d); if (a === 'back') return; if (a === 'drop') d.drop(); await new Promise(r => setTimeout(r, 0)); unsavedGuardState.by = true; try { continueNavigation(t) } finally { unsavedGuardState.by = false } } finally { unsavedGuardState.busy = false } }, true);});
 /* go on with what the user pressed, after the answer's own click has finished (a save can answer within that click): a tile goes straight to its
    section (a save may have folded the tiles, and a tap on the folded current tile only unfolds them); a tab or button is pressed again as it is on the page now */
-function continueNavigation(t) { const k = t.dataset && t.dataset.tile; if (k && t.matches('.htile')) { goTile(k); return } (t.isConnected ? t : (t.id && $(t.id)) || t).click() }
+function continueNavigation(t) { const k = t.dataset && t.dataset.tile; if (k && t.matches('.htile')) { openRoleTile(k); return } (t.isConnected ? t : (t.id && $(t.id)) || t).click() }
 /* patient-file / reception windows: closing with typed text asks the same question */
-async function askSaveDirtySheet(sh, go) { if (M4.busy) return; M4.busy = true; try { const head = (sh.querySelector('h2,h3') || {}).textContent || '';
+async function askSaveDirtySheet(sh, go) { if (unsavedGuardState.busy) return; unsavedGuardState.busy = true; try { const head = (sh.querySelector('h2,h3') || {}).textContent || '';
     const a = await askUnsavedDataAction({ what: head.trim().slice(0, 60) || 'پنجره', who: '', save: () => saveSheetForm(sh) });
-    if (a === 'back') return; if (a === 'drop') { try { const S0 = BD.snap.get(sh); BD.drafts.delete(S0.head); bdFields(sh).forEach((el, i) => { const k = bdKey(el, i); if (!(k in S0.vals)) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = S0.vals[k] === '1'; else el.value = S0.vals[k]; el.dispatchEvent(new Event('input', { bubbles: true })) }) } catch (x) {} try { if (sh.id === 'pfSheet' && typeof PF !== 'undefined' && PF) BD.lo.delete(PF.id) } catch (x) {} M4T.delete(sh); persistSheetDrafts(); const L = m4Get('live'); try { delete L[BD.snap.get(sh).head] } catch (x) {} m4Put('live', L) }
+    if (a === 'back') return; if (a === 'drop') { try { const S0 = windowDrafts.snap.get(sh); windowDrafts.drafts.delete(S0.head); listWindowFields(sh).forEach((el, i) => { const k = getWindowFieldKey(el, i); if (!(k in S0.vals)) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = S0.vals[k] === '1'; else el.value = S0.vals[k]; el.dispatchEvent(new Event('input', { bubbles: true })) }) } catch (x) {} try { if (sh.id === 'pfSheet' && typeof currentPatientFile !== 'undefined' && currentPatientFile) windowDrafts.lo.delete(currentPatientFile.id) } catch (x) {} userEditedSheets.delete(sh); persistSheetDrafts(); const L = readSheetDrafts('live'); try { delete L[windowDrafts.snap.get(sh).head] } catch (x) {} writeSheetDrafts('live', L) }
     if (sh.hidden) return; /* the save closed the window itself */
-    M4.by = true; try { go() } finally { M4.by = false } } finally { M4.busy = false } }
+    unsavedGuardState.by = true; try { go() } finally { unsavedGuardState.by = false } } finally { unsavedGuardState.busy = false } }
 /* «بله» in a window: press the save button of the form that holds the changed field (nearest one up from the field: «ثبت …» / «ذخیره …» / «ارسال …»),
    then wait for its answer: the window closed or no new error = saved (the window's start state is taken again); a new red message = not saved (stay).
    Without a changed field or a save button (e.g. only the lab-order teeth) the text is kept on the device as before. */
-function changedSheetField(sh) { const s = BD.snap.get(sh); if (!s) return null; return bdFields(sh).find((e, i) => { const k = bdKey(e, i), v = bdVal(e); return v !== (s.vals[k] ?? '') && String(v).trim() !== '' }) || null }
+function changedSheetField(sh) { const s = windowDrafts.snap.get(sh); if (!s) return null; return listWindowFields(sh).find((e, i) => { const k = getWindowFieldKey(e, i), v = getWindowFieldValue(e); return v !== (s.vals[k] ?? '') && String(v).trim() !== '' }) || null }
 function sheetSaveButton(sh, f) { const ok = b => !b.disabled && !b.hidden && b.offsetParent !== null && !b.classList.contains('ghost') && /^(ثبت|ذخیره|ارسال)/.test((b.textContent || '').trim());
   for (let n = f && f.parentElement; n && n !== sh.parentElement; n = n.parentElement) { const b = [...n.querySelectorAll('button')].find(ok); if (b) return b } return null }
 async function saveSheetForm(sh) { const b = sheetSaveButton(sh, changedSheetField(sh));
-  if (!b) { bdSaveDraft(sh); persistSheetDrafts(); M4T.delete(sh); return true }
+  if (!b) { saveWindowDraft(sh); persistSheetDrafts(); userEditedSheets.delete(sh); return true }
   const errs = () => [...sh.querySelectorAll('.msg.err')].filter(m => m.offsetParent !== null && m.textContent.trim()).map(m => m.textContent.trim()).join('|'), e0 = errs();
   b.click(); for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); if (sh.hidden) return true; const e1 = errs(); if (e1 && e1 !== e0) return false; if (i >= 5 && (!b.isConnected || !b.disabled)) break }
   if (sh.hidden) return true; if (errs() && errs() !== e0) return false;
-  BD.snap.set(sh, { vals: bdVals(sh), head: bdHead(sh) }); M4T.delete(sh); persistSheetDrafts(); return true }
-__onReady(()=>{window.addEventListener('click', e => { if (M4.by) return; const t = e.target; if (!t || !t.closest) return;
+  windowDrafts.snap.set(sh, { vals: readWindowValues(sh), head: getWindowDraftId(sh) }); userEditedSheets.delete(sh); persistSheetDrafts(); return true }
+__onReady(()=>{window.addEventListener('click', e => { if (unsavedGuardState.by) return; const t = e.target; if (!t || !t.closest) return;
   const sh = t.classList && t.classList.contains('sheet') ? t : null, btn = !sh && t.closest('button'), host = sh || (btn && btn.closest('.sheet'));
   if (!host || !['rcSheet', 'pfSheet'].includes(host.id) || host.hidden) return;
   if (btn) { const close = /(Close|Cancel)$/.test(btn.id || '') || /^(بستن|انصراف)$/.test((btn.textContent || '').trim()); if (!close) return }
-  else if (BD.down !== sh) return;
+  else if (windowDrafts.down !== sh) return;
   if (!isSheetDirty(host)) return; e.preventDefault(); e.stopImmediatePropagation();
-  askSaveDirtySheet(host, () => { if (btn) btn.click(); else { bdClose(host) } }) }, true);});
+  askSaveDirtySheet(host, () => { if (btn) btn.click(); else { closeWindow(host) } }) }, true);});
 /* a closed tab or reload: the browser's own warning when something is unsaved */
-__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { sgDraftSave() } catch (x) {} if ((A6 && A6.dirty && m4Vis('viewArc6')) || dirtyOpenSheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});
+__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { saveSurgeryDraft() } catch (x) {} if ((paperFile && paperFile.dirty && isElementVisible('viewArc6')) || dirtyOpenSheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});

@@ -17,38 +17,38 @@ function jpegPDF(pages,land){const enc=new TextEncoder(),parts=[],offs=[];let le
 /* buildPDF — one definition of the old layers: base + m48a (a saved, non-quote plan: its notes as extra blocks, via window.M48PB)
    + m57a (patient «می‌خواهد فکر کند»: the SMS block, via window.M57PB). Both lists are set before the pages are drawn and cleared when done. */
 async function buildPDF(r,meta){
-  let pb57=[];try{if(M57.think&&r&&r.h)pb57=[buildKoreanSmsBlock(r,M57.sms||'')]}catch(e){}window.M57PB=pb57;try{
+  let pb57=[];try{if(patientTabsState.think&&r&&r.h)pb57=[buildKoreanSmsBlock(r,patientTabsState.sms||'')]}catch(e){}window.M57PB=pb57;try{
   let pb48=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await loadPatientNotes(r.id);if(N&&N.length)pb48=await buildNotesPdfBlocks({notes:N})}}catch(e){}window.M48PB=pb48;try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await fpNorm(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
-  const p1=PV(r,1),blocks=[];
-  {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
+  const SIGIMG=r.sign?await loadImg(r.sign):null;const FPI=r.fprint?await loadImg(await normalizeFingerprintImage(r.fprint)):null,FP1=FPI?{img:FPI,f:r.fprintF||''}:null;
+  const p1=getPlanView(r,1),blocks=[];
+  {const used=PLAN_SECTIONS.filter(x=>isSectionUsed(p1,x));(used.length?used:PLAN_SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   try{const hl=implantOnlyHealingLine(Object.assign({},p1,{s:r.s}));if(hl)blocks.push(textBlock('',[hl],{c:'#111'}))}catch(e){}/* cl15 #14 */
-  blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
-  if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=PV(r,i+2),no=fa(i+2);
-    blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی '+no));blocks.push(tableHead());
-    const used=SECTIONS.filter(x=>rowUsed(p2,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p2,x)));
-    blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p2,'طرح '+no+' · جمع کل به تفکیک برند ایمپلنت'));blocks.push(payBlock(p2))})}
+  blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(buildPaymentTermsPdfBlock(p1));
+  if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=getPlanView(r,i+2),no=formatNumber(i+2);
+    blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(buildPdfTitleBlock('طرح درمان پیشنهادی '+no));blocks.push(tableHead());
+    const used=PLAN_SECTIONS.filter(x=>isSectionUsed(p2,x));(used.length?used:PLAN_SECTIONS).forEach(x=>blocks.push(sectionRow(p2,x)));
+    blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p2,'طرح '+no+' · جمع کل به تفکیک برند ایمپلنت'));blocks.push(buildPaymentTermsPdfBlock(p2))})}
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
-    blocks.push({h:20,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
-  blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
+    blocks.push({h:20,draw(){}});blocks.push(buildPdfTitleBlock('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
+  blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+formatJalaliDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
   try{if(shouldPrintReceptionCallNote(r,meta))blocks.push(textBlock('',receptionCallNoteLines(),{c:'#111'}))}catch(e){}/* cl15 #11: reception call note (pdf/cl15-call-note.js) */
   {const q8=pdfReceiptsRows(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}try{(window.M57PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG,FP1));
   try{if(shouldPrintAnesthesiaInstructions(r,meta))anesthesiaInstructionBlocks().forEach(b=>blocks.push(b))}catch(e){}/* anesthesia instructions page (pdf/anesthesia-instructions.js) */
-  if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
+  if(HAS_SERVER&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(buildPdfTitleBlock('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta,FP1))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
-  if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
-  const pages=[];let pg,y;const bottom=PH-M-36;
-  const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;
+  if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(buildPdfTitleBlock('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
+  const pages=[];let pg,y;const bottom=PDF_PAGE_HEIGHT-PDF_PAGE_MARGIN-36;
+  const start=first=>{const cv=document.createElement('canvas');cv.width=PDF_PAGE_WIDTH;cv.height=PDF_PAGE_HEIGHT;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PDF_PAGE_WIDTH,PDF_PAGE_HEIGHT);pg={cv,cx};pages.push(pg);y=PDF_PAGE_MARGIN;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
-  start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
+  start(true);{const mb=buildMedicalHistoryPdfBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
   /* a block that does not fit goes to the next page; a long text (cut) fills this page and goes on on the next; a title (keep) goes with the start of what follows */
   const put=b=>{if(y+b.h>bottom){const p=b.cut&&b.cut(bottom-y);if(p){p[0].draw(pg.cx,y);start(false);put(p[1]);return}start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}
       const q=y+b.h>bottom&&b.cut&&b.cut(bottom-y);if(q){q[0].draw(pg.cx,y);start(false);put(q[1]);return}}b.draw(pg.cx,y);y+=b.h};
   blocks.forEach((b,i)=>{if(b.pageBreak){start(false);return}const nx=blocks[i+1];if(b.keep&&nx&&!nx.pageBreak&&y+b.h+Math.min(nx.h,100)>bottom)start(false);put(b)});
-  pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
+  pages.forEach((p,i)=>drawPdfText(p.cx,`صفحه ${formatNumber(i+1)} از ${formatNumber(pages.length)}`,PDF_PAGE_WIDTH/2,PDF_PAGE_HEIGHT-PDF_PAGE_MARGIN+6,{s:16,c:PDF_GREY_COLOR,a:'center'}));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
-  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
-  const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesB64(bytes);
+  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PDF_PAGE_WIDTH,h:PDF_PAGE_HEIGHT})));
+  const blob=new Blob([bytes],{type:'application/pdf'});const b64=convertBytesToBase64(bytes);
   return {blob,b64,previews:urls}}finally{window.M48PB=null}}finally{window.M57PB=null}}

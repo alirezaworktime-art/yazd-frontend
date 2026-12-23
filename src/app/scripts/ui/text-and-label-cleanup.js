@@ -1,5 +1,5 @@
 /* A14: every field has a name for screen readers; scroll boxes can be reached with the keyboard */
-function uxLabelAll(root){try{(root||document).querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(e=>{
+function addMissingFieldLabels(root){try{(root||document).querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(e=>{
     if(e.id&&document.querySelector(`label[for="${CSS.escape(e.id)}"]`))return;if(e.closest('label'))return;
     let n=e.getAttribute('placeholder')||e.getAttribute('title')||'';
     if(!n){const td=e.closest('td,th');if(td){const tr=td.parentElement,tb=td.closest('table');const i=[...tr.children].indexOf(td);const th=tb&&tb.tHead&&tb.tHead.rows[0]&&tb.tHead.rows[0].children[i];const rn=tr.querySelector('td:first-child');n=((th&&th.textContent.trim())||'')+(rn&&rn!==td&&rn.textContent.trim()?' — '+rn.textContent.trim().slice(0,30):'')}}
@@ -14,24 +14,24 @@ function uxLabelAll(root){try{(root||document).querySelectorAll('input:not([type
 /* A2 / A4 / A5 / A18 / A19 / A20: one quiet pass over the text that is shown
    «·» next to Persian digits looks like a zero → «،»; raw amounts get separators; Gregorian dates become Jalali;
    «… دقیقه گذشته» above 90 minutes becomes hours / days; one spelling for آنکاوری / امتحان رزین / جست‌وجو; negative numbers read −۴ */
-const UXW=[[/انکاوری/g,'آنکاوری'],[/آآنکاوری/g,'آنکاوری'],[/تست رزین/g,'امتحان رزین'],[/جستجو/g,'جست‌وجو']];
-const uxFaN=s=>fa(Number(String(s).replace(/[^\d]/g,'')));
-function uxTxt(s){if(!s||!/[·\d\-−انکتسج]/.test(s))return s;let o=s;
+const WORDING_FIXES=[[/انکاوری/g,'آنکاوری'],[/آآنکاوری/g,'آنکاوری'],[/تست رزین/g,'امتحان رزین'],[/جستجو/g,'جست‌وجو']];
+const toPersianNumberText=s=>formatNumber(Number(String(s).replace(/[^\d]/g,'')));
+function polishDisplayText(s){if(!s||!/[·\d\-−انکتسج]/.test(s))return s;let o=s;
   if(o.includes('·'))o=o.replace(/\s*·\s*/g,'، ').replace(/(،\s*){2,}/g,'، ');
-  if(/\d/.test(o)){o=o.replace(/\b(\d{4,})(\s*(?:تومان|ریال))/g,(m,n,u)=>uxFaN(n)+u);o=o.replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(m)=>{try{return jDay(m)}catch(e){return m}})}
-  if(o.includes('دقیقه گذشته'))o=o.replace(/([۰-۹\d٬,]+)\s*دقیقه گذشته/g,(m,n)=>{const v=Number(toEn(n).replace(/[^\d]/g,''));if(!(v>=90))return m;return v>=2880?fa(Math.round(v/1440))+' روز گذشته':fa(Math.round(v/60))+' ساعت گذشته'});
+  if(/\d/.test(o)){o=o.replace(/\b(\d{4,})(\s*(?:تومان|ریال))/g,(m,n,u)=>toPersianNumberText(n)+u);o=o.replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(m)=>{try{return formatJalaliDay(m)}catch(e){return m}})}
+  if(o.includes('دقیقه گذشته'))o=o.replace(/([۰-۹\d٬,]+)\s*دقیقه گذشته/g,(m,n)=>{const v=Number(toEnglishDigits(n).replace(/[^\d]/g,''));if(!(v>=90))return m;return v>=2880?formatNumber(Math.round(v/1440))+' روز گذشته':formatNumber(Math.round(v/60))+' ساعت گذشته'});
   if(o.includes('‎−'))o=o.replace(/‎−([۰-۹][۰-۹٬]*)/g,'⁦−$1⁩');
-  for(const [a,b] of UXW)if(a.test(o)){a.lastIndex=0;o=o.replace(a,b)}
+  for(const [a,b] of WORDING_FIXES)if(a.test(o)){a.lastIndex=0;o=o.replace(a,b)}
   return o}
-const UXSKIP='SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,CODE,PRE';
-function uxFixText(root){if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest(UXSKIP)||p.isContentEditable)return;const v=root.nodeValue,n=uxTxt(v);if(n!==v){let w=n;if(/^، /.test(w)&&!root.previousSibling&&(!p.previousSibling||p.previousSibling.nodeType===3&&!p.previousSibling.nodeValue.trim()))w=w.slice(2);root.nodeValue=w}return}
-  if(root.nodeType!==1||root.closest&&root.closest(UXSKIP)&&root.tagName!=='SELECT')return;
-  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];for(let n;n=tw.nextNode();)L.push(n);L.forEach(uxFixText);
-  root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=uxTxt(v);if(n!==v)e.setAttribute(a,n)}})})}
-let UXQ=new Set(),UXR=0;
-function uxFlush(){UXR=0;const Q=[...UXQ];UXQ.clear();for(const n of Q){if(n.isConnected){uxFixText(n);if(n.nodeType===1)uxLabelAll(n)}}}
-new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){UXQ.add(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)UXQ.add(n)})}if(UXQ.size&&!UXR)UXR=requestAnimationFrame(uxFlush)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-document.addEventListener('DOMContentLoaded',()=>{uxFixText(document.body);uxLabelAll(document)});
+const TEXT_FIX_SKIP_TAGS='SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,CODE,PRE';
+function fixDisplayedText(root){if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest(TEXT_FIX_SKIP_TAGS)||p.isContentEditable)return;const v=root.nodeValue,n=polishDisplayText(v);if(n!==v){let w=n;if(/^، /.test(w)&&!root.previousSibling&&(!p.previousSibling||p.previousSibling.nodeType===3&&!p.previousSibling.nodeValue.trim()))w=w.slice(2);root.nodeValue=w}return}
+  if(root.nodeType!==1||root.closest&&root.closest(TEXT_FIX_SKIP_TAGS)&&root.tagName!=='SELECT')return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];for(let n;n=tw.nextNode();)L.push(n);L.forEach(fixDisplayedText);
+  root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=polishDisplayText(v);if(n!==v)e.setAttribute(a,n)}})})}
+let changedTextNodes=new Set(),textFixFrame=0;
+function fixChangedTextNodes(){textFixFrame=0;const Q=[...changedTextNodes];changedTextNodes.clear();for(const n of Q){if(n.isConnected){fixDisplayedText(n);if(n.nodeType===1)addMissingFieldLabels(n)}}}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){changedTextNodes.add(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)changedTextNodes.add(n)})}if(changedTextNodes.size&&!textFixFrame)textFixFrame=requestAnimationFrame(fixChangedTextNodes)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+document.addEventListener('DOMContentLoaded',()=>{fixDisplayedText(document.body);addMissingFieldLabels(document)});
 
 /* ttl1: a field with a suggestion list (doctor, city, service…) shows the whole list again when tapped: the current value
    moves to the placeholder while the field is focused and comes back if nothing new is typed or picked */
