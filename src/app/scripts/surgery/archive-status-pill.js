@@ -30,8 +30,8 @@ function renderList__2() {if(!__fl_renderList_2)return renderList__1.apply(this,
 function renderList() {if(!__fl_renderList_3)return renderList__2.apply(this,arguments); const r = renderList__2.apply(this, arguments); try { m52Cnt() } catch (e) { } return r }
 async function loadList(){try{const j=await api('list');ARCHIVE=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
-/* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, read with a second «get» as before) */
+/* fetchRecord: base + q8 (finance/q8-patient-pdf-surgery-table.js: the payments, from the same «get») */
 async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
   ['status','jalali','emailStatus','emailError','pdfName','edits'].forEach(k=>{if(j[k]!==undefined&&j[k]!=='')r[k]=j[k]});
-  try{const j=await api('get',{id});if(j&&Array.isArray(j.pays))r.pays=j.pays}catch(e){}return r}
+  if(Array.isArray(j.pays))r.pays=j.pays;return r}
 

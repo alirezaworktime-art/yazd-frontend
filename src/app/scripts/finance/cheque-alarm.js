@@ -11,7 +11,7 @@ function renderReceptionChequeBadges() { if (ROLE !== 'staff') return; const roo
   try { (TASKS || []).forEach(t => { if (t && t.id && t.plan && CL15CQ[t.plan]) I[t.id] = t.plan }) } catch (e) { }
   try { (QAPPT || []).forEach(a => { if (a && a.id && a.plan && CL15CQ[a.plan]) I[a.id] = a.plan }) } catch (e) { }
   root.querySelectorAll('.item').forEach(it => { const nm = it.querySelector('.nm'); if (!nm) return; let pid = '';
-    const look = el => { for (const a of el.attributes || []) { if (!/^data-/.test(a.name)) continue; if (I[a.value]) { pid = I[a.value]; return true } } return false };
+    const look = el => { const A = el.attributes; for (let i = 0; i < A.length; i++) { const p = I[A[i].value]; if (p && A[i].name.startsWith('data-')) { pid = p; return true } } return false };
     if (!look(it)) { for (const el of it.querySelectorAll('*')) { if (look(el)) break } }
     const x = pid && CL15CQ[pid], key = x ? x.b + '|' + x.u : '', old = it.querySelector('.cl15cb');
     if (old && old.dataset.k === key) return; if (old) old.remove(); if (!x || !(x.b || x.u)) return;
