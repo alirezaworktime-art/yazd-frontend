@@ -25,7 +25,7 @@ async function loadPatientChequeAlarm() { if (!PF || !PF.id) return; const id = 
   showChequeAlarmBanner(j.alarm) }
 function showChequeAlarmBanner(x) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
   body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(cl15CqTxt(x))} دارد؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE !== 'staff' && ROLE !== 'consultant') loadPatientChequeAlarm() } } catch (e) { } return r } }
+{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (PF && PF.id) { const x = CL15CQ[PF.id]; if (x) showChequeAlarmBanner(x); else if (ROLE === 'manager' || ROLE === 'accountant') loadPatientChequeAlarm() } } catch (e) { } return r } }
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';
   b.disabled = true; try { await api('cl15ChqMark', { id: b.dataset.cl15u, on: on ? 1 : 0, by: typeof fxBy === 'function' ? fxBy() : '' }); toast(on ? 'چک «ثبت‌نشده» علامت خورد؛ هر بار که بیمار بیاید هشدار داده می‌شود.' : 'هشدار چک برداشته شد.'); await loadPatientChequeAlarm(); try { pollQ(true) } catch (x) { } }
   catch (err) { toast(err.message || 'انجام نشد.', true) } finally { b.disabled = false } });});

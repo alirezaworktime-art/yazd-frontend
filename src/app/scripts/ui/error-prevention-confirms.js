@@ -14,7 +14,7 @@ const UX8_ASK=[
   {s:'button[data-p2op="stop"]',t:'ادامه نمی‌دهد',m:'ثبت شود که بیمار درمان پروتز را ادامه نمی‌دهد؟ بیمار به «بازگشت بیماران» می‌رود.',ok:'بله، ادامه نمی‌دهد'},
   {s:'button[data-p2op="skip"]',t:'رد شدن از مرحله',m:'از این مرحله‌ی پروتز رد شوید؟',ok:'بله، رد شو',danger:false},
   {s:'#photoDel',t:'حذف عکس بیمار',m:'عکس بیمار حذف شود؟',ok:'بله، حذف شود'},
-  {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
+  {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',who:'کاربر',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
   {s:'#tabOut',t:'خروج',m:'',ok:'خروج',when:t=>{try{const o=(OUTBOX||[]).filter(x=>!x.role||x.role===ROLE).length;t._ux8m=o?fa(o)+' مورد هنوز به سرور نرسیده و تا ورود دوباره‌ی همین نقش روی همین دستگاه ارسال نمی‌شود. خارج می‌شوید؟':(UX8.dirty?'چیزهایی که نوشته‌اید هنوز ثبت نشده و پاک می‌شود. خارج می‌شوید؟':'');return !!t._ux8m}catch(e){return false}}}
 ];
 __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e.target;if(!el)return;let hit=null,t=null;
@@ -22,7 +22,7 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
   if(!hit)return;if(UX8.ok.has(t)){UX8.ok.delete(t);return}
   if(t._ux8block){e.preventDefault();e.stopImmediatePropagation();t._ux8block=0;return}
   e.preventDefault();e.stopImmediatePropagation();
-  const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
+  const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?((hit.who||'بیمار')+': '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
   if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
 /* undo toast: 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */
 /* (the 10 s undo toast is merged into toastUndo in reception/patch-ux.js) */

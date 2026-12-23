@@ -43,7 +43,7 @@ tr.l6test td,tr.l6y td{background:#fef9c3}tr.l6o td{background:#ffedd5}tr.l6g td
 .l5it:hover{background:rgba(15,118,110,.07)}.l5it[aria-current="true"]{background:rgba(15,118,110,.13);font-weight:700}
 .l5c{background:#0f766e;color:#fff;border-radius:999px;padding:0 8px;font-size:12px;min-width:22px;text-align:center}
 @media (min-width:1000px){body[data-role="lab"] #viewLab:not([hidden]){display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:18px;align-items:start}
-  body[data-role="lab"] #viewLab>*{grid-column:2}body[data-role="lab"] #viewLab>#l5Nav{grid-column:1;grid-row:1/span 6;position:sticky;top:12px;margin:0}#l5Nav .l5navt{display:none}#l5Nav .l5navb{margin:0;max-height:calc(calc(100vh / var(--zm,1)) - 24px);overflow-y:auto;overscroll-behavior:contain}}
+  body[data-role="lab"] #viewLab>*{grid-column:2}body[data-role="lab"] #viewLab>#l5Nav{grid-column:1;grid-row:1/span 6;position:sticky;top:12px;margin:0}#l5Nav .l5navt{display:none}#l5Nav .l5navb{margin:0;max-height:calc(calc(100vh / var(--zm,1)) - 160px);overflow-y:auto;overscroll-behavior:contain}}
 body[data-role="lab"][data-l5="sec"] #tiles{display:none}
 .l5mine{margin-bottom:10px}
 .l5fb{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}.l5fb input[type=search]{flex:1 1 220px;min-width:0}.l5fb .f{flex:0 1 170px;min-width:0;margin:0}.l5fb .f select,.l5fb .f input{width:100%}
@@ -58,11 +58,10 @@ body[data-role="lab"][data-l5="sec"] #tiles{display:none}
 .l5set{margin-bottom:12px}
 body.l5navo #l4Fab{display:none}
 
-#l4Fab{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px}
+#l4Fab{position:fixed;inset-inline:0;bottom:0;z-index:4;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 #l4Fab[hidden]{display:none}
-#l4Fab .btn{box-shadow:0 4px 14px rgba(0,0,0,.18);border-radius:999px;min-height:44px;padding:8px 16px;white-space:nowrap}
+#l4Fab .btn{border-radius:999px;min-height:44px;padding:8px 16px;white-space:nowrap}
 body:not([data-role="lab"]) #l4Fab{display:none}
-@media (max-width:700px){#l4Fab{top:auto;bottom:16px;transform:none}}
 .l4h{margin:4px 0 10px}.l4c .l2cur{display:none}
 .l4nsheet .in{max-width:860px}
 .l4stage .chip{font-weight:700}
