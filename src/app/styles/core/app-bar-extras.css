@@ -26,7 +26,7 @@
 .m59fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:560px){.m59fs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .m59f{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
-.m59f small{display:block;color:var(--muted);font-size:.7rem}.m59f b{font-size:.88rem;overflow-wrap:anywhere}
+.m59f small{display:block;color:var(--muted);font-size:.7rem}.m59f b{font-size:.88rem;overflow-wrap:anywhere}.m59f .m59a{margin-inline-start:4px}
 .m59q{display:flex;flex-direction:column;gap:6px}.m59q>span{font-size:.84rem;font-weight:700}
 .m59ch{display:flex;flex-direction:column;align-items:center;gap:4px}
 .m59jw{display:flex;gap:2px}.m59jw+.m59jw{border-top:2px solid var(--line2);padding-top:4px}
@@ -34,6 +34,8 @@
 .m59t{width:min(30px,calc((100vw / var(--zm,1) - 120px) / 16));height:36px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;padding:0;cursor:pointer}
 .m59t.a{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .m59t.p{background:var(--lapis);border-color:var(--lapis);color:#fff}
+/* phone: two rows per jaw, the patient's right first */
+@media (max-width:520px){.m59ch{align-items:stretch}.m59jw{display:grid;grid-template-columns:30px repeat(8,minmax(0,1fr));gap:3px;align-items:center}.m59jw::before,.m59md::before{content:'راست';font-size:.72rem;color:var(--muted)}.m59md::before{content:'چپ'}.m59md{width:auto;background:none;margin:0}.m59t{width:auto;min-width:0}}
 .m59lg{font-size:.72rem;color:var(--muted);text-align:center}.m59lg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 2px}
 .m59lg i.a{background:var(--accent)}.m59lg i.p{background:var(--lapis)}
 .m59more{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-align:right}
@@ -67,6 +69,7 @@
 .m61jw{display:flex;gap:2px;direction:ltr}.m61jw+.m61jw{border-top:2px solid var(--line2);padding-top:4px}
 .m61md{width:2px;background:var(--line2);margin:0 3px}
 .m61t{width:min(32px,calc((100vw / var(--zm,1) - 110px) / 16));height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);font:inherit;font-size:.8rem;font-weight:700;color:var(--line2);padding:0;cursor:default}
+@media (max-width:520px){.m61ch{align-items:stretch}.m61jw{display:grid;grid-template-columns:30px repeat(8,minmax(0,1fr));gap:3px;align-items:center}.m61jw::before,.m61md::before{content:'راست';font-size:.72rem;color:var(--muted)}.m61md::before{content:'چپ'}.m61md{width:auto;background:none;margin:0}.m61t{width:auto;min-width:0}}
 .m61t.im{cursor:pointer;color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .m61t.po{color:#fff;background:var(--lapis);border-color:var(--lapis)}
 .m61t.fx{background:var(--bad);border-color:var(--bad);color:#fff}

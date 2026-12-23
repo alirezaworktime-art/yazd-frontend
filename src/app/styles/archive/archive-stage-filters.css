@@ -9,6 +9,8 @@
 @media (max-width:520px){.fx2v{grid-template-columns:1fr 1fr}}
 .fx2vt{width:100%;border-collapse:collapse;font-size:.82rem;margin:4px 0}
 .fx2vt th,.fx2vt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+/* phone: every line of the paper file is a small card, so the amounts are never outside the box */
+@media (max-width:600px){.fx2vt thead{display:none}.fx2vt,.fx2vt tbody,.fx2vt tfoot,.fx2vt tr{display:block;width:100%}.fx2vt tr{border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:6px 0}.fx2vt td{display:block;border:0;padding:3px 0}.fx2vt td[data-l]{position:relative;padding-inline-start:88px;overflow-wrap:anywhere}.fx2vt td[data-l]::before{content:attr(data-l);position:absolute;inset-inline-start:0;color:var(--muted)}.fx2vt td:empty{display:none}}
 .fx2cv{display:inline-flex;margin-inline-end:6px}
 .fx2cv button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;min-height:34px;cursor:pointer}
 .fx2cv button:first-child{border-radius:0 10px 10px 0}.fx2cv button:last-child{border-radius:10px 0 0 10px}
