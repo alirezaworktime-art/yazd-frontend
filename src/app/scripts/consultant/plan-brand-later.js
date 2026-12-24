@@ -11,7 +11,7 @@ function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calc
     <div class="msg" id="pl10BrMsg"></div><div class="btns"><button class="btn ghost" type="button" id="pl10BrX">بعداً</button></div>`); s.hidden = false;
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'pl10BrX') { s.hidden = true; return } const k = b.dataset.pl10br; if (!k) return; const m = $('pl10BrMsg'), r2 = Object.assign({}, snap, { brand: k }), T2 = calcPlanTotals(getPlanView(r2, 1));
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 }, cash: isPartialCashOption(r2) ? calcPartialCashAmount(r2, T2.surg[k] || 0, T2.pros || 0) : null }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
+    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 } }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } }
   try { const S = getPlanView(snap, 1).s; if (isAllOnXSelected(S)) { const sh = $('pl10BrSh'); if (sh) BRANDS_OFF_FOR_ALL_ON_X.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { setAllOnXBrandTitles($('pl10BrSh')) } catch (e) { } }
