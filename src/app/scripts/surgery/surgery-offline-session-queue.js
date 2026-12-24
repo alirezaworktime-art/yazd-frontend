@@ -2,17 +2,33 @@
    connection is back — same operation id, so it is never recorded twice; (2) a patient left in the surgery cartable from an earlier day is shown to
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 
-const OFFLINE_SESSIONS_KEY='implantSgQ',STILL_RUNNING_ON_SERVER=/^هنوز در حال انجام است/,NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
-let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&STILL_RUNNING_ON_SERVER.test(o.err||''))delete o.err});
+const OFFLINE_SESSIONS_KEY='implantSgQ',STILL_RUNNING_ON_SERVER=/^هنوز در حال انجام است/,REFRESH_PAGE_PATTERN=/صفحه را تازه کنید و دوباره ثبت کنید/,NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
+let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&(STILL_RUNNING_ON_SERVER.test(o.err||'')||(REFRESH_PAGE_PATTERN.test(o.err||'')&&!(o.p||{}).cnt)/* kept and refused under an older page: this one counts it again */))delete o.err});
 const saveOfflineSessions=()=>{try{localStorage.setItem(OFFLINE_SESSIONS_KEY,JSON.stringify(offlineSurgerySessions));return true}catch(e){return false}};
 let RUN_surgeryOfflineSessionQueue=false,justQueuedSession=null,dismissedStuckKey='';
 const getCurrentRole=()=>{try{return typeof currentRole!=='undefined'&&currentRole||''}catch(e){return ''}};
 const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
 
+/* a session is sent with the amount of the sessions its sheet was opened from. When one of them was corrected meanwhile (uncovery count, a correction in the
+   file) the server records nothing and says so (rc: this page can count again): the file is read again and the same session is sent, under the same operation id,
+   with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
+   without rc, the server adds the change itself, so the session is never left out */
+const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
+/* a session kept by an older page (no cnt) in the shape this page records: a plan with healing by units charges its units, a plan without healing none;
+   a re-implant goes by the rule of now (rh 2, getReimplantRule) */
+function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:2}:{}),units=planImplantCount(restorePlanSections(r.s||{})),off=planHealingMark(rec.s)==='0';
+  if(off){if(r.hl!=null||rec.s._io){r.hl=0;r.hlk=[]}}else if(planHealingByCount(rec.s)&&units>0){r.hlr=1;r.hl=units;delete r.hlk}
+  return r}
+/* send(action,payload,opt): the request without its offline step */
+async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
+    try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
+    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
+    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,seen:{s:surgerySessionMarks(S)}})}
+  return send('surgSave',p,opt)}
 async function keepSurgerySessionWhenOffline(action,payload,opt,next){
   if(action!=='surgSave'||!payload||!payload.id)return next(action,payload,opt);
   if(offlineSurgerySessions.some(o=>o.id===payload.id))throw new Error('یک جلسه‌ی این بیمار روی همین دستگاه منتظر ارسال است؛ اول باید همان ثبت شود.');
-  try{if(navigator.onLine===false)throw new Error('اتصال به سرور برقرار نشد');return await next(action,payload,opt)}
+  try{if(navigator.onLine===false)throw new Error('اتصال به سرور برقرار نشد');return await recordSurgerySession(payload,opt,next)}
   catch(e){if(!NET_surgeryOfflineSessionQueue.test((e&&e.message)||''))throw e;
     const o={id:payload.id,name:'',n:(payload.session||{}).n||0,at:Date.now(),role:getCurrentRole(),p:payload};offlineSurgerySessions.push(o);
     if(!saveOfflineSessions()){offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);throw e}
@@ -29,7 +45,7 @@ function warnSessionWaitsForInternet(x){if(!(x&&offlineSurgerySessions.some(o=>o
 
 async function sendOfflineSurgerySessions(force){if(RUN_surgeryOfflineSessionQueue||!offlineSurgerySessions.length)return showOfflineSurgeryBar();RUN_surgeryOfflineSessionQueue=true;showOfflineSurgeryBar();
   try{for(const o of offlineSurgerySessions.slice()){if(o.role&&o.role!==getCurrentRole())continue;if(o.err&&!force)continue;
-    try{await sendApiRequestAfterStep(keepSurgerySessionWhenOffline,'surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);saveOfflineSessions();
+    try{await recordSurgerySession(o.p,{timeout:15000,tries:1,prio:'bg'},(a,p,x)=>sendApiRequestAfterStep(keepSurgerySessionWhenOffline,a,p,x));offlineSurgerySessions=offlineSurgerySessions.filter(x=>x!==o);saveOfflineSessions();
       try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQueue(true)}catch(e){}}
     catch(e){const m=(e&&e.message)||'خطا';if(NET_surgeryOfflineSessionQueue.test(m)||STILL_RUNNING_ON_SERVER.test(m)/* an attempt cut off by a server stop: free again after a minute */){o.tries=(o.tries||0)+1;delete o.err;saveOfflineSessions();break}o.err=m;saveOfflineSessions()}}}
   finally{RUN_surgeryOfflineSessionQueue=false;showOfflineSurgeryBar()}}

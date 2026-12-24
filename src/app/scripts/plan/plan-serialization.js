@@ -58,7 +58,7 @@ const getEffectiveBrand=r=>{const B=brandsFor(r);if(r.brand&&r.brand!=='ref'&&B.
 const planTotal=r=>{const T0=calcPlanTotals(getPlanView(r,1)),S=T0.surg[getEffectiveBrand(getPlanView(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,cashDiscBase(getPlanView(r,1),S))}catch(e){}return g-d};
 /* the version the server returns travels with the form and its queue item */
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
-  const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});
+  const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r),...PLAN_TOTAL_MARK}});
   r.id=j.id;planFormDirty=false;deletePlanDraft(r.id);const q=queueItems.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}
   try{if(j&&typeof j.ver==='string'){r._v=j.ver;const q=queueItems.find(v=>v.id===r.id);if(q&&q.data)q.data._v=j.ver}}catch(e){}
   return j}

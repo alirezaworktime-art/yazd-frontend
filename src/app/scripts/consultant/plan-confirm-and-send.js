@@ -10,7 +10,7 @@ function leaveForm(msg){const id=planForm&&planForm.id;try{const x=$('m48BarMore
 function sendToConsult(t){
   if(planEmpty(planForm)&&!t.dataset.armed){t.dataset.armed='1';alertMsg('هیچ درمانی در طرح انتخاب نشده است. اگر درست است، دوباره «ارسال به مشاور» را بزنید.');setTimeout(()=>delete t.dataset.armed,5000);return}delete t.dataset.armed;
   const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
-  enqueueSendJob({kind:'consult',id:planForm.id,name,payload:{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm)}}});
+  enqueueSendJob({kind:'consult',id:planForm.id,name,payload:{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm),...PLAN_TOTAL_MARK}}});
   leaveForm(`طرح درمان ${name} برای مشاور فرستاده شد.`)}
 /* the plan's live non-cheque payments (the same sum as buildDepositWarningHtml) */
 function sumNonChequePayments(pays){return (pays||[]).filter(p=>p&&p.st!=='del'&&p.kind!=='chq').reduce((s,p)=>s+(Number(p.amount)||0),0)}
@@ -62,7 +62,7 @@ async function finalizePlan(t){
     planForm.status='confirmed';planForm.jalali=j.slash;planForm.pdfName=fname;if(wasConfirmed)planForm.edits=(planForm.edits||0)+1;
     const pdf=await withSavedSignatureFields(planForm,sv,()=>buildPDF(planForm,{jalali:j.slash}));downloadBlob(pdf.blob,fname);
     const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
-    enqueueSendJob({kind:'confirm',id:planForm.id,name,payload:{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'confirmed',total:planTotal(planForm),jalali:planForm.jalali},pdf:pdf.b64,fileName:fname,mail:mailFor(planForm),sign:planForm.sign||'',fprint:planForm.fprint||'',fprintF:planForm.fprintF||'',next:planForm._next||''}});
+    enqueueSendJob({kind:'confirm',id:planForm.id,name,payload:{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'confirmed',total:planTotal(planForm),jalali:planForm.jalali,...PLAN_TOTAL_MARK},pdf:pdf.b64,fileName:fname,mail:mailFor(planForm),sign:planForm.sign||'',fprint:planForm.fprint||'',fprintF:planForm.fprintF||'',next:planForm._next||''}});
     const nx=planForm._next,snapF=wasConfirmed?null:Object.assign({},planForm,{_dep1st:1});delete planForm._next;leaveForm(nx==='book'?`طرح ${name} ثبت شد و به صف نوبت‌دهی پذیرش رفت.`:nx==='today'?`طرح ${name} ثبت شد؛ نوبت امروز با عنوان «جراحی خارج نوبت» در کارتابل پذیرش قرار گرفت.`:`PDF ${name} دانلود شد؛ ذخیره در پس‌زمینه انجام می‌شود.`);if(currentRole==='consultant'&&HAS_SERVER&&snapF)setTimeout(()=>{try{openPostConfirm(snapF)}catch(e){console.error(e)}},300)}
   catch(e){alertMsg('ساخت PDF ناموفق بود: '+(e&&e.message||e))}
   finally{confirmBusy=false;t.disabled=false;t.textContent=old}}finally{if(planForm)delete planForm._sgd}}
@@ -71,7 +71,7 @@ async function confirmPlan(){if(confirmBusy||!lastPDF)return;if(!(await confirmS
   try{const wasConfirmed=planForm.status==='confirmed'||planForm.status==='modified';
     planForm.status='confirmed';planForm.jalali=lastPDF.jalali.slash;planForm.pdfName=lastPDF.name;if(wasConfirmed)planForm.edits=(planForm.edits||0)+1;
     const d=toDoc(planForm);d.updatedAt=new Date().toISOString();
-    const payload={record:{id:planForm.id,data:d,name:planForm.h.name.trim(),nid:planForm.h.nid||'',status:'confirmed',total:planTotal(planForm),jalali:planForm.jalali},pdf:lastPDF.b64,fileName:lastPDF.name,mail:mailFor(planForm)};
+    const payload={record:{id:planForm.id,data:d,name:planForm.h.name.trim(),nid:planForm.h.nid||'',status:'confirmed',total:planTotal(planForm),jalali:planForm.jalali,...PLAN_TOTAL_MARK},pdf:lastPDF.b64,fileName:lastPDF.name,mail:mailFor(planForm)};
     if(planForm.id)pendingSendJobs=pendingSendJobs.filter(o=>o.id!==planForm.id);
     pendingSendJobs.push({id:planForm.id,name:planForm.h.name.trim(),payload,at:Date.now()});
     if(planForm.id)sendingPlanIds.add(planForm.id);

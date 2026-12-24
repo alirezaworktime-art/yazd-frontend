@@ -75,7 +75,12 @@ const BASE_COVER_LBL={cover:'کاور',heal:'هیلینگ',chl:'کاستومای
 const baseCoverLabel=ht=>BASE_COVER_LBL[ht]||'کاور';
 /* the implant units of a session view S (sections imp / aox / ovd, or only the section «only») that take no uncovery: bases recorded with a healing,
    a custom healing or neither — surgActual and reception's «بابت» breakdown (calcSessionCostBySection) count it the same way */
-function uncoveryFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
+/* ses.ucn: the number typed for uncovery (assistant, reception) replaces the cover bases in the patient's cost. The result may be negative (more than
+   the units). By section it is taken from the cover bases in order; what is over goes to the first section that has units */
+function uncoveryFreeBases(ss,S,only){if(!ss||ss.ucn==null||ss.ucn==='')return coverFreeBases(ss,S,only);
+  if(!only)return planImplantCount(S)-parseNumber(ss.ucn);if(!['imp','aox','ovd'].includes(only))return 0;const u=id=>S&&S[id]&&PLAN_SECTION_BY_ID[id]?getSectionQuantity(S[id],PLAN_SECTION_BY_ID[id]):0;let left=parseNumber(ss.ucn);const T={};
+  ['imp','aox','ovd'].forEach(id=>{T[id]=Math.min(left,Math.max(0,u(id)-coverFreeBases(ss,S,id)));left-=T[id]});T[['imp','aox','ovd'].find(u)||'imp']+=left;return u(only)-T[only]}
+function coverFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
   ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&m.ht&&m.ht!=='cover')n++})});return n}
 function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 

@@ -27,7 +27,7 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
   if(g){const sp=g.querySelector('span');if(sp)sp.textContent='روکش موقت PMMA · هر واحد (پروتز)';g.insertAdjacentHTML('afterend',inp('tmp_es','روکش موقت Essix · هر فک (پروتز)')+inp('tmp_dn','روکش موقت دنچر · هر فک (پروتز)'))}
   w.insertAdjacentHTML('beforeend','<h4 class="a10ph">مراحل پروتز در پرونده‌ی جا مانده — پیش‌فرض مبلغ</h4>'+PAPER_PROSTHESIS_STEP_TYPES.map(([k,n])=>inp('pr_'+k,esc(n)+' · '+stepU(k))).join(''))}}catch(e){console.error('m43d set',e)}
   /* healing per implant for «فقط پایه ایمپلنت» patients */
-  try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="io_heal"]')) { const h = `<div class="grp"><span>هیلینگ · هر واحد (بیمار فقط پایه ایمپلنت)</span><input class="price" inputmode="numeric" data-tp="io_heal" value="${esc(fmtInput((P.io_heal || {}).price || ''))}"></div>`;
+  try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="io_heal"]')) { const h = `<div class="grp"><span>هیلینگ · هر واحد</span><input class="price" inputmode="numeric" data-tp="io_heal" value="${esc(fmtInput((P.io_heal || {}).price || ''))}"></div>`;
     const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('cl15 set', e) }
   /* the three «موارد خاص» implant tariffs */
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="sp_z"]')) {

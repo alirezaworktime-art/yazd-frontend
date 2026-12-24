@@ -7,7 +7,7 @@ function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surg
     try{const f=L=>{const a0=surgActual(surgeryDay.rec,L);return surgeryNetAfterCashDiscount(surgeryDay.rec,a0)},nw=f(surgeryDay.prev.concat([payload.session],E.after)),od=f(surgeryDay.prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(surgeryDay.rec,surgeryDay.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(surgeryDay.rec,surgActual.pr)}catch(e){}
-    const p=next('surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,seen:E.seen,sendId:payload.sendId},opt);
+    const p=next('surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,cnt:1,hp:payload.hp,seen:E.seen,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return next(action,payload,opt)}
 

@@ -314,6 +314,9 @@
    "file": "app/styles/surgery/surgery-sheet-rows.css"
   },
   {
+   "file": "app/styles/surgery/session-counts.css"
+  },
+  {
    "file": "app/styles/lab/prosthesis-session-lab-work.css"
   },
   {
@@ -1896,6 +1899,9 @@
   },
   {
    "file": "app/scripts/surgery/surgery-healing-deposit.js"
+  },
+  {
+   "file": "app/scripts/surgery/session-counts-card.js"
   },
   {
    "file": "app/scripts/surgery/surgery-day-gbr-totals.js"

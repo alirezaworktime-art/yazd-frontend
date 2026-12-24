@@ -33,6 +33,7 @@ function renderFile(){drawPatientFileContent();
   runFileStep(showChequeAlarmOfFile);
   runFileStep(addDeleteDuplicateSessionButton,'td1 drop btn');
   runFileStep(renderHealingDepositCard,'td1 hl');
+  runFileStep(renderSessionCountsCard,'session counts');
   runFileStep(addEditPatientInfoButton,'td2 intake btn')}
 function runFileStep(step,tag){try{step()}catch(e){if(tag)console.error(tag,e)}}
 /* what the sheet shows: the lab's new-order form when it is open, else the prosthesis session, else the patient file (also when the session cannot be drawn) */
