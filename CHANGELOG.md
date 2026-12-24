@@ -4,6 +4,7 @@
 
 - Accounting settings: «ساعت کار موظف ماهانه» opens the number keypad with a decimal sign (176.5).
 - «طرح درمان آنلاین» of an appointment says what it means: the treatment plan was written without the patient present (appointment sheet and card).
+- Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
