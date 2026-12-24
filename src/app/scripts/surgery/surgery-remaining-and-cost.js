@@ -62,4 +62,6 @@ function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0
 /* the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
 /* owner, 2026-12-21: nor does the healing deposit of the sessions (.hl of the actual cost, as charged: a re-implanted tooth's at half): paid in full, given back in full */
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps its amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
-function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
+/* the prosthesis inside a0 is already less its share of the general discount (surgeryProsthesisShare), so that is what comes off: the base is the surgery
+   work after its own share of the general discount, as in the plan (planCashDisc), and work done exactly as planned costs the plan total */
+function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=surgeryProsthesisShare(rec,surgActual.pr),hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
