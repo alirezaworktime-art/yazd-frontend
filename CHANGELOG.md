@@ -5,7 +5,7 @@
 - Restoring a deleted file tells the manager what happened to its credit transfers.
 - Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
 - Return of a healing whose cost was forgiven: the card and the question before saving say that no money (or only the part charged) goes back; the settlement asks how much of the forgiven amount is the healing when it cannot be told from the numbers.
-- Settlement with both parts, and the payment form of the file: an amount above the cost shows a short notice; the cost stays and the surplus is the patient's credit.
+- Settlement with both parts, and the payment form of the file: an amount above the cost shows a short notice; the cost stays and the surplus is the patient's credit. It is the only statement about that amount (no «مغایرت» for a surplus), and the sheet, the file and the credit list say when a part waits for cheques to be cashed.
 - A prosthesis stopped by one failed implant while another tooth was implanted: the doctor chooses to go on or to stay stopped, with a reason; reception and the manager see that it waits for the decision. An error of the form goes away once it is answered.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman

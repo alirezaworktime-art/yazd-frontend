@@ -4,7 +4,7 @@
 function patientBalanceSummaryHtml(j) { try { if (!j || !j.owe || !['staff', 'consultant', 'manager', 'accountant'].includes(currentRole)) return ''; const w = j.owe, b = j.bal || {};
   const why = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000);
   let v = '';
-  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${formatNumber(w.c)} تومان</span></b>`;
+  if (Number(w.c) >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${formatNumber(w.c)} تومان</span></b>${Number(w.cw) > 0 ? `<small class="note">${waitingCreditText(w.c - w.cw, w.cw)}</small>` : ''}`;
   else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${formatNumber(w.d)} تومان</span></b>${why.length ? `<small class="owew">بابت ${why.map(x => esc(x.t) + (why.length > 1 ? ' ' + formatNumber(x.a) : '')).join(' + ')}</small>` : ''}`;
   else if (L.length) v = '<span class="td2ow ok">امروز بدهی ندارد</span>';
   else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح <span class="td2n">${formatNumber(b.rest)} تومان</span></span>`;
