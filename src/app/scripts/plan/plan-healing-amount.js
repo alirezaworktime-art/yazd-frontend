@@ -10,9 +10,16 @@ function planOverdentureBases(S) { try { return S && S.ovd && PLAN_SECTION_BY_ID
    the plan's surgery part (totals, PDF, down payment) and the surgery day charges the healings actually closed (still a returnable deposit); '0' = not
    ticked — no healing is charged, in the plan or on the surgery day. An older plan has no mark: the estimate stays outside the plan and the surgery day charges the closed healings. */
 const planHealingMark = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlc; return v === '1' || v === '0' ? v : '' };
-function calcPlanHealing(r) { const S = r && r.s; if (!S || !S.imp || !(S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
-  const n0 = S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
-  return n ? { n, n0, p, amt: n * p, on: planHealingMark(S) } : null }
+/* owner, 2026-12-23: healing for every implant patient, by the number of implant units (cover or healing alike). imp.ip.hlm says how it is charged:
+   'c' = a cost, not refundable (the default), 'd' = a deposit given back when the healings come back (the default of «فقط پایه ایمپلنت» plans and of plans
+   with overdenture bases). A plan without hlm keeps the rules above, amount for amount. */
+const planHealingMode = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlm; return v === 'c' || v === 'd' ? v : '' };
+/* sent with every plan total this page works out (record.healUnits): the healing by units is in it; the server refuses such a plan from an older page */
+const PLAN_TOTAL_MARK = { healUnits: 1 };
+const planHealingByCount = S => !!planHealingMode(S) && planHealingMark(S) === '1';
+function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if (!S || !S.imp || !(mode ? planImplantCount(S) : S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
+  const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
+  return n ? { n, n0, p, amt: n * p, on: planHealingMark(S), mode } : null }
 function implantOnlyHealingAmount(r) { const h = calcPlanHealing(r); return h ? h.amt : 0 }
 /* the healing amount inside the plan's surgery part (totals): only a ticked plan */
 function planHealingInTotal(r) { const h = calcPlanHealing(r); return h && h.on === '1' ? h.amt : 0 }

@@ -29,7 +29,7 @@ async function sendUndecided(t){
     if(undecidedForm&&undecidedForm.why===PRICE_QUOTE_REASON){const u=parseJalaliDate(($('fx3_until')||{}).value||'');planForm.quote={at:getTehranDayIso(),until:u&&u>=getTehranDayIso()?u:addDays(getTehranDayIso(),30)}}
     const m=$('unMsg'),O=undecidedForm.mode==='other';if(!undecidedForm.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else if(O&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus()}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
-    const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm)},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
+    const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm),...PLAN_TOTAL_MARK},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(undecidedForm.mode==='lost')await api('undecidedSet',{id:uj.id||planForm.id,to:'lost',reason:undecidedForm.why,note:$('un_note').value.trim()});
     $('unSheet').hidden=true;leaveForm(undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
