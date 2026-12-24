@@ -2,8 +2,10 @@
 const getChequeEditorState = () => { if (!paymentSheet) return null; if (!paymentSheet.m12 || paymentSheet.m12.src !== paymentSheet.chq) paymentSheet.m12 = { src: paymentSheet.chq, E: (paymentSheet.chq || []).reduce((a, x) => a + (Number(x.amount) || 0), 0), C: Number(paymentSheet.rcash) || 0, L: null }; return paymentSheet.m12 };
 /* the edited cheque rows come out of listSheetCheques */
 const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!st || !st.L) return { s: 0, E: 0, d: 0 }; const s = st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0); const c = paymentSheet.dep ? 0 : (Number(paymentSheet.rcash) || 0), C = paymentSheet.dep ? 0 : (st.C || 0); return { s, E: st.E, c, C, d: (s + c) - (st.E + C) } }; /* owner, 2026-12-14: the measure is the total received (cash + cheques) against what was left — moving money between cheques and cash is no mismatch */
-function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d } = calcChequeEditorTotals(); el.className = 'm12sum' + (d ? ' warn' : '');
-  el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان` + (!d && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
+/* owner, 2026-12-24: cash and cheques above the cost of the whole file are the patient's credit, said by the notice of the sheet (finance/payment-surplus-notice.js): no «مغایرت» then */
+const getChequeMismatch = () => { const d = calcChequeEditorTotals().d; return d > 0 && calcSheetSurplus() > 0 ? 0 : d };
+function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d: d0 } = calcChequeEditorTotals(), d = getChequeMismatch(); el.className = 'm12sum' + (d ? ' warn' : '');
+  el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان` + (!d0 && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset) return;
   if (t.dataset.m12a !== undefined) { const x = st.L[+t.dataset.m12a]; if (x) { x.amount = parseNumber(t.value); renderChequeAmountsSum() } }
   else if (t.dataset.m12d !== undefined) { const x = st.L[+t.dataset.m12d]; if (x) { x.dt = t.value; x.man = !!String(t.value).trim() } } }, true);
@@ -15,7 +17,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* save: every cheque needs an amount; a mismatch is saved with a mark */
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet) return; const st = getChequeEditorState(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = listSheetCheques().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${formatNumber(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
-  const d = calcChequeEditorTotals().d; paymentSheet.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
+  const d = getChequeMismatch(); paymentSheet.m12d = d; if (d) toast('جمع نقد و چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
 function markDiscrepancyCheque(action, payload) { try { if (action === 'payAdd' && paymentSheet && paymentSheet.m12d && payload && payload.id === paymentSheet.id && payload.pay && payload.pay.kind === 'chq' && !/مغایرت/.test(payload.pay.note || '')) payload.pay.note = (payload.pay.note || '') + ' (مغایرت)' } catch (e) { } }
 
 

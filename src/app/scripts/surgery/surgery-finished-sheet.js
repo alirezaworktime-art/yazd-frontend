@@ -8,7 +8,7 @@ function openDone(rec,sg,settle){surgeryDifferenceSettlement = null;finishedSurg
       `<p class="note">${formatNumber((sg.sessions||[]).length)} جلسه ثبت شد. ${d?'اختلاف هزینه با طرح برای تسویه به کارتابل مشاور رفت.':''}</p>`)+
     (settle?(sg.sessions||[]).map(ss=>{const ll=listPlanSectionLines(restorePlanSections(ss.s||{}));return `<p class="note"><b>جلسه ${formatNumber(ss.n||0)} · ${esc(ss.jalali||'')}</b><br>${ll.map(l=>esc(l.t+': '+l.d)).join('<br>')}</p>`}).join(''):'')+
     (imps.length?`<p class="note"><b>ایمپلنت‌ها:</b><br>${imps.map(esc).join('<br>')}</p>`:'');
-  $('sdSettle').textContent=d>0?'ثبت تسویه':'تأیید تسویه';settlementState={k:'',d,n:1,first:'',bank:''};renderSettlementFields();
+  $('sdSettle').textContent=d>0?'ثبت تسویه':'تأیید تسویه';settlementState={k:'',d,n:1,first:'',bank:'',id:rec.id};renderSettlementFields();
   $('sdRx').hidden=!!settle||!HAS_SERVER||(currentRole!=='surgery'&&currentRole!=='doctor');$('sdSettle').hidden=!settle;$('sdNoteW').hidden=!settle;$('sd_note').value='';$('sdMsg').textContent='';$('sgDone').hidden=false;
   try{const L=[];(sg.sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach((o,i)=>L.push(`<li>جلسه‌ی ${formatNumber(ss.n||0)}: <b>${esc(o.t)}</b>${o.amt?' — '+esc(otherServiceAmountText(o,(ss.othx||[])[i])):''}</li>`)));const b=$('sdBody');if(L.length&&b&&!b.querySelector('.m31d'))b.insertAdjacentHTML('beforeend',`<div class="m31d"><h4 style="margin:8px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.join('')}</ul></div>`)}catch(e){}
   try { if (settle && currentRole === 'staff' && settlementState && settlementState.d > 0) mountSettlementPaymentForm() } catch (e) { console.error('m50a settle', e) }}
