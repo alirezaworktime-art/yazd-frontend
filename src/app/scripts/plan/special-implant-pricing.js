@@ -6,8 +6,14 @@
 const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';try{const C=settings.catalog||[];const c=C.find(c=>((c.b||'')+(c.sys?' '+c.sys:'')).trim()===b)||C.find(c=>c.b===b)||C.find(c=>c.b&&b.toLowerCase().startsWith(String(c.b).toLowerCase()+' '));if(c&&c.g)return c.g}catch(e){}
   return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':''};
 const getSpecialImplantGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
+/* one special price per tooth, for both rules (price group here, kind in special-implant-types.js): the first row of a selected tooth whose price is known
+   counts and a later row of that tooth is not priced. A zygoma / nasal / pterygoid row is known by its own tariff, any other row by the tariff of its
+   price group. Rows: {ty, p} or {g, p} */
+function listPricedSpecialRows(s){const L=[],seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;
+  const ty=detectSpecialImplantType(r.b);if(ty==='z'||ty==='n'||ty==='t'){const p=parseNumber(s.ip['sp'+ty]);if(p){seen[r.k]=1;L.push({ty,p});return}}
+  const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;L.push({g,p:parseNumber(s.bp[g])})});return L}
 /* {n, by:{group:count}, sum} for the special rows that change the price */
-function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=parseNumber(s.bp[g])})}catch(e){}return o}
+function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;listPricedSpecialRows(s).forEach(r=>{if(!r.g)return;o.n++;o.by[r.g]=(o.by[r.g]||0)+1;o.sum+=r.p})}catch(e){}return o}
 /* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with
    (the mark travels with the plan in imp.ip.m43) */
 function markSpecialBrandPricing(S){try{S.imp.ip.m43='1'}catch(e){}}
