@@ -1,6 +1,7 @@
 /* ---------- inventory (انبار) ---------- */
-/* value of an item's stock, as the stock report counts it: the clinic's own units (without the supplier's consigned ones) × average cost; an item used beyond its stock counts with the cost of the shortage, until its receipt is typed */
-const getOwnStockValue=i=>i&&i.avg!=null?Math.round(i.avg*((Number(i.qty)||0)-(Number(i.cq)||0))):0;
+/* value of an item's stock: the value the item holds on the server (val), which is the figure of the stock report: the clinic's own units (without the supplier's consigned ones) at their cost; an item used beyond its stock
+   counts with the cost of the shortage, until its receipt is typed. An item without a cost has no value here */
+const getOwnStockValue=i=>i&&i.avg!=null?(i.val!=null?Number(i.val)||0:Math.round(i.avg*((Number(i.qty)||0)-(Number(i.cq)||0)))):0;
 const inventoryState={ver:'',items:[],moves:[],usage:[],loaded:false,seg:'fix',low:false,busy:false,cur:null,kind:'fix',mvType:'in'};
 const INV_SUG=['پودر استخوان','ممبران','نخ بخیه','تگ','کیت CGF','کارپول بی‌حسی','تیغ بیستوری','سرنگ','گاز استریل','اباتمنت'];
 const STOCK_KIND_LABELS={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور',other:'مواد مصرفی'};

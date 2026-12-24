@@ -5502,8 +5502,9 @@ document.addEventListener('change',e=>{if(e.target.id==='imp_dS'&&e.target.value
 document.addEventListener('change',e=>{if(['imp_dS','imp_lS'].includes(e.target.id))showImplantStock();if(e.target.id==='imp_cat'){updateImplantSizeFields();return}
   if(['imp_dS','imp_lS','imp_hS'].includes(e.target.id)){const I=$(e.target.id.replace('S','').replace('imp_h','imp_hs'));if(e.target.value==='__'){I.hidden=false;I.value='';I.focus()}else{I.hidden=true;I.value=e.target.value}}});
 /* ---------- inventory (انبار) ---------- */
-/* value of an item's stock, as the stock report counts it: the clinic's own units (without the supplier's consigned ones) × average cost; an item used beyond its stock counts with the cost of the shortage, until its receipt is typed */
-const getOwnStockValue=i=>i&&i.avg!=null?Math.round(i.avg*((Number(i.qty)||0)-(Number(i.cq)||0))):0;
+/* value of an item's stock: the value the item holds on the server (val), which is the figure of the stock report: the clinic's own units (without the supplier's consigned ones) at their cost; an item used beyond its stock
+   counts with the cost of the shortage, until its receipt is typed. An item without a cost has no value here */
+const getOwnStockValue=i=>i&&i.avg!=null?(i.val!=null?Number(i.val)||0:Math.round(i.avg*((Number(i.qty)||0)-(Number(i.cq)||0)))):0;
 const inventoryState={ver:'',items:[],moves:[],usage:[],loaded:false,seg:'fix',low:false,busy:false,cur:null,kind:'fix',mvType:'in'};
 const INV_SUG=['پودر استخوان','ممبران','نخ بخیه','تگ','کیت CGF','کارپول بی‌حسی','تیغ بیستوری','سرنگ','گاز استریل','اباتمنت'];
 const STOCK_KIND_LABELS={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور',other:'مواد مصرفی'};
@@ -10367,7 +10368,7 @@ async function renderStockChart(B){const days=inventoryState.i3days||90;const j=
 async function renderGeneralSuppliesView(B){const j=await callExtraInventoryApi('gen');const w=canEditExtraInventory();
   B.innerHTML=`<p class="note">اقلام مصرفی غیرتخصصی (دستکش، ماسک، دستمال، گان، مواد شوینده…). ورود با قیمت از «+ ورود کالا» یا این‌جا؛ خروج روزانه با «خروج». در گزارش‌ها گروه «غیرتخصصی».</p>
    ${w?'<div class="btns"><button class="btn" type="button" id="i3GenNew">+ قلم عمومی جدید</button></div>':''}
-   <section class="card">${buildAndStoreFinanceTable('i3gT','مصرفی عمومی',[{k:'name',l:'قلم'},{k:'unit',l:'واحد'},{k:'qty',l:'موجودی',t:'n'},{k:'min',l:'حداقل',t:'n'}].concat(inventoryState.price?[{k:'avg',l:'بهای واحد',t:'m'},{k:'val',l:'ارزش',t:'m',v:r=>r.avg?Math.round(r.avg*Math.max(0,r.qty||0)):0}]:[]),j.rows,{sum:inventoryState.price?['qty','val']:['qty'],act:w?r=>`<button type="button" class="btn sm ghost" data-i3gmv="in" data-id="${esc(r.id)}">ورود</button> <button type="button" class="btn sm ghost" data-i3gmv="out" data-id="${esc(r.id)}">خروج</button>`:undefined,rc:r=>r.qty<=0?'late':r.min&&r.qty<r.min?'warn':'',empty:'قلم عمومی ثبت نشده.'})}</section>`}
+   <section class="card">${buildAndStoreFinanceTable('i3gT','مصرفی عمومی',[{k:'name',l:'قلم'},{k:'unit',l:'واحد'},{k:'qty',l:'موجودی',t:'n'},{k:'min',l:'حداقل',t:'n'}].concat(inventoryState.price?[{k:'avg',l:'بهای واحد',t:'m'},{k:'val',l:'ارزش',t:'m',v:getOwnStockValue}]:[]),j.rows,{sum:inventoryState.price?['qty','val']:['qty'],act:w?r=>`<button type="button" class="btn sm ghost" data-i3gmv="in" data-id="${esc(r.id)}">ورود</button> <button type="button" class="btn sm ghost" data-i3gmv="out" data-id="${esc(r.id)}">خروج</button>`:undefined,rc:r=>r.qty<=0?'late':r.min&&r.qty<r.min?'warn':'',empty:'قلم عمومی ثبت نشده.'})}</section>`}
 /* ---------- امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
 /* events */
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
