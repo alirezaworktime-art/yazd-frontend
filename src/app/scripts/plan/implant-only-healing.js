@@ -22,7 +22,7 @@ function setPlanHealingDefaults() { if (!planForm || !planForm.h || surgeryDay |
     if (!planHealingMode(S)) { ip.hlc = '1'; ip.hlm = defaultHealingMode(S) } else if (ip.hlmh !== '1') ip.hlm = defaultHealingMode(S);
     if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && getHealingTariff()) ip.ioh = String(getHealingTariff()) }) }
 /* a plan never agreed with the patient is counted to the toman from now on (pay.exact, roundPlanAmount); set before the form is drawn and priced, saved with
-   the plan. An agreed plan is never changed here. A paper file (r.paperOnly) is stored as confirmed, but has no plan of this site yet: its first plan is a new one */
+   the plan. An agreed plan is never changed here. A paper file (r.paperOnly) is stored as confirmed, but no plan was agreed on this site yet: its first plan is a new one */
 function markPlanExactAmounts() { if (!planForm || !planForm.pay || surgeryDay || (['confirmed', 'modified'].includes(planForm.status || '') && !planForm.paperOnly)) return; planForm.pay.exact = 1 }
 /* a surgery session is recorded for the plan (planForm.surg): the healing price is fixed, and with a healing in it the tick and the type too (server: healingMarkGuard) */
 function getHealingLocks(S) { const L = (((planForm && planForm.surg) || {}).sessions || []).filter(x => x && !x.arc), typed = x => x.hl != null && x.hl !== '';

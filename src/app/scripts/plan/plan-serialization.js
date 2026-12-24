@@ -48,7 +48,7 @@ function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h|
   r.s=restorePlanSections(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(restorePlanSections):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   if(d&&d.quote)r.quote=d.quote;
-  if(d&&d.arc&&d.h&&d.h.arc&&!d.fx4c&&!Object.keys(d.pay||{}).length)r.paperOnly=1;/* a paper file without a plan of this site (the server's isPlanAgreed) */
+  if(d&&d.arc&&d.h&&d.h.arc&&!d.fx4c&&d.ctot==null)r.paperOnly=1;/* a paper file without a plan confirmed on this site, at most a draft (the server's isPlanAgreed) */
   if(d&&typeof d._v==='string')r._v=d._v;
   return r}
 const BRAND_SEC=['imp','ovd'];

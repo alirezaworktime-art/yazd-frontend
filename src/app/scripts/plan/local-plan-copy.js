@@ -15,4 +15,5 @@ function newestDoc(id,serverDoc){try{const l=readPlanDraft(id);if(l&&serverDoc&&
   let best=serverDoc,bt=serverDoc&&serverDoc.updatedAt||'';
   pendingSendJobs.filter(o=>o.id===id&&o.payload&&o.payload.record).forEach(o=>{const d=o.payload.record.data;if(d&&(d.updatedAt||'')>bt){best=d;bt=d.updatedAt}});
   const l=readPlanDraft(id);if(l&&(l.updatedAt||'')>bt){best=l;bt=l.updatedAt}
+  if(best!==serverDoc&&serverDoc&&serverDoc.arc)best=Object.assign({},best,{arc:serverDoc.arc,fx4c:serverDoc.fx4c,ctot:serverDoc.ctot});/* a copy of this device is without the marks of a paper file (readPlanRecord) */
   return best===serverDoc?null:best}

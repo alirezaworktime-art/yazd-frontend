@@ -3876,7 +3876,7 @@ function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h|
   r.s=restorePlanSections(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(restorePlanSections):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   if(d&&d.quote)r.quote=d.quote;
-  if(d&&d.arc&&d.h&&d.h.arc&&!d.fx4c&&!Object.keys(d.pay||{}).length)r.paperOnly=1;/* a paper file without a plan of this site (the server's isPlanAgreed) */
+  if(d&&d.arc&&d.h&&d.h.arc&&!d.fx4c&&d.ctot==null)r.paperOnly=1;/* a paper file without a plan confirmed on this site, at most a draft (the server's isPlanAgreed) */
   if(d&&typeof d._v==='string')r._v=d._v;
   return r}
 const BRAND_SEC=['imp','ovd'];
@@ -3908,6 +3908,7 @@ function newestDoc(id,serverDoc){try{const l=readPlanDraft(id);if(l&&serverDoc&&
   let best=serverDoc,bt=serverDoc&&serverDoc.updatedAt||'';
   pendingSendJobs.filter(o=>o.id===id&&o.payload&&o.payload.record).forEach(o=>{const d=o.payload.record.data;if(d&&(d.updatedAt||'')>bt){best=d;bt=d.updatedAt}});
   const l=readPlanDraft(id);if(l&&(l.updatedAt||'')>bt){best=l;bt=l.updatedAt}
+  if(best!==serverDoc&&serverDoc&&serverDoc.arc)best=Object.assign({},best,{arc:serverDoc.arc,fx4c:serverDoc.fx4c,ctot:serverDoc.ctot});/* a copy of this device is without the marks of a paper file (readPlanRecord) */
   return best===serverDoc?null:best}
 /* ---------- PDF drawing ---------- */
 const PDF_PAGE_WIDTH=1240,PDF_PAGE_HEIGHT=1754,PDF_PAGE_MARGIN=56,FONT='Vazirmatn, Tahoma, sans-serif';
@@ -17154,7 +17155,7 @@ function setPlanHealingDefaults() { if (!planForm || !planForm.h || surgeryDay |
     if (!planHealingMode(S)) { ip.hlc = '1'; ip.hlm = defaultHealingMode(S) } else if (ip.hlmh !== '1') ip.hlm = defaultHealingMode(S);
     if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && getHealingTariff()) ip.ioh = String(getHealingTariff()) }) }
 /* a plan never agreed with the patient is counted to the toman from now on (pay.exact, roundPlanAmount); set before the form is drawn and priced, saved with
-   the plan. An agreed plan is never changed here. A paper file (r.paperOnly) is stored as confirmed, but has no plan of this site yet: its first plan is a new one */
+   the plan. An agreed plan is never changed here. A paper file (r.paperOnly) is stored as confirmed, but no plan was agreed on this site yet: its first plan is a new one */
 function markPlanExactAmounts() { if (!planForm || !planForm.pay || surgeryDay || (['confirmed', 'modified'].includes(planForm.status || '') && !planForm.paperOnly)) return; planForm.pay.exact = 1 }
 /* a surgery session is recorded for the plan (planForm.surg): the healing price is fixed, and with a healing in it the tick and the type too (server: healingMarkGuard) */
 function getHealingLocks(S) { const L = (((planForm && planForm.surg) || {}).sessions || []).filter(x => x && !x.arc), typed = x => x.hl != null && x.hl !== '';
