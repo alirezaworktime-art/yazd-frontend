@@ -21,6 +21,9 @@ function setPlanHealingDefaults() { if (!planForm || !planForm.h || surgeryDay |
   [planForm.s].concat(planForm.sx || []).forEach(S => { if (!S || !S.imp || !planImplantCount(S)) return; const ip = S.imp.ip = S.imp.ip || {};
     if (!planHealingMode(S)) { ip.hlc = '1'; ip.hlm = defaultHealingMode(S) } else if (ip.hlmh !== '1') ip.hlm = defaultHealingMode(S);
     if (String(ip.ioh == null ? '' : ip.ioh).trim() === '' && getHealingTariff()) ip.ioh = String(getHealingTariff()) }) }
+/* a plan never agreed with the patient is counted to the toman from now on (pay.exact, roundPlanAmount); set before the form is drawn and priced, saved with
+   the plan. An agreed plan is never changed here. A paper file (r.paperOnly) is stored as confirmed, but no plan was agreed on this site yet: its first plan is a new one */
+function markPlanExactAmounts() { if (!planForm || !planForm.pay || surgeryDay || (['confirmed', 'modified'].includes(planForm.status || '') && !planForm.paperOnly)) return; planForm.pay.exact = 1 }
 /* a surgery session is recorded for the plan (planForm.surg): the healing price is fixed, and with a healing in it the tick and the type too (server: healingMarkGuard) */
 function getHealingLocks(S) { const L = (((planForm && planForm.surg) || {}).sessions || []).filter(x => x && !x.arc), typed = x => x.hl != null && x.hl !== '';
   return S !== planForm.s ? {} : { mark: L.some(x => typed(x) && parseNumber(x.hl) > 0), price: planHealingMark(S) !== '0' && L.some(x => typed(x) || (planForm.h.iOnly && planImplantCount(restorePlanSections(x.s || {})) > 0)) } }

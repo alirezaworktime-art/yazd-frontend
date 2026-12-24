@@ -1,6 +1,6 @@
 /* the amounts on the plan form after any change */
 function recalcPlanForm(){
-  try{setPlanHealingDefaults()}catch(e){}
+  try{setPlanHealingDefaults();markPlanExactAmounts()}catch(e){}
   try{if(planForm&&planForm.h)markPlanImplantOnly(planForm)}catch(e){}
   showPlanAmounts();
   showCrownsOnImplantsCalcLine();

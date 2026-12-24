@@ -1,6 +1,6 @@
 /* the whole plan form: the form itself, then the parts each feature adds, in this order */
 function renderForm(){
-  try{setPlanHealingDefaults()}catch(e){console.error('healing default',e)}
+  try{setPlanHealingDefaults();markPlanExactAmounts()}catch(e){console.error('plan defaults',e)}
   renderPlanFormBody();
   try{showQuoteBanner()}catch(e){}
   try{updatePlanFormFolding()}catch(e){}
