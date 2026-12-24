@@ -5029,7 +5029,10 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!surgeryDay)setPlanCrownPrice(getActiveSections(),i.value);else getActiveSections()[i.dataset.pr].price=i.value}else getActiveSections()[i.dataset.bp].bp[i.dataset.b]=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);planForm.pay.cash=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cs'||i.id==='p_cp'){planForm.pay.cash='';const c=$('p_cash');if(c){c.value='';markInvalidAmountInput(c,false)}}
-  if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
+  if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=isDecimalPercentBox(i)?percentText(i.value):i.value;markPlanChanged();recalcPlanForm()}});
+/* the two percents of the payment terms that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3): «۲/۵», «۲٫۵» and «2,5» are kept as 2.5,
+   the only form the count reads (page and server drop every other separator, which made 25 of it) */
+const isDecimalPercentBox=i=>i.id==='p_c3'||(i.id==='p_gdv'&&planForm.pay.gdm==='p');
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
 const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));
 function parseMillionShorthand(v){const t=toEnglishDigits(v).replace(/[,٬\s]/g,'').replace(/[\/٫]/g,'.');const f=parseFloat(t);if(!isFinite(f)||f<=0)return '';return fmtInput(String(Math.round(f<1000?f*ONE_MILLION:f)))}
@@ -12359,11 +12362,19 @@ const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cas
 const INVALID_AMOUNT_MESSAGE='فقط رقم بنویسید — بدون اعشار، منفی یا حرف (جداکننده‌ی هزارگان مجاز است).';
 const isInvalidAmountText=v=>{const s=toEnglishDigits(String(v==null?'':v)).replace(/[\s,٬،'’‌٬]/g,'');return s!==''&&!/^\d+$/.test(s)};
 const isInvalidAmountInput=i=>isInvalidAmountText(i.value)||i.dataset.fx7bad==='1';/* a formatter may already have taken the minus / dot out: the mark stays until the field is edited */
-const markInvalidAmountInput=(el,bad)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent='فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(AMOUNT_INPUT_SELECTOR))markInvalidAmountInput(t,isInvalidAmountText(t.value))},true);
+const markInvalidAmountInput=(el,bad,text)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent=text||'فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
+/* the percents that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3) are written with digits and a dot; a text kept from an
+   older page («۲/۵», read as 25) is refused at the final confirmation until it is typed again */
+const DECIMAL_PERCENT_INPUT_SELECTOR='#p_gdv,#p_c3',INVALID_PERCENT_MESSAGE='درصد را دوباره بنویسید: فقط رقم، اعشار با نقطه (مثل ۲.۵).';
+const isInvalidPercentText=v=>{const s=toEnglishDigits(String(v==null?'':v)).trim();return s!==''&&!/^\d+(\.\d+)?\s*[%٪]?$/.test(s)};
+const isPercentInputInUse=i=>!i.disabled&&!!i.offsetParent&&(i.id!=='p_gdv'||(!!planForm&&!!planForm.pay&&planForm.pay.gdm==='p'));
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(AMOUNT_INPUT_SELECTOR))markInvalidAmountInput(t,isInvalidAmountText(t.value));else if(t&&t.matches&&t.matches(DECIMAL_PERCENT_INPUT_SELECTOR))markInvalidAmountInput(t,false)},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
   /* «نتیجه‌ی مشاوره» / «ثبت نهایی» is outside the card of the payment terms: its boxes in use are checked there (2.5% was read as 25%) */
-  const cf=t.id==='confirmBtn',c=cf?$('payCard'):t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(AMOUNT_INPUT_SELECTOR)].find(i=>!i.disabled&&(!cf||i.offsetParent||(i.id==='p_disc'&&c.offsetParent&&discOn(planForm))/* out of sight in instalments, but in use when the surgery part is all cash */)&&isInvalidAmountInput(i));if(!bad)return;
+  const cf=t.id==='confirmBtn',c=cf?$('payCard'):t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(AMOUNT_INPUT_SELECTOR)].find(i=>!i.disabled&&(!cf||i.offsetParent||(i.id==='p_disc'&&c.offsetParent&&discOn(planForm))/* out of sight in instalments, but in use when the surgery part is all cash */)&&isInvalidAmountInput(i));
+  const badPercent=cf&&!bad?[...c.querySelectorAll(DECIMAL_PERCENT_INPUT_SELECTOR)].find(i=>isPercentInputInUse(i)&&isInvalidPercentText(i.value)):null;
+  if(badPercent){e.preventDefault();e.stopImmediatePropagation();markInvalidAmountInput(badPercent,true,INVALID_PERCENT_MESSAGE);try{badPercent.focus({preventScroll:false})}catch(x){}toast(INVALID_PERCENT_MESSAGE,true);return}
+  if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();markInvalidAmountInput(bad,true);try{bad.focus({preventScroll:false})}catch(x){}const m=c.querySelector('#uxAskM');if(m){m.className='msg err';m.textContent=INVALID_AMOUNT_MESSAGE}else toast(bad.offsetParent?INVALID_AMOUNT_MESSAGE:'درصد تخفیف نقدی اعشاری یا نادرست است؛ «نقد کامل» را بزنید و آن را با رقم صحیح بنویسید.',true)},true);
 /* ---------- (owner, 2026-11-04): duplicate / unused options are not shown ---------- */
 /* file › payments: one entry «＋ دریافت پرداخت» (one payment / several monthly cheques / cheques of the plan / consultant's balance) */

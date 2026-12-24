@@ -7,7 +7,10 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!surgeryDay)setPlanCrownPrice(getActiveSections(),i.value);else getActiveSections()[i.dataset.pr].price=i.value}else getActiveSections()[i.dataset.bp].bp[i.dataset.b]=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);planForm.pay.cash=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cs'||i.id==='p_cp'){planForm.pay.cash='';const c=$('p_cash');if(c){c.value='';markInvalidAmountInput(c,false)}}
-  if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
+  if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=isDecimalPercentBox(i)?percentText(i.value):i.value;markPlanChanged();recalcPlanForm()}});
+/* the two percents of the payment terms that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3): «۲/۵», «۲٫۵» and «2,5» are kept as 2.5,
+   the only form the count reads (page and server drop every other separator, which made 25 of it) */
+const isDecimalPercentBox=i=>i.id==='p_c3'||(i.id==='p_gdv'&&planForm.pay.gdm==='p');
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
 const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));
 function parseMillionShorthand(v){const t=toEnglishDigits(v).replace(/[,٬\s]/g,'').replace(/[\/٫]/g,'.');const f=parseFloat(t);if(!isFinite(f)||f<=0)return '';return fmtInput(String(Math.round(f<1000?f*ONE_MILLION:f)))}
