@@ -4,6 +4,7 @@
 
 - Restoring a deleted file tells the manager what happened to its credit transfers.
 - Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
+- Return of a healing whose cost was forgiven: the card and the question before saving say that no money (or only the part charged) goes back; the settlement asks how much of the forgiven amount is the healing when it cannot be told from the numbers.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
