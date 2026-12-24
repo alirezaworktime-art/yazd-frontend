@@ -1,8 +1,10 @@
 # Changelog
 
-## 2.3.2 — 2026-12-24 — removal of the last session
+## 2.3.2 — 2026-12-24 — corrections of amounts
 
 - Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
+- A changed uncovery / healing count or re-implant tariff also sends the prosthesis share of the recorded sessions, so a share that was cut to the surgery amount grows with it again.
+- Payment option 3 (70% cash) has no typed cash amount: a file whose brand or plan was chosen later is not taken for 100% cash with the cash discount, and no such amount is stored any more.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
