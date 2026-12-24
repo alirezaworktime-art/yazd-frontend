@@ -14745,6 +14745,7 @@ async function restoreDeletedPatient(tid, btn) { const x = (deletedPatients || [
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
   try { const r = await api('m1Rep', { op: 'ptRest', tid, by: getCurrentUserLabelForNotes() }); { const RN = { labs: 'کار لابراتوار', fin_inv: 'صورتحساب', fin_doc: 'سند حسابداری', lab_inv: 'ردیف معین لابراتوار' }, rn = (r.renum || []).map(x => (RN[x.t] || x.t) + ' ' + toPersianDigits(String(x.old)) + ' شد ' + toPersianDigits(String(x.no)));
     toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.' + (rn.length ? ' شماره‌ی قبلی این‌ها به کار دیگری رسیده بود و شماره‌ی تازه گرفتند: ' + rn.join('، ') : '')); }
+    if ((r.trf || []).length) await askDialog({ title: 'انتقال بستانکاری این پرونده', msg: r.trf.join(' '), ok: 'متوجه شدم', cancel: 'بستن' }); /* a credit transfer between two deleted files (owner, 2026-12-24) */
     await renderDeletedPatientsBar(true); showDeletedPatientsSheet(); try { loadList() } catch (e) {} try { pollQueue(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restoring a deleted file tells the manager what happened to its credit transfers.
+
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
 - Cash discount, down payment by percent and the agreed cash of option 3 are exact, to the toman, for plans agreed from now on: 5% of 51,500,000 is 2,575,000 (it was 3,000,000). One rounding for the whole page (`roundPlanAmount`), by the mark `pay.exact` in the plan's terms, set while the plan was never agreed.
