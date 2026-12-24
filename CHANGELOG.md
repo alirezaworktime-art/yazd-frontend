@@ -6,6 +6,7 @@
 - Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
 - Return of a healing whose cost was forgiven: the card and the question before saving say that no money (or only the part charged) goes back; the settlement asks how much of the forgiven amount is the healing when it cannot be told from the numbers.
 - Settlement with both parts, and the payment form of the file: an amount above the cost shows a short notice; the cost stays and the surplus is the patient's credit.
+- A prosthesis stopped by one failed implant while another tooth was implanted: the doctor chooses to go on or to stay stopped, with a reason; reception and the manager see that it waits for the decision.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
