@@ -6,6 +6,7 @@
 - «طرح درمان آنلاین» of an appointment says what it means: the treatment plan was written without the patient present (appointment sheet and card).
 - Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
 - Reports: the notes of the receipts reports say that a cleared cheque counts on its clearing day.
+- Archive: the mark «مغایرت» shows at once, also after a search.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
