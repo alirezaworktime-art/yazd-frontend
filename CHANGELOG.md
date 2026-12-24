@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2 — 2026-12-24 — removal of the last session
+
+- Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
+
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
 - Cash discount, down payment by percent and the agreed cash of option 3 are exact, to the toman, for plans agreed from now on: 5% of 51,500,000 is 2,575,000 (it was 3,000,000). One rounding for the whole page (`roundPlanAmount`), by the mark `pay.exact` in the plan's terms, set while the plan was never agreed.
