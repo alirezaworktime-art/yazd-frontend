@@ -50,11 +50,11 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=tr
     tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-uncoveryFreeBases(ss,S)*parseNumber((rec.pay||{}).unc)});
   t0=tot}finally{implantOnlyCalcActive = false}
   try { t = Math.max(0, t0 - calcReimplantReduction(rec, sessions)) } catch (e) { t = t0 }}finally{guideDiscountSwitch.off=false}
+  try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction): taken off before the discount's share below, which is of the crowns charged */
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   try{(sessions||[]).forEach(ss=>{t+=calcSessionOtherServices(ss)})}catch(e){}
   let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
   /* plan-marked زایگوما / نازال / تریگوئید teeth are priced in surgeryToothImplantPrice above */
-  try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */
   surgActual.pr=pr;surgActual.hl=hd;return t}
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
