@@ -8735,7 +8735,8 @@ function presetDateRange(k){const td=getTehranDayIso(),[y,m]=getCurrentJalaliYea
   if(k==='m')return {from:getJalaliMonthRange(y,m).from,to:td};if(k==='pm'){const r=m===1?getJalaliMonthRange(y-1,12):getJalaliMonthRange(y,m-1);return {from:r.from,to:r.to}}
   if(k==='q3')return {from:addDays(td,-89),to:td};if(k==='q6')return {from:addDays(td,-181),to:td};if(k==='yr')return {from:parseJalaliDate(`${y}/1/1`),to:td};
   if(k==='py')return {from:parseJalaliDate(`${y-1}/1/1`),to:addDays(parseJalaliDate(`${y}/1/1`),-1)};return null}
-function listMonthsInRange(from,to){const out=[];let [y,m]=toEnglishDigits(formatJalaliDay(from)).split('/').map(Number);for(let k=0;k<60;k++){const r=getJalaliMonthRange(y,m);if(r.from>to)break;out.push({k:r.k,from:r.from<from?from:r.from,to:r.to>to?to:r.to,l:r.l});m++;if(m>12){m=1;y++}}return out}
+/* every Jalali month the period touches (the server takes periods of up to 1830 days, 62 months); the count only stops a loop on a broken date */
+function listMonthsInRange(from,to){const out=[];let [y,m]=toEnglishDigits(formatJalaliDay(from)).split('/').map(Number);for(let k=0;k<1200;k++){const r=getJalaliMonthRange(y,m);if(!(r.from<=to))break;out.push({k:r.k,from:r.from<from?from:r.from,to:r.to>to?to:r.to,l:r.l});m++;if(m>12){m=1;y++}}return out}
 const getJalaliMonthDashKey=d=>{const [y,m]=toEnglishDigits(formatJalaliDay(d)).split('/');return y+'-'+m};
 const formatJalaliMonthLabel=k=>{const [y,m]=k.split('-').map(Number);return JALALI_MONTH_NAMES[m-1]+' '+formatNumber(y).replace(/٬/g,'')};
 /* ---- report catalogue ---- */
