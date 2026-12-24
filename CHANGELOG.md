@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The message after a correction, a removal, a stop or the cash discount on the surgery part is titled «حسابداری را بررسی کنید», because the server may now have posted the difference today; the change of a re-implant tariff shows it too.
+
 ## 2.3.2 — 2026-12-24 — corrections of amounts
 
 - Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
