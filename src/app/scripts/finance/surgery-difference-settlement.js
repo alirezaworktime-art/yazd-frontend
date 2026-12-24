@@ -38,7 +38,7 @@ async function addSettlementAmounts(action,payload,opt,next){
       if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
     if(payload.actual===undefined&&(currentRole==='consultant'||currentRole==='staff')/* reception's settlement counts again from the full record too */){try{const j=await next('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
-      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* the cash discount only on the surgery part */}}}catch(e){}}}
+      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* the cash discount only on the surgery part */;payload.cnt=1/* the typed uncovery and healing counts are in the amount */}}}catch(e){}}}
   return next(action,payload,opt)}
 
 /* re-confirm of an operated patient — the consultant decides about the earlier surgery difference */
