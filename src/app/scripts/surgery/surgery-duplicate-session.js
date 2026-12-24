@@ -13,6 +13,10 @@ async function confirmDuplicateSurgerySession(action, payload, opt, next) {
     if (!ok) throw new Error('ثبت نشد: همین جلسه امروز ثبت شده بود.');
     return next(action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
 
+/* the surgery amount without the last session, as the page prices it (the recorded amount moves by the difference of the two prices), and the sessions it was
+   worked out from: the server needs it only for the rounding of the cash discount */
+function amountWithoutLastSession(id, j) { try { const r = fromDoc(id, j.data || {}), sg = j.surg || {}, S = sg.sessions || [], f = L => surgeryNetAfterCashDiscount(r, surgActual(r, L));
+  return sg.actual == null || sg.actual === '' ? {} : { actual: Math.max(0, Number(sg.actual) + f(S.slice(0, -1)) - f(S)), seen: { a: Number(sg.actual), s: surgerySessionMarks(S) } } } catch (e) { console.error('amount without the last session', e); return {} } }
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
 function addDeleteDuplicateSessionButton() { if (currentRole === 'manager' && currentPatientFile && currentPatientFile.j) { const sg = currentPatientFile.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
   if (S.length >= 2 && !sg.arc && a && !a.querySelector('[data-td1drop]')) { const f = a.querySelector('[data-m43bfix]') || a.querySelector('#pfClose'), h = `<button class="btn sm ghost danger" type="button" data-td1drop="${esc(currentPatientFile.id)}" data-n="${S.length}">حذف جلسه‌ی تکراری</button>`;
@@ -24,5 +28,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   const why = await promptDialog(`دلیل حذف جلسه‌ی ${formatNumber(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
   if (!(await confirmDialog(`جلسه‌ی ${formatNumber(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
-  t.disabled = true; try { const r = await api('surgDrop', { id, n, why: String(why).trim(), by: (typeof currentUserName !== 'undefined' && currentUserName) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + formatNumber(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) askDialog({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
+  t.disabled = true; try { const r = await api('surgDrop', { id, n, ...amountWithoutLastSession(id, currentPatientFile.j), why: String(why).trim(), by: (typeof currentUserName !== 'undefined' && currentUserName) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + formatNumber(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) askDialog({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});

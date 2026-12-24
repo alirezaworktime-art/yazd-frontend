@@ -8,6 +8,7 @@
 - One healing price per file, fixed with its first surgery session; returns, corrections and invoices use it.
 - Re-implant: healing, uncovery and crown of the re-implanted teeth are counted the same way on the page and in the invoice; sessions recorded before keep their amounts.
 - A surgery session that waited on the device is counted again when an earlier session changed meanwhile.
+- Removing the last session after an earlier one was corrected sends the amount of the sessions left, so the cash discount is rounded once over it.
 
 ## 2.2.1 — 2026-12-24 — treatment-plan sheet
 
