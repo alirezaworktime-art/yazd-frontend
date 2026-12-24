@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Restoring a deleted file tells the manager what happened to its credit transfers.
+- Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
