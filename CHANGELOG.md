@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1 — 2026-12-24 — amounts to the toman
+
+- Cash discount, down payment by percent and the agreed cash of option 3 are exact, to the toman, for plans agreed from now on: 5% of 51,500,000 is 2,575,000 (it was 3,000,000). One rounding for the whole page (`roundPlanAmount`), by the mark `pay.exact` in the plan's terms, set while the plan was never agreed.
+- A plan agreed before keeps exactly its amounts, also when it is confirmed or printed again and on later surgery days.
+- The first plan made here for a paper file is a new plan.
+- When the server refuses a plan of a page opened before this version, the draft is kept on the device and offered after the refresh.
+- Unchanged: monthly cheques (multiples of 100,000, the remainder on the first cheque).
+
 ## 2.3.0 — 2026-12-24 — healing for every implant patient, counts of uncovery and healing
 
 - Plan: healing is counted for every plan with implants, by the number of implant units, and is part of the plan's total. It is a cost, or a deposit that is given back (the default for implants-only plans and plans with overdenture bases). Agreed plans keep their amounts.
