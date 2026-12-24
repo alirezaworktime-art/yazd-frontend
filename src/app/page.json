@@ -1211,6 +1211,9 @@
    "file": "app/scripts/finance/patient-payment-form.js"
   },
   {
+   "file": "app/scripts/finance/payment-surplus-notice.js"
+  },
+  {
    "file": "app/scripts/ui/jalali-date-picker-inputs.js"
   },
   {

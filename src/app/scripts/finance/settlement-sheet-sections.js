@@ -30,7 +30,8 @@ function arrangePaymentSheet() { const s = $('pcSheet'); if (!s || s.hidden || !
   const tb = list.querySelector('table.cqt'); if (tb) { paymentSheet.cts = paymentSheet.cts || {}; const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.rcmct')) { const th = document.createElement('th'); th.className = 'rcmct'; th.textContent = 'نوع چک *'; const ref = hr.children[4]; ref ? ref.after(th) : hr.appendChild(th) }
     tb.querySelectorAll('tbody tr').forEach((tr, i) => { if (tr.querySelector('[data-rcmct]')) { const sel = tr.querySelector('[data-rcmct]'); const v = paymentSheet.cts[i] || paymentSheet.ctype || ''; if (sel.value !== v) sel.value = v; return }
       const td = document.createElement('td'); td.className = 'rcmctd'; const v = paymentSheet.cts[i] || paymentSheet.ctype || ''; td.innerHTML = `<select class="rcmcts" data-rcmct="${i}" aria-label="نوع چک ${formatNumber(i + 1)}"><option value=""${v ? '' : ' selected'}>انتخاب</option>${Object.keys(CHEQUE_TYPE_LABELS).map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('')}</select>`;
-      const ref = tr.children[4]; ref ? ref.after(td) : tr.appendChild(td) }) } }
+      const ref = tr.children[4]; ref ? ref.after(td) : tr.appendChild(td) }) }
+  showSheetSurplus() }
 const getSheetChequeType = i => (paymentSheet && paymentSheet.cts && paymentSheet.cts[i]) || (paymentSheet && paymentSheet.ctype) || '';
 
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !paymentSheet || !t.dataset || t.dataset.rcmct === undefined) return; paymentSheet.cts = paymentSheet.cts || {}; paymentSheet.cts[+t.dataset.rcmct] = t.value });
@@ -58,7 +59,7 @@ function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanc
     <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${formatNumber(cr ? b.credit : Math.max(0, b.rest || 0))}</b></div></div>
     ${owedTodaySheetHtml(j.owe)}${buildDepositNoticeHtml(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">پرداخت مشترک با پرونده‌ی دیگر (مثلاً همسر)</button></div>${(j.joint || []).length ? `<div class="pcxbox"><b>پرداخت مشترک</b>${j.joint.map(x => buildJointPaymentHtml(x, j.id)).join('')}</div>` : ''}`;
   h += buildSurgeryDifferenceHtml(j) + buildReimplantListHtml(j) + buildMoneyHistoryHtml(j) + '</div>';
-  const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h) }
+  const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h); showSheetSurplus() }
 
 /* owner, 2026-12-14: the deposit (بیعانه) paid at the consultation, said plainly at the top: amount, date, how */
 const isDepositPayment = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه/.test(String(p.note || ''));
