@@ -12904,7 +12904,7 @@ function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calc
     <div class="msg" id="pl10BrMsg"></div><div class="btns"><button class="btn ghost" type="button" id="pl10BrX">بعداً</button></div>`); s.hidden = false;
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'pl10BrX') { s.hidden = true; return } const k = b.dataset.pl10br; if (!k) return; const m = $('pl10BrMsg'), r2 = Object.assign({}, snap, { brand: k }), T2 = calcPlanTotals(getPlanView(r2, 1));
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 }, cash: isPartialCashOption(r2) ? calcPartialCashAmount(r2, T2.surg[k] || 0, T2.pros || 0) : null }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
+    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 }, gd: generalDiscountAmounts(T2), cash: isPartialCashOption(r2) ? calcPartialCashAmount(r2, T2.surg[k] || 0, T2.pros || 0) : null }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } }
   try { const S = getPlanView(snap, 1).s; if (isAllOnXSelected(S)) { const sh = $('pl10BrSh'); if (sh) BRANDS_OFF_FOR_ALL_ON_X.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { setAllOnXBrandTitles($('pl10BrSh')) } catch (e) { } }
@@ -13394,6 +13394,9 @@ function refreshConsultantDiscountGuide(){const b=$('pk1Box');if(!b||!planForm)r
 function renderDiscountGuideTotalRows(){const el=$('t_all');if(!el||!planForm)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=formatNumber(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+formatNumber(T.gd.d)+' · '+DISCOUNT_SHARE_LABELS[T.gd.w]}catch(e){}}
+/* the general discount of a counted plan (T: calcPlanTotals) as the server stores it when reception gives the plan a new total without this form:
+   the brand or the plan chosen later, the treatment type changed */
+const generalDiscountAmounts=T=>T&&T.gd?{d:T.gd.d,dS:T.gd.dS,dP:T.gd.dP}:null;
 /* the discount and guide amounts are stored in the plan's payment terms */
 function storeDiscountGuideAmounts(){try{if(planForm&&planForm.pay){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});planForm.pay.gdAmt=T.gd?String(T.gd.d):'';planForm.pay.gdS=T.gd?String(T.gd.dS):'';planForm.pay.gdP=T.gd?String(T.gd.dP):'';planForm.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!planForm||!planForm.pay)return;e.preventDefault();const p=planForm.pay;
@@ -13744,7 +13747,7 @@ function alternativePlansPrintSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}]
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=calcPlanTotals(getPlanView(r2,1));const B=brandsFor(getPlanView(r2,1)),mn=Math.min(...B.map(b=>T.surg[b.k])),mx=Math.max(...B.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+formatNumber(planTotal(r2)):'جراحی '+(mn===mx?formatNumber(mn):formatNumber(mn)+' تا '+formatNumber(mx))+(T.pros?' · پروتز '+formatNumber(T.pros):''))}}catch(e){return {txt:''}}};
   const s=createSheet('q7PlSh',`<h3>طرح درمان بیمار · ${esc((snap.h||{}).name||'')}</h3><p class="note">مشاور «ارجاع به پذیرش» زده است. طرحی را که بیمار انتخاب کرده بزنید؛ بعد برند ایمپلنت پرسیده می‌شود.</p><div class="brand-totals q7pl">${all.map(p=>`<button type="button" class="tot" data-q7pick="${p.no}"><small>طرح</small><b>طرح ${formatNumber(p.no)}</b><small>${esc(sum(p).txt)}</small></button>`).join('')}</div>${snap.alt&&snap.alt.text?`<p class="note">توضیح پزشک: ${esc(snap.alt.text)}</p>`:''}<div class="msg" id="q7PlMsg"></div><div class="btns"><button class="btn ghost" type="button" id="q7PlX">بعداً</button></div>`);s.hidden=false;
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='q7PlX'){s.hidden=true;return}const n=Number(b.dataset.q7pick);if(!n)return;const m=$('q7PlMsg');b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-    try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=calcPlanTotals(getPlanView(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};if(typeof isPartialCashOption==='function'&&isPartialCashOption(r2))body.cash=calcPartialCashAmount(r2,T2.surg[snap.brand]||0,T2.pros||0)}
+    try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=calcPlanTotals(getPlanView(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};body.gd=generalDiscountAmounts(T2);if(typeof isPartialCashOption==='function'&&isPartialCashOption(r2))body.cash=calcPartialCashAmount(r2,T2.surg[snap.brand]||0,T2.pros||0)}
       if(n>=2){try{const q=previousPlanPayment(snap);if(q)Object.assign(body,{q7t:q},PLAN_TOTAL_MARK)}catch(e){}}
       await api('q7Plan',body);s.hidden=true;toast('طرح '+formatNumber(n)+' ثبت شد.');const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}
   /* under the plan buttons, the content of every plan */
@@ -17736,12 +17739,12 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
-   and with the new one (parts); the server keeps the surgery part as stored;
+   and with the new one (parts); the server keeps the surgery part as stored (gd: the general discount of the plan with the new type, for the invoices);
    q7t: the new amounts of a chosen plan that waits for its brand */
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),gd:generalDiscountAmounts(calcPlanTotals(getPlanView(r1,1))),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
 </script>
 <script>/* ---------- boot ---------- */
 planForm=blankForm();
