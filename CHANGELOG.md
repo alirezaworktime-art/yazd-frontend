@@ -9,6 +9,7 @@
 - Archive: the mark «مغایرت» shows at once, also after a search.
 - Laboratory: the warning about the amount after an order is edited is a message that waits to be read. Phone: the mark «مغایرت» has its own line under the name.
 - - Reports: a short note under planned / used and the doctors' table says how paper files are counted.
+- - The dialog after a correction that concerns the accounting is titled «حسابداری را بررسی کنید».
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
