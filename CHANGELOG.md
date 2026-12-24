@@ -7,6 +7,7 @@
 - Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
 - Reports: the notes of the receipts reports say that a cleared cheque counts on its clearing day.
 - Archive: the mark «مغایرت» shows at once, also after a search.
+- Laboratory: the warning about the amount after an order is edited is a message that waits to be read. Phone: the mark «مغایرت» has its own line under the name.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
