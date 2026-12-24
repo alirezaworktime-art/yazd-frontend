@@ -51,6 +51,17 @@ async function saveProsthesisSession(withLab,b){readProsthesisSessionForm();cons
     pollQueue(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
 
+/* the sheet marks its session like «ادامه درمان» (dk; dkt = the abutment teeth picked on the chart, none for a step without teeth): a session the patient
+   already holds today with the same work, result and teeth — saved before from this sheet, on another device or under another login — answers dup1 and
+   is recorded again (with its invoice lines, its doctor's share and its typed amount) only after the doctor's yes: force, with a new sendId (the first
+   one keeps the answer «already recorded») */
+async function askRepeatedProsthesisSession(action,payload,opt,next){
+  const s=labOrSessionState;if(action!=='prosSess'||!payload||Array.isArray(payload.dkt)||!s||!s.work||!currentPatientFile||currentPatientFile.sess!==s)return next(action,payload,opt);
+  const dkt=SESSION_STEPS_WITH_TEETH[s.work]?Object.keys(s.pt||{}).filter(k=>s.pt[k]==='a'):[],p=Object.assign({},payload,{dkt});p.dk=prosthesisDedupKey(p.id,{dkt,work:s.work,ty:s.work,result:s.res||''});
+  const r=await next(action,p,opt);if(!(r&&r.dup1))return r;
+  if(!(await askDialog({title:'این جلسه امروز ثبت شده است',msg:'برای این بیمار امروز جلسه‌ای با همین کار و همین دندان‌ها قبلاً ثبت شده است (شاید از دستگاه یا ورود دیگری). آیا این یک جلسه‌ی دوم است که باید جدا ثبت شود؟',ok:'بله، جلسه‌ی دوم ثبت شود',cancel:'نه، دوباره ثبت نشود'})))throw new Error('این جلسه امروز قبلاً ثبت شده بود و دوباره ثبت نشد.');
+  return next(action,Object.assign({},p,{force:true,sendId:uuid()}),opt)}
+
 /* entry points: referral card, prosthesis-day cards, patient name */
 document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.closest('[data-l5nm]');if(nmEl&&currentRole&&['surgery','doctor'].includes(currentRole)){openProsthesisSession(nmEl.dataset.l5nm,nmEl.dataset.l5n,nmEl.dataset.aid||'');return}
   const t=e.target.closest&&e.target.closest('button');if(!t)return;
