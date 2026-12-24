@@ -14,9 +14,10 @@ function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o
   const sP = `پارت جراحی (${formatNumber(q.pct)}٪ نقد): ` + (mS > 0 ? `تا ${formatNumber(q.pct)}٪ پیش از جراحی <b>${formatNumber(mS)}</b> تومان مانده · ` : `${formatNumber(q.pct)}٪ پیش از جراحی پرداخت شده · `) + (rS > 0 ? `مانده‌ی پارت جراحی <b>${formatNumber(rS)}</b> تومان — تا روز آنکاوری/قالب‌گیری؛ <b>تسویه نشده</b>` : 'پارت جراحی تسویه است');
   const pP2 = q.P ? (rP > 0 ? `پارت پروتز: مانده <b>${formatNumber(rP)}</b> تومان — تا تحویل پروتز` : 'پارت پروتز تسویه است') : '';
   const n = $('pl11Note'); if (n) { n.innerHTML = (k === 'p' ? [pP2, rS > 0 ? `مانده‌ی پارت جراحی <b>${formatNumber(rS)}</b> تومان — تا روز آنکاوری/قالب‌گیری؛ <b>تسویه نشده</b>` : ''] : k === 's' ? [sP] : [sP, pP2]).filter(Boolean).join('<br>'); n.classList.toggle('td2o3', rS + rP > 0) } }
-/* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe) */
+/* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe);
+   a typed second delivery of the final crown («redel») is owed now too, but it is not surgery money */
 function surgeryDueTodayCap() { try { const j = paymentSheet && (paymentSheet._j || (typeof fetchedPlansById !== 'undefined' && fetchedPlansById[paymentSheet.id])), w = j && j.owe; if (!w || Number(w.c) > 0 || !(w.later || []).some(x => x.k === 'next' || x.k === 'o3')) return null;
-  return (w.why || []).filter(x => x.k !== 'all').reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
+  return (w.why || []).filter(x => x.k !== 'all' && x.k !== 'redel').reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
 /* inside «تعیین تکلیف مالی»: what is owed today and for what, and what waits (not today's debt) */
 function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.some(x => x.k === 'next' || x.k === 'o3')) return '';
   return `<div class="rcmowe" id="rcmOwe">${N.length ? `امروز: <b class="d">${formatNumber(N.reduce((s, x) => s + x.a, 0))} تومان</b> بابت ${N.map(x => esc(x.t)).join(' + ')}` : 'امروز بدهی ندارد.'}<span class="owel">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span></div>` } catch (e) { return '' } }
