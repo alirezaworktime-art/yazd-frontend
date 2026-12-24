@@ -54,22 +54,28 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
-const ONE_MILLION=1e6,roundToMillion=v=>v>=ONE_MILLION?Math.round(v/ONE_MILLION)*ONE_MILLION:Math.round(v);
-function splitPay(T,pct,n){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundToMillion(T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
+/* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms
+   (pay.exact, set by markPlanExactAmounts while the plan was never agreed), and without it the cash discount and the down payment stay rounded to the
+   million and the cash of option 3 to 100,000 (unit). The server follows the same mark (finance/plan-amount-rounding.js). Monthly cheques stay
+   multiples of 100,000 (splitPay). */
+const ONE_MILLION=1e6,isExactPlan=r=>!!(r&&r.pay&&Number(r.pay.exact)===1);
+const roundPlanAmount=(r,v,unit=ONE_MILLION)=>isExactPlan(r)||(unit===ONE_MILLION&&v<ONE_MILLION)?Math.round(v):Math.round(v/unit)*unit;
+/* r: the plan the percent belongs to (its mark decides the rounding of the down payment) */
+function splitPay(T,pct,n,r){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundPlanAmount(r,T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const getSurgeryCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=parseNumber(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
 const getProsthesisCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r),P=getProsthesisPartTotal(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=parseNumber(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
 /* the cash of a plan; option 3 (isPartialCashOption): pct% of the surgery part, or of the whole plan only if that fails */
 function cashFor(r,S,P){try{if(isPartialCashOption(r))return calcAgreedSurgeryCash(r,S)}catch(e){}
   try { if (isPartialCashOption(r)) return calcPartialCashAmount(r, S, P) } catch (e) { }
-  const c=splitPay(S,getSurgeryCashFractionOrAmount(r),1).c+splitPay(P,getProsthesisCashFractionOrAmount(r),1).c;return discOn(r)?c-planCashDisc(r,S):c}
+  const c=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r).c+splitPay(P,getProsthesisCashFractionOrAmount(r),1,r).c;return discOn(r)?c-planCashDisc(r,S):c}
 /* the payment terms in words: an empty cheque count is one cheque (fillBlankChequeCounts); option 3 = pct% of the surgery part.
    The option 3 texts read the caller's rIn */
 function buildPaymentTermsText(rIn,brand){const r=fillBlankChequeCounts(rIn),T=calcPlanTotals(r),b=brand||getEffectiveBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=getSurgeryCashPercent(r),pp=getProsthesisCashPercent(r);
   {const chk=x=>{const g=[];(x.am||[x.per]).forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.length===1?`هر چک ${formatNumber(g[0][0])}`:g.map(([v,k])=>k>1?`${formatNumber(k)} چک هر کدام ${formatNumber(v)}`:`یک چک ${formatNumber(v)}`).join(' و ')};
   if(S&&discOn(r)){const d=discPct(r);out.surg=`۱۰۰٪ نقد با ${formatNumber(d)}٪ تخفیف: ${formatNumber(S-planCashDisc(r,S))} (به جای ${formatNumber(S)})`}
-  else if(S){if(p.opt==='1'){const n=parseNumber(p.n1),x=splitPay(S,getSurgeryCashFractionOrAmount(r),n);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}
-    else{const m=parseNumber(p.m2),x=splitPay(S,getSurgeryCashFractionOrAmount(r),1);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(x.rest?` · مانده در یک فقره چک ${formatNumber(x.rest)}`:'')+(m?` برای ${formatNumber(m)} ماه بعد از تاریخ جراحی`:'')}}
-  if(T.pros){const n=parseNumber(p.n3),x=splitPay(T.pros,getProsthesisCashFractionOrAmount(r),n);out.pros=`${formatNumber(pp)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}}
+  else if(S){if(p.opt==='1'){const n=parseNumber(p.n1),x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}
+    else{const m=parseNumber(p.m2),x=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(x.rest?` · مانده در یک فقره چک ${formatNumber(x.rest)}`:'')+(m?` برای ${formatNumber(m)} ماه بعد از تاریخ جراحی`:'')}}
+  if(T.pros){const n=parseNumber(p.n3),x=splitPay(T.pros,getProsthesisCashFractionOrAmount(r),n,r);out.pros=`${formatNumber(pp)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}}
   let o=out;
   try { if (isPartialCashOption(rIn)) { const T = calcPlanTotals(rIn), b = brand || getEffectiveBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(rIn, S, P); o = { surg: `${formatNumber(getPartialCashPercent(rIn))}٪ کل طرح نقد قبل از جراحی: ${formatNumber(C)}`, pros: `مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
   try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);return {surg:`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}

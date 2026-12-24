@@ -1,14 +1,14 @@
 /* option 3 («۷۰٪ نقد، بقیه روز قالب‌گیری»): here because the form is priced while the later scripts are still loading */
 const isPartialCashOption = r => !!(r && r.pay && String(r.pay.opt) === '3');
 const getPartialCashPercent = r => { const v = Number(toEnglishDigits(String((r && r.pay && r.pay.c3) || '')).replace(/[^\d.]/g, '')); return v > 0 && v <= 100 ? v : 70 };
-const calcPartialCashAmount = (r, S, P) => Math.round((S + P) * getPartialCashPercent(r) / 100 / 1e5) * 1e5;
+const calcPartialCashAmount = (r, S, P) => roundPlanAmount(r, (S + P) * getPartialCashPercent(r) / 100, 1e5);
 /* owner, 2026-11-27: option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part +
    prosthesis) has no cheque and is paid any time, any amount, until the impression day */
-const calcAgreedSurgeryCash=(r,S)=>Math.round((Number(S)||0)*getPartialCashPercent(r)/100/1e5)*1e5;
+const calcAgreedSurgeryCash=(r,S)=>roundPlanAmount(r,(Number(S)||0)*getPartialCashPercent(r)/100,1e5);
 const buildNoChequeBalanceText=(S,P,C)=>`مانده ${formatNumber(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
 
 /* ---------- جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
-const cashTot=r=>{const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=parseNumber(v);/* the discounted total typed = 100% cash */try{const S=getSurgeryPartTotal(r),G=S+getProsthesisPartTotal(r),d=discPct(r),dS=roundToMillion(cashDiscBase(r,S)*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cash that covers the surgery part after its discount */
+const cashTot=r=>{const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=parseNumber(v);/* the discounted total typed = 100% cash */try{const S=getSurgeryPartTotal(r),G=S+getProsthesisPartTotal(r),d=discPct(r),dS=roundPlanAmount(r,cashDiscBase(r,S)*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cash that covers the surgery part after its discount */
 const getSurgeryPartTotal=r=>{try{const T=calcPlanTotals(r);return T.surg[getEffectiveBrand(r)]||0}catch(e){return 0}};
 const getProsthesisPartTotal=r=>{try{return calcPlanTotals(r).pros||0}catch(e){return 0}};
 /* the cash is taken from the surgery part first; what is left goes to the prosthesis part */
