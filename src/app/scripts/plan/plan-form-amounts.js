@@ -14,16 +14,16 @@ function recalcPlanForm(){
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
   try{renderImplantOnlyHealingForm()}catch(e){}}
-function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay};
+function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay},noPros=!!pv.s._io;/* «فقط پایه ایمپلنت»: the plan has no prosthesis part, so no prosthesis line under All on X and overdenture */
   PLAN_SECTIONS.forEach(x=>{const el=document.getElementById('calc_'+x.id);if(!el)return;const s=pv.s[x.id],q=getSectionQuantity(s,x);try{el.closest('.card').classList.toggle('used',!!isSectionUsed({s:pv.s,brand:'ko',pay:{}},x))}catch(e){}
     if(x.price==='unit'&&q)el.innerHTML=`${formatNumber(q)} ${x.kind==='quad'?'Q':'واحد'} × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(q*parseNumber(s.price))}</b>`;
     else if(x.price==='aox'){}
     else if((x.price==='brandUnit'||x.price==='implantBrand')&&q){const rt=calcSectionTotals(pv,x),t=rt.brand;el.innerHTML=`${formatNumber(q)} ${x.price==='implantBrand'?'پایه':'واحد'} · `+BRANDS.map(b=>`${b.n} <b>${formatNumber(t[b.k])}</b>`).join(' · ')+(rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): ${formatNumber(q)} × ${formatNumber(parseNumber(pv.s.crw.price))} = <b>${formatNumber(rt.pros)}</b>`:'')}
     else if(x.kind==='teeth')el.textContent=q?`${formatNumber(q)} واحد`:'';else el.textContent='';
     if(x.price==='aox'){const t=calcSectionTotals(pv,x),L=!!s.isel['t:long'],e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);
-      if(L){el.innerHTML='';if(e3)e3.innerHTML=(t.flat||t.pros)?`پایه‌ها <b>${formatNumber(t.flat)}</b> · پروتز <b>${formatNumber(t.pros||0)}</b>`:(q||j?'قیمت لانگ را بنویسید.':'')}
-      else{el.innerHTML=q?['U','L'].map(j=>describeAllOnXBaseMix(s,j)).filter(Boolean).join(' | ')+` = <b>${formatNumber(t.flat)}</b>`:'';if(e3)e3.innerHTML=j?`پروتز: ${formatNumber(q)} پایه × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(t.pros)}</b>`:''}}
-    else if(x.prosJaw){const e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);if(e3)e3.innerHTML=j?`پروتز: ${formatNumber(j)} فک × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(j*parseNumber(s.price))}</b>`:''}
+      if(L){el.innerHTML='';if(e3)e3.innerHTML=(t.flat||t.pros)?`پایه‌ها <b>${formatNumber(t.flat)}</b>`+(noPros?'':` · پروتز <b>${formatNumber(t.pros||0)}</b>`):(q||j?'قیمت لانگ را بنویسید.':'')}
+      else{el.innerHTML=q?['U','L'].map(j=>describeAllOnXBaseMix(s,j)).filter(Boolean).join(' | ')+` = <b>${formatNumber(t.flat)}</b>`:'';if(e3)e3.innerHTML=j&&!noPros?`پروتز: ${formatNumber(q)} پایه × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(t.pros)}</b>`:''}}
+    else if(x.prosJaw){const e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);if(e3)e3.innerHTML=j&&!noPros?`پروتز: ${formatNumber(j)} فک × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(j*parseNumber(s.price))}</b>`:''}
     if(x.base){const e4=document.getElementById('bcalc_'+x.id),bq=teethQty(s,x);if(e4)e4.innerHTML=bq?`${formatNumber(bq)} واحد × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(bq*parseNumber(s.price))}</b>`:''}
     (x.items||[]).forEach(it=>{const e2=document.getElementById(`icalc_${x.id}_${it.k}`);if(!e2)return;if(isPricedPerQuadrant(x,it)){const P=TOOTH_QUADRANTS.filter(q=>getItemQuantityInQuadrant(s,it,q));e2.innerHTML=P.length?P.map(q=>`${q}: ${formatNumber(getItemQuantityInQuadrant(s,it,q))} × ${formatNumber(getQuadrantItemTariff(s,it,q))}`).join(' · ')+` = <b>${formatNumber(itemCost(x,s,it))}</b>`:'';return}const iq=itemQty(s,it),u=parseNumber(s.ip[it.k]);e2.innerHTML=iq?`${formatNumber(iq)} × ${formatNumber(u)} = <b>${formatNumber(iq*u)}</b>`:''})});
   if(!(currentPlanNumber===2&&planForm.alt.mode==='text')){
