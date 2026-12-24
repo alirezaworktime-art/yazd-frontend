@@ -9,4 +9,3 @@
   el.innerHTML=parts.join('')+'<button type="button" id="pwaInstall" hidden>نصب روی همین دستگاه</button>';el.hidden=!parts.length;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('pwaInstall');b.hidden=false;el.hidden=false});
   el.addEventListener('click',e=>{if(e.target.id==='pwaInstall'&&deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;e.target.hidden=true})}})})();
-

@@ -5,7 +5,7 @@
    "raw": "<!doctype html>\n<html lang=\"fa\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<script>"
   },
   {
-   "file": "app/scripts/ui/load-queue-and-scaling.js"
+   "file": "app/scripts/core/page-startup.js"
   },
   {
    "raw": "</script>\n<meta name=\"robots\" content=\"noindex,nofollow\">\n<title>طرح درمان ایمپلنت</title>\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<meta name=\"theme-color\" content=\"#075a62\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"icon-192.png\">\n<link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"طرح درمان\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"preload\" as=\"style\" href=\"https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap\" onload=\"this.onload=null;this.rel='stylesheet'\">\n<style>"
@@ -464,190 +464,421 @@
    "file": "app/markup/settings-sheet.html"
   },
   {
-   "file": "app/scripts/core/cached-intl-formatters.js"
+   "file": "app/scripts/core/number-and-text-format.js"
   },
   {
-   "file": "app/scripts/surgery/plan-model-and-dates.js"
+   "file": "app/scripts/core/jalali-dates.js"
+  },
+  {
+   "file": "app/scripts/plan/all-on-x-prosthesis-price.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-form-state.js"
+  },
+  {
+   "file": "app/scripts/plan/brands-and-treatment-sections.js"
   },
   {
    "file": "app/scripts/plan/plan-healing-amount.js"
   },
   {
-   "file": "app/scripts/prosthesis/plan-price-calculation.js"
+   "file": "app/scripts/plan/plan-price-calculation.js"
   },
   {
-   "file": "app/scripts/surgery/plan-form-render.js"
+   "file": "app/scripts/plan/jaw-and-tooth-locks.js"
+  },
+  {
+   "file": "app/scripts/plan/tooth-chart-html.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-day-teeth-to-pick.js"
+  },
+  {
+   "file": "app/scripts/plan/all-on-x-implant-mix.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-section-card.js"
+  },
+  {
+   "file": "app/scripts/surgery/section-doctor-select.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-form-render.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-form-amounts.js"
   },
   {
    "file": "app/scripts/plan/plan-serialization.js"
   },
   {
-   "file": "app/scripts/prosthesis/plan-pdf-drawing.js"
+   "file": "app/scripts/plan/local-plan-copy.js"
   },
   {
-   "file": "app/scripts/pdf/pdf-writer.js"
+   "file": "app/scripts/pdf/pdf-canvas-drawing.js"
   },
   {
-   "file": "app/scripts/finance/server-api-client.js"
+   "file": "app/scripts/pdf/plan-pdf-sections.js"
   },
   {
-   "file": "app/scripts/reception/firestore-backend.js"
+   "file": "app/scripts/pdf/pdf-header-and-text.js"
   },
   {
-   "file": "app/scripts/plan/plan-email-text.js"
+   "file": "app/scripts/pdf/plan-pdf-totals.js"
   },
   {
-   "file": "app/scripts/pdf/confirm-save-flow.js"
+   "file": "app/scripts/pdf/pdf-signature-blocks.js"
   },
   {
-   "file": "app/scripts/pdf/background-send-queue.js"
+   "file": "app/scripts/core/file-download.js"
   },
   {
-   "file": "app/scripts/surgery/archive-status-pill.js"
+   "file": "app/scripts/pdf/plan-pdf-build.js"
   },
   {
-   "file": "app/scripts/plan/tariff-settings.js"
+   "file": "app/scripts/core/server-api-client.js"
   },
   {
-   "file": "app/scripts/surgery/roles-and-live-queue.js"
+   "file": "app/scripts/core/api-request-steps.js"
   },
   {
-   "file": "app/scripts/manager/view-navigation.js"
+   "file": "app/scripts/core/firestore-backend.js"
   },
   {
-   "file": "app/scripts/surgery/surgery-day.js"
+   "file": "app/scripts/core/server-request-queue.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-text-and-link.js"
+  },
+  {
+   "file": "app/scripts/ui/messages-and-sheets.js"
+  },
+  {
+   "file": "app/scripts/core/background-send-queue.js"
+  },
+  {
+   "file": "app/scripts/archive/archive-list.js"
+  },
+  {
+   "file": "app/scripts/manager/tariff-settings.js"
+  },
+  {
+   "file": "app/scripts/core/live-queue-polling.js"
+  },
+  {
+   "file": "app/scripts/core/roles-and-home-page.js"
+  },
+  {
+   "file": "app/scripts/reception/reception-task-lists.js"
+  },
+  {
+   "file": "app/scripts/core/role-queue-cards.js"
+  },
+  {
+   "file": "app/scripts/reception/send-patient-to-doctor.js"
+  },
+  {
+   "file": "app/scripts/core/view-navigation.js"
+  },
+  {
+   "file": "app/scripts/consultant/patient-photo-upload.js"
+  },
+  {
+   "file": "app/scripts/core/sign-in-and-out.js"
+  },
+  {
+   "file": "app/scripts/core/main-click-events.js"
+  },
+  {
+   "file": "app/scripts/plan/tooth-drag-selection.js"
+  },
+  {
+   "file": "app/scripts/plan/medical-history-form.js"
+  },
+  {
+   "file": "app/scripts/plan/total-count-picker.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-form-input-events.js"
+  },
+  {
+   "file": "app/scripts/plan/treatment-section-texts.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-remaining-and-cost.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-day-draft.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-day-sheet.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-implant-window.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-session-save.js"
+  },
+  {
+   "file": "app/scripts/pdf/surgery-report-pdf.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-day-events.js"
   },
   {
    "file": "app/scripts/inventory/inventory-page.js"
   },
   {
-   "file": "app/scripts/ui/theme-and-file-extras.js"
+   "file": "app/scripts/ui/color-theme.js"
   },
   {
-   "file": "app/scripts/finance/patient-file-timeline.js"
+   "file": "app/scripts/reception/patient-message-texts.js"
   },
   {
-   "file": "app/scripts/archive/archive-filters.js"
+   "file": "app/scripts/core/patient-file-sheet.js"
   },
   {
-   "file": "app/scripts/reception/duplicate-national-id-check.js"
+   "file": "app/scripts/pdf/surgery-session-lines.js"
   },
   {
    "file": "app/scripts/reception/kpi-overview-strip.js"
   },
   {
-   "file": "app/scripts/surgery/consultant-patient-summary.js"
+   "file": "app/scripts/ui/page-click-and-key-events.js"
   },
   {
-   "file": "app/scripts/appointments/appointments-calendar.js"
+   "file": "app/scripts/appointments/appointment-and-stage-labels.js"
   },
   {
-   "file": "app/scripts/appointments/appointment-sheet.js"
+   "file": "app/scripts/appointments/appointment-card.js"
   },
   {
    "file": "app/scripts/prosthesis/prosthesis-board.js"
   },
   {
-   "file": "app/scripts/lab/dental-lab.js"
+   "file": "app/scripts/finance/instalment-cheques-form.js"
   },
   {
-   "file": "app/scripts/finance/patient-file-tabs.js"
+   "file": "app/scripts/core/patient-file-tabs.js"
   },
   {
-   "file": "app/scripts/plan/patient-link.js"
+   "file": "app/scripts/finance/cheque-print-form.js"
   },
   {
-   "file": "app/scripts/consultant/undecided-plans-cheques-due.js"
-  },
-  {
-   "file": "app/scripts/consultant/consent-signature.js"
-  },
-  {
-   "file": "app/scripts/consultant/signature-fingerprint.js"
-  },
-  {
-   "file": "app/scripts/ui/voice-to-text.js"
-  },
-  {
-   "file": "app/scripts/finance/manager-dashboard.js"
-  },
-  {
-   "file": "app/scripts/prosthesis/jalali-month-dates.js"
+   "file": "app/scripts/finance/patient-payments-tab.js"
   },
   {
    "file": "app/scripts/finance/surgery-difference-settlement.js"
   },
   {
+   "file": "app/scripts/reception/duplicate-national-id-check.js"
+  },
+  {
+   "file": "app/scripts/consultant/undecided-plans-cheques-due.js"
+  },
+  {
+   "file": "app/scripts/consultant/consent-clause-texts.js"
+  },
+  {
+   "file": "app/scripts/consultant/signature-sheet.js"
+  },
+  {
+   "file": "app/scripts/consultant/signature-full-page-pad.js"
+  },
+  {
+   "file": "app/scripts/consultant/fingerprint-capture.js"
+  },
+  {
+   "file": "app/scripts/consultant/signature-sheet-layout.js"
+  },
+  {
+   "file": "app/scripts/ui/voice-to-text.js"
+  },
+  {
+   "file": "app/scripts/ui/browser-back-navigation.js"
+  },
+  {
+   "file": "app/scripts/consultant/patient-short-card.js"
+  },
+  {
    "file": "app/scripts/prosthesis/prosthesis-day-view.js"
+  },
+  {
+   "file": "app/scripts/prosthesis/abutment-pontic-map.js"
   },
   {
    "file": "app/scripts/finance/patient-cheque-plan.js"
   },
   {
-   "file": "app/scripts/pdf/patient-images.js"
+   "file": "app/scripts/core/patient-images.js"
   },
   {
-   "file": "app/scripts/manager/personal-accounts-change-log.js"
+   "file": "app/scripts/manager/change-log-action-names.js"
   },
   {
-   "file": "app/scripts/reception/online-intake-and-postop.js"
+   "file": "app/scripts/manager/personal-accounts.js"
   },
   {
-   "file": "app/scripts/finance/accounting-panel-export.js"
+   "file": "app/scripts/reception/online-intake-form.js"
   },
   {
-   "file": "app/scripts/finance/finance-state-helpers.js"
+   "file": "app/scripts/surgery/post-op-prescriptions.js"
+  },
+  {
+   "file": "app/scripts/reception/win-back-list.js"
+  },
+  {
+   "file": "app/scripts/manager/staff-attendance.js"
+  },
+  {
+   "file": "app/scripts/finance/daily-cash-and-expenses.js"
+  },
+  {
+   "file": "app/scripts/core/xlsx-file-builder.js"
   },
   {
    "file": "app/scripts/finance/finance-panel.js"
   },
   {
+   "file": "app/scripts/finance/report-table-export.js"
+  },
+  {
+   "file": "app/scripts/finance/finance-state-helpers.js"
+  },
+  {
+   "file": "app/scripts/finance/invoice-list-and-print.js"
+  },
+  {
+   "file": "app/scripts/finance/invoice-form.js"
+  },
+  {
+   "file": "app/scripts/finance/invoice-line-works.js"
+  },
+  {
+   "file": "app/scripts/finance/receipts-section.js"
+  },
+  {
+   "file": "app/scripts/finance/payments-and-money-forms.js"
+  },
+  {
+   "file": "app/scripts/finance/banks-and-issued-cheques.js"
+  },
+  {
+   "file": "app/scripts/finance/doctor-share-payments.js"
+  },
+  {
+   "file": "app/scripts/finance/payroll-section.js"
+  },
+  {
+   "file": "app/scripts/finance/journal-and-ledgers.js"
+  },
+  {
    "file": "app/scripts/finance/finance-click-events.js"
   },
   {
-   "file": "app/scripts/appointments/views-polling.js"
+   "file": "app/scripts/finance/financial-statements.js"
+  },
+  {
+   "file": "app/scripts/finance/budget-and-tax.js"
+  },
+  {
+   "file": "app/scripts/reception/reception-appointment-lists.js"
+  },
+  {
+   "file": "app/scripts/finance/finance-settings.js"
+  },
+  {
+   "file": "app/scripts/reception/reception-now-list.js"
   },
   {
    "file": "app/scripts/reception/reception-section-search.js"
   },
   {
-   "file": "app/scripts/appointments/appointments-click-events.js"
+   "file": "app/scripts/ui/main-view-events.js"
+  },
+  {
+   "file": "app/scripts/reception/reception-search-and-checkups.js"
+  },
+  {
+   "file": "app/scripts/manager/settings-sheet-fill.js"
+  },
+  {
+   "file": "app/scripts/ui/home-tile-navigation.js"
   },
   {
    "file": "app/scripts/core/install-app-prompt.js"
   },
   {
-   "file": "app/scripts/archive/role-tile-list.js"
+   "file": "app/scripts/ui/home-tile-definitions.js"
   },
   {
-   "file": "app/scripts/finance/cash-discount-percent.js"
+   "file": "app/scripts/reception/surgery-discharge-list.js"
   },
   {
-   "file": "app/scripts/surgery/work-queue-bar.js"
+   "file": "app/scripts/surgery/surgery-today-appointments.js"
+  },
+  {
+   "file": "app/scripts/finance/money-collection-sheet.js"
+  },
+  {
+   "file": "app/scripts/ui/my-work-queue.js"
+  },
+  {
+   "file": "app/scripts/finance/cash-discount-rules.js"
   },
   {
    "file": "app/scripts/pdf/full-patient-file-pdf.js"
   },
   {
-   "file": "app/scripts/finance/cash-total-refund.js"
+   "file": "app/scripts/manager/manager-work-board.js"
   },
   {
-   "file": "app/scripts/reception/reception-own-patients.js"
+   "file": "app/scripts/pdf/patient-file-pdf-blocks.js"
+  },
+  {
+   "file": "app/scripts/finance/cash-by-plan-part.js"
+  },
+  {
+   "file": "app/scripts/reception/undoable-task-actions.js"
+  },
+  {
+   "file": "app/scripts/finance/refund-payout.js"
   },
   {
    "file": "app/scripts/appointments/past-appointments-follow-up.js"
   },
   {
-   "file": "app/scripts/reception/patient-path-bar.js"
+   "file": "app/scripts/ui/home-tile-icons.js"
+  },
+  {
+   "file": "app/scripts/surgery/discharge-with-prescription.js"
+  },
+  {
+   "file": "app/scripts/appointments/tomorrow-reminders.js"
+  },
+  {
+   "file": "app/scripts/core/patient-path-bar.js"
+  },
+  {
+   "file": "app/scripts/ui/work-alerts-and-connection.js"
+  },
+  {
+   "file": "app/scripts/appointments/appointment-sheet.js"
+  },
+  {
+   "file": "app/scripts/ui/first-run-hints.js"
+  },
+  {
+   "file": "app/scripts/prosthesis/prosthesis-file-tab.js"
   },
   {
    "file": "app/scripts/finance/card-reader-selection.js"
   },
   {
-   "file": "app/scripts/finance/reconfirm-registered-summary.js"
+   "file": "app/scripts/finance/registered-payments-deduction.js"
   },
   {
-   "file": "app/scripts/surgery/surgery-stop-button.js"
+   "file": "app/scripts/surgery/surgery-finished-sheet.js"
   },
   {
    "file": "app/scripts/manager/manager-password-change.js"
@@ -659,28 +890,73 @@
    "file": "app/scripts/reception/reception-work-tiles.js"
   },
   {
-   "file": "app/scripts/manager/role-passwords-change.js"
+   "file": "app/scripts/manager/settings-passwords-access.js"
   },
   {
-   "file": "app/scripts/prosthesis/prosthesis-workflow.js"
+   "file": "app/scripts/prosthesis/prosthesis-action-form.js"
   },
   {
-   "file": "app/scripts/inventory/inventory-receipts-orders.js"
+   "file": "app/scripts/prosthesis/prosthesis-next-step.js"
+  },
+  {
+   "file": "app/scripts/lab/file-lab-order-draft.js"
+  },
+  {
+   "file": "app/scripts/inventory/inventory-report-catalogue.js"
+  },
+  {
+   "file": "app/scripts/inventory/stock-purchase-reports.js"
+  },
+  {
+   "file": "app/scripts/inventory/inventory-report-filters.js"
+  },
+  {
+   "file": "app/scripts/inventory/inventory-report-page.js"
+  },
+  {
+   "file": "app/scripts/inventory/usage-analysis-reports.js"
   },
   {
    "file": "app/scripts/inventory/inventory-exports.js"
   },
   {
-   "file": "app/scripts/inventory/inventory-item-pickers.js"
+   "file": "app/scripts/inventory/item-line-editor.js"
   },
   {
-   "file": "app/scripts/plan/management-reports.js"
+   "file": "app/scripts/inventory/inventory-form-events.js"
+  },
+  {
+   "file": "app/scripts/inventory/purchase-receipt-form.js"
+  },
+  {
+   "file": "app/scripts/inventory/stock-count-session.js"
+  },
+  {
+   "file": "app/scripts/manager/management-reports-page.js"
+  },
+  {
+   "file": "app/scripts/inventory/purchase-orders.js"
+  },
+  {
+   "file": "app/scripts/manager/treatment-reports.js"
+  },
+  {
+   "file": "app/scripts/manager/income-reports.js"
+  },
+  {
+   "file": "app/scripts/surgery/doctor-per-tooth.js"
+  },
+  {
+   "file": "app/scripts/manager/staff-appointment-reports.js"
   },
   {
    "file": "app/scripts/finance/deposit-collection-sheet.js"
   },
   {
-   "file": "app/scripts/surgery/assistant-per-tooth.js"
+   "file": "app/scripts/surgery/uncovering-implant-failure.js"
+  },
+  {
+   "file": "app/scripts/ui/role-news-notice.js"
   },
   {
    "file": "app/scripts/prosthesis/crown-implant-duplicate-charge.js"
@@ -692,25 +968,28 @@
    "file": "app/scripts/lab/lab-workflow-core.js"
   },
   {
-   "file": "app/scripts/lab/lab-cartable-list.js"
-  },
-  {
    "file": "app/scripts/lab/lab-ask-dialog.js"
   },
   {
    "file": "app/scripts/lab/lab-order-sheet.js"
   },
   {
+   "file": "app/scripts/lab/lab-order-file-transfer.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-click-events.js"
+  },
+  {
    "file": "app/scripts/lab/lab-order-start-restart.js"
   },
   {
-   "file": "app/scripts/lab/lab-order-print-barcode.js"
-  },
-  {
-   "file": "app/scripts/lab/lab-returns-view.js"
+   "file": "app/scripts/lab/lab-order-printing.js"
   },
   {
    "file": "app/scripts/lab/lab-definitions-view.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-prosthesis-referral-queue.js"
   },
   {
    "file": "app/scripts/core/scan-viewer-3d.js"
@@ -719,22 +998,22 @@
    "file": "app/scripts/lab/lab-staff-accounts.js"
   },
   {
-   "file": "app/scripts/lab/lab-click-events.js"
+   "file": "app/scripts/prosthesis/prosthesis-session-sheet.js"
   },
   {
-   "file": "app/scripts/lab/lab-prosthesis-referral-queue.js"
+   "file": "app/scripts/lab/doctor-lab-order-send.js"
   },
   {
    "file": "app/scripts/ui/click-outside-closes-window.js"
   },
   {
-   "file": "app/scripts/prosthesis/prosthesis-only-patients.js"
-  },
-  {
-   "file": "app/scripts/prosthesis/prosthesis-session-sheet.js"
-  },
-  {
    "file": "app/scripts/lab/work-order-sheet.js"
+  },
+  {
+   "file": "app/scripts/lab/work-order-sheet-image.js"
+  },
+  {
+   "file": "app/scripts/lab/work-order-pen-pad.js"
   },
   {
    "file": "app/scripts/lab/lab-order-voice-notes.js"
@@ -743,40 +1022,103 @@
    "file": "app/scripts/lab/lab-stage-tabs.js"
   },
   {
-   "file": "app/scripts/plan/sheet-field-pick-lists.js"
+   "file": "app/scripts/lab/new-lab-order-form.js"
   },
   {
-   "file": "app/scripts/finance/implant-reason-excel-reports.js"
+   "file": "app/scripts/finance/clinic-excel-reports.js"
   },
   {
-   "file": "app/scripts/finance/accountant-excel-menu.js"
+   "file": "app/scripts/finance/excel-ledger-sheets.js"
   },
   {
-   "file": "app/scripts/inventory/inventory-extra-views.js"
+   "file": "app/scripts/finance/today-work-entry.js"
+  },
+  {
+   "file": "app/scripts/finance/excel-invoice-form.js"
+  },
+  {
+   "file": "app/scripts/finance/excel-tariff-tables.js"
+  },
+  {
+   "file": "app/scripts/inventory/brand-chart-and-consumables.js"
+  },
+  {
+   "file": "app/scripts/inventory/kits-assets-loans-events.js"
+  },
+  {
+   "file": "app/scripts/inventory/consigned-loaned-items.js"
+  },
+  {
+   "file": "app/scripts/inventory/fixed-assets.js"
+  },
+  {
+   "file": "app/scripts/inventory/instrument-kits.js"
   },
   {
    "file": "app/scripts/lab/lab-side-menu.js"
   },
   {
+   "file": "app/scripts/lab/lab-order-change-badges.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-invoice-sheet.js"
+  },
+  {
    "file": "app/scripts/appointments/reception-appointment-button.js"
   },
   {
-   "file": "app/scripts/surgery/send-to-doctor-purpose.js"
+   "file": "app/scripts/lab/lab-boxes.js"
   },
   {
-   "file": "app/scripts/archive/archive-file-number-notes.js"
+   "file": "app/scripts/lab/lab-price-lists.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-summary-reports.js"
+  },
+  {
+   "file": "app/scripts/reception/send-to-doctor-purpose.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-general-settings.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-file-management.js"
+  },
+  {
+   "file": "app/scripts/archive/file-number-and-note-events.js"
+  },
+  {
+   "file": "app/scripts/archive/patient-file-number.js"
+  },
+  {
+   "file": "app/scripts/ui/jalali-date-field-picker.js"
+  },
+  {
+   "file": "app/scripts/archive/old-paper-file-form.js"
   },
   {
    "file": "app/scripts/archive/archive-stage-filters.js"
   },
   {
-   "file": "app/scripts/finance/payment-warning-photos.js"
+   "file": "app/scripts/archive/paper-file-visit-rows.js"
   },
   {
-   "file": "app/scripts/finance/balance-approvals-refunds.js"
+   "file": "app/scripts/appointments/week-month-tile-calendar.js"
   },
   {
-   "file": "app/scripts/archive/surgery-not-done.js"
+   "file": "app/scripts/consultant/price-quote.js"
+  },
+  {
+   "file": "app/scripts/core/photo-capture-compare.js"
+  },
+  {
+   "file": "app/scripts/finance/patient-refunds.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-not-done.js"
+  },
+  {
+   "file": "app/scripts/lab/work-order-tooth-brands.js"
   },
   {
    "file": "app/scripts/lab/lab-orders-list.js"
@@ -785,103 +1127,148 @@
    "file": "app/scripts/lab/lab-workbench-table.js"
   },
   {
+   "file": "app/scripts/appointments/appointments-calendar.js"
+  },
+  {
+   "file": "app/scripts/ui/ask-dialog.js"
+  },
+  {
+   "file": "app/scripts/ui/home-tile-setup.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-order-row-menu.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-accounts-ledger.js"
+  },
+  {
    "file": "app/scripts/lab/lab-subsidiary-ledger.js"
   },
   {
-   "file": "app/scripts/lab/lab-stage-filter-cards.js"
+   "file": "app/scripts/lab/lab-table-click-events.js"
   },
   {
-   "file": "app/scripts/finance/versioned-money-saves.js"
+   "file": "app/scripts/lab/lab-invoice-detail.js"
   },
   {
-   "file": "app/scripts/ui/dialogs-and-usability.js"
+   "file": "app/scripts/lab/missing-lab-orders.js"
+  },
+  {
+   "file": "app/scripts/plan/stale-plan-draft.js"
+  },
+  {
+   "file": "app/scripts/inventory/catalog-stock-matching.js"
+  },
+  {
+   "file": "app/scripts/plan/compact-plan-form.js"
+  },
+  {
+   "file": "app/scripts/reception/reception-patient-form.js"
   },
   {
    "file": "app/scripts/archive/forgotten-paper-file-entry.js"
   },
   {
-   "file": "app/scripts/finance/card-transfer-destination.js"
-  },
-  {
-   "file": "app/scripts/archive/paper-file-uncovering-gbr.js"
-  },
-  {
-   "file": "app/scripts/ui/app-bar-title.js"
+   "file": "app/scripts/ui/text-and-label-cleanup.js"
   },
   {
    "file": "app/scripts/archive/paper-file-treatment-dates.js"
   },
   {
+   "file": "app/scripts/manager/manager-dashboard.js"
+  },
+  {
+   "file": "app/scripts/finance/transfer-account-cheque-kind.js"
+  },
+  {
+   "file": "app/scripts/surgery/surgery-day-pick-bar.js"
+  },
+  {
+   "file": "app/scripts/ui/app-bar-title.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-treatment-catalog.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-open.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-treatment-lines.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-money.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-save.js"
+  },
+  {
    "file": "app/scripts/archive/paper-file-editor.js"
+  },
+  {
+   "file": "app/scripts/finance/patient-payment-form.js"
+  },
+  {
+   "file": "app/scripts/ui/jalali-date-picker-inputs.js"
   },
   {
    "file": "app/scripts/archive/paper-file-pdf.js"
   },
   {
-   "file": "app/scripts/archive/quick-date-calendar.js"
+   "file": "app/scripts/reception/patient-left-button.js"
   },
   {
-   "file": "app/scripts/archive/patient-journey-routes.js"
+   "file": "app/scripts/consultant/plan-confirm-and-send.js"
   },
   {
    "file": "app/scripts/prosthesis/prosthesis-lab-order-purposes.js"
   },
   {
-   "file": "app/scripts/finance/settlement-input-checks.js"
+   "file": "app/scripts/finance/money-amount-checks.js"
   },
   {
-   "file": "app/scripts/ui/ui-cleanup-options.js"
+   "file": "app/scripts/finance/receive-payment-menu.js"
   },
   {
-   "file": "app/scripts/lab/lab-centers-doctors.js"
-  },
-  {
-   "file": "app/scripts/lab/searchable-picker.js"
+   "file": "app/scripts/reception/staff-tile-actions.js"
   },
   {
    "file": "app/scripts/lab/lab-centers.js"
   },
   {
-   "file": "app/scripts/lab/new-lab-order.js"
+   "file": "app/scripts/lab/lab-order-account-select.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-order-required-fields.js"
+  },
+  {
+   "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/lab/order-file-drop-box.js"
   },
   {
-   "file": "app/scripts/lab/lab-workbench-rows.js"
+   "file": "app/scripts/lab/lab-department-step-change.js"
   },
   {
-   "file": "app/scripts/lab/order-label-print.js"
-  },
-  {
-   "file": "app/scripts/lab/lab-definitions-editor.js"
-  },
-  {
-   "file": "app/scripts/core/boot.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/lab/lab-order-editor.js"
   },
   {
    "file": "app/scripts/archive/paper-file-suture-field.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/ui/confirm-before-actions.js"
   },
   {
-   "file": "app/scripts/ui/error-prevention-confirms.js"
+   "file": "app/scripts/lab/lab-event-monitor.js"
+  },
+  {
+   "file": "app/scripts/ui/unusual-input-checks.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/appointments/booking-review.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/archive/paper-file-implant-picker.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -899,43 +1286,100 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/consultant/implant-pontic-rules.js"
+   "file": "app/scripts/archive/paper-file-implant-picker.js"
+  },
+  {
+   "file": "app/scripts/plan/anesthesia-sedation-choice.js"
+  },
+  {
+   "file": "app/scripts/surgery/tooth-doctor-pen.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/consultant/patient-identity-checks.js"
+   "file": "app/scripts/consultant/plan-payment-mode.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/consultant/duplicate-national-id-alarm.js"
+   "file": "app/scripts/plan/section-price-lines.js"
+  },
+  {
+   "file": "app/scripts/consultant/consultant-form-keys.js"
+  },
+  {
+   "file": "app/scripts/finance/cheque-number-fields.js"
+  },
+  {
+   "file": "app/scripts/consultant/plan-brand-later.js"
+  },
+  {
+   "file": "app/scripts/consultant/plan-payment-options.js"
+  },
+  {
+   "file": "app/scripts/finance/incomplete-payment-warning.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/reception-surgery-only-buttons.js"
+   "file": "app/scripts/reception/treatment-scope-buttons.js"
+  },
+  {
+   "file": "app/scripts/finance/payment-part-selection.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/poll-unchanged-skip.js"
+   "file": "app/scripts/reception/repeat-treatment-cycle.js"
+  },
+  {
+   "file": "app/scripts/surgery/referral-stop-questions.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-guide-jaws.js"
+  },
+  {
+   "file": "app/scripts/finance/stop-with-open-balance.js"
+  },
+  {
+   "file": "app/scripts/surgery/loan-and-failed-fixture.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-whole-discount.js"
+  },
+  {
+   "file": "app/scripts/finance/reimplant-half-price.js"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-radiographs.js"
+  },
+  {
+   "file": "app/scripts/core/patient-radiograph-button.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/treatment-flow-exceptions.js"
+   "file": "app/scripts/archive/paper-file-department-notes.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/archive/paper-file-guide-and-xray.js"
+   "file": "app/scripts/core/radiograph-zoom-viewer.js"
+  },
+  {
+   "file": "app/scripts/lab/patient-scan-files.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/archive/paper-file-dated-notes.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -944,94 +1388,37 @@
    "file": "app/scripts/pdf/radiograph-pdf-import.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/file-upload.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/paper-file-notes.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/archive/paper-file-next-stage.js"
-  },
-  {
-   "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/archive/paper-file-reimplant.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/prosthesis/paper-file-prosthesis-steps.js"
+   "file": "app/scripts/consultant/discount-and-guide-charge.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/prosthesis/crown-impression-step.js"
+   "file": "app/scripts/archive/paper-file-prosthesis-steps.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/surgery/surgery-day-reimplant.js"
   },
   {
-   "file": "app/scripts/prosthesis/touch-tap-and-update-notice.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/prosthesis/prosthesis-session-notes.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/archive/reimplant-tariff.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/consultant-discount-guide.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/re-implant-tariff.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/ui/new-version-notice.js"
   },
   {
    "file": "app/scripts/plan/stage-notes.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/prosthesis-session-step-types.js"
+   "file": "app/scripts/core/patient-image-tags.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/plan/brand-sum-display.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/prosthesis/implant-only-plan-form.js"
+   "file": "app/scripts/prosthesis/session-step-types.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1043,91 +1430,76 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/surgery/patient-radiograph-groups.js"
+   "file": "app/scripts/plan/brand-cost-display.js"
+  },
+  {
+   "file": "app/scripts/core/patient-radiograph-groups.js"
+  },
+  {
+   "file": "app/scripts/plan/implant-only-plan-form.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-form-defaults.js"
+  },
+  {
+   "file": "app/scripts/plan/plan-uncovering-charge.js"
+  },
+  {
+   "file": "app/scripts/consultant/alternative-plans.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/plan/consultant-plan-choice.js"
+   "file": "app/scripts/consultant/choice-left-to-reception.js"
+  },
+  {
+   "file": "app/scripts/finance/cheque-payee-other-name.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/patient-pdf-tables.js"
+   "file": "app/scripts/reception/plan-choice-sheet.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/pdf/patient-money-tables.js"
   },
   {
-   "file": "app/scripts/finance/payment-gate-override.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/account-names.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/archive/paper-file-all-on-x.js"
   },
   {
    "file": "app/scripts/finance/finance-overview-page.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/archive/paper-file-initial-failures.js"
   },
   {
-   "file": "app/scripts/prosthesis/all-on-x-overdenture-pricing.js"
+   "file": "app/scripts/ui/unsaved-data-guard.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/finance/doctor-share-detail.js"
   },
   {
-   "file": "app/scripts/surgery/unsaved-data-guard.js"
+   "file": "app/scripts/ui/unsaved-form-drafts.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/core/doctor-share-detail.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/manager/jalali-date-picker.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/cheque-print-layout.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/cheque-sheet-print.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/ui/jalali-date-fields.js"
   },
   {
    "file": "app/scripts/surgery/surgery-doctor-chart-assignment.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/surgery/surgery-chart-tooth-marks.js"
   },
   {
-   "file": "app/scripts/finance/surgery-teeth-chart-toggle.js"
+   "file": "app/scripts/finance/cheque-print-layout.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/prosthesis/prosthesis-session-doctor.js"
   },
   {
-   "file": "app/scripts/consultant/plan-form-prep.js"
+   "file": "app/scripts/lab/lab-cartable-list.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1136,127 +1508,67 @@
    "file": "app/scripts/finance/cheque-amounts-editor.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/lab/searchable-picker.js"
   },
   {
-   "file": "app/scripts/finance/settings-payee-names.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/plan-form-section-order.js"
+   "file": "app/scripts/consultant/consultant-section-visibility.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/plan/paper-file-reopen-tariff.js"
+   "file": "app/scripts/manager/staff-names-payee-shares.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/pdf/undecided-plan-pdf-download.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/archive/all-on-x-paper-tariffs.js"
   },
   {
    "file": "app/scripts/reception/reception-task-cards.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/core/pen-palm-rejection.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/prosthesis/root-brand-final-crown.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/lab-paused-prosthesis-warning.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/lab-workbench-columns-paging.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/prosthesis/final-crown-doctor-handover.js"
   },
   {
    "file": "app/scripts/lab/lab-order-returns-renewals.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/lab-definition-fields.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/lab/lab-boxes-bulk-delete.js"
   },
   {
    "file": "app/scripts/lab/lab-department-outsourcing.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/core/page-error-display-fixes.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/archive/failed-implant-treatment.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/surgery/surgery-sheet-initial-failure.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/surgery/surgery-initial-failure-card.js"
   },
   {
    "file": "app/scripts/core/searchable-dropdown.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/archive/similar-patient-question.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/manager/deleted-patient-files.js"
   },
   {
    "file": "app/scripts/archive/paper-file-implant-groups.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/manager/doctors-daily-report.js"
   },
   {
-   "file": "app/scripts/finance/doctors-daily-report.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/surgery/drug-tracking-code.js"
   },
   {
    "file": "app/scripts/lab/lab-referral-workbench.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/lab/lab-step-actions.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-external-order-save.js"
   },
   {
    "file": "app/scripts/surgery/surgery-offline-session-queue.js"
@@ -1268,19 +1580,10 @@
    "file": "app/scripts/lab/lab-side-section-cards.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/lab/lab-employee-cartable.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/lab/lab-return-to-stage.js"
-  },
-  {
-   "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/ui/save-close-dock.js"
@@ -1289,28 +1592,25 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/manager/multi-role-accounts.js"
+   "file": "app/scripts/core/sign-in-role-choice.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/manager/account-roles-editor.js"
   },
   {
-   "file": "app/scripts/finance/patient-file-treatment-course.js"
+   "file": "app/scripts/manager/shared-cartable-passwords.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/core/patient-file-comments.js"
+  },
+  {
+   "file": "app/scripts/core/patient-treatment-course.js"
   },
   {
    "file": "app/scripts/surgery/surgery-day-session-list.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/plan/special-implant-pricing.js"
-  },
-  {
-   "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/surgery/surgery-session-edit.js"
@@ -1319,67 +1619,49 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/tariff-and-doctor-share-tile.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/manager/tariff-and-doctor-share-tile.js"
   },
   {
    "file": "app/scripts/prosthesis/temporary-prosthesis-pricing.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/archive/paper-file-temporary-prosthesis.js"
   },
   {
-   "file": "app/scripts/inventory/one-tooth-two-fixtures.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/surgery/one-tooth-two-fixtures.js"
   },
   {
    "file": "app/scripts/manager/settings-person-picker.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/inventory/failed-fixture-second-implant.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/plan/patient-file-implant-brand-costs.js"
-  },
-  {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/archive/paper-file-second-fixture.js"
   },
   {
    "file": "app/scripts/surgery/surgery-sheet-suture-guide.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/surgery/direct-surgery-referral.js"
-  },
-  {
-   "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/surgery/surgery-other-services.js"
   },
   {
+   "file": "app/scripts/prosthesis/prosthesis-session-work-type.js"
+  },
+  {
+   "file": "app/scripts/archive/patient-notes.js"
+  },
+  {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/lab/prosthesis-session-work-type.js"
+   "file": "app/scripts/ui/money-input-format.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/consultant/consultant-form-buttons.js"
   },
   {
-   "file": "app/scripts/consultant/money-input-and-notes.js"
+   "file": "app/scripts/consultant/general-anesthesia-card.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1391,31 +1673,16 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/surgery-cost-generator.js"
+   "file": "app/scripts/reception/other-doctor-visits.js"
+  },
+  {
+   "file": "app/scripts/finance/surgery-difference-payment-form.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/cash-discount-settlement.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/surgery/surgery-day-initial-failure-choice.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/surgery/surgery-day-form-defaults.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/surgery/surgery-day-implant-brand-memory.js"
+   "file": "app/scripts/finance/payment-mode-change.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1433,19 +1700,13 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/surgery/reception-stuck-task-names.js"
+   "file": "app/scripts/core/patient-file-close.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/appointments/follow-up-call-result.js"
   },
   {
-   "file": "app/scripts/finance/patient-file-extra-details.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/core/removed-extra-fields.js"
+   "file": "app/scripts/core/patient-supplementary-details.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1457,13 +1718,10 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/consultant/all-on-x-korean-sms.js"
+   "file": "app/scripts/consultant/undecided-plan-sms.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/lab/prosthesis-card-today-work-button.js"
+   "file": "app/scripts/consultant/open-patient-tabs.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1487,37 +1745,43 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/prosthesis/prosthesis-patient-card-actions.js"
+   "file": "app/scripts/prosthesis/prosthesis-today-work-card.js"
+  },
+  {
+   "file": "app/scripts/prosthesis/prosthesis-today-work-save.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/confirmed-plan-deposit-edit.js"
+   "file": "app/scripts/reception/duplicate-patient-question.js"
+  },
+  {
+   "file": "app/scripts/reception/plan-view-from-card.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/agreed-cash-percent-option.js"
+   "file": "app/scripts/finance/settlement-sheet-sections.js"
   },
   {
-   "raw": "</script>\n<script>"
+   "file": "app/scripts/finance/patient-balance-badges.js"
   },
   {
-   "file": "app/scripts/reception/reception-save-feedback.js"
+   "file": "app/scripts/finance/settlement-reimplant-tariff.js"
   },
   {
-   "raw": "</script>\n<script>"
-  },
-  {
-   "file": "app/scripts/finance/reception-money-requests.js"
+   "file": "app/scripts/finance/joint-settlement.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
    "file": "app/scripts/finance/payment-corrections.js"
+  },
+  {
+   "file": "app/scripts/finance/credit-transfer-sheet.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1536,6 +1800,12 @@
   },
   {
    "file": "app/scripts/pdf/reception-call-note.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/pdf/clinic-contact-lines.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1571,19 +1841,13 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/core/deleted-file-cleanup.js"
-  },
-  {
-   "raw": "</script>\n<script>"
-  },
-  {
    "file": "app/scripts/finance/cheque-alarm.js"
   },
   {
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/plan/booking-reports.js"
+   "file": "app/scripts/manager/booking-reports.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1596,6 +1860,9 @@
   },
   {
    "file": "app/scripts/lab/lab-new-order-clinic-doctor.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-order-split-teeth.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1622,6 +1889,12 @@
    "file": "app/scripts/surgery/surgery-duplicate-session.js"
   },
   {
+   "file": "app/scripts/surgery/surgery-section-doctor-check.js"
+  },
+  {
+   "file": "app/scripts/finance/doctor-share-rebuild-button.js"
+  },
+  {
    "file": "app/scripts/surgery/surgery-healing-deposit.js"
   },
   {
@@ -1631,7 +1904,10 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/finance/remaining-surgery-part-display.js"
+   "file": "app/scripts/finance/patient-balance-summary.js"
+  },
+  {
+   "file": "app/scripts/finance/amount-due-today.js"
   },
   {
    "raw": "</script>\n<script>"
@@ -1643,7 +1919,13 @@
    "raw": "</script>\n<script>"
   },
   {
-   "file": "app/scripts/core/ready.js"
+   "file": "app/scripts/core/start-app.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
+   "file": "app/scripts/core/run-load-queue.js"
   },
   {
    "raw": "</script>\n</body>\n</html>\n"

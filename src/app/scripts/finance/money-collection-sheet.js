@@ -1,0 +1,76 @@
+const BANK_NAMES=['ملی','ملت','صادرات','تجارت','سپه','رفاه','کشاورزی','مسکن','پاسارگاد','پارسیان','سامان','اقتصاد نوین','شهر','آینده','دی','سینا','قرض‌الحسنه رسالت','سایر'];
+let paymentSheet=null;
+/* the sheet «دریافت نقد و چک‌ها» after the final confirmation (reception: «تعیین تکلیف مالی») */
+function openPostConfirm(snap){
+  if(!sendPostConfirmElsewhere(snap)){
+    if(!hasStashedPlanDraft(snap)){openCollectionSheet(snap);addDepositModeChips()}
+    addAccountAndChequeFields();
+    fillSheetFromPlanPayment(snap)}
+  setDefaultFirstChequeDate();
+  showCollectionSheetMoneyWords();
+  try{mountPaymentModeChips(snap)}catch(e){console.error('m50b',e)}
+  try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
+  loadMoneyRequestsForSheet();
+  rememberAgreedPercentAmounts(snap)}
+function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap);paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:c.chq,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:c.cash,printed:false,k:Date.now().toString(36)};
+  const s=createSheet('pcSheet',`<h3>دریافت نقد و چک‌ها · ${esc(paymentSheet.name)}</h3><p class="note">${c.disc?`۱۰۰٪ نقد با ${formatNumber(discPct(snap))}٪ تخفیف (${formatNumber(c.disc)} تومان). `:''}نقد مورد انتظار: <b>${formatNumber(c.cash)}</b> تومان${c.chq.length?` · ${formatNumber(c.chq.length)} چک ماهانه به مبلغ ${formatNumber(c.chq.reduce((a,x)=>a+x.amount,0))} تومان`:''}</p>
+    <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="pc_cash" inputmode="numeric" value="${formatNumber(c.cash)}" class="price"></label>${c.chq.length?`<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first)}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b=>`<option${b===paymentSheet.bank?' selected':''}>${b}</option>`).join('')}</select></label>`:''}</div>
+    <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="pcPos">${buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})}</div></div>
+    <div id="pcList"></div><div class="msg" id="pcMsg"></div>
+    <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="pcSave">ثبت دریافت‌ها در پرونده</button>${c.chq.length?'<button class="btn ghost" type="button" id="pcPrint">🖨 چاپ چک‌ها</button>':''}<button class="btn ghost" type="button" id="pcClose">بعداً</button></div>`);
+  renderPaymentSheet();s.hidden=false;loadRegisteredPaymentsIntoSheet();ensurePos().then(()=>{if(paymentSheet&&$('pcPos'))$('pcPos').innerHTML=buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})})}
+/* «دریافت کامل» / «فقط بیعانه» */
+function addDepositModeChips(){try{if(paymentSheet){paymentSheet.dep=false;const f=$('pcSheet').querySelector('.fields');if(f&&!$('p4Mode'))f.insertAdjacentHTML('beforebegin','<div class="chips" id="p4Mode" style="margin:6px 0"><button type="button" class="chip" data-p4mode="full" aria-pressed="true">دریافت کامل</button><button type="button" class="chip" data-p4mode="dep" aria-pressed="false">فقط بیعانه</button></div>')}}catch(e){}}
+/* a plan version kept aside (the file was changed meanwhile) is settled first: the sheet does not open */
+function hasStashedPlanDraft(snap){try{return !!(snap&&snap.id&&getStashedPlanDraft(snap.id))}catch(e){return false}}
+/* the account of a card transfer, the cheque kind and payee; the consultant takes only a deposit */
+function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.ctype='';paymentSheet.payee='';
+  const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',buildTransferAccountHtml('pcacct',paymentSheet.via==='xfer',''));
+  const pl=$('pcList');if(pl&&paymentSheet.chq&&paymentSheet.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${buildChequeTypeAndPayeeHtml('pc',paymentSheet)}</div>`);
+  if(currentRole==='consultant'){setDepositOnlyMode(true);const b=document.querySelector('#p4Mode [data-p4mode="full"]');if(b)b.hidden=true;const c=$('fin1PcChq');if(c)c.hidden=true;
+    const m=$('pcMsg');if(m){m.className='msg';m.textContent='مبلغ بیعانه و روش دریافت را مشخص کنید، بعد «ثبت بیعانه» را بزنید. بقیه‌ی پول را پذیرش دریافت می‌کند.'}}}}catch(e){}}
+/* reception: the title «تعیین تکلیف مالی»; the others start from what the consultant wrote in the payment terms */
+function fillSheetFromPlanPayment(snap) { try { if (paymentSheet && $('pcSheet') && !$('pcSheet').hidden) { const h = $('pcSheet').querySelector('h3');
+      if (currentRole === 'staff') { if (h) h.textContent = 'تعیین تکلیف مالی · ' + paymentSheet.name }
+      else { const p = (snap && snap.pay) || {}, a = parseNumber(p.rcv); if (a > 0 && (p.rk === 'dep' || p.rk === 'cash')) { if (p.rk === 'dep') setDepositOnlyMode(true); else paymentSheet.rcash = a; const ci = $('pc_cash'); if (ci) ci.value = formatNumber(a); if (p.mt === 'cash' || p.mt === 'xfer') { paymentSheet.via = p.mt; const pp = $('pcPos'); if (pp) pp.innerHTML = buildCardReaderChipsHtml('pcpos', paymentSheet.via, { cash: 1 }) } } } } } catch (e) { } }
+/* true = the sheet is not opened now: the consultant's deposit is only queued; a brand chosen later is asked first */
+function sendPostConfirmElsewhere(snap) {
+  /* only the first confirm queues the deposit (snap._dep1st); a later reopen never sends it again */
+  if (currentRole === 'consultant' && Date.now() - remainderPaymentClickedAt > 20000) { if (snap && snap._dep1st) enqueueConsultationDeposit(snap); return true }
+  if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (currentRole === 'staff' || currentRole === 'consultant')) { openPatientBrandSheet(snap); return true }
+  return false }
+/* the first cheque is due a month from today; opened for the prosthesis part, that part is chosen */
+function setDefaultFirstChequeDate() { try { if (paymentSheet && !paymentSheet.first && paymentSheet.chq && paymentSheet.chq.length) { paymentSheet.first = formatJalaliDay(addJalaliMonths(getTehranDayIso(), 1)); const i = $('pc_first'); if (i) i.value = paymentSheet.first; renderPaymentSheet() }
+  if (paymentSheet && Date.now() - prosthesisPaymentClickedAt < 4000) { prosthesisPaymentClickedAt = 0; setTimeout(() => { const b = document.querySelector('#pcSheet [data-pl11pt="p"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click() }, 60) } } catch (e) { } }
+function showCollectionSheetMoneyWords(){try{setTimeout(()=>{showMoneyWordsHint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(showMoneyWordsHint)},60)}catch(e){}}
+/* the consultant's cost requests of this patient, for reception */
+function loadMoneyRequestsForSheet() { try { if (paymentSheet) { paymentSheet.cts = {}; arrangePaymentSheet(); if (currentRole === 'staff' && !paymentSheet.dep) loadPaymentSheetFile(paymentSheet.id) } } catch (e) { console.error('rcm1 open', e) } }
+/* payment option 3: the plan's parts and agreed percent, for the unpaid surgery part */
+function rememberAgreedPercentAmounts(snap) { try { if (paymentSheet && snap && isPartialCashOption(snap)) { const c = calcCashAndCheques(snap); paymentSheet._o3 = { S: Number(c.S) || 0, P: Number(c.P) || 0, C: Number(c.cash) || 0, pct: getPartialCashPercent(snap) } } } catch (e) { } }
+
+/* the cheques of the sheet, with the edited amounts and due dates (paymentSheet.m12) */
+function listSheetCheques(){const iso=parseJalaliDate(paymentSheet.first||''),R=paymentSheet.chq.map((x,i)=>Object.assign({},x,{due:iso?addJalaliMonths(iso,i):'',i}));
+  try{const st=getChequeEditorState();if(!st)return R;if(!st.L)st.L=R.map(x=>({o:x,part:x.part||'s',amount:Number(x.amount)||0,dt:'',man:false}));const iso0=parseJalaliDate(paymentSheet.first||'');
+  return st.L.map((x,i)=>Object.assign({},x.o,{part:x.part,amount:x.amount,due:x.man?(parseJalaliDate(x.dt)||''):(iso0?addJalaliMonths(iso0,i):''),i}))}catch(e){return R}}
+function renderPaymentSheet(){renderSheetCheques();try{arrangePaymentSheet()}catch(e){console.error('rcm1 layout',e)}}
+/* the cheques of the sheet: number, editable amount and due date, add / remove, total check */
+function renderSheetCheques() { const R = listSheetCheques(), PN = { s: 'جراحی', p: 'پروتز' }; paymentSheet.nos = paymentSheet.nos || {}; $('pcList').innerHTML = R.length ? `<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th>شماره چک *</th></tr></thead><tbody>${R.map((x, i) => `<tr><td>${formatNumber(i + 1)}</td><td>${PN[x.part]}</td><td><b>${formatNumber(x.amount)}</b></td><td>${x.due ? esc(formatJalaliDay(x.due)) : '—'}</td><td><input class="id1no" data-pcno="${i}" inputmode="numeric" value="${esc(paymentSheet.nos[i] || '')}" aria-label="شماره چک ${formatNumber(i + 1)}"></td></tr>`).join('')}</tbody></table>` : '';
+  try { const st = getChequeEditorState(), box = $('pcList'); if (!st || !box) return; const R = listSheetCheques(), tb = box.querySelector('table.cqt');
+  if (tb) { const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.m12h')) hr.insertAdjacentHTML('beforeend', '<th class="m12h"></th>');
+    tb.querySelectorAll('tbody tr').forEach((tr, i) => { const x = R[i]; if (!x) return; const td = tr.children; if (td[2]) td[2].innerHTML = `<input class="price m12a" data-m12a="${i}" inputmode="numeric" value="${formatNumber(x.amount)}" aria-label="مبلغ چک ${formatNumber(i + 1)}">`;
+      if (td[3]) td[3].innerHTML = `<input class="m12d" data-m12d="${i}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${x.due ? esc(formatJalaliDay(x.due)) : esc(st.L[i].dt || '')}" aria-label="سررسید چک ${formatNumber(i + 1)}">`;
+      tr.insertAdjacentHTML('beforeend', `<td><button type="button" class="btn sm ghost m12x" data-m12x="${i}" title="حذف این چک">✕</button></td>`) }) }
+  if (st.L.length) { try { if (!$('pc_first')) { const f = $('pcSheet').querySelector('.fields'); if (f) f.insertAdjacentHTML('beforeend', `<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first || '')}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b => `<option${b === paymentSheet.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`) }
+    if (!$('fin1PcChq') && currentRole !== 'consultant') box.insertAdjacentHTML('beforebegin', `<div id="fin1PcChq">${buildChequeTypeAndPayeeHtml('pc', paymentSheet)}</div>`) } catch (e) { } }
+  const parts = [...new Set(st.L.map(x => x.part))]; ['s', 'p'].forEach(k => { if ((paymentSheet.part === 'b' || paymentSheet.part === k) && !parts.includes(k) && bouncedChequeOwed(k)) parts.push(k) }) /* a bounced cheque is replaced on its own part */; if (!parts.length) parts.push(paymentSheet.part === 'p' ? 'p' : 's'); const PN = { s: 'جراحی', p: 'پروتز' };
+  box.insertAdjacentHTML('beforeend', `<div class="btns m12add">${parts.map(p => `<button type="button" class="btn sm ghost" data-m12add="${p}">+ افزودن چک${parts.length > 1 ? ' ' + PN[p] : ''}</button>`).join('')}</div><div id="m12Sum" class="m12sum"></div>`); renderChequeAmountsSum() } catch (e) { console.error('m12', e) } }
+document.addEventListener('input',e=>{const t=e.target;if(!paymentSheet||!t)return;if(t.id==='pc_first'){paymentSheet.first=t.value;const pos=t.selectionStart;renderPaymentSheet();try{t.setSelectionRange(pos,pos)}catch(x){}}else if(t.id==='pc_cash')paymentSheet.rcash=parseNumber(t.value);else if(t.id==='pc_bank'){paymentSheet.bank=t.value;chequePrintSettings.set('bank',t.value)}});
+document.addEventListener('change',e=>{const t=e.target;if(paymentSheet&&t&&t.id==='pc_bank'){paymentSheet.bank=t.value;chequePrintSettings.set('bank',t.value)}});
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!paymentSheet)return;
+  if(t.id==='pcClose'){$('pcSheet').hidden=true;paymentSheet=null;return}
+  if(t.id==='pcPrint'){const R=listSheetCheques(),m=$('pcMsg');if(R.some(x=>!x.due)){m.className='msg err';m.textContent='تاریخ اولین چک را بنویسید.';return}if(!chequePrintSettings.get('to',settings.clinic||'')){m.className='msg err';m.textContent='یک بار از «چاپ چک» در پرونده‌ی بیمار «در وجه» را تنظیم کنید.';return}printHTML(buildChequeSheetDocument(R,'طرح درمان '+paymentSheet.name));m.className='msg ok';m.textContent=`${formatNumber(R.length)} چک به پرینتر فرستاده شد.`;paymentSheet.printed=true;return}
+  if(t.id==='pcSave'){const m=$('pcMsg'),R=listSheetCheques();if(paymentSheet.rcash>0&&!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید مبلغ نقد با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}if(R.length&&R.some(x=>!x.due)){m.className='msg err';m.textContent='تاریخ اولین چک را بنویسید.';return}
+    t.disabled=true;try{let n=0,dn=0;if(paymentSheet.rcash>0){const tot=Math.max(1,paymentSheet.cashS+paymentSheet.cashP),aS=paymentSheet.cashP>0?Math.min(paymentSheet.rcash,Math.max(0,paymentSheet.cashS))/* surgery first */:paymentSheet.rcash,aP=paymentSheet.rcash-aS;if(aS>0){const q=await api('payAdd',{id:paymentSheet.id,pid:'pc-'+paymentSheet.id.slice(0,36)+(paymentSheet.again?'-'+paymentSheet.k:'')+'-cash-s',pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':'',part:'s',amount:aS,by:ROLE_LBL[currentRole],note:'نقد روز ثبت نهایی'}});q&&q.dup?dn++:n++}if(aP>0){const q=await api('payAdd',{id:paymentSheet.id,pid:'pc-'+paymentSheet.id.slice(0,36)+(paymentSheet.again?'-'+paymentSheet.k:'')+'-cash-p',pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':'',part:'p',amount:aP,by:ROLE_LBL[currentRole],note:'نقد روز ثبت نهایی (پروتز)'}});q&&q.dup?dn++:n++}}
+      for(const x of R){const q=await api('payAdd',{id:paymentSheet.id,pid:'cq-'+paymentSheet.id.slice(0,36)+(paymentSheet.hasChq?'-'+paymentSheet.k:'')/* cheques registered before keep their ids; this sheet's are new ones */+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,bank:paymentSheet.bank||'',ctype:paymentSheet.ctype||'',payee:paymentSheet.payee||'',by:ROLE_LBL[currentRole],note:'از شرایط پرداخت طرح'}});q&&q.dup?dn++:n++}
+      m.className=dn?'msg warn':'msg ok';m.textContent=`${formatNumber(n)} دریافت در پرونده ثبت شد.`+(dn?` ${formatNumber(dn)} مورد قبلاً ثبت شده بود و تکرار نشد.`:'');toast(m.textContent);$('pcSave').disabled=true;setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;paymentSheet=null},900)}/* owner, 2026-12-14: the sheet closes after «ثبت» with cheques too */
+    catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}}});

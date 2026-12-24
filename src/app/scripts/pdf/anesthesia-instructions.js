@@ -1,6 +1,6 @@
 /* ---------- Anesthesia instructions for the patient (owner, 2026-12-21) ----------
    Printed on its own page of the plan PDF when the plan has «بیهوشی عمومی» or «سدیشن» ticked (or the old anesthesia time).
-   The text is the manager's setting «متن بیهوشی» (SET.anesText); empty = the clinic's paper note below. The Eitaa number is a
+   The text is the manager's setting «متن بیهوشی» (settings.anesText); empty = the clinic's paper note below. The Eitaa number is a
    build-time value (tools/assets.mjs PHONES, from the private secrets file); while it is not set, the number is left out of the
    line instead of printing the placeholder. */
 const DEFAULT_ANES_TEXT = `اقدامات لازم جهت بیهوشی:
@@ -18,7 +18,7 @@ const DEFAULT_ANES_TEXT = `اقدامات لازم جهت بیهوشی:
 /* the placeholder is written in two parts here so the build does not replace this copy of it */
 const ANES_PHONE_PLACEHOLDER = '۰۹۱۲۰۰۰۰۰۰' + '۵';
 function anesthesiaInstructionText() {
-  let t = String(SET.anesText || '').trim() || DEFAULT_ANES_TEXT;
+  let t = String(settings.anesText || '').trim() || DEFAULT_ANES_TEXT;
   if (t.includes(ANES_PHONE_PLACEHOLDER)) t = t.replace(new RegExp('\\s*به\\s*شماره‌?ی?\\s*' + ANES_PHONE_PLACEHOLDER, 'g'), '').split(ANES_PHONE_PLACEHOLDER).join('');
   return t
 }
@@ -29,5 +29,5 @@ function shouldPrintAnesthesiaInstructions(r, meta) {
 }
 function anesthesiaInstructionBlocks() {
   const L = anesthesiaInstructionText().split(/\n/), head = L[0] && /:\s*$/.test(L[0]) ? L.shift().replace(/:\s*$/, '') : 'اقدامات لازم جهت بیهوشی';
-  return [{ h: 0, pageBreak: true, draw() { } }, bigTitle(head), textBlock('', L.filter(x => x.trim()), { c: '#111' })]
+  return [{ h: 0, pageBreak: true, draw() { } }, buildPdfTitleBlock(head), textBlock('', L.filter(x => x.trim()), { c: '#111' })]
 }

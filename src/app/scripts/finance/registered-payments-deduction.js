@@ -1,0 +1,34 @@
+/* ---------- re-confirm shows what is already registered ---------- */
+/* a paper file with a new confirmed plan (data.fx4c): its 'arc' payments up to the value of the paper course paid that course, not the new plan (as the server does); by part: {s, p} */
+function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc;if(!a||!d.fx4c||a.vt==null)return {s:0,p:0};const vt=Number(a.vt)||0,sum=f=>P.filter(p=>p.kind==='arc'&&p.st==='ok'&&f(p)).reduce((t,p)=>t+(Number(p.amount)||0),0),s=Math.min(vt,sum(p=>p.part!=='p'));return {s,p:Math.min(vt-s,sum(p=>p.part==='p'))}}
+/* what the file holds for each part {s, p}, counted as the server's balance does (calculatePatientBalance): paid = received (a joint part of a cheque in hand too),
+   less the refunds paid back; live = cheques in hand or cashed; bnc = bounced; chq = the part has a cheque in any of these states. A bounced cheque or
+   joint part is neither received nor registered. need = the part's price by the plan */
+function registeredByPart(j){const q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:paymentSheet._o.need,X={s:{paid:0,live:0,bnc:0,chq:0,n:0},p:{paid:0,live:0,bnc:0,chq:0,n:0}},P=(j.pays||[]).filter(p=>p.st!=='del'),pc=paperCoursePaid(j,P);
+  P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=Number(p.amount)||0;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s;X.p.paid-=pc.p;
+  /* a refund of a cost taken off the account (healing given back, surgery cheaper than the plan, a waived amount; less what the surgery cost more than the plan) was never part of what the plan asks for: only the rest comes
+     off what was received, first off the part paid too much, then off the prosthesis part (the surgery part is paid first). The cash discount after surgery is taken off the plan by the sheet itself */
+  const b=j.bal||{},d5=Number((((j.surg||{}).m52d)||{}).amt)||0;let left=Math.max(0,(j.refunds||[]).filter(r=>r.st==='paid').reduce((a,r)=>a+(Number(r.amount)||0),0)-Math.max(0,(Number(b.waived)||0)-d5-(Number(b.diff)||0)+(Number(b.hlBack)||0)));
+  const off=(x,m)=>{const v=Math.min(left,Math.max(0,x.paid),Math.max(0,m));x.paid-=v;left-=v};off(X.s,X.s.paid+X.s.live-(need.s-d5));off(X.p,X.p.paid+X.p.live-need.p);off(X.p,left);off(X.s,left);return X}
+/* a bounced cheque of a part whose plan cheques are not offered again: what of it is still owed (nothing once it was replaced by cash or another cheque) */
+function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentSheet.reg[k],o=paymentSheet&&paymentSheet._o;if(!x||!o||!x.chq||!(x.bnc>0))return 0;const cash=k==='p'?o.cashP:o.cashS,b=(paymentSheet._j||{}).bal;
+  return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
+/* the cash still to be received for a part */
+const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
+async function loadRegisteredPaymentsIntoSheet(){
+  const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
+  if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
+  await deductRegisteredPayments();
+  await addPaymentPartButtons(id);
+  chooseUnpaidParts();
+  try{syncCashDiscountButton()}catch(e){console.error('m50b',e)}
+  try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
+  chooseBothPartsWhenSurgeryUnpaid()}
+/* cash and cheques already in the file are taken off what the sheet asks for */
+async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id;if(!id)return;try{const j=await api('get',{id});if(!paymentSheet||paymentSheet.id!==id)return;
+  /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
+  if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
+  const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
+  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
+  let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
+  n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده‌ی نقد پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک تازه ساخته نمی‌شود — اگر مبلغ چک‌ها عوض شده، در «پرداخت‌ها»ی پرونده اصلاح کنید':''}.${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}

@@ -1,0 +1,8 @@
+/* drag across tooth numbers to select (or clear) a run of teeth */
+let toothDrag=null,lastToothDragAt=0;
+function dragSet(k,v){getActiveSections()[toothDrag.sid].sel[k]=v;document.querySelectorAll(`.chart .t[data-sid="${toothDrag.sid}"][data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',v))}
+function dragApply(b){const k=b.dataset.k;if(!toothDrag||b.disabled||b.dataset.sid!==toothDrag.sid)return;const P=toothDrag.path,i=P.indexOf(k);if(i>=0&&i===P.length-1)return;if(i>=0){while(P.length-1>i){const x=P.pop();dragSet(x,toothDrag.orig[x])}}else{P.push(k);toothDrag.orig[k]=!!getActiveSections()[toothDrag.sid].sel[k];dragSet(k,toothDrag.on)}markPlanChanged();recalcPlanForm()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.chart .t[data-sid]');if(!b||b.disabled||e.button>0)return;if(surgeryDay&&FIXTURE_SECTIONS.includes(b.dataset.sid))return;
+  toothDrag={sid:b.dataset.sid,on:b.getAttribute('aria-pressed')!=='true',path:[],orig:{}};dragApply(b);lastToothDragAt=Date.now()});
+document.addEventListener('pointermove',e=>{if(!toothDrag)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){const s0=toothDrag.sid;toothDrag=null;lastToothDragAt=Date.now();refreshRelatedSections(s0);return}const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('.chart .t[data-sid]');if(b)dragApply(b)});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(toothDrag){if(e.type==='pointercancel'&&toothDrag.path.length===1)dragSet(toothDrag.path[0],toothDrag.orig[toothDrag.path[0]]);lastToothDragAt=Date.now();const sid=toothDrag.sid;toothDrag=null;refreshRelatedSections(sid);if(e.type==='pointercancel'){markPlanChanged();recalcPlanForm()}}}));

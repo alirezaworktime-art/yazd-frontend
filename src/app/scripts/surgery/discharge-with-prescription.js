@@ -1,0 +1,6 @@
+/* one tap: prescription + discharge */
+let dischargeAfterPrescriptionId='';
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-sdall]');if(!t)return;dischargeAfterPrescriptionId=t.dataset.sdall;openPrescriptionSheet(t.dataset.sdall,t.dataset.sdn)},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rxGo');if(!t||!dischargeAfterPrescriptionId||!prescriptions.give||prescriptions.give.pid!==dischargeAfterPrescriptionId)return;const pid=dischargeAfterPrescriptionId;
+  setTimeout(async function wait(n=0){const m=$('rxMsg');if(m&&m.classList.contains('ok')){try{const c=dischargeDrafts[pid]||{};await api('discharge',{id:pid,care:true,note:c.note||'',by:($('rc_asst')||{}).value||''});dischargeAfterPrescriptionId='';delete dischargeDrafts[pid];toast('تحویل نسخه ثبت شد و بیمار ترخیص شد.');showSavedAndClose('rxSheet');pollQueue(true)}catch(err){dischargeAfterPrescriptionId='';const mm=$('rxMsg');if(mm){mm.className='msg err';mm.textContent='تحویل نسخه ثبت شد ولی ترخیص انجام نشد: '+err.message}else toast(err.message,1)}return}
+    if(m&&m.classList.contains('err'))return;if(n<40)setTimeout(()=>wait(n+1),250)},300)});

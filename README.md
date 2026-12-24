@@ -14,7 +14,7 @@ Plain HTML/CSS/JavaScript, no framework. Persian, right-to-left, Jalali dates.
 | `tools/` | `build.mjs` (build / `--check`), `assets.mjs` (the site files for the server bundle), `structure.mjs` (writes `docs/STRUCTURE.md`), `redef.mjs` / `layers.mjs` / `scope-check.mjs` / `fold/` (code checks) |
 | `index.html`, `p.html`, `f.html`, `probe.html` | **Generated** by `node tools/build.mjs` — committed so the server build can take them; never edit or hand-merge them |
 | `docs/STRUCTURE.md` | Every folder and file in run order (generated) |
-| `trash/` | Old material (page parts of the old patches, one-time split tool) — not built or used, scheduled for deletion (see `trash/README.md`) |
+| `trash/` | Old material (old page parts, one-time split tool) — not built or used, scheduled for deletion (see `trash/README.md`) |
 
 Features: `appointments`, `archive`, `consultant`, `core`, `finance`, `inventory`, `lab`, `manager`, `pdf`,
 `plan`, `prosthesis`, `reception`, `surgery`, `ui` — the same names under `scripts/` and `styles/`.
@@ -28,7 +28,12 @@ File names are kebab-case and say what the file does (no ticket ids or numbers);
    rebuilds from `src/` if they do not.
 
 Rules that keep the app exactly as it is:
-- The order in `page.json` is the run order. Later code may extend a function defined earlier, so keep the order.
+- The order in `page.json` is the run order; listeners of the same element run in that order, so keep it.
+- Every global name is defined once: change the function where it stands, never define it again.
+- `core/page-startup.js` (head) makes the load queue; then one big `<script>` (`core/number-and-text-format.js` to
+  `lab/lab-order-required-fields.js`); then small `<script>`s of one or a few files each; second to last `core/start-app.js` (first screen); last
+  `core/run-load-queue.js`. Files after the big script put their load-time work in `__onReady(() => { … })`, which the last script runs in order.
+- A function used while the page loads must be defined in the same or an earlier `<script>`.
 - All files of one `<script>` share one scope (classic scripts, no modules): a file may use names from earlier files.
   Editors may mark those names as undefined in a single file; that is expected.
 - `.editorconfig` / `.vscode/settings.json` keep whitespace and line endings untouched on save. Do not reformat files.

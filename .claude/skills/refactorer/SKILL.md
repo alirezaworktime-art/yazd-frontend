@@ -1,29 +1,38 @@
 ---
 name: refactorer
-description: Refactor the impyar frontend (yazd-frontend/src) without changing behaviour — merge the old patch layers (functions re-assigned to wrap earlier ones), remove dead or duplicate code, keep the folder-per-feature layout — proven against a golden build with screenshots, request traces, caught exceptions and the 90 regression tests. Use for any cleanup, restructuring or "remove patches" work in the frontend.
+description: Refactor the impyar frontend (yazd-frontend/src) without changing behaviour — split or move code to the file its name promises, remove dead or duplicate code, keep the folder-per-feature layout and one definition per name — proven against a golden build with screenshots, request traces, caught exceptions and the regression tests. Use for any cleanup or restructuring work in the frontend.
 ---
 
 # Refactorer — frontend (impyar)
 
-Goal of the owner: readable code, no patch layers, **no change in behaviour** (same DOM and text, same requests, same order of side
+Goal of the owner: readable code, one definition per name, **no change in behaviour** (same DOM and text, same requests, same order of side
 effects, same error handling). Money amounts must never change. Any doubt about money → keep the old code.
 
 ## How the page is built (know this first)
-- `src/app/page.json` = ordered parts (raw text, files). Classic scripts, one global scope; later code re-assigns earlier functions.
-- Parts with index < 274 are ONE `<script>`; from 274 on every file is its own `<script>` (errors isolated; function declarations hoist
-  only inside their own script; a later script's `const/let` does not exist yet). `core/boot.js` (#273) runs renderForm/applyRole/
-  home/startPoll before any later script loads.
-- `node tools/build.mjs` builds the root pages; `--check` must say `same` before every commit (CI «Pages match src»).
-- `node tools/layers.mjs [<name>|--feature f|--json]` lists every definition of a name in run order.
+- `src/app/page.json` = ordered parts (raw text, files, images). Classic scripts, one global scope, every global name defined once.
+- Folders: `src/app/scripts|styles/<feature>/` and `src/app/markup/`; the list in run order is `docs/STRUCTURE.md`.
+- `core/page-startup.js` (head) makes the load queue. Then ONE big `<script>`: `core/number-and-text-format.js` to
+  `lab/lab-order-required-fields.js`. Then small `<script>`s of one or a few files; an error in one does not stop the others.
+  Second to last `core/start-app.js` (first render, home page, polling); last `core/run-load-queue.js`.
+- Load-time work after the big script (listeners, first render) goes in `__onReady(() => { … })`; run-load-queue runs it in script order.
+- Function declarations hoist only inside their own `<script>`; a later script's functions and `const/let` do not exist yet. What runs
+  while the page loads must be defined in the same or an earlier `<script>`.
+- `node tools/build.mjs` builds the root pages; `--check` must say `same` before every commit (CI «Pages match src»); then
+  `node tools/structure.mjs`.
+- `node tools/layers.mjs [<name>|--feature f|--json]` lists the definitions of a name in run order (more than one = a mistake).
 
-## Traps found in phase 2 (check every merge for them)
-- **Closure-local helpers**: many files are one IIFE; their helpers (e.g. `cmList`, `hasPlan`) are NOT global. Moving code that calls
-  them into another file → ReferenceError swallowed by try/catch → silently empty UI. Keep such wrappers in their file.
-- **Early returns**: a wrapper's added part often also runs when the base returns early — keep that.
-- **Load window**: a merged function may call helpers of a later script; if it is called before that script loads (boot), the old
-  code ran without the layer. Guard with try/catch → base result, exactly as before (e.g. `pl10O3` in chqFor/cashFor/payText).
-- **Same file, two declarations** in one script: the later one wins at hoisting; the first is dead.
-- Money chains (chqFor, cashFor, payText, paySugs, rowTotals, discounts, shares): reproduce every layer in the old order.
+## Traps (check every move or merge for them)
+- **Local helpers**: a helper inside a function or `(function(){…})()` is not global. Moving code that calls it to another file →
+  ReferenceError swallowed by try/catch → silently empty UI.
+- **Listener order**: listeners of the same element, target and phase run in registration order, and an earlier
+  `stopImmediatePropagation` stops the later ones. Move a listener only when no other one can match the same element.
+- **`const` / `let` moved later** in a script: code that runs before that line throws. Move them earlier or keep the place.
+- **Early returns**: when two functions are merged, a part that also ran after an early return must still run.
+- **Money** (calcCashAndCheques, cashTot, buildPaymentTermsText, listSuggestedPayments, calcPlanTotals, surgActual, discounts, shares):
+  same steps, same order, same rounding.
+
+## Proof for a pure move (no behaviour change)
+Same top-level statements in every `<script>` with comments ignored, same order of listener registrations, same page globals after loading.
 
 ## Safety net (yazd-backend `scripts/fe-safety/`)
 1. Golden = build of the commit before the refactor:
@@ -40,7 +49,7 @@ effects, same error handling). Money amounts must never change. Any doubt about 
 
 ## Method
 - Work on a branch (e.g. `fe3`); nothing reaches main/staging until the owner says so.
-- Phase per scope: chains inside one feature first (agents in parallel, each only its feature's files), then cross-feature chains
+- Phase per scope: work inside one feature first (agents in parallel, each only its feature's files), then across features
   (one group at a time, ported onto the branch — no blind textual merges; or one git worktree per group, then merge one by one and
   resolve conflicts by applying BOTH groups' moves).
 - Every step: one author agent + 3 independent skeptics (line-by-line; load order/scope; MONEY only) → a fixer that applies or

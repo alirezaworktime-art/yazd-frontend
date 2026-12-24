@@ -1,0 +1,23 @@
+/* ---------- money consistency, versioned saves, surgery difference choice, inventory ↔ surgery catalog ---------- */
+const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',STALE_DRAFT_KEY_PREFIX='implantStale:';
+/* the version the form was opened with travels with every save / confirm */
+function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
+  localStorage.setItem(STALE_DRAFT_KEY_PREFIX+rec.id,JSON.stringify({role:currentRole,at:Date.now(),d}));deletePlanDraft(rec.id);
+  if(ob){try{if(paymentSheet&&paymentSheet.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;paymentSheet=null}}catch(e){}const n=pendingSendJobs.length;/* a dropped deposit stays as the lasting red bar until the kept plan is confirmed again (which queues it again) */
+    pendingSendJobs.filter(o=>o.id===rec.id&&o.kind==='dep').forEach(o=>{try{addFailedDeposit({id:o.id,name:o.name,amt:parseNumber(o.payload.pay.amount),err:'طرح تأیید نشد (نسخه‌ی قدیمی)؛ بیعانه ثبت نشد. طرح را دوباره تأیید کنید.',role:o.role||currentRole,at:Date.now()})}catch(e){}});
+    pendingSendJobs=pendingSendJobs.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(pendingSendJobs.length!==n){saveOutbox();try{sendingPlanIds.delete(rec.id)}catch(e){}try{renderSendQueueBar()}catch(e){}}}}catch(e){}}
+function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(STALE_DRAFT_KEY_PREFIX+id)||'null');return x&&x.role===currentRole&&x.d?x:null}catch(e){return null}}
+async function keepLocalCopyOfStalePlan(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){
+  if(e&&e.message===STALE_FILE_MESSAGE&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
+    try{toast(STALE_FILE_MESSAGE+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
+  throw e}}
+
+/* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
+function showStalePlanDraftBar(){let b=$('fx6Stale');if(b)b.remove();if(!planForm||!planForm.id)return;const s=getStashedPlanDraft(planForm.id);if(!s)return;
+  let when='';try{when=new Date(s.at).toLocaleString('fa-IR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){}
+  b=document.createElement('div');b.id='fx6Stale';b.className='fx6stale';b.setAttribute('role','status');
+  b.innerHTML='<div>تغییرات شما در این پرونده ('+esc(when)+') ثبت نشد، چون پرونده در این فاصله تغییر کرده بود. آن نسخه روی این دستگاه نگه داشته شده است.</div><div class="btns"><button class="btn sm" type="button" data-fx6st="use">بازگرداندن نسخه‌ی من</button><button class="btn sm ghost" type="button" data-fx6st="drop">دور انداختن</button></div>';
+  const v=$('viewForm');if(v)v.insertBefore(b,v.firstChild)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx6st]');if(!t||!planForm||!planForm.id)return;const s=getStashedPlanDraft(planForm.id);
+  if(t.dataset.fx6st==='use'&&s){const cur=planForm,r=fromDoc(cur.id,s.d);r._v=cur._v;['status','jalali','emailStatus','pdfName','edits','surg'].forEach(k=>{if(cur[k]!==undefined)r[k]=cur[k]});planForm=r;currentPlanNumber=1;renderForm();planFormDirty=true;toast('نسخه‌ی شما بازگردانده شد؛ بررسی و ذخیره کنید.')}
+  try{localStorage.removeItem(STALE_DRAFT_KEY_PREFIX+planForm.id)}catch(x){}const b=$('fx6Stale');if(b)b.remove()});
