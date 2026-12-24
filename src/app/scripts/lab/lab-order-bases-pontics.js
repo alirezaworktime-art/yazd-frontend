@@ -1,6 +1,6 @@
 /* ---------- owner, 2026-12-13: lab reception / supervisor change the implant bases and pontics of an order, tooth by tooth
    (none → پایه → پونتیک). The server re-makes the open invoice (the amount follows the teeth) and keeps the change in the order's history; a
-   delivered or invoiced order only by the supervisor. Left of the chart = the patient's right. ---------- */
+   delivered or invoiced order only by the supervisor, and a row that is already in an issued invoice is not changed: the server's warning names the difference. Left of the chart = the patient's right. ---------- */
 const FDI_QUADRANT_NUMBERS = [['UR', 1], ['UL', 2], ['LR', 4], ['LL', 3]];
 function canEditLabPontics() { const me = labWorkflow.me || {}; return currentRole === 'lab' && !!(me.sup || me.recep) }
 function openLabPonticsSheet(lid) { const J = labWorkflow.ord, o = J && J.order; if (!o || o.id !== lid) return; const d = o.data || {}, T = d.teeth || [], P = d.pon || [], num = T.some(k => /^\d/.test(k));
@@ -17,7 +17,8 @@ function openLabPonticsSheet(lid) { const J = labWorkflow.ord, o = J && J.order;
   $('l15PonNo').onclick = () => sh.hidden = true;
   $('l15PonOk').onclick = async () => { const b = $('l15PonOk'), m = $('l15PonM'), ks = Object.keys(M); if (!ks.length) { m.className = 'msg err'; m.textContent = 'دست‌کم یک دندان لازم است.'; return }
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد' + (j.warn ? '. ' + j.warn : '؛ مبلغ از نو حساب شد.')); await pollLab(true); openLabOrderSheet(lid) }
+    try { const j = await api('lab5', { op: 'edit', lid, x: { teeth: ks, pon: ks.filter(k => M[k] === 'p') } }); sh.hidden = true; toast(j.same ? 'تغییری نبود.' : 'پایه و پونتیک تغییر کرد' + (j.priced ? '؛ مبلغ از نو حساب شد.' : '.')); /* the server says when the open ledger row followed the teeth; a row in an issued invoice stays, and the warning says what is not billed */
+      if (j.warn) askDialog({ title: 'مبلغ سفارش را بررسی کنید', msg: j.warn, ok: 'متوجه شدم', cancel: 'بستن' }); await pollLab(true); openLabOrderSheet(lid) }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } };
   paint() }
 let labPonticsEdit = null;
