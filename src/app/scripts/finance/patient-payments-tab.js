@@ -7,13 +7,21 @@ function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPla
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=parseNumber(r.pay.n3)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
+/* «بستانکار» is the server's credit (received − cost − open refunds), the figure of the file header, the debtors list and the refund form. Money that is not
+   credit yet is named apart: cheques in hand that will pass the cost when they clear, and an overpayment already recorded as a refund waiting to be paid */
+function buildCreditBannerHtml(N){const over=Math.max(0,-N.rest);if(N.credit==null)return over?`<div class="banner info">بیمار ${formatToman(over)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`:'';
+  const cr=Math.max(0,Number(N.credit)||0),extra=Math.max(0,(Number(N.got)||0)-(Number(N.total)||0)),chq=Math.max(0,over-extra),rf=Math.min(Math.max(0,Number(N.rfOpen)||0),Math.max(0,extra-cr));let h='';
+  if(cr)h+=`<div class="banner info">بیمار ${formatToman(cr)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
+  if(rf)h+=`<div class="banner info">${formatToman(rf)} از دریافتیِ بیشتر از مبلغ طرح، استرداد ثبت‌شده و در انتظار پرداخت است (در بستانکاری نیست).</div>`;
+  if(chq)h+=`<div class="banner info">با وصول چک‌های در جریان، دریافتی‌ها ${formatToman(chq)} بیشتر از مبلغ نهایی طرح می‌شود؛ تا وصول، بستانکاری نیست.</div>`;
+  return h}
 let paymentFormState={kind:'cash',part:'s'};
 /* the payments tab: balance, payments, refunds, corrections, the new-payment form; a waiting cheque can be marked «ثبت‌نشده» */
 function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff',td=getTehranDayIso();let pt={};try{pt=buildPaymentTermsText(getPlanView(r,1),getEffectiveBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${formatNumber(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
   let dsc=0;try{const T0=calcPlanTotals(getPlanView(r,1)),sg=T0.surg[getEffectiveBrand(getPlanView(r,1))];dsc=discAmt(r,cashDiscBase(getPlanView(r,1),sg))}catch(e){}/* surgery part only */
   let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+formatNumber(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
-  if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${formatToman(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
+  if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;h+=buildCreditBannerHtml(N);
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
   h+=P.length?P.map(p=>{const s=p.kind==='tr'?['',p.st==='wait'?'انتقال (چک در جریان)':p.st==='bounce'?'انتقال (چک برگشتی)':'انتقال']:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
     return `<div class="prow"><div><span class="amt">${p.kind==='tr'?formatUnsignedAmount(p.amount):formatNumber(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}${p.part&&p.kind!=='tr'?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
