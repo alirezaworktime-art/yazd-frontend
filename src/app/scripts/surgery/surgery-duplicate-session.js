@@ -13,10 +13,11 @@ async function confirmDuplicateSurgerySession(action, payload, opt, next) {
     if (!ok) throw new Error('ثبت نشد: همین جلسه امروز ثبت شده بود.');
     return next(action, Object.assign({}, payload, { dupOk: 1, sendId: uuid() }), opt) } }
 
-/* the surgery amount without the last session, as the page prices it (the recorded amount moves by the difference of the two prices), the sessions it was
-   worked out from, and the price of all of them (all): the server needs it only for the rounding of the cash discount, and takes it only when «all» is the recorded amount */
-function amountWithoutLastSession(id, j) { try { const r = fromDoc(id, j.data || {}), sg = j.surg || {}, S = sg.sessions || [], f = L => surgeryNetAfterCashDiscount(r, surgActual(r, L)), all = f(S);
-  return sg.actual == null || sg.actual === '' ? { exact: 1 } : { exact: 1, actual: Math.max(0, Number(sg.actual) + f(S.slice(0, -1)) - all), all, seen: { a: Number(sg.actual), s: surgerySessionMarks(S) } } } catch (e) { console.error('amount without the last session', e); return { exact: 1 } } }
+/* the surgery amount without the last session, as the page prices it (the recorded amount moves by the difference of the two prices) and the prosthesis share in it (prs),
+   the sessions it was worked out from (seen), and the amount and share of all of them (all, prsAll): when an earlier session was corrected the discounts of the sessions left
+   are known only to the page; the server takes them when «all» is the recorded amount (amountOfSessionsLeft) */
+function amountWithoutLastSession(id, j) { try { const r = fromDoc(id, j.data || {}), sg = j.surg || {}, S = sg.sessions || [], f = L => { const a0 = surgActual(r, L), prs = surgeryProsthesisShare(r, surgActual.pr); return { a: surgeryNetAfterCashDiscount(r, a0), prs } }, all = f(S), left = f(S.slice(0, -1));
+  return sg.actual == null || sg.actual === '' ? { exact: 1 } : { exact: 1, actual: Math.max(0, Number(sg.actual) + left.a - all.a), all: all.a, prs: left.prs, prsAll: all.prs, seen: { a: Number(sg.actual), s: surgerySessionMarks(S) } } } catch (e) { console.error('amount without the last session', e); return { exact: 1 } } }
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
 function addDeleteDuplicateSessionButton() { if (currentRole === 'manager' && currentPatientFile && currentPatientFile.j) { const sg = currentPatientFile.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
   if (S.length >= 2 && !sg.arc && a && !a.querySelector('[data-td1drop]')) { const f = a.querySelector('[data-m43bfix]') || a.querySelector('#pfClose'), h = `<button class="btn sm ghost danger" type="button" data-td1drop="${esc(currentPatientFile.id)}" data-n="${S.length}">حذف جلسه‌ی تکراری</button>`;
