@@ -6,6 +6,18 @@
 - A changed uncovery / healing count or re-implant tariff also sends the prosthesis share of the recorded sessions, so a share that was cut to the surgery amount grows with it again.
 - Payment option 3 (70% cash) has no typed cash amount: a file whose brand or plan was chosen later is not taken for 100% cash with the cash discount, and no such amount is stored any more.
 
+## Unreleased
+
+- Accounting settings: «ساعت کار موظف ماهانه» opens the number keypad with a decimal sign (176.5).
+- «طرح درمان آنلاین» of an appointment says what it means: the treatment plan was written without the patient present (appointment sheet and card).
+- Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
+- Reports: the notes of the receipts reports say that a cleared cheque counts on its clearing day.
+- Archive: the mark «مغایرت» shows at once, also after a search.
+- Laboratory: the warning about the amount after an order is edited is a message that waits to be read. Phone: the mark «مغایرت» has its own line under the name.
+- Reports: a short note under planned / used and the doctors' table says how paper files are counted.
+- The dialog after a correction that concerns the accounting is titled «حسابداری را بررسی کنید».
+- The accountant's invoice list marks the difference of a session corrected in a closed period; it is not edited or voided by hand.
+
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
 - Cash discount, down payment by percent and the agreed cash of option 3 are exact, to the toman, for plans agreed from now on: 5% of 51,500,000 is 2,575,000 (it was 3,000,000). One rounding for the whole page (`roundPlanAmount`), by the mark `pay.exact` in the plan's terms, set while the plan was never agreed.
