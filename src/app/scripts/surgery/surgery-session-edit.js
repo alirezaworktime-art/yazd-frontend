@@ -2,12 +2,13 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const surgerySessionCorrection={edit:null,busy:false};
-function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit;let actual=payload.actual,was;
+function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,amounts=rec=>{let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
-    try{const f=L=>{const a0=surgActual(surgeryDay.rec,L);return surgeryNetAfterCashDiscount(surgeryDay.rec,a0)},nw=f(surgeryDay.prev.concat([payload.session],E.after)),od=f(surgeryDay.prev.concat([E.old],E.after));
+    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([payload.session],E.after)),od=f(prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
-    let prs;try{surgActual(surgeryDay.rec,surgeryDay.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(surgeryDay.rec,surgActual.pr)}catch(e){}
-    const p=next('surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,cnt:1,hp:payload.hp,seen:E.seen,sendId:payload.sendId},opt);
+    let prs;try{surgActual(rec,prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
+    return {actual,was,prs,hp:planHealingPrice(rec.s)}};
+    const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,seen:E.seen,sendId:payload.sendId},opt,next,amounts);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return next(action,payload,opt)}
 

@@ -5150,8 +5150,8 @@ const getSurgeryDraftKey=id=>getSurgeryStorageKey('implantSurgDraft:',id);
 const listSurgeryDraftKeys=id=>['implantSurgDraft:','implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>getSurgeryStorageKey(p,id));
 function deleteSurgeryDraft(id,keys){if(!id)return;(keys||listSurgeryDraftKeys(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
 /* the recorded session n (ses) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
-function prepareSurgeryCorrectionDraft(id,n,ses){const today=toJalaliDate(new Date()).slash;if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
-  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */,hlt:Number(ses.hlr)&&parseNumber(ses.hl)===planImplantCount(restorePlanSections(ses.s||{}))?null:parseNumber(ses.hl),uct:ses.ucn==null||ses.ucn===''?null:parseNumber(ses.ucn)}))}catch(e){clearSurgeryCorrection();return false}
+function prepareSurgeryCorrectionDraft(id,n,ses){const today=toJalaliDate(new Date()).slash,units=planImplantCount(restorePlanSections(ses.s||{}));if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
+  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */,hlt:!units||(Number(ses.hlr)&&parseNumber(ses.hl)===units)?null/* automatic, also for a session recorded without implants */:parseNumber(ses.hl),uct:ses.ucn==null||ses.ucn===''?null:parseNumber(ses.ucn)}))}catch(e){clearSurgeryCorrection();return false}
   try{const [,oth,sut]=listSurgeryDraftKeys(id),put=(k,on,v)=>on?localStorage.setItem(k,JSON.stringify(Object.assign({d:today},v))):localStorage.removeItem(k);
     put(oth,Array.isArray(ses.oth)&&ses.oth.length,{oth:ses.oth});put(sut,ses.sut,{sut:ses.sut})}catch(e){}
   keepSessionExtras(id,ses);return true}
@@ -15053,6 +15053,12 @@ async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
     p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
+/* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
+   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.
+   Sessions corrected by others meanwhile are refused through seen, which stays as it was */
+async function recordCorrectedSession(action,p,opt,send,amounts){
+  try{return await send(action,Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
+  const j=await send('get',{id:p.id},opt);return send(action,Object.assign({},p,amounts(fromDoc(p.id,j.data||{}))),opt)}
 async function keepSurgerySessionWhenOffline(action,payload,opt,next){
   if(action!=='surgSave'||!payload||!payload.id)return next(action,payload,opt);
   if(offlineSurgerySessions.some(o=>o.id===payload.id))throw new Error('یک جلسه‌ی این بیمار روی همین دستگاه منتظر ارسال است؛ اول باید همان ثبت شود.');
@@ -15370,7 +15376,8 @@ function addTreatmentPlanStep(){if(currentPatientFile&&currentPatientFile.j&&(cu
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 
 const sameDaySessions={edit:null,items:[],t:0,busy:false};
-function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSave'&&sameDaySessions.edit&&payload&&payload.id===sameDaySessions.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:sameDaySessions.edit.n,seen:sameDaySessions.edit.seen})}const p=next(action,payload,opt);if(action==='surgSave'||action==='surgEdit')p.then(()=>{sameDaySessions.t=0},()=>{});return p}
+function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSave'&&sameDaySessions.edit&&payload&&payload.id===sameDaySessions.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:sameDaySessions.edit.n,seen:sameDaySessions.edit.seen})}
+  const prev=action==='surgEdit'&&surgeryDay?surgeryDay.prev:[],p=action==='surgEdit'?recordCorrectedSession(action,payload,opt,next,rec=>surgerySaveAmounts(rec,prev.concat([payload.session]))):next(action,payload,opt);if(action==='surgSave'||action==='surgEdit')p.then(()=>{sameDaySessions.t=0},()=>{});return p}
 
 function box_surgeryDaySessionList(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function renderSameDaySessions(){const b=box_surgeryDaySessionList();if(!b)return;const on=currentRole==='surgery'&&sameDaySessions.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
@@ -15437,12 +15444,13 @@ function splitSpecialBrandPriceLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArra
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const surgerySessionCorrection={edit:null,busy:false};
-function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit;let actual=payload.actual,was;
+function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,amounts=rec=>{let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
-    try{const f=L=>{const a0=surgActual(surgeryDay.rec,L);return surgeryNetAfterCashDiscount(surgeryDay.rec,a0)},nw=f(surgeryDay.prev.concat([payload.session],E.after)),od=f(surgeryDay.prev.concat([E.old],E.after));
+    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([payload.session],E.after)),od=f(prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
-    let prs;try{surgActual(surgeryDay.rec,surgeryDay.prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(surgeryDay.rec,surgActual.pr)}catch(e){}
-    const p=next('surgFix',{id:payload.id,n:E.n,session:payload.session,actual,was,prs,cnt:1,hp:payload.hp,seen:E.seen,sendId:payload.sendId},opt);
+    let prs;try{surgActual(rec,prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
+    return {actual,was,prs,hp:planHealingPrice(rec.s)}};
+    const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,seen:E.seen,sendId:payload.sendId},opt,next,amounts);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return next(action,payload,opt)}
 

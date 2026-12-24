@@ -2,7 +2,8 @@
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 
 const sameDaySessions={edit:null,items:[],t:0,busy:false};
-function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSave'&&sameDaySessions.edit&&payload&&payload.id===sameDaySessions.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:sameDaySessions.edit.n,seen:sameDaySessions.edit.seen})}const p=next(action,payload,opt);if(action==='surgSave'||action==='surgEdit')p.then(()=>{sameDaySessions.t=0},()=>{});return p}
+function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSave'&&sameDaySessions.edit&&payload&&payload.id===sameDaySessions.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:sameDaySessions.edit.n,seen:sameDaySessions.edit.seen})}
+  const prev=action==='surgEdit'&&surgeryDay?surgeryDay.prev:[],p=action==='surgEdit'?recordCorrectedSession(action,payload,opt,next,rec=>surgerySaveAmounts(rec,prev.concat([payload.session]))):next(action,payload,opt);if(action==='surgSave'||action==='surgEdit')p.then(()=>{sameDaySessions.t=0},()=>{});return p}
 
 function box_surgeryDaySessionList(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function renderSameDaySessions(){const b=box_surgeryDaySessionList();if(!b)return;const on=currentRole==='surgery'&&sameDaySessions.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}

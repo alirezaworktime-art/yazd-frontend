@@ -25,6 +25,12 @@ async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
     p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
+/* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
+   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.
+   Sessions corrected by others meanwhile are refused through seen, which stays as it was */
+async function recordCorrectedSession(action,p,opt,send,amounts){
+  try{return await send(action,Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
+  const j=await send('get',{id:p.id},opt);return send(action,Object.assign({},p,amounts(fromDoc(p.id,j.data||{}))),opt)}
 async function keepSurgerySessionWhenOffline(action,payload,opt,next){
   if(action!=='surgSave'||!payload||!payload.id)return next(action,payload,opt);
   if(offlineSurgerySessions.some(o=>o.id===payload.id))throw new Error('یک جلسه‌ی این بیمار روی همین دستگاه منتظر ارسال است؛ اول باید همان ثبت شود.');

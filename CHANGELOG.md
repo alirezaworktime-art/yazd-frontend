@@ -5,7 +5,7 @@
 - Plan: healing is counted for every plan with implants, by the number of implant units, and is part of the plan's total. It is a cost, or a deposit that is given back (the default for implants-only plans and plans with overdenture bases). Agreed plans keep their amounts.
 - Surgery day: a card with the number of uncoveries and healings; the automatic number can be replaced by a typed one. Uncovery visits and the doctor's share follow the bases really uncovered.
 - Patient file: reception, the surgery assistant and the manager can change both numbers of a recorded session; cost, invoice and balance follow.
-- One healing price per file, fixed with its first surgery session; returns, corrections and invoices use it.
+- One healing price per file, fixed with its first surgery session; returns, corrections and invoices use it. The first healings may also come with a correction: the settings tariff is charged.
 - Re-implant: healing, uncovery and crown of the re-implanted teeth are counted the same way on the page and in the invoice; sessions recorded before keep their amounts.
 - A surgery session that waited on the device is counted again when an earlier session changed meanwhile.
 - Removing the last session after an earlier one was corrected sends the amount of the sessions left, so the cash discount is rounded once over it.
