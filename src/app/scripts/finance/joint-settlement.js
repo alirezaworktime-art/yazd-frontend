@@ -11,7 +11,7 @@ let jointPaymentSearchTimer = 0;
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !jointPayment) return;
   if (t.id === 'rjQ') { clearTimeout(jointPaymentSearchTimer); jointPaymentSearchTimer = setTimeout(() => findJointPaymentFile(t.value), 250); return }
   const d = t.dataset || {};
-  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = parseAmountText(t.value); splitJointPaymentShares(); updateJointPaymentShares() } return }
+  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = isInvalidAmountInput(t) ? 0 : parseAmountText(t.value); /* "1.5" is no amount: never its digits, also after the rows are drawn again */ splitJointPaymentShares(); updateJointPaymentShares() } return }
   if (d.rjdue !== undefined) { const r = jointPayment.rows[+d.rjdue]; if (r) r.due = t.value; return }
   if (d.rjno !== undefined) { const r = jointPayment.rows[+d.rjno]; if (r) r.no = t.value; return }
   if (t.id === 'rjPeO') jointPayment.peo = t.value });

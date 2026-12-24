@@ -12354,8 +12354,9 @@ async function confirmProsthesisStepResult(action,payload,opt,next){
   try{return await next(action,payload,opt)}catch(e){const m=/^F7NOLAB\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
     if(!(await confirmDeliveryWithoutLabOrder(m[1])))throw new Error('تحویل ثبت نشد.');return await next(action,Object.assign({},payload||{},{noLabAck:1}),opt)}}
 /* ---------- money boxes: digits only ---------- */
-/* money inputs take digits only (Persian digits and thousand separators are fine) */
-const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cash,#p_cash,#p_chq1,#p_cs,#p_cp,#p_disc,#ic_total,#ic_pre,#a6Rem,#ae_amt,#cp_amt,#uxAskSh input[data-ak][inputmode="numeric"]';
+/* money inputs take digits only (Persian digits and thousand separators are fine); the list has every box whose text is read as an amount by its digits:
+   the joint payment rows, the correction of a payment, the credit transfer, the re-implant tariff and the cheque amounts of «تعیین تکلیف مالی» too */
+const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cash,#p_cash,#p_chq1,#p_cs,#p_cp,#p_disc,#ic_total,#ic_pre,#a6Rem,#ae_amt,#cp_amt,#uxAskSh input[data-ak][inputmode="numeric"],#pcx_amount,#pmvAmt,[data-rjam],[data-rcmrp],[data-m12a]';
 const INVALID_AMOUNT_MESSAGE='فقط رقم بنویسید — بدون اعشار، منفی یا حرف (جداکننده‌ی هزارگان مجاز است).';
 const isInvalidAmountText=v=>{const s=toEnglishDigits(String(v==null?'':v)).replace(/[\s,٬،'’‌٬]/g,'');return s!==''&&!/^\d+$/.test(s)};
 const isInvalidAmountInput=i=>isInvalidAmountText(i.value)||i.dataset.fx7bad==='1';/* a formatter may already have taken the minus / dot out: the mark stays until the field is edited */
@@ -14198,9 +14199,9 @@ const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!s
 function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d } = calcChequeEditorTotals(); el.className = 'm12sum' + (d ? ' warn' : '');
   el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان` + (!d && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset) return;
-  if (t.dataset.m12a !== undefined) { const x = st.L[+t.dataset.m12a]; if (x) { x.amount = parseNumber(t.value); renderChequeAmountsSum() } }
+  if (t.dataset.m12a !== undefined) { const x = st.L[+t.dataset.m12a]; if (x) { x.amount = isInvalidAmountInput(t) ? 0 : parseNumber(t.value); /* "1.5" is no amount: never its digits, also after the rows are drawn again */ renderChequeAmountsSum() } }
   else if (t.dataset.m12d !== undefined) { const x = st.L[+t.dataset.m12d]; if (x) { x.dt = t.value; x.man = !!String(t.value).trim() } } }, true);
-document.addEventListener('focusout', e => { const t = e.target; if (t && t.dataset && t.dataset.m12a !== undefined && paymentSheet) { try { t.value = formatNumber(parseNumber(t.value)) } catch (x) { } } }, true);
+document.addEventListener('focusout', e => { const t = e.target; if (t && t.dataset && t.dataset.m12a !== undefined && paymentSheet && !isInvalidAmountInput(t)) { try { t.value = formatNumber(parseNumber(t.value)) } catch (x) { } } }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m12x],[data-m12add]'); if (!t || !paymentSheet) return; const st = getChequeEditorState(); if (!st || !st.L) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m12x !== undefined) { const i = +t.dataset.m12x; st.L.splice(i, 1); if (paymentSheet.nos) { const n = {}; Object.keys(paymentSheet.nos).forEach(k => { const j = +k; if (j < i) n[j] = paymentSheet.nos[k]; else if (j > i) n[j - 1] = paymentSheet.nos[k] }); paymentSheet.nos = n } }
   else { const p = t.dataset.m12add, last = [...st.L].reverse().find(x => x.part === p) || st.L[st.L.length - 1]; st.L.push({ o: last ? last.o : { part: p }, part: p, amount: last ? last.amount : 0, dt: '', man: false }) }
@@ -16752,7 +16753,7 @@ function buildReimplantListHtml(j) { const L = listReimplantedTeeth(j); if (!L.l
       <label class="f">مبلغ (تومان)<input class="price" inputmode="numeric" data-rcmrp value="${x.rp ? fmtInput(String(x.rp)) : '0'}"${ed && x.rp ? '' : ' disabled'}></label>
       ${ed ? '<button type="button" class="btn sm" data-rcmrs>ثبت مبلغ</button>' : '<small class="note">فقط همان روز جراحی؛ بعد از آن با مدیر.</small>'}</div>` }).join('')}<div class="msg" id="rcmRMsg"></div></div>` }
 __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const row = t.closest('[data-rcmr]'); if (!row) return;
-  if (t.dataset.rcmrf !== undefined) { e.preventDefault(); row.querySelectorAll('[data-rcmrf]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = row.querySelector('[data-rcmrp]'); if (i) { i.disabled = t.dataset.rcmrf === '0'; if (i.disabled) i.value = '0'; else { if (!parseAmountText(i.value)) i.value = ''; i.focus() } } return }
+  if (t.dataset.rcmrf !== undefined) { e.preventDefault(); row.querySelectorAll('[data-rcmrf]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const i = row.querySelector('[data-rcmrp]'); if (i) { markInvalidAmountInput(i, false); i.disabled = t.dataset.rcmrf === '0'; if (i.disabled) i.value = '0'; else { if (!parseAmountText(i.value)) i.value = ''; i.focus() } } return }
   if (t.dataset.rcmrs !== undefined) { e.preventDefault(); const [n, k] = row.dataset.rcmr.split('|'), m = $('rcmRMsg'), free = row.querySelector('[data-rcmrf="0"]').getAttribute('aria-pressed') === 'true', rp = free ? 0 : parseAmountText(row.querySelector('[data-rcmrp]').value);
     if (!free && !rp) { m.className = 'msg err'; m.textContent = 'مبلغ را بنویسید یا «رایگان» را بزنید.'; return }
     const id = patientBalanceState.id, delta = calcReimplantTariffDelta(Number(n), k, rp); if (delta === null) { m.className = 'msg err'; m.textContent = 'هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را دوباره باز کنید.'; return }
@@ -16774,7 +16775,7 @@ let jointPaymentSearchTimer = 0;
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !jointPayment) return;
   if (t.id === 'rjQ') { clearTimeout(jointPaymentSearchTimer); jointPaymentSearchTimer = setTimeout(() => findJointPaymentFile(t.value), 250); return }
   const d = t.dataset || {};
-  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = parseAmountText(t.value); splitJointPaymentShares(); updateJointPaymentShares() } return }
+  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = isInvalidAmountInput(t) ? 0 : parseAmountText(t.value); /* "1.5" is no amount: never its digits, also after the rows are drawn again */ splitJointPaymentShares(); updateJointPaymentShares() } return }
   if (d.rjdue !== undefined) { const r = jointPayment.rows[+d.rjdue]; if (r) r.due = t.value; return }
   if (d.rjno !== undefined) { const r = jointPayment.rows[+d.rjno]; if (r) r.no = t.value; return }
   if (t.id === 'rjPeO') jointPayment.peo = t.value });
@@ -16877,7 +16878,7 @@ let paymentCorrection = null;
 function openPaymentCorrection(pid) { const p = ((currentPatientFile && currentPatientFile.j && currentPatientFile.j.pays) || []).find(x => x.id === pid); if (!p) return;
   paymentCorrection = { pid, plan: currentPatientFile.id, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p };
   ensurePos().then(() => renderPaymentCorrectionSheet()).catch(() => renderPaymentCorrectionSheet()) }
-function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = e.value }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
+function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = k === 'amount' && isInvalidAmountInput(e) ? '' : e.value /* "1.5" is no amount: the box comes back empty, never as its digits */ }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
 function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was;
   const s = createSheet('pcxSheet', `<h3>اصلاح پرداخت</h3><p class="note">پرداخت فعلی: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
     <div class="seg" role="group" aria-label="نوع پرداخت">${Object.keys(CORRECTION_KIND_LABELS).map(k => `<button type="button" data-pcxk="${k}" aria-pressed="${X.kind === k}">${CORRECTION_KIND_LABELS[k]}</button>`).join('')}</div>
