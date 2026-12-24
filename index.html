@@ -8680,7 +8680,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(D.p2op&&currentPatientFile){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2op,D.teeth?{teeth:D.teeth.split(',')}:{},t);return}
   if(D.p2f!==undefined&&currentPatientFile){prosthesisActionState.f=prosthesisActionState.f===D.p2f?'':D.p2f;if(prosthesisActionState.f!=='impr'){prosthesisActionState.meth=prosthesisActionState.shade=prosthesisActionState.abut=prosthesisActionState.ret='';prosthesisActionState.oth=false}renderFile();return}
   if(D.p2tooth){const k=D.p2tooth;prosthesisActionState.teeth=prosthesisActionState.teeth.includes(k)?prosthesisActionState.teeth.filter(x=>x!==k):prosthesisActionState.teeth.concat(k);t.setAttribute('aria-pressed',prosthesisActionState.teeth.includes(k));return}
-  if(D.p2rk){prosthesisActionState.kind=D.p2rk;document.querySelectorAll('[data-p2rk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2rk===prosthesisActionState.kind));return}
+  if(D.p2rk){prosthesisActionState.kind=D.p2rk;document.querySelectorAll('[data-p2rk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2rk===prosthesisActionState.kind));clearFormError();return}
   const pick=(k,v)=>{const sh=$('p2_shade');if(sh)prosthesisActionState.shade=sh.value;prosthesisActionState[k]=prosthesisActionState[k]===v?'':v};
   if(D.p2m){pick('meth',D.p2m);renderFile();return}
   if(D.p2ab){pick('abut',D.p2ab);renderFile();return}
@@ -8695,7 +8695,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     if(f==='impr'){const sh=$('p2_shade');if(sh)prosthesisActionState.shade=sh.value.trim();if(!prosthesisActionState.meth&&!prosthesisActionState.shade&&!prosthesisActionState.abut&&!prosthesisActionState.ret)return err('روش قالب‌گیری، رنگ یا نوع اباتمنت را مشخص کنید.');runProsthesisAction('impr',{meth:prosthesisActionState.meth,shade:prosthesisActionState.shade,abut:prosthesisActionState.abut,ret:prosthesisActionState.ret},t);return}}
   if(D.p2book&&currentPatientFile){const j=currentPatientFile.j||{},hh=((j.data||{}).h)||{};openAppt({plan:currentPatientFile.id,name:hh.name||'',phone:hh.phone||'',kind:D.p2book,note:D.p2note||'',lock:1});return}
   if(D.p2call){if(D.p2call==='stop'&&!D.armed){D.armed='1';const o=t.textContent;t.textContent='ادامه نمی‌دهد؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}runProsthesisAction(D.p2call,{id:D.pid2},t);return}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='p2_until'){const iso=parseJalaliDate(e.target.value),h=$('p2_untilH');if(h)h.textContent=iso?buildDayHint(iso):''}});
+/* an answered error does not stay under the form */
+function clearFormError(){const m=$('p2Msg');if(m&&m.classList.contains('err')){m.className='msg';m.textContent=''}}
+document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('.p2form'))clearFormError();if(e.target&&e.target.id==='p2_until'){const iso=parseJalaliDate(e.target.value),h=$('p2_untilH');if(h)h.textContent=iso?buildDayHint(iso):''}});
 /* ---------- prosthesis workflow (work types, تأیید/اصلاح on test steps, remakes, implant failure, pause, repair after delivery) ---------- */
 const PROSTHESIS_WORKFLOW={PATH:{fix:['heal','impr','lab','tryin','rabt','frame','deliv','done'],tmp1:['tmpd','heal','impr','lab','tryin','rabt','frame','deliv','done'],aox:['tmpx','heal','impr','jig','lab','frame','tryin','deliv','done'],ovd:['heal','impr','lab','bite','lab','tryin','deliv','done']},
   TEST:['rabt','frame','jig','bite','tryin'],OPT:{fix:['rabt','frame'],tmp1:['rabt','frame'],aox:[],ovd:[]},
