@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.0 — 2026-12-25 — cards, surgery day, settlement
+
+- A «بیشتر» menu with one entry is shown as that entry.
+- Cost before the discount, cash discount and payable have the same names and the same rows for the consultant, in «تعیین تکلیف مالی» and in the patient file; after the surgery they follow the work done. The invoice forms show the cash discount as a part of the clinic discount, not as a second one.
+- «تعیین تکلیف مالی»: before the surgery day's end the amount due is proposed as today's cash; after the surgery it opens on the surgery part with the work done, the part of each cheque can be chosen, and there is no false mismatch. Readable in the dark theme.
+- The rest of the surgery part of a 70% cash plan has a button on the first uncovering or impression visit.
+- Surgery day: uncovery and healing in two separate boxes; «موارد خاص» is no longer on this form and stays in the plan, and a tooth planned with such an implant opens with it.
+- Patient file: the uncovery and healing counts stand with the works of their surgery session, for every role.
+
 ## 2.4.0 — 2026-12-25 — closed periods, corrections, reports
 
 - The message after a correction, a removal, a stop or the cash discount on the surgery part is titled «حسابداری را بررسی کنید», because the server may now have posted the difference today; the change of a re-implant tariff shows it too.
