@@ -8,6 +8,8 @@ const normalizeDecimalText=s=>toEnglishDigits(s).trim().replace(/[٫٬،,\/]/g,'
 const percentText=s=>normalizeDecimalText(s).replace(/[^\d.]/g,'');
 const fmtInput=v=>{const n=parseNumber(v);return n?n.toLocaleString('en-US'):''};
 const toPersianDigits=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+/* a percent written beside the amount counted with it keeps its decimal part: 62.5 is «۶۲.۵» (formatNumber would write ۶۳) */
+const formatPlainPercent=v=>toPersianDigits(String(Number(v)||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const formatToman=n=>formatNumber(n)+' تومان';
