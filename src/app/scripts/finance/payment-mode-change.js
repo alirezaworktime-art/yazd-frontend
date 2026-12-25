@@ -5,7 +5,7 @@
    (3) plan form: «ارجاع به پزشک دیگر» with the name of the doctor typed (h.rdoc, h.rdocN) in the card of the general-dentist visit; banner in the form and in the patient file;
        reception gets the same kind of task as for the general-dentist visit (server). ---------- */
 const CASH_DISCOUNT_PAY_FIELDS = ['cs', 'cp', 'cash', 'n1', 'n3', 'disc', 'opt', 'mode'];
-const buildFullCashPayment = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(parseNumber(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
+const buildFullCashPayment = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(parseNumber(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; if (Number(p.exact) !== 1) p.discExact = 1; /* a discount given now is exact, in an earlier plan too */ return p };
 const copyPlanWithPayment = (r, pay) => Object.assign({}, r, { pay });
 const calcPlanPartTotals = r => { const T = calcPlanTotals(getPlanView(r, 1)), b = getEffectiveBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
 /* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then «نقد جراحی با تخفیف»). The same rule as the server:

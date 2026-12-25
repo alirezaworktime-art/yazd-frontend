@@ -21,6 +21,7 @@ function otherBrandsCashLine(r){const t=`برای سایر برندها هم پ�
   try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatPlainPercent(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
+  {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
   const T=calcPlanTotals(r);if(T.sgd)L.push(`گاید جراحی: ${SURGICAL_GUIDE_JAW_LABELS[T.sgd.j]} — ${formatNumber(T.sgd.n)} × ${formatNumber(T.sgd.a)} = ${formatNumber(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
   if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}

@@ -11,6 +11,7 @@ function getTaskCloseSheet() { let s = $('m18Sheet'); if (s) return s; s = docum
   s.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !closingTask) return; const tk = closingTask, m = $('m18Msg');
     if (t.id === 'm18Close') { s.hidden = true; return }
     if (t.id === 'm18Book') { s.hidden = true; const b = [...document.querySelectorAll('button[data-tbook]')].find(x => x.dataset.tbook === tk.id); if (b) b.click(); return }
+    if (t.id === 'm18Did' && tk.kind === 'uncover' && tk.plan) { s.hidden = true; openVisitDoctorPicker('', tk.name, tk.id); openImplantFailureBox(tk.plan, 'uncover'); return } /* the tooth chart of the closed healings */
     const by = ($('rc_asst') || {}).value || ROLE_LBL[currentRole] || '', body = t.dataset.m18d ? { id: tk.id, how: 'later', days: +t.dataset.m18d, by } : t.id === 'm18No' ? { id: tk.id, how: 'no', why: $('m18Why').value.trim(), by } : t.id === 'm18Did' ? { id: tk.id, how: 'did', by } : null; if (!body) return;
     if (body.how === 'no' && body.why.length < 3) { m.className = 'msg err'; m.textContent = 'دلیل را بنویسید.'; $('m18Why').focus(); return }
     t.disabled = true; try { const j = await api('taskDone', body); const x = receptionTasks.find(v => v.id === tk.id); if (x) { if (j.later) x.due = j.later; else { x.done = 1; if (body.how === 'no') x.note = 'بیمار نمی‌آید: ' + body.why } }

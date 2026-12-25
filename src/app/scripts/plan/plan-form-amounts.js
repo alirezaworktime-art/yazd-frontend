@@ -14,6 +14,11 @@ function recalcPlanForm(){
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
   try{renderImplantOnlyHealingForm()}catch(e){}}
+/* the totals card under a cash discount: the cost before it, the discount and what is paid (D: surgeryCashDiscountParts, or null) */
+function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>{document.getElementById(id).closest('.rowline').hidden=!D});
+  document.getElementById('t_surgLbl').textContent=D?SURGERY_COST_LABEL:'پارت جراحی';document.getElementById('t_allLbl').textContent=D?'کل هزینه پیش از تخفیف':'جمع کل';if(!D)return;
+  document.getElementById('t_discLbl').textContent=cashDiscountLabel(D.pct);document.getElementById('t_disc').textContent='− '+formatNumber(D.disc);document.getElementById('t_surgnetLbl').textContent=SURGERY_PAYABLE_LABEL;document.getElementById('t_surgnet').textContent=formatNumber(D.net);
+  document.getElementById('t_netLbl').textContent=PLAN_PAYABLE_LABEL;document.getElementById('t_net').textContent=formatNumber(all)}
 function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay},noPros=!!pv.s._io;/* «فقط پایه ایمپلنت»: the plan has no prosthesis part, so no prosthesis line under All on X and overdenture */
   PLAN_SECTIONS.forEach(x=>{const el=document.getElementById('calc_'+x.id);if(!el)return;const s=pv.s[x.id],q=getSectionQuantity(s,x);try{el.closest('.card').classList.toggle('used',!!isSectionUsed({s:pv.s,brand:'ko',pay:{}},x))}catch(e){}
     if(x.price==='unit'&&q)el.innerHTML=`${formatNumber(q)} ${x.kind==='quad'?'Q':'واحد'} × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(q*parseNumber(s.price))}</b>`;
@@ -39,8 +44,9 @@ function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getAc
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):formatNumber(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=formatNumber(T.pros);
     document.getElementById('t_all').textContent=REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros);
-    document.getElementById('barTotal').textContent=(REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros))+' تومان';
-    document.getElementById('barLbl').textContent=(currentPlanNumber>=2?'طرح '+formatNumber(currentPlanNumber)+' · ':'')+'جمع کل'+bn2;
+    const D=REF&&NB?null:surgeryCashDiscountParts(pv);showCashDiscountRows(D,D?D.net+T.pros:0);
+    document.getElementById('barTotal').textContent=(D?formatNumber(D.net+T.pros):REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros))+' تومان';
+    document.getElementById('barLbl').textContent=(currentPlanNumber>=2?'طرح '+formatNumber(currentPlanNumber)+' · ':'')+(D?PLAN_PAYABLE_LABEL:'جمع کل')+bn2;
     const pt=buildPaymentTermsText(pv);document.getElementById('paySurg').textContent=pt.surg;document.getElementById('payPros').textContent=pt.pros}
   try{cashNoteRender()}catch(e){}
   const p=planForm.pay;document.querySelectorAll('#payOpt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.opt===p.opt));$('p_cs').placeholder=formatNumber(p.opt==='1'?30:50);

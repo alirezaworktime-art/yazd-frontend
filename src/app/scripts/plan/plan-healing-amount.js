@@ -15,9 +15,12 @@ const planHealingMark = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlc;
    with overdenture bases). A plan without hlm keeps the rules above, amount for amount. */
 const planHealingMode = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlm; return v === 'c' || v === 'd' ? v : '' };
 /* sent with every plan total this page works out: the healing by units is in it (healUnits), a plan with the mark pay.exact is counted to the toman
-   (exact), and a tooth with two «موارد خاص» rows has one special price where the plan has the mark imp.ip.spone (spone); the server refuses such plans
-   from an older page */
-const PLAN_TOTAL_MARK = { healUnits: 1, exact: 1, spone: 1 };
+   (exact; 2 = this page also knows the exact cash discount of an earlier plan, pay.discExact), and a tooth with two «موارد خاص» rows has one special price
+   where the plan has the mark imp.ip.spone (spone); the server refuses such plans from an older page */
+const PLAN_TOTAL_MARK = { healUnits: 1, exact: 2, spone: 1 };
+/* sent with an amount worked out from the plan r this page holds: 2 = its cash discount is to the toman, 1 = it was rounded, as the file still said when it was read.
+   A file that became exact meanwhile is refused, or counted again (surgery/surgery-offline-session-queue.js) */
+const countedExact = r => Number(((r && r.pay) || {}).exact) === 1 || Number(((r && r.pay) || {}).discExact) === 1 ? 2 : 1;
 const planHealingByCount = S => !!planHealingMode(S) && planHealingMark(S) === '1';
 function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if (!S || !S.imp || !(mode ? planImplantCount(S) : S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
