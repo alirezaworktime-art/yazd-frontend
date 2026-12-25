@@ -20,5 +20,6 @@ document.addEventListener('change',e=>{if(surgeryDay&&e.target.dataset&&e.target
   if(surgeryDay&&e.target.dataset&&e.target.dataset.sgasst){const id=e.target.dataset.sgasst;if(!e.target.value||e.target.value===surgeryDay.asst||(!surgeryDay.arc&&e.target.value===getSurgerySheetSurgeon()))delete surgeryDay.sa[id];/* the card's «پزشک انجام‌دهنده»; the surgeon = no mark */else surgeryDay.sa[id]=e.target.value;try{if(!surgeryDay.arc)rerenderPlanSection(id)}catch(x){}return}
   if(surgeryDay&&e.target.id==='sg_unc'){surgeryDay.uncT=true;$('sgUncM').hidden=!e.target.checked;return}});
 document.addEventListener('change',e=>{if(e.target.id==='imp_dS'&&e.target.value!=='__')setTimeout(updateImplantSizeFields,0);if(e.target.id==='in_dS'&&e.target.value!=='__')setTimeout(syncNewStockForm,0)});
+document.addEventListener('input',e=>{if(e.target.id==='imp_b')showPlannedSpecialNote()});
 document.addEventListener('change',e=>{if(['imp_dS','imp_lS'].includes(e.target.id))showImplantStock();if(e.target.id==='imp_cat'){updateImplantSizeFields();return}
   if(['imp_dS','imp_lS','imp_hS'].includes(e.target.id)){const I=$(e.target.id.replace('S','').replace('imp_h','imp_hs'));if(e.target.value==='__'){I.hidden=false;I.value='';I.focus()}else{I.hidden=true;I.value=e.target.value}}});

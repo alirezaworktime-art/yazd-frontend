@@ -1,0 +1,12 @@
+/* the healings closed on the uncovery day: the tooth chart of the visit's sheet and of the patient file */
+#clhPick .chart{margin:8px 0}
+#clhPick .t.base:not(:disabled){border:2px solid var(--accent)}
+#clhPick .t.base:disabled{opacity:.6;text-decoration:line-through}
+.clhn{margin:6px 0;font-weight:700}
+.clhl{list-style:none;margin:0 0 8px;padding:0;font-size:.86rem;color:var(--muted)}
+.clhl li{margin:2px 0}
+.clhcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.clhcard ul{list-style:none;margin:6px 0;padding:0}
+.clhcard li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
+.clhcard .btn{min-height:40px;flex:none}
+#p5Fail .grp+.grp{margin-top:12px}

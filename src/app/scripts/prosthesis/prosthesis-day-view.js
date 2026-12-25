@@ -15,7 +15,7 @@ function renderPday(){const P={};prosthesisDayState.pros.forEach(x=>P[x.id]=x);d
   $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>buildProsthesisDayCardHtml(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):'<div class="empty">بیماری نیست.</div>';
   try{renderProsthesisReferralQueue()}catch(e){}
   try{renderDoctorMissingLabOrders()}catch(e){}
-  try{renderProsthesisHoldList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}}
+  try{renderProsthesisHoldList();renderStoppedDecisionList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}}
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pdd]');if(!t)return;prosthesisDayState.day=t.dataset.pdd;loadPday()});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pdQ')renderPday()});
