@@ -19,7 +19,7 @@ function storedSelections(d){const S=blankSections();PLAN_SECTIONS.forEach(x=>{l
   if(x.cnt)['U','L'].forEach(j=>{if(parseNumber(t.jc[j])){if(x.cnt==='jaws'&&!v.lock)t.jc[j]=String(Math.min(x.jmax,parseNumber(t.jc[j])+teethSel(t,j)));clrJ(j)}});
   if(x.excl)Object.keys(x.excl).forEach(k=>{if(t.isel[k]&&t.isel[x.excl[k]]&&k[0]==='c')t.isel[k]=false})});return S}
 /* a stored plan keeps the pricing rules it was made with: without its mark it stays on the old price */
-function keepSpecialBrandPricingMark(S,d){try{S.imp.ip.m43=(d&&d.imp&&d.imp.ip&&d.imp.ip.m43)?'1':''}catch(e){}}
+function keepSpecialBrandPricingMark(S,d){try{const ip=(d&&d.imp&&d.imp.ip)||{};S.imp.ip.m43=ip.m43?'1':'';S.imp.ip.spone=ip.spone?'1':''}catch(e){}}
 function keepOldTemporaryProsthesisPrice(S,d){try{const v=d&&d.tmp;if(v&&typeof v==='object'&&!(v.ip&&v.ip.m43d)){S.tmp.ip.m43d='';S.tmp.ip.es='';S.tmp.ip.dn=''}}catch(e){}}
 function restoreSpecialImplantTariffs(S,d){try{const ip=(d&&d.imp&&d.imp.ip)||{};['z','n','t'].forEach(k=>{if(ip['sp'+k]!==undefined&&ip['sp'+k]!=='')S.imp.ip['sp'+k]=fmtInput(ip['sp'+k])})}catch(e){}}
 function restoreGbrTotals(S,d){try{const g=d&&d.gbr&&getGbrTotals(d.gbr);if(g&&S.gbr)S.gbr.gt=copyGbrTotals(g)}catch(e){}}

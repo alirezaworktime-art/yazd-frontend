@@ -8,16 +8,22 @@ const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';try{const C=s
 const getSpecialImplantGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 /* one special price per tooth, for both rules (price group here, kind in special-implant-types.js): the first row of a selected tooth whose price is known
    counts and a later row of that tooth is not priced. A zygoma / nasal / pterygoid row is known by its own tariff, any other row by the tariff of its
-   price group. Rows: {ty, p} or {g, p} */
+   price group. Rows: {ty, p} or {g, p}.
+   Which plans follow it: the mark imp.ip.spone, put on with imp.ip.m43 while the plan is not finally approved. A plan approved without it keeps the count it
+   was approved with: each rule with its own list of teeth already counted, so two rows on one tooth can both be priced */
+const hasOneSpecialPricePerTooth=s=>!!(s&&s.ip&&s.ip.spone);
 function listPricedSpecialRows(s){const L=[],seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;
   const ty=detectSpecialImplantType(r.b);if(ty==='z'||ty==='n'||ty==='t'){const p=parseNumber(s.ip['sp'+ty]);if(p){seen[r.k]=1;L.push({ty,p});return}}
   const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;L.push({g,p:parseNumber(s.bp[g])})});return L}
 /* {n, by:{group:count}, sum} for the special rows that change the price */
-function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;listPricedSpecialRows(s).forEach(r=>{if(!r.g)return;o.n++;o.by[r.g]=(o.by[r.g]||0)+1;o.sum+=r.p})}catch(e){}return o}
+function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const add=(g,p)=>{o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=p};
+  if(hasOneSpecialPricePerTooth(s)){listPricedSpecialRows(s).forEach(r=>{if(r.g)add(r.g,r.p)});return o}
+  const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;add(g,parseNumber(s.bp[g]))})}catch(e){}return o}
 /* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with
-   (the mark travels with the plan in imp.ip.m43) */
-function markSpecialBrandPricing(S){try{S.imp.ip.m43='1'}catch(e){}}
-function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}}
+   (the marks travel with the plan in imp.ip: m43, and spone for one special price per tooth) */
+function markSpecialBrandPricing(S){try{S.imp.ip.m43='1';S.imp.ip.spone='1'}catch(e){}}
+function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)markSpecialBrandPricing(r.s);if(r.s2&&r.s2.imp&&r.s2.imp.ip)markSpecialBrandPricing(r.s2);
+  (r.sx||[]).forEach(S=>{if(S&&S.imp&&S.imp.ip&&S.imp.ip.m43)S.imp.ip.spone='1'})/* a third plan and after: one price per tooth where special rows are priced at all */}}catch(e){}}
 
 const listSpecialImplantPriceParts=(s,M)=>Object.keys(M.by).map(g=>`${getSpecialImplantGroupName(g)} ${formatNumber(M.by[g])} × ${formatNumber(parseNumber(s.bp[g]))}`);
 function applySpecialBrandTotals(r,x,o){try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=brandGroupImplantMix(s);
