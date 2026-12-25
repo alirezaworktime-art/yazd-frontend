@@ -29,5 +29,5 @@ const isPlannedSpecialKind = (p, b, sys) => { const nm = [b, sys].filter(Boolean
 function plannedSpecialNote(p, b, sys, typed) { const size = [p.d ? 'Ø' + p.d : '', p.l ? 'L' + p.l : ''].filter(Boolean).join(' × '), plan = 'در طرح: ' + p.name + (size ? ' · \u2066' + size + '\u2069' : '');
   if (isPlannedSpecialKind(p, b, sys)) return plan; if (typed && p.ty) return plan + `. برای حساب شدن با تعرفه‌ی ${p.name}، کلمه‌ی «${p.name}» را در برند بنویسید.`;
   return b ? `در طرح «${p.name}» بود؛ هزینه با برند انتخاب‌شده حساب می‌شود.` : plan + '؛ برند آن را انتخاب کنید.' }
-/* the plan's own special marking of a tooth (imp.sp rows): z / n / t / rt / sw or '' */
-function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }
+/* the plan's own special marking of a tooth (imp.sp rows; a row without a kind marks nothing, as in the plan's price): z / n / t / rt / sw or '' */
+function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k && x.b); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }
