@@ -1066,7 +1066,6 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 .p5split .chips{display:flex;flex-wrap:wrap;gap:6px}.p5split .chip.p5b{border-color:var(--accent,#2a6);background:color-mix(in srgb,var(--accent,#2a6) 12%,transparent)}
 .p5all{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .p5fail{margin:8px 0}.p5fail .chips{display:flex;flex-wrap:wrap;gap:6px}.p5fail .chip[aria-pressed="true"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.p5fail .chip[data-p5un][aria-pressed="true"]{border-color:var(--accent,#2a6);background:color-mix(in srgb,var(--accent,#2a6) 12%,transparent)}
 .p5hint{border:1px dashed var(--bad);background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.p5hint ul{margin:0;padding-inline-start:18px}.p5hint li{margin:3px 0;line-height:1.7}
 
 /* hani work-order sheet */
@@ -2257,6 +2256,18 @@ body.m41dock{padding-bottom:84px}
 #cl15Heal .cl15k{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-height:36px;line-height:1.5}
 #cl15Heal .cl15k input{flex:none;width:18px;height:18px;min-height:0;margin:0}
 #cl15Heal .cl15c{white-space:nowrap}
+/* the healings closed on the uncovery day: the tooth chart of the visit's sheet and of the patient file */
+#clhPick .chart{margin:8px 0}
+#clhPick .t.base:not(:disabled){border:2px solid var(--accent)}
+#clhPick .t.base:disabled{opacity:.6;text-decoration:line-through}
+.clhn{margin:6px 0;font-weight:700}
+.clhl{list-style:none;margin:0 0 8px;padding:0;font-size:.86rem;color:var(--muted)}
+.clhl li{margin:2px 0}
+.clhcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.clhcard ul{list-style:none;margin:6px 0;padding:0}
+.clhcard li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
+.clhcard .btn{min-height:40px;flex:none}
+#p5Fail .grp+.grp{margin-top:12px}
 /* ---------- m47a: prosthesis session — the lab work order opens with a button ---------- */
 .m47hide{display:none!important}
 .m47go{margin:14px 0 4px;padding:12px;border:1.5px dashed var(--line,#c9d3df);border-radius:14px;text-align:center}
@@ -3615,6 +3626,10 @@ function buildJawCountHtml(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(su
   if(getJawBlockingTreatment(x.id,j))return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick" style="opacity:.35;cursor:not-allowed">—</span></div>`;
   if(teethSel(s,j))return `<div class="jcnt" title="شماره‌ی دندان انتخاب شده؛ تعداد کل خاموش است"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick off" style="opacity:.35;cursor:not-allowed">✕</span></div>`;
   const L=(x.cnt==='jaw'?'Full EXT':'تعداد کل')+' فک '+(j==='U'?'بالا':'پایین');return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small>${pickHTML(`data-jc="${x.id}" data-j="${j}" aria-label="${L}"`,x.jmax,s.jc[j],x.t+'، '+L)}</div>`}
+/* a tooth chart outside the plan sections (8 teeth a side; the left of the picture is the patient's right): attr = the data attribute of its buttons, on(k) = marked,
+   look(k) → {off: why the tooth is locked, cls, title} */
+function toothPickChartHTML(attr,on,look=()=>({})){const tb=(k,n)=>{const x=look(k),ti=x.off||x.title;return `<button type="button" class="t${x.cls?' '+x.cls:''}" data-${attr}="${k}" aria-pressed="${!!on(k)}"${x.off?' disabled':''}${ti?` title="${esc(ti)}"`:''}>${n}</button>`},half=(q,N)=>N.map(n=>tb(q+n,n)).join(''),R=[8,7,6,5,4,3,2,1],L=R.slice().reverse(),jaw=(j,l)=>`<div class="jaw"><span class="jlabel">${l}</span><div class="half">${half(j+'R',R)}</div><span class="mid"></span><div class="half">${half(j+'L',L)}</div></div>`;
+  return `<div class="chart"><div class="chart-in" style="--n:8">${jaw('U','بالا')}${jaw('L','پایین')}<div class="sides"><span>راست بیمار</span><span>چپ بیمار</span></div></div></div>`}
 /* on the surgery day GBR has no tooth chart: totals per doctor instead (paper files keep the chart) */
 function chartHTML(x){if(x&&x.id==='gbr'&&surgeryDay&&!surgeryDay.arc){try{return surgeryGbrTotalsHtml()}catch(e){console.error('td2 html',e)}}
   const hc=(x.cnt==='jaw'||x.cnt==='jaws')&&(!surgeryDay||(surgeryDay.arc&&x.id==='gbr'));let h=`<div class="chart"><div class="chart-in${hc?' hascnt':''}" style="--n:${x.n}">`;
@@ -5693,6 +5708,7 @@ function renderFile(){drawPatientFileContent();
   runFileStep(addDeleteDuplicateSessionButton,'td1 drop btn');
   runFileStep(renderHealingDepositCard,'td1 hl');
   runFileStep(showSessionCountsInTimeline,'session counts');
+  runFileStep(showClosedHealingsInFile,'closed healings');
   runFileStep(addEditPatientInfoButton,'td2 intake btn')}
 function runFileStep(step,tag){try{step()}catch(e){if(tag)console.error(tag,e)}}
 /* what the sheet shows: the lab's new-order form when it is open, else the prosthesis session, else the patient file (also when the session cannot be drawn) */
@@ -6766,7 +6782,7 @@ const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع ب�
   queue:'صف',fx5SurgCancel:'لغو جلسه‌ی جراحی',refundList:'استردادها',fx4Allow:'اجازه‌ی ادامه',fx4Refund:'استرداد',fx4RefundCancel:'لغو استرداد',posList:'کارتخوان‌ها',posSave:'ثبت کارتخوان',events:'تاریخچه',fileGet:'دیدن تصویر',
   userList:'کاربران',auditList:'سابقه‌ی تغییرات',prosList:'پروتزها',lab4Pats:'بیماران لابراتوار',lab4Find:'جست‌وجوی لابراتوار',lab5:'کار لابراتوار',labList:'سفارش‌های لابراتوار',labOrder:'سفارش لابراتوار',
   labRet:'برگشت کار لابراتوار',apptList:'نوبت‌ها',stats:'داشبورد',rxGet:'نسخه',winback:'بازگشت بیماران',attMe:'حضور',attReport:'گزارش حضور',perf:'عملکرد',cashDay:'صندوق روز',accReport:'گزارش حسابداری',
-  fa1eBack:'ثبت سهم پزشک پرونده‌های کاغذی',pwShared:'رمز مشترک کارتابل',surgEdit:'ویرایش جلسه‌ی جراحی',surgFix:'اصلاح جلسه‌ی جراحی',surgCounts:'تعداد آنکاوری و هیلینگ',m43Save:'تعرفه و سهم پزشکان',m43Apply:'اعمال تعرفه روی صورتحساب‌های امروز',
+  fa1eBack:'ثبت سهم پزشک پرونده‌های کاغذی',pwShared:'رمز مشترک کارتابل',surgEdit:'ویرایش جلسه‌ی جراحی',surgFix:'اصلاح جلسه‌ی جراحی',surgCounts:'تعداد آنکاوری و هیلینگ',uncFix:'اصلاح هیلینگ‌های بسته‌شده',m43Save:'تعرفه و سهم پزشکان',m43Apply:'اعمال تعرفه روی صورتحساب‌های امروز',
   surgDrop:'حذف جلسه‌ی تکراری جراحی (مدیر)',
   m1Rep:'گزارش مالی و پرونده‌ها',invCat:'تطبیق قلم انبار با فهرست جراحی',m14Save:'خدمات و پزشکان حسابداری',m14Cat:'خدمات و پزشکان حسابداری',arc6Meta:'پرونده‌ی جا مانده',
   m61:'ادامه‌ی درمان پروتز',hlReturn:'عودت هیلینگ',cl15ChqMark:'علامت چک ثبت‌نشده',depEdit:'اصلاح بیعانه',payEdit:'اصلاح پرداخت',creditMove:'انتقال بستانکاری',
@@ -7886,16 +7902,26 @@ function renderSurgeryTodayAppointments(){const el=$('qAppt');if(!el||currentRol
   el.innerHTML=blk('surg','نوبت‌های جراحی امروز',A.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)),true,'امروز نوبت جراحی ثبت نشده.')+blk('chk','ویزیت و کشیدن بخیه',A.filter(a=>CHECKUP_APPOINTMENT_KINDS.includes(a.kind)),false,'امروز بیماری برای چکاپ یا بخیه ارجاع نشده.')+blk('unc','انکاوری',A.filter(a=>a.kind==='uncover'),false,'امروز بیماری برای انکاوری ارجاع نشده.')}
 let visitDoctorPick=null;
 /* uncover / visit: the patient's radiographs and photos are above the message */
-function openVisitDoctorPicker(aid,name){visitDoctorPick={aid};const docs=[getDefaultSurgeon(),...listAssistantDoctors()].filter((v,i,a)=>v&&a.indexOf(v)===i);
+function openVisitDoctorPicker(aid,name,task){visitDoctorPick={aid,task:task||''};const docs=[getDefaultSurgeon(),...listAssistantDoctors()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=createSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;
   try{const a=(typeof queueAppointments!=='undefined'?queueAppointments:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){loadPatientRadiographFiles(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&visitDoctorPick&&visitDoctorPick.aid===aid&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',radiographStripHtml(files,pid))})}}catch(e){}}
+/* the doctor of the visit is marked at the start, when he is one of the choices and nobody was chosen yet */
+function markVisitDoctor(doc){if(!doc||$('dpk_other').value||document.querySelector('[data-dpk][aria-pressed="true"]'))return;document.querySelectorAll('[data-dpk]').forEach(b=>{if(b.dataset.dpk===doc)b.setAttribute('aria-pressed','true')})}
+/* every «انجام شد» of an uncovering visit (work lists, calendar, patient file) opens the sheet with the tooth chart; other visits are marked done at once */
+function openUncoverDoneSheet(aid){const a=[...queueAppointments,...unresolvedPastAppointments,...(calendarState.items||[]),...((currentPatientFile&&currentPatientFile.j&&currentPatientFile.j.appts)||[])].find(x=>x.id===aid);if(!a||a.kind!=='uncover'||!(a.plan||currentPatientFile))return false;
+  openVisitDoctorPicker(aid,a.name||(currentPatientFile&&currentPatientFile.name)||'');openImplantFailureBox(a.plan||currentPatientFile.id,'uncover');return true}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.adoc){openVisitDoctorPicker(t.dataset.adoc,t.dataset.adn);openImplantFailureBox(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}
   if(t.id==='dpkClose'){$('dpkSheet').hidden=true;return}
   if(t.id==='dpkGo'&&visitDoctorPick){const sel=document.querySelector('[data-dpk][aria-pressed="true"]'),doc=($('dpk_other').value||'').trim()||(sel?sel.dataset.dpk:'');if(!doc){$('dpkMsg').className='msg err';$('dpkMsg').textContent='پزشک را انتخاب کنید.';return}
-    t.disabled=true;try{await api('apptSet',Object.assign({aid:visitDoctorPick.aid,st:'done',doc},implantFailure.kind==='uncover'&&implantFailure.plan?{unc:implantFailure.unc}:{}));await submitImplantFailure(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQueue(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
+    t.disabled=true;try{const unc=implantFailure.kind==='uncover'&&implantFailure.plan?closedHealingsRequest():{},by=($('rc_asst')||{}).value||currentUserName||ROLE_LBL[currentRole]||'',{aid,task}=visitDoctorPick,fail=implantFailure.teeth.length>0;
+      if(task&&unc.uncNone)throw new Error('هیلینگی بسته نشد؟ کار را باز نگه دارید: «بستن» و بعد «پیگیری در روز دیگر».');
+      const r=task?await api('taskDone',Object.assign({id:task,how:'did',doc,by},unc)):await api('apptSet',Object.assign({aid,st:'done',doc},implantFailure.kind==='uncover'?{by}:{},unc));await submitImplantFailure(doc);$('dpkSheet').hidden=true;
+      if(task){const x=receptionTasks.find(v=>v.id===task);if(x)x.done=1;renderTasks()}
+      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()});else toast('ثبت شد: '+doc);
+      if(!$('viewCal').hidden)await loadCal();pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
 const BANK_NAMES=['ملی','ملت','صادرات','تجارت','سپه','رفاه','کشاورزی','مسکن','پاسارگاد','پارسیان','سامان','اقتصاد نوین','شهر','آینده','دی','سینا','قرض‌الحسنه رسالت','سایر'];
 let paymentSheet=null;
 /* the sheet «دریافت نقد و چک‌ها» after the final confirmation (reception: «تعیین تکلیف مالی») */
@@ -8254,7 +8280,7 @@ function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='
   el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}
 const APPOINTMENT_STATUS_MESSAGES={done:'انجام شد',noshow:'نیامد',cancel:'نوبت لغو شد'};
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
-  const aid=t.dataset.aid,st=t.dataset.ast;t.disabled=true;
+  const aid=t.dataset.aid,st=t.dataset.ast;if(st==='done'&&openUncoverDoneSheet(aid))return;t.disabled=true;
   try{const rj=await api('apptSet',{aid,st});toastUndo(APPOINTMENT_STATUS_MESSAGES[st]||'ثبت شد',async()=>{if(rj&&rj.ev)await api('evUndo',{eid:rj.ev,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});else await api('apptSet',{aid,st:'set'});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();try{if(!$('viewCal').hidden)loadCal()}catch(x){}});
     try{if(!$('viewCal').hidden)await loadCal()}catch(x){}pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-booklost]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
@@ -9235,7 +9261,7 @@ REPORT_RENDERERS.svcrev=(j,T)=>{const R=j.rows.map(x=>Object.assign({},x,{cl:x.a
 REPORT_RENDERERS.disc=(j,T)=>{const F=['n','dn','total','discC','discD','parts','net'],M=sumRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{pc:calcPercent(m.discC+m.discD,m.total)}));
   return T('disc','تخفیف‌ها (صورتحساب‌ها)',[buildMonthColumn(),buildCountColumn('n','صورتحساب'),buildCountColumn('dn','با تخفیف'),buildMoneyColumn('total','جمع خدمات'),buildMoneyColumn('discC','تخفیف کلینیک'),buildMoneyColumn('discD','تخفیف سهم پزشک'),buildPercentColumn('pc','درصد تخفیف'),buildMoneyColumn('parts','قطعات'),buildMoneyColumn('net','خالص')],M,{sum:F,land:true})};
 /* ---------- assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
-const implantFailure={teeth:[],unc:[],imp:{},plan:'',kind:''};
+const implantFailure={teeth:[],imp:{},plan:'',kind:''};
 const listSectionUnits=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
 function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',q1:'بالا راست',q2:'بالا چپ',q4:'پایین راست',q3:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live surgeryDay */
@@ -9312,18 +9338,20 @@ function buildDepositWarningHtml(id,j){try{if(!['consultant','staff','manager','
   const how=q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':currentRole==='consultant'&&paid<a?'. طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید تا ثبت شود.':currentRole==='consultant'?'. پرداخت‌های دیگر پرونده به این مبلغ رسیده‌اند؛ با حسابدار بررسی کنید.':'. پیش از ثبت دستی با مشاور هماهنگ کنید (شاید هنوز روی دستگاه مشاور در صف ارسال باشد)؛ اگر ثبت نشده، دریافتی را در «پرداخت‌ها» با توضیح «بیعانه» ثبت کنید.';
   return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${formatNumber(a)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نشده است${how}${ms.length&&!q?'<br><small>'+esc(String(ms[0].detail||''))+'</small>':''}</div>`}catch(e){return ''}}
 /* ---- implant failure at the uncovering appointment («ثبت انجام» of the surgeon) ---- */
-async function openImplantFailureBox(plan,kind){implantFailure.teeth=[];implantFailure.unc=[];implantFailure.imp={};implantFailure.plan=plan||'';implantFailure.kind=kind||'';const n=implantFailure.n=(implantFailure.n||0)+1,box=document.getElementById('p5Fail');if(box)box.remove();if(!plan||!['uncover','impr','tryin','rabt','rscr','deliv','check','chkp'].includes(kind))return;
-  let j;try{j=await api('get',{id:plan})}catch(e){return}if(n!==implantFailure.n/* another «ثبت انجام» was opened meanwhile */||!visitDoctorPick||!$('dpkSheet')||$('dpkSheet').hidden)return;const imp=implantsOf(j),keys=Object.keys(imp);if(!keys.length)return;implantFailure.imp=imp;
+async function openImplantFailureBox(plan,kind){implantFailure.teeth=[];implantFailure.imp={};implantFailure.plan=plan||'';implantFailure.kind=kind||'';closedHealings.ready=false;const n=implantFailure.n=(implantFailure.n||0)+1,box=document.getElementById('p5Fail');if(box)box.remove();if(!plan||!['uncover','impr','tryin','rabt','rscr','deliv','check','chkp'].includes(kind))return;
+  let j;try{j=await api('get',{id:plan})}catch(e){return}if(n!==implantFailure.n/* another «ثبت انجام» was opened meanwhile */||!visitDoctorPick||!$('dpkSheet')||$('dpkSheet').hidden)return;const imp=implantsOf(j),keys=Object.keys(imp),unc=kind==='uncover',B=j.uncb||{};
+  /* the uncovering visit: its waiting bases are marked, those of the visit's own work when it names teeth */
+  const ap=(j.appts||[]).find(a=>a.id===visitDoctorPick.aid)||{},of=String(((j.tasks||[]).find(t=>t.id===(ap.task||visitDoctorPick.task))||{}).info||''),due=Object.keys(B).filter(k=>B[k].st==='due'),mine=due.filter(k=>of.includes(k));
+  if(unc){startClosedHealings(B,mine.length?mine:due);markVisitDoctor(ap.doc)}if(!keys.length)return;implantFailure.imp=imp;
   const pr=j.pros||{},pend=new Set(((pr.fails||[]).filter(f=>f.cont&&!f.end).flatMap(f=>f.teeth||[])).concat(pr.stage==='fail'&&pr.fail?pr.fail.teeth||[]:[]));
-  const done=new Set(Object.keys(pr.unc||{}));if(kind==='uncover')implantFailure.unc=keys.filter(k=>!pend.has(k)&&!done.has(k));
-  const el=document.createElement('div');el.id='p5Fail';el.className='p5fail';el.innerHTML=(kind==='uncover'?`<div class="grp"><span>آنکاوری انجام شد برای (پیش‌فرض: همه‌ی پایه‌ها)</span><div class="chips">${keys.map(k=>`<button type="button" class="chip" data-p5un="${esc(k)}" aria-pressed="${implantFailure.unc.includes(k)}" ${pend.has(k)?'disabled title="شکست ثبت شده"':done.has(k)?'title="قبلاً آنکاوری شده"':''}>${esc(toothTxt([k]))}${done.has(k)?' ✓':''}</button>`).join('')}</div></div>`:'')+`<div class="grp"><span>پایه‌ای شکست خورده؟ (فقط اگر شکست دیده شد انتخاب کنید)</span><div class="chips">${keys.map(k=>`<button type="button" class="chip" data-p5t="${esc(k)}" ${pend.has(k)?'disabled title="قبلاً ثبت شده"':''}>${esc(toothTxt([k]))}${pend.has(k)?' ✕':''}</button>`).join('')}</div></div>
+  const el=document.createElement('div');el.id='p5Fail';el.className='p5fail';el.innerHTML=(unc?`<div class="grp"><span>هیلینگ روی کدام دندان‌ها بسته شد؟</span><div id="clhPick"></div>${visitDoctorPick.task?'':'<div class="chips"><button type="button" class="chip" id="clhNone" aria-pressed="false">هیچ‌کدام</button></div>'}<p class="note">هزینه‌ی آنکاوری قبلاً با جراحی گرفته شده است؛ بیمار برای امروز بدهکار نمی‌شود.</p></div>`:'')+`<div class="grp"><span>پایه‌ای شکست خورده؟ (فقط اگر شکست دیده شد انتخاب کنید)</span><div class="chips">${keys.map(k=>`<button type="button" class="chip" data-p5t="${esc(k)}" ${pend.has(k)?'disabled title="قبلاً ثبت شده"':''}>${esc(toothTxt([k]))}${pend.has(k)?' ✕':''}</button>`).join('')}</div></div>
     <div id="p5FailOpt" hidden><div class="fields"><label class="f">کاشت دوباره بعد از … ماه<input id="p5_months" inputmode="numeric" value="۳"></label><label class="pwshow"><input type="checkbox" id="p5_removed" checked> ایمپلنت همین امروز برداشته شد</label></div><p class="note" id="p5FailNote"></p></div>`;
-  const m=$('dpkMsg');m.parentNode.insertBefore(el,m)}
+  const m=$('dpkMsg');m.parentNode.insertBefore(el,m);if(unc)drawClosedHealings()}
 function updateImplantFailureNote(){const n=$('p5FailNote'),o=$('p5FailOpt');if(!o)return;const all=Object.keys(implantFailure.imp).length,k=implantFailure.teeth.length;o.hidden=!k;if(!k)return;const rm=$('p5_removed').checked,mo=parseNumber($('p5_months').value)||3;
   n.textContent=(k>=all?'همه‌ی پایه‌ها: مراحل پروتز تا کاشت دوباره متوقف می‌شود. ':`${formatNumber(k)} پایه از ${formatNumber(all)}: بقیه‌ی پایه‌ها ادامه می‌دهند. `)+(rm?`نوبت کاشت دوباره برای ${formatNumber(mo)} ماه بعد در کارتابل پذیرش ثبت می‌شود.`:'اول «برداشتن ایمپلنت» برای پذیرش ثبت می‌شود؛ بعد از برداشتن، نوبت کاشت دوباره ساخته می‌شود.')}
 async function submitImplantFailure(doc){if(!implantFailure.plan||!implantFailure.teeth.length)return;const all=Object.keys(implantFailure.imp).length,months=parseNumber($('p5_months').value)||3,removed=$('p5_removed').checked?1:0,cont=implantFailure.teeth.length<all?1:0;
   const r=await api('prosAct',{id:implantFailure.plan,op:'fail',teeth:implantFailure.teeth,months,removed,cont,by:doc,note:'در '+(APPOINTMENT_KIND_LABELS[implantFailure.kind]||'نوبت')});toast(r.evt?r.evt[0]:'شکست ایمپلنت ثبت شد');implantFailure.teeth=[]}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.dataset.p5un){const k=t.dataset.p5un,i=implantFailure.unc.indexOf(k);if(i<0)implantFailure.unc.push(k);else implantFailure.unc.splice(i,1);t.setAttribute('aria-pressed',i<0);return}if(!t.dataset.p5t)return;const k=t.dataset.p5t,i=implantFailure.teeth.indexOf(k);if(i<0)implantFailure.teeth.push(k);else implantFailure.teeth.splice(i,1);t.setAttribute('aria-pressed',i<0);updateImplantFailureNote()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(!t.dataset.p5t)return;const k=t.dataset.p5t,i=implantFailure.teeth.indexOf(k);if(i<0)implantFailure.teeth.push(k);else implantFailure.teeth.splice(i,1);t.setAttribute('aria-pressed',i<0);followFailedBase(k,i<0);updateImplantFailureNote()});
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='p5_months'||e.target.id==='p5_removed'))updateImplantFailureNote()});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='p5_removed')updateImplantFailureNote()});
 /* prosthesis card: pending partial failures */
@@ -14454,6 +14482,7 @@ function getTaskCloseSheet() { let s = $('m18Sheet'); if (s) return s; s = docum
   s.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !closingTask) return; const tk = closingTask, m = $('m18Msg');
     if (t.id === 'm18Close') { s.hidden = true; return }
     if (t.id === 'm18Book') { s.hidden = true; const b = [...document.querySelectorAll('button[data-tbook]')].find(x => x.dataset.tbook === tk.id); if (b) b.click(); return }
+    if (t.id === 'm18Did' && tk.kind === 'uncover' && tk.plan) { s.hidden = true; openVisitDoctorPicker('', tk.name, tk.id); openImplantFailureBox(tk.plan, 'uncover'); return } /* the tooth chart of the closed healings */
     const by = ($('rc_asst') || {}).value || ROLE_LBL[currentRole] || '', body = t.dataset.m18d ? { id: tk.id, how: 'later', days: +t.dataset.m18d, by } : t.id === 'm18No' ? { id: tk.id, how: 'no', why: $('m18Why').value.trim(), by } : t.id === 'm18Did' ? { id: tk.id, how: 'did', by } : null; if (!body) return;
     if (body.how === 'no' && body.why.length < 3) { m.className = 'msg err'; m.textContent = 'دلیل را بنویسید.'; $('m18Why').focus(); return }
     t.disabled = true; try { const j = await api('taskDone', body); const x = receptionTasks.find(v => v.id === tk.id); if (x) { if (j.later) x.due = j.later; else { x.done = 1; if (body.how === 'no') x.note = 'بیمار نمی‌آید: ' + body.why } }
@@ -15569,6 +15598,8 @@ function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.
   return `<tr data-m43row="${esc(s.id)}"><td>${esc(s.name)}</td><td class="num">${Number(s.price)?formatNumber(Number(s.price)):'<b class="late">تعرفه ندارد</b>'}</td>
     <td><select data-m43m aria-label="نوع سهم ${esc(s.name)}"><option value="">${payee==='*'?'—':'بدون تغییر'}</option><option value="a"${r&&r.mode==='a'?' selected':''}>مبلغ (تومان)</option><option value="p"${r&&r.mode==='p'?' selected':''}>درصد</option></select></td>
     <td><input data-m43v inputmode="decimal" class="ltr" value="${r?(r.mode==='p'?String(r.val):formatNumber(r.val)):''}" aria-label="مقدار سهم ${esc(s.name)}"></td><td class="num"><b data-m43o>${out}</b>${hint?'<span data-m43h><br>'+hint+'</span>':''}</td></tr>`}
+/* the share of the uncovery day (each healing closed, server UNCOVERY_DAY_SHARE_SERVICE) is paid by its row here: a doctor without one gets nothing for that day */
+function noUncoveryShareWarning(){const s=svcs().find(x=>x.name===doctorShareTariff.d.uncSvc),L=s?docs().filter(p=>!rule(s.id,p.id)&&!rule(s.id,'*')&&!feeOf(s.id,p.id)):[];return L.length?`<div class="banner" id="m43Unc"><b>سهم «${esc(s.name)}» تعیین نشده:</b> ${esc(L.map(p=>p.name).join('، '))}. تا سهم این ردیف را ننویسید، برای هیلینگ‌هایی که روز آنکاوری می‌بندند سهمی حساب نمی‌شود.</div>`:''}
 function draw(){const b=$('m43Body');if(!b)return;if(!doctorShareTariff.d){b.innerHTML='<h3>تعرفه و سهم پزشکان</h3><p class="note">در حال خواندن…</p>';return}
   const D=docs();if(doctorShareTariff.who&&!D.some(p=>p.id===doctorShareTariff.who))doctorShareTariff.who='';if(!doctorShareTariff.who&&D.length)doctorShareTariff.who=D[0].id;const G=grp();let body='';
   if(doctorShareTariff.tab==='price')body=`<p class="note">تعرفه‌ای که از بیمار گرفته می‌شود. ردیف‌هایی که «از تنظیمات» دارند از تعرفه‌های فرم طرح درمان (کاشی «تنظیمات») می‌آیند و همان‌جا عوض می‌شوند؛ جراحی ایمپلنت برای هر برند ردیف خودش را دارد.</p>
@@ -15578,7 +15609,7 @@ function draw(){const b=$('m43Body');if(!b)return;if(!doctorShareTariff.d){b.inn
         :`<p class="note">اختیاری: اگر سهم یک خدمت برای همه‌ی پزشکان یکی است، اینجا یک بار بنویسید؛ عدد خودِ هر پزشک (بخش «سهم هر پزشک») بر این مقدم است. «مبلغ» = تومان برای هر واحد؛ «درصد» = درصدی از تعرفه‌ی بیمارِ همان خدمت (با عوض شدن تعرفه، سهم هم عوض می‌شود). ردیف بدون قاعده، مبلغ قبلی هر پزشک را نگه می‌دارد.</p>`)+
       (payee?`<div class="m43tw"><table><thead><tr><th>خدمت</th><th>تعرفه‌ی بیمار</th><th>نوع سهم</th><th>مقدار</th><th>سهم هر واحد (تومان)</th></tr></thead><tbody>${G.map(([t,L])=>`<tr class="m43cat"><td colspan="5">${esc(t)}</td></tr>`+L.map(s=>rowShare(s,payee)).join('')).join('')}</tbody></table></div>`:'<div class="empty">یک پزشک را انتخاب کنید.</div>')}
   const wk=Number(doctorShareTariff.d.weekLeft)||0;
-  b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${body}<div class="msg" id="m43Msg" role="alert"></div>
+  b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${noUncoveryShareWarning()}${body}<div class="msg" id="m43Msg" role="alert"></div>
     <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${formatNumber(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار امروز هم اعمال می‌شود (${formatNumber(doctorShareTariff.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند؛ مبلغ‌های ثبت‌شده‌ی روزهای قبل ثابت می‌ماند. برای اعمال روی صورتحساب‌های خودکار امروز دکمه‌ی زیر را بزنید.'}</p>
     <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار امروز</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
 const msg=(t,k)=>{const m=$('m43Msg');if(m){m.className='msg '+(k||'');m.textContent=t}};
@@ -15861,8 +15892,8 @@ function restoreOtherServiceDetails(){try{if(surgeryDay&&Array.isArray(surgeryDa
 
 /* tooth chart */
 let chartedServiceIndex=-1;
-function openServiceToothChart(){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o),tb=(k,n)=>`<button type="button" class="t" data-m46k="${k}" aria-pressed="${x.teeth.includes(k)}">${n}</button>`,half=(q,rev)=>(rev?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8]).map(n=>tb(q+n,n)).join('');
-  const s=createSheet('m46T',`<h3>دندان‌های «${esc(String(o.t||'').trim()||'خدمت')}»</h3><div class="chart"><div class="chart-in" style="--n:8"><div class="jaw"><span class="jlabel">بالا</span><div class="half">${half('UR',1)}</div><span class="mid"></span><div class="half">${half('UL',0)}</div></div><div class="jaw"><span class="jlabel">پایین</span><div class="half">${half('LR',1)}</div><span class="mid"></span><div class="half">${half('LL',0)}</div></div></div></div><p class="note" id="m46TN">${x.teeth.length?esc(toothTxt(x.teeth)):'دندانی انتخاب نشده.'}</p><div class="btns"><button type="button" class="btn" id="m46TOk">تأیید</button><button type="button" class="btn ghost" id="m46TClr">پاک کردن</button></div>`);s.hidden=false}
+function openServiceToothChart(){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o);
+  const s=createSheet('m46T',`<h3>دندان‌های «${esc(String(o.t||'').trim()||'خدمت')}»</h3>${toothPickChartHTML('m46k',k=>x.teeth.includes(k))}<p class="note" id="m46TN">${x.teeth.length?esc(toothTxt(x.teeth)):'دندانی انتخاب نشده.'}</p><div class="btns"><button type="button" class="btn" id="m46TOk">تأیید</button><button type="button" class="btn ghost" id="m46TClr">پاک کردن</button></div>`);s.hidden=false}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!surgeryDay||!surgeryDay.oth)return;const d=t.dataset;
   if(d.m46t!==undefined){chartedServiceIndex=Number(d.m46t);openServiceToothChart();return}
   if(d.m46k){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o),i=x.teeth.indexOf(d.m46k),auto=!x.n||Number(x.n)===x.teeth.length;if(i>=0)x.teeth.splice(i,1);else x.teeth.push(d.m46k);x.teeth.sort();if(auto)x.n=x.teeth.length?String(x.teeth.length):'';surgeryDay.dirty=true;t.setAttribute('aria-pressed',String(i<0));const n=$('m46TN');if(n)n.textContent=x.teeth.length?toothTxt(x.teeth):'دندانی انتخاب نشده.';const sm=$('m31OSum');if(sm)sm.textContent=buildOtherServicesTotalText();return}
@@ -17628,10 +17659,10 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
     toast((rest ? 'عودت باقی‌مانده ثبت شد' : `عودت ${formatNumber(r.n)} هیلینگ ثبت شد`) + (r.refund ? ` · استرداد ${formatNumber(r.refund)} تومان ثبت شد` : '') + '.'); try { openFile(id) } catch (x) { } }
   catch (err) { toast(err.message) } finally { t.disabled = false } });});
 /* ---------- patient file: «تعداد آنکاوری و هیلینگ» of each recorded surgery session (owner, 2026-12-23) ----------
-   The assistant, reception and the manager change either number at any time (server surgery/session-counts.js, action surgCounts). The patient's
+   The assistant, reception, the consultant and the manager change either number at any time (server surgery/session-counts.js, action surgCounts). The patient's
    cost, invoice and balance follow, and a doctor's share of the healing when the manager has set one; the uncovery visits and the doctor's uncovery share follow the
    bases really uncovered. An empty number = automatic. */
-const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(currentRole);
+const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
   const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
@@ -17656,6 +17687,59 @@ async function changeSessionCounts(n) { const { id } = currentPatientFile, j = O
   const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: 1, seen, by, sendId: uuid() });
   toast(r.same ? 'تعداد همان بود؛ تغییری نکرد.' : 'تعداد جلسه‌ی ' + formatNumber(n) + ' ثبت شد.'); pollQueue(true); if (currentPatientFile && currentPatientFile.id === id) openFile(id); if (r.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: r.warn, ok: 'متوجه شدم', cancel: 'بستن' }) }
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sescnt]'); if (!b || !currentPatientFile) return; e.preventDefault(); b.disabled = true; try { await changeSessionCounts(Number(b.dataset.sescnt)) } catch (err) { toast(err.message, 1) } finally { b.disabled = false } });});
+/* ---------- the uncovery day: on which teeth a healing was closed (owner, 2026-12-25) ----------
+   The tooth chart of the visit's «ثبت انجام» sheet and of the patient file («هیلینگ‌های بسته‌شده»), where the doctor, the assistant, reception, the consultant or the manager
+   raises or lowers the number by marking teeth, also on a later day. The server says the state of each base (uncb: due / healed / none / failed / done) and pays the doctor's
+   share «بستن هیلینگ» by the marked teeth; the patient owes nothing for this day, he paid the uncovery with the surgery. */
+const closedHealings = { bases: {}, teeth: [], hand: [], day: '', none: false, ready: false };
+const CLOSED_HEALING_EDITORS = ['doctor', 'surgery', 'staff', 'consultant', 'manager'];
+/* the bases of a file for a day: own = the teeth recorded on that day (they can be unmarked), teeth = marked at the start */
+function startClosedHealings(bases, teeth, day) { Object.assign(closedHealings, { bases: bases || {}, teeth: teeth.slice(), hand: [], day: day || '', none: false, ready: true }) }
+const healingBasesByState = (...st) => Object.keys(closedHealings.bases).filter(k => st.includes(closedHealings.bases[k].st) && !(closedHealings.day && closedHealings.bases[k].day === closedHealings.day));
+/* why a tooth cannot be marked ('' = it can) */
+function closedHealingLock(k) { const b = closedHealings.bases[k]; if (!b) return 'ایمپلنت ندارد'; if (closedHealings.day && b.day === closedHealings.day) return ''; if (b.st === 'failed' || implantFailure.teeth.includes(k)) return 'ناموفق؛ هیلینگ و سهم ندارد';
+  return b.st === 'done' ? 'هیلینگ آن قبلاً ثبت شده' + (b.day ? ' (' + formatJalaliDay(b.day) + ')' : '') : '' }
+/* the chart, the number and what each locked or special base is (a phone shows no tooltip) */
+function closedHealingsPickerHtml() { const T = closedHealings.teeth, own = closedHealings.day, line = (lbl, L) => L.length ? `<li><b>${lbl}:</b> ${esc(toothTxt(L))}</li>` : '';
+  return toothPickChartHTML('clht', k => T.includes(k), k => ({ off: closedHealingLock(k), cls: closedHealings.bases[k] ? 'base' : '', title: ['healed', 'none'].includes((closedHealings.bases[k] || {}).st) ? 'روز جراحی هیلینگ بسته شده' : '' })) +
+    `<p class="clhn" aria-live="polite">${T.length ? `<b>${formatNumber(T.length)}</b> هیلینگ بسته شد — ${esc(toothTxt(T))}` : own ? 'هیچ هیلینگی برای این روز ثبت نیست.' : closedHealings.none ? 'هیچ هیلینگی بسته نشد؛ پایه‌ها منتظر آنکاوری می‌مانند.' : 'دندان‌هایی که هیلینگ بسته شد را بزنید.'}</p>` +
+    `<ul class="clhl">${line('منتظر هیلینگ', healingBasesByState('due').filter(k => !T.includes(k) && !implantFailure.teeth.includes(k)))}${line('روز جراحی هیلینگ بسته شده', healingBasesByState('healed'))}${line('بدون کاور و هیلینگ', healingBasesByState('none'))}${line('قبلاً ثبت شده', healingBasesByState('done'))}${line('ناموفق', [...new Set(healingBasesByState('failed').concat(implantFailure.teeth))])}</ul>` }
+function drawClosedHealings() { const b = $('clhPick'); if (b) b.innerHTML = closedHealingsPickerHtml(); const n = $('clhNone'); if (n) n.setAttribute('aria-pressed', String(closedHealings.none)) }
+async function toggleClosedHealing(k) { const T = closedHealings.teeth, i = T.indexOf(k), b = closedHealings.bases[k] || {}, own = closedHealings.day && b.day === closedHealings.day;
+  if (i >= 0) { T.splice(i, 1); closedHealings.hand = closedHealings.hand.filter(x => x !== k) }
+  else { if (!own && ['healed', 'none'].includes(b.st)) { const y = await askDialog({ title: 'ثبت هیلینگ برای دندان ' + toothTxt([k]), msg: (b.st === 'healed' ? 'روز جراحی روی این پایه هیلینگ بسته شده است.' : 'این پایه روز جراحی بدون کاور و هیلینگ ثبت شده است.') + ' امروز هم هیلینگ بسته شد؟ نام شما در تاریخچه می‌ماند و سهم پزشک حساب می‌شود.', ok: 'بله، بسته شد' }); if (!y || closedHealingLock(k)) return; if (!closedHealings.hand.includes(k)) closedHealings.hand.push(k) }
+    if (!T.includes(k)) T.push(k); closedHealings.none = false }
+  T.sort(); drawClosedHealings() }
+/* a base marked as failed in the same sheet leaves the closed healings; unmarked again, it comes back when it was waiting */
+function followFailedBase(k, failed) { if (!closedHealings.ready || !$('clhPick')) return; closedHealings.teeth = closedHealings.teeth.filter(x => x !== k); closedHealings.hand = closedHealings.hand.filter(x => x !== k); if (!failed && (closedHealings.bases[k] || {}).st === 'due' && !closedHealings.none) closedHealings.teeth.push(k); drawClosedHealings() }
+/* the fields of the request; throws what is still missing */
+function closedHealingsRequest() { if (!closedHealings.ready) throw new Error('جدول دندان هنوز باز نشده است؛ چند لحظه صبر کنید یا دوباره باز کنید.'); const T = closedHealings.teeth;
+  if (!T.length && !closedHealings.none && healingBasesByState('due').some(k => !implantFailure.teeth.includes(k))) throw new Error('دندان‌هایی که هیلینگ بسته شد را بزنید، یا «هیچ‌کدام» را انتخاب کنید.');
+  return Object.assign({ unc: T.slice(), uncX: closedHealings.hand.slice(), failT: implantFailure.teeth.slice() }, T.length ? {} : { uncNone: 1 }) }
+
+/* patient file, «سیر درمان»: the healings closed after the surgery, by day, with the button that corrects them */
+function showClosedHealingsInFile() { document.querySelectorAll('#pfBody .clhcard').forEach(x => x.remove()); const j = currentPatientFile && currentPatientFile.j; if (!j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl') return;
+  const B = j.uncb || {}, K = Object.keys(B), tl = document.querySelector('#pfBody .tl'); if (!K.length || !tl) return; const can = CLOSED_HEALING_EDITORS.includes(currentRole), due = K.filter(k => B[k].st === 'due'), days = [...new Set(K.map(k => B[k].day).filter(Boolean))].sort();
+  if (!due.length && !days.length) return;
+  tl.insertAdjacentHTML('beforebegin', `<div class="clhcard"><b>هیلینگ‌های بسته‌شده (روز آنکاوری)</b>${days.length ? `<ul>${days.map(d => { const T = K.filter(k => B[k].day === d), by = [...new Set(T.map(k => B[k].by).filter(Boolean))].join('، '); return `<li><span>${esc(formatJalaliDay(d))} — ${formatNumber(T.length)} هیلینگ: ${esc(toothTxt(T))}${by ? ' · ' + esc(by) : ''}</span>${can ? `<button type="button" class="btn sm ghost" data-clhday="${esc(d)}">اصلاح</button>` : ''}</li>` }).join('')}</ul>` : '<p class="note">هنوز هیلینگی ثبت نشده است.</p>'}${due.length ? `<p class="note">منتظر هیلینگ: ${esc(toothTxt(due))}</p>` : ''}${can && !days.includes(getTehranDayIso()) ? '<button type="button" class="btn sm ghost" data-clhday="">ثبت هیلینگ بسته‌شده</button>' : ''}</div>`) }
+let closedHealingsFile = null;
+/* the sheet of a day: today, a day already recorded or the day of a done uncovering visit */
+function openClosedHealingsSheet(day) { const j = currentPatientFile.j, B = j.uncb || {}, today = getTehranDayIso(), D = [...new Set([today].concat(Object.values(B).map(b => b.day), (j.appts || []).filter(a => a.kind === 'uncover' && a.st === 'done').map(a => a.day)).filter(d => d && d <= today))].sort().reverse(), d = day || today;
+  const own = Object.keys(B).filter(k => B[k].day === d), by = (own.map(k => B[k].by).find(Boolean)) || ((j.appts || []).find(a => a.kind === 'uncover' && a.day === d && a.doc) || {}).doc || getDefaultSurgeon(), docs = [...new Set([by, getDefaultSurgeon(), ...listAssistantDoctors()])], nm = currentPatientFile.name || j.name || (((j.data || {}).h) || {}).name || '';
+  implantFailure.teeth = []; closedHealingsFile = { id: currentPatientFile.id, was: own.slice() }; startClosedHealings(B, own, d);
+  const s = createSheet('clhSheet', `<h3>هیلینگ‌های بسته‌شده${nm ? ' · ' + esc(nm) : ''}</h3><div class="fields"><label class="f">روز<select id="clhDay">${D.map(x => `<option value="${esc(x)}"${x === d ? ' selected' : ''}>${esc(formatJalaliDay(x))}${x === today ? ' (امروز)' : ''}</option>`).join('')}</select></label><label class="f">پزشک<select id="clhDoc">${docs.map(x => `<option${x === by ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
+    <div id="clhPick"></div><p class="note">فقط سهم پزشک عوض می‌شود؛ هزینه‌ی بیمار قبلاً با جراحی گرفته شده و تغییر نمی‌کند.</p><div class="msg" id="clhMsg" role="alert"></div><div class="btns"><button type="button" class="btn" id="clhSave">ثبت</button><button type="button" class="btn ghost" id="clhClose">بستن</button></div>`); drawClosedHealings(); s.hidden = false }
+async function saveClosedHealings(btn) { const m = $('clhMsg'), f = closedHealingsFile; m.textContent = ''; m.className = 'msg'; btn.disabled = true; f.sendId = f.sendId || uuid();
+  try { const r = await api('uncFix', { id: f.id, day: closedHealings.day, was: f.was, teeth: closedHealings.teeth, uncX: closedHealings.hand, doc: $('clhDoc').value, by: ($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || '', sendId: f.sendId });
+    $('clhSheet').hidden = true; toast(r.same ? 'تغییری نکرد.' : 'هیلینگ‌های این روز ثبت شد.'); pollQueue(true); if (currentPatientFile && currentPatientFile.id === f.id) openFile(f.id) }
+  catch (e) { f.sendId = ''; m.className = 'msg err'; m.textContent = e.message } finally { btn.disabled = false } }
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t) return;
+  if (t.dataset.clht) { toggleClosedHealing(t.dataset.clht); return }
+  if (t.id === 'clhNone') { closedHealings.none = !closedHealings.none; if (closedHealings.none) { closedHealings.teeth = []; closedHealings.hand = [] } drawClosedHealings(); return }
+  if (t.dataset.clhday !== undefined && currentPatientFile && currentPatientFile.j) { openClosedHealingsSheet(t.dataset.clhday); return }
+  if (t.id === 'clhClose') { $('clhSheet').hidden = true; return }
+  if (t.id === 'clhSave') saveClosedHealings(t) });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'clhDay') openClosedHealingsSheet(e.target.value) });});
 /* ---------- owner, 2026-12-17: surgery day GBR without a tooth chart — the session's total GBR and total GBR ستاره‌دار (GBR*), then
    «چند تا با کدام پزشک» for each (default: all the surgeon's; what no other doctor was given stays the surgeon's, so the split always adds up).
    Kept in the section itself: s.gbr.gt = { n, s, by: { doctor: count }, sby: { doctor: count } } and s.gbr.cnt = n + s, so the patient pays

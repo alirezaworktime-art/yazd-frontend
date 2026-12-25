@@ -4,7 +4,7 @@ function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='
   el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}
 const APPOINTMENT_STATUS_MESSAGES={done:'انجام شد',noshow:'نیامد',cancel:'نوبت لغو شد'};
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
-  const aid=t.dataset.aid,st=t.dataset.ast;t.disabled=true;
+  const aid=t.dataset.aid,st=t.dataset.ast;if(st==='done'&&openUncoverDoneSheet(aid))return;t.disabled=true;
   try{const rj=await api('apptSet',{aid,st});toastUndo(APPOINTMENT_STATUS_MESSAGES[st]||'ثبت شد',async()=>{if(rj&&rj.ev)await api('evUndo',{eid:rj.ev,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});else await api('apptSet',{aid,st:'set'});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();try{if(!$('viewCal').hidden)loadCal()}catch(x){}});
     try{if(!$('viewCal').hidden)await loadCal()}catch(x){}pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-booklost]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
