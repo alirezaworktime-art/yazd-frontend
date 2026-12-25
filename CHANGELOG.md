@@ -1,17 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.4.0 — 2026-12-25 — closed periods, corrections, reports
 
 - The message after a correction, a removal, a stop or the cash discount on the surgery part is titled «حسابداری را بررسی کنید», because the server may now have posted the difference today; the change of a re-implant tariff shows it too.
-
-## 2.3.2 — 2026-12-24 — corrections of amounts
-
-- Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
-- A changed uncovery / healing count or re-implant tariff also sends the prosthesis share of the recorded sessions, so a share that was cut to the surgery amount grows with it again.
-- Payment option 3 (70% cash) has no typed cash amount: a file whose brand or plan was chosen later is not taken for 100% cash with the cash discount, and no such amount is stored any more.
-
-## Unreleased
-
 - Accounting settings: «ساعت کار موظف ماهانه» opens the number keypad with a decimal sign (176.5).
 - «طرح درمان آنلاین» of an appointment says what it means: the treatment plan was written without the patient present (appointment sheet and card).
 - Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
@@ -21,14 +12,14 @@
 - Reports: a short note under planned / used and the doctors' table says how paper files are counted.
 - The dialog after a correction that concerns the accounting is titled «حسابداری را بررسی کنید».
 - The accountant's invoice list marks the difference of a session corrected in a closed period; it is not edited or voided by hand.
-
-## Unreleased
-
 - Restoring a deleted file tells the manager what happened to its credit transfers.
 - Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
 - Return of a healing whose cost was forgiven: the card and the question before saving say that no money (or only the part charged) goes back; the settlement asks how much of the forgiven amount is the healing when it cannot be told from the numbers.
 - Settlement with both parts, and the payment form of the file: an amount above the cost shows a short notice; the cost stays and the surplus is the patient's credit. It is the only statement about that amount (no «مغایرت» for a surplus), and the sheet, the file and the credit list say when a part waits for cheques to be cashed.
 - A prosthesis stopped by one failed implant while another tooth was implanted: the doctor chooses to go on or to stay stopped, with a reason; reception and the manager see that it waits for the decision. An error of the form goes away once it is answered.
+- Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
+- A changed uncovery / healing count or re-implant tariff also sends the prosthesis share of the recorded sessions, so a share that was cut to the surgery amount grows with it again.
+- Payment option 3 (70% cash) has no typed cash amount: a file whose brand or plan was chosen later is not taken for 100% cash with the cash discount, and no such amount is stored any more.
 
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
