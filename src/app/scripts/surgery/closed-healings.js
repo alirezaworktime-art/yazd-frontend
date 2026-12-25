@@ -13,7 +13,7 @@ function closedHealingLock(k) { const b = closedHealings.bases[k]; if (!b) retur
 /* the chart, the number and what each locked or special base is (a phone shows no tooltip) */
 function closedHealingsPickerHtml() { const T = closedHealings.teeth, own = closedHealings.day, line = (lbl, L) => L.length ? `<li><b>${lbl}:</b> ${esc(toothTxt(L))}</li>` : '';
   return toothPickChartHTML('clht', k => T.includes(k), k => ({ off: closedHealingLock(k), cls: closedHealings.bases[k] ? 'base' : '', title: ['healed', 'none'].includes((closedHealings.bases[k] || {}).st) ? 'روز جراحی هیلینگ بسته شده' : '' })) +
-    `<p class="clhn" aria-live="polite">${T.length ? `<b>${formatNumber(T.length)}</b> هیلینگ بسته شد — ${esc(toothTxt(T))}` : own ? 'هیچ هیلینگی برای این روز ثبت نیست.' : closedHealings.none ? 'هیچ هیلینگی بسته نشد؛ پایه‌ها منتظر آنکاوری می‌مانند.' : 'دندان‌هایی که هیلینگ بسته شد را بزنید.'}</p>` +
+    `<p class="clhn" aria-live="polite">${T.length ? `<b>${formatNumber(T.length)}</b> هیلینگ بسته شد — ${esc(toothTxt(T))}` : own ? 'هیچ هیلینگی برای این روز ثبت نیست.' : closedHealings.none ? 'هیچ هیلینگی بسته نشد؛ پایه‌ها منتظر آنکاوری می‌مانند.' : isHealingAwaited() || !healingBasesByState('done').length ? 'دندان‌هایی که هیلینگ بسته شد را بزنید.' : 'هیلینگ‌ها قبلاً ثبت شده و پایه‌ی دیگری منتظر نیست؛ «ثبت» را بزنید.'}</p>` +
     `<ul class="clhl">${line('منتظر هیلینگ', healingBasesByState('due').filter(k => !T.includes(k) && !implantFailure.teeth.includes(k)))}${line('روز جراحی هیلینگ بسته شده', healingBasesByState('healed'))}${line('بدون کاور و هیلینگ', healingBasesByState('none'))}${line('قبلاً ثبت شده', healingBasesByState('done'))}${line('ناموفق', [...new Set(healingBasesByState('failed').concat(implantFailure.teeth))])}</ul>` }
 function drawClosedHealings() { const b = $('clhPick'); if (b) b.innerHTML = closedHealingsPickerHtml(); const n = $('clhNone'); if (n) n.setAttribute('aria-pressed', String(closedHealings.none)) }
 async function toggleClosedHealing(k) { const T = closedHealings.teeth, i = T.indexOf(k), b = closedHealings.bases[k] || {}, own = closedHealings.day && b.day === closedHealings.day;
@@ -23,10 +23,12 @@ async function toggleClosedHealing(k) { const T = closedHealings.teeth, i = T.in
   T.sort(); drawClosedHealings() }
 /* a base marked as failed in the same sheet leaves the closed healings; unmarked again, it comes back when it was waiting */
 function followFailedBase(k, failed) { if (!closedHealings.ready || !$('clhPick')) return; closedHealings.teeth = closedHealings.teeth.filter(x => x !== k); closedHealings.hand = closedHealings.hand.filter(x => x !== k); if (!failed && (closedHealings.bases[k] || {}).st === 'due' && !closedHealings.none) closedHealings.teeth.push(k); drawClosedHealings() }
-/* the fields of the request; throws what is still missing */
+/* a base still waits for its healing (one marked as failed in the same sheet does not) */
+const isHealingAwaited = () => healingBasesByState('due').some(k => !implantFailure.teeth.includes(k));
+/* the fields of the request; throws what is still missing. uncNone = «هیچ‌کدام» was chosen; when every healing was recorded before, the visit ends without it and the treatment goes on */
 function closedHealingsRequest() { if (!closedHealings.ready) throw new Error('جدول دندان هنوز باز نشده است؛ چند لحظه صبر کنید یا دوباره باز کنید.'); const T = closedHealings.teeth;
-  if (!T.length && !closedHealings.none && healingBasesByState('due').some(k => !implantFailure.teeth.includes(k))) throw new Error('دندان‌هایی که هیلینگ بسته شد را بزنید، یا «هیچ‌کدام» را انتخاب کنید.');
-  return Object.assign({ unc: T.slice(), uncX: closedHealings.hand.slice(), failT: implantFailure.teeth.slice() }, T.length ? {} : { uncNone: 1 }) }
+  if (!T.length && !closedHealings.none && isHealingAwaited()) throw new Error('دندان‌هایی که هیلینگ بسته شد را بزنید' + ($('clhNone') ? '، یا «هیچ‌کدام» را انتخاب کنید.' : '. هیلینگی بسته نشد؟ کار را باز نگه دارید: «بستن» و بعد «پیگیری در روز دیگر».'));
+  return Object.assign({ unc: T.slice(), uncX: closedHealings.hand.slice(), failT: implantFailure.teeth.slice() }, T.length || !closedHealings.none ? {} : { uncNone: 1 }) }
 
 /* patient file, «سیر درمان»: the healings closed after the surgery, by day, with the button that corrects them */
 function showClosedHealingsInFile() { document.querySelectorAll('#pfBody .clhcard').forEach(x => x.remove()); const j = currentPatientFile && currentPatientFile.j; if (!j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl') return;

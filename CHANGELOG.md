@@ -7,7 +7,7 @@
 - «تعیین تکلیف مالی»: before the surgery day's end the amount due is proposed as today's cash; after the surgery it opens on the surgery part with the work done, the part of each cheque can be chosen, and there is no false mismatch. Readable in the dark theme.
 - The rest of the surgery part of a 70% cash plan has a button on the first uncovering or impression visit.
 - Surgery day: uncovery and healing in two separate boxes; «موارد خاص» is no longer on this form and stays in the plan, and a tooth planned with such an implant opens with it.
-- Uncovery day: a table of the teeth to choose which got a healing, «هیچ‌کدام» included, with a correction afterwards in the patient file.
+- Uncovery day: a table of the teeth to choose which got a healing, «هیچ‌کدام» included, with a correction afterwards in the patient file. When every healing was recorded before in the file, the visit or its work ends without choosing a tooth and the treatment goes on.
 - Patient file: the uncovery and healing counts stand with the works of their surgery session, for every role.
 
 ## 2.4.0 — 2026-12-25 — closed periods, corrections, reports

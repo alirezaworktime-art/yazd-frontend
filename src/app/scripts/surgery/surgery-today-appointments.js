@@ -22,7 +22,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='dpkClose'){$('dpkSheet').hidden=true;return}
   if(t.id==='dpkGo'&&visitDoctorPick){const sel=document.querySelector('[data-dpk][aria-pressed="true"]'),doc=($('dpk_other').value||'').trim()||(sel?sel.dataset.dpk:'');if(!doc){$('dpkMsg').className='msg err';$('dpkMsg').textContent='پزشک را انتخاب کنید.';return}
     t.disabled=true;try{const unc=implantFailure.kind==='uncover'&&implantFailure.plan?closedHealingsRequest():{},by=($('rc_asst')||{}).value||currentUserName||ROLE_LBL[currentRole]||'',{aid,task}=visitDoctorPick,fail=implantFailure.teeth.length>0;
-      if(task&&unc.uncNone)throw new Error('هیلینگی بسته نشد؟ کار را باز نگه دارید: «بستن» و بعد «پیگیری در روز دیگر».');
       const r=task?await api('taskDone',Object.assign({id:task,how:'did',doc,by},unc)):await api('apptSet',Object.assign({aid,st:'done',doc},implantFailure.kind==='uncover'?{by}:{},unc));await submitImplantFailure(doc);$('dpkSheet').hidden=true;
       if(task){const x=receptionTasks.find(v=>v.id===task);if(x)x.done=1;renderTasks()}
       if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()});else toast('ثبت شد: '+doc);
