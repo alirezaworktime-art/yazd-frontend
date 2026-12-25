@@ -24,6 +24,10 @@ function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.
 function markSpecialBrandPricing(S){try{S.imp.ip.m43='1';S.imp.ip.spone='1'}catch(e){}}
 function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)markSpecialBrandPricing(r.s);if(r.s2&&r.s2.imp&&r.s2.imp.ip)markSpecialBrandPricing(r.s2);
   (r.sx||[]).forEach(S=>{if(S&&S.imp&&S.imp.ip&&S.imp.ip.m43)S.imp.ip.spone='1'})/* a third plan and after: one price per tooth where special rows are priced at all */}}catch(e){}}
+/* a copy kept aside and put back on its file (plan/stale-plan-draft.js) is counted as the file is: by the present rule while the plan is not agreed (whatever
+   the page that made the copy counted), by the agreed plan's own mark after */
+function takeSpecialPriceRuleOfFile(r,file){try{if(file.status!=='confirmed'&&file.status!=='modified'){markOpenPlanSpecialBrandPricing(r);return}
+  const F=[file.s].concat(file.sx||[]);[r.s].concat(r.sx||[]).forEach((S,i)=>{const o=F[i]||F[0];if(S&&S.imp&&S.imp.ip)S.imp.ip.spone=hasOneSpecialPricePerTooth(o&&o.imp)?'1':''})}catch(e){}}
 
 const listSpecialImplantPriceParts=(s,M)=>Object.keys(M.by).map(g=>`${getSpecialImplantGroupName(g)} ${formatNumber(M.by[g])} × ${formatNumber(parseNumber(s.bp[g]))}`);
 function applySpecialBrandTotals(r,x,o){try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=brandGroupImplantMix(s);
