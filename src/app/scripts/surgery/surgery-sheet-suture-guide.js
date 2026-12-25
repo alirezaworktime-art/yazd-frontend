@@ -38,7 +38,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   if(d.m45sut){surgeryDay.sut=surgeryDay.sut===d.m45sut?'':d.m45sut;surgeryDay.dirty=true;try{if(surgeryDay.sut)localStorage.setItem(getSutureDraftKey(surgeryDay.id),JSON.stringify({d:toJalaliDate(new Date()).slash,sut:surgeryDay.sut}));else localStorage.removeItem(getSutureDraftKey(surgeryDay.id))}catch(x){}
     const c=document.querySelector('#viewSurg [data-fu="suture"]');if(c&&surgeryDay.sut){const want=surgeryDay.sut==='non';if(c.checked!==want){c.checked=want;c.dispatchEvent(new Event('change',{bubbles:true}))}}renderSutureChoice();return}
   if(d.m45gd){openGuideSheet();return}
-  if(d.m45j){guideForm.j=d.m45j;const i=$('m45GdA');guideForm.amt=i?parseNumber(i.value):guideForm.amt;const T=getGuideTariff();if(T){const o=surgicalGuideRow();if(!o||parseNumber(o.amt||'')===T*listUnplannedGuideJaws(getGuideJaw(o)).length||!guideForm.amt)guideForm.amt=T*listUnplannedGuideJaws(guideForm.j).length}renderGuideSheet();return}
+  if(d.m45j){guideForm.j=d.m45j;const i=$('m45GdA');guideForm.amt=i?isInvalidAmountInput(i)?0:parseNumber(i.value):guideForm.amt;const T=getGuideTariff();if(T){const o=surgicalGuideRow();if(!o||parseNumber(o.amt||'')===T*listUnplannedGuideJaws(getGuideJaw(o)).length||!guideForm.amt)guideForm.amt=T*listUnplannedGuideJaws(guideForm.j).length}renderGuideSheet();return}
   if(t.id==='m45GdOk'){const i=$('m45GdA');if(i)guideForm.amt=parseNumber(i.value);updateGuideRow(false);return}
   if(t.id==='m45GdDel'){updateGuideRow(true);return}
   if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});});
