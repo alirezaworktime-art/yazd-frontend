@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.5.0 — 2026-12-25 — cards, surgery day, settlement
+
+- A «بیشتر» menu with one entry is shown as that entry.
+- Cost before the discount, cash discount and payable have the same names and the same rows for the consultant, in «تعیین تکلیف مالی» and in the patient file; after the surgery they follow the work done. The invoice forms show the cash discount as a part of the clinic discount, not as a second one.
+- «تعیین تکلیف مالی»: before the surgery day's end the amount due is proposed as today's cash; after the surgery it opens on the surgery part with the work done, the part of each cheque can be chosen, and there is no false mismatch. Readable in the dark theme.
+- The rest of the surgery part of a 70% cash plan has a button on the first uncovering or impression visit.
+- Surgery day: uncovery and healing in two separate boxes; «موارد خاص» is no longer on this form and stays in the plan, and a tooth planned with such an implant opens with it.
+- Uncovery day: a table of the teeth to choose which got a healing, «هیچ‌کدام» included, with a correction afterwards in the patient file. When every healing was recorded before in the file, the visit or its work ends without choosing a tooth and the treatment goes on.
+- Patient file: the uncovery and healing counts stand with the works of their surgery session, for every role.
+
+## 2.4.0 — 2026-12-25 — closed periods, corrections, reports
+
+- The message after a correction, a removal, a stop or the cash discount on the surgery part is titled «حسابداری را بررسی کنید», because the server may now have posted the difference today; the change of a re-implant tariff shows it too.
+- Accounting settings: «ساعت کار موظف ماهانه» opens the number keypad with a decimal sign (176.5).
+- «طرح درمان آنلاین» of an appointment says what it means: the treatment plan was written without the patient present (appointment sheet and card).
+- Reception's booking tasks say when the patient missed the previous appointment («سر نوبت قبلی نیامد»).
+- Reports: the notes of the receipts reports say that a cleared cheque counts on its clearing day.
+- Archive: the mark «مغایرت» shows at once, also after a search.
+- Laboratory: the warning about the amount after an order is edited is a message that waits to be read. Phone: the mark «مغایرت» has its own line under the name.
+- Reports: a short note under planned / used and the doctors' table says how paper files are counted.
+- The dialog after a correction that concerns the accounting is titled «حسابداری را بررسی کنید».
+- The accountant's invoice list marks the difference of a session corrected in a closed period; it is not edited or voided by hand.
+- Restoring a deleted file tells the manager what happened to its credit transfers.
+- Amounts forgiven in a settlement have their own ledger account; the ledger and the profit report name them.
+- Return of a healing whose cost was forgiven: the card and the question before saving say that no money (or only the part charged) goes back; the settlement asks how much of the forgiven amount is the healing when it cannot be told from the numbers.
+- Settlement with both parts, and the payment form of the file: an amount above the cost shows a short notice; the cost stays and the surplus is the patient's credit. It is the only statement about that amount (no «مغایرت» for a surplus), and the sheet, the file and the credit list say when a part waits for cheques to be cashed.
+- A prosthesis stopped by one failed implant while another tooth was implanted: the doctor chooses to go on or to stay stopped, with a reason; reception and the manager see that it waits for the decision. An error of the form goes away once it is answered.
+- Removing the last session after an earlier one was corrected also sends the prosthesis share, of the sessions left and of all of them, so the server records both figures exactly. A page opened before this version is asked to refresh for such a file.
+- A changed uncovery / healing count or re-implant tariff also sends the prosthesis share of the recorded sessions, so a share that was cut to the surgery amount grows with it again.
+- Payment option 3 (70% cash) has no typed cash amount: a file whose brand or plan was chosen later is not taken for 100% cash with the cash discount, and no such amount is stored any more.
+
 ## 2.3.1 — 2026-12-24 — amounts to the toman
 
 - Cash discount, down payment by percent and the agreed cash of option 3 are exact, to the toman, for plans agreed from now on: 5% of 51,500,000 is 2,575,000 (it was 3,000,000). One rounding for the whole page (`roundPlanAmount`), by the mark `pay.exact` in the plan's terms, set while the plan was never agreed.

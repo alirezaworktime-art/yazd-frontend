@@ -41,8 +41,8 @@ function restoreOtherServiceDetails(){try{if(surgeryDay&&Array.isArray(surgeryDa
 
 /* tooth chart */
 let chartedServiceIndex=-1;
-function openServiceToothChart(){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o),tb=(k,n)=>`<button type="button" class="t" data-m46k="${k}" aria-pressed="${x.teeth.includes(k)}">${n}</button>`,half=(q,rev)=>(rev?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8]).map(n=>tb(q+n,n)).join('');
-  const s=createSheet('m46T',`<h3>دندان‌های «${esc(String(o.t||'').trim()||'خدمت')}»</h3><div class="chart"><div class="chart-in" style="--n:8"><div class="jaw"><span class="jlabel">بالا</span><div class="half">${half('UR',1)}</div><span class="mid"></span><div class="half">${half('UL',0)}</div></div><div class="jaw"><span class="jlabel">پایین</span><div class="half">${half('LR',1)}</div><span class="mid"></span><div class="half">${half('LL',0)}</div></div></div></div><p class="note" id="m46TN">${x.teeth.length?esc(toothTxt(x.teeth)):'دندانی انتخاب نشده.'}</p><div class="btns"><button type="button" class="btn" id="m46TOk">تأیید</button><button type="button" class="btn ghost" id="m46TClr">پاک کردن</button></div>`);s.hidden=false}
+function openServiceToothChart(){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o);
+  const s=createSheet('m46T',`<h3>دندان‌های «${esc(String(o.t||'').trim()||'خدمت')}»</h3>${toothPickChartHTML('m46k',k=>x.teeth.includes(k))}<p class="note" id="m46TN">${x.teeth.length?esc(toothTxt(x.teeth)):'دندانی انتخاب نشده.'}</p><div class="btns"><button type="button" class="btn" id="m46TOk">تأیید</button><button type="button" class="btn ghost" id="m46TClr">پاک کردن</button></div>`);s.hidden=false}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!surgeryDay||!surgeryDay.oth)return;const d=t.dataset;
   if(d.m46t!==undefined){chartedServiceIndex=Number(d.m46t);openServiceToothChart();return}
   if(d.m46k){const o=surgeryDay.oth[chartedServiceIndex];if(!o)return;const x=ensureServiceExtras(o),i=x.teeth.indexOf(d.m46k),auto=!x.n||Number(x.n)===x.teeth.length;if(i>=0)x.teeth.splice(i,1);else x.teeth.push(d.m46k);x.teeth.sort();if(auto)x.n=x.teeth.length?String(x.teeth.length):'';surgeryDay.dirty=true;t.setAttribute('aria-pressed',String(i<0));const n=$('m46TN');if(n)n.textContent=x.teeth.length?toothTxt(x.teeth):'دندانی انتخاب نشده.';const sm=$('m31OSum');if(sm)sm.textContent=buildOtherServicesTotalText();return}
@@ -57,13 +57,16 @@ function addOtherServiceDetailsToReview(){try{if(surgeryDay&&typeof pendingSessi
       const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL_surgeryOtherServices;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=otherServiceExtrasText(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
     else delete pendingSessionReview.ses.othx}}catch(e){console.error('m46c save',e)}}
 
+/* patient file, «سیر درمان»: lines (<li>) added to the entry of the surgery session at place n of the list (1 = first), after its works and before «توضیحات / جراح / دستیار» */
+const surgerySessionTimelineEntry=n=>document.querySelector(`#pfBody .tl [data-tlses="${n}"]`);
+function insertSurgerySessionLines(el,li){const ul=el.querySelector('.tl-w');if(!ul){el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`);return}
+  ul.classList.add('m46o');const foot=x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent);let at=[...ul.children].reverse().find(foot);while(at&&at.previousElementSibling&&foot(at.previousElementSibling))at=at.previousElementSibling;
+  if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
 /* patient file: the other services of every session */
-function showOtherServicesOfSessions(){if(currentPatientFile&&currentPatientFile.j&&(currentPatientFile.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(currentRole);
-    (((currentPatientFile.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      /* each other service on its own line, after the works of the session */
-      const li=O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
-      if(ul){ul.classList.add('m46o');const last=[...ul.children].reverse().find(x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent));let at=last;while(at&&at.previousElementSibling&&/^(توضیحات|جراح|دستیار): /.test(at.previousElementSibling.textContent))at=at.previousElementSibling;if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
-      else el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`)})}}}
+function showOtherServicesOfSessions(){if(!currentPatientFile||!currentPatientFile.j||(currentPatientFile.tab||'tl')!=='tl')return;const price=['consultant','staff','manager','accountant'].includes(currentRole);
+  (((currentPatientFile.j.surg||{}).sessions)||[]).forEach((ss,n)=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=surgerySessionTimelineEntry(n+1);if(!el||el.querySelector('.m46o'))return;
+    /* each other service on its own line, after the works of the session */
+    insertSurgerySessionLines(el,O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''))})}
 
 /* a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};
