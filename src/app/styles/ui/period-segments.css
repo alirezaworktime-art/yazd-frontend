@@ -3,9 +3,10 @@
 .ux6dseg button{flex:1 1 0;min-height:40px}
 /* patient file › payments: the amount boxes fit any phone width (320–430) in both themes */
 .paysum{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:560px){.paysum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* nine boxes (a cash discount and other changes of the cost): three in a row */.paysum:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.paysum,.paysum:has(>:nth-child(9)){grid-template-columns:repeat(2,minmax(0,1fr))}.paysum>:last-child:nth-child(odd){grid-column:1/-1}}
 .paysum .kpi{min-width:0}
-.paysum .kpi b{font-size:clamp(.95rem,4.3vw,1.25rem);overflow-wrap:anywhere;white-space:normal}
+.paysum .kpi b{font-size:clamp(.95rem,4.3vw,1.25rem);overflow-wrap:anywhere;white-space:normal}.paysum .kpi b .cur{display:inline-block;white-space:nowrap}@media (min-width:561px){.paysum .kpi b{font-size:1.1rem}}
 
 /* ux7: suture is one field of the file, not of every treatment */
 #a6Secs .a6sut{display:none!important}
