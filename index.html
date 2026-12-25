@@ -8654,9 +8654,9 @@ function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentShe
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
-/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more); null when the server did not say */
-function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
-  return k==='p'?Math.min(rest-s,left(c.P-ahead,X.p)):s}
+/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more); null when the server did not say. A second delivery not paid yet (bal.sesOwed less bal.sesPaid) is asked for with the prosthesis part, also when that part received more than it costs */
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,again=Math.min(rest,Math.max(0,(Number(b.sesOwed)||0)-(Number(b.sesPaid)||0))),left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest-again,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
+  return k==='p'?Math.min(rest-s,again+left(c.P-again-ahead,X.p)):s}
 /* the sheet asks for what is still owed of the part (partStillOwed), not for the terms of the plan: after the surgery, and in any file with an owed second delivery of the final crown
    (server bal.sesOwed) — a file for the prosthesis only has no surgery, and the terms of the plan do not know that amount */
 const sheetAsksStillOwed=()=>(!!paymentSheet.after||Number(((paymentSheet._j||{}).bal||{}).sesOwed)>0)&&partStillOwed('s')!==null;
