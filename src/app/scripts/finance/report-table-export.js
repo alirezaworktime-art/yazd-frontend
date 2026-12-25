@@ -5,14 +5,14 @@ const JALALI_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تی
 const formatAccountingNumber=v=>{const n=Math.round(Number(v)||0);return n<0?'('+formatNumber(-n)+')':formatNumber(n)};
 function formatFinanceCellText(c,r){const v=c.v?c.v(r):r[c.k];if(c.t==='m')return v===''||v==null?'':formatAccountingNumber(v);if(c.t==='d')return v?formatJalaliDay(String(v).slice(0,10)):'';if(c.t==='n')return v===''||v==null?'':formatNumber(v);if(c.t==='p')return v===''||v==null?'':formatPercent(v);return v??''}
 function getFinanceCellExportValue(c,r){const v=c.v?c.v(r):r[c.k];if(c.t==='m'||c.t==='n'||c.t==='p')return v===''||v==null?'':Number(v)||0;if(c.t==='d')return v?toEnglishDigits(formatJalaliDay(String(v).slice(0,10))):'';return c.x?c.x(r):String(v??'').replace(/<[^>]*>/g,'')}
-/* the «جمع» row of a table, the same on the screen, in Excel and on paper: each column of d.sum is the sum of its rows, except a column with a figure of its
-   own in d.totals (o.totals of the table: a column that is not added row by row, such as a balance) or, for a list that came in part, in d.whole.totals */
 /* a very long list comes from the server in part, with the row count and the column sums of the whole list (o.whole={n,totals}). The table then says
    «N ردیف از M» in its heading, under it, in Excel and on paper, and its «جمع» row is the figure of the whole list; '' for a list that came whole */
 function describePartialFinanceTable(d){if(!d.whole)return '';const T=Object.assign({},d.whole.totals,d.totals),all=d.sum.every(k=>T[k]!=null);
   return `${formatNumber(d.rows.length)} ردیف از ${formatNumber(d.whole.n)} ردیف این فهرست آمده است`+(d.sum.length?all?`؛ ردیف «جمع» برای همه‌ی ${formatNumber(d.whole.n)} ردیف است`:'؛ ردیف «جمع» فقط برای همین ردیف‌هاست':'')}
-/* the same notice for a list that is not a table (shown of all) */
+/* the same notice for a list that is not a table (shown of all); it stands in the list, so it goes where the list is taken off the page */
 function partialListNoteHtml(shown,all){return Number(all)>shown?`<p class="note">${formatNumber(shown)} نفر از ${formatNumber(all)} نفرِ این فهرست آمده است؛ «جمع» بالا برای همه‌ی ${formatNumber(all)} نفر است.</p>`:''}
+/* the «جمع» row of a table, the same on the screen, in Excel and on paper: each column of d.sum is the sum of its rows, except a column with a figure of its
+   own in d.totals (o.totals of the table: a column that is not added row by row, such as a balance) or, for a list that came in part, in d.whole.totals */
 function getFinanceTableSums(d){const T=Object.assign({},d.whole&&d.whole.totals,d.totals);return d.sum.length?d.cols.map(c=>d.sum.includes(c.k)?(T[c.k]!=null?Number(T[c.k])||0:d.rows.reduce((a,r)=>a+(Number(c.v?c.v(r):r[c.k])||0),0)):null):null}
 function buildAndStoreFinanceTable(id,title,cols,rows,o={}){const d=financeTables[id]={title,cols,rows,sub:o.sub||'',sum:o.sum||[],totals:o.totals||null,whole:o.whole&&Number(o.whole.n)>rows.length?o.whole:null,land:o.land};const cap=o.cap||400,R=rows.slice(0,cap);
   const sums=getFinanceTableSums(d);
