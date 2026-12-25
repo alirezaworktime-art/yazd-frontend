@@ -33,7 +33,8 @@ function renderFile(){drawPatientFileContent();
   runFileStep(showChequeAlarmOfFile);
   runFileStep(addDeleteDuplicateSessionButton,'td1 drop btn');
   runFileStep(renderHealingDepositCard,'td1 hl');
-  runFileStep(renderSessionCountsCard,'session counts');
+  runFileStep(showSessionCountsInTimeline,'session counts');
+  runFileStep(showClosedHealingsInFile,'closed healings');
   runFileStep(addEditPatientInfoButton,'td2 intake btn')}
 function runFileStep(step,tag){try{step()}catch(e){if(tag)console.error(tag,e)}}
 /* what the sheet shows: the lab's new-order form when it is open, else the prosthesis session, else the patient file (also when the session cannot be drawn) */
@@ -51,7 +52,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
   if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?'جمع '+formatNumber(Number(j.total)||0)+' تومان':'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
   /* owner 2026-12-08: every surgery work of a session on its own line (each implant tooth, each «سایر درمان»), repeats in later sessions as their own entries */
-  ses.forEach(ss=>tl.push({d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
+  ses.forEach((ss,i)=>tl.push({ses:i+1,d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
   if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?'اختلاف هزینه '+(sg.diff>0?'+':'−')+formatNumber(Math.abs(sg.diff)):''});
   if(j.settle==='pending')tl.push({d:sg.finishedAt,t:'منتظر تسویه‌ی اختلاف',s:'',w:1});if(j.settle==='done')tl.push({d:sg.settledAt,t:'تسویه شد',s:sg.settleNote||''});
   tasks.forEach(t=>{const L=TASK_LABELS[t.kind]||[t.kind,''];tl.push({d:t.due+'T08:00:00Z',j:formatJalaliDate(t.due+'T12:00:00Z'),t:L[0],s:t.done?'انجام شد':(countDaysBetween(t.due,getTehranDayIso())<0?'عقب‌افتاده':'برنامه‌ریزی‌شده'),fut:!t.done,w:!t.done&&countDaysBetween(t.due,getTehranDayIso())<0})});
@@ -61,7 +62,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   (j.notes||[]).forEach(n=>tl.push({d:n.at,t:'توضیح · '+(NOTE_STAGE_LABELS[n.stage]||'سایر'),s:(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+(n.text||'')+(n.by?' — '+n.by:'')}));
   tl.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
   const tlHTML=(ms?`<div class="qwarn">⚠ ${esc(ms)}</div>`:'')+`<h3 class="pf-h">طرح درمان</h3><div class="pview">${planViewHTML(r.s)}</div>`+(r.alt&&r.alt.mode==='text'&&(r.alt.text||'').trim()?`<p class="note">طرح دوم: ${esc(r.alt.text)}</p>`:'')+
-    `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||formatJalaliDateTime(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
+    `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"${x.ses?` data-tlses="${x.ses}"`:''}><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||formatJalaliDateTime(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
   $('pfBody').innerHTML=head+pathBar(j)+buildDepositWarningHtml(id,j)+(currentPatientFile.ev&&currentPatientFile.ev.length?`<div class="evlast">آخرین تغییر: ${formatHistoryText(currentPatientFile.ev[0].title)} · ${esc(formatJalaliDateTime(currentPatientFile.ev[0].at))}${currentPatientFile.ev[0].who?' · '+esc(currentPatientFile.ev[0].who):''}</div>`:'')+buildPatientFileTabsHtml(j)+'<div id="pfTab">'+(currentPatientFile.tab==='tl'?tlHTML:buildPatientFileTabContentHtml(currentPatientFile.tab,j,r))+'</div>';centerPathStep(document.querySelector('#pfBody .pbar'));
   const A=[`<button class="btn sm" data-pdfall="${esc(id)}" data-pdfn="${esc(h.name||'')}" type="button">📄 PDF کامل پرونده</button>`];if(currentRole==='staff')A.push(`<button class="btn sm" data-todoc="${esc(id)}" data-tdn="${esc(h.name||'')}" data-tdp="${esc(h.phone||'')}" type="button">ارجاع به پزشک…</button>`);if(['staff','surgery','consultant'].includes(currentRole)&&j.queue==='surgery')A.push(`<button class="btn sm ghost" data-fx5sc="${esc(id)}" type="button">امروز جراحی نشد</button>`);if(currentRole==='staff'&&j.queue==='surgpart')A.push(`<button class="btn sm ghost" data-surgstop="${esc(id)}" type="button">ادامه‌ی جراحی نمی‌دهد</button>`);if(currentRole==='doctor'||currentRole==='consultant')A.push(`<button class="btn sm" data-open="${esc(id)}" data-pfclose type="button">باز کردن / ویرایش</button>`);
   if(j.status!=='draft'&&j.status!=='queued'&&currentRole!=='surgery')A.push(`<button class="btn sm ghost" data-pdf="${esc(id)}" type="button">PDF طرح</button>`);

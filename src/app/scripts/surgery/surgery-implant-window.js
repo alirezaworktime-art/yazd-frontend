@@ -12,14 +12,19 @@ function renderImps(){
 function drawImplantList(){if(!surgeryDay)return;try{renderPick()}catch(e){}const keys=listSessionFixtures();
   $('sgImpW').hidden=!keys.length;
   if(!surgeryDay.uncT){const cov=keys.some(({k})=>surgeryDay.imp[k]&&surgeryDay.imp[k].ht==='cover');$('sg_unc').checked=cov;$('sgUncM').hidden=!cov}
-  $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=surgeryDay.imp[k];return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(describeImplant(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}</button></div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
+  $('sgImps').innerHTML=keys.length?keys.map(({k,id})=>{const m=surgeryDay.imp[k];return `<div class="sgimp"><button type="button" data-impedit="${k}" data-impsid="${id}">${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${m&&m.b&&m.d&&m.l?esc(describeImplant(m)):'<span class="miss">برند و سایز ثبت نشده؛ بزنید</span>'}${plannedSpecialTag(k,id,m)}</button></div>`}).join(''):'<p class="note">ایمپلنتی برای این جلسه علامت نخورده. در بخش «پایه ایمپلنت»، All on X یا اوردنچر روی شماره‌ی دندان بزنید.</p>';
   FIXTURE_SECTIONS.forEach(id=>{const s=surgeryDay.s[id];document.querySelectorAll(`#surgSecs .t[data-sid="${id}"]`).forEach(b=>{b.classList.toggle('hasimp',!!surgeryDay.imp[b.dataset.k]);b.setAttribute('aria-pressed',!!s.sel[b.dataset.k])})});try{paintSurgeryHealingSummary()}catch(e){}needUpd()}
 
+/* the list and the review: the planned special kind of a tooth not recorded yet, or recorded with another kind */
+function plannedSpecialTag(k,id,m){const p=plannedSpecialImplant(k,id);return p&&!(m&&isPlannedSpecialKind(p,m.b,m.sys))?` <small class="ex1tag plansp">· در طرح: ${esc(p.name)}</small>`:''}
 let editedImplantTooth=null,editedImplantCoverType='',editedImplantSection='imp';
 function buildCatalogOptionsHtml(){return listCatalogSystems().map((c,i)=>`<option value="${i}">${esc(c.b+(c.sys?' · '+c.sys:''))}${BRAND_GROUP_NAMES[c.g]?' ('+BRAND_GROUP_NAMES[c.g]+')':''}</option>`).join('')}
-function updateImplantSizeFields(){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const man=!c;$('impManW').hidden=!man;
+function updateImplantSizeFields(){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];$('impManW').hidden=ci!=='m';/* typed only with «سایر»; none chosen yet: nothing to type */
   const sel=(S,I,vals,v)=>{const has=c&&vals&&vals.length;S.hidden=!has;I.hidden=!!has;if(has){S.innerHTML='<option value="">—</option>'+vals.map(x=>`<option ${String(v)===String(x)?'selected':''}>${esc(x)}</option>`).join('')+'<option value="__">سایر…</option>';if(v&&!vals.includes(v)){S.value='__';I.hidden=false}}const bx=$(S.id+'C');if(bx){bx.hidden=!has;bx.innerHTML=has?vals.map(x=>`<button type="button" class="chip rc" data-rcs="${S.id}" data-v="${esc(x)}" aria-pressed="${S.value===String(x)}">${esc(x)}</button>`).join('')+`<button type="button" class="chip rc" data-rcs="${S.id}" data-v="__" aria-pressed="${S.value==='__'}" style="font-size:.72rem">سایر</button>`:''}};
-  sel($('imp_dS'),$('imp_d'),c&&c.d,$('imp_d').value);const dv=readImplantSizeValue($('imp_dS'),$('imp_d')),LL=listLengthsForDiameter(c,dv);if(c&&LL&&$('imp_l').value&&!LL.includes($('imp_l').value))$('imp_l').value='';sel($('imp_lS'),$('imp_l'),LL,$('imp_l').value);sel($('imp_hS'),$('imp_hs'),c&&c.h,$('imp_hs').value);showImplantStock()}
+  sel($('imp_dS'),$('imp_d'),c&&c.d,$('imp_d').value);const dv=readImplantSizeValue($('imp_dS'),$('imp_d')),LL=listLengthsForDiameter(c,dv);if(c&&LL&&$('imp_l').value&&!LL.includes($('imp_l').value))$('imp_l').value='';sel($('imp_lS'),$('imp_l'),LL,$('imp_l').value);sel($('imp_hS'),$('imp_hs'),c&&c.h,$('imp_hs').value);showPlannedSpecialNote();showImplantStock()}
+/* the line under the brand of a tooth planned as a special implant; it follows the chosen brand */
+function showPlannedSpecialNote(){const el=$('impPlanned');if(!el)return;const p=plannedSpecialImplant(editedImplantTooth,editedImplantSection),v=$('imp_cat').value,c=listCatalogSystems()[v];el.hidden=!p;
+  el.textContent=p?plannedSpecialNote(p,c?c.b:v==='m'?$('imp_b').value.trim():'',c?c.sys:'',v==='m'):''}
 /* the stock line, with the loan fixture / early failure controls under it (also when there is nothing to show) */
 function showImplantStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:$('imp_sys').value,d=readImplantSizeValue($('imp_dS'),$('imp_d')),l=readImplantSizeValue($('imp_lS'),$('imp_l'));
   if(!inventoryState.loaded||!b||!d||!l){el.hidden=true}else{const i=inventoryState.items.find(x=>x.kind==='fix'&&buildImplantSystemKey(x.b,x.sys)===buildImplantSystemKey(b,sys)&&normalizeSizeKey(x.d)===normalizeSizeKey(d)&&normalizeSizeKey(x.l)===normalizeSizeKey(l));const q=i?Number(i.qty)||0:0;
@@ -33,11 +38,15 @@ function openImp(k,sid){
   showLoanAndFailureOfImplant(k);
   showReimplantOfImplant(k);
   showSecondFixtureOfImplant(k)}
-function openImplantWindow(k,sid){editedImplantTooth=k;editedImplantSection=sid||'imp';const m=Object.assign({},surgeryDay.imp[k]||{});const cat=listCatalogSystems();
+function openImplantWindow(k,sid){editedImplantTooth=k;editedImplantSection=sid||'imp';const m=Object.assign({},surgeryDay.imp[k]||{});const cat=listCatalogSystems(),planned=plannedSpecialImplant(k,sid);
+  /* a tooth the plan marks as a special implant (Root, Straumann, zygoma …) opens on a catalog brand of that kind — the one already used in this session, else one of the
+     plan's price group — with the planned size when the catalog has it; without such a brand none is chosen and the note names the planned kind */
+  if(!m.b&&planned){const L=cat.filter(c=>isPlannedSpecialKind(planned,c.b,c.sys)),used=Object.values(surgeryDay.imp),c=L.find(c=>used.some(u=>u&&u.b===c.b&&(u.sys||'')===(c.sys||'')))||L.find(c=>c.g===surgeryDay.rec.brand)||L[0];
+    if(c){m.b=c.b;m.sys=c.sys;if(!m.d&&(c.d||[]).includes(planned.d)){m.d=planned.d;if((listLengthsForDiameter(c,planned.d)||[]).includes(planned.l))m.l=planned.l}}}
   /* default brand: the plan's brand group (All on X is always Italian); the last brand picked in this session if it is in that group */
   /* a tooth without a brand opens on the last brand picked in this session; only then the defaults below */
-  try{if(!m.b){const c=lastSurgeryImplantBrand();if(c&&(editedImplantSection!=='aox'||isBrandAllowedForAllOnX(c.g))){m.b=c.b;m.sys=c.sys}}}catch(e){}
-  if(!m.b){const g=editedImplantSection==='aox'?(surgeryDay.rec.brand==='ko'?'ko':'it'):(BRAND_GROUP_NAMES[surgeryDay.rec.brand]?surgeryDay.rec.brand:'');const lc=cat[surgeryDay.lastCat];
+  try{if(!m.b&&!planned){const c=lastSurgeryImplantBrand();if(c&&(editedImplantSection!=='aox'||isBrandAllowedForAllOnX(c.g))){m.b=c.b;m.sys=c.sys}}}catch(e){}
+  if(!m.b&&!planned){const g=editedImplantSection==='aox'?(surgeryDay.rec.brand==='ko'?'ko':'it'):(BRAND_GROUP_NAMES[surgeryDay.rec.brand]?surgeryDay.rec.brand:'');const lc=cat[surgeryDay.lastCat];
     const plus=g==='it'&&cat.find(c=>buildImplantSystemKey(c.b,c.sys)==='jd|plus');
     if(plus){m.b=plus.b;m.sys=plus.sys}else if(lc&&(!g||lc.g===g)){m.b=lc.b;m.sys=lc.sys}else if(g){const c=cat.find(c=>c.g===g);if(c){m.b=c.b;m.sys=c.sys}else if(!cat.length)m.b=BRAND_GROUP_NAMES[g]}}
   $('impTitle').textContent='ایمپلنت · '+toothTxt([k]);$('impMsg').textContent='';
@@ -58,11 +67,11 @@ function saveImplantWindow(){
   saveReimplantOfImplant();
   saveSecondFixture(k,second)}
 function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];
-  const m={b:c?c.b:$('imp_b').value.trim(),sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
+  const m={b:c?c.b:ci==='m'?$('imp_b').value.trim():'',sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
-  if(c)surgeryDay.lastCat=Number(ci);
+  if(c&&!isPlannedSpecialKind(plannedSpecialImplant(editedImplantTooth,editedImplantSection),c.b,c.sys))surgeryDay.lastCat=Number(ci);/* a planned special fixture is not the brand of the next teeth */
   surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* owner, 2026-12-21: one choice per base in the base sheet — «کاور» (cover), «هیلینگ» (heal), «کاستومایز هیلینگ» (chl) or «بدون کاور و
@@ -80,10 +89,15 @@ const baseCoverLabel=ht=>BASE_COVER_LBL[ht]||'کاور';
 function uncoveryFreeBases(ss,S,only){if(!ss||ss.ucn==null||ss.ucn==='')return coverFreeBases(ss,S,only);
   if(!only)return planImplantCount(S)-parseNumber(ss.ucn);if(!['imp','aox','ovd'].includes(only))return 0;const u=id=>S&&S[id]&&PLAN_SECTION_BY_ID[id]?getSectionQuantity(S[id],PLAN_SECTION_BY_ID[id]):0;let left=parseNumber(ss.ucn);const T={};
   ['imp','aox','ovd'].forEach(id=>{T[id]=Math.min(left,Math.max(0,u(id)-coverFreeBases(ss,S,id)));left-=T[id]});T[['imp','aox','ovd'].find(u)||'imp']+=left;return u(only)-T[only]}
+/* the review of the session: which bases got a cover (an uncovery later) and which a healing; all of them on cover is said aloud, it is what the window starts with */
+function closedBasesReviewHtml(K0){const f=K0.filter(k=>isFailedBase(surgeryDay.imp[k])),K=K0.filter(k=>!f.includes(k)),of=(...h)=>K.filter(k=>h.includes((surgeryDay.imp[k]||{}).ht||'cover')),c=of('cover'),h=of('heal','chl'),n=of('none');if(!K0.length||(surgeryDay.rec||{}).arc)return '';const t=(l,L)=>L.length?`${l}: <b>${esc(toothTxt(L))}</b>`:'';
+  return `<p class="note" id="srBases" style="margin:6px 0 0">${[t('کاور',c),t('هیلینگ',h),t('بدون کاور و هیلینگ',n),t('ناموفق و برداشته‌شده (بدون آنکاوری)',f)].filter(Boolean).join('<br>')}${c.length===K.length&&K.length>1?'<br>همه‌ی پایه‌ها کاور ثبت شده‌اند؛ اگر روی پایه‌ای هیلینگ بسته‌اید، برگردید و در پنجره‌ی همان ایمپلنت «هیلینگ» را بزنید.':''}</p>`}
+/* ss.ucf (a session of this page on; an older one keeps its count): a cover base whose implant failed in the session and was not placed again takes none either */
+const isFailedBase=m=>!!m&&m.rs==='fail'&&!Number(m.rep);
 function coverFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
-  ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&m.ht&&m.ht!=='cover')n++})});return n}
+  ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&((m.ht&&m.ht!=='cover')||(Number(ss.ucf)&&isFailedBase(m))))n++})});return n}
 function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* ---------- owner, 2026-11-18: surgery day, implant window — a tooth without a brand opens on the last brand picked in this session
    (after a reload: the brand of the last implant recorded in this session); only then the plan's defaults. All on X stays Italian. ---------- */
-function lastSurgeryImplantBrand() { try { const cat = listCatalogSystems(); if (!cat.length || !surgeryDay) return null; let c = cat[surgeryDay.lastCat]; if (!c) { const L = Object.values(surgeryDay.imp || {}).filter(m => m && m.b); const m = L[L.length - 1]; if (m) c = cat.find(x => x.b === m.b && (x.sys || '') === (m.sys || '')) } return c || null } catch (e) { return null } }
+function lastSurgeryImplantBrand() { try { const cat = listCatalogSystems(); if (!cat.length || !surgeryDay) return null; let c = cat[surgeryDay.lastCat]; if (!c) { const L = Object.entries(surgeryDay.imp || {}).filter(([k, m]) => m && m.b && !isPlannedSpecialKind(plannedSpecialImplant(k), m.b, m.sys)).map(x => x[1]); const m = L[L.length - 1]; if (m) c = cat.find(x => x.b === m.b && (x.sys || '') === (m.sys || '')) } return c || null } catch (e) { return null } }

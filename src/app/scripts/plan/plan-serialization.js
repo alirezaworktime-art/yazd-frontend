@@ -49,7 +49,7 @@ function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h|
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   if(d&&d.quote)r.quote=d.quote;
   if(d&&d.arc&&d.h&&d.h.arc&&!d.fx4c&&d.ctot==null)r.paperOnly=1;/* a paper file without a plan confirmed on this site, at most a draft (the server's isPlanAgreed) */
-  if(d&&typeof d._v==='string')r._v=d._v;
+  if(d&&typeof d._v==='string')r._v=d._v;if(d&&d._discountTurnsExact)r._discountTurnsExact=1;
   return r}
 const BRAND_SEC=['imp','ovd'];
 /* a plan view needs a brand choice when more than one brand is offered for it (All on X: Italian only, or Italian / Korean with «کره‌ای هم مجاز») */
