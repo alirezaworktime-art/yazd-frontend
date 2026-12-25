@@ -17,7 +17,9 @@ const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMa
 const healingByCountToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && planHealingByCount(surgeryDay.rec.s));
 /* a correction of a session recorded before the clinic-income shape keeps its uncovery (the surgeon's share follows it) */
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
-function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
+/* a new session, or the correction of one recorded so, takes no uncovery for a base that failed in it (coverFreeBases) */
+const failedBasesTakeNoUncovery = () => { const e = surgeryDay && getCorrectedSession(); return !e || !!Number(e.old.ucf) };
+function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
   return { units, heal, unc, ha: units, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : units, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }

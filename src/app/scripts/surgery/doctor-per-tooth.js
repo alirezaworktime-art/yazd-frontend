@@ -1,5 +1,5 @@
 /* ---------- assistant per tooth (non-implant sections), implant failure per abutment at uncovering or any prosthesis stage, re-implant months ahead ---------- */
-const implantFailure={teeth:[],unc:[],imp:{},plan:'',kind:''};
+const implantFailure={teeth:[],imp:{},plan:'',kind:''};
 const listSectionUnits=s=>{if(!s)return [];const on=v=>Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]);return [...on(s.sel),...on(s.isel)]};
 function surgeryUnitLabel(x,k){if(isTooth(k))return toothTxt([k]);const it=((x&&x.items)||[]).concat((x&&x.xp)||[]).find(i=>i.k===k);if(it)return it.l;const m=/^([oc])(.)$/.exec(k);if(m&&x&&x.id==='sin')return (m[1]==='o'?'باز ':'بسته ')+(m[2]==='R'?'راست':m[2]==='L'?'چپ':m[2]);return {UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ',q1:'بالا راست',q2:'بالا چپ',q4:'پایین راست',q3:'پایین چپ',U:'فک بالا',L:'فک پایین'}[k]||k}
 /* who did each unit: {name:[keys]} — from a saved session or the live surgeryDay */

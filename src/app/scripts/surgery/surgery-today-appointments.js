@@ -7,13 +7,23 @@ function renderSurgeryTodayAppointments(){const el=$('qAppt');if(!el||currentRol
   el.innerHTML=blk('surg','نوبت‌های جراحی امروز',A.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)),true,'امروز نوبت جراحی ثبت نشده.')+blk('chk','ویزیت و کشیدن بخیه',A.filter(a=>CHECKUP_APPOINTMENT_KINDS.includes(a.kind)),false,'امروز بیماری برای چکاپ یا بخیه ارجاع نشده.')+blk('unc','انکاوری',A.filter(a=>a.kind==='uncover'),false,'امروز بیماری برای انکاوری ارجاع نشده.')}
 let visitDoctorPick=null;
 /* uncover / visit: the patient's radiographs and photos are above the message */
-function openVisitDoctorPicker(aid,name){visitDoctorPick={aid};const docs=[getDefaultSurgeon(),...listAssistantDoctors()].filter((v,i,a)=>v&&a.indexOf(v)===i);
+function openVisitDoctorPicker(aid,name,task){visitDoctorPick={aid,task:task||''};const docs=[getDefaultSurgeon(),...listAssistantDoctors()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=createSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
     <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false;
   try{const a=(typeof queueAppointments!=='undefined'?queueAppointments:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){loadPatientRadiographFiles(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&visitDoctorPick&&visitDoctorPick.aid===aid&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',radiographStripHtml(files,pid))})}}catch(e){}}
+/* the doctor of the visit is marked at the start, when he is one of the choices and nobody was chosen yet */
+function markVisitDoctor(doc){if(!doc||$('dpk_other').value||document.querySelector('[data-dpk][aria-pressed="true"]'))return;document.querySelectorAll('[data-dpk]').forEach(b=>{if(b.dataset.dpk===doc)b.setAttribute('aria-pressed','true')})}
+/* every «انجام شد» of an uncovering visit (work lists, calendar, patient file) opens the sheet with the tooth chart; other visits are marked done at once */
+function openUncoverDoneSheet(aid){const a=[...queueAppointments,...unresolvedPastAppointments,...(calendarState.items||[]),...((currentPatientFile&&currentPatientFile.j&&currentPatientFile.j.appts)||[])].find(x=>x.id===aid);if(!a||a.kind!=='uncover'||!(a.plan||currentPatientFile))return false;
+  openVisitDoctorPicker(aid,a.name||(currentPatientFile&&currentPatientFile.name)||'');openImplantFailureBox(a.plan||currentPatientFile.id,'uncover');return true}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.adoc){openVisitDoctorPicker(t.dataset.adoc,t.dataset.adn);openImplantFailureBox(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}
   if(t.id==='dpkClose'){$('dpkSheet').hidden=true;return}
   if(t.id==='dpkGo'&&visitDoctorPick){const sel=document.querySelector('[data-dpk][aria-pressed="true"]'),doc=($('dpk_other').value||'').trim()||(sel?sel.dataset.dpk:'');if(!doc){$('dpkMsg').className='msg err';$('dpkMsg').textContent='پزشک را انتخاب کنید.';return}
-    t.disabled=true;try{await api('apptSet',Object.assign({aid:visitDoctorPick.aid,st:'done',doc},implantFailure.kind==='uncover'&&implantFailure.plan?{unc:implantFailure.unc}:{}));await submitImplantFailure(doc);$('dpkSheet').hidden=true;toast('ثبت شد: '+doc);pollQueue(true)}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
+    t.disabled=true;try{const unc=implantFailure.kind==='uncover'&&implantFailure.plan?closedHealingsRequest():{},by=($('rc_asst')||{}).value||currentUserName||ROLE_LBL[currentRole]||'',{aid,task}=visitDoctorPick,fail=implantFailure.teeth.length>0;
+      if(task&&unc.uncNone)throw new Error('هیلینگی بسته نشد؟ کار را باز نگه دارید: «بستن» و بعد «پیگیری در روز دیگر».');
+      const r=task?await api('taskDone',Object.assign({id:task,how:'did',doc,by},unc)):await api('apptSet',Object.assign({aid,st:'done',doc},implantFailure.kind==='uncover'?{by}:{},unc));await submitImplantFailure(doc);$('dpkSheet').hidden=true;
+      if(task){const x=receptionTasks.find(v=>v.id===task);if(x)x.done=1;renderTasks()}
+      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()});else toast('ثبت شد: '+doc);
+      if(!$('viewCal').hidden)await loadCal();pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});

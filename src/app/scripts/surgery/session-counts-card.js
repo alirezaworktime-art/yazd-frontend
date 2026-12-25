@@ -1,8 +1,8 @@
 /* ---------- patient file: «تعداد آنکاوری و هیلینگ» of each recorded surgery session (owner, 2026-12-23) ----------
-   The assistant, reception and the manager change either number at any time (server surgery/session-counts.js, action surgCounts). The patient's
+   The assistant, reception, the consultant and the manager change either number at any time (server surgery/session-counts.js, action surgCounts). The patient's
    cost, invoice and balance follow, and a doctor's share of the healing when the manager has set one; the uncovery visits and the doctor's uncovery share follow the
    bases really uncovered. An empty number = automatic. */
-const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(currentRole);
+const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
   const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, deposit: !byCount && ss.hl != null } : null }
