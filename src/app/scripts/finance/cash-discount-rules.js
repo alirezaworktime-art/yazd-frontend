@@ -9,6 +9,10 @@ const discAmt=(r,T)=>discOn(r)?roundCashDiscount(r,T*discPct(r)/100):0;
    surgery part S leaves out the ticked healing it holds (planHealingInTotal, plan/plan-healing-amount.js); planCashDisc = the plan's cash discount */
 const cashDiscBase=(r,S)=>{let h=0;try{if(!(typeof guideDiscountSwitch!=='undefined'&&guideDiscountSwitch.off))h=planHealingInTotal(r)}catch(e){}return Math.max(0,(Number(S)||0)-h)};
 const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
+/* what the surgery part of a plan view costs before its cash discount, the discount and what is paid: shown with the same words to the consultant, at reception and in
+   the patient file (null: no cash discount) */
+function surgeryCashDiscountParts(v){try{const S=calcPlanTotals(v).surg[getEffectiveBrand(v)]||0,disc=planCashDisc(v,S);return disc>0?{gross:S,disc,pct:discPct(v),net:S-disc}:null}catch(e){return null}}
+const SURGERY_COST_LABEL='هزینه‌ی پارت جراحی',SURGERY_PAYABLE_LABEL='پارت جراحی — قابل پرداخت',PLAN_PAYABLE_LABEL='کل هزینه پس از تخفیف',cashDiscountLabel=pct=>`تخفیف پرداخت نقدی ${formatNumber(pct)}٪`;
 /* the server does not price plans: for an earlier plan whose stored amounts do not tell the cost before the discount (queue: discAsk) the page of reception or the
    consultant works it out and sends it; the server checks it against the stored total (answerPlansBeforeDiscount) */
 const discountAsksSent=new Set();

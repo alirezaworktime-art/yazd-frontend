@@ -2545,10 +2545,10 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 .rsec.rcmoff{display:none!important}
 .rcmtop{margin:8px 0 12px;display:flex;flex-direction:column;gap:10px}
 .rcmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
-.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);min-width:0}
+.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);min-width:0}
 .rcmsum span{font-size:12px;color:var(--muted,#666)}
 .rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
-.rcmsum>div.d b{color:#a3261b}.rcmsum>div.c b{color:#1d6b38}
+.rcmsum>div.d b{color:var(--bad,#a3261b)}.rcmsum>div.c b{color:var(--ok,#1d6b38)}
 .rcmjb{margin:0}
 .rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
 .rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
@@ -3042,9 +3042,12 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
       <h2 id="totTitle">جمع کل درمان</h2>
       <p class="note">هزینه‌ی هر پنج برند در PDF می‌آید. برند انتخابی بیمار را بزنید تا در PDF پررنگ شود و شرایط پرداخت بر اساس آن نوشته شود.</p>
       <div class="totals" id="brandTotals"></div>
-      <div class="rowline"><span>پارت جراحی</span><span id="t_surg"></span></div>
+      <div class="rowline"><span id="t_surgLbl">پارت جراحی</span><span id="t_surg"></span></div>
+      <div class="rowline" hidden><span id="t_discLbl"></span><span id="t_disc"></span></div>
+      <div class="rowline" hidden><span id="t_surgnetLbl"></span><span id="t_surgnet"></span></div>
       <div class="rowline"><span>پارت پروتز (روکش)</span><span id="t_pros"></span></div>
-      <div class="rowline big"><span>جمع کل</span><span id="t_all"></span></div>
+      <div class="rowline big"><span id="t_allLbl">جمع کل</span><span id="t_all"></span></div>
+      <div class="rowline big" hidden><span id="t_netLbl"></span><span id="t_net"></span></div>
     </section>
     <section class="card" id="photoCard" hidden>
       <h2>عکس بیمار <span class="tag">مشاور</span></h2>
@@ -3799,6 +3802,11 @@ function recalcPlanForm(){
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
   try{renderImplantOnlyHealingForm()}catch(e){}}
+/* the totals card under a cash discount: the cost before it, the discount and what is paid (D: surgeryCashDiscountParts, or null) */
+function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>{document.getElementById(id).closest('.rowline').hidden=!D});
+  document.getElementById('t_surgLbl').textContent=D?SURGERY_COST_LABEL:'پارت جراحی';document.getElementById('t_allLbl').textContent=D?'کل هزینه پیش از تخفیف':'جمع کل';if(!D)return;
+  document.getElementById('t_discLbl').textContent=cashDiscountLabel(D.pct);document.getElementById('t_disc').textContent='− '+formatNumber(D.disc);document.getElementById('t_surgnetLbl').textContent=SURGERY_PAYABLE_LABEL;document.getElementById('t_surgnet').textContent=formatNumber(D.net);
+  document.getElementById('t_netLbl').textContent=PLAN_PAYABLE_LABEL;document.getElementById('t_net').textContent=formatNumber(all)}
 function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay};
   PLAN_SECTIONS.forEach(x=>{const el=document.getElementById('calc_'+x.id);if(!el)return;const s=pv.s[x.id],q=getSectionQuantity(s,x);try{el.closest('.card').classList.toggle('used',!!isSectionUsed({s:pv.s,brand:'ko',pay:{}},x))}catch(e){}
     if(x.price==='unit'&&q)el.innerHTML=`${formatNumber(q)} ${x.kind==='quad'?'Q':'واحد'} × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(q*parseNumber(s.price))}</b>`;
@@ -3824,8 +3832,9 @@ function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getAc
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):formatNumber(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=formatNumber(T.pros);
     document.getElementById('t_all').textContent=REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros);
-    document.getElementById('barTotal').textContent=(REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros))+' تومان';
-    document.getElementById('barLbl').textContent=(currentPlanNumber>=2?'طرح '+formatNumber(currentPlanNumber)+' · ':'')+'جمع کل'+bn2;
+    const D=REF&&NB?null:surgeryCashDiscountParts(pv);showCashDiscountRows(D,D?D.net+T.pros:0);
+    document.getElementById('barTotal').textContent=(D?formatNumber(D.net+T.pros):REF?rng(mn+T.pros,mx+T.pros):formatNumber(T.surg[b]+T.pros))+' تومان';
+    document.getElementById('barLbl').textContent=(currentPlanNumber>=2?'طرح '+formatNumber(currentPlanNumber)+' · ':'')+(D?PLAN_PAYABLE_LABEL:'جمع کل')+bn2;
     const pt=buildPaymentTermsText(pv);document.getElementById('paySurg').textContent=pt.surg;document.getElementById('payPros').textContent=pt.pros}
   try{cashNoteRender()}catch(e){}
   const p=planForm.pay;document.querySelectorAll('#payOpt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.opt===p.opt));$('p_cs').placeholder=formatNumber(p.opt==='1'?30:50);
@@ -4071,6 +4080,7 @@ function otherBrandsCashLine(r){const t=`برای سایر برندها هم پ�
   try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
+  {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
   const T=calcPlanTotals(r);if(T.sgd)L.push(`گاید جراحی: ${SURGICAL_GUIDE_JAW_LABELS[T.sgd.j]} — ${formatNumber(T.sgd.n)} × ${formatNumber(T.sgd.a)} = ${formatNumber(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
   if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
@@ -5929,8 +5939,8 @@ let paymentFormState={kind:'cash',part:'s'};
 /* the payments tab: balance, payments, refunds, corrections, the new-payment form; a waiting cheque can be marked «ثبت‌نشده» */
 function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff',td=getTehranDayIso();let pt={};try{pt=buildPaymentTermsText(getPlanView(r,1),getEffectiveBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${formatNumber(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
-  let dsc=0;try{const T0=calcPlanTotals(getPlanView(r,1)),sg=T0.surg[getEffectiveBrand(getPlanView(r,1))];dsc=discAmt(r,cashDiscBase(getPlanView(r,1),sg))}catch(e){}/* surgery part only */
-  let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+formatNumber(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
+  const D=surgeryCashDiscountParts(getPlanView(r,1));/* surgery part only */
+  let h=`<div class="paysum">${D?k(SURGERY_COST_LABEL,D.gross)+k(cashDiscountLabel(D.pct),-D.disc)+k(SURGERY_PAYABLE_LABEL,D.net):''}${k(D?PLAN_PAYABLE_LABEL:'مبلغ کل طرح',N.total)}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
   if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${formatToman(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
   h+=P.length?P.map(p=>{const s=p.kind==='tr'?['',p.st==='wait'?'انتقال (چک در جریان)':p.st==='bounce'?'انتقال (چک برگشتی)':'انتقال']:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
@@ -8050,6 +8060,10 @@ const discAmt=(r,T)=>discOn(r)?roundCashDiscount(r,T*discPct(r)/100):0;
    surgery part S leaves out the ticked healing it holds (planHealingInTotal, plan/plan-healing-amount.js); planCashDisc = the plan's cash discount */
 const cashDiscBase=(r,S)=>{let h=0;try{if(!(typeof guideDiscountSwitch!=='undefined'&&guideDiscountSwitch.off))h=planHealingInTotal(r)}catch(e){}return Math.max(0,(Number(S)||0)-h)};
 const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
+/* what the surgery part of a plan view costs before its cash discount, the discount and what is paid: shown with the same words to the consultant, at reception and in
+   the patient file (null: no cash discount) */
+function surgeryCashDiscountParts(v){try{const S=calcPlanTotals(v).surg[getEffectiveBrand(v)]||0,disc=planCashDisc(v,S);return disc>0?{gross:S,disc,pct:discPct(v),net:S-disc}:null}catch(e){return null}}
+const SURGERY_COST_LABEL='هزینه‌ی پارت جراحی',SURGERY_PAYABLE_LABEL='پارت جراحی — قابل پرداخت',PLAN_PAYABLE_LABEL='کل هزینه پس از تخفیف',cashDiscountLabel=pct=>`تخفیف پرداخت نقدی ${formatNumber(pct)}٪`;
 /* the server does not price plans: for an earlier plan whose stored amounts do not tell the cost before the discount (queue: discAsk) the page of reception or the
    consultant works it out and sends it; the server checks it against the stored total (answerPlansBeforeDiscount) */
 const discountAsksSent=new Set();
@@ -13077,7 +13091,7 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
   const ci = $('pc_cash'); if (ci && !paymentSheet.dep) ci.value = paymentSheet.rcash ? formatNumber(paymentSheet.rcash) : '۰'; try { renderPaymentSheet() } catch (e) { }
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !paymentSheet.chq.length || !!paymentSheet.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !paymentSheet.chq.length || !!paymentSheet.dep;
-  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const lv = Object.keys(cq).filter(p => paymentSheet.reg && paymentSheet.reg[p].n), bn = Math.min(paymentSheet.rcash, (k !== 'p' ? bS : 0) + (k !== 's' ? bP : 0)), n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${formatNumber(paymentSheet.rcash)}</b> تومان${paymentSheet.chq.length ? ` · ${formatNumber(paymentSheet.chq.length)} چک به مبلغ ${formatNumber(paymentSheet.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${lv.length ? ' · چک‌های ' + lv.map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}${bn ? ` · ${formatNumber(bn)} تومان آن بابت چک برگشتی` : ''}` }
+  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const lv = Object.keys(cq).filter(p => paymentSheet.reg && paymentSheet.reg[p].n), bn = Math.min(paymentSheet.rcash, (k !== 'p' ? bS : 0) + (k !== 's' ? bP : 0)), n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${formatNumber(paymentSheet.rcash)}</b> تومان${(k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0) > 0 ? ` (پس از کسر ${formatNumber((k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0))} تومان پرداخت‌شده)` : ''}${paymentSheet.chq.length ? ` · ${formatNumber(paymentSheet.chq.length)} چک به مبلغ ${formatNumber(paymentSheet.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${lv.length ? ' · چک‌های ' + lv.map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}${bn ? ` · ${formatNumber(bn)} تومان آن بابت چک برگشتی` : ''}` }
 function selectPaymentPartWithLayout() { const r = selectPaymentPartBase.apply(this, arguments); try { arrangePaymentSheet() } catch (e) { } return r }
 function selectPaymentPart(k) { const r = selectPaymentPartWithLayout.apply(this, arguments); try { showSurgeryPartRemaining(k) } catch (e) { console.error('td2 o3', e) } return r }
 
@@ -16719,10 +16733,12 @@ function splitPlanTotalByPart(j) { const T = Number(j.total) || 0, d = j.data ||
 function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanceState.j; if (!s || !j || !paymentSheet || paymentSheet.id !== j.id) return; const old = $('rcmTop'); if (old) old.remove();
   const h3 = s.querySelector('h3'); if (!h3) return; const b = j.bal || {}, p = splitPlanTotalByPart(j), sg = j.surg || null;
   const debt = (b.rest || 0) > 0, cr = (b.credit || 0) + (b.creditW || 0);
+  let D = null; try { D = surgeryCashDiscountParts(getPlanView(fromDoc(j.id, j.data || {}), 1)); if (D && Math.abs(D.net - p.S) > 1) D = null } catch (e) { } /* only when it explains the stored surgery part */
   let h = `<div id="rcmTop" class="rcmtop"><div class="rcmsum">
-    <div><span>مبلغ کل پارت جراحی (تعیین‌شده در مشاوره)</span><b>${formatNumber(p.S)}</b></div>
+    <div><span>${SURGERY_COST_LABEL} (تعیین‌شده در مشاوره)</span><b>${formatNumber(D ? D.gross : p.S)}</b></div>
+    ${D ? `<div><span>${cashDiscountLabel(D.pct)}</span><b>− ${formatNumber(D.disc)}</b></div><div><span>${SURGERY_PAYABLE_LABEL}</span><b>${formatNumber(p.S)}</b></div>` : ''}
     ${p.P ? `<div><span>پارت پروتز</span><b>${formatNumber(p.P)}</b></div>` : ''}
-    <div><span>کل هزینه‌ی پرونده</span><b>${formatNumber(b.total || 0)}</b></div>
+    <div><span>${D ? PLAN_PAYABLE_LABEL : 'کل هزینه‌ی پرونده'}</span><b>${formatNumber(b.total || 0)}</b></div>
     <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${formatNumber((b.paid || 0) + (b.wait || 0))}</b></div>
     <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${formatNumber(cr || Math.max(0, b.rest || 0))}</b></div></div>${b.creditW > 0 ? `<p class="note">بستانکاری بیمار${b.credit > 0 ? ":" : ""} ${waitingCreditText(b.credit, b.creditW)}.</p>` : ''}
     ${owedTodaySheetHtml(j.owe)}${buildDepositNoticeHtml(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">پرداخت مشترک با پرونده‌ی دیگر (مثلاً همسر)</button></div>${(j.joint || []).length ? `<div class="pcxbox"><b>پرداخت مشترک</b>${j.joint.map(x => buildJointPaymentHtml(x, j.id)).join('')}</div>` : ''}`;
