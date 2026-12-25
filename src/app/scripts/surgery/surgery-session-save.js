@@ -53,11 +53,11 @@ async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.i
   await sendSurgerySession(t);
   closeSheetOfUnsentSession(S,id,nm,keys)}
 async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
-  const am=surgerySaveAmounts(surgeryDay.rec,all),{actual,planned}=am;
+  const am=surgerySaveAmounts(surgeryDay.rec,all);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:1/* a plan with pay.exact is counted to the toman */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
+  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:1/* a plan with pay.exact is counted to the toman */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev),v:surgeryDay.rec._v}/* the sessions and the plan this amount was worked out from: changed since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
-    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
+    const here=isSurgerySheetOnScreen(S),rec=S.rec,{actual,planned}=(r&&r.counted)||am/* counted again with the file as it is now */,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     if(here)showView('queue');else try{renderPatientTabsBar()}catch(e){}pollQueue(true);if(fin&&here){openDone(rec,sg,false);finishedSurgery.pid=S.id}
     if(r&&r.warn)askDialog({title:'حسابداری تغییر نکرد',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})/* a closed period, or an invoice made by hand: the server did not change the books */}

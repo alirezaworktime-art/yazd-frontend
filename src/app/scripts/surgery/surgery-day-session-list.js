@@ -25,7 +25,7 @@ async function editSameDaySession(id,n){if(sameDaySessions.busy)return;sameDaySe
   if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);sameDaySessions.t=0;loadSameDaySessions(true);return}
   const ses=S[n-1],h=(j.data||{}).h||{};
   if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
-  sameDaySessions.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S)}};
+  sameDaySessions.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S),v:(j.data||{})._v}};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}

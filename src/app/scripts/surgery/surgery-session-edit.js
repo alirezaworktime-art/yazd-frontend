@@ -28,7 +28,7 @@ async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return
   const ses=S[n-1],h=(j.data||{}).h||{};
   if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
-  surgerySessionCorrection.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
+  surgerySessionCorrection.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S),v:(j.data||{})._v},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
