@@ -8,10 +8,10 @@ function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Num
   const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
 const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
-/* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, with the button that changes them (owner, 2026-12-25) */
-function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .sescntl').forEach(x => x.remove()); if (!currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl' || !canSetSessionCounts()) return;
+/* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, for every role that sees the file; the button that changes them only for the roles that may (owner, 2026-12-25) */
+function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .sescntl').forEach(x => x.remove()); if (!currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl') return; const can = canSetSessionCounts();
   (((currentPatientFile.j.surg || {}).sessions) || []).forEach((ss, i) => { const c = recordedSessionCounts(ss), el = c && surgerySessionTimelineEntry(i + 1); if (!el) return;
-    insertSurgerySessionLines(el, `${listSessionCountWorks(c).map(w => `<li class="sescntl">${w.join(' — ')}</li>`).join('')}<li class="sescntl sescntb"><button type="button" class="btn sm ghost" data-sescnt="${i + 1}">تغییر تعداد ${c.byCount ? 'آنکاوری و هیلینگ' : 'آنکاوری'}</button></li>`) }) }
+    insertSurgerySessionLines(el, `${listSessionCountWorks(c).map(w => `<li class="sescntl">${w.join(' — ')}</li>`).join('')}${can ? `<li class="sescntl sescntb"><button type="button" class="btn sm ghost" data-sescnt="${i + 1}">تغییر تعداد ${c.byCount ? 'آنکاوری و هیلینگ' : 'آنکاوری'}</button></li>` : ''}`) }) }
 /* the change of the surgery cost: the same formula as the surgery day (surgActual, cash discount) before and after */
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
