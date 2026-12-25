@@ -2,7 +2,7 @@
 let settlementState=null,settlementQueue=[];
 /* «رایگان» forgives a positive difference, e.g. a warranty re-implant */
 const SETTLEMENT_METHODS=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)'],['later','بعداً (به مانده اضافه شود)']];
-function buildSettlementFormHtml(d){ensurePos();return `<div class="payform" id="stForm"><b>نحوه‌ی دریافت ${formatNumber(d)} تومان اضافه</b><div class="chips" id="stKind" style="margin-top:6px">${SETTLEMENT_METHODS.map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
+function buildSettlementFormHtml(d,paid){ensurePos();return `<div class="payform" id="stForm"><b>${paid?'دریافتی لازم نیست؛ فقط اگر بخشی از این مبلغ رایگان است':`نحوه‌ی دریافت ${formatNumber(d)} تومان اضافه`}</b><div class="chips" id="stKind" style="margin-top:6px">${SETTLEMENT_METHODS.filter(([k])=>!paid||k==='waive').map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
 /* the fields of the settlement: «رایگان» (waive) and the card-to-card destination too */
 function renderSettlementFields(){const f=$('stF');if(!f||!settlementState)return;document.querySelectorAll('[data-stk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stk===settlementState.k));
   if(settlementState.k==='cash'||settlementState.k==='card')f.innerHTML=`<div class="fields"><label class="f">مبلغ دریافتی (تومان)<input id="st_amt" class="price" inputmode="numeric" value="${formatNumber(settlementState.d)}"></label></div>`+(settlementState.k==='card'?`<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('stpos',settlementState.pos,{})}</div>`:'');
@@ -27,7 +27,7 @@ function renderSettlementCheques () { const el = $('stPrev'); if (!el || !settle
 /* the payments typed in the settlement: «رایگان» collects nothing, card-to-card needs its destination account, every cheque its number and the bank */
 function collectSettlementPayments(){if(settlementState&&settlementState.k==='waive')return [];
   const m=$('sdMsg'),err=x=>{m.className='msg err';m.textContent=x;return null};if(!settlementState||!(settlementState.d>0)||!$('stForm'))return [];
-  if(!settlementState.k)return err('نحوه‌ی دریافت مبلغ اضافه را انتخاب کنید.');if(settlementState.k==='later')return [];
+  if(!settlementState.k&&settlementState.paid)return [];if(!settlementState.k)return err('نحوه‌ی دریافت مبلغ اضافه را انتخاب کنید.');if(settlementState.k==='later')return [];
   if(settlementState.k==='cash'||settlementState.k==='card'){const a=parseInt(toEnglishDigits($('st_amt').value).replace(/[^\d]/g,''),10)||0;if(!a)return err('مبلغ را وارد کنید.');if(settlementState.k==='card'&&!settlementState.pos)return err('کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.');const r=[{kind:settlementState.k,amount:a,pos:settlementState.k==='card'?getCardReaderId(settlementState.pos):'',note:'تسویه‌ی اختلاف جراحی'}];
     /* card-to-card needs the destination account */
     try{if(settlementState.k==='card'&&settlementState.pos==='xfer'){if(!settlementState.acct){const m=$('sdMsg');m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return null}r[0].acct=settlementState.acct}}catch(e){}return r}
