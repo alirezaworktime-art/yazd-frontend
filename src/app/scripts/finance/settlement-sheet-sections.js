@@ -74,7 +74,7 @@ function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = ge
     /* healing (a plan with its mark has it in the total) */
     if (planHealingMark(P)) { const pl = Math.round(planHealingInTotal(rec)), done = surgeryHealingCharged(rec, ses); if (pl !== done) out.heal = { t: planHealingMode(P) === 'c' ? 'هیلینگ' : 'هیلینگ امانی', plan: pl, done } } } catch (e) { } return out }
 /* the open surgery difference: due = what is still to be received for the surgery work, pros = the more the prosthesis costs (paid with its part) */
-function splitSurgeryDifference(j) { const sg = j.surg || {}, b = j.bal || {}, c = b.part, open = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0), pros = open > 0 && c ? Math.min(open, Math.max(0, Number(c.dP) || 0)) : 0;
+function splitSurgeryDifference(j) { const sg = j.surg || {}, b = j.bal || {}, c = b.part, open = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0), pros = open > 0 && c ? Math.min(open, Number(c.pros) || 0) : 0;
   /* c.due: what the server still takes for the difference (what was paid for it already is off; the rest a 70% plan pays at the first prosthesis visit is not in it) */
   const due = !(open > 0) ? open : Math.min(open - pros, c && c.due !== undefined ? Math.max(0, Number(c.due) || 0) : Infinity); return { open, pros, due } }
 function buildSurgeryDifferenceHtml(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return ''; const D = splitSurgeryDifference(j);
