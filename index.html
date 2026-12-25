@@ -2243,8 +2243,13 @@ body.m41dock{padding-bottom:84px}
 #m46T .chart{margin:8px 0}
 .tl .m46o{margin-top:4px;font-size:.84rem}
 /* the uncovery and healing counts: the surgery sheet (#sgCntW) and the patient file (#sesCnt) */
-.sgcnt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
-.sgcnt h3{margin:0 0 6px;font-size:.95rem}
+.sgcnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px;margin:8px 0}
+.sgcnt[hidden]{display:none}
+.sgcntb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.sgcntb>h3,.sgcntb>h4{margin:0 0 6px;font-size:.95rem}
+.sgcntb p{margin:0}
+.sgcntb .msg{margin-top:6px}
+#uxAskSh .sgcntb .note{margin:6px 0 0}
 .sgcntr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0}
 .sgcntr label.f{flex:0 0 7.5em;margin:0;font-weight:600}
 .sgcntr input{width:4.5em;min-height:44px;margin:0;text-align:center}
@@ -3001,8 +3006,10 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
         <label class="pwshow"><input type="checkbox" id="sg_unc"> آنکاوری</label></div></div>
       <div class="chips" id="sgUncM" hidden><button type="button" class="chip" data-unc="2" aria-pressed="false">دو ماه بعد</button><button type="button" class="chip" data-unc="3" aria-pressed="true">سه ماه بعد</button><button type="button" class="chip" data-unc="4" aria-pressed="false">چهار ماه بعد</button><button type="button" class="chip" data-unc="5" aria-pressed="false">پنج ماه بعد</button><button type="button" class="chip" data-unc="6" aria-pressed="false">شش ماه بعد</button><button type="button" class="chip" data-unc="7" aria-pressed="false">هفت ماه بعد</button></div>
       <label class="pwshow"><input type="checkbox" id="sg_tmp"> روکش موقت فوری در همین جلسه تحویل شد (تک‌واحد)</label>
-      <div class="sgcnt" id="sgCntW" hidden></div>
-      <p class="banner info td1hl" id="sgHlW" hidden></p>
+      <div class="sgcnt" id="sgCntW" hidden>
+        <section class="sgcntb" data-cntb="uc" aria-labelledby="sgCntUcT" hidden><h3 id="sgCntUcT">آنکاوری</h3><div data-cntbody></div></section>
+        <section class="sgcntb" data-cntb="hl" aria-labelledby="sgCntHlT" hidden><h3 id="sgCntHlT">هیلینگ</h3><div data-cntbody></div><p class="td1hl" id="sgHlW" hidden></p></section>
+      </div>
       <label class="pwshow"><input type="checkbox" id="sg_fin"> این آخرین جلسه است (پایان درمان جراحی)</label>
       <div class="msg" id="sgMsg"></div>
       <div class="btns"><button class="btn" id="sgSave" type="button">ثبت جلسه</button><button class="btn" id="sgGo" type="button">ثبت جلسه ↓</button><button class="btn ghost" id="sgBack" type="button">بازگشت به کارتابل</button></div></section>
@@ -11153,7 +11160,9 @@ function askDialog(o){
   return askUnsavedDataAction({ save: async () => { await save(); return true } }).then(a => a === 'drop') }
   o=o||{};return new Promise(res=>{if(activeDialog){try{activeDialog.done(null)}catch(e){}}
   const F=o.fields||[];
-  const fld=(f,i)=>f.type==='html'?f.html:`<label class="f${f.full?' full':''}">${esc(f.l||'')}${f.type==='textarea'?`<textarea data-ak="${i}" rows="3">${esc(f.v||'')}</textarea>`:f.type==='select'?`<select data-ak="${i}">${(f.opts||[]).map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(f.v??'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ak="${i}" value="${esc(f.v??'')}"${f.type==='num'?' inputmode="numeric" dir="ltr" class="ltr"':''}${f.type==='date'?' data-jd="1" placeholder="مثلاً '+esc(formatJalaliDay(getTehranDayIso()))+'"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.list?` list="${f.list}"`:''}>`}</label>`;
+  /* a field with box: a framed box with that title around it, and its note */
+  const fld=(f,i)=>f.box?`<div class="sgcntb"><h4>${esc(f.box)}</h4>${f.type==='html'?f.html:fldInput(f,i)}${f.note?`<p class="note">${esc(f.note)}</p>`:''}</div>`:f.type==='html'?f.html:fldInput(f,i);
+  const fldInput=(f,i)=>`<label class="f${f.full?' full':''}">${esc(f.l||'')}${f.type==='textarea'?`<textarea data-ak="${i}" rows="3">${esc(f.v||'')}</textarea>`:f.type==='select'?`<select data-ak="${i}">${(f.opts||[]).map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(f.v??'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ak="${i}" value="${esc(f.v??'')}"${f.type==='num'?' inputmode="numeric" dir="ltr" class="ltr"':''}${f.type==='date'?' data-jd="1" placeholder="مثلاً '+esc(formatJalaliDay(getTehranDayIso()))+'"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.list?` list="${f.list}"`:''}>`}</label>`;
   const s=createSheet('uxAskSh',`<h3 id="uxAskT">${esc(o.title||'تأیید')}</h3>${o.who?`<p class="uxwho">${esc(o.who)}</p>`:''}${o.msg?`<p class="uxmsg">${esc(o.msg)}</p>`:''}${F.length?`<div class="fields">${F.map(fld).join('')}</div>`:''}<div class="msg" id="uxAskM" role="alert"></div><div class="btns"><button class="btn${o.danger?' danger':''}" type="button" id="uxAskOk">${esc(o.ok||'تأیید')}</button><button class="btn ghost" type="button" id="uxAskNo">${esc(o.cancel||'انصراف')}</button></div>`);
   s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','uxAskT');
   const prev=document.activeElement;s.hidden=false;
@@ -17582,27 +17591,31 @@ function closedHealingFields() { const B = healingDepositBases(); if (!B.length 
 function getSurgeryHealingTariff() { try { return planHealingPrice(surgeryDay.rec.s) } catch (e) { return 0 } }
 function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sgHlW'); if (!w) return; const B = surgeryDay && !healingByCountToday() ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
-  if (healingNotCharged()) { if (m) m.remove(); w.innerHTML = `<b>هیلینگ</b>: در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.`; return }
+  if (healingNotCharged()) { if (m) m.remove(); w.textContent = healingNoCountReason(surgeryDay.rec.s); return }
   const K = closedHealingBases(), p = getSurgeryHealingTariff();
   w.innerHTML = `<b>هیلینگ امانی</b>: ${formatNumber(K.length)} از ${formatNumber(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(Object.assign({ hl: K.length, hlk: K }, buildCountSessionDraft()), p))}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
-/* the card «تعداد آنکاوری و هیلینگ» of the surgery sheet; the number being typed is left alone */
+/* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور» (${formatNumber(C.ua)})`;
 const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
-function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(); w.hidden = !(C.heal || C.unc); if (w.hidden) { w.innerHTML = ''; return }
-  const R = [C.unc ? ['uc', 'تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] : null, C.heal ? ['hl', 'تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null].filter(Boolean), A = document.activeElement;
-  if (w.contains(A) && A.dataset.sgcnt && R.length === w.querySelectorAll('[data-sgcnt]').length) { R.forEach(([k, , v, a, t]) => { const i = w.querySelector('[data-sgcnt="' + k + '"]'), b = w.querySelector('[data-sgcntauto="' + k + '"]'); if (i !== A) i.value = formatNumber(v); b.hidden = v === a; b.textContent = 'خودکار (' + formatNumber(a) + ')'; w.querySelector('[data-sgcntn="' + k + '"]').innerHTML = t }); return }
-  w.innerHTML = '<h3>تعداد آنکاوری و هیلینگ</h3>' + R.map(r => buildCountRowHtml(...r)).join('') }
+/* why the healing box of a session has no number (a plan charged by count has one): one short line */
+const healingNoCountReason = S => planHealingMark(S) === '0' ? 'در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.' : 'در طرح این بیمار هزینه‌ی هیلینگ حساب نشده؛ هیلینگ هزینه‌ای ندارد.';
+function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), deposit = !!surgeryDay && !healingByCountToday() && healingDepositBases().length > 0; /* a deposit box: its line is #sgHlW (paintSurgeryHealingSummary) */
+  const L = { uc: C.unc ? ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] : null, hl: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : deposit ? '' : C.units > 0 && !surgeryDay.arc ? `<p class="note" data-cntwhy>${healingNoCountReason(surgeryDay.rec.s)}</p>` : null };
+  Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'); box.hidden = r === null;
+    if (i && i === document.activeElement && Array.isArray(r)) { const [, v, a, t] = r, b = body.querySelector('[data-sgcntauto]'); b.hidden = v === a; b.textContent = 'خودکار (' + formatNumber(a) + ')'; body.querySelector('[data-sgcntn]').innerHTML = t; return }
+    body.innerHTML = Array.isArray(r) ? buildCountRowHtml(k, ...r) : r || '' });
+  w.hidden = L.uc === null && L.hl === null }
 __onReady(()=>{const set = (k, v) => { if (!surgeryDay) return; const C = surgeryDayCounts(); if (k === 'hl') surgeryDay.hlT = v === C.ha ? null : v; else surgeryDay.ucT = v === C.ua ? null : v; surgeryDay.dirty = true };
   document.addEventListener('input', e => { const i = e.target, k = i && i.dataset && i.dataset.sgcnt; if (!k || !surgeryDay) return; const t = toEnglishDigits(String(i.value)).replace(/\D/g, ''); set(k, t === '' ? null : Math.min(99, Number(t))); paintSurgeryDayCounts() });
   document.addEventListener('focusout', e => { const i = e.target; if (i && i.dataset && i.dataset.sgcnt) setTimeout(paintSurgeryDayCounts, 0) });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sgcntauto]'); if (!b) return; e.preventDefault(); set(b.dataset.sgcntauto, null); paintSurgeryDayCounts() });});
 /* the same two numbers in the review before the session is recorded */
 function surgeryCountsReviewHtml(ses) { const C = surgeryDayCounts(), p = getSurgeryHealingTariff(), L = [C.unc ? 'آنکاوری: <b>' + formatNumber(C.un) + '</b>' : '', Number(ses.hlr) ? 'هیلینگ: <b>' + formatNumber(parseNumber(ses.hl)) + '</b>' + (p ? ' · ' + formatNumber(healingCountAmount(ses, p)) + ' تومان' : '') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' (امانی)' : '') : ''].filter(Boolean);
-  return L.length ? `<p class="note" id="srCnt" style="margin:6px 0 0">${L.join(' — ')}</p>` : '' }
+  return L.length ? `<div class="note" id="srCnt" style="margin:6px 0 0">${L.map(t => `<div>${t}</div>`).join('')}</div>` : '' }
 
 /* the patient file */
 /* the healings of the file on screen (hlReturn info) are kept with the file read (j.healings), so a file read again — a correction, a return, another device — asks again */
@@ -17628,16 +17641,19 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
 const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
-  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
+  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, deposit: !byCount && ss.hl != null } : null }
 function renderSessionCountsCard() { const old = $('sesCnt'); if (old) old.remove(); const B = $('pfBody'); if (!B || !currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || !canSetSessionCounts()) return;
   const S = ((currentPatientFile.j.surg || {}).sessions) || [], L = S.map((ss, i) => ({ ss, n: i + 1, c: recordedSessionCounts(ss) })).filter(x => x.c); if (!L.length) return;
   B.insertAdjacentHTML('afterbegin', `<div class="banner info sescnt" id="sesCnt"><b>تعداد آنکاوری و هیلینگ</b>${L.map(({ ss, n, c }) => `<div class="sescntr"><span>جلسه‌ی ${formatNumber(n)}${ss.jalali ? ' · ' + esc(ss.jalali) : ''}: آنکاوری <b>${formatNumber(c.unc)}</b>${c.byCount ? ` · هیلینگ <b>${formatNumber(c.heal)}</b>` : ''}</span><button type="button" class="btn sm ghost" data-sescnt="${n}">تغییر تعداد</button></div>`).join('')}</div>`) }
 /* the change of the surgery cost: the same formula as the surgery day (surgActual, cash discount) before and after */
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
+/* the dialog: a box of its own for each number, a healing not charged by count says why it has none (owner, 2026-12-25) */
 async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss); if (!c) return;
-  const v = await askDialog({ title: 'تعداد آنکاوری و هیلینگ · جلسه‌ی ' + formatNumber(n), msg: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' + (c.byCount ? ' سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) با تعداد هیلینگ عوض می‌شود.' : '') + ' خالی = تعداد خودکار.', ok: 'ادامه',
-    fields: [{ k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc) }].concat(c.byCount ? [{ k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal) }] : []) }); if (!v) return;
+  const v = await askDialog({ title: 'تغییر تعداد · جلسه‌ی ' + formatNumber(n), msg: 'خالی = تعداد خودکار.', ok: 'ادامه',
+    fields: [{ box: 'آنکاوری', k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc), note: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' },
+      c.byCount ? { box: 'هیلینگ', k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal), note: 'هزینه‌ی بیمار و سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) عوض می‌شود.' }
+        : { box: 'هیلینگ', type: 'html', html: `<p class="note" data-cntwhy>${c.deposit && planHealingMark((j.data || {}).s) !== '0' ? 'هیلینگ این جلسه امانی است و پایه‌به‌پایه ثبت شده؛ از «اصلاح جلسه‌ی جراحی» عوض می‌شود.' : healingNoCountReason((j.data || {}).s)}</p>` }] }); if (!v) return;
   const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.units) : 0;
   if (Number.isNaN(un) || Number.isNaN(hn)) { toast('تعداد باید عددی از ۰ تا ۹۹ باشد.', 1); return } if (un === c.unc && hn === c.heal) { toast('تعداد همان است؛ تغییری نکرد.'); return }
   const uc = un === c.auto ? null : un, d = calcSessionCountsDifference(j, n, uc, hn), what = [un !== c.unc ? `آنکاوری از ${formatNumber(c.unc)} به ${formatNumber(un)}` : '', hn !== c.heal ? `هیلینگ از ${formatNumber(c.heal)} به ${formatNumber(hn)}` : ''].filter(Boolean).join(' · ');
