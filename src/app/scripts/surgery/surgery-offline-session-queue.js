@@ -3,14 +3,14 @@
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 
 const OFFLINE_SESSIONS_KEY='implantSgQ',STILL_RUNNING_ON_SERVER=/^هنوز در حال انجام است/,REFRESH_PAGE_PATTERN=/صفحه را تازه کنید و دوباره ثبت کنید/,NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
-let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&(STILL_RUNNING_ON_SERVER.test(o.err||'')||(REFRESH_PAGE_PATTERN.test(o.err||'')&&!((o.p||{}).cnt&&(o.p||{}).exact))/* kept and refused under an older page: this one counts it again */))delete o.err});
+let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&(STILL_RUNNING_ON_SERVER.test(o.err||'')||(REFRESH_PAGE_PATTERN.test(o.err||'')&&!((o.p||{}).cnt&&Number((o.p||{}).exact)>=PLAN_TOTAL_MARK.exact))/* kept and refused under an older page, or counted with the rounded discount: this one counts it again */))delete o.err});
 const saveOfflineSessions=()=>{try{localStorage.setItem(OFFLINE_SESSIONS_KEY,JSON.stringify(offlineSurgerySessions));return true}catch(e){return false}};
 let RUN_surgeryOfflineSessionQueue=false,justQueuedSession=null,dismissedStuckKey='';
 const getCurrentRole=()=>{try{return typeof currentRole!=='undefined'&&currentRole||''}catch(e){return ''}};
 const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
 
-/* a session is sent with the amount of the sessions its sheet was opened from. When one of them was corrected meanwhile (uncovery count, a correction in the
-   file) the server records nothing and says so (rc: this page can count again): the file is read again and the same session is sent, under the same operation id,
+/* a session is sent with the amount of the sessions and the plan its sheet was opened from. When one of them was changed meanwhile (uncovery count, a correction in the
+   file; the payment moved to full cash or back, the plan agreed again) the server records nothing and says so (rc: this page can count again): the file is read again and the same session is sent, under the same operation id,
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
@@ -21,12 +21,13 @@ function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
-    try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
+    try{const r=await send('surgSave',Object.assign({},p,{rc:1}),opt);return i&&r?Object.assign(r,{counted:{actual:p.actual,planned:p.planned}}):r}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
-    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:1,seen:{s:surgerySessionMarks(S)}})}
+    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:countedExact(rec),seen:{s:surgerySessionMarks(S),v:rec._v}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
-   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.
+   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it. The same
+   when the plan is not the one the sheet was opened with.
    Sessions corrected by others meanwhile are refused through seen, which stays as it was */
 async function recordCorrectedSession(action,p,opt,send,amounts){
   try{return await send(action,Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}

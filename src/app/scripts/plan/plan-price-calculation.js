@@ -64,6 +64,9 @@ function brandColumnParts(r,k,T){T=T||calcPlanTotals(r);if(!T.gd||(r&&r.brand&&r
    multiples of 100,000 (splitPay). */
 const ONE_MILLION=1e6,isExactPlan=r=>!!(r&&r.pay&&Number(r.pay.exact)===1);
 const roundPlanAmount=(r,v,unit=ONE_MILLION)=>isExactPlan(r)||(unit===ONE_MILLION&&v<ONE_MILLION)?Math.round(v):Math.round(v/unit)*unit;
+/* owner, 2026-12-25: the cash discount of a plan agreed before is exact too (pay.discExact, set by the server: finance/exact-cash-discount-of-earlier-plans.js),
+   unless a surgery session was recorded with the rounded one; its other amounts keep their rounding */
+const roundCashDiscount=(r,v)=>r&&r.pay&&Number(r.pay.discExact)===1?Math.round(v):roundPlanAmount(r,v);
 /* r: the plan the percent belongs to (its mark decides the rounding of the down payment) */
 function splitPay(T,pct,n,r){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundPlanAmount(r,T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const getSurgeryCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=parseNumber(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};

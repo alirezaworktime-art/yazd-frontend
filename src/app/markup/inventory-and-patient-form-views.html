@@ -31,9 +31,12 @@
       <h2 id="totTitle">جمع کل درمان</h2>
       <p class="note">هزینه‌ی هر پنج برند در PDF می‌آید. برند انتخابی بیمار را بزنید تا در PDF پررنگ شود و شرایط پرداخت بر اساس آن نوشته شود.</p>
       <div class="totals" id="brandTotals"></div>
-      <div class="rowline"><span>پارت جراحی</span><span id="t_surg"></span></div>
+      <div class="rowline"><span id="t_surgLbl">پارت جراحی</span><span id="t_surg"></span></div>
+      <div class="rowline" hidden><span id="t_discLbl"></span><span id="t_disc"></span></div>
+      <div class="rowline" hidden><span id="t_surgnetLbl"></span><span id="t_surgnet"></span></div>
       <div class="rowline"><span>پارت پروتز (روکش)</span><span id="t_pros"></span></div>
-      <div class="rowline big"><span>جمع کل</span><span id="t_all"></span></div>
+      <div class="rowline big"><span id="t_allLbl">جمع کل</span><span id="t_all"></span></div>
+      <div class="rowline big" hidden><span id="t_netLbl"></span><span id="t_net"></span></div>
     </section>
     <section class="card" id="photoCard" hidden>
       <h2>عکس بیمار <span class="tag">مشاور</span></h2>

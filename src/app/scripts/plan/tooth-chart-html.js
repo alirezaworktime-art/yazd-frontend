@@ -9,6 +9,10 @@ function buildJawCountHtml(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(su
   if(getJawBlockingTreatment(x.id,j))return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick" style="opacity:.35;cursor:not-allowed">—</span></div>`;
   if(teethSel(s,j))return `<div class="jcnt" title="شماره‌ی دندان انتخاب شده؛ تعداد کل خاموش است"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick off" style="opacity:.35;cursor:not-allowed">✕</span></div>`;
   const L=(x.cnt==='jaw'?'Full EXT':'تعداد کل')+' فک '+(j==='U'?'بالا':'پایین');return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small>${pickHTML(`data-jc="${x.id}" data-j="${j}" aria-label="${L}"`,x.jmax,s.jc[j],x.t+'، '+L)}</div>`}
+/* a tooth chart outside the plan sections (8 teeth a side; the left of the picture is the patient's right): attr = the data attribute of its buttons, on(k) = marked,
+   look(k) → {off: why the tooth is locked, cls, title} */
+function toothPickChartHTML(attr,on,look=()=>({})){const tb=(k,n)=>{const x=look(k),ti=x.off||x.title;return `<button type="button" class="t${x.cls?' '+x.cls:''}" data-${attr}="${k}" aria-pressed="${!!on(k)}"${x.off?' disabled':''}${ti?` title="${esc(ti)}"`:''}>${n}</button>`},half=(q,N)=>N.map(n=>tb(q+n,n)).join(''),R=[8,7,6,5,4,3,2,1],L=R.slice().reverse(),jaw=(j,l)=>`<div class="jaw"><span class="jlabel">${l}</span><div class="half">${half(j+'R',R)}</div><span class="mid"></span><div class="half">${half(j+'L',L)}</div></div>`;
+  return `<div class="chart"><div class="chart-in" style="--n:8">${jaw('U','بالا')}${jaw('L','پایین')}<div class="sides"><span>راست بیمار</span><span>چپ بیمار</span></div></div></div>`}
 /* on the surgery day GBR has no tooth chart: totals per doctor instead (paper files keep the chart) */
 function chartHTML(x){if(x&&x.id==='gbr'&&surgeryDay&&!surgeryDay.arc){try{return surgeryGbrTotalsHtml()}catch(e){console.error('td2 html',e)}}
   const hc=(x.cnt==='jaw'||x.cnt==='jaws')&&(!surgeryDay||(surgeryDay.arc&&x.id==='gbr'));let h=`<div class="chart"><div class="chart-in${hc?' hascnt':''}" style="--n:${x.n}">`;
