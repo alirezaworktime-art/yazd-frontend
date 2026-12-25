@@ -89,6 +89,9 @@ const baseCoverLabel=ht=>BASE_COVER_LBL[ht]||'کاور';
 function uncoveryFreeBases(ss,S,only){if(!ss||ss.ucn==null||ss.ucn==='')return coverFreeBases(ss,S,only);
   if(!only)return planImplantCount(S)-parseNumber(ss.ucn);if(!['imp','aox','ovd'].includes(only))return 0;const u=id=>S&&S[id]&&PLAN_SECTION_BY_ID[id]?getSectionQuantity(S[id],PLAN_SECTION_BY_ID[id]):0;let left=parseNumber(ss.ucn);const T={};
   ['imp','aox','ovd'].forEach(id=>{T[id]=Math.min(left,Math.max(0,u(id)-coverFreeBases(ss,S,id)));left-=T[id]});T[['imp','aox','ovd'].find(u)||'imp']+=left;return u(only)-T[only]}
+/* the review of the session: which bases got a cover (an uncovery later) and which a healing; all of them on cover is said aloud, it is what the window starts with */
+function closedBasesReviewHtml(K){const of=(...h)=>K.filter(k=>h.includes((surgeryDay.imp[k]||{}).ht||'cover')),c=of('cover'),h=of('heal','chl'),n=of('none');if(!K.length||(surgeryDay.rec||{}).arc)return '';const t=(l,L)=>L.length?`${l}: <b>${esc(toothTxt(L))}</b>`:'';
+  return `<p class="note" id="srBases" style="margin:6px 0 0">${[t('کاور',c),t('هیلینگ',h),t('بدون کاور و هیلینگ',n)].filter(Boolean).join('<br>')}${c.length===K.length&&K.length>1?'<br>همه‌ی پایه‌ها کاور ثبت شده‌اند؛ اگر روی پایه‌ای هیلینگ بسته‌اید، برگردید و در پنجره‌ی همان ایمپلنت «هیلینگ» را بزنید.':''}</p>`}
 function coverFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
   ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&m.ht&&m.ht!=='cover')n++})});return n}
 function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
