@@ -23,7 +23,7 @@ function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
-    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:1,seen:{s:surgerySessionMarks(S)}})}
+    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:PLAN_TOTAL_MARK.exact,seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
    login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.

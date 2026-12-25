@@ -4,11 +4,21 @@ function discPct(r){const p=r.pay||{};const v=p.disc===undefined||String(p.disc)
 /* owner, 2026-12-12: the cash discount is for the surgery part only, when the surgery part is 100% cash; the prosthesis part never gets it
    and its own terms do not matter. discAmt is always taken from the surgery part (callers pass S, never S+P). */
 function discOn(r){try{return discPct(r)>0&&getSurgeryCashPercent(r)>=100}catch(e){return false}}
-const discAmt=(r,T)=>discOn(r)?roundPlanAmount(r,T*discPct(r)/100):0;
+const discAmt=(r,T)=>discOn(r)?roundCashDiscount(r,T*discPct(r)/100):0;
 /* owner, 2026-12-21: the healing deposit never gets the cash discount: it is paid in full and given back in full. The discount base of a plan's
    surgery part S leaves out the ticked healing it holds (planHealingInTotal, plan/plan-healing-amount.js); planCashDisc = the plan's cash discount */
 const cashDiscBase=(r,S)=>{let h=0;try{if(!(typeof guideDiscountSwitch!=='undefined'&&guideDiscountSwitch.off))h=planHealingInTotal(r)}catch(e){}return Math.max(0,(Number(S)||0)-h)};
 const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
+/* what the surgery part of a plan view costs before its cash discount, the discount and what is paid: shown with the same words to the consultant, at reception and in
+   the patient file (null: no cash discount) */
+function surgeryCashDiscountParts(v){try{const S=calcPlanTotals(v).surg[getEffectiveBrand(v)]||0,disc=planCashDisc(v,S);return disc>0?{gross:S,disc,pct:discPct(v),net:S-disc}:null}catch(e){return null}}
+const SURGERY_COST_LABEL='هزینه‌ی پارت جراحی',SURGERY_PAYABLE_LABEL='پارت جراحی — قابل پرداخت',PLAN_PAYABLE_LABEL='کل هزینه پس از تخفیف',cashDiscountLabel=pct=>`تخفیف پرداخت نقدی ${formatNumber(pct)}٪`;
+/* the server does not price plans: for an earlier plan whose stored amounts do not tell the cost before the discount (queue: discAsk) the page of reception or the
+   consultant works it out and sends it; the server checks it against the stored total (answerPlansBeforeDiscount) */
+const discountAsksSent=new Set();
+async function pricePlansBeforeDiscount(ids){for(const id of ids){if(discountAsksSent.has(id))continue;discountAsksSent.add(id);
+  try{const j=await api('get',{id},{prio:'bg'}),d=j.data||{},r=fromDoc(id,d),v=getPlanView(r,1),T=calcPlanTotals(v),exact=Object.assign({},r,{pay:Object.assign({},r.pay,{discExact:1})}),q=Array.isArray(d.q7t)&&d.q7t.length?d.q7t:null;
+    await api('discGross',{id,v:d._v||'',S:T.surg[getEffectiveBrand(v)]||0,P:T.pros||0,...(q?{q7t:q.length>1?calcProposedPlanTotals(exact):[planBrandAmounts(exact,exact.s,Object.keys((q[0]&&q[0].t)||{}))]}:{}),...PLAN_TOTAL_MARK},{prio:'bg'})}catch(e){setTimeout(()=>discountAsksSent.delete(id),60000)}}}
 /* cheques and cash that follow from the plan's payment terms (same split as the patient-file cheque sheet) */
 /* a remainder with an empty cheque count is one cheque everywhere (text, schedule, suggestions) */
 const fillBlankChequeCounts=r=>{try{const p=(r&&r.pay)||null;if(!p)return r;const z=v=>v===undefined||v===null||String(v).trim()===''||parseNumber(v)===0;if(!z(p.n1)&&!z(p.n3))return r;return Object.assign({},r,{pay:Object.assign({},p,{n1:z(p.n1)?'1':p.n1,n3:z(p.n3)?'1':p.n3})})}catch(e){return r}};
