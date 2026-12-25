@@ -23,4 +23,4 @@
 .mql .tm{font-weight:800;color:var(--ink);min-width:48px;font-variant-numeric:tabular-nums}.mql .nm{color:var(--ink);font-weight:600}.mql .k{font-weight:700}.mql .st{margin-inline-start:auto;font-size:.8rem}
 .mqe{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;font-size:1rem}
 .mqe b{display:block;font-size:1.3rem;color:var(--ink);margin-bottom:4px}
-@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main{flex:1 1 auto;white-space:nowrap}.mqi.first .nm{font-size:1.3rem}}
+@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main,.mqi .acts>[data-settlemenu]{flex:1 1 auto;white-space:nowrap}.mqi.first .nm{font-size:1.3rem}}
