@@ -1,6 +1,6 @@
 function apptMsg(a){const c=settings.clinic||'کلینیک';return `${a.name?a.name+' عزیز':'بیمار عزیز'}، سلام. یادآوری نوبت ${APPOINTMENT_KIND_LABELS[a.kind]||'ویزیت'} شما در ${c}: ${getWeekdayName(a.day)} ${formatJalaliDay(a.day)}${a.time?' ساعت '+toPersianDigits(a.time):''}.${settings.phone?' هماهنگی: '+settings.phone:''}`}
 /* the appointment card: with option 3 the impression card shows the remaining 30 %; try-in / abutment / delivery cards show what the prosthesis still owes */
-function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a.st||'set',can=canAppt();
+function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a.st||'set',can=canAppt(),settleMain=a.owe>0&&currentRole==='staff'&&!!a.plan&&st==='set'&&(SURGERY_APPOINTMENT_KINDS.includes(a.kind)||a.kind==='impr'); /* the card has «تعیین تکلیف مالی» as its main button: not a second time in the menu */
   const stp=st==='done'?'<span class="pill done">انجام شد</span>':st==='cancel'?'<span class="pill">لغو شد</span>':st==='noshow'?'<span class="pill settle">نیامد</span>':a.sms?'<span class="pill done">یادآوری رفت</span>':'';
   const sms=a.phone&&buildSmsLink(a.phone,apptMsg(a));
   let h=`<div class="item appt st-${st} kg-${getAppointmentKindGroup(a.kind)}">${a.note==='جراحی خارج نوبت'?'<div class="xnob">جراحی خارج نوبت</div>':''}<div class="row1"><div><span class="tm">${a.time?toPersianDigits(a.time):'بدون ساعت'}</span> <span class="nm">${esc(a.name)}</span>
@@ -11,16 +11,17 @@ function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a
       ${moreMenu((st==='set'&&can&&n<=0?`<button class="btn sm ghost" data-ast="noshow" data-aid="${esc(a.id)}" type="button">نیامد</button>`:'')
       +(st==='set'&&can?`<button class="btn sm ghost" data-aedit="${esc(a.id)}" type="button">جابه‌جایی / ویرایش</button><button class="btn sm ghost danger" data-ast="cancel" data-aid="${esc(a.id)}" type="button">لغو نوبت</button>`:'')
       +(st!=='set'&&can?`<button class="btn sm ghost" data-ast="set" data-aid="${esc(a.id)}" type="button">برگرداندن</button>`:'')
-      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+(st==='set'?settleMenuItem(a.plan):''))}</div></div>`;
+      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+(st==='set'&&!settleMain?settleMenuItem(a.plan):''))}</div></div>`;
   const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
-  /* the remaining 30 % (option 3) shows on the impression appointment card for reception */
-  try { if (a && a.owe > 0 && a.kind === 'impr' && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
+  /* the remaining 30 % (option 3) shows on the impression appointment card for reception; what is owed of the surgery part (oweS) on the uncovering card too */
+  try { if (a && a.owe > 0 && (a.kind === 'impr' || a.oweS) && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">${a.oweS ? 'تعیین تکلیف مالی پارت جراحی' : 'تعیین تکلیف مالی'} (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
   /* the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by the click listener in prosthesis/prosthesis-session-doctor.js) */
   try { if (a && a.owe > 0 && a.oweP && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
   h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
   return h}
-/* owner, 2026-12-20: «تعیین تکلیف مالی» in the «بیشتر» menu of every reception card (tasks, appointments, «صف من», the queue, discharge,
+/* owner, 2026-12-20: «تعیین تکلیف مالی» with the «بیشتر» entries of every reception card (tasks, appointments, «صف من», the queue, discharge,
    settlement) and in the patient file header — all open the same sheet (data-p4rest) */
 function settleMenuItem(plan){return plan&&currentRole==='staff'?`<button class="btn sm ghost" type="button" data-p4rest="${esc(plan)}" data-settlemenu="1">تعیین تکلیف مالی</button>`:''}
-function moreMenu(h){return h?`<details class="more"><summary class="btn sm ghost">⋯ بیشتر</summary><div class="menu">${h}</div></details>`:''}
+/* the «بیشتر» menu of a card; a single entry is shown directly, without a menu (owner, 2026-12-25) */
+function moreMenu(h){if((h.match(/<(?:button|a)\b/g)||[]).length===1)return h;return h?`<details class="more"><summary class="btn sm ghost">⋯ بیشتر</summary><div class="menu">${h}</div></details>`:''}
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('details.more');document.querySelectorAll('details.more[open]').forEach(x=>{if(x!==d)x.open=false});if(d&&e.target.closest('.menu'))setTimeout(()=>{d.open=false},0)});

@@ -17,7 +17,9 @@ const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMa
 const healingByCountToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && planHealingByCount(surgeryDay.rec.s));
 /* a correction of a session recorded before the clinic-income shape keeps its uncovery (the surgeon's share follows it) */
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
-function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
+/* a new session, or the correction of one recorded so, takes no uncovery for a base that failed in it (coverFreeBases) */
+const failedBasesTakeNoUncovery = () => { const e = surgeryDay && getCorrectedSession(); return !e || !!Number(e.old.ucf) };
+function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
   return { units, heal, unc, ha: units, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : units, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
@@ -26,27 +28,32 @@ function closedHealingFields() { const B = healingDepositBases(); if (!B.length 
 function getSurgeryHealingTariff() { try { return planHealingPrice(surgeryDay.rec.s) } catch (e) { return 0 } }
 function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sgHlW'); if (!w) return; const B = surgeryDay && !healingByCountToday() ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
-  if (healingNotCharged()) { if (m) m.remove(); w.innerHTML = `<b>هیلینگ</b>: در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.`; return }
+  if (healingNotCharged()) { if (m) m.remove(); w.textContent = healingNoCountReason(surgeryDay.rec.s); return }
   const K = closedHealingBases(), p = getSurgeryHealingTariff();
   w.innerHTML = `<b>هیلینگ امانی</b>: ${formatNumber(K.length)} از ${formatNumber(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(Object.assign({ hl: K.length, hlk: K }, buildCountSessionDraft()), p))}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
-/* the card «تعداد آنکاوری و هیلینگ» of the surgery sheet; the number being typed is left alone */
+/* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور» (${formatNumber(C.ua)})`;
 const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
-function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(); w.hidden = !(C.heal || C.unc); if (w.hidden) { w.innerHTML = ''; return }
-  const R = [C.unc ? ['uc', 'تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] : null, C.heal ? ['hl', 'تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null].filter(Boolean), A = document.activeElement;
-  if (w.contains(A) && A.dataset.sgcnt && R.length === w.querySelectorAll('[data-sgcnt]').length) { R.forEach(([k, , v, a, t]) => { const i = w.querySelector('[data-sgcnt="' + k + '"]'), b = w.querySelector('[data-sgcntauto="' + k + '"]'); if (i !== A) i.value = formatNumber(v); b.hidden = v === a; b.textContent = 'خودکار (' + formatNumber(a) + ')'; w.querySelector('[data-sgcntn="' + k + '"]').innerHTML = t }); return }
-  w.innerHTML = '<h3>تعداد آنکاوری و هیلینگ</h3>' + R.map(r => buildCountRowHtml(...r)).join('') }
+/* why the healing box of a session has no number (a plan charged by count has one): one short line */
+const healingNoCountReason = S => planHealingMark(S) === '0' ? 'در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.'
+  : planHealingMark(S) === '1' || planOverdentureBases(S) ? 'در این طرح هیلینگ فقط برای پایه‌های اوردنچر حساب می‌شود؛ این جلسه پایه‌ی اوردنچر ندارد.' /* a plan without a charge type (imp.ip.hlm) */ : 'در طرح این بیمار هزینه‌ی هیلینگ حساب نشده؛ هیلینگ هزینه‌ای ندارد.';
+function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), deposit = !!surgeryDay && !healingByCountToday() && healingDepositBases().length > 0; /* a deposit box: its line is #sgHlW (paintSurgeryHealingSummary) */
+  const L = { uc: C.unc ? ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] : null, hl: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : deposit ? '' : C.units > 0 && !surgeryDay.arc ? `<p class="note" data-cntwhy>${healingNoCountReason(surgeryDay.rec.s)}</p>` : null };
+  Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'); box.hidden = r === null;
+    if (i && i === document.activeElement && Array.isArray(r)) { const [, v, a, t] = r, b = body.querySelector('[data-sgcntauto]'); b.hidden = v === a; b.textContent = 'خودکار (' + formatNumber(a) + ')'; body.querySelector('[data-sgcntn]').innerHTML = t; return }
+    body.innerHTML = Array.isArray(r) ? buildCountRowHtml(k, ...r) : r || '' });
+  w.hidden = L.uc === null && L.hl === null }
 __onReady(()=>{const set = (k, v) => { if (!surgeryDay) return; const C = surgeryDayCounts(); if (k === 'hl') surgeryDay.hlT = v === C.ha ? null : v; else surgeryDay.ucT = v === C.ua ? null : v; surgeryDay.dirty = true };
   document.addEventListener('input', e => { const i = e.target, k = i && i.dataset && i.dataset.sgcnt; if (!k || !surgeryDay) return; const t = toEnglishDigits(String(i.value)).replace(/\D/g, ''); set(k, t === '' ? null : Math.min(99, Number(t))); paintSurgeryDayCounts() });
   document.addEventListener('focusout', e => { const i = e.target; if (i && i.dataset && i.dataset.sgcnt) setTimeout(paintSurgeryDayCounts, 0) });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sgcntauto]'); if (!b) return; e.preventDefault(); set(b.dataset.sgcntauto, null); paintSurgeryDayCounts() });});
 /* the same two numbers in the review before the session is recorded */
 function surgeryCountsReviewHtml(ses) { const C = surgeryDayCounts(), p = getSurgeryHealingTariff(), L = [C.unc ? 'آنکاوری: <b>' + formatNumber(C.un) + '</b>' : '', Number(ses.hlr) ? 'هیلینگ: <b>' + formatNumber(parseNumber(ses.hl)) + '</b>' + (p ? ' · ' + formatNumber(healingCountAmount(ses, p)) + ' تومان' : '') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' (امانی)' : '') : ''].filter(Boolean);
-  return L.length ? `<p class="note" id="srCnt" style="margin:6px 0 0">${L.join(' — ')}</p>` : '' }
+  return L.length ? `<div class="note" id="srCnt" style="margin:6px 0 0">${L.map(t => `<div>${t}</div>`).join('')}</div>` : '' }
 
 /* the patient file */
 /* the healings of the file on screen (hlReturn info) are kept with the file read (j.healings), so a file read again — a correction, a return, another device — asks again */

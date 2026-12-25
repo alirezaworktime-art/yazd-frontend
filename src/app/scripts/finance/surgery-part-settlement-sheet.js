@@ -5,12 +5,12 @@
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 
 async function openSurgeryPartSettlementSheet() { if (!paymentSheet || !paymentSheet._o || !$('pl11Pt')) return; const id = paymentSheet.id, j = fetchedPlansById[id]; if (!j || !patientHasSurgery(id)) return; /* the same rule as the change of the way of payment (a paper course's sessions are not the surgery of a new plan) */
-  const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
+  paymentSheet.after = 1; const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (currentRole === 'staff' || currentRole === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!paymentSheet || paymentSheet.id !== id) return }
   paymentSheet.m52 = inf; const o = paymentSheet._o, snap = paymentSheet.m52r;
   if (inf && inf.on && !o.m52 && snap) { let S = 0; try { S = calcCashAndCheques(snap).S || 0 } catch (e) { } o.m52 = 1; o.chq = (o.chq || []).filter(c => c.part !== 's'); o.cashS = Math.max(0, S - (Number(inf.amt) || 0)); o.cash = o.cashS + (o.cashP || 0); if (o.need) o.need.s = o.cashS }
-  const cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), rs = partCashLeft('s') + (cq.s ? 0 : sum('s'));
+  const cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), own = partStillOwed('s'), rs = own !== null ? own : partCashLeft('s') + (cq.s ? 0 : sum('s'));
   selectPaymentPart(rs > 0 ? 's' : 'p'); renderSurgeryPartSettlementChips() }
 function renderSurgeryPartSettlementChips() { const box = $('m50Pm'), inf = paymentSheet && paymentSheet.m52, snap = paymentSheet && paymentSheet.m52r; if (!box || !inf || !snap || (snap.pay || {}).m50o) return; const c = box.querySelector('.chips'), n = $('m50PmN'); if (!c) return;
   let own = false; try { own = discOn(snap) } catch (e) { }
