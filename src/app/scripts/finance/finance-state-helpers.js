@@ -21,7 +21,7 @@ const moneyAccs=()=>(financeState.cat.banks||[]).filter(b=>b.active);
 const moneyOpts=sel=>moneyAccs().map(b=>`<option value="${b.acc}"${b.acc===sel?' selected':''}>${esc(b.name)}${b.accno?' · '+esc(b.accno):''}</option>`).join('');
 const getPayeeName=id=>((financeState.cat.payees||[]).find(p=>p.id===id)||{}).name||'';
 const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))return getPayeeName(p.slice(2));if(p.startsWith('s:'))return ((financeState.cat.emps||[]).find(e=>e.id===p.slice(2))||{}).name||p;return p};
-const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',wvr:'بخشش در تسویه',payroll:'حقوق'};
+const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',cdd:'تفاوت تخفیف نقدی',wvr:'بخشش در تسویه',payroll:'حقوق'};
 async function loadFinanceCatalog(force){if(!financeState.cat||force){financeState.cat=await api('finCatalog')}return financeState.cat}
 /* financeState.plq: the request on its way — a second caller waits for it */
 async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
