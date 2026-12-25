@@ -8559,12 +8559,19 @@ async function loadRegisteredPaymentsIntoSheet(){
   try{syncCashDiscountButton()}catch(e){console.error('m50b',e)}
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
   chooseBothPartsWhenSurgeryUnpaid()}
+/* cash received for a part pays that part: first its cash, then its own cheques from the last one back; only what is more than the whole part counts for the
+   other part. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
+   Returns the sum taken off the cheques */
+function countReceivedByPart(X){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,over=k=>Math.max(0,X[k].paid-need[k]),got={s:X.s.paid,p:X.p.paid};
+  [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-X[b].paid));got[a]-=v;got[b]+=v});
+  const L=o.chq.map(c=>({...c}));let cut=0;[['s',o.cashS],['p',o.cashP]].forEach(([k,cash])=>{let ex=Math.max(0,got[k]-(cash||0));for(let i=L.length-1;i>=0&&ex>0;i--)if(L[i].part===k){const d=Math.min(ex,L[i].amount);L[i].amount-=d;ex-=d;cut+=d}});
+  paymentSheet.got=got;o.chq=L.filter(c=>c.amount>0);return cut}
 /* cash and cheques already in the file are taken off what the sheet asks for */
 async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id;if(!id)return;try{const j=await api('get',{id});if(!paymentSheet||paymentSheet.id!==id)return;
   /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
   if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
   const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
-  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
+  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else{const cut=countReceivedByPart(X);if(cut){paymentSheet.chq=paymentSheet._o.chq.slice();paymentSheet.exDep=cut;renderPaymentSheet()}}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
   n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده‌ی نقد پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک تازه ساخته نمی‌شود — اگر مبلغ چک‌ها عوض شده، در «پرداخت‌ها»ی پرونده اصلاح کنید':''}.${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
 /* finished surgery: downloads (assistant) and settlement (consultant) */
@@ -13019,7 +13026,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* «پارت جراحی / پارت پروتز / هر دو», and what each part has been paid */
 async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentSheet.id !== id) return;
   let j = fetchedPlansById[id]; if (!j) { j = await api('get', { id }); if (!paymentSheet || paymentSheet.id !== id) return } paymentSheet._j = j; /* the owed-now answer caps the surgery part's cash */
-  const X = paymentSheet.reg = registeredByPart(j); paymentSheet.paidS = X.s.paid; paymentSheet.paidP = X.p.paid; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
+  const X = paymentSheet.reg = registeredByPart(j); const got = paymentSheet.got || { s: X.s.paid, p: X.p.paid }; paymentSheet.paidS = got.s; paymentSheet.paidP = got.p; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
   selectPaymentPart(((j.surg || {}).sessions || []).length ? 'p' : 's') } catch (e) { } }
@@ -13034,7 +13041,7 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
   if (k === 's') { paymentSheet.cashS = o.cashS + bS; paymentSheet.cashP = 0; paymentSheet.cash = paymentSheet.cashS; paymentSheet.rcash = partCashLeft('s') }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = o.cashP + bP; paymentSheet.cash = paymentSheet.cashP; paymentSheet.rcash = partCashLeft('p') }
   else { const lS = partCashLeft('s'), lP = partCashLeft('p'), b = (paymentSheet._j || {}).bal; paymentSheet.cashS = lS; paymentSheet.cashP = lP; /* what is left of each part: «ثبت» books the surgery part's rest first, then the prosthesis part */
-    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
+    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Object.keys(cq).length ? Math.max(0, o.cash - pS - pP) : lS + lP }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
