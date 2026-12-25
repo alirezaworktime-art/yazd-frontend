@@ -45,4 +45,4 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK,exact:countedExact(r1)}}catch(e){console.error('type amounts',e);return undefined}}
