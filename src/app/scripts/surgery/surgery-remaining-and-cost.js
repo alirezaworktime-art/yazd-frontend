@@ -52,22 +52,26 @@ function sessionDiscountMark(){const e=getCorrectedSession();return (e?Number(e.
    counts it once, in the first of them, as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
    fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts and GBR totals without teeth */
 const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi'];
-/* the repeats of each session: teeth = its implants, works = [section, sel / isel, tooth or area] */
-function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).map(ss=>{const r={teeth:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
+/* the repeats of each session: teeth = its implants, heals = those of them whose base was ticked with a healing (ses.hlk) in the earlier session too, works = [section, sel / isel, tooth or area] */
+function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).map(ss=>{const r={teeth:[],heals:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
   const day=tehranDay(ss.at),again=(id,k)=>{const q=day+'|'+id+'|'+k,a=had.has(q);had.add(q);return a};
-  Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(m&&m.rs!=='redo'&&m.rs!=='fail'&&again('imp',k))r.teeth.push(k)});
+  Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(!m||m.rs==='redo'||m.rs==='fail')return;if(again('imp',k))r.teeth.push(k);if(Array.isArray(ss.hlk)&&ss.hlk.includes(k)&&again('hlk',k))r.heals.push(k)});
   ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>toSelectionKeys(x[f]).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
-/* the repeated implant teeth of ses, recorded after the sessions prev; none for a file on the earlier count */
-const repeatedImplantTeeth=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop().teeth:[]};
+/* the repeats of ses, recorded after the sessions prev, and its repeated implant teeth; none for a file on the earlier count */
+const repeatsAfterSessions=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop():{teeth:[],heals:[],works:[]}};
+const repeatedImplantTeeth=(prev,ses)=>repeatsAfterSessions(prev,ses).teeth;
 /* the sessions as they are charged: a repeated implant goes out with its crown and the uncovery of its cover base; an All on X or overdenture base comes off the number of its
-   jaw, its uncovery stays as on the invoice. The healings are a number of their own (ses.hl) */
-function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,works}=R[i];if(!teeth.length&&!works.length)return ss;
+   jaw, its uncovery stays as on the invoice. Its healing goes too, worked out here each time and never stored, so a correction of any session of the day is right for all of them:
+   off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); a number typed by a person is charged as typed. The server: sessionsWithChargedHealings */
+function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works}=R[i];if(!teeth.length&&!works.length)return ss;
   const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp},bases=()=>planImplantCount(S)-coverFreeBases(ss,S);works.forEach(([id,f,k])=>{S[id][f][k]=false});
   if(teeth.length){const typed=ss.ucn!=null&&ss.ucn!=='',b0=bases();teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]=false});out.ucn=Math.max(0,(typed?parseNumber(ss.ucn):b0)-(b0-bases()));
     ['aox','ovd'].forEach(id=>{const s=S[id].sel;teeth.filter(k=>s[k]).forEach(k=>{s[k]=false;const c=Object.keys(s).find(z=>s[z]&&!isTooth(z)&&z.split(':')[0]===(k[0]==='U'?'0':'1'));if(!c)return;s[c]=false;const n=parseNumber(c.split(':')[1])-1;if(n>0)s[c.split(':')[0]+':'+n]=true})});
-    teeth.forEach(k=>delete imp[k])}
+    teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
-function surgActual(rec,sessions){let t,pr=0,lg=false;const recorded=sessions,byPart=sessionsCountDiscountByPart(sessions);if(byPart)sessions=withoutSameDayRepeats(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
+/* the sessions as they are charged; a file on the earlier count: as recorded */
+const chargedSessions=sessions=>sessionsCountDiscountByPart(sessions)?withoutSameDayRepeats(sessions):sessions;
+function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCountDiscountByPart(sessions);sessions=chargedSessions(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
@@ -80,7 +84,7 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;const recorded=sessions,by
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   if(!byPart)crownsOff();
   try{(sessions||[]).forEach(ss=>{t+=calcSessionOtherServices(ss)})}catch(e){}
-  let hd=0;try{t+=surgeryHealingDepositAmount(rec,recorded);hd=surgeryHealingCharged(rec,recorded)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
   /* plan-marked زایگوما / نازال / تریگوئید teeth are priced in surgeryToothImplantPrice above */
   surgActual.pr=pr;surgActual.hl=hd;surgActual.byPart=byPart;return t}
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general

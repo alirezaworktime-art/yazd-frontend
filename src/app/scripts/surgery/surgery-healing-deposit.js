@@ -19,16 +19,17 @@ const healingByCountToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
 /* a new session, or the correction of one recorded so, takes no uncovery and no healing for a base that failed in it (coverFreeBases, automaticSessionCounts) */
 const failedBasesTakeNoUncovery = () => { const e = surgeryDay && getCorrectedSession(); return !e || !!Number(e.old.ucf) };
-/* the automatic numbers of a session (ses: its imp, ucv and ucf; S: its sections): units = all its implant units, ua = its uncoveries (the cover bases), ha = its healings: every
-   implant placed, but none for a fixture that failed in the session and was taken out with none placed again (with ucf, as for the uncovery). A tooth recorded in an earlier session of
-   the day too (again) is one work: no second healing; the uncovery of its base comes off where the sessions are charged (withoutSameDayRepeats, the server's sessionUncoveryUnits) */
+/* the automatic numbers of a session (ses: its imp, ucv and ucf; S: its sections): units = all its implant units, ua = its uncoveries (the cover bases), hs = its healings: every
+   implant placed, but none for a fixture that failed in the session and was taken out with none placed again (with ucf, as for the uncovery). ha = the healings charged: a tooth recorded in
+   an earlier session of the day too (again) is one work, no second healing. The session stores hs (ses.hla), what is repeated comes off where the sessions are charged, as the uncovery of
+   its base (withoutSameDayRepeats, the server's sessionsWithChargedHealings and sessionUncoveryUnits) */
 function automaticSessionCounts(ses, S, again = []) { const units = planImplantCount(S), failed = !S || !Number(ses.ucf) ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isFailedBase((ses.imp || {})[k])));
-  return { units, ua: units - coverFreeBases(ses, S), ha: Math.max(0, units - failed.length - again.length) } }
-/* the implants on the sheet that an earlier session of the same day has already */
-function repeatedTeethOnSheet() { if (!surgeryDay || surgeryDay.arc) return []; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatedImplantTeeth(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, s: {}, ...sessionDiscountMark() }) }
-function surgeryDayCounts() { const { units, ua, ha } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatedTeethOnSheet()), heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
-  return { units, heal, unc, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
-function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
+  const hs = Math.max(0, units - failed.length); return { units, ua: units - coverFreeBases(ses, S), hs, ha: Math.max(0, hs - again.length) } }
+/* the implants on the sheet that an earlier session of the same day has already (teeth), and those of them ticked with a healing in both (heals) */
+function repeatsOnSheet() { if (!surgeryDay || surgeryDay.arc) return { teeth: [], heals: [] }; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatsAfterSessions(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, hlk: closedHealingBases(), s: {}, ...sessionDiscountMark() }) }
+function surgeryDayCounts() { const { units, ua, hs, ha } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatsOnSheet().teeth), heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
+  return { units, heal, unc, hs, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
+function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (!C.heal ? {} : surgeryDay.hlT != null ? { hlr: 1, hl: C.hn } : { hlr: 1, hl: C.hs, hla: 1 }) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
 /* owner, 2026-12-17: the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
    summary says so clearly — the healings are then charged nothing */
@@ -36,8 +37,8 @@ function getSurgeryHealingTariff() { try { return planHealingPrice(surgeryDay.re
 function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sgHlW'); if (!w) return; const B = surgeryDay && !healingByCountToday() ? healingDepositBases() : []; w.hidden = !B.length;
   let m = $('td2HlW'); if (w.hidden) { if (m) m.remove(); return }
   if (healingNotCharged()) { if (m) m.remove(); w.textContent = healingNoCountReason(surgeryDay.rec.s); return }
-  const K = closedHealingBases(), p = getSurgeryHealingTariff();
-  w.innerHTML = `<b>هیلینگ امانی</b>: ${formatNumber(K.length)} از ${formatNumber(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(Object.assign({ hl: K.length, hlk: K }, buildCountSessionDraft()), p))}</b> تومان` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
+  const K = closedHealingBases(), again = repeatsOnSheet().heals, paid = K.filter(k => !again.includes(k)), p = getSurgeryHealingTariff();
+  w.innerHTML = `<b>هیلینگ امانی</b>: ${formatNumber(K.length)} از ${formatNumber(B.length)} پایه${K.length ? ' — ' + esc(toothTxt(K)) : ''}${p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(Object.assign({ hl: paid.length, hlk: paid }, buildCountSessionDraft()), p))}</b> تومان${again.length ? ' (بدون تکراری همین روز)' : ''}` : ''}<br><span class="note">پولش گرفته و با برگرداندن هیلینگ پس داده می‌شود.</span>`;
   if (p) { if (m) m.remove(); return }
   if (!m) { w.insertAdjacentHTML('afterend', '<p class="msg warn td2hlw" id="td2HlW">⚠ تعرفه‌ی هیلینگ امانی («هیلینگ · هر واحد») هنوز در تنظیمات مشخص نشده؛ تا مدیر آن را وارد نکند، هیلینگ‌های بسته‌شده هزینه‌ای حساب نمی‌شوند.</p>') } }
 /* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
@@ -59,7 +60,7 @@ __onReady(()=>{const set = (k, v) => { if (!surgeryDay) return; const C = surger
   document.addEventListener('focusout', e => { const i = e.target; if (i && i.dataset && i.dataset.sgcnt) setTimeout(paintSurgeryDayCounts, 0) });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sgcntauto]'); if (!b) return; e.preventDefault(); set(b.dataset.sgcntauto, null); paintSurgeryDayCounts() });});
 /* the same two numbers in the review before the session is recorded */
-function surgeryCountsReviewHtml(ses) { const C = surgeryDayCounts(), p = getSurgeryHealingTariff(), L = [C.unc ? 'آنکاوری: <b>' + formatNumber(C.un) + '</b>' : '', Number(ses.hlr) ? 'هیلینگ: <b>' + formatNumber(parseNumber(ses.hl)) + '</b>' + (p ? ' · ' + formatNumber(healingCountAmount(ses, p)) + ' تومان' : '') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' (امانی)' : '') : ''].filter(Boolean);
+function surgeryCountsReviewHtml(ses) { const C = surgeryDayCounts(), p = getSurgeryHealingTariff(), L = [C.unc ? 'آنکاوری: <b>' + formatNumber(C.un) + '</b>' : '', Number(ses.hlr) ? 'هیلینگ: <b>' + formatNumber(C.hn) + '</b>' + (p ? ' · ' + formatNumber(healingCountAmount(Object.assign({}, ses, { hl: C.hn }), p)) + ' تومان' : '') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' (امانی)' : '') : ''].filter(Boolean);
   return L.length ? `<div class="note" id="srCnt" style="margin:6px 0 0">${L.map(t => `<div>${t}</div>`).join('')}</div>` : '' }
 
 /* the patient file */
