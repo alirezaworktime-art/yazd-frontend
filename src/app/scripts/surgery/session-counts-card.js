@@ -4,9 +4,9 @@
    bases really uncovered. An empty number = automatic. */
 const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
-/* prev: the sessions before it: an implant repeated from one of the same day has no second healing (chargedSessions) */
-function recordedSessionCounts(ss, prev) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, ua: auto, hs, ha } = automaticSessionCounts(ss, S, repeatedImplantTeeth(prev, ss)), byCount = !!Number(ss.hlr), heal = byCount ? parseNumber(chargedSessions((prev || []).concat([ss])).pop().hl) : 0;
-  const unc = units - uncoveryFreeBases(ss, S); return units || unc || heal ? { units, auto, hs, ha, unc, byCount, heal, deposit: !byCount && ss.hl != null } : null }
+/* prev: the sessions before it: an implant repeated from one of the same day has no second uncovery and no second healing (chargedSessions) */
+function recordedSessionCounts(ss, prev) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, ua: auto, hs, ha } = automaticSessionCounts(ss, S, repeatedImplantTeeth(prev, ss)), byCount = !!Number(ss.hlr), paid = chargedSessions((prev || []).concat([ss])).pop(), T = restorePlanSections(paid.s || {}), heal = byCount ? parseNumber(paid.hl) : 0;
+  const unc = planImplantCount(T) - uncoveryFreeBases(paid, T); return units || unc || heal ? { units, auto, hs, ha, unc, byCount, heal, deposit: !byCount && ss.hl != null } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
 const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
 /* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, for every role that sees the file; the button that changes them only for the roles that may (owner, 2026-12-25) */

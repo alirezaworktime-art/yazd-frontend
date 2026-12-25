@@ -60,13 +60,16 @@ function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).
 /* the repeats of ses, recorded after the sessions prev, and its repeated implant teeth; none for a file on the earlier count */
 const repeatsAfterSessions=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop():{teeth:[],heals:[],works:[]}};
 const repeatedImplantTeeth=(prev,ses)=>repeatsAfterSessions(prev,ses).teeth;
+/* the sections S without the implant bases of these teeth: the tooth itself, or one off the number of its jaw */
+function takeBasesOff(S,teeth){teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]=false});
+  ['aox','ovd'].forEach(id=>{const s=S[id].sel;teeth.filter(k=>s[k]).forEach(k=>{s[k]=false;const c=Object.keys(s).find(z=>s[z]&&!isTooth(z)&&z.split(':')[0]===(k[0]==='U'?'0':'1'));if(!c)return;s[c]=false;const n=parseNumber(c.split(':')[1])-1;if(n>0)s[c.split(':')[0]+':'+n]=true})});return S}
 /* the sessions as they are charged: a repeated implant goes out with its crown and the uncovery of its cover base; an All on X or overdenture base comes off the number of its
-   jaw, its uncovery stays as on the invoice. Its healing goes too, worked out here each time and never stored, so a correction of any session of the day is right for all of them:
-   off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); a number typed by a person is charged as typed. The server: sessionsWithChargedHealings */
+   jaw, its uncovery with it. Its healing goes too. All are worked out here each time and never stored, so a correction of any session of the day is right for all of them. The healing comes
+   off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); an uncovery or healing number typed by a person is
+   charged as typed. The server: sessionUncoveryUnits, sessionsWithChargedHealings */
 function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works}=R[i];if(!teeth.length&&!works.length)return ss;
-  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp},bases=()=>planImplantCount(S)-coverFreeBases(ss,S);works.forEach(([id,f,k])=>{S[id][f][k]=false});
-  if(teeth.length){const typed=ss.ucn!=null&&ss.ucn!=='',b0=bases();teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]=false});out.ucn=Math.max(0,(typed?parseNumber(ss.ucn):b0)-(b0-bases()));
-    ['aox','ovd'].forEach(id=>{const s=S[id].sel;teeth.filter(k=>s[k]).forEach(k=>{s[k]=false;const c=Object.keys(s).find(z=>s[z]&&!isTooth(z)&&z.split(':')[0]===(k[0]==='U'?'0':'1'));if(!c)return;s[c]=false;const n=parseNumber(c.split(':')[1])-1;if(n>0)s[c.split(':')[0]+':'+n]=true})});
+  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};works.forEach(([id,f,k])=>{S[id][f][k]=false});
+  if(teeth.length){takeBasesOff(S,teeth);out.ucn=ss.ucn!=null&&ss.ucn!==''?parseNumber(ss.ucn):planImplantCount(S)-coverFreeBases(ss,S);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
 /* the sessions as they are charged; a file on the earlier count: as recorded */
