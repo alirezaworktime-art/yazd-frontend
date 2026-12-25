@@ -5917,13 +5917,11 @@ function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPla
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=parseNumber(r.pay.n3)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
-/* «بستانکار» is the server's credit (received − cost − open refunds), the figure of the file header, the debtors list and the refund form. Money that is not
-   credit yet is named apart: cheques in hand that will pass the cost when they clear, and an overpayment already recorded as a refund waiting to be paid */
-function buildCreditBannerHtml(N){const over=Math.max(0,-N.rest);if(N.credit==null)return over?`<div class="banner info">بیمار ${formatToman(over)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`:'';
-  const cr=Math.max(0,Number(N.credit)||0),extra=Math.max(0,(Number(N.got)||0)-(Number(N.total)||0)),chq=Math.max(0,over-extra),rf=Math.min(Math.max(0,Number(N.rfOpen)||0),Math.max(0,extra-cr));let h='';
+/* «بستانکار است»: what the receipts are above the final amount of the plan, without the part already recorded as a refund waiting to be paid (the server
+   takes an open refund out of the credit, so the file header and the transfer box state the amount without it); that part is named apart */
+function buildCreditBannerHtml(N){const over=Math.max(0,-N.rest),rf=Math.min(over,Math.max(0,Number(N.rfOpen)||0)),cr=over-rf;let h='';
   if(cr)h+=`<div class="banner info">بیمار ${formatToman(cr)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(rf)h+=`<div class="banner info">${formatToman(rf)} از دریافتیِ بیشتر از مبلغ طرح، استرداد ثبت‌شده و در انتظار پرداخت است (در بستانکاری نیست).</div>`;
-  if(chq)h+=`<div class="banner info">با وصول چک‌های در جریان، دریافتی‌ها ${formatToman(chq)} بیشتر از مبلغ نهایی طرح می‌شود؛ تا وصول، بستانکاری نیست.</div>`;
   return h}
 let paymentFormState={kind:'cash',part:'s'};
 /* the payments tab: balance, payments, refunds, corrections, the new-payment form; a waiting cheque can be marked «ثبت‌نشده» */
