@@ -5,7 +5,7 @@
 const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
-  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
+  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, deposit: !byCount && ss.hl != null } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
 const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
 /* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, for every role that sees the file; the button that changes them only for the roles that may (owner, 2026-12-25) */
@@ -15,9 +15,12 @@ function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .ses
 /* the change of the surgery cost: the same formula as the surgery day (surgActual, cash discount) before and after */
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
+/* the dialog: a box of its own for each number, a healing not charged by count says why it has none (owner, 2026-12-25) */
 async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss); if (!c) return;
-  const v = await askDialog({ title: 'تعداد آنکاوری و هیلینگ · جلسه‌ی ' + formatNumber(n), msg: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' + (c.byCount ? ' سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) با تعداد هیلینگ عوض می‌شود.' : '') + ' خالی = تعداد خودکار.', ok: 'ادامه',
-    fields: [{ k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc) }].concat(c.byCount ? [{ k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal) }] : []) }); if (!v) return;
+  const v = await askDialog({ title: 'تغییر تعداد · جلسه‌ی ' + formatNumber(n), msg: 'خالی = تعداد خودکار.', ok: 'ادامه',
+    fields: [{ box: 'آنکاوری', k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc), note: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' },
+      c.byCount ? { box: 'هیلینگ', k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal), note: 'هزینه‌ی بیمار و سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) عوض می‌شود.' }
+        : { box: 'هیلینگ', type: 'html', html: `<p class="note" data-cntwhy>${c.deposit && planHealingMark((j.data || {}).s) !== '0' ? 'هیلینگ این جلسه امانی است و پایه‌به‌پایه ثبت شده؛ از «اصلاح جلسه‌ی جراحی» عوض می‌شود.' : healingNoCountReason(restorePlanSections((j.data || {}).s || {}))}</p>` }] }); if (!v) return;
   const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.units) : 0;
   if (Number.isNaN(un) || Number.isNaN(hn)) { toast('تعداد باید عددی از ۰ تا ۹۹ باشد.', 1); return } if (un === c.unc && hn === c.heal) { toast('تعداد همان است؛ تغییری نکرد.'); return }
   const uc = un === c.auto ? null : un, d = calcSessionCountsDifference(j, n, uc, hn), what = [un !== c.unc ? `آنکاوری از ${formatNumber(c.unc)} به ${formatNumber(un)}` : '', hn !== c.heal ? `هیلینگ از ${formatNumber(c.heal)} به ${formatNumber(hn)}` : ''].filter(Boolean).join(' · ');

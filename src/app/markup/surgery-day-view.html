@@ -19,8 +19,10 @@
         <label class="pwshow"><input type="checkbox" id="sg_unc"> آنکاوری</label></div></div>
       <div class="chips" id="sgUncM" hidden><button type="button" class="chip" data-unc="2" aria-pressed="false">دو ماه بعد</button><button type="button" class="chip" data-unc="3" aria-pressed="true">سه ماه بعد</button><button type="button" class="chip" data-unc="4" aria-pressed="false">چهار ماه بعد</button><button type="button" class="chip" data-unc="5" aria-pressed="false">پنج ماه بعد</button><button type="button" class="chip" data-unc="6" aria-pressed="false">شش ماه بعد</button><button type="button" class="chip" data-unc="7" aria-pressed="false">هفت ماه بعد</button></div>
       <label class="pwshow"><input type="checkbox" id="sg_tmp"> روکش موقت فوری در همین جلسه تحویل شد (تک‌واحد)</label>
-      <div class="sgcnt" id="sgCntW" hidden></div>
-      <p class="banner info td1hl" id="sgHlW" hidden></p>
+      <div class="sgcnt" id="sgCntW" hidden>
+        <section class="sgcntb" data-cntb="uc" aria-labelledby="sgCntUcT" hidden><h3 id="sgCntUcT">آنکاوری</h3><div data-cntbody></div></section>
+        <section class="sgcntb" data-cntb="hl" aria-labelledby="sgCntHlT" hidden><h3 id="sgCntHlT">هیلینگ</h3><div data-cntbody></div><p class="td1hl" id="sgHlW" hidden></p></section>
+      </div>
       <label class="pwshow"><input type="checkbox" id="sg_fin"> این آخرین جلسه است (پایان درمان جراحی)</label>
       <div class="msg" id="sgMsg"></div>
       <div class="btns"><button class="btn" id="sgSave" type="button">ثبت جلسه</button><button class="btn" id="sgGo" type="button">ثبت جلسه ↓</button><button class="btn ghost" id="sgBack" type="button">بازگشت به کارتابل</button></div></section>
