@@ -51,11 +51,12 @@ function splitPlanTotalByPart(j) { const T = Number(j.total) || 0, d = j.data ||
 function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanceState.j; if (!s || !j || !paymentSheet || paymentSheet.id !== j.id) return; const old = $('rcmTop'); if (old) old.remove();
   const h3 = s.querySelector('h3'); if (!h3) return; const b = j.bal || {}, p = splitPlanTotalByPart(j), sg = j.surg || null;
   const debt = (b.rest || 0) > 0, cr = (b.credit || 0) + (b.creditW || 0);
-  let D = null; try { D = surgeryCashDiscountParts(getPlanView(fromDoc(j.id, j.data || {}), 1)); if (D && Math.abs(D.net - p.S) > 1) D = null } catch (e) { } /* only when it explains the stored surgery part */
+  const D = fileCashDiscountParts(j, fromDoc(j.id, j.data || {}));
   let h = `<div id="rcmTop" class="rcmtop"><div class="rcmsum">
-    <div><span>${SURGERY_COST_LABEL} (تعیین‌شده در مشاوره)</span><b>${formatNumber(D ? D.gross : p.S)}</b></div>
-    ${D ? `<div><span>${cashDiscountLabel(D.pct)}</span><b>− ${formatNumber(D.disc)}</b></div><div><span>${SURGERY_PAYABLE_LABEL}</span><b>${formatNumber(p.S)}</b></div>` : ''}
-    ${p.P ? `<div><span>پارت پروتز</span><b>${formatNumber(p.P)}</b></div>` : ''}
+    <div><span>${SURGERY_COST_LABEL} (${D && D.done ? SURGERY_WORK_DONE_LABEL : 'تعیین‌شده در مشاوره'})</span><b>${formatNumber(D ? D.gross : p.S)}</b></div>
+    ${D ? `<div><span>${cashDiscountLabel(D.pct)}</span><b>− ${formatNumber(D.disc)}</b></div><div><span>${SURGERY_PAYABLE_LABEL}</span><b>${formatNumber(D.net)}</b></div>` : ''}
+    ${(D ? D.pros : p.P) ? `<div><span>پارت پروتز</span><b>${formatNumber(D ? D.pros : p.P)}</b></div>` : ''}
+    ${D && D.other ? `<div><span>${OTHER_COST_CHANGES_LABEL}</span><b>${D.other < 0 ? '− ' : ''}${formatNumber(Math.abs(D.other))}</b></div>` : ''}
     <div><span>${D ? PLAN_PAYABLE_LABEL : 'کل هزینه‌ی پرونده'}</span><b>${formatNumber(b.total || 0)}</b></div>
     <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${formatNumber((b.paid || 0) + (b.wait || 0))}</b></div>
     <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${formatNumber(cr || Math.max(0, b.rest || 0))}</b></div></div>${b.creditW > 0 ? `<p class="note">بستانکاری بیمار${b.credit > 0 ? ":" : ""} ${waitingCreditText(b.credit, b.creditW)}.</p>` : ''}

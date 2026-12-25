@@ -12,7 +12,16 @@ const planCashDisc=(r,S)=>discAmt(r,cashDiscBase(r,S));
 /* what the surgery part of a plan view costs before its cash discount, the discount and what is paid: shown with the same words to the consultant, at reception and in
    the patient file (null: no cash discount) */
 function surgeryCashDiscountParts(v){try{const S=calcPlanTotals(v).surg[getEffectiveBrand(v)]||0,disc=planCashDisc(v,S);return disc>0?{gross:S,disc,pct:discPct(v),net:S-disc}:null}catch(e){return null}}
-const SURGERY_COST_LABEL='هزینه‌ی پارت جراحی',SURGERY_PAYABLE_LABEL='پارت جراحی — قابل پرداخت',PLAN_PAYABLE_LABEL='کل هزینه پس از تخفیف',cashDiscountLabel=pct=>`تخفیف پرداخت نقدی ${formatNumber(pct)}٪`;
+/* the same for a patient's file j (r: its record), next to what the file owes: gross − disc = net, net + pros + other = the cost of the file. Once the surgery is over they
+   are those of the work recorded (done), not of the plan; «نقد جراحی با تخفیف» given after the surgery day (surg.m52d) is its cash discount too. other: forgiven money,
+   other services, returned healing, … null: no cash discount, or the figures of this page do not explain the recorded amount */
+function fileCashDiscountParts(j,r){try{const sg=j.surg||{},b=j.bal||{},T=Number(j.total)||0,diff=Number(sg.diff)||0,c=sg.m52d,L=(sg.sessions||[]).filter(Boolean),actual=Number(sg.actual)||0;if(b.lost)return null;
+  const out=(x,pros,done)=>{const other=getPaymentSummary(j).total-x.net-pros;return Object.assign({},x,{pros,done,other:Math.abs(other)>1?other:0})};
+  const done=!!sg.finished&&sg.actual!=null&&L.length>0&&Math.abs(T+diff-actual)<=1;
+  if(c&&Number(c.amt)>0){const p=splitPlanTotalByPart(j),P=done?Math.min(actual,sg.prs!=null?Number(sg.prs)||0:sessionsProsthesisShare(r,L)):p.P,G=done?actual-P:p.S;return out({gross:G,disc:Number(c.amt),pct:Number(c.pct)||DISC_DEF,net:G-Number(c.amt)},P,done)}
+  if(done){const a=surgActual(r,L),n=surgeryNetAfterCashDiscount(r,a),P=surgeryProsthesisShare(r,surgActual.pr);if(a>n&&Math.abs(n-actual)<=1)return out({gross:a-P,disc:a-n,pct:discPct(r),net:n-P},P,true);if(diff)return null}
+  const v=getPlanView(r,1),D=surgeryCashDiscountParts(v),P=calcPlanTotals(v).pros||0;return D&&Math.abs(D.net+P-T)<=1?out(D,P,false):null}catch(e){console.error('cash discount of the file',e);return null}}
+const SURGERY_WORK_DONE_LABEL='کار انجام‌شده',OTHER_COST_CHANGES_LABEL='سایر تغییرات هزینه',SURGERY_COST_LABEL='هزینه‌ی پارت جراحی',SURGERY_PAYABLE_LABEL='پارت جراحی — قابل پرداخت',PLAN_PAYABLE_LABEL='کل هزینه پس از تخفیف',cashDiscountLabel=pct=>`تخفیف پرداخت نقدی ${formatNumber(pct)}٪`;
 /* the server does not price plans: for an earlier plan whose stored amounts do not tell the cost before the discount (queue: discAsk) the page of reception or the
    consultant works it out and sends it; the server checks it against the stored total (answerPlansBeforeDiscount) */
 const discountAsksSent=new Set();

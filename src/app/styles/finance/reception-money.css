@@ -10,8 +10,8 @@
 .rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
 .rcmsum>div.d b{color:var(--bad,#a3261b)}.rcmsum>div.c b{color:var(--ok,#1d6b38)}
 .rcmjb{margin:0}
-.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
-.rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
+.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:var(--warn-soft,#fff8e6)}
+.rcmdiff.c{border-color:#a9d8b8;background:var(--ok-soft,#eef8f1)}
 .rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
 .rcmwhy,.rcmses{margin:4px 0;padding-inline-start:20px}
 .rcmwhy li,.rcmses li{margin:2px 0;line-height:1.8}
