@@ -3502,6 +3502,9 @@ const planHealingMode = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlm;
 /* sent with every plan total this page works out: the healing by units is in it (healUnits), and a plan with the mark pay.exact is counted to the toman
    (exact; 2 = this page also knows the exact cash discount of an earlier plan, pay.discExact); the server refuses such plans from an older page */
 const PLAN_TOTAL_MARK = { healUnits: 1, exact: 2 };
+/* sent with an amount worked out from the plan r this page holds: 2 = its cash discount is to the toman, 1 = it was rounded, as the file still said when it was read.
+   A file that became exact meanwhile is refused, or counted again (surgery/surgery-offline-session-queue.js) */
+const countedExact = r => Number(((r && r.pay) || {}).exact) === 1 || Number(((r && r.pay) || {}).discExact) === 1 ? 2 : 1;
 const planHealingByCount = S => !!planHealingMode(S) && planHealingMark(S) === '1';
 function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if (!S || !S.imp || !(mode ? planImplantCount(S) : S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
@@ -5443,7 +5446,7 @@ async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.i
 async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
   const am=surgerySaveAmounts(surgeryDay.rec,all),{actual,planned}=am;
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:PLAN_TOTAL_MARK.exact/* a plan with pay.exact is counted to the toman */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
+  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:countedExact(S.rec)/* by which rule of the cash discount */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
     const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
@@ -6025,7 +6028,7 @@ async function addSettlementAmounts(action,payload,opt,next){
       if($('fx4_wvh')){const v=toEnglishDigits($('fx4_wvh').value).replace(/[^\d]/g,''),R=forgivenHealingRange();if(v===''||+v<R.lo||+v>R.hi)throw new Error('سهم هیلینگ از مبلغ رایگان را بنویسید (بین '+formatNumber(R.lo)+' و '+formatNumber(R.hi)+' تومان).');payload.waive.hl=+v}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
     if(payload.actual===undefined&&(currentRole==='consultant'||currentRole==='staff')/* reception's settlement counts again from the full record too */){try{const j=await next('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
-      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* the cash discount only on the surgery part */;payload.cnt=1/* the typed uncovery and healing counts are in the amount */;payload.exact=1}}}catch(e){}}}
+      if(r&&sg.sessions&&sg.sessions.length&&!sg.arc){const pl=planTotal(r);if(Math.abs(pl-(Number(sg.planned)||0))<=1){const a0=surgActual(r,sg.sessions);payload.actual=surgeryNetAfterCashDiscount(r,a0)/* the cash discount only on the surgery part */;payload.cnt=1/* the typed uncovery and healing counts are in the amount */;payload.exact=countedExact(r)}}}catch(e){}}}
   return next(action,payload,opt)}
 
 /* re-confirm of an operated patient — the consultant decides about the earlier surgery difference */
@@ -15119,7 +15122,7 @@ async function saveLabExternalOrder() { takeNewLabOrderFiles(); return saveLabEx
    reception / surgery with «امروز جراحی نشد» one tap away. ---------- */
 
 const OFFLINE_SESSIONS_KEY='implantSgQ',STILL_RUNNING_ON_SERVER=/^هنوز در حال انجام است/,REFRESH_PAGE_PATTERN=/صفحه را تازه کنید و دوباره ثبت کنید/,NET_surgeryOfflineSessionQueue=/اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|Failed to fetch|NetworkError|Load failed|^aborted$/;
-let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&(STILL_RUNNING_ON_SERVER.test(o.err||'')||(REFRESH_PAGE_PATTERN.test(o.err||'')&&!((o.p||{}).cnt&&(o.p||{}).exact))/* kept and refused under an older page: this one counts it again */))delete o.err});
+let offlineSurgerySessions=[];try{offlineSurgerySessions=JSON.parse(localStorage.getItem(OFFLINE_SESSIONS_KEY)||'[]')||[]}catch(e){offlineSurgerySessions=[]}if(!Array.isArray(offlineSurgerySessions))offlineSurgerySessions=[];offlineSurgerySessions.forEach(o=>{if(o&&(STILL_RUNNING_ON_SERVER.test(o.err||'')||(REFRESH_PAGE_PATTERN.test(o.err||'')&&!((o.p||{}).cnt&&Number((o.p||{}).exact)>=PLAN_TOTAL_MARK.exact))/* kept and refused under an older page, or counted with the rounded discount: this one counts it again */))delete o.err});
 const saveOfflineSessions=()=>{try{localStorage.setItem(OFFLINE_SESSIONS_KEY,JSON.stringify(offlineSurgerySessions));return true}catch(e){return false}};
 let RUN_surgeryOfflineSessionQueue=false,justQueuedSession=null,dismissedStuckKey='';
 const getCurrentRole=()=>{try{return typeof currentRole!=='undefined'&&currentRole||''}catch(e){return ''}};
@@ -15139,7 +15142,7 @@ function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
-    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:PLAN_TOTAL_MARK.exact,seen:{s:surgerySessionMarks(S)}})}
+    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:countedExact(rec),seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
    login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.
@@ -15538,7 +15541,7 @@ function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surg
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
     let prs;try{surgActual(rec,prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
     return {actual,was,prs,hp:planHealingPrice(rec.s)}};
-    const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,exact:PLAN_TOTAL_MARK.exact,seen:E.seen,sendId:payload.sendId},opt,next,amounts);
+    const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,exact:countedExact(surgeryDay.rec),seen:E.seen,sendId:payload.sendId},opt,next,amounts);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return next(action,payload,opt)}
 
@@ -16839,7 +16842,7 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   if (t.dataset.rcmrs !== undefined) { e.preventDefault(); const [n, k] = row.dataset.rcmr.split('|'), m = $('rcmRMsg'), free = row.querySelector('[data-rcmrf="0"]').getAttribute('aria-pressed') === 'true', rp = free ? 0 : parseAmountText(row.querySelector('[data-rcmrp]').value);
     if (!free && !rp) { m.className = 'msg err'; m.textContent = 'مبلغ را بنویسید یا «رایگان» را بزنید.'; return }
     const id = patientBalanceState.id, delta = calcReimplantTariffDelta(Number(n), k, rp); if (delta === null) { m.className = 'msg err'; m.textContent = 'هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را دوباره باز کنید.'; return }
-    t.disabled = true; try { const r = await api('rcmRedo', { id, n: Number(n), k, rp, delta, prs: sessionsProsthesisShare(fromDoc(id, patientBalanceState.j.data || {}), (patientBalanceState.j.surg || {}).sessions || []), exact: PLAN_TOTAL_MARK.exact, by: getCurrentUserLabel(), sendId: uuid() }); m.className = 'msg ok'; m.textContent = r.same ? 'مبلغ همان بود؛ تغییری نکرد.' : `مبلغ کاشت مجدد دندان ${k}: ${rp ? formatNumber(rp) + ' تومان' : 'رایگان'} — در هزینه‌ی پرونده نشست.`; toast(m.textContent); if (r.warn) askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'});
+    t.disabled = true; try { const r = await api('rcmRedo', { id, n: Number(n), k, rp, delta, prs: sessionsProsthesisShare(fromDoc(id, patientBalanceState.j.data || {}), (patientBalanceState.j.surg || {}).sessions || []), exact: countedExact(patientBalanceState.j.data), by: getCurrentUserLabel(), sendId: uuid() }); m.className = 'msg ok'; m.textContent = r.same ? 'مبلغ همان بود؛ تغییری نکرد.' : `مبلغ کاشت مجدد دندان ${k}: ${rp ? formatNumber(rp) + ' تومان' : 'رایگان'} — در هزینه‌ی پرونده نشست.`; toast(m.textContent); if (r.warn) askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'});
       try { delete fetchedPlansById[id] } catch (x) { } pollQueue(true); setTimeout(() => reopenPaymentSheet(id), 400) } catch (err) { m.className = 'msg err'; m.textContent = err.message; t.disabled = false } } }, true);});
 /* the change of the surgery-day cost when one re-implant tariff changes: the same formula as the surgery day (surgActual, 5% cash discount) */
 function calcReimplantTariffDelta(n, k, rp) { try { const j = patientBalanceState.j, rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1.find(s => Number(s.n) === n); if (!x || !x.imp || !x.imp[k]) return null; x.imp[k].rp = String(rp);
@@ -17547,8 +17550,8 @@ async function confirmDuplicateSurgerySession(action, payload, opt, next) {
 /* the surgery amount without the last session, as the page prices it (the recorded amount moves by the difference of the two prices) and the prosthesis share in it (prs),
    the sessions it was worked out from (seen), and the amount and share of all of them (all, prsAll): when an earlier session was corrected the discounts of the sessions left
    are known only to the page; the server takes them when «all» is the recorded amount (amountOfSessionsLeft) */
-function amountWithoutLastSession(id, j) { try { const r = fromDoc(id, j.data || {}), sg = j.surg || {}, S = sg.sessions || [], f = L => { const a0 = surgActual(r, L), prs = surgeryProsthesisShare(r, surgActual.pr); return { a: surgeryNetAfterCashDiscount(r, a0), prs } }, all = f(S), left = f(S.slice(0, -1));
-  return sg.actual == null || sg.actual === '' ? { exact: PLAN_TOTAL_MARK.exact } : { exact: PLAN_TOTAL_MARK.exact, actual: Math.max(0, Number(sg.actual) + left.a - all.a), all: all.a, prs: left.prs, prsAll: all.prs, seen: { a: Number(sg.actual), s: surgerySessionMarks(S) } } } catch (e) { console.error('amount without the last session', e); return { exact: PLAN_TOTAL_MARK.exact } } }
+function amountWithoutLastSession(id, j) { const exact = countedExact(j.data); try { const r = fromDoc(id, j.data || {}), sg = j.surg || {}, S = sg.sessions || [], f = L => { const a0 = surgActual(r, L), prs = surgeryProsthesisShare(r, surgActual.pr); return { a: surgeryNetAfterCashDiscount(r, a0), prs } }, all = f(S), left = f(S.slice(0, -1));
+  return sg.actual == null || sg.actual === '' ? { exact } : { exact, actual: Math.max(0, Number(sg.actual) + left.a - all.a), all: all.a, prs: left.prs, prsAll: all.prs, seen: { a: Number(sg.actual), s: surgerySessionMarks(S) } } } catch (e) { console.error('amount without the last session', e); return { exact } } }
 /* manager: the button in the patient file (beside «اصلاح جلسه‌ی جراحی») */
 function addDeleteDuplicateSessionButton() { if (currentRole === 'manager' && currentPatientFile && currentPatientFile.j) { const sg = currentPatientFile.j.surg || {}, S = sg.sessions || [], a = $('pfActs');
   if (S.length >= 2 && !sg.arc && a && !a.querySelector('[data-td1drop]')) { const f = a.querySelector('[data-m43bfix]') || a.querySelector('#pfClose'), h = `<button class="btn sm ghost danger" type="button" data-td1drop="${esc(currentPatientFile.id)}" data-n="${S.length}">حذف جلسه‌ی تکراری</button>`;
@@ -17675,7 +17678,7 @@ async function changeSessionCounts(n) { const { id } = currentPatientFile, j = O
   if (!Number.isFinite(d)) { toast('هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را تازه کنید.', 1); return }
   if (!await askDialog({ title: 'ثبت تعداد جلسه‌ی ' + formatNumber(n), msg: what + ' — ' + (d ? `هزینه‌ی جراحی ${formatNumber(Math.abs(d))} تومان ${d > 0 ? 'بیشتر' : 'کمتر'} می‌شود.` : 'هزینه‌ی جراحی عوض نمی‌شود.'), ok: 'ثبت' })) return;
   const by = (($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || ''), seen = { s: surgerySessionMarks(S) }; if (sg.actual != null && sg.actual !== '') seen.a = Number(sg.actual);
-  const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: PLAN_TOTAL_MARK.exact, seen, by, sendId: uuid() });
+  const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: countedExact(fromDoc(id, j.data || {})), seen, by, sendId: uuid() });
   toast(r.same ? 'تعداد همان بود؛ تغییری نکرد.' : 'تعداد جلسه‌ی ' + formatNumber(n) + ' ثبت شد.'); pollQueue(true); if (currentPatientFile && currentPatientFile.id === id) openFile(id); if (r.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: r.warn, ok: 'متوجه شدم', cancel: 'بستن' }) }
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sescnt]'); if (!b || !currentPatientFile) return; e.preventDefault(); b.disabled = true; try { await changeSessionCounts(Number(b.dataset.sescnt)) } catch (err) { toast(err.message, 1) } finally { b.disabled = false } });});
 /* ---------- owner, 2026-12-17: surgery day GBR without a tooth chart — the session's total GBR and total GBR ستاره‌دار (GBR*), then
@@ -17826,7 +17829,7 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK,exact:countedExact(r1)}}catch(e){console.error('type amounts',e);return undefined}}
 </script>
 <script>/* ---------- boot ---------- */
 planForm=blankForm();
