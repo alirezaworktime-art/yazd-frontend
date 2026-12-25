@@ -2242,7 +2242,7 @@ body.m41dock{padding-bottom:84px}
 @media (max-width:560px){.m46x{grid-template-columns:1fr 5em}.m46x select{grid-column:1/-1}}
 #m46T .chart{margin:8px 0}
 .tl .m46o{margin-top:4px;font-size:.84rem}
-/* the uncovery and healing counts: the surgery sheet (#sgCntW) and the patient file (#sesCnt) */
+/* the uncovery and healing counts: the surgery sheet (#sgCntW) and the patient file (.sescntl, lines of a surgery session) */
 .sgcnt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .sgcnt h3{margin:0 0 6px;font-size:.95rem}
 .sgcntr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0}
@@ -2250,9 +2250,9 @@ body.m41dock{padding-bottom:84px}
 .sgcntr input{width:4.5em;min-height:44px;margin:0;text-align:center}
 .sgcntr .btn{min-height:44px}
 .sgcntr .note{flex:1 1 220px;min-width:0;margin:0}
-.sescnt,.td1hlc{margin-bottom:10px}
-.sescntr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:6px}
-.sescntr .btn{min-height:40px}
+.td1hlc{margin-bottom:10px}
+.tl-w .sescntb{list-style:none;margin:4px 0 6px}
+.sescntb .btn{min-height:40px}
 #cl15Heal .cl15ks{display:inline-flex;gap:14px;vertical-align:middle;margin-inline:10px}
 #cl15Heal .cl15k{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-height:36px;line-height:1.5}
 #cl15Heal .cl15k input{flex:none;width:18px;height:18px;min-height:0;margin:0}
@@ -5466,6 +5466,7 @@ const buildImplantRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];retu
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(buildPdfTitleBlock(`جلسه‌ی ${formatNumber(ss.n||0)} جراحی — ${ss.jalali||formatJalaliDate(ss.at||ss.savedAt)||''}`));
     const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
+    listSessionCountWorks(recordedSessionCounts(ss)).forEach(w=>ll.push([...w,'—'])); /* uncovery and healing: a row each (owner, 2026-12-25) */
     blocks.push(textBlock('کارهای انجام‌شده',[]));blocks.push(buildPdfTable(ll.length?ll:[['—','—','—']],[['کار',0.3],['شرح',0.4],['پزشک انجام‌دهنده',0.3]]));
     const rows=buildImplantRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(buildPdfTable(rows))}
     const o=[];if(ss.note)o.push('توضیحات: '+ss.note);if(ss.by)o.push('جراح: '+ss.by);if(ss.asst)o.push('دستیار: '+ss.asst);Object.keys(ss.sa||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('پزشک انجام‌دهنده '+PLAN_SECTION_BY_ID[id].t+': '+ss.sa[id])});Object.keys(ss.sa2||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('دستیار دوم '+PLAN_SECTION_BY_ID[id].t+': '+ss.sa2[id])});Object.keys(ss.st||{}).forEach(id=>{if(PLAN_SECTION_BY_ID[id])o.push('تفکیک '+PLAN_SECTION_BY_ID[id].t+': '+surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),PLAN_SECTION_BY_ID[id]))});if(o.length)blocks.push(textBlock('',o))});
@@ -5691,7 +5692,7 @@ function renderFile(){drawPatientFileContent();
   runFileStep(showChequeAlarmOfFile);
   runFileStep(addDeleteDuplicateSessionButton,'td1 drop btn');
   runFileStep(renderHealingDepositCard,'td1 hl');
-  runFileStep(renderSessionCountsCard,'session counts');
+  runFileStep(showSessionCountsInTimeline,'session counts');
   runFileStep(addEditPatientInfoButton,'td2 intake btn')}
 function runFileStep(step,tag){try{step()}catch(e){if(tag)console.error(tag,e)}}
 /* what the sheet shows: the lab's new-order form when it is open, else the prosthesis session, else the patient file (also when the session cannot be drawn) */
@@ -5709,7 +5710,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
   if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?'جمع '+formatNumber(Number(j.total)||0)+' تومان':'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
   /* owner 2026-12-08: every surgery work of a session on its own line (each implant tooth, each «سایر درمان»), repeats in later sessions as their own entries */
-  ses.forEach(ss=>tl.push({d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
+  ses.forEach((ss,i)=>tl.push({ses:i+1,d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
   if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?'اختلاف هزینه '+(sg.diff>0?'+':'−')+formatNumber(Math.abs(sg.diff)):''});
   if(j.settle==='pending')tl.push({d:sg.finishedAt,t:'منتظر تسویه‌ی اختلاف',s:'',w:1});if(j.settle==='done')tl.push({d:sg.settledAt,t:'تسویه شد',s:sg.settleNote||''});
   tasks.forEach(t=>{const L=TASK_LABELS[t.kind]||[t.kind,''];tl.push({d:t.due+'T08:00:00Z',j:formatJalaliDate(t.due+'T12:00:00Z'),t:L[0],s:t.done?'انجام شد':(countDaysBetween(t.due,getTehranDayIso())<0?'عقب‌افتاده':'برنامه‌ریزی‌شده'),fut:!t.done,w:!t.done&&countDaysBetween(t.due,getTehranDayIso())<0})});
@@ -5719,7 +5720,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   (j.notes||[]).forEach(n=>tl.push({d:n.at,t:'توضیح · '+(NOTE_STAGE_LABELS[n.stage]||'سایر'),s:(n.kind==='pen'?'(نوشته‌ی دستی) ':'')+(n.text||'')+(n.by?' — '+n.by:'')}));
   tl.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
   const tlHTML=(ms?`<div class="qwarn">⚠ ${esc(ms)}</div>`:'')+`<h3 class="pf-h">طرح درمان</h3><div class="pview">${planViewHTML(r.s)}</div>`+(r.alt&&r.alt.mode==='text'&&(r.alt.text||'').trim()?`<p class="note">طرح دوم: ${esc(r.alt.text)}</p>`:'')+
-    `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||formatJalaliDateTime(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
+    `<h3 class="pf-h">سیر درمان</h3><div class="tl">${tl.map(x=>`<div class="tl-i${x.fut?' fut':''}${x.w?' warn':''}"${x.ses?` data-tlses="${x.ses}"`:''}><i></i><div><b>${esc(x.t)}</b><small>${esc(x.j||formatJalaliDateTime(x.d))}</small>${x.s?`<p>${esc(x.s)}</p>`:''}${x.L&&x.L.length?`<ul class="tl-w">${x.L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>`;
   $('pfBody').innerHTML=head+pathBar(j)+buildDepositWarningHtml(id,j)+(currentPatientFile.ev&&currentPatientFile.ev.length?`<div class="evlast">آخرین تغییر: ${formatHistoryText(currentPatientFile.ev[0].title)} · ${esc(formatJalaliDateTime(currentPatientFile.ev[0].at))}${currentPatientFile.ev[0].who?' · '+esc(currentPatientFile.ev[0].who):''}</div>`:'')+buildPatientFileTabsHtml(j)+'<div id="pfTab">'+(currentPatientFile.tab==='tl'?tlHTML:buildPatientFileTabContentHtml(currentPatientFile.tab,j,r))+'</div>';centerPathStep(document.querySelector('#pfBody .pbar'));
   const A=[`<button class="btn sm" data-pdfall="${esc(id)}" data-pdfn="${esc(h.name||'')}" type="button">📄 PDF کامل پرونده</button>`];if(currentRole==='staff')A.push(`<button class="btn sm" data-todoc="${esc(id)}" data-tdn="${esc(h.name||'')}" data-tdp="${esc(h.phone||'')}" type="button">ارجاع به پزشک…</button>`);if(['staff','surgery','consultant'].includes(currentRole)&&j.queue==='surgery')A.push(`<button class="btn sm ghost" data-fx5sc="${esc(id)}" type="button">امروز جراحی نشد</button>`);if(currentRole==='staff'&&j.queue==='surgpart')A.push(`<button class="btn sm ghost" data-surgstop="${esc(id)}" type="button">ادامه‌ی جراحی نمی‌دهد</button>`);if(currentRole==='doctor'||currentRole==='consultant')A.push(`<button class="btn sm" data-open="${esc(id)}" data-pfclose type="button">باز کردن / ویرایش</button>`);
   if(j.status!=='draft'&&j.status!=='queued'&&currentRole!=='surgery')A.push(`<button class="btn sm ghost" data-pdf="${esc(id)}" type="button">PDF طرح</button>`);
@@ -15876,13 +15877,16 @@ function addOtherServiceDetailsToReview(){try{if(surgeryDay&&typeof pendingSessi
       const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL_surgeryOtherServices;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=otherServiceExtrasText(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
     else delete pendingSessionReview.ses.othx}}catch(e){console.error('m46c save',e)}}
 
+/* patient file, «سیر درمان»: lines (<li>) added to the entry of the surgery session at place n of the list (1 = first), after its works and before «توضیحات / جراح / دستیار» */
+const surgerySessionTimelineEntry=n=>document.querySelector(`#pfBody .tl [data-tlses="${n}"]`);
+function insertSurgerySessionLines(el,li){const ul=el.querySelector('.tl-w');if(!ul){el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`);return}
+  ul.classList.add('m46o');const foot=x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent);let at=[...ul.children].reverse().find(foot);while(at&&at.previousElementSibling&&foot(at.previousElementSibling))at=at.previousElementSibling;
+  if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
 /* patient file: the other services of every session */
-function showOtherServicesOfSessions(){if(currentPatientFile&&currentPatientFile.j&&(currentPatientFile.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(currentRole);
-    (((currentPatientFile.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      /* each other service on its own line, after the works of the session */
-      const li=O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''),ul=el.querySelector('.tl-w');
-      if(ul){ul.classList.add('m46o');const last=[...ul.children].reverse().find(x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent));let at=last;while(at&&at.previousElementSibling&&/^(توضیحات|جراح|دستیار): /.test(at.previousElementSibling.textContent))at=at.previousElementSibling;if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
-      else el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`)})}}}
+function showOtherServicesOfSessions(){if(!currentPatientFile||!currentPatientFile.j||(currentPatientFile.tab||'tl')!=='tl')return;const price=['consultant','staff','manager','accountant'].includes(currentRole);
+  (((currentPatientFile.j.surg||{}).sessions)||[]).forEach((ss,n)=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=surgerySessionTimelineEntry(n+1);if(!el||el.querySelector('.m46o'))return;
+    /* each other service on its own line, after the works of the session */
+    insertSurgerySessionLines(el,O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''))})}
 
 /* a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};
@@ -17631,9 +17635,12 @@ const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(curre
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
   const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
-function renderSessionCountsCard() { const old = $('sesCnt'); if (old) old.remove(); const B = $('pfBody'); if (!B || !currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || !canSetSessionCounts()) return;
-  const S = ((currentPatientFile.j.surg || {}).sessions) || [], L = S.map((ss, i) => ({ ss, n: i + 1, c: recordedSessionCounts(ss) })).filter(x => x.c); if (!L.length) return;
-  B.insertAdjacentHTML('afterbegin', `<div class="banner info sescnt" id="sesCnt"><b>تعداد آنکاوری و هیلینگ</b>${L.map(({ ss, n, c }) => `<div class="sescntr"><span>جلسه‌ی ${formatNumber(n)}${ss.jalali ? ' · ' + esc(ss.jalali) : ''}: آنکاوری <b>${formatNumber(c.unc)}</b>${c.byCount ? ` · هیلینگ <b>${formatNumber(c.heal)}</b>` : ''}</span><button type="button" class="btn sm ghost" data-sescnt="${n}">تغییر تعداد</button></div>`).join('')}</div>`) }
+/* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
+const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
+/* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, with the button that changes them (owner, 2026-12-25) */
+function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .sescntl').forEach(x => x.remove()); if (!currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl' || !canSetSessionCounts()) return;
+  (((currentPatientFile.j.surg || {}).sessions) || []).forEach((ss, i) => { const c = recordedSessionCounts(ss), el = c && surgerySessionTimelineEntry(i + 1); if (!el) return;
+    insertSurgerySessionLines(el, `${listSessionCountWorks(c).map(w => `<li class="sescntl">${w.join(' — ')}</li>`).join('')}<li class="sescntl sescntb"><button type="button" class="btn sm ghost" data-sescnt="${i + 1}">تغییر تعداد ${c.byCount ? 'آنکاوری و هیلینگ' : 'آنکاوری'}</button></li>`) }) }
 /* the change of the surgery cost: the same formula as the surgery day (surgActual, cash discount) before and after */
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
