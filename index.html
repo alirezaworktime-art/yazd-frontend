@@ -13805,16 +13805,17 @@ function paintSectionBrandSums(){try{if(typeof planForm==='undefined'||!planForm
 
 /* ---------- owner, 2026-11-17: the patient file shows the implant cost split by brand — «count × tariff» for every brand group — in «سیر درمان»:
    under «تأیید طرح درمان» (the plan: plan brand + the special teeth of other brands) and under every surgery session (the fixtures that were really
-   placed). Only for the roles that see prices. ---------- */
+   placed). A zygoma / nasal / pterygoid implant has its own line and tariff (z / n / t), as in the price of the plan and of the surgery. Only for the roles
+   that see prices. ---------- */
 
-const getImplantBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
+const getImplantBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:SPECIAL_IMPLANT_TYPE_NAMES[g]||g};
 const canSee=()=>['consultant','staff','manager','accountant'].includes(currentRole);
 const implantsByBrandText=G=>{const K=Object.keys(G).filter(g=>G[g].n>0).sort((a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b));if(!K.length)return '';const sum=K.reduce((a,g)=>a+G[g].n*G[g].p,0);
   return K.map(g=>`${getImplantBrandGroupName(g)} ${formatNumber(G[g].n)} × ${formatNumber(G[g].p)}`).join(' + ')+(K.length>1?' = '+formatNumber(sum):'')};
-function planImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='ref')return null;const q=getSectionQuantity(s,PLAN_SECTION_BY_ID.imp);if(!q)return null;const b=getEffectiveBrand(r),M=brandGroupImplantMix(s),G={};
-  if(q-M.n>0)G[b]={n:q-M.n,p:parseNumber(s.bp[b])};Object.keys(M.by||{}).forEach(g=>{G[g]=G[g]||{n:0,p:parseNumber(s.bp[g])};G[g].n+=M.by[g]});return G}catch(e){return null}}
+function planImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='ref')return null;const q=getSectionQuantity(s,PLAN_SECTION_BY_ID.imp);if(!q)return null;const b=getEffectiveBrand(r),M=brandGroupImplantMix(s),Z=specialImplantMix(s),G={},n=q-M.n-Z.n;
+  if(n>0)G[b]={n,p:parseNumber(s.bp[b])};Object.keys(M.by||{}).forEach(g=>{G[g]=G[g]||{n:0,p:parseNumber(s.bp[g])};G[g].n+=M.by[g]});Object.keys(Z.by).forEach(k=>{G[k]={n:Z.by[k],p:parseNumber(s.ip['sp'+k])}});return G}catch(e){return null}}
 function sessionImplantsByBrand(r,ss){try{const b=getEffectiveBrand(r),P=r.s,S=restorePlanSections(ss.s||{}),im=ss.imp||{},G={};let redo=0;
-  Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const g=m.g&&parseNumber(P.imp.bp[m.g])?m.g:b;G[g]=G[g]||{n:0,p:parseNumber(P.imp.bp[g])};G[g].n++});
+  Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const x=surgeryToothImplant(P.imp,im[k],b,planSpecialImplantType(P.imp,k));/* as it is charged */G[x.g]=G[x.g]||{n:0,p:x.p};G[x.g].n++});
   const jc=['U','L'].reduce((a,j)=>a+parseNumber(S.imp.jc[j]),0);if(jc){G[b]=G[b]||{n:0,p:parseNumber(P.imp.bp[b])};G[b].n+=jc}return {G,redo}}catch(e){return null}}
 function showImplantsByBrand(){if(currentPatientFile&&currentPatientFile.j&&(currentPatientFile.tab||'tl')==='tl'&&canSee()&&!((currentPatientFile.j.surg||{}).arc)){const j=currentPatientFile.j,r=fromDoc(currentPatientFile.id,j.data||{}),box=document.querySelector('#pfBody .tl');
     if(box){const items=[...box.querySelectorAll('.tl-i')],find=t=>items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===t}),add=(el,label,t)=>{if(el&&t&&!el.querySelector('.m43g'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m43g">${esc(label)}: <bdi dir="ltr">${esc(t)}</bdi></p>`)};
@@ -17436,13 +17437,15 @@ function showPlanBrand(){if(currentPatientFile&&currentPatientFile.j&&(currentPa
    kind of the fixture placed (saveImplantWindow: catalog group g, brand b, system sys): زایگوما / نازال / تریگوئید by its name → the plan's «موارد خاص» tariff
    of that kind (imp.ip.spz/spn/spt; empty: today's settings, as the plan form getDefaultSpecialImplantTariff); otherwise its price group (catalog g; a fixture typed by hand:
    Root / Straumann by name, else the plan's brand) → the plan's tariff of that group (imp.bp), else today's settings, Root 21,000,000.
-   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual. */
+   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual; surgeryToothImplant also names what is charged:
+   g = the price group, or z / n / t */
 function settingsBrandGroupPrice(g) { const P = ((settings && settings.prices) || {}).imp || {}; return parseNumber((P.bp || {})[g]) || (g === 'rt' ? 21000000 : 0) }
-function surgeryToothImplantPrice(P, m, b, planTy) {
+const surgeryToothImplantPrice = (P, m, b, planTy) => surgeryToothImplant(P, m, b, planTy).p;
+function surgeryToothImplant(P, m, b, planTy) {
   const ip = P.ip || {}, nm = m ? String(m.b || '') + ' ' + String(m.sys || '') : '', ty = (m && String(nm).trim() ? detectSpecialImplantType(nm) : '') || (m && m.b ? '' : planTy || ''); /* a fixture with no name keeps the plan's own special kind */
-  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return v }
+  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return { g: ty, p: v } }
   let g = (ty === 'rt' || ty === 'sw') ? ty : m && m.g ? m.g : b; if (!BRANDS.some(x => x.k === g)) g = b;
-  return parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g) || parseNumber((P.bp || {})[b]) }
+  const p = parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g); return p ? { g, p } : { g: b, p: parseNumber((P.bp || {})[b]) } }
 /* the plan's special implant of a tooth on the open surgery sheet («موارد خاص» of the plan): { ty, name, d, l } or null; ty is empty for a brand typed in an older plan */
 function plannedSpecialImplant(k, sid) { try { if (!surgeryDay || surgeryDay.arc || (sid || 'imp') !== 'imp') return null; const r = (surgeryDay.rec.s.imp.sp || []).find(x => x && x.k === k && x.b); if (!r) return null; const ty = detectSpecialImplantType(r.b), t = SPECIAL_IMPLANT_TYPES.find(x => x[1] === ty), n = v => toEnglishDigits(String(v == null ? '' : v)).trim();
   return { ty, name: t ? t[0] : String(r.b).trim(), d: n(r.d), l: n(r.l) } } catch (e) { return null } }
