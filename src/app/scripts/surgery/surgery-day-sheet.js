@@ -2,6 +2,7 @@ function sessionStart(planS,sessions){const R=getRemainingPlanSections(planS,ses
   PLAN_SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=parseNumber(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&parseNumber(r.cnt))(need[x.id]=need[x.id]||{}).B=parseNumber(r.cnt);r.jc={U:'',L:''};r.cnt=''});
   /* GBR of the day is one total for the whole session, not per jaw */
   try{const r=R.gbr,nd=need.gbr||{};if(r&&!getGbrTotals(r)){applyGbrTotals(r,convertOldGbrTotals(r,null,parseNumber(nd.U)+parseNumber(nd.L)+parseNumber(nd.B),''));delete need.gbr}}catch(e){}
+  if(R.imp)R.imp.sp=[];/* the special implants stay in the plan; a new session records what was placed (surgeryDay.imp) */
   return {R,need}}
 /* the patient's file of the open surgery sheet, read once per opening (photo, OPG / CBCT button, image strip); x.file = the answer the caller has just read */
 function surgeryFile(id){if(!surgeryDay||surgeryDay.id!==id)return Promise.reject(new Error('closed'));const S=surgeryDay;return S.file||(S.file=api('get',{id},{prio:'bg'}).catch(e=>{S.file=null;throw e}))}
