@@ -21,7 +21,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     /* the new cheque is for what is left; the first one takes the proposed cash over */
     if (own !== null && (paymentSheet.after || !last)) { const c = Number(paymentSheet.rcash) || 0; amount = Math.max(0, own - c - st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0));
       if (!amount && paymentSheet.after && !st.L.length && c > 0) { amount = c; paymentSheet.rcash = 0; const ci = $('pc_cash'); if (ci) { ci.value = '۰'; try { showMoneyWordsHint(ci) } catch (x) { } } } }
-    st.L.push({ o: last ? last.o : { part: p }, part: p, amount, dt: '', man: false }) }
+    st.L.push({ o: last ? last.o : { part: p }, part: p, amount, dt: '', man: false, add: 1 }) }
   renderPaymentSheet() }, true);
 document.addEventListener('change', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset || t.dataset.chequepart === undefined) return; const x = st.L[+t.dataset.chequepart]; if (x) { x.part = t.value === 'p' ? 'p' : 's'; renderPaymentSheet() } });
 /* save: every cheque needs an amount; a mismatch is saved with a mark */
