@@ -36,4 +36,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* the cash discount an invoice holds (server column cd = {a, b, p}) */
 function invoiceCashDiscount(v) { try { const c = v && v.cd ? (typeof v.cd === 'string' ? JSON.parse(v.cd) : v.cd) : null; return c && typeof c === 'object' && (Number(c.a) > 0 || v.cr && Number(c.a)) ? c : null } catch (e) { return null } }
 function getInvoiceCashDiscountAmount(v) { const c = invoiceCashDiscount(v); return c ? Number(c.a) || 0 : 0 }
+/* in the forms the cash discount is not a row of its own: it is a part of the clinic discount written above it. A discount recorded with the earlier rounding says so */
+function invoiceCashDiscountPart(v) { const c = invoiceCashDiscount(v); if (!c) return ''; const x = Math.round((Number(c.b) || 0) * (Number(c.p) || 5) / 100), old = !c.f && x > 0 && Math.abs(Number(c.a) - x) > 1 && Number(c.a) % 1e6 === 0 && Math.abs(Number(c.a) - x) <= 5e5;
+  return `<small class="note cdpart">${formatNumber(c.a)} تومان آن تخفیف پرداخت نقدی ${formatNumber(c.p || 5)}٪ پارت جراحی است (جدا کم نمی‌شود)${old ? `؛ آن زمان به میلیون گرد شده، دقیق آن ${formatNumber(x)} است` : ''}</small>` }
 function invoiceCashDiscountRow(v) { const c = invoiceCashDiscount(v); if (!c) return ''; return `<tr class="td2cd"><td>تخفیف نقدی ${formatNumber(c.p || 5)}٪ <small>(پرداخت نقدی کامل پارت جراحی؛ از سهم کلینیک)</small></td><td class="num">${formatAccountingNumber(-c.a)}</td></tr>` }

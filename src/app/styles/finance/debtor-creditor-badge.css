@@ -22,3 +22,5 @@ tr.td2cd td{color:#1d6b38}tr.td2cd small{color:#666;font-weight:400}
 .rcnote b{display:block;color:#2c4f80;font-size:.82rem}.rcnote p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rcmb.l{background:#fff8e6;color:#8a6d1f;border:1px solid #f0d9a6;font-weight:600}
 @media (max-width:560px){.td2ow{font-size:12px;padding:1px 8px}}
+/* the cash discount as a part of the clinic discount above it, in the invoice forms */
+.xffin tr:has(+ .cdrow) td{border-bottom:0}.cdpart{display:block;white-space:normal;line-height:1.7}.xffin tr.cdrow td{white-space:normal;padding-top:0;border-top:0}
