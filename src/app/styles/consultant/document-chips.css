@@ -11,7 +11,7 @@ section[data-sec="cbct"]:not(.used) .chip[data-cmode=""][aria-pressed="true"]{ba
 .m11unc{font-size:.8rem;color:var(--muted);margin-top:2px}
 /* m12 */
 #pcList .m12a{width:9.5em;text-align:left;direction:ltr}#pcList .m12d{width:7.5em;text-align:center}
-.m12add{margin-top:6px}.m12sum{font-size:.85rem;margin-top:6px;color:var(--muted)}.m12sum.warn{color:#9a5b00;background:#fff6e5;border:1px solid #f0d49a;border-radius:8px;padding:6px 8px}
+.m12add{margin-top:6px}.m12sum{font-size:.85rem;margin-top:6px;color:var(--muted)}.m12sum.warn{color:var(--warn);background:var(--warn-soft);border:1px solid var(--warn);border-radius:8px;padding:6px 8px}
 .pill.m12p{background:#fff1d6;color:#8a5200;border:1px solid #f0c674}
 /* on a phone the mark has its own line under the name */
 @media(max-width:600px){.row1:has(>.m12p){flex-wrap:wrap}.row1:has(>.m12p)>div:first-child{flex:1 1 60%}}
