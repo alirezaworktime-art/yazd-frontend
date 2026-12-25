@@ -5140,7 +5140,26 @@ function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))ret
 const sessionsCountDiscountByPart=L=>(L||[]).every(ss=>!ss||ss.arc||Number(ss.gdp)===1);
 /* the mark of the session on the sheet (surgSave): a new session of a file on that count; a correction keeps the mark of the session it replaces */
 function sessionDiscountMark(){const e=getCorrectedSession();return (e?Number(e.old.gdp)===1:sessionsCountDiscountByPart(surgeryDay.prev))?{gdp:1}:{}}
-function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCountDiscountByPart(sessions),crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
+/* one tooth, one row (owner, 2026-12-14): the same work on the same tooth (or sinus side, quadrant, area) in two sessions of one day is one work. The patient's cost
+   counts it once, in the first of them, as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
+   fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts and GBR totals without teeth */
+const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi'];
+/* the repeats of each session: teeth = its implants, works = [section, sel / isel, tooth or area] */
+function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).map(ss=>{const r={teeth:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
+  const day=tehranDay(ss.at),again=(id,k)=>{const q=day+'|'+id+'|'+k,a=had.has(q);had.add(q);return a};
+  Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(m&&m.rs!=='redo'&&m.rs!=='fail'&&again('imp',k))r.teeth.push(k)});
+  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>toSelectionKeys(x[f]).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
+/* the repeated implant teeth of ses, recorded after the sessions prev; none for a file on the earlier count */
+const repeatedImplantTeeth=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop().teeth:[]};
+/* the sessions as they are charged: a repeated implant goes out with its crown and the uncovery of its cover base; an All on X or overdenture base comes off the number of its
+   jaw, its uncovery stays as on the invoice. The healings are a number of their own (ses.hl) */
+function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,works}=R[i];if(!teeth.length&&!works.length)return ss;
+  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp},bases=()=>planImplantCount(S)-coverFreeBases(ss,S);works.forEach(([id,f,k])=>{S[id][f][k]=false});
+  if(teeth.length){const typed=ss.ucn!=null&&ss.ucn!=='',b0=bases();teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]=false});out.ucn=Math.max(0,(typed?parseNumber(ss.ucn):b0)-(b0-bases()));
+    ['aox','ovd'].forEach(id=>{const s=S[id].sel;teeth.filter(k=>s[k]).forEach(k=>{s[k]=false;const c=Object.keys(s).find(z=>s[z]&&!isTooth(z)&&z.split(':')[0]===(k[0]==='U'?'0':'1'));if(!c)return;s[c]=false;const n=parseNumber(c.split(':')[1])-1;if(n>0)s[c.split(':')[0]+':'+n]=true})});
+    teeth.forEach(k=>delete imp[k])}
+  out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
+function surgActual(rec,sessions){let t,pr=0,lg=false;const recorded=sessions,byPart=sessionsCountDiscountByPart(sessions);if(byPart)sessions=withoutSameDayRepeats(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
@@ -5153,7 +5172,7 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCount
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
   if(!byPart)crownsOff();
   try{(sessions||[]).forEach(ss=>{t+=calcSessionOtherServices(ss)})}catch(e){}
-  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,recorded);hd=surgeryHealingCharged(rec,recorded)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
   /* plan-marked زایگوما / نازال / تریگوئید teeth are priced in surgeryToothImplantPrice above */
   surgActual.pr=pr;surgActual.hl=hd;surgActual.byPart=byPart;return t}
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
@@ -5176,8 +5195,8 @@ const getSurgeryStorageKey=(p,id)=>p+id+(id&&id===correctedSessionPatientId?':fi
 const getSurgeryDraftKey=id=>getSurgeryStorageKey('implantSurgDraft:',id);
 const listSurgeryDraftKeys=id=>['implantSurgDraft:','implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>getSurgeryStorageKey(p,id));
 function deleteSurgeryDraft(id,keys){if(!id)return;(keys||listSurgeryDraftKeys(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
-/* the recorded session n (ses) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
-function prepareSurgeryCorrectionDraft(id,n,ses){const today=toJalaliDate(new Date()).slash,A=automaticSessionCounts(ses,restorePlanSections(ses.s||{})),un=ses.ucn==null||ses.ucn===''?A.cover:parseNumber(ses.ucn);if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
+/* the recorded session n (ses, after the sessions prev) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
+function prepareSurgeryCorrectionDraft(id,n,ses,prev){const today=toJalaliDate(new Date()).slash,A=automaticSessionCounts(ses,restorePlanSections(ses.s||{}),repeatedImplantTeeth(prev,ses)),un=ses.ucn==null||ses.ucn===''?A.cover:parseNumber(ses.ucn);if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
   try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */,hlt:!A.units||(Number(ses.hlr)&&parseNumber(ses.hl)===A.ha)?null/* automatic, also for a session recorded without implants */:parseNumber(ses.hl),uct:un===A.ua?null:un/* the numbers it is charged with stay */}))}catch(e){clearSurgeryCorrection();return false}
   try{const [,oth,sut]=listSurgeryDraftKeys(id),put=(k,on,v)=>on?localStorage.setItem(k,JSON.stringify(Object.assign({d:today},v))):localStorage.removeItem(k);
     put(oth,Array.isArray(ses.oth)&&ses.oth.length,{oth:ses.oth});put(sut,ses.sut,{sut:ses.sut})}catch(e){}
@@ -5423,12 +5442,16 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
     `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${formatNumber(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${esc(describeImplant(surgeryDay.imp[k]))}</li>`).join('')}</ul>`:'')+
-    surgeryCountsReviewHtml(ses)+
+    surgeryCountsReviewHtml(ses)+sameDayRepeatsReviewHtml(all)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>surgeryDay.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
     (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
+
+/* what the session repeats from an earlier session of the same day, told in the review: it is charged once */
+function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const {teeth,works}=listSameDayRepeats(all).pop(),L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t));
+  return L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:''}
 
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);
@@ -15431,7 +15454,7 @@ async function editSameDaySession(id,n){if(sameDaySessions.busy)return;sameDaySe
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];
   if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);sameDaySessions.t=0;loadSameDaySessions(true);return}
   const ses=S[n-1],h=(j.data||{}).h||{};
-  if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
+  if(!prepareSurgeryCorrectionDraft(id,n,ses,S.slice(0,n-1))){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
   sameDaySessions.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S),v:(j.data||{})._v}};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
@@ -15477,11 +15500,11 @@ function splitSpecialBrandPriceLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArra
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const surgerySessionCorrection={edit:null,busy:false};
-function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,amounts=rec=>{let actual=payload.actual,was;
+function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,ses=Object.assign({},payload.session,{at:E.old.at})/* it stays on its own day */,amounts=rec=>{let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
-    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([payload.session],E.after)),od=f(prev.concat([E.old],E.after));
+    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([ses],E.after)),od=f(prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
-    let prs;try{surgActual(rec,prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
+    let prs;try{surgActual(rec,prev.concat([ses],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
     return {actual,was,prs,hp:planHealingPrice(rec.s)}};
     const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,exact:1,seen:E.seen,sendId:payload.sendId},opt,next,amounts);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
@@ -15501,7 +15524,7 @@ async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[],site=S.map((s,i)=>i+1).filter(i=>S[i-1]&&!S[i-1].arc);/* the paper sessions of a paper file are corrected in its own form */if(!site.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   const last=site[site.length-1];let n=last;if(site.length>1){const v=await askDialog({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(last),opts:site.map(i=>{const s=S[i-1];return [String(i),'جلسه‌ی '+formatNumber(i)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')]})}]});if(!v)return;n=Number(v.n)||last}
   const ses=S[n-1],h=(j.data||{}).h||{};
-  if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
+  if(!prepareSurgeryCorrectionDraft(id,n,ses,S.slice(0,n-1))){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
   surgerySessionCorrection.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S),v:(j.data||{})._v},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
@@ -17544,10 +17567,13 @@ const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDa
 /* a fixture that failed in the session and was taken out with none placed again («نه، برداشته شد (بدون انکاوری)»): nothing stays to be uncovered or closed with a healing */
 const isRemovedFixture = m => !!m && m.rs === 'fail' && !Number(m.rep);
 /* the automatic numbers of a session (ses: its imp and ucv; S: its sections): units = all its implant units, cover = the uncoveries it is charged with when no number is stored
-   (every cover base), ua / ha = the automatic uncovery and healing, without the fixtures taken out */
-function automaticSessionCounts(ses, S) { const units = planImplantCount(S), cover = units - coverFreeBases(ses, S), out = !S ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isRemovedFixture((ses.imp || {})[k])));
-  const covered = out.filter(k => !Number(ses.ucv) || !ses.imp[k].ht || ses.imp[k].ht === 'cover'); return { units, cover, ua: Math.max(0, cover - covered.length), ha: Math.max(0, units - out.length) } }
-function surgeryDayCounts() { const A = automaticSessionCounts({ ucv: 1, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s), { units, cover, ua, ha } = A, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
+   (every cover base), ua / ha = the automatic uncovery and healing, without the fixtures taken out. A tooth recorded in an earlier session of the day too (again) is one work: no second
+   healing; the uncovery of its base comes off where the sessions are charged (withoutSameDayRepeats, the server's sessionUncoveryUnits) */
+function automaticSessionCounts(ses, S, again = []) { const units = planImplantCount(S), cover = units - coverFreeBases(ses, S), out = !S ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isRemovedFixture((ses.imp || {})[k])));
+  const covered = out.filter(k => !Number(ses.ucv) || !ses.imp[k].ht || ses.imp[k].ht === 'cover'); return { units, cover, ua: Math.max(0, cover - covered.length), ha: Math.max(0, units - out.length - again.length) } }
+/* the implants on the sheet that an earlier session of the same day has already */
+function repeatedTeethOnSheet() { if (!surgeryDay || surgeryDay.arc) return []; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatedImplantTeeth(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, s: {}, ...sessionDiscountMark() }) }
+function surgeryDayCounts() { const A = automaticSessionCounts({ ucv: 1, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatedTeethOnSheet()), { units, cover, ua, ha } = A, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
   return { units, heal, unc, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, cover, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.cover ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
@@ -17564,7 +17590,7 @@ function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sg
 /* the card «تعداد آنکاوری و هیلینگ» of the surgery sheet; the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور»${C.ua < C.cover ? ' بدون فیکسچر برداشته‌شده' : ''} (${formatNumber(C.ua)})`;
-const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه${C.ha < C.units ? ' بدون فیکسچر برداشته‌شده' : ''} (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
+const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه${C.ha < C.units ? ' بدون فیکسچر برداشته‌شده یا تکراری' : ''} (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
 function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(); w.hidden = !(C.heal || C.unc); if (w.hidden) { w.innerHTML = ''; return }
   const R = [C.unc ? ['uc', 'تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] : null, C.heal ? ['hl', 'تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null].filter(Boolean), A = document.activeElement;
@@ -17601,15 +17627,15 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
    bases really uncovered. An empty number = automatic. */
 const canSetSessionCounts = () => ['staff', 'surgery', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
-function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, cover, ua: auto, ha } = automaticSessionCounts(ss, S), byCount = !!Number(ss.hlr);
+function recordedSessionCounts(ss, prev) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, cover, ua: auto, ha } = automaticSessionCounts(ss, S, repeatedImplantTeeth(prev, ss)), byCount = !!Number(ss.hlr);
   const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, cover, auto, ha, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0 } : null }
 function renderSessionCountsCard() { const old = $('sesCnt'); if (old) old.remove(); const B = $('pfBody'); if (!B || !currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || !canSetSessionCounts()) return;
-  const S = ((currentPatientFile.j.surg || {}).sessions) || [], L = S.map((ss, i) => ({ ss, n: i + 1, c: recordedSessionCounts(ss) })).filter(x => x.c); if (!L.length) return;
+  const S = ((currentPatientFile.j.surg || {}).sessions) || [], L = S.map((ss, i) => ({ ss, n: i + 1, c: recordedSessionCounts(ss, S.slice(0, i)) })).filter(x => x.c); if (!L.length) return;
   B.insertAdjacentHTML('afterbegin', `<div class="banner info sescnt" id="sesCnt"><b>تعداد آنکاوری و هیلینگ</b>${L.map(({ ss, n, c }) => `<div class="sescntr"><span>جلسه‌ی ${formatNumber(n)}${ss.jalali ? ' · ' + esc(ss.jalali) : ''}: آنکاوری <b>${formatNumber(c.unc)}</b>${c.byCount ? ` · هیلینگ <b>${formatNumber(c.heal)}</b>` : ''}</span><button type="button" class="btn sm ghost" data-sescnt="${n}">تغییر تعداد</button></div>`).join('')}</div>`) }
 /* the change of the surgery cost: the same formula as the surgery day (surgActual, cash discount) before and after */
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
-async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss); if (!c) return;
+async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss, S.slice(0, n - 1)); if (!c) return;
   const v = await askDialog({ title: 'تعداد آنکاوری و هیلینگ · جلسه‌ی ' + formatNumber(n), msg: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' + (c.byCount ? ' سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) با تعداد هیلینگ عوض می‌شود.' : '') + ' خالی = تعداد خودکار.', ok: 'ادامه',
     fields: [{ k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc) }].concat(c.byCount ? [{ k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.ha) + ')', type: 'num', v: formatNumber(c.heal) }] : []) }); if (!v) return;
   const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.ha) : 0;
