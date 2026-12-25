@@ -19,7 +19,7 @@ async function openPatientInfoEdit(id){try{
   RECEPTION_FIELDS.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
-  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);toggleContactRows(isManagerRole());
+  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||'',surg:j.surg};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);toggleContactRows(isManagerRole());
   try{$('pfSheet').hidden=true}catch(e){}
   $('rcTitle').textContent='ویرایش مشخصات بیمار';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;
   const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(isManagerRole()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
@@ -42,8 +42,11 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
    and with the new one (parts); the server keeps the surgery part as stored, but for the share of a general discount in toman that moves between the
    parts (wasGd, gd: the discount with the old and the new type);
-   q7t: the new amounts of a chosen plan that waits for its brand */
+   q7t: the new amounts of a chosen plan that waits for its brand;
+   surg: the recorded surgery sessions, priced on the plan with both types (surgeryTypeAmounts) */
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),wasGd:generalDiscountAmounts(calcPlanTotals(getPlanView(r0,1))),gd:generalDiscountAmounts(calcPlanTotals(getPlanView(r1,1))),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),wasGd:generalDiscountAmounts(calcPlanTotals(getPlanView(r0,1))),gd:generalDiscountAmounts(calcPlanTotals(getPlanView(r1,1))),q7t:openBrandAmounts(r1),surg:surgeryTypeAmounts(r0,r1,TYPE_REC.surg),...PLAN_TOTAL_MARK}}catch(e){console.error('type amounts',e);return undefined}}
+/* n: the sessions counted; d: what their cost grows by with the new type (their crowns, and what follows them); prs: the crowns in it */
+function surgeryTypeAmounts(r0,r1,sg){const L=(sg&&!sg.arc&&sg.sessions)||[];if(!L.length)return undefined;const a0=surgerySaveAmounts(r0,L),a1=surgerySaveAmounts(r1,L);return {n:L.length,d:a1.actual-a0.actual,prs:a1.prs}}
