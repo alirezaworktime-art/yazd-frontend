@@ -54,6 +54,10 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
+/* the two parts of one brand column of a plan (T: its calcPlanTotals). A general discount in toman is split by the parts of the plan's brand, so while the brand
+   is not chosen each column that is shown (the plan sheet, the consultant's tiles, reception's brand sheet) is counted with its own brand: the amounts the
+   plan is recorded with once that brand is chosen. With a chosen brand, or without that discount, the columns of T as they are */
+function brandColumnParts(r,k,T){T=T||calcPlanTotals(r);if(!T.gd||(r&&r.brand&&r.brand!=='ref'))return {S:T.surg[k]||0,P:T.pros||0};const Tk=calcPlanTotals(Object.assign({},r,{brand:k}));return {S:Tk.surg[k]||0,P:Tk.pros||0}}
 /* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms
    (pay.exact, set by markPlanExactAmounts while the plan was never agreed), and without it the cash discount and the down payment stay rounded to the
    million and the cash of option 3 to 100,000 (unit). The server follows the same mark (finance/plan-amount-rounding.js). Monthly cheques stay

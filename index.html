@@ -3558,6 +3558,10 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
+/* the two parts of one brand column of a plan (T: its calcPlanTotals). A general discount in toman is split by the parts of the plan's brand, so while the brand
+   is not chosen each column that is shown (the plan sheet, the consultant's tiles, reception's brand sheet) is counted with its own brand: the amounts the
+   plan is recorded with once that brand is chosen. With a chosen brand, or without that discount, the columns of T as they are */
+function brandColumnParts(r,k,T){T=T||calcPlanTotals(r);if(!T.gd||(r&&r.brand&&r.brand!=='ref'))return {S:T.surg[k]||0,P:T.pros||0};const Tk=calcPlanTotals(Object.assign({},r,{brand:k}));return {S:Tk.surg[k]||0,P:Tk.pros||0}}
 /* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms
    (pay.exact, set by markPlanExactAmounts while the plan was never agreed), and without it the cash discount and the down payment stay rounded to the
    million and the cash of option 3 to 100,000 (unit). The server follows the same mark (finance/plan-amount-rounding.js). Monthly cheques stay
@@ -3814,7 +3818,7 @@ function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getAc
     /* «ارجاع به مشاور» is always offered in the plan (no brand to choose → the consultant sets the cost and payment); the consultant's own
        totals keep their tiles (the card is «ارجاع به پذیرش» there, only when a brand is to be chosen) */
     const refCard=`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>${NB?'انتخاب برند':'هزینه و پرداخت'}</small><b>ارجاع به مشاور</b><small>${NB?'مشاور برند را انتخاب می‌کند':'مشاور هزینه و شرایط پرداخت را تعیین می‌کند'}</small></button>`;
-    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${hasAllOnX(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${formatNumber(mn+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`+(currentRole!=='consultant'?refCard:''):BR.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${formatNumber(T.surg[x.k]+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+refCard;
+    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${hasAllOnX(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${formatNumber(mn+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`+(currentRole!=='consultant'?refCard:''):BR.map(x=>{const c=brandColumnParts(pv,x.k,T);return `<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${formatNumber(c.S+c.P)}</b><small>نقد: ${formatNumber(cashFor(pv,c.S,c.P))}</small></button>`}).join('')+refCard;
     const bn2=NB?' · '+bn:'';
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):formatNumber(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=formatNumber(T.pros);
@@ -4043,19 +4047,21 @@ function wrappedTextBlock(title,ws,o){const th=title?40:8;
   return {h:th+ws.length*30+10,draw(cx,top){let y=top;if(title){drawPdfText(cx,title,PDF_COLUMNS.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>drawPdfText(cx,l,PDF_COLUMNS.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||PDF_INK_COLOR}))},
     cut(room){const n=Math.floor((room-th-10)/30);if(n<2||n>ws.length-2)return null;return [wrappedTextBlock(title,ws.slice(0,n),o),wrappedTextBlock('',ws.slice(n),o)]}}}
 /* one table with a row per brand: only when the two tables by part cannot be made */
-function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>({b,s:T0.surg[b.k],p:T0.pros,t:T0.surg[b.k]+T0.pros,c:cashFor(r,T0.surg[b.k],T0.pros)})):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
+function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>{const x=brandColumnParts(r,b.k,T0);return {b,s:x.S,p:x.P,t:x.S+x.P,c:cashFor(r,x.S,x.P)}}):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
   return {h,draw(cx,top){drawPdfText(cx,title||'جمع کل درمان به تفکیک برند ایمپلنت',PDF_COLUMNS.R,top+20,{s:23,w:800});const y0=top+44,cols=[PDF_COLUMNS.R,PDF_COLUMNS.R-250,PDF_COLUMNS.R-470,PDF_COLUMNS.R-690,PDF_COLUMNS.R-900,PDF_COLUMNS.L];
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,'#e6e6e6');['برند ایمپلنت','پارت جراحی','پارت پروتز','جمع کل','پیش‌پرداخت نقد'].forEach((t,i)=>drawPdfText(cx,t,cols[i]-14,y0+rh/2,{s:18,w:800}));
     rows.forEach((x,i)=>{const y=y0+rh*(i+1),on=x.b.k===r.brand;if(on)drawPdfBox(cx,PDF_COLUMNS.L,y,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,PDF_FAINT_COLOR);
       drawPdfText(cx,x.b.n+(on?'  (انتخاب بیمار)':''),cols[0]-14,y+rh/2,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>drawPdfText(cx,formatNumber(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh*(rows.length+1),null,PDF_RULE_COLOR,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
-/* surgery part per brand, prosthesis part once (the same for every brand) */
+/* surgery part per brand, prosthesis part once (the same for every brand); a row per brand there too when the parts differ by brand (brandColumnParts) */
 function partTotalsTables(r,title){const T0=calcPlanTotals(r),p=r.pay||{},nb=needBrand(r),eb=getEffectiveBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?parseNumber(p.n1):1,n3=parseNumber(p.n3)||1;
   const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
-  const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),formatNumber(S),formatNumber(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,getSurgeryCashFractionOrAmount(r),n1,p.opt)]}});
+  const parts=brands.map(b=>Object.assign({b},nb?brandColumnParts(r,b.k,T0):{S:T0.surg[b.k]||0,P})),byBrand=parts.some(x=>x.P!==parts[0].P);
+  const rows=parts.map(({b,S,P})=>({k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),formatNumber(S),formatNumber(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,getSurgeryCashFractionOrAmount(r),n1,p.opt)]}));
   const t1=pdfTableBlock(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
   if(!P)return t1;const S0=T0.surg[eb]||0;
-  const t2=pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[formatNumber(P),formatNumber(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,getProsthesisCashFractionOrAmount(r),n3,'',1)]}],[300,300],null);
+  const t2=byBrand?pdfTableBlock('ب) پروتز — به تفکیک برند ایمپلنت',['برند ایمپلنت','جمع پارت پروتز','پرداخت نقدی','چک‌ها'],parts.map(x=>({k:x.b.k,cells:[x.b.n,formatNumber(x.P),formatNumber(pdfCashAmount(r,x.S,x.P,'p')),pdfChequeCellText(r,x.P,getProsthesisCashFractionOrAmount(r),n3,'',1)]})),[200,240,240],null)
+    :pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[formatNumber(P),formatNumber(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,getProsthesisCashFractionOrAmount(r),n3,'',1)]}],[300,300],null);
   return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}
 function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } catch (e) { b = brandTotalsTable(r, title) }
   try { if (b && calcPlanTotals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); drawPdfText(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', PDF_COLUMNS.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b }
@@ -4066,7 +4072,8 @@ function otherBrandsCashLine(r){const t=`برای سایر برندها هم پ�
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   const T=calcPlanTotals(r);if(T.sgd)L.push(`گاید جراحی: ${SURGICAL_GUIDE_JAW_LABELS[T.sgd.j]} — ${formatNumber(T.sgd.n)} × ${formatNumber(T.sgd.a)} = ${formatNumber(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
-  if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
+  /* its split between the two parts is printed only when it is one split: with the brand not chosen each brand has its own (the tables above) */
+  if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP&&!(needBrand(r)&&brandsFor(r).some(b=>brandColumnParts(r,b.k,T).P!==T.pros))?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
 function signBlock(sig,fp){if(fp&&fp.img)return buildSignatureFingerprintBlock(sig,fp);return {h:150,draw(cx,top){const w=(PDF_COLUMNS.R-PDF_COLUMNS.L-30)/2;[['امضای بیمار',PDF_COLUMNS.R],['مهر و امضای کلینیک',PDF_COLUMNS.R-w-30]].forEach(([t,xr],i)=>{drawPdfBox(cx,xr-w,top+20,w,110,null,'#999',1.2);drawPdfText(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
 function consentSign(r,sig,meta,fp){const o=buildConsentSignatureBlock(r,sig,meta);return addGuardianSignLine(r,fp&&fp.img?addFingerprintToConsentSign(o,fp):o)}
@@ -12902,7 +12909,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* for an All on X plan the Iranian / Swiss chips are off, with its own title */
 function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calcPlanTotals(pv), id = snap.id;
   const s = createSheet('pl10BrSh', `<h3>برند ایمپلنت بیمار · ${esc((snap.h || {}).name || '')}</h3><p class="note">مشاور «بیمار بعداً انتخاب می‌کند» زده است. برندی را که بیمار می‌گوید بزنید؛ مبلغ و نقد و چک‌ها با همان شرایط مشاور حساب می‌شود.</p>
-    <div class="brand-totals pl10brs">${brandsFor(getPlanView(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${formatNumber(planTotal(r2))}</b><small>نقد: ${formatNumber(cashFor(getPlanView(r2, 1), T.surg[b.k], T.pros))}</small></button>` }).join('')}</div>
+    <div class="brand-totals pl10brs">${brandsFor(getPlanView(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }), c = brandColumnParts(pv, b.k, T); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${formatNumber(planTotal(r2))}</b><small>نقد: ${formatNumber(cashFor(getPlanView(r2, 1), c.S, c.P))}</small></button>` }).join('')}</div>
     <div class="msg" id="pl10BrMsg"></div><div class="btns"><button class="btn ghost" type="button" id="pl10BrX">بعداً</button></div>`); s.hidden = false;
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'pl10BrX') { s.hidden = true; return } const k = b.dataset.pl10br; if (!k) return; const m = $('pl10BrMsg'), r2 = Object.assign({}, snap, { brand: k }), T2 = calcPlanTotals(getPlanView(r2, 1));
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
