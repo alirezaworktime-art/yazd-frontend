@@ -86,6 +86,8 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;const recorded=sessions,by
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
 function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0;const T=calcPlanTotals(rec);let d=0;if(T.gd){const P0=T.pros+T.gd.dP;d=pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0)}return Math.max(0,Math.round(pr-d))}catch(e){return 0}}
+/* the same of the recorded sessions of a patient; the server keeps it cut to the surgery amount, and asks for it when that amount alone moves (a count, a re-implant tariff) */
+function sessionsProsthesisShare(rec,sessions){surgActual(rec,sessions);return surgeryProsthesisShare(rec,surgActual.pr)}
 /* the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
 /* owner, 2026-12-21: nor does the healing deposit of the sessions (.hl of the actual cost, as charged: a re-implanted tooth's at half): paid in full, given back in full */
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps its amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
