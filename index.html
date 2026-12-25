@@ -2318,7 +2318,7 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 /* ---------- m52a ---------- */
 .m52cnt{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:.95rem}
 .m52cnt b{font-size:1.05rem}
-.m52sep{margin:6px 0 0;font-size:.85rem;color:#7c2d12;font-weight:600}
+.m52sep{margin:6px 0 0;font-size:.85rem;color:var(--warn);font-weight:600}
 /* ---------- m54a ---------- */
 .m54card{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line,#d6d3d1);border-radius:12px;background:var(--surface,#fff);font-size:.92rem}
 .m54card .m54al{display:inline-block;margin:0 0 6px 6px;padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:800}
@@ -13176,7 +13176,7 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
   const parts = k === 'b' ? ['s', 'p'] : [k], own = !!paymentSheet.after && partStillOwed(parts[0]) !== null;
-  if (own) { const left = { s: 0, p: 0 }; parts.forEach(x => { left[x] = partStillOwed(x) }); paymentSheet.chq = paymentSheet.chq.map(c => { const a = Math.min(left[c.part], c.amount); left[c.part] -= a; return Object.assign({}, c, { amount: a }) }).filter(c => c.amount > 0);
+  if (own) { const left = { s: 0, p: 0 }; const c0 = paymentSheet._j.bal.part.plan, room = { s: c0 === undefined ? Infinity : Number(c0) || 0, p: Infinity } /* 70% or more agreed in cash: the plan's cheque covers the plan, never the more work */; parts.forEach(x => { left[x] = partStillOwed(x) }); paymentSheet.chq = paymentSheet.chq.map(c => { const a = Math.min(left[c.part], room[c.part], c.amount); left[c.part] -= a; room[c.part] -= a; return Object.assign({}, c, { amount: a }) }).filter(c => c.amount > 0);
     paymentSheet.cashS = left.s; paymentSheet.cashP = left.p; paymentSheet.cash = left.s + left.p; const cap = surgeryDueTodayCap(); paymentSheet.rcash = (cap === null ? left.s : Math.min(left.s, cap)) + left.p }
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
   const ci = $('pc_cash'); if (ci && !paymentSheet.dep) ci.value = paymentSheet.rcash ? formatNumber(paymentSheet.rcash) : '۰'; try { renderPaymentSheet() } catch (e) { }
