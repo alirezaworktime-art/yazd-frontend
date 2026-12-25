@@ -1,16 +1,14 @@
 /* ---------- re-confirm shows what is already registered ---------- */
-/* a paper file with a new confirmed plan (data.fx4c): the money of its old course paid that course, not the new plan (as the server does: paperCourseMoney). s, p = its 'arc' payments up to the value of
-   the course, by part; of = of each payment the site received before the plan (arc.np) the amount that was for the old course (arc.sp of them in all, the oldest first); back = given back before the plan */
-function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc,of=new Map();if(!a||!d.fx4c||a.vt==null)return {s:0,p:0,of,back:0};
-  const np=String(a.np||''),sp=Number(a.sp)||0,sum=f=>P.filter(p=>p.kind==='arc'&&p.st==='ok'&&f(p)).reduce((t,p)=>t+(Number(p.amount)||0),0),cap=Math.min(Number(a.vt)||0,sum(()=>true)+Math.min(0,sp)),s=Math.min(cap,sum(p=>p.part!=='p'));
-  let left=sp;P.filter(p=>p.kind!=='arc'&&Number(p.amount)>0&&(p.st==='ok'||(p.st==='wait'&&(p.kind==='chq'||p.kind==='tr')))&&p.at&&String(p.at)<np)
-    .sort((x,y)=>String(x.at)<String(y.at)||(x.at===y.at&&String(x.id)<String(y.id))?-1:1).forEach(p=>{const v=Math.min(left,Number(p.amount));if(v>0){of.set(p,v);left-=v}});
-  return {s,p:Math.min(cap-s,sum(p=>p.part==='p')),of,back:(j.refunds||[]).filter(r=>r.st==='paid'&&r.paidAt&&String(r.paidAt)<np).reduce((t,r)=>t+(Number(r.amount)||0),0)}}
+/* a paper file with a new confirmed plan (data.fx4c): the money of its old course paid that course, not the new plan, as the server counted it (splitMoneyBeforeNewPlan). s, p = its 'arc' payments up to the
+   value of the course, by part; of = of each payment the site received before the plan the amount that was for the old course (bal.oldOf; bal.oldSite in all); back = given back before the plan (bal.rfOld) */
+function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc,b=(j&&j.bal)||{},of=b.oldOf||{};if(!a||!d.fx4c||a.vt==null)return {s:0,p:0,of,back:0};
+  const sum=f=>P.filter(p=>p.kind==='arc'&&p.st==='ok'&&f(p)).reduce((t,p)=>t+(Number(p.amount)||0),0),cap=Math.min(Number(a.vt)||0,sum(()=>true)+Math.min(0,Number(b.oldSite)||0)),s=Math.min(cap,sum(p=>p.part!=='p'));
+  return {s,p:Math.min(cap-s,sum(p=>p.part==='p')),of,back:Number(b.rfOld)||0}}
 /* what the file holds for each part {s, p}, counted as the server's balance does (calculatePatientBalance): paid = received (a joint part of a cheque in hand too),
    less the refunds paid back; live = cheques in hand or cashed; bnc = bounced; chq = the part has a cheque in any of these states. A bounced cheque or
    joint part is neither received nor registered. need = the part's price by the plan */
 function registeredByPart(j){const q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:paymentSheet._o.need,X={s:{paid:0,live:0,bnc:0,chq:0,n:0},p:{paid:0,live:0,bnc:0,chq:0,n:0}},P=(j.pays||[]).filter(p=>p.st!=='del'),pc=paperCoursePaid(j,P);
-  P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=(Number(p.amount)||0)-(pc.of.get(p)||0);if(pc.of.has(p)&&!a)return/* all of it paid the old course */;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s+pc.back;X.p.paid-=pc.p;
+  P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=(Number(p.amount)||0)-(pc.of[p.id]||0);if(pc.of[p.id]&&!a)return/* all of it paid the old course */;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s+pc.back;X.p.paid-=pc.p;
   /* a refund of a cost taken off the account (healing given back, surgery cheaper than the plan, a waived amount; less what the surgery cost more than the plan) was never part of what the plan asks for: only the rest comes
      off what was received, first off the part paid too much, then off the prosthesis part (the surgery part is paid first). The cash discount after surgery is taken off the plan by the sheet itself */
   const b=j.bal||{},d5=Number((((j.surg||{}).m52d)||{}).amt)||0;let left=Math.max(0,(j.refunds||[]).filter(r=>r.st==='paid').reduce((a,r)=>a+(Number(r.amount)||0),0)-pc.back-Math.max(0,(Number(b.waived)||0)-d5-(Number(b.diff)||0)+(Number(b.hlBack)||0)));
