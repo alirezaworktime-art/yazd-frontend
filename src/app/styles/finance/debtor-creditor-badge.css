@@ -4,19 +4,19 @@
 .td2ow.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
 .td2ow.n{background:#f4f6f8;color:#444;border:1px solid #d9dee3;font-weight:400}
 .td2ow.ok{background:#eef8f1;color:#1d6b38;border:1px solid #cfe9d8}
-#pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6;line-height:1.9}
+#pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);line-height:1.9}
 tr.td2cd td{color:#1d6b38}tr.td2cd small{color:#666;font-weight:400}
 .td2n{white-space:nowrap}
 /* td3: what the debt is for, and what is owed later (not today) */
 .oweb{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .oweb .owew{color:#a3261b;font-size:12px;line-height:1.6}
-.owel{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6;color:#555}
-.owel1{padding:1px 8px;border-radius:10px;background:#fff8e6;border:1px solid #f0d9a6}.owel1 small{color:#8a6d1f;white-space:nowrap}
+.owel{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6;color:var(--muted)}
+.owel1{padding:1px 8px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--line2);color:var(--ink)}.owel1 small{color:var(--warn);white-space:nowrap}
 .kv .owefull{grid-column:1/-1;color:#555;align-items:stretch}.kv .owefull0{display:none}
 .pfsettle{padding:2px 12px}
 .mqi .why .cred,.sdr .owew{color:#1d6b38;font-weight:700}.sdr .owew{color:#a3261b;font-weight:400}
-.rcmowe{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid #d9dee3;background:#fafbfc;font-size:13px;line-height:1.9}
-.rcmowe .d{color:#a3261b}.rcmowe .owel{margin-top:4px}
+.rcmowe{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font-size:13px;line-height:1.9}
+.rcmowe .d{color:var(--bad)}.rcmowe .owel{margin-top:4px}
 /* td3 #4: reception's note on the patient file */
 .rcnote{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:#f3f7fd;border:1px solid #cfdcf0;font-size:.88rem;line-height:1.8}
 .rcnote b{display:block;color:#2c4f80;font-size:.82rem}.rcnote p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}

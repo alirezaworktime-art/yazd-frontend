@@ -5,13 +5,13 @@
 .rsec.rcmoff{display:none!important}
 .rcmtop{margin:8px 0 12px;display:flex;flex-direction:column;gap:10px}
 .rcmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
-.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);min-width:0}
+.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface);min-width:0}
 .rcmsum span{font-size:12px;color:var(--muted,#666)}
 .rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
-.rcmsum>div.d b{color:var(--bad,#a3261b)}.rcmsum>div.c b{color:var(--ok,#1d6b38)}
+.rcmsum>div.d b{color:var(--bad)}.rcmsum>div.c b{color:var(--ok)}
 .rcmjb{margin:0}
-.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
-.rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
+.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft)}
+.rcmdiff.c{border-color:var(--ok);background:var(--ok-soft)}
 .rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
 .rcmwhy,.rcmses{margin:4px 0;padding-inline-start:20px}
 .rcmwhy li,.rcmses li{margin:2px 0;line-height:1.8}
@@ -50,6 +50,7 @@
 #pcSheet #pcList{max-width:100%}
 #pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
 #pcSheet #pcList table.cqt td input.id1no{width:110px}
+#pcSheet #pcList select.chqpart{width:auto;min-width:78px;max-width:100%;padding-inline:8px}
 #pcSheet #pcList table.cqt td input.price{width:115px}
 #pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
 #pcSheet .rcmcts{min-width:0;width:88px}

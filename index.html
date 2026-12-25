@@ -1930,7 +1930,7 @@ section[data-sec="cbct"]:not(.used) .chip[data-cmode=""][aria-pressed="true"]{ba
 .m11unc{font-size:.8rem;color:var(--muted);margin-top:2px}
 /* m12 */
 #pcList .m12a{width:9.5em;text-align:left;direction:ltr}#pcList .m12d{width:7.5em;text-align:center}
-.m12add{margin-top:6px}.m12sum{font-size:.85rem;margin-top:6px;color:var(--muted)}.m12sum.warn{color:#9a5b00;background:#fff6e5;border:1px solid #f0d49a;border-radius:8px;padding:6px 8px}
+.m12add{margin-top:6px}.m12sum{font-size:.85rem;margin-top:6px;color:var(--muted)}.m12sum.warn{color:var(--warn);background:var(--warn-soft);border:1px solid var(--warn);border-radius:8px;padding:6px 8px}
 .pill.m12p{background:#fff1d6;color:#8a5200;border:1px solid #f0c674}
 /* on a phone the mark has its own line under the name */
 @media(max-width:600px){.row1:has(>.m12p){flex-wrap:wrap}.row1:has(>.m12p)>div:first-child{flex:1 1 60%}}
@@ -2552,13 +2552,13 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 .rsec.rcmoff{display:none!important}
 .rcmtop{margin:8px 0 12px;display:flex;flex-direction:column;gap:10px}
 .rcmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
-.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);min-width:0}
+.rcmsum>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface);min-width:0}
 .rcmsum span{font-size:12px;color:var(--muted,#666)}
 .rcmsum b{font-size:15px;font-variant-numeric:tabular-nums}
-.rcmsum>div.d b{color:var(--bad,#a3261b)}.rcmsum>div.c b{color:var(--ok,#1d6b38)}
+.rcmsum>div.d b{color:var(--bad)}.rcmsum>div.c b{color:var(--ok)}
 .rcmjb{margin:0}
-.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6}
-.rcmdiff.c{border-color:#a9d8b8;background:#eef8f1}
+.rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft)}
+.rcmdiff.c{border-color:var(--ok);background:var(--ok-soft)}
 .rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
 .rcmwhy,.rcmses{margin:4px 0;padding-inline-start:20px}
 .rcmwhy li,.rcmses li{margin:2px 0;line-height:1.8}
@@ -2597,6 +2597,7 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 #pcSheet #pcList{max-width:100%}
 #pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
 #pcSheet #pcList table.cqt td input.id1no{width:110px}
+#pcSheet #pcList select.chqpart{width:auto;min-width:78px;max-width:100%;padding-inline:8px}
 #pcSheet #pcList table.cqt td input.price{width:115px}
 #pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
 #pcSheet .rcmcts{min-width:0;width:88px}
@@ -2646,19 +2647,19 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .td2ow.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
 .td2ow.n{background:#f4f6f8;color:#444;border:1px solid #d9dee3;font-weight:400}
 .td2ow.ok{background:#eef8f1;color:#1d6b38;border:1px solid #cfe9d8}
-#pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6;line-height:1.9}
+#pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);line-height:1.9}
 tr.td2cd td{color:#1d6b38}tr.td2cd small{color:#666;font-weight:400}
 .td2n{white-space:nowrap}
 /* td3: what the debt is for, and what is owed later (not today) */
 .oweb{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .oweb .owew{color:#a3261b;font-size:12px;line-height:1.6}
-.owel{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6;color:#555}
-.owel1{padding:1px 8px;border-radius:10px;background:#fff8e6;border:1px solid #f0d9a6}.owel1 small{color:#8a6d1f;white-space:nowrap}
+.owel{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6;color:var(--muted)}
+.owel1{padding:1px 8px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--line2);color:var(--ink)}.owel1 small{color:var(--warn);white-space:nowrap}
 .kv .owefull{grid-column:1/-1;color:#555;align-items:stretch}.kv .owefull0{display:none}
 .pfsettle{padding:2px 12px}
 .mqi .why .cred,.sdr .owew{color:#1d6b38;font-weight:700}.sdr .owew{color:#a3261b;font-weight:400}
-.rcmowe{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid #d9dee3;background:#fafbfc;font-size:13px;line-height:1.9}
-.rcmowe .d{color:#a3261b}.rcmowe .owel{margin-top:4px}
+.rcmowe{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font-size:13px;line-height:1.9}
+.rcmowe .d{color:var(--bad)}.rcmowe .owel{margin-top:4px}
 /* td3 #4: reception's note on the patient file */
 .rcnote{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:#f3f7fd;border:1px solid #cfdcf0;font-size:.88rem;line-height:1.8}
 .rcnote b{display:block;color:#2c4f80;font-size:.82rem}.rcnote p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -5839,8 +5840,8 @@ function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a
       +(st!=='set'&&can?`<button class="btn sm ghost" data-ast="set" data-aid="${esc(a.id)}" type="button">برگرداندن</button>`:'')
       +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+(st==='set'&&!settleMain?settleMenuItem(a.plan):''))}</div></div>`;
   const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
-  /* the remaining 30 % (option 3) shows on the impression appointment card for reception */
-  try { if (a && a.owe > 0 && a.kind === 'impr' && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">تعیین تکلیف مالی (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
+  /* the remaining 30 % (option 3) shows on the impression appointment card for reception; what is owed of the surgery part (oweS) on the uncovering card too */
+  try { if (a && a.owe > 0 && (a.kind === 'impr' || a.oweS) && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">${a.oweS ? 'تعیین تکلیف مالی پارت جراحی' : 'تعیین تکلیف مالی'} (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
   /* the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by the click listener in prosthesis/prosthesis-session-doctor.js) */
   try { if (a && a.owe > 0 && a.oweP && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
   h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
@@ -6003,7 +6004,7 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
 let settlementState=null,settlementQueue=[];
 /* «رایگان» forgives a positive difference, e.g. a warranty re-implant */
 const SETTLEMENT_METHODS=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)'],['later','بعداً (به مانده اضافه شود)']];
-function buildSettlementFormHtml(d){ensurePos();return `<div class="payform" id="stForm"><b>نحوه‌ی دریافت ${formatNumber(d)} تومان اضافه</b><div class="chips" id="stKind" style="margin-top:6px">${SETTLEMENT_METHODS.map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
+function buildSettlementFormHtml(d,paid){ensurePos();return `<div class="payform" id="stForm"><b>${paid?'دریافتی لازم نیست؛ فقط اگر بخشی از این مبلغ رایگان است':`نحوه‌ی دریافت ${formatNumber(d)} تومان اضافه`}</b><div class="chips" id="stKind" style="margin-top:6px">${SETTLEMENT_METHODS.filter(([k])=>!paid||k==='waive').map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
 /* the fields of the settlement: «رایگان» (waive) and the card-to-card destination too */
 function renderSettlementFields(){const f=$('stF');if(!f||!settlementState)return;document.querySelectorAll('[data-stk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stk===settlementState.k));
   if(settlementState.k==='cash'||settlementState.k==='card')f.innerHTML=`<div class="fields"><label class="f">مبلغ دریافتی (تومان)<input id="st_amt" class="price" inputmode="numeric" value="${formatNumber(settlementState.d)}"></label></div>`+(settlementState.k==='card'?`<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('stpos',settlementState.pos,{})}</div>`:'');
@@ -6028,15 +6029,17 @@ function renderSettlementCheques () { const el = $('stPrev'); if (!el || !settle
 /* the payments typed in the settlement: «رایگان» collects nothing, card-to-card needs its destination account, every cheque its number and the bank */
 function collectSettlementPayments(){if(settlementState&&settlementState.k==='waive')return [];
   const m=$('sdMsg'),err=x=>{m.className='msg err';m.textContent=x;return null};if(!settlementState||!(settlementState.d>0)||!$('stForm'))return [];
-  if(!settlementState.k)return err('نحوه‌ی دریافت مبلغ اضافه را انتخاب کنید.');if(settlementState.k==='later')return [];
+  if(!settlementState.k&&settlementState.paid)return [];if(!settlementState.k)return err('نحوه‌ی دریافت مبلغ اضافه را انتخاب کنید.');if(settlementState.k==='later')return [];
   if(settlementState.k==='cash'||settlementState.k==='card'){const a=parseInt(toEnglishDigits($('st_amt').value).replace(/[^\d]/g,''),10)||0;if(!a)return err('مبلغ را وارد کنید.');if(settlementState.k==='card'&&!settlementState.pos)return err('کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.');const r=[{kind:settlementState.k,amount:a,pos:settlementState.k==='card'?getCardReaderId(settlementState.pos):'',note:'تسویه‌ی اختلاف جراحی'}];
     /* card-to-card needs the destination account */
     try{if(settlementState.k==='card'&&settlementState.pos==='xfer'){if(!settlementState.acct){const m=$('sdMsg');m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return null}r[0].acct=settlementState.acct}}catch(e){}return r}
   const R=listSettlementChequeRows();if(!R[0].due)return err('سررسید چک اول را درست وارد کنید (مثلاً ۱۴۰۵/۰۹/۰۱).');const r=R.map(r=>({kind:'chq',amount:r.amount,due:r.due,bank:settlementState.bank||'',note:'تسویه‌ی اختلاف جراحی'}));
   /* every cheque needs a number, and the bank */
   const miss = r.map((p, i) => (settlementState.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(formatNumber).join('، ') + ' را بنویسید.'; return null } if (!String(settlementState.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return null } r.forEach((p, i) => { p.no = settlementState.nos[i] }); return r}
+/* x.due: what is left of the difference when a part of it was paid already */
+function settlementDueText(x,b='',e=''){const d=x.due===undefined?x.diff:x.due;return d>0?'باید '+b+formatNumber(d)+e+' تومان بیشتر بپردازد':'اختلاف '+b+formatNumber(x.diff)+e+' تومان پرداخت شده؛ فقط تأیید لازم است'}
 function renderSetl(){const L=$('setlList');if(!L)return;L.dataset.n=settlementQueue.length;
-  L.innerHTML=settlementQueue.length?settlementQueue.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.diff>0?'باید <b>'+formatNumber(x.diff)+'</b> تومان بیشتر بپردازد':'<b>'+formatNumber(-x.diff)+'</b> تومان کمتر از طرح (از مانده کم می‌شود)'}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</div></div><span class="pill settle">تسویه</span></div>
+  L.innerHTML=settlementQueue.length?settlementQueue.map(x=>`<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${x.allPros?'<b>'+formatNumber(x.diff)+'</b> تومان بیشتر، بابت پروتز (همراه پارت پروتز)':x.diff>0?settlementDueText(x,'<b>','</b>')+(x.pros?' · '+formatNumber(x.pros)+' تومان دیگر بابت پروتز، همراه پارت پروتز':''):'<b>'+formatNumber(-x.diff)+'</b> تومان کمتر از طرح (از مانده کم می‌شود)'}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</div></div><span class="pill settle">تسویه</span></div>
     <div class="acts"><button class="btn sm" type="button" data-settle="${esc(x.id)}">تسویه‌ی اختلاف</button>${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEnglishDigits(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pay">پرونده</button>${moreMenu(settleMenuItem(x.id))}</div></div>`).join(''):'<div class="empty">موردی نیست.</div>'}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stk]');if(!t||!settlementState)return;settlementState.k=t.dataset.stk;$('sdMsg').textContent='';renderSettlementFields()});
 document.addEventListener('input',e=>{const t=e.target;if(!settlementState||!t||!t.id)return;if(t.id==='st_n')settlementState.n=+t.value||1;else if(t.id==='st_first')settlementState.first=t.value;else if(t.id==='st_bank')settlementState.bank=t.value;else return;renderSettlementCheques()});
@@ -6045,7 +6048,7 @@ document.addEventListener('change',e=>{const t=e.target;if(settlementState&&t&&t
 async function addSettlementAmounts(action,payload,opt,next){
   if(action==='settleDone'&&payload&&payload.id&&currentRole!=='surgery'){
     if(typeof settlementState!=='undefined'&&settlementState&&settlementState.k==='waive'){const a=parseInt(toEnglishDigits(($('fx4_wv')||{}).value||'').replace(/[^\d]/g,''),10)||0,n=(($('fx4_wvn')||{}).value||'').trim();
-      if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n};
+      if(!a)throw new Error('مبلغ رایگان را وارد کنید.');if(n.length<3)throw new Error('دلیل رایگان بودن را بنویسید (مثلاً کاشت دوباره‌ی گارانتی).');payload.waive={amount:a,note:n};{const R=forgivenHealingRange();if(R.h&&R.lo===R.hi)payload.waive.hl=R.hi}
       if($('fx4_wvh')){const v=toEnglishDigits($('fx4_wvh').value).replace(/[^\d]/g,''),R=forgivenHealingRange();if(v===''||+v<R.lo||+v>R.hi)throw new Error('سهم هیلینگ از مبلغ رایگان را بنویسید (بین '+formatNumber(R.lo)+' و '+formatNumber(R.hi)+' تومان).');payload.waive.hl=+v}}
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
     if(payload.actual===undefined&&(currentRole==='consultant'||currentRole==='staff')/* reception's settlement counts again from the full record too */){try{const j=await next('get',{id:payload.id});const r=fromDoc(payload.id,j.data||{}),sg=j.surg||{};
@@ -7995,14 +7998,15 @@ function listSheetCheques(){const iso=parseJalaliDate(paymentSheet.first||''),R=
 function renderPaymentSheet(){renderSheetCheques();try{arrangePaymentSheet()}catch(e){console.error('rcm1 layout',e)}}
 /* the cheques of the sheet: number, editable amount and due date, add / remove, total check */
 function renderSheetCheques() { const R = listSheetCheques(), PN = { s: 'جراحی', p: 'پروتز' }; paymentSheet.nos = paymentSheet.nos || {}; $('pcList').innerHTML = R.length ? `<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th>شماره چک *</th></tr></thead><tbody>${R.map((x, i) => `<tr><td>${formatNumber(i + 1)}</td><td>${PN[x.part]}</td><td><b>${formatNumber(x.amount)}</b></td><td>${x.due ? esc(formatJalaliDay(x.due)) : '—'}</td><td><input class="id1no" data-pcno="${i}" inputmode="numeric" value="${esc(paymentSheet.nos[i] || '')}" aria-label="شماره چک ${formatNumber(i + 1)}"></td></tr>`).join('')}</tbody></table>` : '';
-  try { const st = getChequeEditorState(), box = $('pcList'); if (!st || !box) return; const R = listSheetCheques(), tb = box.querySelector('table.cqt');
+  try { const st = getChequeEditorState(), box = $('pcList'); if (!st || !box) return; const R = listSheetCheques(), tb = box.querySelector('table.cqt'), need = (paymentSheet._o || {}).need || {}, bp = ((paymentSheet._j || {}).bal || {}).part || {}, twoParts = (need.s > 0 || bp.S > 0) && (need.p > 0 || bp.P > 0);
   if (tb) { const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.m12h')) hr.insertAdjacentHTML('beforeend', '<th class="m12h"></th>');
-    tb.querySelectorAll('tbody tr').forEach((tr, i) => { const x = R[i]; if (!x) return; const td = tr.children; if (td[2]) td[2].innerHTML = `<input class="price m12a" data-m12a="${i}" inputmode="numeric" value="${formatNumber(x.amount)}" aria-label="مبلغ چک ${formatNumber(i + 1)}">`;
+    tb.querySelectorAll('tbody tr').forEach((tr, i) => { const x = R[i]; if (!x) return; const td = tr.children; if (td[1] && (twoParts || st.L.some(y => y.part !== st.L[0].part))) td[1].innerHTML = `<select class="chqpart" data-chequepart="${i}" aria-label="بخش چک ${formatNumber(i + 1)}">${['s', 'p'].map(k => `<option value="${k}"${x.part === k ? ' selected' : ''}>${PN[k]}</option>`).join('')}</select>`;
+      if (td[2]) td[2].innerHTML = `<input class="price m12a" data-m12a="${i}" inputmode="numeric" value="${formatNumber(x.amount)}" aria-label="مبلغ چک ${formatNumber(i + 1)}">`;
       if (td[3]) td[3].innerHTML = `<input class="m12d" data-m12d="${i}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${x.due ? esc(formatJalaliDay(x.due)) : esc(st.L[i].dt || '')}" aria-label="سررسید چک ${formatNumber(i + 1)}">`;
       tr.insertAdjacentHTML('beforeend', `<td><button type="button" class="btn sm ghost m12x" data-m12x="${i}" title="حذف این چک">✕</button></td>`) }) }
   if (st.L.length) { try { if (!$('pc_first')) { const f = $('pcSheet').querySelector('.fields'); if (f) f.insertAdjacentHTML('beforeend', `<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first || '')}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b => `<option${b === paymentSheet.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`) }
     if (!$('fin1PcChq') && currentRole !== 'consultant') box.insertAdjacentHTML('beforebegin', `<div id="fin1PcChq">${buildChequeTypeAndPayeeHtml('pc', paymentSheet)}</div>`) } catch (e) { } }
-  const parts = [...new Set(st.L.map(x => x.part))]; ['s', 'p'].forEach(k => { if ((paymentSheet.part === 'b' || paymentSheet.part === k) && !parts.includes(k) && bouncedChequeOwed(k)) parts.push(k) }) /* a bounced cheque is replaced on its own part */; if (!parts.length) parts.push(paymentSheet.part === 'p' ? 'p' : 's'); const PN = { s: 'جراحی', p: 'پروتز' };
+  const parts = [...new Set(st.L.map(x => x.part))]; ['s', 'p'].forEach(k => { if ((paymentSheet.part === 'b' || paymentSheet.part === k) && !parts.includes(k) && bouncedChequeOwed(k)) parts.push(k) }) /* a bounced cheque is replaced on its own part */; if (!parts.length) parts.push(paymentSheet.part === 'p' ? 'p' : 's');
   box.insertAdjacentHTML('beforeend', `<div class="btns m12add">${parts.map(p => `<button type="button" class="btn sm ghost" data-m12add="${p}">+ افزودن چک${parts.length > 1 ? ' ' + PN[p] : ''}</button>`).join('')}</div><div id="m12Sum" class="m12sum"></div>`); renderChequeAmountsSum() } catch (e) { console.error('m12', e) } }
 document.addEventListener('input',e=>{const t=e.target;if(!paymentSheet||!t)return;if(t.id==='pc_first'){paymentSheet.first=t.value;const pos=t.selectionStart;renderPaymentSheet();try{t.setSelectionRange(pos,pos)}catch(x){}}else if(t.id==='pc_cash')paymentSheet.rcash=parseNumber(t.value);else if(t.id==='pc_bank'){paymentSheet.bank=t.value;chequePrintSettings.set('bank',t.value)}});
 document.addEventListener('change',e=>{const t=e.target;if(paymentSheet&&t&&t.id==='pc_bank'){paymentSheet.bank=t.value;chequePrintSettings.set('bank',t.value)}});
@@ -8031,7 +8035,7 @@ function listMyQueueItems(){const td=getTehranDayIso(),R=[],inQ=new Set(queueIte
   if(currentRole==='staff'){
     onlineIntakeForms.filter(x=>x.st==='filled').forEach(x=>R.push({c:'plan',name:x.name||(x.p||{}).name||'بی‌نام',why:'فرم آنلاین را پر کرده؛ منتظر پذیرش',w:60,act:`<button class="btn sm main" type="button" data-ikuse="${esc(x.tok)}">پذیرش و ارجاع به پزشک</button>`}));
     listUndischargedPatients().forEach(x=>R.push({pid:x.id,c:'surg',name:x.name,why:(x.sg&&x.sg.lastDay&&countDaysBetween(getTehranDayIso(),x.sg.lastDay)>0?'<b class="late">ترخیص '+formatNumber(countDaysBetween(getTehranDayIso(),x.sg.lastDay))+' روز عقب افتاده</b> · ':'')+(x.fno?'':'<b class="late">شماره پرونده داده نشده</b> · ')+(x.queue==='surgpart'?'جراحی ناتمام؛ ':'جراحی تمام شد؛ ')+(x.sg&&x.sg.rxAt?'نسخه چاپ شده':'<b class="late">نسخه چاپ نشده</b>')+(x.settle==='pending'?' · <b class="late">تسویه مانده</b>':'')+(x.fx4w?' · '+planChangedWaitBadge(x):''),w:90,act:`<button class="btn sm main" type="button" data-gotile="sdone">ترخیص</button>`,extra:buildCallButtonHtml(x.phone)}));
-    settlementQueue.forEach(x=>R.push({pid:x.id,c:'fin',name:x.name,why:(x.diff>0?'باید '+formatNumber(x.diff)+' تومان بیشتر بپردازد':formatNumber(-x.diff)+' تومان کمتر از طرح'),w:70,act:`<button class="btn sm main" type="button" data-settle="${esc(x.id)}">تسویه‌ی اختلاف</button>`,extra:buildCallButtonHtml(x.phone)+fileBtn(x.id,x.name,'pay')}));
+    settlementQueue.forEach(x=>R.push({pid:x.id,c:'fin',name:x.name,why:(x.allPros?formatNumber(x.diff)+' تومان بیشتر، بابت پروتز (همراه پارت پروتز)':x.diff>0?settlementDueText(x):formatNumber(-x.diff)+' تومان کمتر از طرح'),w:70,act:`<button class="btn sm main" type="button" data-settle="${esc(x.id)}">تسویه‌ی اختلاف</button>`,extra:buildCallButtonHtml(x.phone)+fileBtn(x.id,x.name,'pay')}));
     A.filter(a=>a.plan&&SURGERY_APPOINTMENT_KINDS.includes(a.kind)&&!inQ.has(a.plan)&&(!a.time||getMinutesLate(a)>=-30)).forEach(a=>R.push({pid:a.plan,c:'surg',name:a.name,why:(a.time?'نوبت جراحی '+toPersianDigits(a.time):'جراحی امروز بدون ساعت')+(a.note==='جراحی خارج نوبت'?' · خارج نوبت':'')+(a.nosign?' · <b class="late">رضایت‌نامه امضا نشده (مشاور)</b>':'')+(a.nopay?' · <b class="late">پرداختی ثبت نشده</b>':'')+(a.owe>0&&!a.nopay?' · <b class="late">بدهکار '+formatNumber(a.owe)+' تومان</b>':'')+(a.cred>0?' · <b class="cred">بستانکار '+formatNumber(a.cred)+' تومان</b>':'')+((a.oweL||[]).length?' · '+a.oweL.map(l=>esc(l.t)+' '+formatNumber(l.a)+' تومان (بدهی امروز نیست)').join(' · '):''),w:80+(getMinutesLate(a)>0?5:0),act:a.nosign?`<button class="btn sm ghost" type="button" disabled>ارجاع پس از امضا</button>`:`<button class="btn sm main" type="button" data-tosurg="${esc(a.plan)}">ارجاع به جراح</button>`,extra:buildCallButtonHtml(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));
     A.filter(a=>!SURGERY_APPOINTMENT_KINDS.includes(a.kind)&&a.time&&getMinutesLate(a)>=15&&!(a.plan&&inQ.has(a.plan))).forEach(a=>R.push({pid:a.plan,c:getAppointmentKindGroup(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت ${toPersianDigits(a.time)} ${APPOINTMENT_KIND_LABELS[a.kind]||''} · <b class="late">${waitTxt(getMinutesLate(a))} گذشته</b>`,w:50,act:`<button class="btn sm main" type="button" data-ast="done" data-aid="${esc(a.id)}">آمد / انجام شد</button>`,extra:buildCallButtonHtml(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));
     A.filter(a=>!a.time).filter(a=>!SURGERY_APPOINTMENT_KINDS.includes(a.kind)).forEach(a=>R.push({pid:a.plan,c:getAppointmentKindGroup(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت امروز ${APPOINTMENT_KIND_LABELS[a.kind]||''} · ساعت تعیین نشده`,w:40,act:`<button class="btn sm main dark" type="button" data-aedit="${esc(a.id)}">تعیین ساعت</button>`}));
@@ -8605,6 +8609,9 @@ function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentShe
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
+/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it; null when the server did not say */
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0),X.s));
+  return k==='p'?Math.min(rest-s,left(c.P,X.p)):s}
 async function loadRegisteredPaymentsIntoSheet(){
   const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
   if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
@@ -8621,23 +8628,23 @@ async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id
   const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
   paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
-  n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده‌ی نقد پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک تازه ساخته نمی‌شود — اگر مبلغ چک‌ها عوض شده، در «پرداخت‌ها»ی پرونده اصلاح کنید':''}.${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
+  n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
 /* finished surgery: downloads (assistant) and settlement (consultant) */
 let finishedSurgery=null;
 /* opens the sheet at the end of a session, with «سایر درمان‌ها» of the sessions; the settlement form starts empty */
-function openDone(rec,sg,settle){surgeryDifferenceSettlement = null;finishedSurgery={rec,sg};const d=(sg.actual||0)-(sg.planned||0)-(sg.settledDiff||0);
+function openDone(rec,sg,settle){surgeryDifferenceSettlement = null;finishedSurgery={rec,sg};const d0=(sg.actual||0)-(sg.planned||0)-(sg.settledDiff||0),D=settle&&d0>0&&rec.openDiff||null,paid=!!D&&!D.due&&currentRole!=='staff'/* nothing is left to receive for the surgery work: it can still be forgiven */,d=D?paid?D.open-D.pros||D.open:D.due:d0;
   $('sdTitle').textContent=(settle?'تسویه‌ی اختلاف · ':'جراحی ثبت شد · ')+(rec.h.name||'');
   const imps=[];(sg.sessions||[]).forEach(ss=>Object.keys(ss.imp||{}).forEach(k=>imps.push(toothTxt([k])+' — '+describeImplant(ss.imp[k]))));
-  $('sdBody').innerHTML=(settle?`<div class="diffbox">هزینه‌ی اعلام‌شده: <b>${formatNumber(sg.planned||0)}</b> تومان<br>هزینه‌ی کارهای انجام‌شده: <b>${formatNumber(sg.actual||0)}</b> تومان<br>${sg.settledDiff?'قبلاً تسویه‌شده: <b>'+formatNumber(sg.settledDiff)+'</b> تومان<br>':''}${d>0?`بیمار باید <b>${formatNumber(d)}</b> تومان بیشتر بپردازد.`:d<0?`<b>${formatNumber(-d)}</b> تومان کمتر از مبلغ اعلام‌شده است؛ بیمار بستانکار است.`:'اختلافی نیست.'}</div>`+(d>0?buildSettlementFormHtml(d):d<0?buildCreditSettlementFormHtml(-d):''):
+  $('sdBody').innerHTML=(settle?`<div class="diffbox">هزینه‌ی اعلام‌شده: <b>${formatNumber(sg.planned||0)}</b> تومان<br>هزینه‌ی کارهای انجام‌شده: <b>${formatNumber(sg.actual||0)}</b> تومان<br>${sg.settledDiff?'قبلاً تسویه‌شده: <b>'+formatNumber(sg.settledDiff)+'</b> تومان<br>':''}${D&&D.due>0&&D.open-D.pros>D.due?`از این اختلاف قبلاً پرداخت شده: <b>${formatNumber(D.open-D.pros-D.due)}</b> تومان<br>`:''}${d>0&&!paid?`بیمار باید <b>${formatNumber(d)}</b> تومان بیشتر بپردازد.`:d<0?`<b>${formatNumber(-d)}</b> تومان کمتر از مبلغ اعلام‌شده است؛ بیمار بستانکار است.`:D&&D.pros?'برای کار جراحی مبلغی نمانده است.':D?'این مبلغ قبلاً دریافت شده است.':'اختلافی نیست.'}${D&&D.pros?`<br>کار پروتز بیشتر: <b>${formatNumber(D.pros)}</b> تومان، همراه پارت پروتز دریافت می‌شود.`:''}</div>`+(d>0?buildSettlementFormHtml(d,paid):d<0?buildCreditSettlementFormHtml(-d):''):
       `<p class="note">${formatNumber((sg.sessions||[]).length)} جلسه ثبت شد. ${d?'اختلاف هزینه با طرح برای تسویه به کارتابل مشاور رفت.':''}</p>`)+
     (settle?(sg.sessions||[]).map(ss=>{const ll=listPlanSectionLines(restorePlanSections(ss.s||{}));return `<p class="note"><b>جلسه ${formatNumber(ss.n||0)} · ${esc(ss.jalali||'')}</b><br>${ll.map(l=>esc(l.t+': '+l.d)).join('<br>')}</p>`}).join(''):'')+
     (imps.length?`<p class="note"><b>ایمپلنت‌ها:</b><br>${imps.map(esc).join('<br>')}</p>`:'');
-  $('sdSettle').textContent=d>0?'ثبت تسویه':'تأیید تسویه';settlementState={k:'',d,n:1,first:'',bank:'',id:rec.id};renderSettlementFields();
+  $('sdSettle').textContent=d>0?'ثبت تسویه':'تأیید تسویه';settlementState={k:'',d,n:1,first:'',bank:'',id:rec.id,paid};renderSettlementFields();
   $('sdRx').hidden=!!settle||!HAS_SERVER||(currentRole!=='surgery'&&currentRole!=='doctor');$('sdSettle').hidden=!settle;$('sdNoteW').hidden=!settle;$('sd_note').value='';$('sdMsg').textContent='';$('sgDone').hidden=false;
   try{const L=[];(sg.sessions||[]).forEach(ss=>(Array.isArray(ss.oth)?ss.oth:[]).forEach((o,i)=>L.push(`<li>جلسه‌ی ${formatNumber(ss.n||0)}: <b>${esc(o.t)}</b>${o.amt?' — '+esc(otherServiceAmountText(o,(ss.othx||[])[i])):''}</li>`)));const b=$('sdBody');if(L.length&&b&&!b.querySelector('.m31d'))b.insertAdjacentHTML('beforeend',`<div class="m31d"><h4 style="margin:8px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.join('')}</ul></div>`)}catch(e){}
   try { if (settle && currentRole === 'staff' && settlementState && settlementState.d > 0) mountSettlementPaymentForm() } catch (e) { console.error('m50a settle', e) }}
-function openSettle(x){const rec=fromDoc(x.id,x.data||{});if(!rec.h.name)rec.h.name=x.name;openDone(rec,x.surg||{},true)}
-async function surgRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});['status','jalali'].forEach(k=>{if(j[k])r[k]=j[k]});return {r,sg:j.surg||{sessions:[]},settle:j.settle}}
+async function openSettle(x){let o=null;try{o=await surgRecord(x.id)}catch(e){}if(o){openDone(o.r,o.sg,true);return}const rec=fromDoc(x.id,x.data||{});if(!rec.h.name)rec.h.name=x.name;openDone(rec,x.surg||{},true)}
+async function surgRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});['status','jalali'].forEach(k=>{if(j[k])r[k]=j[k]});if(j.surg&&j.bal)r.openDiff=splitSurgeryDifference(j);return {r,sg:j.surg||{sessions:[]},settle:j.settle}}
 
 /* ---------- partial surgery — patient does not continue ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-surgstop]');if(!t)return;
@@ -13110,7 +13117,7 @@ async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentShe
 function chooseUnpaidParts() { try { if (paymentSheet && paymentSheet._o && paymentSheet.part === 'p') { const o = paymentSheet._o, cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0);
   const rs = partCashLeft('s') + (cq.s ? 0 : sum('s')), rp = partCashLeft('p') + (cq.p ? 0 : sum('p')); if (rs > 0) selectPaymentPart(rp > 0 ? 'b' : 's') } } catch (e) { } }
 /* the same for payment option 3 (agreed percent) */
-function chooseBothPartsWhenSurgeryUnpaid() { try { const q = paymentSheet && paymentSheet._o3; if (q && paymentSheet.part === 'p' && q.S - (paymentSheet.paidS || 0) > 0) selectPaymentPart('b') } catch (e) { } }
+function chooseBothPartsWhenSurgeryUnpaid() { try { const q = paymentSheet && paymentSheet._o3; if (q && !paymentSheet.after && paymentSheet.part === 'p' && q.S - (paymentSheet.paidS || 0) > 0) selectPaymentPart('b') } catch (e) { } }
 
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
 function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) return; const o = paymentSheet._o, pS = paymentSheet.paidS || 0, pP = paymentSheet.paidP || 0, cq = paymentSheet.cqParts || {}, bS = bouncedChequeOwed('s'), bP = bouncedChequeOwed('p'); paymentSheet.part = k;
@@ -13120,10 +13127,17 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
     paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
+  /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
+  const parts = k === 'b' ? ['s', 'p'] : [k], own = !!paymentSheet.after && partStillOwed(parts[0]) !== null;
+  if (own) { const left = { s: 0, p: 0 }; parts.forEach(x => { left[x] = partStillOwed(x) }); paymentSheet.chq = paymentSheet.chq.map(c => { const a = Math.min(left[c.part], c.amount); left[c.part] -= a; return Object.assign({}, c, { amount: a }) }).filter(c => c.amount > 0);
+    paymentSheet.cashS = left.s; paymentSheet.cashP = left.p; paymentSheet.cash = left.s + left.p; const cap = surgeryDueTodayCap(); paymentSheet.rcash = (cap === null ? left.s : Math.min(left.s, cap)) + left.p }
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
   const ci = $('pc_cash'); if (ci && !paymentSheet.dep) ci.value = paymentSheet.rcash ? formatNumber(paymentSheet.rcash) : '۰'; try { renderPaymentSheet() } catch (e) { }
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !paymentSheet.chq.length || !!paymentSheet.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !paymentSheet.chq.length || !!paymentSheet.dep;
-  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const lv = Object.keys(cq).filter(p => paymentSheet.reg && paymentSheet.reg[p].n), bn = Math.min(paymentSheet.rcash, (k !== 'p' ? bS : 0) + (k !== 's' ? bP : 0)), n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${formatNumber(paymentSheet.rcash)}</b> تومان${(k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0) > 0 ? ` (پس از کسر ${formatNumber((k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0))} تومان پرداخت‌شده)` : ''}${paymentSheet.chq.length ? ` · ${formatNumber(paymentSheet.chq.length)} چک به مبلغ ${formatNumber(paymentSheet.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${lv.length ? ' · چک‌های ' + lv.map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}${bn ? ` · ${formatNumber(bn)} تومان آن بابت چک برگشتی` : ''}` }
+  document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const lv = Object.keys(cq).filter(p => paymentSheet.reg && paymentSheet.reg[p].n), bn = Math.min(paymentSheet.rcash, (k !== 'p' ? bS : 0) + (k !== 's' ? bP : 0)), n = $('pl11Note'); if (n) n.innerHTML = own ? parts.map(partOwedNoteHtml).join('<br>') : `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${formatNumber(paymentSheet.rcash)}</b> تومان${(k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0) > 0 ? ` (پس از کسر ${formatNumber((k !== 'p' ? pS : 0) + (k !== 's' ? pP : 0))} تومان پرداخت‌شده)` : ''}${paymentSheet.chq.length ? ` · ${formatNumber(paymentSheet.chq.length)} چک به مبلغ ${formatNumber(paymentSheet.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${lv.length ? ' · چک‌های ' + lv.map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}${bn ? ` · ${formatNumber(bn)} تومان آن بابت چک برگشتی` : ''}` }
+/* what is left of the part after the surgery, and what of it is more than the plan */
+function partOwedNoteHtml(k) { const own = partStillOwed(k), c = paymentSheet._j.bal.part, s = k === 's', nm = s ? 'جراحی' : 'پروتز'; if (!own) return `پارت ${nm} تسویه است.`; const more = Math.min(own, Math.max(0, s ? c.S - c.S0 : c.P - c.P0), s && c.due !== undefined ? c.due : own) /* c.due: what was paid for the more work already is not named again */, Q = paymentSheet.chq.filter(x => x.part === k);
+  return `مانده‌ی پارت ${nm}: <b>${formatNumber(own)}</b> تومان` + (more ? own > more ? ` (${formatNumber(own - more)} از طرح + ${formatNumber(more)} بابت کار بیشتر)` : ' بابت کار بیشتر از طرح' : '') + (Q.length ? ` · ${formatNumber(Q.length)} چک طرح به مبلغ ${formatNumber(Q.reduce((a, x) => a + x.amount, 0))} تومان هنوز ثبت نشده` : '') }
 function selectPaymentPartWithLayout() { const r = selectPaymentPartBase.apply(this, arguments); try { arrangePaymentSheet() } catch (e) { } return r }
 function selectPaymentPart(k) { const r = selectPaymentPartWithLayout.apply(this, arguments); try { showSurgeryPartRemaining(k) } catch (e) { console.error('td2 o3', e) } return r }
 
@@ -14294,20 +14308,30 @@ __onReady(()=>{{let n=0;const t=setInterval(()=>{try{if(++n>20){clearInterval(t)
 </script>
 <script>/* ---------- «تعیین تکلیف مالی» — cheque amounts and due dates are editable, cheques can be added or removed; a total different from the cheque part warns but is saved, and the patient card shows «مغایرت» until the file is settled (owner, 2026-11-11) ---------- */
 const getChequeEditorState = () => { if (!paymentSheet) return null; if (!paymentSheet.m12 || paymentSheet.m12.src !== paymentSheet.chq) paymentSheet.m12 = { src: paymentSheet.chq, E: (paymentSheet.chq || []).reduce((a, x) => a + (Number(x.amount) || 0), 0), C: Number(paymentSheet.rcash) || 0, L: null }; return paymentSheet.m12 };
+/* what is really owed of the parts in the sheet: the chosen part and the parts of its cheque rows (null when the server did not say) */
+const listSheetParts = () => { const st = getChequeEditorState(), P = new Set(((st && st.L) || []).map(x => x.part)); if (paymentSheet.part === 'b') { P.add('s'); P.add('p') } else P.add(paymentSheet.part === 'p' ? 'p' : 's'); return ['s', 'p'].filter(k => P.has(k)) };
+const calcSheetPartsOwed = () => { if (!paymentSheet || paymentSheet.dep) return null; const A = listSheetParts().map(partStillOwed); return A.some(a => a === null) ? null : A.reduce((t, a) => t + a, 0) };
+const SHEET_PART_NAMES = { s: 'جراحی', p: 'پروتز' };
 /* the edited cheque rows come out of listSheetCheques */
-const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!st || !st.L) return { s: 0, E: 0, d: 0 }; const s = st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0); const c = paymentSheet.dep ? 0 : (Number(paymentSheet.rcash) || 0), C = paymentSheet.dep ? 0 : (st.C || 0); return { s, E: st.E, c, C, d: (s + c) - (st.E + C) } }; /* owner, 2026-12-14: the measure is the total received (cash + cheques) against what was left — moving money between cheques and cash is no mismatch */
+const calcChequeEditorTotals = () => { const st = getChequeEditorState(); if (!st || !st.L) return { s: 0, E: 0, d: 0 }; const s = st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0); const c = paymentSheet.dep ? 0 : (Number(paymentSheet.rcash) || 0), C = paymentSheet.dep ? 0 : (st.C || 0); const own = calcSheetPartsOwed(), lo = own === null ? st.E + C : Math.min(st.E + C, own), hi = own === null ? lo : Math.max(st.E + C, own); /* between what is due today and all that is owed of the parts nothing is wrong */
+  return { s, E: st.E, c, C, own, d: s + c > hi ? s + c - hi : s + c < lo ? s + c - lo : 0 } }; /* owner, 2026-12-14: the measure is the total received (cash + cheques) against what was left — moving money between cheques and cash is no mismatch */
 /* owner, 2026-12-24: cash and cheques above the cost of the whole file are the patient's credit, said by the notice of the sheet (finance/payment-surplus-notice.js): no «مغایرت» then */
 const getChequeMismatch = () => { const d = calcChequeEditorTotals().d; return d > 0 && calcSheetSurplus() > 0 ? 0 : d };
-function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, d: d0 } = calcChequeEditorTotals(), d = getChequeMismatch(); el.className = 'm12sum' + (d ? ' warn' : '');
-  el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان` + (!d0 && (s !== E || c !== C) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
+function renderChequeAmountsSum() { const el = $('m12Sum'); if (!el) return; const { s, E, c, C, own, d: d0 } = calcChequeEditorTotals(), d = getChequeMismatch(); el.className = 'm12sum' + (d ? ' warn' : '');
+  el.innerHTML = `جمع چک‌ها: <b>${formatNumber(s)}</b> تومان · ${own !== null && (paymentSheet.after || !E) ? `مانده‌ی پارت ${listSheetParts().map(k => SHEET_PART_NAMES[k]).join(' و ')}: <b>${formatNumber(own)}</b> تومان` : `مبلغ چکی طرح: <b>${formatNumber(E)}</b> تومان`}` + (!d0 && (s !== E || c !== C) && (own === null || s + c === own || (!paymentSheet.after && s + c === E + C && (paymentSheet.part === 'b' || listSheetParts().length === 1)) /* before the surgery what is proposed can be less than all that is owed */) ? `<br>جمع نقد و چک‌ها (<b>${formatNumber(s + c)}</b> تومان) با مانده یکی است.` : '') + (d ? `<br>⚠ ${d > 0 ? 'جمع نقد و چک‌ها ' + formatNumber(d) + ' تومان بیشتر از مانده است' : 'جمع نقد و چک‌ها ' + formatNumber(-d) + ' تومان کمتر از مانده است'}؛ ثبت می‌شود ولی تا تسویه روی کارت بیمار «مغایرت» نشان داده می‌شود.` : '') }
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset) return;
   if (t.dataset.m12a !== undefined) { const x = st.L[+t.dataset.m12a]; if (x) { x.amount = parseNumber(t.value); renderChequeAmountsSum() } }
   else if (t.dataset.m12d !== undefined) { const x = st.L[+t.dataset.m12d]; if (x) { x.dt = t.value; x.man = !!String(t.value).trim() } } }, true);
 document.addEventListener('focusout', e => { const t = e.target; if (t && t.dataset && t.dataset.m12a !== undefined && paymentSheet) { try { t.value = formatNumber(parseNumber(t.value)) } catch (x) { } } }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m12x],[data-m12add]'); if (!t || !paymentSheet) return; const st = getChequeEditorState(); if (!st || !st.L) return; e.preventDefault(); e.stopImmediatePropagation();
   if (t.dataset.m12x !== undefined) { const i = +t.dataset.m12x; st.L.splice(i, 1); if (paymentSheet.nos) { const n = {}; Object.keys(paymentSheet.nos).forEach(k => { const j = +k; if (j < i) n[j] = paymentSheet.nos[k]; else if (j > i) n[j - 1] = paymentSheet.nos[k] }); paymentSheet.nos = n } }
-  else { const p = t.dataset.m12add, last = [...st.L].reverse().find(x => x.part === p) || st.L[st.L.length - 1]; st.L.push({ o: last ? last.o : { part: p }, part: p, amount: last ? last.amount : 0, dt: '', man: false }) }
+  else { const p = t.dataset.m12add, last = [...st.L].reverse().find(x => x.part === p) || st.L[st.L.length - 1]; let amount = last ? last.amount : 0; const own = calcSheetPartsOwed();
+    /* the new cheque is for what is left; the first one takes the proposed cash over */
+    if (own !== null && (paymentSheet.after || !last)) { const c = Number(paymentSheet.rcash) || 0; amount = Math.max(0, own - c - st.L.reduce((a, x) => a + (Number(x.amount) || 0), 0));
+      if (!amount && paymentSheet.after && !st.L.length && c > 0) { amount = c; paymentSheet.rcash = 0; const ci = $('pc_cash'); if (ci) { ci.value = '۰'; try { showMoneyWordsHint(ci) } catch (x) { } } } }
+    st.L.push({ o: last ? last.o : { part: p }, part: p, amount, dt: '', man: false }) }
   renderPaymentSheet() }, true);
+document.addEventListener('change', e => { const t = e.target, st = paymentSheet && getChequeEditorState(); if (!t || !st || !st.L || !t.dataset || t.dataset.chequepart === undefined) return; const x = st.L[+t.dataset.chequepart]; if (x) { x.part = t.value === 'p' ? 'p' : 's'; renderPaymentSheet() } });
 /* save: every cheque needs an amount; a mismatch is saved with a mark */
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet) return; const st = getChequeEditorState(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = listSheetCheques().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${formatNumber(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
@@ -16220,12 +16244,12 @@ function keepDuplicateFileAlert() { try { if (!$('m51Dup') && duplicateFileCheck
    (3) the plan doctor's archive says how many plans were sent to the consultant (all / this month / today). ---------- */
 
 async function openSurgeryPartSettlementSheet() { if (!paymentSheet || !paymentSheet._o || !$('pl11Pt')) return; const id = paymentSheet.id, j = fetchedPlansById[id]; if (!j || !patientHasSurgery(id)) return; /* the same rule as the change of the way of payment (a paper course's sessions are not the surgery of a new plan) */
-  const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
+  paymentSheet.after = 1; const bb = document.querySelector('#pl11Pt [data-pl11pt="b"]'); if (bb) bb.hidden = true;
   if (!$('m52Sep')) $('pl11Pt').insertAdjacentHTML('afterend', '<p class="m52sep" id="m52Sep">بعد از جراحی، پارت جراحی و پارت پروتز جدا تسویه می‌شوند.</p>');
   let inf = null; if (currentRole === 'staff' || currentRole === 'consultant') { try { inf = await api('m52SurgDisc', { id, op: 'info' }, { prio: 'bg', timeout: 12000 }) } catch (e) { inf = null } if (!paymentSheet || paymentSheet.id !== id) return }
   paymentSheet.m52 = inf; const o = paymentSheet._o, snap = paymentSheet.m52r;
   if (inf && inf.on && !o.m52 && snap) { let S = 0; try { S = calcCashAndCheques(snap).S || 0 } catch (e) { } o.m52 = 1; o.chq = (o.chq || []).filter(c => c.part !== 's'); o.cashS = Math.max(0, S - (Number(inf.amt) || 0)); o.cash = o.cashS + (o.cashP || 0); if (o.need) o.need.s = o.cashS }
-  const cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), rs = partCashLeft('s') + (cq.s ? 0 : sum('s'));
+  const cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0), own = partStillOwed('s'), rs = own !== null ? own : partCashLeft('s') + (cq.s ? 0 : sum('s'));
   selectPaymentPart(rs > 0 ? 's' : 'p'); renderSurgeryPartSettlementChips() }
 function renderSurgeryPartSettlementChips() { const box = $('m50Pm'), inf = paymentSheet && paymentSheet.m52, snap = paymentSheet && paymentSheet.m52r; if (!box || !inf || !snap || (snap.pay || {}).m50o) return; const c = box.querySelector('.chips'), n = $('m50PmN'); if (!c) return;
   let own = false; try { own = discOn(snap) } catch (e) { }
@@ -16789,17 +16813,21 @@ function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = ge
     const o0 = calcSectionTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } });
     /* healing (a plan with its mark has it in the total) */
     if (planHealingMark(P)) { const pl = Math.round(planHealingInTotal(rec)), done = surgeryHealingCharged(rec, ses); if (pl !== done) out.heal = { t: planHealingMode(P) === 'c' ? 'هیلینگ' : 'هیلینگ امانی', plan: pl, done } } } catch (e) { } return out }
-function buildSurgeryDifferenceHtml(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return '';
+/* the open surgery difference: due = what is still to be received for the surgery work, pros = the more the prosthesis costs (paid with its part) */
+function splitSurgeryDifference(j) { const sg = j.surg || {}, b = j.bal || {}, c = b.part, open = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0), pros = open > 0 && c ? Math.min(open, Math.max(0, Number(c.dP) || 0)) : 0;
+  /* c.due: what the server still takes for the difference (what was paid for it already is off; the rest a 70% plan pays at the first prosthesis visit is not in it) */
+  const due = !(open > 0) ? open : Math.min(open - pros, c && c.due !== undefined ? Math.max(0, Number(c.due) || 0) : Infinity); return { open, pros, due } }
+function buildSurgeryDifferenceHtml(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return ''; const D = splitSurgeryDifference(j);
   const ses = sg.sessions || [], L = []; let rec = null; try { rec = fromDoc(j.id, j.data || {}) } catch (e) { }
   if (rec) { const C = calcSessionCostBySection(rec, ses); Object.keys(C).forEach(k => { const c = C[k], dd = c.done - c.plan; L.push(`<li>${esc(c.t)}: طبق طرح ${formatNumber(c.plan)} · انجام‌شده ${formatNumber(c.done)} <b>(${dd > 0 ? '+' : '−'}${formatNumber(Math.abs(dd))})</b></li>`) }) }
   ses.forEach(ss => { const day = ss.jalali || formatJalaliDay(getTehranDay(ss.at || ss.savedAt)); (ss.oth || []).forEach((o, i) => { if (o && (o.t || o.amt)) L.push(`<li>سایر درمان‌ها · ${esc(day)}: ${esc(o.t || '')} <b>+${esc(otherServiceAmountText(o, (ss.othx || [])[i]) || formatNumber(0))}</b></li>`) });
     Object.keys(ss.imp || {}).forEach(k => { const m = ss.imp[k]; if (m && m.rs === 'redo') L.push(`<li>کاشت مجدد دندان ${esc(k)} · ${esc(day)}: فیکسچر رایگان${parseAmountText(m.rp) ? ` · تعرفه‌ی کاشت مجدد <b>+${formatNumber(parseAmountText(m.rp))}</b>` : ''}</li>`) }) });
   let warn = ''; if (rec && !sg.m43b) { try { const a0 = surgActual(rec, ses), a = surgeryNetAfterCashDiscount(rec, a0), rd = Math.round(a) - Math.round(Number(sg.actual) || 0);
     if (Math.abs(rd) >= 1000) warn = `<p class="msg warn rcmwarn">⚠ مبلغ ثبت‌شده‌ی روز جراحی (${formatNumber(Number(sg.actual) || 0)}) با محاسبه‌ی درست امروز (${formatNumber(Math.round(a))}) ${formatNumber(Math.abs(rd))} تومان فرق دارد؛ احتمالاً خطای قدیمی انکاوری / گاید / تخفیف کلی در برگه‌ی جراحی. پیش از برگرداندن یا دریافت پول با مدیر هماهنگ کنید (مدیر جلسه را اصلاح می‌کند).</p>` } catch (e) { } }
-  return `<div class="rcmdiff ${d > 0 ? 'd' : 'c'}"><b>اختلاف هزینه‌ی جراحی: ${d > 0 ? 'بیمار ' + formatNumber(d) + ' تومان بیشتر بدهکار است' : formatNumber(-d) + ' تومان کمتر از طرح (بیمار بستانکار)'}</b>
+  return `<div class="rcmdiff ${d > 0 ? 'd' : 'c'}"><b>اختلاف هزینه‌ی جراحی: ${d > 0 ? D.pros === d ? 'فقط بابت پروتز' : D.due ? 'بیمار ' + formatNumber(D.due) + ' تومان بیشتر بدهکار است' : formatNumber(d - D.pros) + ' تومان، پرداخت شده' : formatNumber(-d) + ' تومان کمتر از طرح (بیمار بستانکار)'}</b>
     <p class="note">طبق طرح ${formatNumber(Number(sg.planned) || 0)} · ثبت‌شده در روز جراحی ${formatNumber(Number(sg.actual) || 0)}${Number(sg.settledDiff) ? ` · قبلاً تسویه‌شده ${formatNumber(Number(sg.settledDiff))}` : ''}</p>
-    ${L.length ? `<span class="note">بابت:</span><ul class="rcmwhy">${L.join('')}</ul>` : ''}${warn}
-    <div class="btns"><button type="button" class="btn sm" data-settle="${esc(j.id)}" data-rcmset="1">${d > 0 ? 'تسویه‌ی اختلاف (دریافت نقد / چک یا بخشش)' : 'تسویه‌ی اختلاف (از مانده کم شود یا برگشت پول)'}</button></div></div>` }
+    ${L.length ? `<span class="note">بابت:</span><ul class="rcmwhy">${L.join('')}</ul>` : ''}${D.due > 0 && d - D.pros > D.due ? `<p class="note">از ${formatNumber(d - D.pros)} تومان کار جراحی بیشتر، ${formatNumber(d - D.pros - D.due)} تومان قبلاً پرداخت شده است.</p>` : ''}${D.pros ? `<p class="note">کار پروتز بیشتر: <b>${formatNumber(D.pros)}</b> تومان — بدهی جراحی نیست؛ همراه پارت پروتز دریافت می‌شود.</p>` : ''}${warn}
+    <div class="btns"><button type="button" class="btn sm" data-settle="${esc(j.id)}" data-rcmset="1">${d > 0 ? D.due ? 'تسویه‌ی اختلاف (دریافت نقد / چک یا بخشش)' : 'تأیید اختلاف (دریافتی لازم نیست)' : 'تسویه‌ی اختلاف (از مانده کم شود یا برگشت پول)'}</button></div></div>` }
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rcmset]'); if (!t) return; const s = $('pcSheet'); if (s) s.hidden = true; paymentSheet = null }, true);});
 function reopenPaymentSheet(id) { try { const s = $('pcSheet'); if (s) s.hidden = true; paymentSheet = null; const b = document.createElement('button'); b.type = 'button'; b.dataset.p4rest = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove() } catch (e) { } }
 
@@ -17814,20 +17842,25 @@ function patientFileSettleButtonHtml(id) { return id && currentRole === 'staff' 
    the patient file header shows «بدهکار» / «بستانکار» for the money roles (the server sends j.owe only to them) ---------- */
 /* option 3 in «تعیین تکلیف مالی» */
 
-function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const pS = paymentSheet.paidS || 0, pP = paymentSheet.paidP || 0, rS = Math.max(0, q.S - pS), rP = Math.max(0, q.P - pP), mS = Math.max(0, q.C - pS);
+function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const after = !!paymentSheet.after && partStillOwed('s') !== null, X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
+  /* after the surgery: what the parts cost with the work done, and what of it is due today */
+  const rS = after ? partStillOwed('s') : Math.max(0, q.S - pS), rP = after ? partStillOwed('p') : Math.max(0, q.P - pP), due = surgeryDueTodayCap(), mS = after ? Math.min(rS, due === null ? rS : due) : Math.min(rS, Math.max(0, q.C - pS));
   if (k === 's') { paymentSheet.cashS = rS; paymentSheet.cashP = 0; paymentSheet.cash = rS; paymentSheet.rcash = mS > 0 ? mS : rS }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = rP; paymentSheet.cash = rP; paymentSheet.rcash = rP }
   else { paymentSheet.cashS = rS; paymentSheet.cashP = rP; paymentSheet.cash = rS + rP; paymentSheet.rcash = rS + rP }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(k === 's' ? paymentSheet.rcash : Math.max(0, paymentSheet.rcash - rP), cap) + (k === 'b' ? rP : 0) } /* only what is due today */
   paymentSheet.m12 = null; const ci = $('pc_cash'); if (ci) ci.value = paymentSheet.rcash ? formatNumber(paymentSheet.rcash) : '۰'; try { renderPaymentSheet() } catch (e) { }
-  const sP = `پارت جراحی (${formatNumber(q.pct)}٪ نقد): ` + (mS > 0 ? `تا ${formatNumber(q.pct)}٪ پیش از جراحی <b>${formatNumber(mS)}</b> تومان مانده · ` : `${formatNumber(q.pct)}٪ پیش از جراحی پرداخت شده · `) + (rS > 0 ? `مانده‌ی پارت جراحی <b>${formatNumber(rS)}</b> تومان — تا روز آنکاوری/قالب‌گیری؛ <b>تسویه نشده</b>` : 'پارت جراحی تسویه است');
+  /* every amount of the note has one date, and they add up to what is left of the part */
+  const O3 = ((((paymentSheet._j || {}).owe || {}).later || []).find(x => x.k === 'o3') || {}).t || '', when = O3.includes(' — ') ? O3.split(' — ').pop() : 'تا روز آنکاوری/قالب‌گیری'; /* the day the server names (without an implant: after the surgery) */
+  const lS = rS - mS, later = lS > 0 ? `${mS > 0 ? 'بقیه' : 'مانده‌ی پارت جراحی'} <b>${formatNumber(lS)}</b> تومان — ${when}؛ <b>تسویه نشده</b>` : '';
+  const sP = `پارت جراحی (${formatNumber(q.pct)}٪ نقد): ` + (rS > 0 ? [mS > 0 ? `${after ? 'امروز' : `تا ${formatNumber(q.pct)}٪، پیش از جراحی`} <b>${formatNumber(mS)}</b> تومان` : after ? '' : `${formatNumber(q.pct)}٪ پیش از جراحی پرداخت شده`, later, mS > 0 && lS > 0 ? `جمع مانده <b>${formatNumber(rS)}</b> تومان` : ''].filter(Boolean).join(' · ') : 'پارت جراحی تسویه است');
   const pP2 = q.P ? (rP > 0 ? `پارت پروتز: مانده <b>${formatNumber(rP)}</b> تومان — تا تحویل پروتز` : 'پارت پروتز تسویه است') : '';
-  const n = $('pl11Note'); if (n) { n.innerHTML = (k === 'p' ? [pP2, rS > 0 ? `مانده‌ی پارت جراحی <b>${formatNumber(rS)}</b> تومان — تا روز آنکاوری/قالب‌گیری؛ <b>تسویه نشده</b>` : ''] : k === 's' ? [sP] : [sP, pP2]).filter(Boolean).join('<br>'); n.classList.toggle('td2o3', rS + rP > 0) } }
+  const n = $('pl11Note'); if (n) { n.innerHTML = (k === 'p' ? [pP2, rS > 0 ? sP : ''] : k === 's' ? [sP] : [sP, pP2]).filter(Boolean).join('<br>'); n.classList.toggle('td2o3', rS + rP > 0) } }
 /* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe) */
 function surgeryDueTodayCap() { try { const j = paymentSheet && (paymentSheet._j || (typeof fetchedPlansById !== 'undefined' && fetchedPlansById[paymentSheet.id])), w = j && j.owe; if (!w || Number(w.c) > 0 || !(w.later || []).some(x => x.k === 'next' || x.k === 'o3')) return null;
-  return (w.why || []).filter(x => x.k !== 'all').reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
+  return (w.why || []).filter(x => x.k !== 'all').concat((w.later || []).filter(x => x.k === 'pre')) /* what is due before the surgery is proposed before that day too */.reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
 /* inside «تعیین تکلیف مالی»: what is owed today and for what, and what waits (not today's debt) */
-function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.some(x => x.k === 'next' || x.k === 'o3')) return '';
+function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.concat(N).some(x => ['next', 'o3', 'pre'].includes(x.k))) return '';
   return `<div class="rcmowe" id="rcmOwe">${N.length ? `امروز: <b class="d">${formatNumber(N.reduce((s, x) => s + x.a, 0))} تومان</b> بابت ${N.map(x => esc(x.t)).join(' + ')}` : 'امروز بدهی ندارد.'}<span class="owel">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span></div>` } catch (e) { return '' } }
 </script>
 <script>/* ---------- owner, 2026-12-17: «اجازه‌ی ویرایش در همه بخش‌ها» — reception edits its own section (who the patient is: name, national id,
