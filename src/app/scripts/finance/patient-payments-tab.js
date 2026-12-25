@@ -7,19 +7,13 @@ function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPla
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=parseNumber(r.pay.n3)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
-/* «بستانکار است»: what the receipts are above the final amount of the plan, without the part already recorded as a refund waiting to be paid (the server
-   takes an open refund out of the credit, so the file header and the transfer box state the amount without it); that part is named apart */
-function buildCreditBannerHtml(N){const over=Math.max(0,-N.rest),rf=Math.min(over,Math.max(0,Number(N.rfOpen)||0)),cr=over-rf;let h='';
-  if(cr)h+=`<div class="banner info">بیمار ${formatToman(cr)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
-  if(rf)h+=`<div class="banner info">${formatToman(rf)} از دریافتیِ بیشتر از مبلغ طرح، استرداد ثبت‌شده و در انتظار پرداخت است (در بستانکاری نیست).</div>`;
-  return h}
 let paymentFormState={kind:'cash',part:'s'};
 /* the payments tab: balance, payments, refunds, corrections, the new-payment form; a waiting cheque can be marked «ثبت‌نشده» */
 function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).filter(p=>p.st!=='del'),ed=currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff',td=getTehranDayIso();let pt={};try{pt=buildPaymentTermsText(getPlanView(r,1),getEffectiveBrand(r))}catch(e){}
   const k=(l,v,c)=>`<div class="kpi mini${c?' '+c:''}"><b>${formatNumber(v)}<small class="cur">تومان</small></b><span>${l}</span></div>`;
-  let dsc=0;try{const T0=calcPlanTotals(getPlanView(r,1)),sg=T0.surg[getEffectiveBrand(getPlanView(r,1))];dsc=discAmt(r,cashDiscBase(getPlanView(r,1),sg))}catch(e){}/* surgery part only */
-  let h=`<div class="paysum">${k(dsc?'مبلغ کل طرح (پس از تخفیف)':'مبلغ کل طرح',N.total)}${dsc?k('تخفیف نقدی جراحی '+formatNumber(discPct(r))+'٪',dsc):''}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
-  if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;h+=buildCreditBannerHtml(N);
+  const D=fileCashDiscountParts(j,r);/* surgery part only */
+  let h=`<div class="paysum">${D?k(SURGERY_COST_LABEL+(D.done?` (${SURGERY_WORK_DONE_LABEL})`:''),D.gross)+k(cashDiscountLabel(D.pct),-D.disc)+k(SURGERY_PAYABLE_LABEL,D.net)+(D.pros?k('پارت پروتز',D.pros):'')+(D.other?k(OTHER_COST_CHANGES_LABEL,D.other):''):''}${k(D?PLAN_PAYABLE_LABEL:'مبلغ کل طرح',N.total)}${k('دریافت‌شده',N.got)}${k('چک در جریان',N.wait)}${k('مانده',Math.max(0,N.rest),N.rest>0?'warn':'')}</div>`;
+  if(N.bounce)h+=`<div class="banner">چک برگشتی: ${formatToman(N.bounce)}</div>`;if(N.rest<0)h+=`<div class="banner info">بیمار ${formatToman(-N.rest)} بستانکار است (دریافتی‌ها بیشتر از مبلغ نهایی طرح).</div>`;
   if(pt.surg||pt.pros)h+=`<p class="note">شرایط پرداخت طرح: ${pt.surg?'جراحی — '+esc(pt.surg):''}${pt.pros?'<br>پروتز — '+esc(pt.pros):''}</p>`;
   h+=P.length?P.map(p=>{const s=p.kind==='tr'?['',p.st==='wait'?'انتقال (چک در جریان)':p.st==='bounce'?'انتقال (چک برگشتی)':'انتقال']:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
     return `<div class="prow"><div><span class="amt">${p.kind==='tr'?formatUnsignedAmount(p.amount):formatNumber(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}${p.part&&p.kind!=='tr'?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>

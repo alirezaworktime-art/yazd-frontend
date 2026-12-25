@@ -15,7 +15,7 @@
 .mqi .why b.late{color:var(--bad)}
 .mqi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0}
 .mqi .acts .btn.main{background:color-mix(in srgb,var(--tc,var(--accent)) 65%,#000);border-color:transparent;color:#fff;font-weight:800;min-height:44px;padding:0 18px}
-.mqi .acts .more>summary{min-height:44px}
+.mqi .acts .more>summary,.mqi .acts>[data-settlemenu]{min-height:44px}
 .mqi .acts .btn.main.dark{background:#1E1E1C}
 .mq-plan{--tc:#378ADD}.mq-cons{--tc:#639922}.mq-surg{--tc:#E24B4A}.mq-chk{--tc:#EF9F27}.mq-pros{--tc:#7F77DD}.mq-fin{--tc:#1D9E75}.mq-arch{--tc:#888780}
 .mqsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem;margin:8px 0 2px}.mqsep::before,.mqsep::after{content:'';flex:1;height:1px;background:var(--line)}
@@ -23,4 +23,4 @@
 .mql .tm{font-weight:800;color:var(--ink);min-width:48px;font-variant-numeric:tabular-nums}.mql .nm{color:var(--ink);font-weight:600}.mql .k{font-weight:700}.mql .st{margin-inline-start:auto;font-size:.8rem}
 .mqe{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;font-size:1rem}
 .mqe b{display:block;font-size:1.3rem;color:var(--ink);margin-bottom:4px}
-@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main{flex:1 1 auto;white-space:nowrap}.mqi.first .nm{font-size:1.3rem}}
+@media (max-width:600px){.mqi{flex-wrap:wrap}.mqi .acts{width:100%;justify-content:stretch}.mqi .acts .btn.main,.mqi .acts>[data-settlemenu]{flex:1 1 auto;white-space:nowrap}.mqi.first .nm{font-size:1.3rem}}
