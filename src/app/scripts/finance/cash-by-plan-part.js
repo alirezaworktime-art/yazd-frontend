@@ -8,7 +8,8 @@ const calcAgreedSurgeryCash=(r,S)=>roundPlanAmount(r,(Number(S)||0)*getPartialCa
 const buildNoChequeBalanceText=(S,P,C)=>`مانده ${formatNumber(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
 
 /* ---------- جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
-const cashTot=r=>{const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=parseNumber(v);/* the discounted total typed = 100% cash */try{const S=getSurgeryPartTotal(r),G=S+getProsthesisPartTotal(r),d=discPct(r),dS=roundPlanAmount(r,cashDiscBase(r,S)*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cash that covers the surgery part after its discount */
+/* option 3 has no typed cash (a confirmation stores none); an amount kept there by an earlier choice of the brand or plan is its % of the whole plan */
+const cashTot=r=>{if(isPartialCashOption(r))return null;const p=(r&&r.pay)||{};const v=String(p.cash===undefined||p.cash===null?'':p.cash).trim();if(v==='')return null;const C=parseNumber(v);/* the discounted total typed = 100% cash */try{const S=getSurgeryPartTotal(r),G=S+getProsthesisPartTotal(r),d=discPct(r),dS=roundPlanAmount(r,cashDiscBase(r,S)*d/100);if(d>0&&S>0&&C<G&&C>=S-dS)return Math.min(G,C+dS)}catch(e){}return C};/* cash that covers the surgery part after its discount */
 const getSurgeryPartTotal=r=>{try{const T=calcPlanTotals(r);return T.surg[getEffectiveBrand(r)]||0}catch(e){return 0}};
 const getProsthesisPartTotal=r=>{try{return calcPlanTotals(r).pros||0}catch(e){return 0}};
 /* the cash is taken from the surgery part first; what is left goes to the prosthesis part */
