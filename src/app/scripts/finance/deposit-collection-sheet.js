@@ -5,7 +5,7 @@ function setDepositOnlyMode(dep){if(paymentSheet){paymentSheet.dep=!!dep;documen
   if(paymentSheet.dep){paymentSheet.p4keep=paymentSheet.rcash;paymentSheet.rcash=0;if(ci){ci.value='';ci.placeholder='مبلغ بیعانه';setTimeout(()=>{try{ci.focus()}catch(e){}},50)}}else if(paymentSheet.p4keep!==undefined){paymentSheet.rcash=paymentSheet.p4keep;if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰'}
   ['pc_first','pc_bank'].forEach(id=>{const x=$(id),l=x&&x.closest('label');if(l)l.hidden=paymentSheet.dep});['pcList','pcPrint','pcPrev'].forEach(id=>{const x=$(id);if(x)x.hidden=paymentSheet.dep});
   const sv=$('pcSave');if(sv)sv.textContent=paymentSheet.dep?'ثبت بیعانه':'ثبت دریافت‌ها در پرونده';const m=$('pcMsg');if(m){m.className='msg';m.textContent=paymentSheet.dep?'بیعانه به حساب پارت جراحی ثبت می‌شود؛ مانده‌ی نقد و چک‌ها را بعداً از «پرداخت‌ها»ی پرونده‌ی بیمار بگیرید.':''}}
-  const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(paymentSheet&&paymentSheet.chq&&paymentSheet.chq.length)}
+  const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(paymentSheet&&paymentSheet.chq&&paymentSheet.chq.length);showSheetSurplus()}
 
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.p4mode&&paymentSheet){e.stopImmediatePropagation();setDepositOnlyMode(t.dataset.p4mode==='dep');return}

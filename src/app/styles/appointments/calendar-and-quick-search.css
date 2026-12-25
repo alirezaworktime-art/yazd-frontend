@@ -42,7 +42,7 @@
 @media (max-width:720px){.board{grid-template-columns:repeat(6,minmax(230px,calc(82vw / var(--zm,1))))}}.rsh{font-size:.98rem;margin:4px 0 8px;padding-inline-start:10px;border-inline-start:4px solid var(--line)}.rsh.k-sg{border-color:var(--lapis)}.rsh.k-pr{border-color:var(--k-pr)}
 .rday{display:inline-flex;min-width:170px}
 .akg{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.akg small{color:var(--muted);font-size:.74rem}
-.onlw{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--lapis);border-radius:12px;background:var(--lapis-soft);cursor:pointer}.onlw input{width:20px;height:20px;accent-color:var(--lapis)}
+.onlw{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--lapis);border-radius:12px;background:var(--lapis-soft);cursor:pointer}.onlw input{width:20px;height:20px;flex:none;accent-color:var(--lapis)}.onlw small{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:400}
 .rfab{position:fixed;z-index:8;display:flex;gap:8px}
 .rfab .fb{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:var(--sh);display:flex;align-items:center;gap:8px}
 .rfab .fb i{font-style:normal}.rfab .fb.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.rfab .fb.sg{border-color:var(--lapis);color:var(--lapis)}
