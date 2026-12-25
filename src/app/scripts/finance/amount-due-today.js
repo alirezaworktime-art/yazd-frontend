@@ -5,7 +5,7 @@
    the patient file header shows «بدهکار» / «بستانکار» for the money roles (the server sends j.owe only to them) ---------- */
 /* option 3 in «تعیین تکلیف مالی» */
 
-function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const after = !!paymentSheet.after && partStillOwed('s') !== null, X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
+function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const after = sheetAsksStillOwed(), X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
   /* after the surgery: what the parts cost with the work done, and what of it is due today */
   const rS = after ? partStillOwed('s') : Math.max(0, q.S - pS), rP = after ? partStillOwed('p') : Math.max(0, q.P - pP), due = surgeryDueTodayCap(), mS = after ? Math.min(rS, due === null ? rS : due) : Math.min(rS, Math.max(0, q.C - pS));
   if (k === 's') { paymentSheet.cashS = rS; paymentSheet.cashP = 0; paymentSheet.cash = rS; paymentSheet.rcash = mS > 0 ? mS : rS }
