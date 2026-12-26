@@ -10,7 +10,9 @@ async function loadSurgeryReceipts() { const X = surgeryReceipts; if (!X) return
   try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; X.j = j; drawSurgeryReceipts(buildSurgeryReceiptsHtml(j)) }
   catch (e) { if (surgeryReceipts !== X) return; X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
 /* after a correction, a void or a new receipt of this file */
-function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); if (X && (!id || id === X.id)) loadSurgeryReceipts() }
+function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); return X && (!id || id === X.id) ? loadSurgeryReceipts() : null }
+/* the queue is asked last: the reads of the open sheets go first and would abort it (core/server-request-queue.js) */
+async function refreshReceiptsThenQueue(id) { await refreshSurgeryReceipts(id); return pollQueueAfterChange() }
 function closeSurgeryReceipts() { const s = $('srcSheet'), id = surgeryReceipts && surgeryReceipts.id; if (s) s.hidden = true; surgeryReceipts = null;
   const b = id && document.querySelector(`#sdList [data-sdacc="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }) }
 /* drawn again in place: where the reader is, and the lists that are open, stay */

@@ -39,7 +39,7 @@ function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first 
       <div class="btns"><button class="btn sm main" type="button" data-jsy="${esc(x.jid)}" data-jsm="${mv}">بله، دوباره تقسیم شود</button><button class="btn sm ghost" type="button" data-jsn="${esc(x.jid)}" data-jsm="${mv}">نه، همین تقسیم بماند</button></div><div class="msg" data-jsmsg="${esc(x.jid)}"></div></div>` }
   return h + '</div>' }
 const canManageJointPayments = () => ['staff', 'consultant', 'manager'].includes(currentRole);
-function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } try { pollQueueAfterChange() } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); refreshSurgeryReceipts(id); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } }
+function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } refreshReceiptsThenQueue(id) }
 
 /* 1 the correction sheet */
 let paymentCorrection = null;

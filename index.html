@@ -7748,7 +7748,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.pydq){$('py_due').value=formatJalaliDay(t.dataset.pydq);updateChequeDueHint();return}
   if(t.id==='pyAdd'){addPayment(t);return}
   if(t.dataset.pyst){let why='';if(t.dataset.pyst==='del'){/* owner 2026-12-20: «باطل» (the row stays, with its reason in the payment history) */const y=await askDialog({title:'باطل کردن پرداخت',msg:'این پرداخت باطل می‌شود؛ ردیف و دلیل آن در سابقه‌ی پرونده می‌ماند.',fields:[{k:'why',l:'دلیل',req:1,full:1}],ok:'باطل شود',danger:true});if(!y)return;why=y.why}
-    t.disabled=true;try{await api('paySet',why?{pid:t.dataset.pid,st:t.dataset.pyst,note:'باطل: '+why,by:getCurrentUserLabel()}:{pid:t.dataset.pid,st:t.dataset.pyst});toast(t.dataset.pyst==='ok'?'وصول ثبت شد.':t.dataset.pyst==='bounce'?'برگشت چک ثبت شد.':'پرداخت باطل شد.');pollQueueAfterChange();if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();refreshSurgeryReceipts()}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
+    t.disabled=true;try{await api('paySet',why?{pid:t.dataset.pid,st:t.dataset.pyst,note:'باطل: '+why,by:getCurrentUserLabel()}:{pid:t.dataset.pid,st:t.dataset.pyst});toast(t.dataset.pyst==='ok'?'وصول ثبت شد.':t.dataset.pyst==='bounce'?'برگشت چک ثبت شد.':'پرداخت باطل شد.');if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();refreshReceiptsThenQueue()}catch(err){alertMsg(err.message)}finally{t.disabled=false}return}
   if(t.id==='pfLink'){openLink(false);return}
   if(t.id==='plRenew'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='لینک قبلی باطل شود؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='لینک تازه'}},4000);return}delete t.dataset.armed;t.textContent='لینک تازه';openLink(true);return}
   if(t.id==='plOff'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='غیرفعال شود؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='غیرفعال کردن لینک'}},4000);return}delete t.dataset.armed;t.textContent='غیرفعال کردن لینک';
@@ -17105,7 +17105,7 @@ function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first 
       <div class="btns"><button class="btn sm main" type="button" data-jsy="${esc(x.jid)}" data-jsm="${mv}">بله، دوباره تقسیم شود</button><button class="btn sm ghost" type="button" data-jsn="${esc(x.jid)}" data-jsm="${mv}">نه، همین تقسیم بماند</button></div><div class="msg" data-jsmsg="${esc(x.jid)}"></div></div>` }
   return h + '</div>' }
 const canManageJointPayments = () => ['staff', 'consultant', 'manager'].includes(currentRole);
-function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } try { pollQueueAfterChange() } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); refreshSurgeryReceipts(id); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } }
+function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } refreshReceiptsThenQueue(id) }
 
 /* 1 the correction sheet */
 let paymentCorrection = null;
@@ -17171,7 +17171,9 @@ async function loadSurgeryReceipts() { const X = surgeryReceipts; if (!X) return
   try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; X.j = j; drawSurgeryReceipts(buildSurgeryReceiptsHtml(j)) }
   catch (e) { if (surgeryReceipts !== X) return; X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
 /* after a correction, a void or a new receipt of this file */
-function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); if (X && (!id || id === X.id)) loadSurgeryReceipts() }
+function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); return X && (!id || id === X.id) ? loadSurgeryReceipts() : null }
+/* the queue is asked last: the reads of the open sheets go first and would abort it (core/server-request-queue.js) */
+async function refreshReceiptsThenQueue(id) { await refreshSurgeryReceipts(id); return pollQueueAfterChange() }
 function closeSurgeryReceipts() { const s = $('srcSheet'), id = surgeryReceipts && surgeryReceipts.id; if (s) s.hidden = true; surgeryReceipts = null;
   const b = id && document.querySelector(`#sdList [data-sdacc="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }) }
 /* drawn again in place: where the reader is, and the lists that are open, stay */
