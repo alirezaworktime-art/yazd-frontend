@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (586 files, 3128.2 KB)
+## index.html ← `src/app/` (586 files, 3131.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -12,16 +12,16 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/appointments/` | 10 | 54.1 KB |
 | `app/scripts/archive/` | 37 | 245.4 KB |
 | `app/scripts/consultant/` | 24 | 138.1 KB |
-| `app/scripts/core/` | 39 | 209.9 KB |
+| `app/scripts/core/` | 39 | 210.0 KB |
 | `app/scripts/finance/` | 63 | 454.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 159.5 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
-| `app/scripts/plan/` | 32 | 152.5 KB |
+| `app/scripts/plan/` | 32 | 153.7 KB |
 | `app/scripts/prosthesis/` | 16 | 120.0 KB |
-| `app/scripts/reception/` | 27 | 127.8 KB |
-| `app/scripts/surgery/` | 39 | 250.5 KB |
+| `app/scripts/reception/` | 27 | 129.2 KB |
+| `app/scripts/surgery/` | 39 | 250.8 KB |
 | `app/scripts/ui/` | 28 | 157.9 KB |
 | `app/styles/appointments/` | 3 | 17.7 KB |
 | `app/styles/archive/` | 12 | 23.7 KB |
@@ -204,8 +204,8 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 161 | `app/scripts/plan/plan-price-calculation.js` | 11.0 KB |
 | 162 | `app/scripts/plan/jaw-and-tooth-locks.js` | 3.0 KB |
 | 163 | `app/scripts/plan/tooth-chart-html.js` | 9.8 KB |
-| 164 | `app/scripts/surgery/former-surgery-work.js` | 8.1 KB |
-| 165 | `app/scripts/plan/former-file-on-plan.js` | 5.9 KB |
+| 164 | `app/scripts/surgery/former-surgery-work.js` | 8.5 KB |
+| 165 | `app/scripts/plan/former-file-on-plan.js` | 7.2 KB |
 | 166 | `app/scripts/surgery/surgery-day-teeth-to-pick.js` | 2.3 KB |
 | 167 | `app/scripts/plan/all-on-x-implant-mix.js` | 5.8 KB |
 | 168 | `app/scripts/plan/plan-section-card.js` | 6.7 KB |
@@ -234,8 +234,8 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 191 | `app/scripts/core/roles-and-home-page.js` | 4.4 KB |
 | 192 | `app/scripts/reception/reception-task-lists.js` | 15.1 KB |
 | 193 | `app/scripts/core/role-queue-cards.js` | 12.3 KB |
-| 194 | `app/scripts/reception/send-patient-to-doctor.js` | 4.2 KB |
-| 195 | `app/scripts/core/view-navigation.js` | 2.8 KB |
+| 194 | `app/scripts/reception/send-patient-to-doctor.js` | 5.5 KB |
+| 195 | `app/scripts/core/view-navigation.js` | 2.9 KB |
 | 196 | `app/scripts/consultant/patient-photo-upload.js` | 1.8 KB |
 | 197 | `app/scripts/core/sign-in-and-out.js` | 5.1 KB |
 | 198 | `app/scripts/core/main-click-events.js` | 14.6 KB |

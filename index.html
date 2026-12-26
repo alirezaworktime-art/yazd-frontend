@@ -3704,11 +3704,14 @@ function itemsHTML(x){const s=getActiveSections()[x.id];
    and areas done before carry a tick. It lives in surgeryDay.former only: never in surgeryDay.prev, s, imp or need, so it is not counted in the session number,
    the cost, the invoice, the shares, the stock or the duplicate checks, and it ends with the sheet of its patient. */
 const FORMER_FILES_LIMIT = 5;
-/* the linked former files, the newest first; a file with another national id ends the chain (other = 1): the work of another patient is never shown */
+/* the linked former files, the newest first; a file with another national id ends the chain (end = 'other'): the work of another patient is never shown;
+   a deleted file ends it too (end = 'gone' when nothing could be read) */
+const isFileMissingError = e => /پیدا نشد/.test(String((e && e.message) || ''));
 async function readFormerFiles(id, nid) { const list = [], seen = new Set(), digits = v => toEnglishDigits(String(v || '')).replace(/\D/g, ''), me = digits(nid);
-  while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); const j = await api('get', { id }, { prio: 'bg', timeout: 12000 }), h = (j.data || {}).h || {}, his = digits(h.nid || j.nid);
-    if (me && his && me !== his) return { list, other: 1 }; list.push(Object.assign({}, j, { id })); id = h.prev || '' }
-  return { list, other: 0 } }
+  while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); let j; try { j = await api('get', { id }, { prio: 'bg', timeout: 12000 }) } catch (e) { if (!isFileMissingError(e)) throw e; return { list, end: list.length ? '' : 'gone' } }
+    const h = (j.data || {}).h || {}, his = digits(h.nid || j.nid);
+    if (me && his && me !== his) return { list, end: 'other' }; list.push(Object.assign({}, j, { id })); id = h.prev || '' }
+  return { list, end: '' } }
 const formerFileTitle = f => { const h = (f.data || {}).h || {}, day = f.jalali || h.date || ''; return 'پرونده‌ی قبلی' + (h.file ? ' ' + toPersianDigits(h.file) : '') + (day ? ' · ' + toPersianDigits(day) : '') };
 /* what each session did, per section: units = the marked teeth and areas (a base that failed and was not replaced is not done), text = the same words as the file */
 function collectSessionWorks(sessions, from) { return (sessions || []).map((ss, i) => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}, day = formatJalaliDate(ss.at), title = (from ? from + ' · ' : '') + 'جلسه‌ی ' + formatNumber(ss.n || i + 1) + (day ? ' · ' + toPersianDigits(day) : ''), secs = {};
@@ -3727,12 +3730,12 @@ function sessionWorkCardHtml(w) { const L = listSurgerySessionTimelineLines(w.ss
 const sessionWorksHtml = (sessions, none) => sessions && sessions.length ? `<div class="fworks">${collectSessionWorks(sessions).reverse().map(sessionWorkCardHtml).join('')}</div>` : none ? `<p class="note">${none}</p>` : '';
 /* the state of reading the linked files: being read, not read (try again), another patient */
 const formerFilesStateHtml = st => st === 'load' ? '<p class="note" role="status">در حال خواندن پرونده‌ی قبلی…</p>' : st === 'err' ? '<p class="msg err">پرونده‌ی قبلی خوانده نشد. <button type="button" class="btn sm ghost" data-formerretry>تلاش دوباره</button></p>'
-  : st === 'other' ? '<p class="msg err">کد ملی پرونده‌ی قبلی با این پرونده یکی نیست؛ کارهای آن نشان داده نمی‌شود.</p>' : '';
+  : st === 'other' ? '<p class="msg err">کد ملی پرونده‌ی قبلی با این پرونده یکی نیست؛ کارهای آن نشان داده نمی‌شود.</p>' : st === 'gone' ? '<p class="note">پرونده‌ی قبلی حذف شده است.</p>' : '';
 
 /* ----- the surgery form ----- */
 function startFormerSurgeryWork() { const S = surgeryDay; S.former = { files: [], state: '', works: collectSessionWorks(S.prev) }; readFormerFilesOfSurgery(S) }
 function readFormerFilesOfSurgery(S) { const h = S.rec.h || {}; if (!h.prev || !HAS_SERVER) return; S.former.state = 'load';
-  readFormerFiles(h.prev, h.nid).then(r => { S.former = { files: r.list, state: r.other ? 'other' : '', works: r.list.flatMap(f => collectSessionWorks((f.surg || {}).sessions, 'پرونده‌ی قبلی')).concat(collectSessionWorks(S.prev)) } }, () => { S.former.state = 'err' })
+  readFormerFiles(h.prev, h.nid).then(r => { S.former = { files: r.list, state: r.end, works: r.list.flatMap(f => collectSessionWorks((f.surg || {}).sessions, 'پرونده‌ی قبلی')).concat(collectSessionWorks(S.prev)) } }, () => { S.former.state = 'err' })
     .then(() => { if (surgeryDay === S) { renderFormerSurgeryWork(); markFormerWorkOnOpenSections() } }) }
 /* also run for a sheet without former work (first session, paper file): the card of the patient before goes away */
 function renderFormerSurgeryWork() { const c = $('sgFormer'); if (!c) return; const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, own = F ? surgeryDay.prev || [] : [];
@@ -3752,14 +3755,22 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
    What the former file has done, what of its plan remains, and a warning when that remaining work (or a work already done) is written in this plan again. The
    former file keeps its own cost and balance until reception closes its surgery, so the same work written here is charged twice. Reading only: no amount changes. */
 let formerFileOfPlan = { key: '', files: [], state: '' };
+/* openForm clears the key, so the former files are read again on every opening of a plan (reception may have closed the surgery meanwhile), not on every redraw */
 function showFormerFileOnPlan() { const h = (planForm && planForm.h) || {}, key = planForm && h.prev ? planForm.id + '|' + h.prev : '';
   if (formerFileOfPlan.key !== key) { formerFileOfPlan = { key, files: [], state: '' }; if (key) readFormerFilesOfPlan() }
   renderFormerFileOnPlan() }
 function readFormerFilesOfPlan() { const F = formerFileOfPlan, h = (planForm && planForm.h) || {}; if (!F.key || !HAS_SERVER) return; F.state = 'load';
-  readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.other ? 'other' : '' }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
-/* the sections of a former plan still owed there: surgery until it is closed, prosthesis until it is delivered or stopped */
-function formerPlanLeft(f) { const sg = f.surg || {}, pr = f.pros || {}, prosDone = pr.stage === 'done' || !!(pr.pause && pr.pause.stop), L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
-  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || (x.pros ? prosDone : sg.finished)) L[x.id] = B[x.id] }); return L }
+  readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.end }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
+/* the sections of a former plan still owed there: surgery until it is closed, prosthesis until it is delivered or stopped («فقط پایه ایمپلنت» has none). A closed surgery is charged by its
+   sessions, so of the crowns only those of the bases placed in them are left */
+function formerPlanLeft(f) { const sg = f.surg || {}, pr = f.pros || {}, prosDone = pr.stage === 'done' || !!(pr.pause && pr.pause.stop) || !!((f.data || {}).h || {}).iOnly, L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
+  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || (x.pros ? prosDone : sg.finished)) L[x.id] = B[x.id] });
+  if (sg.finished && !prosDone) keepCrownsOfPlacedBases(L.crw, f); return L }
+function keepCrownsOfPlacedBases(crw, f) { const placed = onKeys(formerDoneSections(f).imp.sel), counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc), sel = {};
+  placed.forEach(k => { if (crw.sel[k] || parseNumber(crw.jc[k[0]])) sel[k] = true }); crw.sel = sel;
+  ['U', 'L'].forEach(j => { const n = Math.min(parseNumber(crw.jc[j]), counts.reduce((a, c) => a + parseNumber(c[j]), 0)); crw.jc[j] = n ? String(n) : '' }) }
+/* the surgery of a read former file is not closed and some of its work remains: only then has reception something to close there */
+function hasUnfinishedFormerSurgery(f) { const L = formerPlanLeft(f), v = { s: L, brand: 'ko', pay: {} }; return !(f.surg || {}).finished && PLAN_SECTIONS.some(x => !x.pros && isSectionUsed(v, x)) }
 /* the work that is in both plans, as text: the same teeth and areas; a total count meets any tooth of its jaw */
 function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = S[x.id], b = L[x.id], P = []; if (!a || !b || !x.price || x.id === 'cons') return '';
     const t = onKeys(a.sel).filter(k => b.sel[k]), th = t.filter(isTooth), jaws = x.cnt ? ['U', 'L'].filter(j => { const n = s => parseNumber(s.jc[j]), all = s => n(s) + teethSel(s, j); return (n(a) && all(b)) || (n(b) && all(a)) }) : [];
@@ -3774,7 +3785,7 @@ function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = 
 function formerDoneSections(f) { const D = blankSections(); ((f.surg || {}).sessions || []).forEach(ss => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {};
     PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); return D }
 function renderFormerFileOnPlan() { const c = $('formerPlan'); if (!c) return; const F = formerFileOfPlan, on = !!(F.key && !surgeryDay && (F.files.length || F.state)); c.hidden = !on;
-  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد. کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listPlanSectionLines(formerPlanLeft(f));
+  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listPlanSectionLines(formerPlanLeft(f));
     return `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}<div class="fleft"><h4>مانده از طرح قبلی</h4>${L.length ? `<ul>${L.map(l => `<li>${esc(l.t + ' — ' + l.d)}</li>`).join('')}</ul>` : '<p class="note">چیزی نمانده است.</p>'}</div>` }).join('')}${formerFilesStateHtml(F.state)}`;
   if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } warnRepeatedFormerWork() }
 /* the warning, in the card and beside the totals; refreshed on every change of the plan */
@@ -4950,19 +4961,22 @@ async function openQueuePatient(t){if(t.disabled)return;const id=t.dataset.qopen
     openForm(r);if(nd){planFormDirty=true;toast('آخرین تغییراتِ ذخیره‌نشده‌ی این بیمار روی این دستگاه بازیابی شد.')}pollQueue(true)}
   catch(e){if(e.message!=='aborted')showQueueError(e.message)}finally{t.disabled=false;t.classList.remove('loading')}}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
-/* the last linked file made from this one still waits for its plan: a second one is not made */
-async function isNextFileInCartable(next){const id=Array.isArray(next)&&next.length?next[next.length-1]:'';if(!id)return false;try{const j=await api('get',{id},{timeout:12000});return ['waiting','reviewing','consult','consulting'].includes(j.queue||'')}catch(e){return false}}
+/* the newest of the linked files of a patient ({id, j}): a referral goes on from it, so no file of the chain is left out; a deleted file is passed over */
+async function readNewestLinkedFile(pid){let id=pid,j=await api('get',{id},{timeout:12000});const seen=new Set([id]);
+  for(;;){let to=null;for(const n of [...((j.data||{}).next||[])].reverse()){if(seen.has(n))continue;seen.add(n);try{to={id:n,j:await api('get',{id:n},{timeout:12000})};break}catch(e){if(!isFileMissingError(e))throw e}}if(!to)return {id,j};id=to.id;j=to.j}}
+/* the surgery of a file was finished, also when the patient is on the surgeon's list for an extra session (surg.fx7back: where he came from; the server's cancelSurgeryToday reads it the same way) */
+function isSurgeryFinished(j){const sg=j.surg||{},b=sg.fx7back;if(j.queue!=='surgery')return j.queue==='surgdone'||!!sg.finished;return b?b.q==='surgdone'||(b.q!=='surgpart'&&!!b.fin):!!sg.finishedAt}
 /* a half-filled admission form asks before it is cleared; then the reception tile is opened and the patient is sent */
 async function sendToDoctor(pid,name,phone){try{if(currentRole==='staff'&&!editedPatientId&&((($('rc_name')||{}).value||'').trim()||(($('rc_phone')||{}).value||'').trim())){const ok=await askDialog({title:'فرم پذیرش نیمه‌کاره',msg:'فرم پذیرش «'+($('rc_name').value.trim()||$('rc_phone').value.trim())+'» هنوز ارسال نشده و پاک می‌شود. ادامه می‌دهید؟',ok:'بله، پاک شود',cancel:'نه، برگرد',danger:true});if(!ok)return}}catch(e){}
   try{if(currentRole==='staff'&&$('viewRecep').hidden)openRoleTile('plan')}catch(e){}
   if(currentRole!=='staff')return;resetReceptionForm();let note='';
-  if(pid){try{const j=await api('get',{id:pid},{timeout:12000});const q=j.queue||'',d=j.data||{},h=d.h||{};
-      if(['waiting','reviewing','consult','consulting'].includes(q)){toast((h.name||name||'این بیمار')+' همین الان در کارتابل است.');return}
-      if(await isNextFileInCartable(d.next)){toast('پرونده‌ی تازه‌ی '+(h.name||name||'این بیمار')+' همین الان در کارتابل است.');return}
+  if(pid){try{const N=await readNewestLinkedFile(pid),j=N.j,newer=N.id!==pid;pid=N.id;const q=j.queue||'',d=j.data||{},h=d.h||{},onList=q==='surgery'&&!((j.surg||{}).sessions||[]).length&&!j.surgN;
+      if(['waiting','reviewing','consult','consulting'].includes(q)){toast((newer?'پرونده‌ی تازه‌ی ':'')+(h.name||name||'این بیمار')+' همین الان در کارتابل است.');return}
       RECEPTION_FIELDS.forEach(k=>{if(!['asst','date','note'].includes(k)&&h[k]!=null)$('rc_'+k).value=h[k]});if(!$('rc_name').value)$('rc_name').value=name||'';
       receptionMedicalHistory=normalizeMedicalHistory(d.med);renderMed('rc');
-      if(isTreatmentFinished(j)&&(j.status==='confirmed'||j.status==='modified')){previousFileId=pid;reopenedPatientId=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(['surgery','surgdone','surgpart'].includes(q)){/* the surgery is not finished: a new file linked to this one, which stays as it is (owner, 2026-12-26) */if(j.status==='confirmed'||j.status==='modified')previousFileId=pid;reopenedPatientId=null;note='جراحی این بیمار تمام نشده است؛ پرونده‌ی تازه با همان مشخصات ساخته و به پرونده‌ی قبلی وصل می‌شود. پرونده‌ی قبلی، پرداخت‌ها و مانده‌ی آن دست نمی‌خورد. اگر کارهای مانده در طرح تازه نوشته می‌شود، در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزنید.'}
-      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
+      if(isTreatmentFinished(j)&&(j.status==='confirmed'||j.status==='modified')){previousFileId=pid;reopenedPatientId=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(['surgery','surgdone','surgpart'].includes(q)&&!onList){/* the surgery has begun: a new file linked to this one, whose plan, sessions and payments stay as they are (owner, 2026-12-26) */if(j.status==='confirmed'||j.status==='modified')previousFileId=pid;reopenedPatientId=null;note=(q==='surgery'?'بیمار از کارتابل جراح برداشته می‌شود. ':'')+(isSurgeryFinished(j)?'جراحی این بیمار تمام شده است'+(j.pros&&!(j.pros.pause&&j.pros.pause.stop)?' و پروتزش در پرونده‌ی قبلی ادامه دارد':'')+'؛ برای درمان تازه، پرونده‌ی تازه با همان مشخصات ساخته و به پرونده‌ی قبلی وصل می‌شود.':'جراحی این بیمار تمام نشده است؛ پرونده‌ی تازه با همان مشخصات ساخته و به پرونده‌ی قبلی وصل می‌شود. پرونده‌ی قبلی، پرداخت‌ها و مانده‌ی آن دست نمی‌خورد. اگر کارهای مانده در طرح تازه نوشته می‌شود، در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزنید.')}
+      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=onList?'برای این بیمار هنوز جراحی ثبت نشده است؛ از کارتابل جراح برداشته و همان طرح برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}
+      if(newer)note='این بیمار پرونده‌ی تازه‌تری دارد؛ ارجاع از همان انجام می‌شود. '+note}
     catch(e){toast(e.message||'خطا');return}}
   else{$('rc_name').value=name||'';$('rc_phone').value=phone||''}
   try{$('pfSheet').hidden=true}catch(e){}
@@ -4993,6 +5007,7 @@ function openForm(r){
   try{if(currentRole==='consultant'&&planForm&&planForm.id&&planFormDirty)savePlanDraft()}catch(e){}
   try{preparePlanFormDefaults(r)}catch(e){}
   unselectedTreatmentsShown=false;planFormFoldState.all=false;planForm=r;currentPlanNumber=1;planFormDirty=false;confirmFlowState.undo=null;
+  formerFileOfPlan.key='';/* the former files are read again on every opening */
   renderForm();showView('form');loadPhoto();
   try{showStalePlanDraftBar()}catch(e){}
   fillGuideChargeFromPlan();
