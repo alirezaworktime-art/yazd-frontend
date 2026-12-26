@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (590 files, 3215.0 KB)
+## index.html ← `src/app/` (590 files, 3215.6 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 32 | 161.8 KB |
 | `app/scripts/prosthesis/` | 16 | 121.8 KB |
 | `app/scripts/reception/` | 27 | 131.3 KB |
-| `app/scripts/surgery/` | 39 | 273.2 KB |
+| `app/scripts/surgery/` | 39 | 273.8 KB |
 | `app/scripts/ui/` | 28 | 158.3 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -549,7 +549,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 506 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
 | 507 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
 | 508 | `app/scripts/lab/lab-external-order-save.js` | 3.1 KB |
-| 509 | `app/scripts/surgery/surgery-offline-session-queue.js` | 13.9 KB |
+| 509 | `app/scripts/surgery/surgery-offline-session-queue.js` | 14.5 KB |
 | 510 | `app/scripts/lab/lab-side-section-cards.js` | 4.8 KB |
 | 511 | `app/scripts/lab/lab-employee-cartable.js` | 6.9 KB |
 | 512 | `app/scripts/lab/lab-return-to-stage.js` | 6.4 KB |
