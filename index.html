@@ -12322,7 +12322,7 @@ function treatmentTariffNote(k){const c=PAPER_TREATMENT_BY_KEY[k],p=formatNumber
 function buildTreatmentPanelHtml(k){if(k==='reimp')return '';
   const c=PAPER_TREATMENT_BY_KEY[k],own=paperFile.lines.filter(l=>!l.ax),L=own.filter(l=>l.k===k),R=k==='imp'?own.filter(l=>l.k==='reimp'):[];
   if(k==='imp'&&!L.length&&!R.length)return '';
-  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>${treatmentTariffNote(k)}</small></h3>${L.map((l,i)=>buildPaperLineHtml(l,i,L.length)).join('')}
+  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>${treatmentTariffNote(k)}</small></h3>${k==='unc'&&paperFile.lines.some(l=>l.k==='reimp'||(l.k==='imp'&&+l.ri>0&&l.teeth.length))?'<p class="note" data-reimpunc>آنکاوری پایه‌ی کاشت مجدد رایگان است؛ در تعداد آنکاوری حساب نکنید.</p>':''}${L.map((l,i)=>buildPaperLineHtml(l,i,L.length)).join('')}
    <div class="btns"><button type="button" class="btn sm ghost" data-a6add="${k}">+ جلسه‌ی دیگر (تاریخ یا پزشک دیگر)</button></div>${k==='imp'?`<div class="a11re"><h4>ایمپلنت مجدد <small>دندانی که دوباره کاشته شده؛ مبلغ را کلینیک وارد می‌کند</small></h4>${R.map((l,i)=>buildPaperLineHtml(l,i,R.length)).join('')}
    <div class="btns"><button type="button" class="btn sm ghost" data-a11re="1">+ ایمپلنت مجدد</button></div></div>`:''}</section>`}
 
