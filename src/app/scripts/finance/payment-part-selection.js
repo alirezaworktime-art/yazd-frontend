@@ -16,7 +16,7 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
   if (k === 's') { paymentSheet.cashS = o.cashS + bS; paymentSheet.cashP = 0; paymentSheet.cash = paymentSheet.cashS; paymentSheet.rcash = partCashLeft('s') }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = o.cashP + bP; paymentSheet.cash = paymentSheet.cashP; paymentSheet.rcash = partCashLeft('p') }
   else { const lS = partCashLeft('s'), lP = partCashLeft('p'), b = (paymentSheet._j || {}).bal; paymentSheet.cashS = lS; paymentSheet.cashP = lP; /* what is left of each part: «ثبت» books the surgery part's rest first, then the prosthesis part */
-    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
+    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.owed) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */

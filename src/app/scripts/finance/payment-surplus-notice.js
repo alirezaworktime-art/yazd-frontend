@@ -1,10 +1,10 @@
 /* owner, 2026-12-24: money above the cost of the file never raises the cost (the clinic's amount for the work done or agreed); the rest is the patient's credit, and the two payment forms say so while the amount is typed */
-const calcPaymentSurplus=(amount,bal)=>bal&&bal.rest!==undefined?Math.max(0,Math.round((Number(amount)||0)-Math.max(0,Number(bal.rest)||0))):0;
+const calcPaymentSurplus=(amount,bal)=>bal&&bal.owed!==undefined?Math.max(0,Math.round((Number(amount)||0)-Math.max(0,Number(bal.owed)||0))):0;
 /* w: the part of it that stands on cheques not cashed yet (bal.creditW of the server) */
 const waitingCreditText=(usable,w)=>`${usable>0?formatNumber(w)+' تومان آن ':''}بعد از وصول چک‌ها قابل استرداد یا انتقال است`;
 const buildSurplusNoticeHtml=(x,w)=>x?`<div class="banner info"><b>${formatNumber(x)}</b> تومان بیشتر از هزینه‌ی این پرونده است. هزینه عوض نمی‌شود؛ این مبلغ بستانکاری بیمار می‌شود${w>0?' و '+waitingCreditText(x-w,w):''}.</div>`:'';
 /* received: the money typed now without cheques */
-const calcWaitingSurplus=(x,received,bal)=>x&&bal?Math.max(0,Math.min(x,x-Math.max(0,Math.round((Number(received)||0)+(Number(bal.paid)||0)-(Number(bal.total)||0)-(Number(bal.credit)||0))))):0;
+const calcWaitingSurplus=(x,received,bal)=>x&&bal?Math.max(0,Math.min(x,x-Math.max(0,Math.round((Number(received)||0)+(Number(bal.paid)||0)-(Number(bal.total)||0)-(Number(bal.credit)||0)-(Number(bal.rfHeld)||0))))):0;
 /* the sheet «تعیین تکلیف مالی»: the cash and the cheques of the sheet together */
 const getSheetBalance=()=>((patientBalanceState.id===paymentSheet.id&&patientBalanceState.j?patientBalanceState.j:paymentSheet._j)||{}).bal;
 function calcSheetSurplus(){if(!paymentSheet)return 0;const c=$('pc_cash');let q=0;if(!paymentSheet.dep)try{q=listSheetCheques().reduce((a,x)=>a+(Number(x.amount)||0),0)}catch(e){}

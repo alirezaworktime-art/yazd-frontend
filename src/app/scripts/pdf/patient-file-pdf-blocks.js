@@ -33,8 +33,8 @@ function buildPlanPdfBlocks(r){const B=[];let plans=[getPlanView(r,1)];
   if(r.alt&&r.alt.mode==='text'&&(r.alt.text||'').trim())B.push(textBlock('طرح درمان پیشنهادی دوم',r.alt.text.split(/\n/)));
   return B}
 function buildFinancePdfBlocks(j,r,sg){const B=[buildPdfSectionTitle('مالی')];const N=getPaymentSummary(j),P=(j.pays||[]).filter(p=>p.st!=='del');
-  const sum=[['مبلغ نهایی طرح',formatToman(N.total)],['دریافت‌شده',formatToman(N.got)],['چک در انتظار سررسید',formatToman(N.wait)],['مانده',formatToman(Math.max(0,N.rest))]];
-  if(N.bounce)sum.push(['چک برگشتی',formatToman(N.bounce)]);if(N.rest<0)sum.push(['بستانکاری بیمار',formatToman(-N.rest)]);
+  const sum=[['مبلغ نهایی طرح',formatToman(N.total)],['دریافت‌شده',formatToman(N.got)],['چک در انتظار سررسید',formatToman(N.wait)],['مانده',formatToman(N.owed)]];
+  if(N.bounce)sum.push(['چک برگشتی',formatToman(N.bounce)]);if(N.credit>0)sum.push(['بستانکاری بیمار',formatToman(N.credit)]);
   try{if(discOn(r)){const pv=getPlanView(r,1),T=calcPlanTotals(pv),S=T.surg[getEffectiveBrand(r)]||0;sum.push(['تخفیف نقدی (پارت جراحی)',formatNumber(discPct(r))+'٪ · '+formatToman(discAmt(r,cashDiscBase(pv,S)))])}}catch(e){}
   B.push(buildPdfTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
   if(sg.planned||sg.actual||sg.diff){const L=[];if(sg.planned)L.push('هزینه‌ی برآوردی طرح: '+formatToman(sg.planned));if(sg.actual)L.push('هزینه‌ی واقعی جراحی: '+formatToman(sg.actual));

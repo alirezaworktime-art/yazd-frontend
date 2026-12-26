@@ -50,7 +50,7 @@ function splitPlanTotalByPart(j) { const T = Number(j.total) || 0, d = j.data ||
   else { try { const r = fromDoc(j.id, d); S = getSurgeryPartTotal(r); P = getProsthesisPartTotal(r) } catch (e) { } } return { T, S, P } }
 function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanceState.j; if (!s || !j || !paymentSheet || paymentSheet.id !== j.id) return; const old = $('rcmTop'); if (old) old.remove();
   const h3 = s.querySelector('h3'); if (!h3) return; const b = j.bal || {}, p = splitPlanTotalByPart(j), sg = j.surg || null;
-  const debt = (b.rest || 0) > 0, cr = (b.credit || 0) + (b.creditW || 0);
+  const owed = Math.max(0, b.owed || 0), cr = (b.credit || 0) + (b.creditW || 0); /* a credit of the surgery money stands beside the prosthesis part still to come */
   const D = fileCashDiscountParts(j, fromDoc(j.id, j.data || {}));
   let h = `<div id="rcmTop" class="rcmtop"><div class="rcmsum">
     <div><span>${SURGERY_COST_LABEL} (${D && D.done ? SURGERY_WORK_DONE_LABEL : 'تعیین‌شده در مشاوره'})</span><b>${formatNumber(D ? D.gross : p.S)}</b></div>
@@ -59,7 +59,7 @@ function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanc
     ${D && D.other ? `<div><span>${OTHER_COST_CHANGES_LABEL}</span><b>${D.other < 0 ? '− ' : ''}${formatNumber(Math.abs(D.other))}</b></div>` : ''}
     <div><span>${D ? PLAN_PAYABLE_LABEL : 'کل هزینه‌ی پرونده'}</span><b>${formatNumber(b.total || 0)}</b></div>
     <div><span>دریافتی${b.wait ? ' (با چک در جریان)' : ''}</span><b>${formatNumber((b.paid || 0) + (b.wait || 0))}</b></div>
-    <div class="${cr ? 'c' : debt ? 'd' : ''}"><span>${cr ? 'بستانکار' : 'مانده'}</span><b>${formatNumber(cr || Math.max(0, b.rest || 0))}</b></div></div>${b.creditW > 0 ? `<p class="note">بستانکاری بیمار${b.credit > 0 ? ":" : ""} ${waitingCreditText(b.credit, b.creditW)}.</p>` : ''}
+    ${b.rfHeld > 0 ? `<div class="c"><span>استرداد باز</span><b>${formatNumber(b.rfHeld)}</b></div>` : ''}${cr ? `<div class="c"><span>بستانکار</span><b>${formatNumber(cr)}</b></div>` : ''}${owed || !cr ? `<div class="${owed ? 'd' : ''}"><span>مانده</span><b>${formatNumber(owed)}</b></div>` : ''}</div>${b.creditW > 0 ? `<p class="note">بستانکاری بیمار${b.credit > 0 ? ":" : ""} ${waitingCreditText(b.credit, b.creditW)}.</p>` : ''}
     ${owedTodaySheetHtml(j.owe)}${buildDepositNoticeHtml(j)}<div class="btns rcmjb"><button type="button" class="btn sm ghost" id="rcmJoin">پرداخت مشترک با پرونده‌ی دیگر (مثلاً همسر)</button></div>${(j.joint || []).length ? `<div class="pcxbox"><b>پرداخت مشترک</b>${j.joint.map(x => buildJointPaymentHtml(x, j.id)).join('')}</div>` : ''}`;
   h += buildSurgeryDifferenceHtml(j) + buildReimplantListHtml(j) + buildMoneyHistoryHtml(j) + '</div>';
   const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h); showSheetSurplus() }
