@@ -6,10 +6,12 @@ const FORMER_FILES_LIMIT = 5;
 /* the linked former files, the newest first; a file with another national id ends the chain (end = 'other'): the work of another patient is never shown;
    a deleted file ends it too (end = 'gone' when nothing could be read) */
 const isFileMissingError = e => /پیدا نشد/.test(String((e && e.message) || ''));
-async function readFormerFiles(id, nid) { const list = [], seen = new Set(), digits = v => toEnglishDigits(String(v || '')).replace(/\D/g, ''), me = digits(nid);
+/* two files with different national ids are of two patients; an empty one says nothing */
+const isOtherNationalId = (a, b) => { const digits = v => toEnglishDigits(String(v || '')).replace(/\D/g, ''); return !!digits(a) && !!digits(b) && digits(a) !== digits(b) };
+const fileNationalId = j => ((j.data || {}).h || {}).nid || j.nid;
+async function readFormerFiles(id, nid) { const list = [], seen = new Set();
   while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); let j; try { j = await api('get', { id }, { prio: 'bg', timeout: 12000 }) } catch (e) { if (!isFileMissingError(e)) throw e; return { list, end: list.length ? '' : 'gone' } }
-    const h = (j.data || {}).h || {}, his = digits(h.nid || j.nid);
-    if (me && his && me !== his) return { list, end: 'other' }; list.push(Object.assign({}, j, { id })); id = h.prev || '' }
+    if (isOtherNationalId(nid, fileNationalId(j))) return { list, end: 'other' }; list.push(Object.assign({}, j, { id })); id = ((j.data || {}).h || {}).prev || '' }
   return { list, end: '' } }
 const formerFileTitle = f => { const h = (f.data || {}).h || {}, day = f.jalali || h.date || ''; return 'پرونده‌ی قبلی' + (h.file ? ' ' + toPersianDigits(h.file) : '') + (day ? ' · ' + toPersianDigits(day) : '') };
 /* what each session did, per section: units = the marked teeth and areas (a base that failed and was not replaced is not done), text = the same words as the file */

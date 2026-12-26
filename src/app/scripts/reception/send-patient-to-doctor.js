@@ -1,7 +1,8 @@
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
-/* the newest of the linked files of a patient ({id, j}): a referral goes on from it, so no file of the chain is left out; a deleted file is passed over */
-async function readNewestLinkedFile(pid){let id=pid,j=await api('get',{id},{timeout:12000});const seen=new Set([id]);
-  for(;;){let to=null;for(const n of [...((j.data||{}).next||[])].reverse()){if(seen.has(n))continue;seen.add(n);try{to={id:n,j:await api('get',{id:n},{timeout:12000})};break}catch(e){if(!isFileMissingError(e))throw e}}if(!to)return {id,j};id=to.id;j=to.j}}
+/* the newest of the linked files of a patient ({id, j}): a referral goes on from it, so no file of the chain is left out; a deleted file is passed over, and so is one that now carries another
+   national id than the opened file: it is another patient's */
+async function readNewestLinkedFile(pid){let id=pid,j=await api('get',{id},{timeout:12000});const seen=new Set([id]),nid=fileNationalId(j);
+  for(;;){let to=null;for(const n of [...((j.data||{}).next||[])].reverse()){if(seen.has(n))continue;seen.add(n);try{const later=await api('get',{id:n},{timeout:12000});if(isOtherNationalId(nid,fileNationalId(later)))continue;to={id:n,j:later};break}catch(e){if(!isFileMissingError(e))throw e}}if(!to)return {id,j};id=to.id;j=to.j}}
 /* the surgery of a file was finished, also when the patient is on the surgeon's list for an extra session (surg.fx7back: where he came from; the server's cancelSurgeryToday reads it the same way) */
 function isSurgeryFinished(j){const sg=j.surg||{},b=sg.fx7back;if(j.queue!=='surgery')return j.queue==='surgdone'||!!sg.finished;return b?b.q==='surgdone'||(b.q!=='surgpart'&&!!b.fin):!!sg.finishedAt}
 /* a half-filled admission form asks before it is cleared; then the reception tile is opened and the patient is sent */
