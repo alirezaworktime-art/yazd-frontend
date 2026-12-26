@@ -4,7 +4,7 @@ const confirmFlowState={btn:null};
 
 /* leaving the form also removes the «درمان‌های انتخاب‌نشده» bar button and closes the patient's tab in the consultant's open-patients bar */
 function leaveForm(msg){const id=planForm&&planForm.id;try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}
-  toast(msg);if(planForm.id)deletePlanDraft(planForm.id);planFormDirty=false;planForm=blankForm();currentPlanNumber=1;renderForm();showView('queue');renderQueue();
+  if(msg)toast(msg);if(planForm.id)deletePlanDraft(planForm.id);planFormDirty=false;planForm=blankForm();currentPlanNumber=1;renderForm();showView('queue');renderQueue();
   try{if(id){dropConsultantPatientTab(id);renderPatientTabsBar()}}catch(e){}}
 /* doctor: treatment plan goes to the consultant's inbox (background, no waiting) */
 function sendToConsult(t){

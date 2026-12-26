@@ -23,7 +23,8 @@ __onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id===
 /* the outcome lacks its reason, or the text of «سایر»: said on the sheet */
 function showOutcomeGap(){const m=$('unMsg');if(!undecidedForm.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.';return true}
   if(undecidedForm.mode==='other'&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus();return true}return false}
-async function sendUndecided(t){
+/* refer: the consent sheet for the surgeon opens next («ثبت نتیجه و ارجاع به جراح»), so no message of the plain outcome covers it */
+async function sendUndecided(t,refer){
   let saved = ''; /* the answer: the id of the plan whose outcome was recorded */
   const m57 = typeof koreanSmsReady !== 'undefined', m17 = typeof undecidedPdfDownloadReady !== 'undefined';
   if (m57) { patientTabsState.think = !(undecidedForm && undecidedForm.mode === 'lost'); try { if (patientTabsState.think) await loadKoreanSmsNumber(true) } catch (e) { } }
@@ -35,7 +36,7 @@ async function sendUndecided(t){
   try{const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
     const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm),...PLAN_TOTAL_MARK},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(undecidedForm.mode==='lost')await api('undecidedSet',{id:uj.id||planForm.id,to:'lost',reason:undecidedForm.why,note:$('un_note').value.trim()});
-    saved=uj.id||planForm.id;$('unSheet').hidden=true;leaveForm(undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
+    saved=uj.id||planForm.id;$('unSheet').hidden=true;leaveForm(refer?'':undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
     /* PDF only when the plan was saved and left (also runs after the «choose a reason» message, where it does nothing) */
     if (m17) try { if (planForm === F0 || !nm || !$('unSheet').hidden) return saved; /* not saved: no PDF */

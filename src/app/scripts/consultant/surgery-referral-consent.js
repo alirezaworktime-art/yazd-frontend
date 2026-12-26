@@ -116,7 +116,7 @@ async function saveOutcomeAndRefer(t){const F=planForm,name=((F.h||{}).name||'')
   if(planEmpty(F)){stop('هیچ درمانی در طرح انتخاب نشده است؛ ارجاع به جراح ممکن نیست.');return}
   const miss=dep?findDepositMethodGap(F.pay):'';if(miss){stop(miss);return}
   if(showOutcomeGap())return;
-  t.disabled=true;try{let depositTaken=false;
+  let id='';t.disabled=true;try{let depositTaken=false;
     if(F.id){if(pendingSendJobs.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){stop('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره بزنید.');return}
       const now=parseNumber((F.pay||{}).rcv),g=await api('get',{id:F.id},{timeout:10000}),prev=parseNumber(((g&&g.data&&g.data.pay)||{}).rcv),s=(g&&g.deposit)||{};depositTaken=dep&&prev!==now;
       if(depositTaken&&await isDepositStoppedByCashDay()){stop(buildClosedCashDayText(F.pay));return}
@@ -124,7 +124,7 @@ async function saveOutcomeAndRefer(t){const F=planForm,name=((F.h||{}).name||'')
         if(!(await confirmRecordedDepositStays(lower?{recorded:s.separate>0?s.separate+now:0,separate:s.separate}:s,now)))return;
         if(lower){try{await correctChangedDeposit(s.chain)}catch(e){stop('بیعانه اصلاح نشد: '+(e&&e.message||e));return}}}}
     if(planForm!==F)return;/* the form was left meanwhile */
-    const id=await sendUndecided($('unGo'));t.disabled=false;/* the sheet is for the next patient while this referral goes on */if(!id)return;
+    id=await sendUndecided($('unGo'),true);t.disabled=false;/* the sheet is for the next patient while this referral goes on */if(!id)return;
     if(!(await takeReferralConsent(id,depositTaken))){toast('نتیجه ثبت شد؛ ارجاع انجام نشد چون رضایت‌نامه امضا نشد.',1);return}
     await referToSurgeon(id,name)}
-  catch(e){toast(e.message,1)}finally{t.disabled=false}}
+  catch(e){toast((id?'نتیجه ثبت شد؛ ':'')+e.message,1)}finally{t.disabled=false}}
