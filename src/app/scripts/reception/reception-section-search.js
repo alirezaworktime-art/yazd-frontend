@@ -17,8 +17,10 @@ function findMatchingPatientIds(text){return {ids:new Set(searchPatients(listSea
 const isMobileNumber=v=>/^0?9\d{9}$/.test(v);
 /* one card: its patient name has the typed words, or it carries the id of a found patient, or the mobile of its patient is the typed one */
 function cardMatchesSearch(el,q,H){if(!q.digits){const nm=el.querySelector('.nm')||(el.matches('.nm')?el:null);if(nm?rankPatientMatch(q,{name:nm.textContent}):q.words.every(w=>normalizeSearchText(el.textContent).includes(w)))return true}
-  for(const e of [el,...el.querySelectorAll('*')])for(const a of e.attributes){if(!a.name.startsWith('data-')&&a.name!=='href')continue;const v=a.value;
-    if(H.ids.has(v)){sectionSearchFoundIds.add(v);return true}if(q.digits){const d=toEnglishDigits(v.replace(/^tel:/,''));if(isMobileNumber(d)&&rankPatientMatch(q,{phone:d}))return true}}return false}
+  const V=[el,...el.querySelectorAll('*')].flatMap(e=>[...e.attributes].filter(a=>a.name.startsWith('data-')||a.name==='href').map(a=>a.value));
+  /* the id first, wherever it is on the card: a file number can also be a part of the patient's own mobile */
+  const id=V.find(v=>H.ids.has(v));if(id!==undefined){sectionSearchFoundIds.add(id);return true}
+  return !!q.digits&&V.some(v=>{const d=toEnglishDigits(v.replace(/^tel:/,''));return isMobileNumber(d)&&!!rankPatientMatch(q,{phone:d})})}
 /* hide what does not match; a group (a day, a kind) with no matching card is hidden; top-level notes, «more» buttons and empty lines too */
 function hideNonMatchingCards(node,top,q,H){let n=0;for(const c of [...node.children]){
   if(c.matches(SECTION_SEARCH_CARD_SELECTOR)){if(cardMatchesSearch(c,q,H))n++;else c.classList.add('rsqx');continue}
