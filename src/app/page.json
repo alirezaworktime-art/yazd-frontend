@@ -224,6 +224,9 @@
    "file": "app/styles/surgery/assistant-menu.css"
   },
   {
+   "file": "app/styles/surgery/gbr-doctor-rows.css"
+  },
+  {
    "file": "app/styles/consultant/document-chips.css"
   },
   {
@@ -317,6 +320,9 @@
    "file": "app/styles/surgery/session-counts.css"
   },
   {
+   "file": "app/styles/surgery/former-surgery-work.css"
+  },
+  {
    "file": "app/styles/surgery/closed-healings.css"
   },
   {
@@ -369,6 +375,9 @@
   },
   {
    "file": "app/styles/finance/payment-corrections.css"
+  },
+  {
+   "file": "app/styles/finance/surgery-receipts-sheet.css"
   },
   {
    "file": "app/styles/finance/debtor-creditor-badge.css"
@@ -473,6 +482,9 @@
    "file": "app/scripts/core/number-and-text-format.js"
   },
   {
+   "file": "app/scripts/core/patient-search.js"
+  },
+  {
    "file": "app/scripts/core/jalali-dates.js"
   },
   {
@@ -495,6 +507,12 @@
   },
   {
    "file": "app/scripts/plan/tooth-chart-html.js"
+  },
+  {
+   "file": "app/scripts/surgery/former-surgery-work.js"
+  },
+  {
+   "file": "app/scripts/plan/former-file-on-plan.js"
   },
   {
    "file": "app/scripts/surgery/surgery-day-teeth-to-pick.js"
@@ -1788,6 +1806,9 @@
   },
   {
    "file": "app/scripts/finance/payment-corrections.js"
+  },
+  {
+   "file": "app/scripts/finance/surgery-receipts-sheet.js"
   },
   {
    "file": "app/scripts/finance/credit-transfer-sheet.js"

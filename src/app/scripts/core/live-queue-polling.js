@@ -12,6 +12,8 @@ const QUEUE_IDLE_MS=15*60*1000;
 async function pollQueue(force){if(currentRole==='inventory'||currentRole==='lab'||currentRole==='accountant')return;if(force)queueHash='';if(!currentRole||queuePollBusy)return;if(!force){if(document.hidden)return;if(Date.now()-LAST_ACT>QUEUE_IDLE_MS&&Date.now()-LAST_POLL<30000)return}LAST_POLL=Date.now();if(FIRESTORE_ENABLED&&firestoreUnsubscribers.length){rebuildFirestoreQueue(currentRole);return}queuePollBusy=true;
   try{const j=await api('queue',{ver:force?'':queueVersion,qhash:queueVersion?queueHash:''},{prio:'poll'});setLive(true);applyQueue(j);if(j&&j.same&&j.qh&&j.qh===queueHash&&j.ver!==queueVersion)queueSameContent(j.ver);if(j&&j.sv&&settingsVersion&&j.sv!==settingsVersion){settingsVersion=j.sv;api('ping',{},{prio:'bg'}).then(p=>{if(p.settings)applySettings(p.settings)}).catch(()=>{})}if(j&&j.sv)settingsVersion=j.sv}
   catch(e){if(e.message!=='aborted')setLive(false)}finally{queuePollBusy=false}}
+/* after a change of this page: a poll already on its way may have read the queue before the change, so it is waited for and the queue is asked again */
+async function pollQueueAfterChange(){for(let i=0;i<100&&queuePollBusy;i++)await new Promise(r=>setTimeout(r,100));return pollQueue(true)}
 /* a new version with the same content: nothing to apply; only what is not in the answer follows — the booked-visits list, the archive list that is still
    missing, and once a minute the waiting times and late visits (they move with the clock) */
 let queueDrawnAt=0;

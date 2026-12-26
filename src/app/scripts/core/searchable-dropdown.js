@@ -1,10 +1,6 @@
 /* ---------- owner, 2026-11-16: every drop-down list opens a searchable picker (type part of a name to narrow the list).
    The native <select> stays in the page (value, change/input events and all existing code keep working); only the way it opens is different. */
 let activeDropdown = null;
-const normalizeDropdownText = s => String(s == null ? '' : s).toLowerCase()
-  .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
-  .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه').replace(/ؤ/g, 'و')
-  .replace(/[‌‍‎‏ـً-ْ]/g, '').replace(/\s+/g, ' ').trim();
 /* lists that the lab cartable already turned into its own searchable box (hidden select, data-l8ss) are left to it */
 const canEnhanceSelect = s => !!(s && s.tagName === 'SELECT' && !s.multiple && !s.disabled && !(s.size > 1) && s.getAttribute('aria-hidden') !== 'true' && !s.hasAttribute('data-l8ss') && !(s.closest && s.closest('[data-m32off]')));
 function searchDropdownTitle(sel) {
@@ -33,7 +29,7 @@ function pickSearchDropdownItem(i) {
   if (sel.selectedIndex !== idx) { sel.selectedIndex = idx; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })) }
 }
 function filterSearchDropdown() {
-  const S = activeDropdown; if (!S) return; const q = normalizeDropdownText(S.inp.value).split(' ').filter(Boolean); let n = 0, first = -1;
+  const S = activeDropdown; if (!S) return; const q = normalizeSearchText(S.inp.value).split(' ').filter(Boolean); let n = 0, first = -1;
   S.items.forEach((it, i) => { const ok = q.every(w => it.n.includes(w)); it.b.hidden = !ok; if (ok) { n++; if (first < 0 && !it.dis) first = i } });
   S.groups.forEach(g => { g.el.hidden = !g.items.some(i => !S.items[i].b.hidden) });
   S.none.hidden = n > 0; S.cnt.textContent = q.length ? (typeof faN === 'function' ? faN(n) : n) + ' مورد' : '';
@@ -59,7 +55,7 @@ function openSearchDropdown(sel, seed) {
     const raw = o.textContent, t = raw.replace(/\s+/g, ' ').trim(); b.textContent = t || '—'; const dis = o.disabled || !!(g && g.disabled); if (dis) { b.disabled = true }
     if (i === sel.selectedIndex) { b.classList.add('cur'); b.setAttribute('aria-selected', 'true') } else b.setAttribute('aria-selected', 'false');
     if (!o.value && i === 0) b.classList.add('ph');
-    list.appendChild(b); const k = S.items.length; S.items.push({ b, i, v: o.value, raw, n: normalizeDropdownText(t + (g ? ' ' + g.label : '')), dis }); return k };
+    list.appendChild(b); const k = S.items.length; S.items.push({ b, i, v: o.value, raw, n: normalizeSearchText(t + (g ? ' ' + g.label : '')), dis }); return k };
   let i = 0;
   for (const c of sel.children) {
     if (c.tagName === 'OPTGROUP') { const h = document.createElement('div'); h.className = 'm32g'; h.textContent = c.label || ''; list.appendChild(h); const g = { el: h, items: [] }; S.groups.push(g);

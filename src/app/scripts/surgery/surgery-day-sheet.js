@@ -33,7 +33,7 @@ function openSurgerySheet(x){try{if(surgeryDay&&x&&surgeryDay.id!==x.id)saveSurg
   $('sgMeta').textContent=[rec.h.nid?'کد ملی '+toPersianDigits(rec.h.nid):'',rec.h.age?'سن '+toPersianDigits(rec.h.age):'',rec.h.phone?toPersianDigits(rec.h.phone):'',rec.brand&&rec.brand!=='ref'?'برند طرح: '+BRANDS.find(b=>b.k===rec.brand).n:'',rec.jalali?'تأیید طرح '+rec.jalali:''].filter(Boolean).join(' · ');
   const ms=summarizeMedicalHistory(rec.med);$('sgMed').hidden=!ms;$('sgMed').textContent=ms?'⚠ '+ms:'';
   {const n=$('sgRcNote');if(n){n.innerHTML=receptionNoteHtml(x);n.hidden=!n.innerHTML}}/* reception's note on the surgery day too */
-  $('sgPlan').innerHTML=planViewHTML(rec.s);
+  $('sgPlan').innerHTML=planViewHTML(rec.s,prev);startFormerSurgeryWork();
   const ph=$('sgPhoto');ph.hidden=true;ph.removeAttribute('src');if(x.photo){ph.src=x.photo;ph.hidden=false}else if(HAS_SERVER)surgeryFile(x.id).then(j=>{if(j.photo&&surgeryDay&&surgeryDay.id===x.id){ph.src=j.photo;ph.hidden=false}}).catch(()=>{});
   document.querySelectorAll('[data-fu]').forEach(c=>c.checked=true);
   const nd=Object.keys(surgeryDay.need);
@@ -49,6 +49,7 @@ const SURG_SECS=()=>PLAN_SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='
 function renderSurg(){
   if(surgeryDay){surgeryDay.openSecs=surgeryDay.openSecs||new Set();renderPick();
     $('surgSecs').innerHTML=SURG_SECS().filter(x=>surgeryDay.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
+  renderFormerSurgeryWork();
   positionSurgeryPickers();
   showUncoveringCardOfPaperFile();
   renderSurgeryFailureCards();
@@ -71,11 +72,13 @@ function drawTreatmentButtons(){if(!surgeryDay)return;const P=surgeryDay.plan,S=
   $('sgPick').innerHTML=(surgeryDay.arc?'<span class="sgh">جراحی‌های این جلسه</span>':'<span class="sgh">درمان‌های طرح</span>')+(A.length?A.map(btn).join(''):'<span class="sgh">—</span>');
   $('sgPick2').innerHTML=(surgeryDay.arc?'<span class="sgh">پروتز و سایر</span>':'<span class="sgh">خارج از طرح</span>')+B.map(btn).join('')}
 
-function planViewHTML(S){const pv={s:S,brand:'ko',pay:{}};const used=PLAN_SECTIONS.filter(x=>isSectionUsed(pv,x));if(!used.length)return '<p class="note">طرحی ثبت نشده.</p>';
-  return used.map(x=>{const st=S[x.id];let mc='';
-    if(x.kind==='teeth'||x.n){const row=j=>{let r='';for(let i=x.n;i>=1;i--)r+=`<i class="${st.sel[j+'R'+i]?'on':''}">${i}</i>`;r+='<b></b>';for(let i=1;i<=x.n;i++)r+=`<i class="${st.sel[j+'L'+i]?'on':''}">${i}</i>`;return `<div class="mr">${r}</div>`};
+/* the plan for reading; with the sessions already recorded (surgery form) the work they did is marked «انجام‌شده» */
+function planViewHTML(S,sessions){const W=sessions&&sessions.length?collectSessionWorks(sessions):[],left=W.length?planLeftAfterSessions(S,sessions):null,was=(id,k)=>W.some(w=>w.secs[id]&&w.secs[id].units.includes(k));const pv={s:S,brand:'ko',pay:{}};const used=PLAN_SECTIONS.filter(x=>isSectionUsed(pv,x));if(!used.length)return '<p class="note">طرحی ثبت نشده.</p>';
+  return used.map(x=>{const st=S[x.id],on=k=>st.sel[k]?was(x.id,k)?'on was':'on':'';let mc='',dn='';
+    if(W.some(w=>w.secs[x.id]))dn=isSectionUsed({s:left,brand:'ko',pay:{}},x)?'✓ بخشی انجام شد — مانده: '+(describePlanSection(left,x)||'—'):'✓ انجام‌شده';
+    if(x.kind==='teeth'||x.n){const row=j=>{let r='';for(let i=x.n;i>=1;i--)r+=`<i class="${on(j+'R'+i)}">${i}</i>`;r+='<b></b>';for(let i=1;i<=x.n;i++)r+=`<i class="${on(j+'L'+i)}">${i}</i>`;return `<div class="mr">${r}</div>`};
       if(Object.keys(st.sel).some(k=>st.sel[k]&&isTooth(k)))mc=`<div class="mc">${row('U')}${row('L')}</div>`}
-    return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(describePlanSection(S,x)||'—')}</p></div>`}).join('')}
+    return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(describePlanSection(S,x)||'—')}</p>${dn?`<p class="pv-was">${esc(dn)}</p>`:''}</div>`}).join('')}
 
 /* uncover 2–7 months; default 3, Korean 4 until the assistant picks one */
 const getImplantBrandGroup = m => { if (!m) return ''; if (m.g) return m.g; const c = (settings.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };

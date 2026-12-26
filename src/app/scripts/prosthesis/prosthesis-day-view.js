@@ -11,8 +11,8 @@ function buildProsthesisDayCardHtml(id,name,top,pr){return `<div class="item"><d
 /* each part after the two lists runs in its own try */
 function renderPday(){const P={};prosthesisDayState.pros.forEach(x=>P[x.id]=x);document.querySelectorAll('[data-pdd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pdd===prosthesisDayState.day));
   $('pdList').innerHTML=prosthesisDayState.appts.length?prosthesisDayState.appts.map(a=>buildProsthesisDayCardHtml(a.plan||'',a.name,`<b>${a.time?esc(toPersianDigits(a.time)):'بدون ساعت'}</b> · ${esc(APPOINTMENT_KIND_LABELS[a.kind]||a.kind)}${a.doc?' · '+esc(a.doc):''}`,P[a.plan])).join(''):`<div class="empty">${prosthesisDayState.day==='f'?'فردا':'امروز'} نوبت پروتزی ثبت نشده.</div>`;
-  const q=toEnglishDigits(($('pdQ')||{}).value||'').trim().toLowerCase(),inA=new Set(prosthesisDayState.appts.map(a=>a.plan)),R=prosthesisDayState.pros.filter(x=>x.stage!=='done'&&!inA.has(x.id)&&(!q||String(x.name||'').toLowerCase().includes(q)));
-  $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>buildProsthesisDayCardHtml(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):'<div class="empty">بیماری نیست.</div>';
+  const q=(($('pdQ')||{}).value||'').trim(),inA=new Set(prosthesisDayState.appts.map(a=>a.plan)),R=searchPatients(prosthesisDayState.pros.filter(x=>x.stage!=='done'&&(q||!inA.has(x.id))),q);/* a search finds the patients of today's appointments too */
+  $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>buildProsthesisDayCardHtml(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):`<div class="empty">${q?'بیماری پیدا نشد.':'بیماری نیست.'}</div>`;
   try{renderProsthesisReferralQueue()}catch(e){}
   try{renderDoctorMissingLabOrders()}catch(e){}
   try{renderProsthesisHoldList();renderStoppedDecisionList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}}

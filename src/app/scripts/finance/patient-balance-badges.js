@@ -1,9 +1,11 @@
 /* owed now with what it is for (the session(s) done while the surgery goes on), what waits (not today), or a credit */
 const hasDischargeBalanceRow = x => x.owe > 0 || x.cred > 0 || !!(x.oweL || []).length; /* this row has its own «تعیین تکلیف مالی»; the buttons of the card then do not repeat it */
-function markSurgeryDoneOwing() { if (currentRole !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = queueItems.find(v => v.id === c.dataset.sd); if (!x || !hasDischargeBalanceRow(x) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
-  const L = (x.oweL || []).map(l => `<span class="owel1">${esc(l.t)}: <b class="td2n">${formatNumber(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('');
-  const tx = x.owe > 0 ? `مانده‌ی حساب بیمار برای امروز: <b>${formatNumber(x.owe)}</b> تومان${x.oweW ? ` <span class="owew">(بابت ${esc(x.oweW)})</span>` : ''}<small>اگر بیمار بعد از جراحی پرداخت می‌کند، از همین‌جا نقد و چک‌ها را ثبت کنید.</small>` : x.cred > 0 ? `بیمار بستانکار است: <b>${formatNumber(x.cred)}</b> تومان` : 'امروز بدهی ندارد';
-  sdc.insertAdjacentHTML('beforeend', `<div class="sdr m50owe${x.owe > 0 ? '' : ' ok'}"><span class="ck">${x.owe > 0 ? '' : '✓'}</span><div class="tx">${tx}${L ? `<span class="owel">${L}</span>` : ''}</div><button class="btn sm${x.owe > 0 ? ' main' : ' ghost'}" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button></div>`) }) }
+/* the account row of a discharge card: settled or not, one button over the whole row opens the receipts of the surgery (finance/surgery-receipts-sheet.js, owner, 2026-12-26) */
+function buildDischargeAccountRowHtml(x) {
+  const own = hasDischargeBalanceRow(x), owes = x.owe > 0, L = (x.oweL || []).map(l => `<span class="owel1">${esc(l.t)}: <b class="td2n">${formatNumber(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('');
+  const tx = owes ? `<b>حساب جراحی تسویه نیست</b><span class="sdowe">مانده‌ی حساب بیمار برای امروز: <b class="td2n">${formatNumber(x.owe)} تومان</b>${x.oweW ? ` <span class="owew">(بابت ${esc(x.oweW)})</span>` : ''}</span>`
+    : x.cred > 0 ? `حساب جراحی تسویه است<span class="sdowe">بیمار بستانکار است: <b class="td2n">${formatNumber(x.cred)} تومان</b></span>` : L || x.settle === 'pending' ? 'امروز بدهی ندارد' : 'حساب جراحی تسویه است';
+  return `<div class="sdr sdacc${owes ? ' m50owe' : ' ok'}"><span class="ck">${owes ? '' : '✓'}</span><div class="tx"><button class="sdaccb" type="button" data-sdacc="${esc(x.id)}" data-sdn="${esc(x.name)}" aria-haspopup="dialog"><span>${tx}</span>${L ? `<span class="owel">${L}</span>` : ''}<small>دیدن و اصلاح دریافتی‌ها: نقد، کارت و چک</small></button></div>${own ? `<button class="btn sm${owes ? ' main' : ' ghost'}" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button>` : ''}</div>` }
 
 /* ---- badges on reception cards (owner 2026-12-17: also on the cartables of the consultant and the manager; the server sends rcmBal to
    those roles too — never to the surgery / doctor logins) ---- */
@@ -31,8 +33,5 @@ function showBalanceBadges() { if (!BALANCE_BADGE_ROLES[currentRole]) return; co
 let balanceBadgeObserver = null;
 const on_receptionMoneyRequests = () => { if (balanceBadgeObserver || typeof MutationObserver === 'undefined') return; const v = currentRole === 'staff' ? $('viewRecep') : document.querySelector('main') || document.body; if (!v) return; balanceBadgeObserver = new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('rcmb'))))) scheduleBalanceBadges() }); balanceBadgeObserver.observe(v, { childList: true, subtree: true }) };
 
-/* ---- 9 + 2. discharge card: no settlement row, discharge not held by an open difference (it is in the balance) ---- */
-function tidyDischargeCards() { document.querySelectorAll('#sdList .item.sdone').forEach(c => { const id = c.dataset.sd, x = (queueItems || []).find(v => v.id === id); if (!x) return;
-    const sb = c.querySelector('.sdc [data-settle]'), row = sb && sb.closest('.sdr'); if (row) row.remove();
-    const care = !!((dischargeDrafts[id] || {}).care); c.querySelectorAll('[data-sdgo],[data-sdall]').forEach(b => { b.disabled = !(care && x.fno) }) });
-  const L = $('setlList'), sec = L && L.closest('.rsec'); if (sec) sec.classList.add('rcmoff') }
+/* ---- 9 + 2. discharge is not held by an open difference (it is in the balance): reception has no separate list for it ---- */
+function hideDifferenceList() { const L = $('setlList'), sec = L && L.closest('.rsec'); if (sec) sec.classList.add('rcmoff') }

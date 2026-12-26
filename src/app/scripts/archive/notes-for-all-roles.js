@@ -34,7 +34,7 @@ function refreshNoteCountAfterNoteSave(action, payload, opt, next) { const r = n
   try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete patientNotesState.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r }
 
 /* the storekeeper */
-function openPatientNotesSearch() { openHtmlSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
+function openPatientNotesSearch() { openHtmlSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">بیمار<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="شماره پرونده، نام، کد ملی یا موبایل کامل"></label><div class="nt3res" id="nt3Res"></div>
   <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
 __onReady(()=>{{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEnglishDigits(e.target.value).trim(), my = ++seq;
   t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
