@@ -23,9 +23,9 @@ function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), P 
   return `<div class="kv srcowe">${patientBalanceSummaryHtml(j)}</div>${buildSurgeryPartAccountHtml(j, r)}
     <h4 class="srch">دریافتی‌ها (${formatNumber(P.length)})</h4>${P.length ? P.map(p => buildReceiptRowHtml(p, td)).join('') : '<div class="empty">هنوز پرداختی ثبت نشده.</div>'}
     ${buildReceiptTotalsHtml(j, P)}${buildPaymentCorrectionsHtml(j, r)}` }
-/* the cost of the surgery part: before the cash discount, the discount, what is forgiven or given back, what is left to pay */
+/* the cost of the surgery part: before the cash discount, the discount, what is forgiven of this part or given back, what is left to pay */
 function buildSurgeryPartAccountHtml(j, r) { const b = j.bal || {}, sg = j.surg || {}, A = (b.part || {}).acc; if (!A) return '';
-  const D = fileCashDiscountParts(j, r), free = Math.max(0, (Number(b.waived) || 0) - (Number((sg.m52d || {}).amt) || 0)), back = Number(b.hlBack) || 0, other = D ? A.cost - (D.net - free - back) : 0, why = String(sg.waiveNote || '').trim();
+  const D = fileCashDiscountParts(j, r), free = Number(A.free) || 0, back = Number(b.hlBack) || 0, other = D ? A.cost - (D.net - free - back) : 0, why = String(sg.waiveNote || '').trim();
   const L = []; if (D) L.push(buildAmountLineHtml(SURGERY_COST_LABEL + (D.done ? ` (${SURGERY_WORK_DONE_LABEL})` : ''), D.gross), buildAmountLineHtml(cashDiscountLabel(D.pct), -D.disc)); else if (free || back) L.push(buildAmountLineHtml(SURGERY_COST_LABEL, A.cost + free + back));
   if (free) L.push(buildAmountLineHtml('رایگان / بخشیده‌شده' + (why ? ` <small class="note">${esc(why)}</small>` : ''), -free)); if (back) L.push(buildAmountLineHtml('هیلینگ عودت‌شده', -back)); if (Math.abs(other) > 1) L.push(buildAmountLineHtml(OTHER_COST_CHANGES_LABEL, other));
   L.push(buildAmountLineHtml(L.length ? SURGERY_PAYABLE_LABEL : SURGERY_COST_LABEL, A.cost, 'sum'), buildAmountLineHtml('دریافت‌شده بابت جراحی' + (Number(b.wait) > 0 ? ' (با چک‌های در جریان)' : ''), A.got));
