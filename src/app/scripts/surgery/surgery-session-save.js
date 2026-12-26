@@ -44,10 +44,11 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
-/* what the session repeats from an earlier session of the same day, told in the review: it is charged once */
-function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const {teeth,works:W}=listSameDayRepeats(all).pop(),tmp=(all[all.length-1].s||{}).tmp||{},kindOnly=!toSelectionKeys(tmp.sel).some(k=>!/^0:/.test(k))&&!parseNumber((tmp.jc||{}).U)&&!parseNumber((tmp.jc||{}).L),
+/* what the session repeats from an earlier session of the same day, told in the review: it is charged once; and the bases placed before, recorded again beside a re-implanted one of their jaw */
+function sameDayRepeatsReviewHtml(all){const {teeth:T,placed,works:W}=listRepeatedWorks(all).pop(),teeth=T.filter(k=>!placed.includes(k)),tmp=(all[all.length-1].s||{}).tmp||{},kindOnly=!toSelectionKeys(tmp.sel).some(k=>!/^0:/.test(k))&&!parseNumber((tmp.jc||{}).U)&&!parseNumber((tmp.jc||{}).L),
   works=W.filter(([id,,k])=>id!=='tmp'||kindOnly||!/^0:/.test(k))/* the kind of a temporary crown is not a work beside its teeth or jaws */,L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t));
-  return L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:''}
+  return (L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:'')+
+    (placed.length?`<div class="banner" id="srPlaced" style="margin-top:6px"><span class="rvbad">قبلاً کاشته شده و کنار کاشت مجدد همین فک دوباره حساب نمی‌شود: ${esc('ایمپلنت '+toothTxt(placed))}</span></div>`:'')}
 
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);

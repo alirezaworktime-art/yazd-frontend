@@ -4,7 +4,7 @@
    bases really uncovered. An empty number = automatic. */
 const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
-/* prev: the sessions before it: an implant repeated from one of the same day has no second uncovery and no second healing (chargedSessions) */
+/* prev: the sessions before it: an implant repeated from one of the same day, or placed before beside a re-implanted base of its jaw, has no second uncovery and no second healing (chargedSessions) */
 function recordedSessionCounts(ss, prev) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, ua: auto, hs, ha } = automaticSessionCounts(ss, S, repeatedImplantTeeth(prev, ss)), byCount = !!Number(ss.hlr), paid = chargedSessions((prev || []).concat([ss])).pop(), T = restorePlanSections(paid.s || {}), heal = byCount ? parseNumber(paid.hl) : 0;
   const unc = planImplantCount(T) - uncoveryFreeBases(paid, T); return units || unc || heal ? { units, auto, hs, ha, unc, byCount, heal, deposit: !byCount && ss.hl != null } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
