@@ -91,15 +91,16 @@ async function waitForPlanInSendQueue(id,ms=60000){const end=Date.now()+ms;await
   while(pendingSendJobs.some(o=>o.id===id&&(o.kind==='confirm'||o.kind==='dep'))){if(Date.now()>end)return false;await new Promise(z=>setTimeout(z,300))}return true}
 async function referAfterConfirm(id,name){if(await waitForPlanInSendQueue(id))return referToSurgeon(id,name);toast(`طرح ${name} هنوز به سرور نرسیده؛ بعد از رسیدن، از بایگانی «ارسال به جراحی» را بزنید.`,1)}
 /* «ثبت نتیجه و ارجاع به جراح»: the outcome is recorded as by the plain button, then the consent; a deposit of a plan never agreed to is recorded by the consent
-   sheet, once, after the plan is confirmed; a changed deposit of an agreed plan is corrected first, as at its ordinary confirm, and a refusal stops here with the form open */
+   sheet, once, after the plan is confirmed; a changed deposit of an agreed plan is corrected first, as at its ordinary confirm, and a refusal stops here with the form open.
+   A closed cash day stops only when there is a deposit left to record */
 async function saveOutcomeAndRefer(t){const F=planForm,name=((F.h||{}).name||'').trim(),m=$('unMsg'),stop=x=>{m.className='msg err';m.textContent=x},dep=parseNumber((F.pay||{}).rcv)>0;
   if(planEmpty(F)){stop('هیچ درمانی در طرح انتخاب نشده است؛ ارجاع به جراح ممکن نیست.');return}
   const miss=dep?findDepositMethodGap(F.pay):'';if(miss){stop(miss);return}
   if(showOutcomeGap())return;
-  t.disabled=true;try{if(dep&&await isCashDayClosedForDeposit()){stop(buildClosedCashDayText(F.pay));return}
-    const now=parseNumber((F.pay||{}).rcv),agreed=F.status==='confirmed'||F.status==='modified';let depositTaken=false;
+  t.disabled=true;try{const now=parseNumber((F.pay||{}).rcv),agreed=F.status==='confirmed'||F.status==='modified';let depositTaken=false;
     if(String((F.pay||{}).rcv||'').trim()!==''){if(pendingSendJobs.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){stop('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره بزنید.');return}
       const g=await api('get',{id:F.id},{timeout:10000}),prev=parseNumber(((g&&g.data&&g.data.pay)||{}).rcv);depositTaken=dep&&prev!==now;
+      if(dep&&!agreed&&!isDepositRecorded(F.id,(g&&g.pays)||[])&&await isCashDayClosedForDeposit()){stop(buildClosedCashDayText(F.pay));return}
       if(agreed&&prev!==now){try{await correctChangedDeposit(prev)}catch(e){stop('بیعانه اصلاح نشد: '+(e&&e.message||e));return}}}
     if(planForm!==F)return;/* the form was left meanwhile */
     const id=await sendUndecided($('unGo'));t.disabled=false;/* the sheet is for the next patient while this referral goes on */if(!id)return;
