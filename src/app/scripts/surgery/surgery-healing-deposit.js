@@ -7,7 +7,7 @@
    «کاستومایز هیلینگ»); the healing deposit is those bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
    healings are a deposit too). ses.hl = their number, ses.hlk = their teeth. */
 const isImplantOnlySurgery = () => !!(surgeryDay && surgeryDay.rec && ((surgeryDay.rec.h && surgeryDay.rec.h.iOnly) || (surgeryDay.rec.s && surgeryDay.rec.s._io)));
-function healingDepositBases() { if (!surgeryDay) return []; const io = isImplantOnlySurgery(); return listSessionFixtures().filter(o => io || o.id === 'ovd').map(o => o.k) }
+function healingDepositBases() { if (!surgeryDay) return []; const io = isImplantOnlySurgery(); return listSessionFixtures().filter(o => (io || o.id === 'ovd') && !(failedBasesTakeNoUncovery() && isFailedBase(surgeryDay.imp[o.k]))).map(o => o.k) }
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing: the session records none */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
@@ -17,10 +17,17 @@ const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMa
 const healingByCountToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && planHealingByCount(surgeryDay.rec.s));
 /* a correction of a session recorded before the clinic-income shape keeps its uncovery (the surgeon's share follows it) */
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
-/* a new session, or the correction of one recorded so, takes no uncovery for a base that failed in it (coverFreeBases) */
+/* a new session, or the correction of one recorded so, takes no uncovery and no healing for a base that failed in it (coverFreeBases, automaticSessionCounts) */
 const failedBasesTakeNoUncovery = () => { const e = surgeryDay && getCorrectedSession(); return !e || !!Number(e.old.ucf) };
-function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
-  return { units, heal, unc, ha: units, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : units, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
+/* the automatic numbers of a session (ses: its imp, ucv and ucf; S: its sections): units = all its implant units, ua = its uncoveries (the cover bases), ha = its healings: every
+   implant placed, but none for a fixture that failed in the session and was taken out with none placed again (with ucf, as for the uncovery). A tooth recorded in an earlier session of
+   the day too (again) is one work: no second healing; the uncovery of its base comes off where the sessions are charged (withoutSameDayRepeats, the server's sessionUncoveryUnits) */
+function automaticSessionCounts(ses, S, again = []) { const units = planImplantCount(S), failed = !S || !Number(ses.ucf) ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isFailedBase((ses.imp || {})[k])));
+  return { units, ua: units - coverFreeBases(ses, S), ha: Math.max(0, units - failed.length - again.length) } }
+/* the implants on the sheet that an earlier session of the same day has already */
+function repeatedTeethOnSheet() { if (!surgeryDay || surgeryDay.arc) return []; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatedImplantTeeth(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, s: {}, ...sessionDiscountMark() }) }
+function surgeryDayCounts() { const { units, ua, ha } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatedTeethOnSheet()), heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
+  return { units, heal, unc, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
 /* owner, 2026-12-17: the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
@@ -36,7 +43,7 @@ function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sg
 /* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور» (${formatNumber(C.ua)})`;
-const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
+const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه${C.ha < C.units ? ' بدون فیکسچر برداشته‌شده یا تکراری' : ''} (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
 /* why the healing box of a session has no number (a plan charged by count has one): one short line */
 const healingNoCountReason = S => planHealingMark(S) === '0' ? 'در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.'

@@ -3591,6 +3591,10 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
+/* the two parts of one brand column of a plan (T: its calcPlanTotals). A general discount in toman is split by the parts of the plan's brand, so while the brand
+   is not chosen each column that is shown (the plan sheet, the consultant's tiles, reception's brand sheet) is counted with its own brand: the amounts the
+   plan is recorded with once that brand is chosen. With a chosen brand, or without that discount, the columns of T as they are */
+function brandColumnParts(r,k,T){T=T||calcPlanTotals(r);if(!T.gd||(r&&r.brand&&r.brand!=='ref'))return {S:T.surg[k]||0,P:T.pros||0};const Tk=calcPlanTotals(Object.assign({},r,{brand:k}));return {S:Tk.surg[k]||0,P:Tk.pros||0}}
 /* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms
    (pay.exact, set by markPlanExactAmounts while the plan was never agreed), and without it the cash discount and the down payment stay rounded to the
    million and the cash of option 3 to 100,000 (unit). The server follows the same mark (finance/plan-amount-rounding.js). Monthly cheques stay
@@ -3860,7 +3864,7 @@ function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getAc
     /* «ارجاع به مشاور» is always offered in the plan (no brand to choose → the consultant sets the cost and payment); the consultant's own
        totals keep their tiles (the card is «ارجاع به پذیرش» there, only when a brand is to be chosen) */
     const refCard=`<button type="button" class="tot ref" data-brand="ref" aria-pressed="${REF}"><small>${NB?'انتخاب برند':'هزینه و پرداخت'}</small><b>ارجاع به مشاور</b><small>${NB?'مشاور برند را انتخاب می‌کند':'مشاور هزینه و شرایط پرداخت را تعیین می‌کند'}</small></button>`;
-    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${hasAllOnX(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${formatNumber(mn+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`+(currentRole!=='consultant'?refCard:''):BR.map(x=>`<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${formatNumber(T.surg[x.k]+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,T.surg[x.k],T.pros))}</small></button>`).join('')+refCard;
+    document.getElementById('brandTotals').innerHTML=!NB?`<div class="tot ref" style="cursor:default"><small>${hasAllOnX(pv)?'جمع کل · ایتالیایی':'جمع کل'}</small><b>${formatNumber(mn+T.pros)}</b><small>نقد: ${formatNumber(cashFor(pv,mn,T.pros))} · برای این طرح انتخاب برند لازم نیست</small></div>`+(currentRole!=='consultant'?refCard:''):BR.map(x=>{const c=brandColumnParts(pv,x.k,T);return `<button type="button" class="tot" data-brand="${x.k}" aria-pressed="${x.k===b}"><small>${x.n}</small><b>${formatNumber(c.S+c.P)}</b><small>نقد: ${formatNumber(cashFor(pv,c.S,c.P))}</small></button>`}).join('')+refCard;
     const bn2=NB?' · '+bn:'';
     document.getElementById('t_surg').textContent=(REF?rng(mn,mx):formatNumber(T.surg[b]))+bn2;
     document.getElementById('t_pros').textContent=formatNumber(T.pros);
@@ -4091,19 +4095,21 @@ function wrappedTextBlock(title,ws,o){const th=title?40:8;
   return {h:th+ws.length*30+10,draw(cx,top){let y=top;if(title){drawPdfText(cx,title,PDF_COLUMNS.R,top+20,{s:21,w:800});y+=40}ws.forEach((l,i)=>drawPdfText(cx,l,PDF_COLUMNS.R-(o.indent||0),y+15+i*30,{s:19,c:o.c||PDF_INK_COLOR}))},
     cut(room){const n=Math.floor((room-th-10)/30);if(n<2||n>ws.length-2)return null;return [wrappedTextBlock(title,ws.slice(0,n),o),wrappedTextBlock('',ws.slice(n),o)]}}}
 /* one table with a row per brand: only when the two tables by part cannot be made */
-function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>({b,s:T0.surg[b.k],p:T0.pros,t:T0.surg[b.k]+T0.pros,c:cashFor(r,T0.surg[b.k],T0.pros)})):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
+function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBrand(r),rows=needBrand(r)?brandsFor(r).map(b=>{const x=brandColumnParts(r,b.k,T0);return {b,s:x.S,p:x.P,t:x.S+x.P,c:cashFor(r,x.S,x.P)}}):[{b:{k:r.brand,n:'جمع کل درمان'},s:T0.surg[eb],p:T0.pros,t:T0.surg[eb]+T0.pros,c:cashFor(r,T0.surg[eb],T0.pros)}];if(!needBrand(r)&&!title)title='جمع کل درمان';const rh=44,h=44+rh*(rows.length+1)+10;
   return {h,draw(cx,top){drawPdfText(cx,title||'جمع کل درمان به تفکیک برند ایمپلنت',PDF_COLUMNS.R,top+20,{s:23,w:800});const y0=top+44,cols=[PDF_COLUMNS.R,PDF_COLUMNS.R-250,PDF_COLUMNS.R-470,PDF_COLUMNS.R-690,PDF_COLUMNS.R-900,PDF_COLUMNS.L];
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,'#e6e6e6');['برند ایمپلنت','پارت جراحی','پارت پروتز','جمع کل','پیش‌پرداخت نقد'].forEach((t,i)=>drawPdfText(cx,t,cols[i]-14,y0+rh/2,{s:18,w:800}));
     rows.forEach((x,i)=>{const y=y0+rh*(i+1),on=x.b.k===r.brand;if(on)drawPdfBox(cx,PDF_COLUMNS.L,y,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,PDF_FAINT_COLOR);
       drawPdfText(cx,x.b.n+(on?'  (انتخاب بیمار)':''),cols[0]-14,y+rh/2,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>drawPdfText(cx,formatNumber(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh*(rows.length+1),null,PDF_RULE_COLOR,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
-/* surgery part per brand, prosthesis part once (the same for every brand) */
+/* surgery part per brand, prosthesis part once (the same for every brand); a row per brand there too when the parts differ by brand (brandColumnParts) */
 function partTotalsTables(r,title){const T0=calcPlanTotals(r),p=r.pay||{},nb=needBrand(r),eb=getEffectiveBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?parseNumber(p.n1):1,n3=parseNumber(p.n3)||1;
   const brands=nb?brandsFor(r):[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];/* only the brands offered for this plan (All on X: Italian, + Korean when allowed) */
-  const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),formatNumber(S),formatNumber(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,getSurgeryCashFractionOrAmount(r),n1,p.opt)]}});
+  const parts=brands.map(b=>Object.assign({b},nb?brandColumnParts(r,b.k,T0):{S:T0.surg[b.k]||0,P})),byBrand=parts.some(x=>x.P!==parts[0].P);
+  const rows=parts.map(({b,S,P})=>({k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),formatNumber(S),formatNumber(pdfCashAmount(r,S,P,'s')),pdfChequeCellText(r,S,getSurgeryCashFractionOrAmount(r),n1,p.opt)]}));
   const t1=pdfTableBlock(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
   if(!P)return t1;const S0=T0.surg[eb]||0;
-  const t2=pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[formatNumber(P),formatNumber(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,getProsthesisCashFractionOrAmount(r),n3,'',1)]}],[300,300],null);
+  const t2=byBrand?pdfTableBlock('ب) پروتز — به تفکیک برند ایمپلنت',['برند ایمپلنت','جمع پارت پروتز','پرداخت نقدی','چک‌ها'],parts.map(x=>({k:x.b.k,cells:[x.b.n,formatNumber(x.P),formatNumber(pdfCashAmount(r,x.S,x.P,'p')),pdfChequeCellText(r,x.P,getProsthesisCashFractionOrAmount(r),n3,'',1)]})),[200,240,240],null)
+    :pdfTableBlock('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[formatNumber(P),formatNumber(pdfCashAmount(r,S0,P,'p')),pdfChequeCellText(r,P,getProsthesisCashFractionOrAmount(r),n3,'',1)]}],[300,300],null);
   return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}
 function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } catch (e) { b = brandTotalsTable(r, title) }
   try { if (b && calcPlanTotals(r).pros > 0) { const h0 = b.h, d0 = b.draw; return { h: h0 + 34, draw(cx, top) { d0.call(this, cx, top); drawPdfText(cx, 'قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.', PDF_COLUMNS.R, top + h0 + 14, { s: 18, w: 700 }) } } } } catch (e) { } return b }
@@ -4115,7 +4121,8 @@ function otherBrandsCashLine(r){const t=`برای سایر برندها هم پ�
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
   const T=calcPlanTotals(r);if(T.sgd)L.push(`گاید جراحی: ${SURGICAL_GUIDE_JAW_LABELS[T.sgd.j]} — ${formatNumber(T.sgd.n)} × ${formatNumber(T.sgd.a)} = ${formatNumber(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
-  if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
+  /* its split between the two parts is printed only when it is one split: with the brand not chosen each brand has its own (the tables above) */
+  if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP&&!(needBrand(r)&&brandsFor(r).some(b=>brandColumnParts(r,b.k,T).P!==T.pros))?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
 function signBlock(sig,fp){if(fp&&fp.img)return buildSignatureFingerprintBlock(sig,fp);return {h:150,draw(cx,top){const w=(PDF_COLUMNS.R-PDF_COLUMNS.L-30)/2;[['امضای بیمار',PDF_COLUMNS.R],['مهر و امضای کلینیک',PDF_COLUMNS.R-w-30]].forEach(([t,xr],i)=>{drawPdfBox(cx,xr-w,top+20,w,110,null,'#999',1.2);drawPdfText(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
 function consentSign(r,sig,meta,fp){const o=buildConsentSignatureBlock(r,sig,meta);return addGuardianSignLine(r,fp&&fp.img?addFingerprintToConsentSign(o,fp):o)}
@@ -4854,7 +4861,7 @@ async function sendToDoctor(pid,name,phone){try{if(currentRole==='staff'&&!edite
       RECEPTION_FIELDS.forEach(k=>{if(!['asst','date','note'].includes(k)&&h[k]!=null)$('rc_'+k).value=h[k]});if(!$('rc_name').value)$('rc_name').value=name||'';
       receptionMedicalHistory=normalizeMedicalHistory(d.med);renderMed('rc');
       if(isTreatmentFinished(j)&&(j.status==='confirmed'||j.status==='modified')){previousFileId=pid;reopenedPatientId=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(q==='surgery'||q==='surgdone'||q==='surgpart')note='طرح قبلی این بیمار در مرحله‌ی جراحی است؛ یک طرح درمان تازه ساخته می‌شود.';
-      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
+      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q,surg:j.surg};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
     catch(e){toast(e.message||'خطا');return}}
   else{$('rc_name').value=name||'';$('rc_phone').value=phone||''}
   try{$('pfSheet').hidden=true}catch(e){}
@@ -5175,7 +5182,33 @@ function sessionAoxPrice(){const e=getCorrectedSession();if(e&&hasClassicAox(res
 /* All on X «لانگ»: its two prices (ip.lt, ip.lq) are typed for the whole treatment, so the first session that has it carries them and a later one (the
    other jaw) adds nothing. S: the session's sections priced from the plan; seen: an earlier session had it. Returns seen for the next session. */
 function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))return seen;if(seen)s.ip=Object.assign({},s.ip,{lt:'',lq:''});return true}
-function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
+/* the count below follows the rule the file's sessions were recorded with. A session recorded since the general discount is counted by plan part
+   carries a stored mark (ses.gdp = 1, kept by the server); a file with an earlier session (the paper course of a paper file, ses.arc, apart) keeps the
+   earlier count for all its sessions, so its recorded cost stays the recorded cost when it is counted again (a settlement, a correction, a count typed
+   later, a further session). Recorded amounts are never counted again by a newer rule */
+const sessionsCountDiscountByPart=L=>(L||[]).every(ss=>!ss||ss.arc||Number(ss.gdp)===1);
+/* the mark of the session on the sheet (surgSave): a new session of a file on that count; a correction keeps the mark of the session it replaces */
+function sessionDiscountMark(){const e=getCorrectedSession();return (e?Number(e.old.gdp)===1:sessionsCountDiscountByPart(surgeryDay.prev))?{gdp:1}:{}}
+/* one tooth, one row (owner, 2026-12-14): the same work on the same tooth (or sinus side, quadrant, area) in two sessions of one day is one work. The patient's cost
+   counts it once, in the first of them, as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
+   fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts and GBR totals without teeth */
+const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi'];
+/* the repeats of each session: teeth = its implants, works = [section, sel / isel, tooth or area] */
+function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).map(ss=>{const r={teeth:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
+  const day=tehranDay(ss.at),again=(id,k)=>{const q=day+'|'+id+'|'+k,a=had.has(q);had.add(q);return a};
+  Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(m&&m.rs!=='redo'&&m.rs!=='fail'&&again('imp',k))r.teeth.push(k)});
+  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>toSelectionKeys(x[f]).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
+/* the repeated implant teeth of ses, recorded after the sessions prev; none for a file on the earlier count */
+const repeatedImplantTeeth=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop().teeth:[]};
+/* the sessions as they are charged: a repeated implant goes out with its crown and the uncovery of its cover base; an All on X or overdenture base comes off the number of its
+   jaw, its uncovery stays as on the invoice. The healings are a number of their own (ses.hl) */
+function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,works}=R[i];if(!teeth.length&&!works.length)return ss;
+  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp},bases=()=>planImplantCount(S)-coverFreeBases(ss,S);works.forEach(([id,f,k])=>{S[id][f][k]=false});
+  if(teeth.length){const typed=ss.ucn!=null&&ss.ucn!=='',b0=bases();teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]=false});out.ucn=Math.max(0,(typed?parseNumber(ss.ucn):b0)-(b0-bases()));
+    ['aox','ovd'].forEach(id=>{const s=S[id].sel;teeth.filter(k=>s[k]).forEach(k=>{s[k]=false;const c=Object.keys(s).find(z=>s[z]&&!isTooth(z)&&z.split(':')[0]===(k[0]==='U'?'0':'1'));if(!c)return;s[c]=false;const n=parseNumber(c.split(':')[1])-1;if(n>0)s[c.split(':')[0]+':'+n]=true})});
+    teeth.forEach(k=>delete imp[k])}
+  out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
+function surgActual(rec,sessions){let t,pr=0,lg=false;const recorded=sessions,byPart=sessionsCountDiscountByPart(sessions);if(byPart)sessions=withoutSameDayRepeats(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
@@ -5184,12 +5217,13 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=tr
     tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-uncoveryFreeBases(ss,S)*parseNumber((rec.pay||{}).unc)});
   t0=tot}finally{implantOnlyCalcActive = false}
   try { t = Math.max(0, t0 - calcReimplantReduction(rec, sessions)) } catch (e) { t = t0 }}finally{guideDiscountSwitch.off=false}
+  if(byPart)crownsOff();/* taken off before the discount's share below, which is of the crowns charged; a file on the earlier count: after it */
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
+  if(!byPart)crownsOff();
   try{(sessions||[]).forEach(ss=>{t+=calcSessionOtherServices(ss)})}catch(e){}
-  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,recorded);hd=surgeryHealingCharged(rec,recorded)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
   /* plan-marked زایگوما / نازال / تریگوئید teeth are priced in surgeryToothImplantPrice above */
-  try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */
-  surgActual.pr=pr;surgActual.hl=hd;return t}
+  surgActual.pr=pr;surgActual.hl=hd;surgActual.byPart=byPart;return t}
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
 function surgeryProsthesisShare(rec,pr){try{pr=Number(pr)||0;if(!(pr>0))return 0;const T=calcPlanTotals(rec);let d=0;if(T.gd){const P0=T.pros+T.gd.dP;d=pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0)}return Math.max(0,Math.round(pr-d))}catch(e){return 0}}
@@ -5198,7 +5232,10 @@ function sessionsProsthesisShare(rec,sessions){surgActual(rec,sessions);return s
 /* the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
 /* owner, 2026-12-21: nor does the healing deposit of the sessions (.hl of the actual cost, as charged: a re-implanted tooth's at half): paid in full, given back in full */
 /* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps its amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
-function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
+/* the prosthesis inside a0 is already less its share of the general discount (surgeryProsthesisShare), so that is what comes off: the base is the surgery
+   work after its own share of the general discount, as in the plan (planCashDisc), and work done exactly as planned costs the plan total. A file on the
+   earlier count (surgActual.byPart of the sessions just counted) keeps its base: the prosthesis before that share */
+function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=surgActual.byPart?surgeryProsthesisShare(rec,surgActual.pr):Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
 /* surgery-day draft (owner 2026-12-09: nothing typed is ever lost): every change of the open session is kept in this browser until the session is saved —
    on leaving the sheet, switching patient, hiding / closing / reloading the page, and every 3 seconds; restored whenever the patient is opened again (any day),
    unless a session was recorded for the patient in between. The side drafts of the same session («سایر خدمات» getOtherServicesDraftKey, suture, extras) live and die with it. */
@@ -5209,9 +5246,9 @@ const getSurgeryStorageKey=(p,id)=>p+id+(id&&id===correctedSessionPatientId?':fi
 const getSurgeryDraftKey=id=>getSurgeryStorageKey('implantSurgDraft:',id);
 const listSurgeryDraftKeys=id=>['implantSurgDraft:','implantSurgOth:','implantSurgSut:','implantSurgOthX:'].map(p=>getSurgeryStorageKey(p,id));
 function deleteSurgeryDraft(id,keys){if(!id)return;(keys||listSurgeryDraftKeys(id)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
-/* the recorded session n (ses) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
-function prepareSurgeryCorrectionDraft(id,n,ses){const today=toJalaliDate(new Date()).slash,units=planImplantCount(restorePlanSections(ses.s||{}));if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
-  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */,hlt:!units||(Number(ses.hlr)&&parseNumber(ses.hl)===units)?null/* automatic, also for a session recorded without implants */:parseNumber(ses.hl),uct:ses.ucn==null||ses.ucn===''?null:parseNumber(ses.ucn)}))}catch(e){clearSurgeryCorrection();return false}
+/* the recorded session n (ses, after the sessions prev) is put on this device as the content of its correction sheet, openSurg({fix:1}) reads it; false = no room */
+function prepareSurgeryCorrectionDraft(id,n,ses,prev){const today=toJalaliDate(new Date()).slash,A=automaticSessionCounts(ses,restorePlanSections(ses.s||{}),repeatedImplantTeeth(prev,ses)),un=ses.ucn==null||ses.ucn===''?A.ua:parseNumber(ses.ucn);if(correctedSessionPatientId)showView('queue');/* another correction is open: it ends */else try{saveSurgeryDraft()}catch(e){}correctedSessionPatientId=id;
+  try{localStorage.setItem(getSurgeryDraftKey(id),JSON.stringify({d:today,n:n-1,s:ses.s||{},imp:ses.imp||{},asst:ses.asst||'',sa:ses.sa||{},sa2:ses.sa2||{},st:ses.st||{},unc:Number(ses.unc)||3,um:!!Number(ses.unc),uncT:true,uc:!!Number(ses.unc),off:['numb','week','suture'].filter(k=>!(ses.fu||[]).includes(k)),by:ses.by||'',ucv:Number(ses.ucv)?1:0/* the edit keeps the session's uncovery rule */,hlt:!A.units||(Number(ses.hlr)&&parseNumber(ses.hl)===A.ha)?null/* automatic, also for a session recorded without implants */:parseNumber(ses.hl),uct:un===A.ua?null:un/* the numbers it is charged with stay */}))}catch(e){clearSurgeryCorrection();return false}
   try{const [,oth,sut]=listSurgeryDraftKeys(id),put=(k,on,v)=>on?localStorage.setItem(k,JSON.stringify(Object.assign({d:today},v))):localStorage.removeItem(k);
     put(oth,Array.isArray(ses.oth)&&ses.oth.length,{oth:ses.oth});put(sut,ses.sut,{sut:ses.sut})}catch(e){}
   keepSessionExtras(id,ses);return true}
@@ -5463,7 +5500,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=PLAN_SECTIONS.filter(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SURGEON_ONLY_SECTIONS.includes(x.id))return;if(surgeryDay.sa[x.id]&&surgeryDay.sa[x.id]!==surgeryDay.asst&&(surgeryDay.arc||!listSectionUnits(surgeryDay.s[x.id]).length))sa[x.id]=surgeryDay.sa[x.id];/* a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(surgeryDay.sa2[x.id])sa2[x.id]=surgeryDay.sa2[x.id]});
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
-  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff  */};
+  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff  */,...sessionDiscountMark()/* the count its amount is worked out with */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
   const left=fin?listPlanSectionLines(getRemainingPlanSections(surgeryDay.plan,all)):[];
   pendingSessionReview={ses,fin,all};
@@ -5471,12 +5508,16 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
     `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${formatNumber(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${esc(describeImplant(surgeryDay.imp[k]))}${plannedSpecialTag(k,id,surgeryDay.imp[k])}</li>`).join('')}</ul>`:'')+
-    closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+
+    closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+sameDayRepeatsReviewHtml(all)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>surgeryDay.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
     (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
+
+/* what the session repeats from an earlier session of the same day, told in the review: it is charged once */
+function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const {teeth,works}=listSameDayRepeats(all).pop(),L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t));
+  return L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:''}
 
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);
@@ -5487,11 +5528,11 @@ async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.i
   await sendSurgerySession(t);
   closeSheetOfUnsentSession(S,id,nm,keys)}
 async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
-  const am=surgerySaveAmounts(surgeryDay.rec,all),{actual,planned}=am;
+  const am=surgerySaveAmounts(surgeryDay.rec,all);
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:countedExact(S.rec)/* by which rule of the cash discount */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
+  try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:1/* the typed uncovery and healing counts are in the amount */,exact:countedExact(S.rec)/* by which rule of the cash discount */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev),v:surgeryDay.rec._v}/* the sessions and the plan this amount was worked out from: changed since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
-    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
+    const here=isSurgerySheetOnScreen(S),rec=S.rec,{actual,planned}=(r&&r.counted)||am/* counted again with the file as it is now */,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     if(here)showView('queue');else try{renderPatientTabsBar()}catch(e){}pollQueue(true);if(fin&&here){openDone(rec,sg,false);finishedSurgery.pid=S.id}
     if(r&&r.warn)askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})/* a closed period, or an invoice made by hand: the server did not change the books */}
@@ -8653,9 +8694,9 @@ function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentShe
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
-/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more); null when the server did not say */
-function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
-  return k==='p'?Math.min(rest-s,left(c.P-ahead,X.p)):s}
+/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more; c.held: money was given back, what of each part is still here, cheques too); null when the server did not say */
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,k,ah)=>Math.max(0,c.held?cost-c.held[k]:cost+ah-X[k].paid-X[k].live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0),'s',ahead));
+  return k==='p'?Math.min(rest-s,left(c.P,'p',-ahead)):s}
 async function loadRegisteredPaymentsIntoSheet(){
   const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
   if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
@@ -8665,12 +8706,19 @@ async function loadRegisteredPaymentsIntoSheet(){
   try{syncCashDiscountButton()}catch(e){console.error('m50b',e)}
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
   chooseBothPartsWhenSurgeryUnpaid()}
+/* cash received for a part pays that part: first its cash, then its own cheques from the last one back; only what is more than the whole part counts for the
+   other part. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
+   Returns the sum taken off the cheques */
+function countReceivedByPart(X){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,over=k=>Math.max(0,X[k].paid-need[k]),got={s:X.s.paid,p:X.p.paid};
+  [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-X[b].paid));got[a]-=v;got[b]+=v});
+  const L=o.chq.map(c=>({...c}));let cut=0;[['s',o.cashS],['p',o.cashP]].forEach(([k,cash])=>{let ex=Math.max(0,got[k]-(cash||0));for(let i=L.length-1;i>=0&&ex>0;i--)if(L[i].part===k){const d=Math.min(ex,L[i].amount);L[i].amount-=d;ex-=d;cut+=d}});
+  paymentSheet.got=got;o.chq=L.filter(c=>c.amount>0);return cut}
 /* cash and cheques already in the file are taken off what the sheet asks for */
 async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id;if(!id)return;try{const j=await api('get',{id});if(!paymentSheet||paymentSheet.id!==id)return;
   /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
   if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
   const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
-  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
+  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else{const cut=countReceivedByPart(X);if(cut){paymentSheet.chq=paymentSheet._o.chq.slice();paymentSheet.exDep=cut;renderPaymentSheet()}}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
   n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
 /* finished surgery: downloads (assistant) and settlement (consultant) */
@@ -12988,7 +13036,7 @@ function updatePlanPaymentModeUI() {
   document.querySelectorAll('[data-pl9mt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9mt === p.mt)));
   const n = $('pl9RcvNote'); if (n) { let t = ''; try { const c = calcCashAndCheques(planForm), a = parseNumber(p.rcv); if (a && p.rk === 'dep') t = `مانده‌ی نقد (${formatNumber(Math.max(0, c.cash - a))} تومان)${c.chq.length ? ' و چک‌ها' : ''} را منشی روزی که نوبت جراحی می‌دهد در «تعیین تکلیف مالی» می‌گیرد.`; else if (a && p.rk === 'cash' && a < c.cash) t = `${formatNumber(c.cash - a)} تومان کمتر از نقد طرح است؛ مانده را منشی در «تعیین تکلیف مالی» می‌گیرد.` } catch (e) { } n.textContent = t; n.hidden = !t } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9pm],[data-pl9rk],[data-pl9mt]'); if (!t || !planForm || !planForm.pay) return; e.preventDefault(); const p = planForm.pay;
-  if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) { i.value = v; markInvalidAmountInput(i, false) } }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
+  if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) { i.value = v; markInvalidAmountInput(i, false) } }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); if (String(p.opt) === '3') p.opt = '2'; /* all in cash is not «۷۰٪ نقد، بقیه روز قالب‌گیری» (as buildFullCashPayment at reception) */ setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
   else if (t.dataset.pl9rk) p.rk = p.rk === t.dataset.pl9rk ? '' : t.dataset.pl9rk; else p.mt = p.mt === t.dataset.pl9mt ? '' : t.dataset.pl9mt;
   markPlanChanged(); recalcPlanForm() }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'pl9_rcv' || !planForm || !planForm.pay) return; const v = toEnglishDigits(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; planForm.pay.rcv = v; markPlanChanged(); try { updatePlanPaymentModeUI() } catch (x) { } }, true);});
@@ -13054,11 +13102,11 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* for an All on X plan the Iranian / Swiss chips are off, with its own title */
 function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calcPlanTotals(pv), id = snap.id;
   const s = createSheet('pl10BrSh', `<h3>برند ایمپلنت بیمار · ${esc((snap.h || {}).name || '')}</h3><p class="note">مشاور «بیمار بعداً انتخاب می‌کند» زده است. برندی را که بیمار می‌گوید بزنید؛ مبلغ و نقد و چک‌ها با همان شرایط مشاور حساب می‌شود.</p>
-    <div class="brand-totals pl10brs">${brandsFor(getPlanView(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${formatNumber(planTotal(r2))}</b><small>نقد: ${formatNumber(cashFor(getPlanView(r2, 1), T.surg[b.k], T.pros))}</small></button>` }).join('')}</div>
+    <div class="brand-totals pl10brs">${brandsFor(getPlanView(snap, 1)).map(b => { const r2 = Object.assign({}, snap, { brand: b.k }), c = brandColumnParts(pv, b.k, T); return `<button type="button" class="tot" data-pl10br="${b.k}"><small>${b.n}</small><b>${formatNumber(planTotal(r2))}</b><small>نقد: ${formatNumber(cashFor(getPlanView(r2, 1), c.S, c.P))}</small></button>` }).join('')}</div>
     <div class="msg" id="pl10BrMsg"></div><div class="btns"><button class="btn ghost" type="button" id="pl10BrX">بعداً</button></div>`); s.hidden = false;
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'pl10BrX') { s.hidden = true; return } const k = b.dataset.pl10br; if (!k) return; const m = $('pl10BrMsg'), r2 = Object.assign({}, snap, { brand: k }), T2 = calcPlanTotals(getPlanView(r2, 1));
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 } }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
+    try { await api('pl10Brand', { id, brand: k, total: planTotal(r2), parts: { S: T2.surg[k] || 0, P: T2.pros || 0 }, gd: generalDiscountAmounts(T2) }); s.hidden = true; toast('برند ثبت شد.'); const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } }
   try { const S = getPlanView(snap, 1).s; if (isAllOnXSelected(S)) { const sh = $('pl10BrSh'); if (sh) BRANDS_OFF_FOR_ALL_ON_X.forEach(k => sh.querySelectorAll(`[data-pl10br="${k}"]`).forEach(b => { b.disabled = true; b.classList.add('m11off'); b.title = 'برای All on X فقط برند ایتالیایی' })) } } catch (e) { }
   try { setAllOnXBrandTitles($('pl10BrSh')) } catch (e) { } }
@@ -13093,7 +13141,7 @@ function updatePlanPaymentOptionsUI() { if ($('pl9Pm') && planForm && planForm.p
   try{const p=planForm&&planForm.pay;if(p&&String(p.opt)==='3'){const ci=$('p_c3'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='درصد نقد قبل از جراحی (از پارت جراحی)';
   const n=$('pl10C3N');if(n&&!n.hidden){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),b=getEffectiveBrand(planForm),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(planForm,S);n.textContent=`${formatNumber(getPartialCashPercent(planForm))}٪ پارت جراحی (${formatNumber(S)}) = ${formatNumber(C)} نقد قبل از جراحی · `+buildNoChequeBalanceText(S,P,C)}}}catch(e){} }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !planForm || !planForm.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) planForm.pay.pos = pickCardReader(t, 'pl10pos'); else planForm.pay.acct = pickChoiceChip(t, 'pl10acct'); markPlanChanged() }, true);
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !planForm || !planForm.pay) return; if (t.dataset.opt === '3') { planForm.pay.n1 = ''; planForm.pay.n3 = ''; planForm.pay.cash = '' } else if (String(planForm.pay.opt) === '3') planForm.pay.cash = '' }, true);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !planForm || !planForm.pay) return; if (t.dataset.opt === '3') { planForm.pay.n1 = ''; planForm.pay.n3 = ''; planForm.pay.cash = ''; /* this option has its own cash percent (c3) and hides the two percent boxes: a 100% typed there before would stay unseen and give the 5% of a plan paid all in cash */ ['cs', 'cp'].forEach(k => { planForm.pay[k] = ''; const i = $('p_' + k); if (i) i.value = '' }) } else if (String(planForm.pay.opt) === '3') planForm.pay.cash = '' }, true);
 /* the consultant's «نتیجه‌ی مشاوره»: the method of the deposit must be complete; the deposit is saved without the collection sheet */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-out="book"],[data-out="today"]'); if (!t || currentRole !== 'consultant' || !planForm || !planForm.pay) return; const p = planForm.pay; if (!(parseNumber(p.rcv) > 0)) return;
   const miss = !p.mt ? 'روش دریافت بیعانه را انتخاب کنید (اسکناس، کارتخوان یا کارت‌به‌کارت).' : p.mt === 'pos' && !p.pos ? 'کارتخوانی را که بیعانه با آن کشیده شد انتخاب کنید.' : p.mt === 'xfer' && !p.acct ? 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.' : '';
@@ -13155,7 +13203,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 /* «پارت جراحی / پارت پروتز / هر دو», and what each part has been paid */
 async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentSheet.id !== id) return;
   let j = fetchedPlansById[id]; if (!j) { j = await api('get', { id }); if (!paymentSheet || paymentSheet.id !== id) return } paymentSheet._j = j; /* the owed-now answer caps the surgery part's cash */
-  const X = paymentSheet.reg = registeredByPart(j); paymentSheet.paidS = X.s.paid; paymentSheet.paidP = X.p.paid; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
+  const X = paymentSheet.reg = registeredByPart(j); const got = paymentSheet.got || { s: X.s.paid, p: X.p.paid }; paymentSheet.paidS = got.s; paymentSheet.paidP = got.p; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
   selectPaymentPart(((j.surg || {}).sessions || []).length ? 'p' : 's') } catch (e) { } }
@@ -13170,7 +13218,7 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
   if (k === 's') { paymentSheet.cashS = o.cashS + bS; paymentSheet.cashP = 0; paymentSheet.cash = paymentSheet.cashS; paymentSheet.rcash = partCashLeft('s') }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = o.cashP + bP; paymentSheet.cash = paymentSheet.cashP; paymentSheet.rcash = partCashLeft('p') }
   else { const lS = partCashLeft('s'), lP = partCashLeft('p'), b = (paymentSheet._j || {}).bal; paymentSheet.cashS = lS; paymentSheet.cashP = lP; /* what is left of each part: «ثبت» books the surgery part's rest first, then the prosthesis part */
-    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Math.max(0, o.cash - pS - pP) }
+    paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Object.keys(cq).length ? Math.max(0, o.cash - pS - pP) : lS + lP }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
@@ -13555,6 +13603,9 @@ function refreshConsultantDiscountGuide(){const b=$('pk1Box');if(!b||!planForm)r
 function renderDiscountGuideTotalRows(){const el=$('t_all');if(!el||!planForm)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=formatNumber(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+formatNumber(T.gd.d)+' · '+DISCOUNT_SHARE_LABELS[T.gd.w]}catch(e){}}
+/* the general discount of a counted plan (T: calcPlanTotals) as the server stores it when reception gives the plan a new total without this form:
+   the brand or the plan chosen later, the treatment type changed */
+const generalDiscountAmounts=T=>T&&T.gd?{d:T.gd.d,dS:T.gd.dS,dP:T.gd.dP}:null;
 /* the discount and guide amounts are stored in the plan's payment terms */
 function storeDiscountGuideAmounts(){try{if(planForm&&planForm.pay){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});planForm.pay.gdAmt=T.gd?String(T.gd.d):'';planForm.pay.gdS=T.gd?String(T.gd.dS):'';planForm.pay.gdP=T.gd?String(T.gd.dP):'';planForm.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!planForm||!planForm.pay)return;e.preventDefault();const p=planForm.pay;
@@ -13905,7 +13956,7 @@ function alternativePlansPrintSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}]
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=calcPlanTotals(getPlanView(r2,1));const B=brandsFor(getPlanView(r2,1)),mn=Math.min(...B.map(b=>T.surg[b.k])),mx=Math.max(...B.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+formatNumber(planTotal(r2)):'جراحی '+(mn===mx?formatNumber(mn):formatNumber(mn)+' تا '+formatNumber(mx))+(T.pros?' · پروتز '+formatNumber(T.pros):''))}}catch(e){return {txt:''}}};
   const s=createSheet('q7PlSh',`<h3>طرح درمان بیمار · ${esc((snap.h||{}).name||'')}</h3><p class="note">مشاور «ارجاع به پذیرش» زده است. طرحی را که بیمار انتخاب کرده بزنید؛ بعد برند ایمپلنت پرسیده می‌شود.</p><div class="brand-totals q7pl">${all.map(p=>`<button type="button" class="tot" data-q7pick="${p.no}"><small>طرح</small><b>طرح ${formatNumber(p.no)}</b><small>${esc(sum(p).txt)}</small></button>`).join('')}</div>${snap.alt&&snap.alt.text?`<p class="note">توضیح پزشک: ${esc(snap.alt.text)}</p>`:''}<div class="msg" id="q7PlMsg"></div><div class="btns"><button class="btn ghost" type="button" id="q7PlX">بعداً</button></div>`);s.hidden=false;
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='q7PlX'){s.hidden=true;return}const n=Number(b.dataset.q7pick);if(!n)return;const m=$('q7PlMsg');b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
-    try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=calcPlanTotals(getPlanView(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0}}
+    try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=calcPlanTotals(getPlanView(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};body.gd=generalDiscountAmounts(T2)}
       if(n>=2){try{const q=previousPlanPayment(snap);if(q)Object.assign(body,{q7t:q},PLAN_TOTAL_MARK)}catch(e){}}
       await api('q7Plan',body);s.hidden=true;toast('طرح '+formatNumber(n)+' ثبت شد.');const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}
   /* under the plan buttons, the content of every plan */
@@ -15223,8 +15274,8 @@ let RUN_surgeryOfflineSessionQueue=false,justQueuedSession=null,dismissedStuckKe
 const getCurrentRole=()=>{try{return typeof currentRole!=='undefined'&&currentRole||''}catch(e){return ''}};
 const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
 
-/* a session is sent with the amount of the sessions its sheet was opened from. When one of them was corrected meanwhile (uncovery count, a correction in the
-   file) the server records nothing and says so (rc: this page can count again): the file is read again and the same session is sent, under the same operation id,
+/* a session is sent with the amount of the sessions and the plan its sheet was opened from. When one of them was changed meanwhile (uncovery count, a correction in the
+   file; the payment moved to full cash or back, the plan agreed again) the server records nothing and says so (rc: this page can count again): the file is read again and the same session is sent, under the same operation id,
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
@@ -15235,12 +15286,13 @@ function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
-    try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
+    try{const r=await send('surgSave',Object.assign({},p,{rc:1}),opt);return i&&r?Object.assign(r,{counted:{actual:p.actual,planned:p.planned}}):r}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
     const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
-    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:countedExact(rec),seen:{s:surgerySessionMarks(S)}})}
+    p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:1,exact:countedExact(rec),seen:{s:surgerySessionMarks(S),v:rec._v}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
-   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it.
+   login, which does not see the settings): the server writes the price into the plan and says so, and amounts(rec) counts the same sessions again with it. The same
+   when the plan is not the one the sheet was opened with.
    Sessions corrected by others meanwhile are refused through seen, which stays as it was */
 async function recordCorrectedSession(action,p,opt,send,amounts){
   try{return await send(action,Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
@@ -15584,8 +15636,8 @@ async function editSameDaySession(id,n){if(sameDaySessions.busy)return;sameDaySe
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];
   if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);sameDaySessions.t=0;loadSameDaySessions(true);return}
   const ses=S[n-1],h=(j.data||{}).h||{};
-  if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
-  sameDaySessions.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S)}};
+  if(!prepareSurgeryCorrectionDraft(id,n,ses,S.slice(0,n-1))){toast('حافظه‌ی این دستگاه پر است؛ ویرایش باز نشد.',1);return}
+  sameDaySessions.edit={id,n,old:ses,seen:{s:surgerySessionMarks(S),v:(j.data||{})._v}};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,-1),finished:false}),photo:j.photo||''});
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
@@ -15630,11 +15682,11 @@ function splitSpecialBrandPriceLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArra
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 
 const surgerySessionCorrection={edit:null,busy:false};
-function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,amounts=rec=>{let actual=payload.actual,was;
+function sendSurgerySessionCorrection(action,payload,opt,next){if(action==='surgSave'&&surgerySessionCorrection.edit&&payload&&payload.id===surgerySessionCorrection.edit.id){const E=surgerySessionCorrection.edit,prev=surgeryDay.prev,ses=Object.assign({},payload.session,{at:E.old.at})/* it stays on its own day */,amounts=rec=>{let actual=payload.actual,was;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
-    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([payload.session],E.after)),od=f(prev.concat([E.old],E.after));
+    try{const f=L=>{const a0=surgActual(rec,L);return surgeryNetAfterCashDiscount(rec,a0)},nw=f(prev.concat([ses],E.after)),od=f(prev.concat([E.old],E.after));
       actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw;if(!Number.isFinite(E.recorded))was=od/* the surgery login does not get the recorded amount: the server moves it by actual − was */}catch(e){console.error('m43b actual',e)}
-    let prs;try{surgActual(rec,prev.concat([payload.session],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
+    let prs;try{surgActual(rec,prev.concat([ses],E.after));prs=surgeryProsthesisShare(rec,surgActual.pr)}catch(e){}
     return {actual,was,prs,hp:planHealingPrice(rec.s)}};
     const p=recordCorrectedSession('surgFix',{id:payload.id,n:E.n,session:payload.session,...amounts(surgeryDay.rec),cnt:1,exact:countedExact(surgeryDay.rec),seen:E.seen,sendId:payload.sendId},opt,next,amounts);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{if($('viewQueue').hidden||(!$('pfSheet').hidden&&currentPatientFile&&currentPatientFile.id!==E.id))return;/* another patient or page was opened meanwhile */openHomePage();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
@@ -15654,9 +15706,9 @@ async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[],site=S.map((s,i)=>i+1).filter(i=>S[i-1]&&!S[i-1].arc);/* the paper sessions of a paper file are corrected in its own form */if(!site.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   const last=site[site.length-1];let n=last;if(site.length>1){const v=await askDialog({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(last),opts:site.map(i=>{const s=S[i-1];return [String(i),'جلسه‌ی '+formatNumber(i)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')]})}]});if(!v)return;n=Number(v.n)||last}
   const ses=S[n-1],h=(j.data||{}).h||{};
-  if(!prepareSurgeryCorrectionDraft(id,n,ses)){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
+  if(!prepareSurgeryCorrectionDraft(id,n,ses,S.slice(0,n-1))){toast('حافظه‌ی این دستگاه پر است؛ برگه باز نشد.',1);return}
   try{$('pfSheet').hidden=true}catch(e){}
-  surgerySessionCorrection.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S)},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
+  surgerySessionCorrection.edit={id,n,name:h.name||'',after:S.slice(n),old:ses,seen:{a:sg.actual==null||sg.actual===''?null:Number(sg.actual),s:surgerySessionMarks(S),v:(j.data||{})._v},recorded:sg.actual==null||sg.actual===''?NaN:Number(sg.actual)};
   openSurg({fix:1,file:j,id,name:h.name||'',nid:h.nid||'',phone:h.phone||'',age:h.age||'',data:j.data,surg:Object.assign({},sg,{sessions:S.slice(0,n-1),finished:false}),photo:j.photo||''});
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
@@ -16859,12 +16911,12 @@ const isDepositPayment = p => /^dep-/.test(String(p.id || p.pid || '')) || /بی
 function buildDepositNoticeHtml(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && isDepositPayment(p)); if (!D.length) return '';
   return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${formatNumber(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(formatJalaliDay(getTehranDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(buildPaymentLabel(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
-function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s; PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (ses || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = calcSectionTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * parseNumber((rec.pay || {}).unc) /* uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, S, ss.imp, b) /* Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
+function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s, charged = sessionsCountDiscountByPart(ses) ? withoutSameDayRepeats(ses) : ses; /* a tooth done twice in one day is charged once, as surgActual */ PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (charged || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = calcSectionTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - uncoveryFreeBases(ss, S, x.id) * parseNumber((rec.pay || {}).unc) /* uncovery only for cover bases, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, S, ss.imp, b) /* Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
     const o0 = calcSectionTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } });
     /* healing (a plan with its mark has it in the total) */
     if (planHealingMark(P)) { const pl = Math.round(planHealingInTotal(rec)), done = surgeryHealingCharged(rec, ses); if (pl !== done) out.heal = { t: planHealingMode(P) === 'c' ? 'هیلینگ' : 'هیلینگ امانی', plan: pl, done } } } catch (e) { } return out }
 /* the open surgery difference: due = what is still to be received for the surgery work, pros = the more the prosthesis costs (paid with its part) */
-function splitSurgeryDifference(j) { const sg = j.surg || {}, b = j.bal || {}, c = b.part, open = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0), pros = open > 0 && c ? Math.min(open, Math.max(0, Number(c.dP) || 0)) : 0;
+function splitSurgeryDifference(j) { const sg = j.surg || {}, b = j.bal || {}, c = b.part, open = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0), pros = open > 0 && c ? Math.min(open, Number(c.pros) || 0) : 0;
   /* c.due: what the server still takes for the difference (what was paid for it already is off; the rest a 70% plan pays at the first prosthesis visit is not in it) */
   const due = !(open > 0) ? open : Math.min(open - pros, c && c.due !== undefined ? Math.max(0, Number(c.due) || 0) : Infinity); return { open, pros, due } }
 function buildSurgeryDifferenceHtml(j) { const sg = j.surg; if (!sg || !sg.finished || j.settle !== 'pending' || sg.arc) return ''; const d = (Number(sg.diff) || 0) - (Number(sg.settledDiff) || 0); if (!d) return ''; const D = splitSurgeryDifference(j);
@@ -17712,7 +17764,7 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
    «کاستومایز هیلینگ»); the healing deposit is those bases — every implant base of a «فقط پایه ایمپلنت» patient and the overdenture bases of any patient (#5: overdenture
    healings are a deposit too). ses.hl = their number, ses.hlk = their teeth. */
 const isImplantOnlySurgery = () => !!(surgeryDay && surgeryDay.rec && ((surgeryDay.rec.h && surgeryDay.rec.h.iOnly) || (surgeryDay.rec.s && surgeryDay.rec.s._io)));
-function healingDepositBases() { if (!surgeryDay) return []; const io = isImplantOnlySurgery(); return listSessionFixtures().filter(o => io || o.id === 'ovd').map(o => o.k) }
+function healingDepositBases() { if (!surgeryDay) return []; const io = isImplantOnlySurgery(); return listSessionFixtures().filter(o => (io || o.id === 'ovd') && !(failedBasesTakeNoUncovery() && isFailedBase(surgeryDay.imp[o.k]))).map(o => o.k) }
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing: the session records none */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
@@ -17722,10 +17774,17 @@ const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMa
 const healingByCountToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && planHealingByCount(surgeryDay.rec.s));
 /* a correction of a session recorded before the clinic-income shape keeps its uncovery (the surgeon's share follows it) */
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
-/* a new session, or the correction of one recorded so, takes no uncovery for a base that failed in it (coverFreeBases) */
+/* a new session, or the correction of one recorded so, takes no uncovery and no healing for a base that failed in it (coverFreeBases, automaticSessionCounts) */
 const failedBasesTakeNoUncovery = () => { const e = surgeryDay && getCorrectedSession(); return !e || !!Number(e.old.ucf) };
-function surgeryDayCounts() { const units = surgeryDay ? planImplantCount(surgeryDay.s) : 0, heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable(), ua = units - coverFreeBases({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s);
-  return { units, heal, unc, ha: units, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : units, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
+/* the automatic numbers of a session (ses: its imp, ucv and ucf; S: its sections): units = all its implant units, ua = its uncoveries (the cover bases), ha = its healings: every
+   implant placed, but none for a fixture that failed in the session and was taken out with none placed again (with ucf, as for the uncovery). A tooth recorded in an earlier session of
+   the day too (again) is one work: no second healing; the uncovery of its base comes off where the sessions are charged (withoutSameDayRepeats, the server's sessionUncoveryUnits) */
+function automaticSessionCounts(ses, S, again = []) { const units = planImplantCount(S), failed = !S || !Number(ses.ucf) ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isFailedBase((ses.imp || {})[k])));
+  return { units, ua: units - coverFreeBases(ses, S), ha: Math.max(0, units - failed.length - again.length) } }
+/* the implants on the sheet that an earlier session of the same day has already */
+function repeatedTeethOnSheet() { if (!surgeryDay || surgeryDay.arc) return []; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatedImplantTeeth(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, s: {}, ...sessionDiscountMark() }) }
+function surgeryDayCounts() { const { units, ua, ha } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatedTeethOnSheet()), heal = units > 0 && healingByCountToday(), unc = units > 0 && uncoveryCountable();
+  return { units, heal, unc, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 function surgeryHealingSessionFields() { const C = surgeryDayCounts(), u = C.unc && C.un !== C.ua ? { ucn: C.un } : {}; return { ...(healingByCountToday() ? (C.heal ? { hlr: 1, hl: C.hn } : {}) : closedHealingFields()), ...u } }
 function closedHealingFields() { const B = healingDepositBases(); if (!B.length && !isImplantOnlySurgery()) return {}; const K = healingNotCharged() ? [] : closedHealingBases(); return { hl: K.length, hlk: K } }
 /* owner, 2026-12-17: the healing price comes from the plan, else the settings «هیلینگ · هر واحد» (the manager sets it); while both are empty the
@@ -17741,7 +17800,7 @@ function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sg
 /* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور» (${formatNumber(C.ua)})`;
-const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
+const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه${C.ha < C.units ? ' بدون فیکسچر برداشته‌شده یا تکراری' : ''} (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMode(surgeryDay.rec.s) === 'd' ? ' · امانی' : ' · هزینه') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
 /* why the healing box of a session has no number (a plan charged by count has one): one short line */
 const healingNoCountReason = S => planHealingMark(S) === '0' ? 'در طرح «هزینه هیلینگ» زده نشده؛ هیلینگ این بیمار هزینه‌ای ندارد.'
@@ -17783,8 +17842,9 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
    bases really uncovered. An empty number = automatic. */
 const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
 /* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
-function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
-  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, deposit: !byCount && ss.hl != null } : null }
+/* prev: the sessions before it, only for the automatic numbers (auto, ha) */
+function recordedSessionCounts(ss, prev) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), { units, ua: auto, ha } = automaticSessionCounts(ss, S, repeatedImplantTeeth(prev, ss)), byCount = !!Number(ss.hlr);
+  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, ha, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, deposit: !byCount && ss.hl != null } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
 const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
 /* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, for every role that sees the file; the button that changes them only for the roles that may (owner, 2026-12-25) */
@@ -17795,17 +17855,17 @@ function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .ses
 function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j.data || {}), S0 = (j.surg || {}).sessions || [], S1 = JSON.parse(JSON.stringify(S0)), x = S1[n - 1]; if (uc === null) delete x.ucn; else x.ucn = uc; if (Number(x.hlr)) x.hl = hl;
   const cost = L => { const a0 = surgActual(rec, L); return Math.round(surgeryNetAfterCashDiscount(rec, a0)) }; return cost(S1) - cost(S0) }
 /* the dialog: a box of its own for each number, a healing not charged by count says why it has none (owner, 2026-12-25) */
-async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss); if (!c) return;
+async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss, S.slice(0, n - 1)); if (!c) return;
   const v = await askDialog({ title: 'تغییر تعداد · جلسه‌ی ' + formatNumber(n), msg: 'خالی = تعداد خودکار.', ok: 'ادامه',
     fields: [{ box: 'آنکاوری', k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc), note: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' },
-      c.byCount ? { box: 'هیلینگ', k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal), note: 'هزینه‌ی بیمار و سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) عوض می‌شود.' }
+      c.byCount ? { box: 'هیلینگ', k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.ha) + ')', type: 'num', v: formatNumber(c.heal), note: 'هزینه‌ی بیمار و سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) عوض می‌شود.' }
         : { box: 'هیلینگ', type: 'html', html: `<p class="note" data-cntwhy>${c.deposit && planHealingMark((j.data || {}).s) !== '0' ? 'هیلینگ این جلسه امانی است و پایه‌به‌پایه ثبت شده؛ از «اصلاح جلسه‌ی جراحی» عوض می‌شود.' : healingNoCountReason(restorePlanSections((j.data || {}).s || {}))}</p>` }] }); if (!v) return;
-  const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.units) : 0;
+  const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.ha) : 0;
   if (Number.isNaN(un) || Number.isNaN(hn)) { toast('تعداد باید عددی از ۰ تا ۹۹ باشد.', 1); return } if (un === c.unc && hn === c.heal) { toast('تعداد همان است؛ تغییری نکرد.'); return }
   const uc = un === c.auto ? null : un, d = calcSessionCountsDifference(j, n, uc, hn), what = [un !== c.unc ? `آنکاوری از ${formatNumber(c.unc)} به ${formatNumber(un)}` : '', hn !== c.heal ? `هیلینگ از ${formatNumber(c.heal)} به ${formatNumber(hn)}` : ''].filter(Boolean).join(' · ');
   if (!Number.isFinite(d)) { toast('هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را تازه کنید.', 1); return }
   if (!await askDialog({ title: 'ثبت تعداد جلسه‌ی ' + formatNumber(n), msg: what + ' — ' + (d ? `هزینه‌ی جراحی ${formatNumber(Math.abs(d))} تومان ${d > 0 ? 'بیشتر' : 'کمتر'} می‌شود.` : 'هزینه‌ی جراحی عوض نمی‌شود.'), ok: 'ثبت' })) return;
-  const by = (($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || ''), seen = { s: surgerySessionMarks(S) }; if (sg.actual != null && sg.actual !== '') seen.a = Number(sg.actual);
+  const by = (($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || ''), seen = { s: surgerySessionMarks(S), v: (j.data || {})._v }; if (sg.actual != null && sg.actual !== '') seen.a = Number(sg.actual);
   const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: countedExact(fromDoc(id, j.data || {})), seen, by, sendId: uuid() });
   toast(r.same ? 'تعداد همان بود؛ تغییری نکرد.' : 'تعداد جلسه‌ی ' + formatNumber(n) + ' ثبت شد.'); pollQueue(true); if (currentPatientFile && currentPatientFile.id === id) openFile(id); if (r.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: r.warn, ok: 'متوجه شدم', cancel: 'بستن' }) }
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sescnt]'); if (!b || !currentPatientFile) return; e.preventDefault(); b.disabled = true; try { await changeSessionCounts(Number(b.dataset.sescnt)) } catch (err) { toast(err.message, 1) } finally { b.disabled = false } });});
@@ -18000,7 +18060,7 @@ async function openPatientInfoEdit(id){try{
   RECEPTION_FIELDS.forEach(k=>{if(k==='asst')return;const el=$('rc_'+k);if(el)el.value=k==='note'?(d.note||''):(h[k]==null?'':String(h[k]))});
   {const c=$('rc_nophone');if(c)c.checked=!!h.nophone}
   try{if(typeof loadMarketerList==='function')loadMarketerList().then(syncMarketerReferral)}catch(e){}/* a marketer's referral shows as the marketer */
-  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||''};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);toggleContactRows(isManagerRole());
+  const W=(j.queue||'')==='waiting'&&!['confirmed','modified'].includes(j.status||'');TYPE_REC={id,data:d,queue:j.queue||'',surg:j.surg};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});lockType(false);toggleContactRows(isManagerRole());
   try{$('pfSheet').hidden=true}catch(e){}
   $('rcTitle').textContent='ویرایش مشخصات بیمار';$('rcSend').textContent='ذخیره‌ی تغییرات';$('rcCancel').hidden=false;
   const m=$('rcMsg');m.className='msg';m.textContent=(W?'':'با عوض کردن نوع درمان (فقط پروتز / فقط ایمپلنت / فقط اوردنچر) هزینه‌ی طرح و مانده از نو حساب می‌شود و در سابقه می‌ماند.')+(isManagerRole()?(W?'':' ')+'شماره‌ی موبایل و کد ملی در ورود مدیر نمایش داده نمی‌شود و همان قبلی می‌ماند.':'');$('rcSheet').hidden=false}
@@ -18021,12 +18081,16 @@ async function saveReceptionEditAsManager(t){if(t.disabled)return;
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 
 /* the amounts the server needs when the type changes after the waiting stage: the prosthesis part of the stored plan with the old type (was)
-   and with the new one (parts); the server keeps the surgery part as stored;
-   q7t: the new amounts of a chosen plan that waits for its brand */
+   and with the new one (parts); the server keeps the surgery part as stored, but for the share of a general discount in toman that moves between the
+   parts (wasGd, gd: the discount with the old and the new type);
+   q7t: the new amounts of a chosen plan that waits for its brand;
+   surg: the recorded surgery sessions, priced on the plan with both types (surgeryTypeAmounts) */
 function treatmentTypeAmounts(id){try{if(!TYPE_REC||TYPE_REC.id!==id)return undefined;const d0=TYPE_REC.data||{},d1=JSON.parse(JSON.stringify(d0));d1.h=Object.assign({},d1.h||{});
   [['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)d1.h[f]=c.checked?1:0});
   if(['pOnly','iOnly','oOnly'].every(f=>!!(d0.h||{})[f]===!!d1.h[f]))return undefined;
-  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),q7t:openBrandAmounts(r1),...PLAN_TOTAL_MARK,exact:countedExact(r1)}}catch(e){console.error('type amounts',e);return undefined}}
+  const r0=fromDoc(id,d0),r1=fromDoc(id,d1);return {was:{S:getSurgeryPartTotal(r0),P:getProsthesisPartTotal(r0)},parts:{S:getSurgeryPartTotal(r1),P:getProsthesisPartTotal(r1)},total:planTotal(r1),wasGd:generalDiscountAmounts(calcPlanTotals(getPlanView(r0,1))),gd:generalDiscountAmounts(calcPlanTotals(getPlanView(r1,1))),q7t:openBrandAmounts(r1),surg:surgeryTypeAmounts(r0,r1,TYPE_REC.surg),...PLAN_TOTAL_MARK,exact:countedExact(r1)}}catch(e){console.error('type amounts',e);return undefined}}
+/* n: the sessions counted; d: what their cost grows by with the new type (their crowns, and what follows them); prs: the crowns in it */
+function surgeryTypeAmounts(r0,r1,sg){const L=(sg&&!sg.arc&&sg.sessions)||[];if(!L.length)return undefined;const a0=surgerySaveAmounts(r0,L),a1=surgerySaveAmounts(r1,L);return {n:L.length,d:a1.actual-a0.actual,prs:a1.prs}}
 </script>
 <script>/* ---------- boot ---------- */
 planForm=blankForm();

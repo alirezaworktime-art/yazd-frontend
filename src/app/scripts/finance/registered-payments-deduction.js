@@ -15,9 +15,9 @@ function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentShe
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
-/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more); null when the server did not say */
-function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
-  return k==='p'?Math.min(rest-s,left(c.P-ahead,X.p)):s}
+/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more; c.held: money was given back, what of each part is still here, cheques too); null when the server did not say */
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,k,ah)=>Math.max(0,c.held?cost-c.held[k]:cost+ah-X[k].paid-X[k].live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0),'s',ahead));
+  return k==='p'?Math.min(rest-s,left(c.P,'p',-ahead)):s}
 async function loadRegisteredPaymentsIntoSheet(){
   const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
   if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
@@ -27,11 +27,18 @@ async function loadRegisteredPaymentsIntoSheet(){
   try{syncCashDiscountButton()}catch(e){console.error('m50b',e)}
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
   chooseBothPartsWhenSurgeryUnpaid()}
+/* cash received for a part pays that part: first its cash, then its own cheques from the last one back; only what is more than the whole part counts for the
+   other part. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
+   Returns the sum taken off the cheques */
+function countReceivedByPart(X){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,over=k=>Math.max(0,X[k].paid-need[k]),got={s:X.s.paid,p:X.p.paid};
+  [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-X[b].paid));got[a]-=v;got[b]+=v});
+  const L=o.chq.map(c=>({...c}));let cut=0;[['s',o.cashS],['p',o.cashP]].forEach(([k,cash])=>{let ex=Math.max(0,got[k]-(cash||0));for(let i=L.length-1;i>=0&&ex>0;i--)if(L[i].part===k){const d=Math.min(ex,L[i].amount);L[i].amount-=d;ex-=d;cut+=d}});
+  paymentSheet.got=got;o.chq=L.filter(c=>c.amount>0);return cut}
 /* cash and cheques already in the file are taken off what the sheet asks for */
 async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id;if(!id)return;try{const j=await api('get',{id});if(!paymentSheet||paymentSheet.id!==id)return;
   /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
   if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
   const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
-  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
+  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else{const cut=countReceivedByPart(X);if(cut){paymentSheet.chq=paymentSheet._o.chq.slice();paymentSheet.exDep=cut;renderPaymentSheet()}}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
   n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}

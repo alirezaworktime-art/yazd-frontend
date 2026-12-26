@@ -25,6 +25,9 @@ function refreshConsultantDiscountGuide(){const b=$('pk1Box');if(!b||!planForm)r
 function renderDiscountGuideTotalRows(){const el=$('t_all');if(!el||!planForm)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=formatNumber(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+formatNumber(T.gd.d)+' · '+DISCOUNT_SHARE_LABELS[T.gd.w]}catch(e){}}
+/* the general discount of a counted plan (T: calcPlanTotals) as the server stores it when reception gives the plan a new total without this form:
+   the brand or the plan chosen later, the treatment type changed */
+const generalDiscountAmounts=T=>T&&T.gd?{d:T.gd.d,dS:T.gd.dS,dP:T.gd.dP}:null;
 /* the discount and guide amounts are stored in the plan's payment terms */
 function storeDiscountGuideAmounts(){try{if(planForm&&planForm.pay){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});planForm.pay.gdAmt=T.gd?String(T.gd.d):'';planForm.pay.gdS=T.gd?String(T.gd.dS):'';planForm.pay.gdP=T.gd?String(T.gd.dP):'';planForm.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!planForm||!planForm.pay)return;e.preventDefault();const p=planForm.pay;
