@@ -18,7 +18,7 @@ const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیم
    session's is from the start (surgery/surgery-healing-deposit.js); a re-implant goes by the rule of now (rh 2, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:2}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=planHealingMode(rec.s)||defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){

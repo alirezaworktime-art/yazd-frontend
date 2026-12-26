@@ -12,8 +12,9 @@ const planHealingPrice = S => { const ip = (S.imp && S.imp.ip) || {}; return Str
 /* the healings of a session at the price p: ses.hl of them, those of its re-implanted teeth at half, in any section (implant, All on X, overdenture), as the
    invoice counts them; charged by count (ses.hlr): as many as it has re-implanted teeth, else the ticked ones (ses.hlk) */
 function healingCountAmount(ss, p) { const n = parseNumber(ss.hl), im = ss.imp || {}, h = Number(ss.rh) ? Math.min(n, Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && (Number(ss.hlr) || ss.hlk.includes(k))).length) : 0; return (n - h) * p + h * Math.round(p / 2) }
-/* how the healing of a patient starts on the surgery day when the plan does not say it: a cost — a deposit for «فقط پایه ایمپلنت» patients and plans with overdenture bases */
-const defaultHealingMode = (S, iOnly) => iOnly || planOverdentureBases(S) ? 'd' : 'c';
+/* how the healing of a patient starts on the surgery day: the type of a plan agreed with healing in it (the type left in a plan with the tick off was never used), else a
+   cost — a deposit for «فقط پایه ایمپلنت» patients and plans with overdenture bases */
+const defaultHealingMode = (S, iOnly) => planHealingByCount(S) ? planHealingMode(S) : iOnly || planOverdentureBases(S) ? 'd' : 'c';
 /* owner, 2026-12-26: healing is not part of the treatment plan any more, only the surgery day charges it (surgery/surgery-healing-deposit.js). A plan not agreed with
    the patient yet, written while the plan still had the tick, loses its healing here, before the form is drawn and priced. A plan agreed with healing in its total
    keeps it, amount for amount. */

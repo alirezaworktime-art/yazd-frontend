@@ -15230,7 +15230,7 @@ const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیم
    session's is from the start (surgery/surgery-healing-deposit.js); a re-implant goes by the rule of now (rh 2, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:2}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=planHealingMode(rec.s)||defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
@@ -17337,8 +17337,9 @@ const planHealingPrice = S => { const ip = (S.imp && S.imp.ip) || {}; return Str
 /* the healings of a session at the price p: ses.hl of them, those of its re-implanted teeth at half, in any section (implant, All on X, overdenture), as the
    invoice counts them; charged by count (ses.hlr): as many as it has re-implanted teeth, else the ticked ones (ses.hlk) */
 function healingCountAmount(ss, p) { const n = parseNumber(ss.hl), im = ss.imp || {}, h = Number(ss.rh) ? Math.min(n, Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && (Number(ss.hlr) || ss.hlk.includes(k))).length) : 0; return (n - h) * p + h * Math.round(p / 2) }
-/* how the healing of a patient starts on the surgery day when the plan does not say it: a cost — a deposit for «فقط پایه ایمپلنت» patients and plans with overdenture bases */
-const defaultHealingMode = (S, iOnly) => iOnly || planOverdentureBases(S) ? 'd' : 'c';
+/* how the healing of a patient starts on the surgery day: the type of a plan agreed with healing in it (the type left in a plan with the tick off was never used), else a
+   cost — a deposit for «فقط پایه ایمپلنت» patients and plans with overdenture bases */
+const defaultHealingMode = (S, iOnly) => planHealingByCount(S) ? planHealingMode(S) : iOnly || planOverdentureBases(S) ? 'd' : 'c';
 /* owner, 2026-12-26: healing is not part of the treatment plan any more, only the surgery day charges it (surgery/surgery-healing-deposit.js). A plan not agreed with
    the patient yet, written while the plan still had the tick, loses its healing here, before the form is drawn and priced. A plan agreed with healing in its total
    keeps it, amount for amount. */
@@ -17707,9 +17708,9 @@ const isHealingCountedToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryD
 /* a session recorded without healing is not charged by its correction, until the tick is put on by hand */
 function wasRecordedWithoutHealing() { const o = (getCorrectedSession() || {}).old; return !!o && !(Number(o.hlr) && parseNumber(o.hl) > 0) && planImplantCount(restorePlanSections(o.s || {})) > 0 }
 const isHealingOnToday = () => surgeryDay.hlOn == null ? !wasRecordedWithoutHealing() : surgeryDay.hlOn;
-/* the type: as chosen, else the corrected session's, the patient's last session's, the plan's, else by the kind of patient */
+/* the type: as chosen, else the corrected session's, the patient's last session's, else that of the plan or the kind of patient (defaultHealingMode) */
 function healingModeToday() { const o = (getCorrectedSession() || {}).old || {}, S = surgeryDay.rec.s, last = (surgeryDay.prev || []).filter(x => x && x.hlm && parseNumber(x.hl) > 0).pop(), own = Number(o.hlr) ? planHealingMode(S) || 'd' : '';
-  return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || planHealingMode(S) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
+  return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
 /* a correction of a session recorded before the clinic-income shape keeps its uncovery (the surgeon's share follows it) */
 const uncoveryCountable = () => { if (!surgeryDay || surgeryDay.arc || surgeryDay.ucv === 0) return false; const e = getCorrectedSession(); return !e || !!(Number(e.old.ci) && Number(e.old.ucv)) };
 /* a new session, or the correction of one recorded so, takes no uncovery for a base that failed in it (coverFreeBases) */
@@ -17734,7 +17735,7 @@ function paintSurgeryHealingSummary() { paintSurgeryDayCounts(); const w = $('sg
 /* the two boxes «آنکاوری» and «هیلینگ» of the surgery sheet, each with its own title (owner, 2026-12-25); the number being typed is left alone */
 const buildCountRowHtml = (k, l, v, auto, note) => `<div class="sgcntr"><label class="f" for="sgCnt_${k}">${l}</label><input id="sgCnt_${k}" data-sgcnt="${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="${formatNumber(v)}"><button type="button" class="btn sm ghost" data-sgcntauto="${k}"${v === auto ? ' hidden' : ''}>خودکار (${formatNumber(auto)})</button><span class="note" data-sgcntn="${k}">${note}</span></div>`;
 const buildUncoveryCountNote = C => `خودکار: پایه‌های «کاور» (${formatNumber(C.ua)})`;
-const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingMark(surgeryDay.rec.s) === '1' ? '<br>هیلینگ در مبلغ طرح تأییدشده هست و دوباره گرفته نمی‌شود؛ فقط تفاوت حساب می‌شود.' : '') };
+const buildHealingCountNote = C => { const p = getSurgeryHealingTariff(), one = Object.assign({ hl: C.hn, hlr: 1 }, buildCountSessionDraft()); return `خودکار: همه‌ی فیکسچرهای این جلسه (${formatNumber(C.ha)})` + (p ? ` · هر عدد ${formatNumber(p)} تومان · جمع <b>${formatNumber(healingCountAmount(one, p))}</b> تومان` : ' · <b>تعرفه‌ی هیلینگ در تنظیمات خالی است</b>') + (planHealingInTotal(surgeryDay.rec) > 0 ? '<br>هیلینگ در مبلغ طرح تأییدشده هست و دوباره گرفته نمی‌شود؛ فقط تفاوت حساب می‌شود.' : '') };
 const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), imp: surgeryDay.imp, rh: getReimplantRule() });
 /* the head of the healing box: the tick, then cost or deposit */
 const buildHealingTickHtml = C => `<div class="sghlt"><label><input type="checkbox" data-sghl="on"${C.heal ? ' checked' : ''}> <b>هزینه هیلینگ</b></label>${C.heal ? `<span class="sghlk" role="radiogroup" aria-label="نوع هیلینگ">${[['c', 'هزینه'], ['d', 'امانی']].map(([v, l]) => `<label><input type="radio" name="sgHlKind" data-sghl="${v}"${healingModeToday() === v ? ' checked' : ''}> ${l}</label>`).join('')}</span>` : ''}</div>`
@@ -17972,7 +17973,7 @@ function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o
 function surgeryDueTodayCap() { try { const j = paymentSheet && (paymentSheet._j || (typeof fetchedPlansById !== 'undefined' && fetchedPlansById[paymentSheet.id])), w = j && j.owe; if (!w || Number(w.c) > 0 || !(w.later || []).some(x => x.k === 'next' || x.k === 'o3')) return null;
   return (w.why || []).filter(x => x.k !== 'all').concat((w.later || []).filter(x => x.k === 'pre')) /* what is due before the surgery is proposed before that day too */.reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
 /* inside «تعیین تکلیف مالی»: what is owed today and for what, and what waits (not today's debt) */
-function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.concat(N).some(x => ['next', 'o3', 'pre'].includes(x.k))) return '';
+function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.concat(N).some(x => ['next', 'o3', 'pre', 'heal'].includes(x.k))) return '';
   return `<div class="rcmowe" id="rcmOwe">${N.length ? `امروز: <b class="d">${formatNumber(N.reduce((s, x) => s + x.a, 0))} تومان</b> بابت ${N.map(x => esc(x.t)).join(' + ')}` : 'امروز بدهی ندارد.'}<span class="owel">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span></div>` } catch (e) { return '' } }
 </script>
 <script>/* ---------- owner, 2026-12-17: «اجازه‌ی ویرایش در همه بخش‌ها» — reception edits its own section (who the patient is: name, national id,
