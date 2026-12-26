@@ -6,7 +6,8 @@ function planImplantCount(S) { try { return ['imp', 'aox', 'ovd'].reduce((a, k) 
 /* the healing line of a plan view {s} (only on «فقط پایه ایمپلنت» plans): { n, p, amt } or null */
 /* owner, 2026-12-20: overdenture healings are a deposit too — a plan with overdenture bases shows the estimate by the number of those bases */
 function planOverdentureBases(S) { try { return S && S.ovd && PLAN_SECTION_BY_ID.ovd ? getSectionQuantity(S.ovd, PLAN_SECTION_BY_ID.ovd) : 0 } catch (e) { return 0 } }
-/* owner, 2026-12-21: a tick «هزینه هیلینگ» in the plan (doctor and consultant), kept as imp.ip.hlc: '1' = ticked — healing tariff × bases is in
+/* the marks of a plan agreed before 2026-12-26 (since then healing is charged on the surgery day only, a new plan has none).
+   owner, 2026-12-21: a tick «هزینه هیلینگ» in the plan (doctor and consultant), kept as imp.ip.hlc: '1' = ticked — healing tariff × bases is in
    the plan's surgery part (totals, PDF, down payment) and the surgery day charges the healings actually closed (still a returnable deposit); '0' = not
    ticked — no healing is charged, in the plan or on the surgery day. An older plan has no mark: the estimate stays outside the plan and the surgery day charges the closed healings. */
 const planHealingMark = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlc; return v === '1' || v === '0' ? v : '' };
@@ -24,6 +25,5 @@ const planHealingByCount = S => !!planHealingMode(S) && planHealingMark(S) === '
 function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if (!S || !S.imp || !(mode ? planImplantCount(S) : S._io || planOverdentureBases(S))) return null; const ip = S.imp.ip || {};
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
   return n ? { n, n0, p, amt: n * p, on: planHealingMark(S), mode } : null }
-function implantOnlyHealingAmount(r) { const h = calcPlanHealing(r); return h ? h.amt : 0 }
 /* the healing amount inside the plan's surgery part (totals): only a ticked plan */
 function planHealingInTotal(r) { const h = calcPlanHealing(r); return h && h.on === '1' ? h.amt : 0 }

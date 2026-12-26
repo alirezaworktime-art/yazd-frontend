@@ -1,6 +1,6 @@
 /* the amounts on the plan form after any change */
 function recalcPlanForm(){
-  try{setPlanHealingDefaults();markPlanExactAmounts()}catch(e){}
+  try{takeHealingOutOfPlans();markPlanExactAmounts()}catch(e){}
   try{if(planForm&&planForm.h)markPlanImplantOnly(planForm)}catch(e){}
   showPlanAmounts();
   showCrownsOnImplantsCalcLine();
@@ -13,7 +13,7 @@ function recalcPlanForm(){
   applyImplantOnlyPlanForm();
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
-  try{renderImplantOnlyHealingForm()}catch(e){}
+  try{renderPlanHealingLine()}catch(e){}
   warnRepeatedFormerWork()}
 /* the totals card under a cash discount: the cost before it, the discount and what is paid (D: surgeryCashDiscountParts, or null) */
 function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>{document.getElementById(id).closest('.rowline').hidden=!D});

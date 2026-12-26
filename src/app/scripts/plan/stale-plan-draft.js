@@ -2,6 +2,8 @@
 const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',STALE_DRAFT_KEY_PREFIX='implantStale:';
 /* a plan sent by an older page (it waited in this device's queue): its total is without the healing by units (server surgery/healing-deposit.js, the same text) — kept aside like a stale one */
 const HEALING_NOT_IN_TOTAL_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در جمع طرح حساب نکرده است؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* a plan sent by a page that still had healing in the plan (the same text there) — kept aside too; opened again, it is counted without it */
+const HEALING_LEFT_PLAN_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در طرح آورده است؛ هیلینگ حالا فقط روز جراحی گرفته می‌شود. صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan with exact amounts (pay.exact) sent by an older page, which rounds them (server finance/plan-amount-rounding.js, the same text) — kept aside too */
 const ROUNDED_AMOUNTS_MESSAGE='این صفحه قدیمی است و مبلغ‌های این طرح را گرد می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* the version the form was opened with travels with every save / confirm */
@@ -12,8 +14,8 @@ function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;co
     pendingSendJobs=pendingSendJobs.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(pendingSendJobs.length!==n){saveOutbox();try{sendingPlanIds.delete(rec.id)}catch(e){}try{renderSendQueueBar()}catch(e){}}}}catch(e){}}
 function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(STALE_DRAFT_KEY_PREFIX+id)||'null');return x&&x.role===currentRole&&x.d?x:null}catch(e){return null}}
 async function keepLocalCopyOfStalePlan(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){
-  if(e&&[STALE_FILE_MESSAGE,HEALING_NOT_IN_TOTAL_MESSAGE,ROUNDED_AMOUNTS_MESSAGE].includes(e.message)&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
-    try{toast((e.message===STALE_FILE_MESSAGE?STALE_FILE_MESSAGE:'طرحی که پیش از تازه شدن صفحه در صف مانده بود ثبت نشد، چون '+(e.message===HEALING_NOT_IN_TOTAL_MESSAGE?'هزینه‌ی هیلینگ در جمع آن نبود.':'مبلغ‌های آن گرد شده بود.'))+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
+  if(e&&[STALE_FILE_MESSAGE,HEALING_NOT_IN_TOTAL_MESSAGE,HEALING_LEFT_PLAN_MESSAGE,ROUNDED_AMOUNTS_MESSAGE].includes(e.message)&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
+    try{toast((e.message===STALE_FILE_MESSAGE?STALE_FILE_MESSAGE:'طرحی که پیش از تازه شدن صفحه در صف مانده بود ثبت نشد، چون '+(e.message===HEALING_NOT_IN_TOTAL_MESSAGE?'هزینه‌ی هیلینگ در جمع آن نبود.':e.message===HEALING_LEFT_PLAN_MESSAGE?'هزینه‌ی هیلینگ در آن بود و هیلینگ حالا فقط روز جراحی گرفته می‌شود.':'مبلغ‌های آن گرد شده بود.'))+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
   throw e}}
 
 /* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
