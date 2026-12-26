@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (590 files, 3207.2 KB)
+## index.html ← `src/app/` (590 files, 3207.4 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -15,7 +15,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/core/` | 40 | 215.6 KB |
 | `app/scripts/finance/` | 64 | 482.8 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
-| `app/scripts/lab/` | 61 | 413.8 KB |
+| `app/scripts/lab/` | 61 | 414.0 KB |
 | `app/scripts/manager/` | 22 | 161.3 KB |
 | `app/scripts/pdf/` | 15 | 80.1 KB |
 | `app/scripts/plan/` | 32 | 161.7 KB |
@@ -399,7 +399,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 356 | `app/scripts/inventory/instrument-kits.js` | 5.3 KB |
 | 357 | `app/scripts/lab/lab-side-menu.js` | 9.5 KB |
 | 358 | `app/scripts/lab/lab-order-change-badges.js` | 2.6 KB |
-| 359 | `app/scripts/lab/lab-invoice-sheet.js` | 6.6 KB |
+| 359 | `app/scripts/lab/lab-invoice-sheet.js` | 6.8 KB |
 | 360 | `app/scripts/appointments/reception-appointment-button.js` | 7.3 KB |
 | 361 | `app/scripts/lab/lab-boxes.js` | 3.9 KB |
 | 362 | `app/scripts/lab/lab-price-lists.js` | 4.0 KB |

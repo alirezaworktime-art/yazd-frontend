@@ -1,12 +1,14 @@
 /* edit order */
 const convertFdiToQuadrantTooth=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};
+/* the amount of a line of the sheet, the same count as the server's (writeLabLineMoney; line: as loaded): units and unit price as loaded keep the stored amount, other units at
+   the same unit price keep the base fee «پایه» of the price list, a written unit price is the whole price */
+function getLabLineAmount(line,q,p){const o=line||{},n=k=>Number(o[k])||0;if(q===n('q')&&p===n('p'))return n('amt');return q?Math.round(q*p+(p===n('p')?(n('q')?n('amt')-n('p')*n('q'):n('b')):0)):0}
 /* invoice */
 async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=isLabSupervisor();let lines=I.lines.map(x=>Object.assign({},x)),orig=I.lines.slice();
   const s=createSheet('l5InvSh','');s.style.zIndex=66;
-  /* the same count as the server: a line is units × unit price + the base fee «پایه» of the price list; a line whose units and unit price are as loaded shows its
-     stored amount. While no line's money is changed, the sheet shows the debit the row has in the ledger (it may be typed there, or carry a material cost), so
-     what is shown and printed adds up to «مبلغ قابل پرداخت» */
-  const lineAmount=(x,i)=>{const o=orig[i];return o&&parseLabNumber(x.q)===(Number(o.q)||0)&&parseLabNumber(x.p)===(Number(o.p)||0)?Number(o.amt)||0:Math.round(parseLabNumber(x.q)*parseLabNumber(x.p)+(Number(x.b)||0))};
+  /* while no line's money is changed, the sheet shows the debit the row has in the ledger (it may be typed there, or carry a material cost), so what is shown and
+     printed adds up to «مبلغ قابل پرداخت» */
+  const lineAmount=(x,i)=>getLabLineAmount(orig[i],parseLabNumber(x.q),parseLabNumber(x.p));
   const draw=()=>{const linesSum=lines.reduce((a,x,i)=>a+lineAmount(x,i),0),asLoaded=lines.length===I.lines.length&&lines.every((x,i)=>orig[i]===I.lines[i]&&parseLabNumber(x.q)===(Number(orig[i].q)||0)&&parseLabNumber(x.p)===(Number(orig[i].p)||0)),mat=Number(I.mat)||0,sum=asLoaded?Number(I.sum)||0:linesSum;
     s.querySelector('.in').innerHTML=`<div class="l5inv" id="l5InvP"><div class="row1"><h3 style="margin:0">فاکتور ${formatNumber(I.no)}${I.st==='void'?' <span class="pill late">باطل</span>':''}</h3><div class="meta">${esc(S.lab_name||'')}${S.phone1?' · '+esc(toPersianDigits(S.phone1)):''}</div></div>
       <div class="l2info"><div><small>طرف حساب</small><b>${esc(I.aname||'—')}</b></div><div><small>سفارش</small><b>${formatLabOrderNumber(I.lno)} · ${esc(I.lname||'')}</b></div><div><small>نوع کار</small><b>${esc((I.ldata||{}).wt||'—')}</b></div><div><small>تاریخ</small><b>${esc(formatJalaliDay(I.day))}</b></div></div>
