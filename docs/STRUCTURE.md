@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (584 files, 3124.9 KB)
+## index.html ← `src/app/` (584 files, 3128.6 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,7 +11,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.3 KB |
 | `app/scripts/appointments/` | 10 | 54.1 KB |
 | `app/scripts/archive/` | 37 | 245.6 KB |
-| `app/scripts/consultant/` | 25 | 151.2 KB |
+| `app/scripts/consultant/` | 25 | 154.8 KB |
 | `app/scripts/core/` | 39 | 210.1 KB |
 | `app/scripts/finance/` | 63 | 454.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
@@ -25,7 +25,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/ui/` | 28 | 158.2 KB |
 | `app/styles/appointments/` | 3 | 17.7 KB |
 | `app/styles/archive/` | 12 | 23.7 KB |
-| `app/styles/consultant/` | 4 | 12.8 KB |
+| `app/styles/consultant/` | 4 | 12.9 KB |
 | `app/styles/core/` | 14 | 35.0 KB |
 | `app/styles/finance/` | 13 | 23.8 KB |
 | `app/styles/inventory/` | 1 | 0.4 KB |
@@ -270,7 +270,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 227 | `app/scripts/consultant/signature-full-page-pad.js` | 12.1 KB |
 | 228 | `app/scripts/consultant/fingerprint-capture.js` | 11.3 KB |
 | 229 | `app/scripts/consultant/signature-sheet-layout.js` | 1.9 KB |
-| 230 | `app/scripts/consultant/surgery-referral-consent.js` | 12.4 KB |
+| 230 | `app/scripts/consultant/surgery-referral-consent.js` | 16.0 KB |
 | 231 | `app/scripts/ui/voice-to-text.js` | 18.8 KB |
 | 232 | `app/scripts/ui/browser-back-navigation.js` | 3.0 KB |
 | 233 | `app/scripts/consultant/patient-short-card.js` | 2.0 KB |
