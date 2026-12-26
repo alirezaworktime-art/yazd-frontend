@@ -12,9 +12,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&paymentSheet&&paymentSheet.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=parseNumber(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}
-    t.disabled=true;try{const q=await api('payAdd',{id:paymentSheet.id,pid:'dep-'+paymentSheet.id.slice(0,36)+'-'+paymentSheet.k,pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),part:'s',amount:a,by:ROLE_LBL[currentRole],note:'بیعانه',acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':''}});
+    t.disabled=true;try{const q=await api('payAdd',{id:paymentSheet.id,depositSeen:paymentSheet.depositSeen,pid:'dep-'+paymentSheet.id.slice(0,36)+'-'+paymentSheet.k,pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),part:'s',amount:a,by:ROLE_LBL[currentRole],note:'بیعانه',acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':''}});
       m.className='msg ok';m.textContent=(q&&q.dup?'این بیعانه قبلاً ثبت شده بود.':'بیعانه‌ی '+formatNumber(a)+' تومان در پرونده ثبت شد.');toast(m.textContent);setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;paymentSheet=null},800)}
-    catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
+    catch(err){if(err&&err.deposit)await readSheetDepositAgain();m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
+/* the deposit was recorded meanwhile: the sheet shows the money of the file as it is now, so one more «ثبت بیعانه» is of other money */
+async function readSheetDepositAgain(){const q=paymentSheet;if(!q)return;try{await api('get',{id:q.id});q.depositSeen=getRecordedDeposit(q.id);if(currentRole==='staff')await loadPaymentSheetFile(q.id)}catch(e){}}
 
 /* ---------- owner, 2026-11-26: editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
 /* a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» and nobody answered about it (j.deposit, the state from the
