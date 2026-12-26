@@ -2,8 +2,8 @@
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
 function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
-  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده، کد ملی یا موبایل پیدا کنید.</p>
-    <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده، کد ملی یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
+  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را پیدا و انتخاب کنید.</p>
+    <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
     <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
   s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
@@ -20,7 +20,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !jointP
   if (d.rjbk !== undefined) { const r = jointPayment.rows[+d.rjbk]; if (r) { r.bank = t.value; jointPayment.bank = t.value; try { chequePrintSettings.set('bank', t.value) } catch (x) { } } return } });});
 /* the patients found for the second file (joint payment and credit transfer): one who cannot be chosen is shown with the reason, not as a button */
 function buildSecondFileListHtml(L, q, pick, pickName) {
-  if (!L.length) return `<div class="empty">${/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.' : 'بیماری با این مشخصات نیست.'}</div>`;
+  if (!L.length) { const hint = getWholeNumberHint(q); return `<div class="empty">${hint || !/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'بیماری با این مشخصات نیست.' + hint : 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.'}</div>` }
   return L.map(x => { const meta = [x.file ? 'پرونده ' + x.file : 'بدون شماره پرونده', x.phone, x.note].filter(Boolean).map(t => `<span>${esc(toPersianDigits(t))}</span>`).join(' · '), tx = `<span class="nm">${esc(x.name || '—')}</span><span class="meta">${meta}${x.no ? `<b class="rjwhy">${esc(x.no)}</b>` : ''}</span>`;
     return x.no ? `<div class="item rjpick rjoff">${tx}</div>` : `<button type="button" class="item rjpick" data-${pick}="${esc(x.id)}" data-${pickName}="${esc(x.name)}">${tx}</button>` }).join('') }
 /* no second file any more: its balances and the payment form go; the typed payment rows stay for the next file */

@@ -476,6 +476,9 @@
    "file": "app/scripts/core/number-and-text-format.js"
   },
   {
+   "file": "app/scripts/core/patient-search.js"
+  },
+  {
    "file": "app/scripts/core/jalali-dates.js"
   },
   {

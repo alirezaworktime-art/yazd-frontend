@@ -1,14 +1,16 @@
 /* ۱ · فرم ثبت: pick the file and the day, then the form opens (same sheet as «صورتحساب مراجعه», Excel layout) */
 FINANCE_SECTION_RENDERERS.xform=async B=>{const pl=await loadFinancePatients().catch(()=>[]);const td=getTehranDayIso(),L=await api('finInvList',{from:td,to:td}).catch(()=>({items:[]}));
-  B.innerHTML=`<p class="note">همان فرم «۱» اکسل: شماره پرونده یا نام بیمار را بنویسید، تاریخ را بدهید و «باز کردن فرم» را بزنید. کارهای همان روز (جراحی، پروتز، «کار امروز») خودکار در فرم می‌نشینند و با ثبتِ جلسه، فرم آن روز خودکار ثبت می‌شود (برچسب «خودکار»، قابل اصلاح).</p>
-   <div class="fields"><label class="f">بیمار / شماره پرونده<input id="xf_q" list="xfPl" placeholder="شماره پرونده، نام یا کد ملی" autocomplete="off"></label><datalist id="xfPl">${pl.slice(0,4000).map(p=>`<option value="${esc(p.name)}${p.nid?' · '+esc(p.nid):''}">`).join('')}</datalist>
-   <label class="f">تاریخ<input id="xf_day" inputmode="numeric" value="${esc(formatJalaliDay(td))}"></label><button class="btn" type="button" id="xfGo">باز کردن فرم</button>${currentRole==='accountant'?'<button class="btn ghost" type="button" id="fiNew">صورتحساب بیمار بدون پرونده</button>':''}</div><div class="msg" id="xfMsg"></div>
+  B.innerHTML=`<p class="note">همان فرم «۱» اکسل: شماره پرونده، نام، کد ملی یا موبایل بیمار را بنویسید، تاریخ را بدهید و «باز کردن فرم» را بزنید. کارهای همان روز (جراحی، پروتز، «کار امروز») خودکار در فرم می‌نشینند و با ثبتِ جلسه، فرم آن روز خودکار ثبت می‌شود (برچسب «خودکار»، قابل اصلاح).</p>
+   <div class="fields"><label class="f pqf">بیمار<input id="xf_q" list="xfPl" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label><datalist id="xfPl">${buildPatientOptionsHtml()}</datalist>
+   <label class="f">تاریخ<input id="xf_day" inputmode="numeric" value="${esc(formatJalaliDay(td))}"></label><button class="btn" type="button" id="xfOpen">باز کردن فرم</button>${currentRole==='accountant'?'<button class="btn ghost" type="button" id="fiNew">صورتحساب بیمار بدون پرونده</button>':''}</div><div class="msg" id="xfMsg"></div>
    <section class="card">${buildAndStoreFinanceTable('xfT','فرم‌های ثبت‌شده‌ی امروز',[{k:'no',l:'شماره',t:'n'},{k:'pfile',l:'شماره پرونده'},{k:'pname',l:'نام بیمار'},{k:'n',l:'ردیف',t:'n',v:r=>r.lines.length},{k:'total',l:'کل هزینه درمان',t:'m'},{k:'net',l:'مانده این فرم',t:'m'},{k:'by',l:'ثبت'}],L.items||[],{sum:['total','net'],act:r=>`<button type="button" class="btn sm ghost" data-xfopen="${esc(r.plan)}" data-xfday="${esc(r.day)}">باز کردن</button>`,empty:'امروز فرمی ثبت نشده.'})}</section>`};
-async function findPatientAndOpenEntryForm(q,day){const pl=await loadFinancePatients().catch(()=>[]);const t=String(q||'').trim(),nm=t.split(' · ')[0],nid=t.split(' · ')[1]||'';
-  let p=pl.find(x=>x.name===nm&&(!nid||x.nid===nid));
-  if(!p){const n=toEnglishDigits(t).replace(/[^\d]/g,'');if(n){const b=await api('finXlSheet',{kind:'bank'}).catch(()=>null);const r=b&&b.rows.find(x=>String(x.file)===n||x.nid===n||toEnglishDigits(x.phone||'').endsWith(n));if(r)p={id:r.plan,name:r.name,nid:r.nid}}}
-  if(!p){if(!pl.length&&usesLimitedInvoiceForm())return showFinanceMessage('بیمار را از پرونده باز کنید («فرم ثبت» در پرونده‌ی بیمار).',1);return showFinanceMessage('بیمار پیدا نشد؛ از لیست انتخاب کنید یا شماره پرونده را درست بنویسید.',1)}
-  return openExcelEntryForm(p.id,day)}
+/* opens the form of the patient the box names; a name typed in part opens only when one patient has it, a number only when it is whole (a form is never opened for a guess) */
+async function findPatientAndOpenEntryForm(text,day){const pl=await loadFinancePatients().catch(()=>[]);const q=parsePatientSearch(text);
+  let L=listNamedPatients(text);if(needsServerNumberSearch(q)&&!L.length){await wholeNumberSearch.wait;if(wholeNumberSearch.error)throw new Error(wholeNumberSearch.error);L=listNamedPatients(text)}
+  if(!L.length&&q&&!q.digits)L=pl.filter(x=>rankPatientMatch(q,{name:x.name}));
+  if(L.length>1)return showFinanceMessage(formatNumber(L.length)+' بیمار با این مشخصات هست؛ از لیست انتخاب کنید یا شماره پرونده را بنویسید.',1);
+  if(!L.length){if(!pl.length&&usesLimitedInvoiceForm())return showFinanceMessage('بیمار را از پرونده باز کنید («فرم ثبت» در پرونده‌ی بیمار).',1);return showFinanceMessage('بیمار پیدا نشد؛ از لیست انتخاب کنید یا شماره پرونده، کد ملی یا موبایل را کامل بنویسید.',1)}
+  return openExcelEntryForm(L[0].id,day)}
 async function openExcelEntryForm(plan,day){const j=await api('finXlForm',{id:plan,day});if(!j.ok)throw new Error(j.error);const p={id:plan};
   const iv=usesLimitedInvoiceForm()?(j.inv.find(v=>v.by==='خودکار')||j.inv[0]):j.inv[0];/* reception / consultant open the automatic invoice of the day (the one they may correct) */
   /* the works of the day (each with its link wk) and what the live persons' forms hold; a new form takes only what no form holds yet */

@@ -532,6 +532,8 @@ body[data-role="doctor"] #viewForm [data-sec="surg"] .calc{display:block!importa
 .instc{border:1px dashed var(--lapis);border-radius:14px;padding:10px 12px;margin-top:10px;display:block}.instc>summary{cursor:pointer;font-weight:800;color:var(--lapis)}.instc[open]>summary{margin-bottom:10px}.instc .seg{margin:8px 0}
 .ictab{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}.ictab>div{display:grid;grid-template-columns:36px 1fr auto;gap:8px;padding:7px 10px;font-size:.86rem;border-bottom:1px solid var(--line)}.ictab>div:nth-child(even){background:var(--sunk)}.ictab .tot{font-weight:800;border-bottom:0}
 .prtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.prtop .seg{min-width:220px}
+/* the line of an empty search on the board, and the patient box among the narrow fields of a form: wide enough for their text */
+.board>.empty{grid-column:1/-1}@media (min-width:760px){.fields>.pqf,.fields>#fiNew{grid-column:span 2}#fiB>.fields{margin-bottom:10px}}
 .board{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
 .bcol{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-snap-align:start;border-top:4px solid var(--k-pr)}.bc-heal{border-top-color:var(--k-sg)}.bc-lab{border-top-color:var(--warn)}.bc-rabt{border-top-color:var(--k-pr)}
 .bh{display:flex;justify-content:space-between;align-items:center;font-size:.88rem}.bh span{background:var(--surface);border-radius:999px;padding:0 8px;font-weight:800}
@@ -1901,7 +1903,7 @@ body[data-role="manager"] #viewInv [data-iseg]:not([data-iseg="rep"]):not([data-
 /* the question is short: its buttons sit right under the text, without the sticky bar shadow; no empty message line */
 #m4Sh .m4in>.btns:last-child{position:static;box-shadow:none}#m4Sh #m4Msg:empty{display:none}
 /* ---------- m5: ---------- */
-.i9per,.fields:has(>#xfGo){align-items:end}.i9per .btns .btn{min-height:44px}
+.i9per,.fields:has(>#xfOpen){align-items:end}.i9per .btns .btn{min-height:44px}
 .m5bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.m5bar .f{min-width:220px}
 tr.m5pick{cursor:pointer}tr.m5pick:hover td{background:var(--accent-soft)}
 .m5one{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
@@ -2835,7 +2837,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <div id="qWaitW" class="wrap" style="padding:0" hidden>
       <div class="qhead"><h2>طرح‌های تأییدشده، منتظر جراحی</h2></div>
       <p class="note">بیماری که امروز جراحی می‌شود را پیدا کنید و بزنید تا ثبت جراحی شروع شود.</p>
-      <div class="search"><input id="qS" placeholder="جستجوی بیمار با نام، کد ملی یا موبایل"></div>
+      <div class="search"><input id="qS" placeholder="شماره پرونده، نام، کد ملی یا موبایل"></div>
       <div class="list" id="qWait"></div>
     </div>
   </section>
@@ -2843,7 +2845,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
   <!-- staff reception -->
   <section id="viewRecep" class="wrap" style="padding:0" hidden>
     <div class="kpis" id="kpiStripR" hidden></div>
-    <div class="rsearch"><input id="rS" type="search" placeholder="جستجوی سریع بیمار: نام، موبایل یا کد ملی" autocomplete="off"><div class="qres" id="rSRes"></div></div>
+    <div class="rsearch"><input id="rS" type="search" placeholder="شماره پرونده، نام، کد ملی یا موبایل" autocomplete="off"><div class="qres" id="rSRes"></div></div>
     <div class="rnow" id="rNow" hidden></div>
     <div class="rtabs" id="rTabs">
       <button type="button" data-rtab="ex">معاینه‌ی امروز <b id="rtN_ex"></b></button>
@@ -2919,7 +2921,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
   <!-- archive -->
   <section id="viewList" class="wrap" style="padding:0" hidden>
     <div class="fxarcbar" id="fxArcBar"></div>
-    <div class="search"><input id="q" placeholder="جستجو با نام، کد ملی یا شماره پرونده"></div>
+    <div class="search"><input id="q" placeholder="شماره پرونده، نام، کد ملی یا موبایل"></div>
     <div class="chips" id="lFilt"></div>
     <div class="list" id="list"><div class="empty">در حال بارگذاری بایگانی…</div></div>
   </section>
@@ -3004,13 +3006,13 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <p class="note">برای هر بیمار «پایه و پونتیک» را بزنید و روی نمودار دندان مشخص کنید کدام دندان پایه (ایمپلنت) و کدام پونتیک است. این اطلاعات در پرونده و سفارش لابراتوار می‌نشیند.</p>
     <div class="list" id="pdList"><div class="empty">در حال بارگذاری…</div></div>
     <h3 class="pf-h" style="margin-top:18px">سایر بیماران مرحله‌ی پروتز</h3>
-    <div class="search" style="margin:6px 0"><input id="pdQ" placeholder="جستجوی بیمار"></div>
+    <div class="search" style="margin:6px 0"><input id="pdQ" placeholder="شماره پرونده، نام، کد ملی یا موبایل"></div>
     <div class="list" id="pdAll"></div>
   </section>
   <section id="viewPros" class="wrap" style="padding:0" hidden>
     <div class="qhead"><h2>پروتز و لابراتوار</h2><span class="live" id="prLive">زنده</span></div>
     <p class="note">بیمارانی که جراحی‌شان تمام شده تا تحویل پروتز اینجا می‌مانند. روی هر بیمار بزنید تا مرحله را جلو ببرید یا سفارش لابراتوار ثبت کنید.</p>
-    <div class="prtop"><div class="seg" id="prMode"><button type="button" data-prm="b">تابلوی مراحل</button><button type="button" data-prm="l">فهرست</button></div><div class="search" style="flex:1;margin:0"><input id="prQ" placeholder="جستجوی بیمار"></div></div>
+    <div class="prtop"><div class="seg" id="prMode"><button type="button" data-prm="b">تابلوی مراحل</button><button type="button" data-prm="l">فهرست</button></div><div class="search" style="flex:1;margin:0"><input id="prQ" placeholder="شماره پرونده، نام، کد ملی یا موبایل"></div></div>
     <div class="chips" id="prFilt"></div>
     <div class="board" id="prBoard" hidden></div>
     <div class="list" id="prList"><div class="empty">در حال بارگذاری…</div></div>
@@ -3427,6 +3429,51 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const formatToman=n=>formatNumber(n)+' تومان';
 
 const parseWholeNumber=v=>parseInt(toEnglishDigits(v||'').replace(/[^\d]/g,''),10)||0;
+/* ---------- finding a patient by the text of a search box: file number, name, national id or mobile (owner, 2026-12-26: the same everywhere) ----------
+   Every patient search box of the page goes through searchPatients. The server has the same rules for its own searches
+   (yazd-backend archive/patient-text-search.js): change both together. The lab has its own search. */
+/* one spelling for a text: Persian and Arabic letters and digits, half-spaces, vowel marks */
+const normalizeSearchText=s=>toEnglishDigits(String(s??'')).toLowerCase().replace(/[يىئ]/g,'ی').replace(/[كڪ]/g,'ک').replace(/[آأإٱ]/g,'ا').replace(/[ةۀەہھ]/g,'ه').replace(/ؤ/g,'و')
+  .replace(/[\u0621\u0640\u064B-\u065F\u0670\u00AD\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+/* names and file numbers without spaces, kept: the archive has thousands and is searched at every key */
+const compactSearchTexts=new Map();
+function getCompactSearchText(s){if(s===undefined||s===null||s==='')return '';let v=compactSearchTexts.get(s);if(v===undefined){if(compactSearchTexts.size>40000)compactSearchTexts.clear();v=normalizeSearchText(s).replace(/ /g,'');compactSearchTexts.set(s,v)}return v}
+/* a mobile without +98, 0098, 98 or the leading 0 */
+const getMobileCore=d=>d.replace(/^(0098|98(?=\d{10}$)|0)/,'');
+/* the typed text as the matcher reads it; null when nothing is typed */
+function parsePatientSearch(text){const t=normalizeSearchText(text);if(!t)return null;const digits=/^[\d +().-]*\d[\d +().-]*$/.test(t)?t.replace(/\D/g,''):'';
+  const abroad=digits.startsWith('0098')?digits.slice(4):t.startsWith('+98')?digits.slice(2):digits.startsWith('989')?digits.slice(2):'';
+  return {words:t.split(' '),joined:t.replace(/ /g,''),digits,abroad:abroad.replace(/^0/,'')}}
+/* 1 = exactly this file number, 2 = the name (its words in any order) or a part of the file number, 3 = the national id or the mobile, 0 = no;
+   onlyFullNumbers: a national id or mobile counts only when all of it is typed */
+function rankPatientMatch(q,x,onlyFullNumbers){const file=getCompactSearchText(x.fno);if(file&&file===q.joined)return 1;
+  const name=getCompactSearchText(x.name);if(q.words.every(w=>name.includes(w))||(file&&file.includes(q.joined)))return 2;
+  if(q.digits.length<3)return 0;const nid=toEnglishDigits(x.nid).replace(/\D/g,''),core=getMobileCore(toEnglishDigits(x.phone).replace(/\D/g,'')),phone=core&&'0'+core;
+  if(onlyFullNumbers)return q.digits.length>=10&&(nid===q.digits||(core.length===10&&core===getMobileCore(q.digits)))?3:0;
+  return nid.includes(q.digits)||phone.includes(q.digits)||(q.abroad.length>=3&&phone.startsWith('0'+q.abroad))?3:0}
+/* the rows ({name, nid, phone, fno}) the text finds, best first and otherwise in their own order; every row when nothing is typed.
+   The manager's page has no national ids and mobiles: a whole number is looked up on the server, then redraw() is called (rows then need their id) */
+function searchPatients(rows,text,redraw){const q=parsePatientSearch(text);if(!q)return rows;const ids=needsServerNumberSearch(q)?lookUpWholeNumber(q.digits,redraw):null,groups=[[],[],[]];
+  rows.forEach(x=>{const k=rankPatientMatch(q,x)||(ids&&ids.has(x.id)?3:0);if(k)groups[k-1].push(x)});return groups[0].concat(groups[1],groups[2])}
+
+const needsServerNumberSearch=q=>!!q&&currentRole==='manager'&&q.digits.length>=10;
+/* the last whole number the manager looked up: at = when it was asked, then answered; ids = its patients (null while waiting), error = the answer did not come */
+let wholeNumberSearch={number:'',at:0,ids:null,error:'',wait:null,redraw:null};
+function startWholeNumberSearch(number,ids){const S=wholeNumberSearch={number,at:Date.now(),ids,error:'',wait:null,redraw:null};
+  S.wait=api('nt3',{op:'find',q:number}).then(j=>{S.ids=new Set((j.items||[]).map(x=>x.id))},e=>{S.error=e.message||'جستجو انجام نشد.'}).then(()=>{S.at=Date.now();if(S===wholeNumberSearch&&S.redraw)S.redraw()});return S}
+/* asked again after a minute (the patients found before stay until the answer), or a second after it failed: not at once, as redraw() comes back here */
+function lookUpWholeNumber(number,redraw){let S=wholeNumberSearch;const same=S.number===number;if(!same||Date.now()-S.at>(S.error?1000:60000))S=startWholeNumberSearch(number,same?S.ids:null);S.redraw=redraw;return S.ids}
+/* added to an empty result when the manager typed a part of a number: only the whole number finds */
+function getWholeNumberHint(text){const q=parsePatientSearch(text);return q&&currentRole==='manager'&&q.digits.length>=4&&q.digits.length<10?' کد ملی یا موبایل را کامل بنویسید.':''}
+/* the line of an empty result: still looking, not answered, or nobody (plain) */
+function noPatientFoundText(text,plain){const q=parsePatientSearch(text);if(!q||currentRole!=='manager')return plain;
+  if(needsServerNumberSearch(q)&&wholeNumberSearch.number===q.digits){if(wholeNumberSearch.error)return 'جستجو انجام نشد: '+wholeNumberSearch.error;if(!wholeNumberSearch.ids)return 'در حال جستجو…'}
+  return plain+getWholeNumberHint(text)}
+
+/* what can be typed, in the boxes that are always in the page */
+const getPatientSearchHint=()=>currentRole==='manager'?'شماره پرونده، نام، کد ملی یا موبایل کامل':'شماره پرونده، نام، کد ملی یا موبایل';
+function setPatientSearchHints(){['q','rS','qS','prQ','pdQ'].forEach(id=>{const e=$(id);if(e){e.placeholder=getPatientSearchHint();e.setAttribute('aria-label','جستجوی بیمار با '+getPatientSearchHint())}})}
+
 const JALALI_DATE_FORMAT=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),jalaliDateCache=new Map();
 function toJalaliDate(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=k===k?jalaliDateCache.get(k):null;if(c)return {dash:c.dash,slash:c.slash};const p={};JALALI_DATE_FORMAT.formatToParts(d).forEach(x=>p[x.type]=x.value);const r={dash:`${p.year}-${p.month}-${p.day}`,slash:`${p.year}/${p.month}/${p.day}`};if(k===k){if(jalaliDateCache.size>20000)jalaliDateCache.clear();jalaliDateCache.set(k,r)}return {dash:r.dash,slash:r.slash}}
 
@@ -4599,11 +4646,11 @@ function renderList(){try{renderPaperFileBar()}catch(e){}
   try{if(currentRole==='manager')renderDeletedPatientsBar(false)}catch(e){}
   try{renderDoctorPlanCounts()}catch(e){}}
 /* the filter chips and the rows of the given files (typing in the search box redraws only this part, for all files) */
-function renderArchiveRows(files){const q=toEnglishDigits($('q').value.trim()).toLowerCase();const el=$('list');
+function renderArchiveRows(files){const q=$('q').value.trim(),el=$('list');
   if(!listLoaded){el.innerHTML='<div class="empty">در حال بارگذاری بایگانی…</div>';return}
   if(!files.length){el.innerHTML='<div class="empty">هنوز فرمی ثبت نشده. از «فرم جدید» اولین طرح درمان را پر کنید.</div>';return}
-  renderFilt(files);const rows=files.filter(d=>(archiveStageFilter==='all'||archiveStageKey(d)===archiveStageFilter)&&(!q||(String(d.name||'').toLowerCase().includes(q)||toEnglishDigits(d.nid||'').includes(q)||(d.fno!=null&&d.fno!==''&&toEnglishDigits(String(d.fno)).toLowerCase().includes(q)))));
-  if(!rows.length){el.innerHTML='<div class="empty">نتیجه‌ای پیدا نشد.</div>';return}
+  renderFilt(files);const rows=searchPatients(files.filter(d=>archiveStageFilter==='all'||archiveStageKey(d)===archiveStageFilter),q,()=>renderArchiveRows(files));
+  if(!rows.length){el.innerHTML=`<div class="empty">${esc(noPatientFoundText(q,'نتیجه‌ای پیدا نشد.'))}</div>`;return}
   const lk=q+'|'+archiveStageFilter;if(lk!==archiveFilterKey){archiveFilterKey=lk;archiveRowLimit=150}const more=rows.length-archiveRowLimit;
   el.innerHTML=rows.slice(0,archiveRowLimit).map(d=>`<div class="item"><div class="row1"><div><div class="nm">${esc(d.name||'بدون نام')}${buildFullPdfIconHtml(d.id,d.name)}</div>
     <div class="meta">${d.fno!=null&&d.fno!==''?'پرونده '+esc(toPersianDigits(String(d.fno)))+' · ':''}${d.arc?'<b class="fxarc-tag">کاغذی</b> · ':''}${d.nid?'کد ملی '+esc(toPersianDigits(d.nid))+' · ':''}${d.jalali?(d.arc?'':'تأیید ')+esc(d.jalali):'ثبت نشده'}${currentRole==='surgery'||currentRole==='doctor'?'':' · جمع '+formatNumber(Number(d.total)||0)}${Number(d.surgN)?' · '+formatNumber(Number(d.surgN))+' جلسه جراحی':''}${d.settle==='pending'?' · <b style="color:var(--warn)">منتظر تسویه</b>':''}</div>
@@ -4612,9 +4659,9 @@ function renderArchiveRows(files){const q=toEnglishDigits($('q').value.trim()).t
     ${d.status!=='draft'&&d.status!=='queued'&&currentRole!=='surgery'?`<button class="btn sm ghost" data-pdf="${esc(d.id)}" type="button">PDF</button>${currentRole!=='staff'&&currentRole!=='manager'?`<button class="btn sm ghost" data-resend="${esc(d.id)}" type="button">ارسال دوباره</button>`:''}`:''}
     ${HAS_SERVER&&currentRole!=='surgery'&&currentRole!=='manager'&&currentRole!=='accountant'&&(d.status==='confirmed'||d.status==='modified')&&d.queue!=='surgery'&&d.queue!=='lost'?`<button class="btn sm ghost" data-tosurg="${esc(d.id)}" type="button">${Number(d.surgN)?'ارسال دوباره به جراحی':'ارسال به جراحی'}</button>`:''}
     ${Number(d.surgN)?`<button class="btn sm ghost" data-srep="${esc(d.id)}" type="button">گزارش جراحی</button><button class="btn sm ghost" data-scard="${esc(d.id)}" type="button">کارت ایمپلنت</button>`:''}
-    ${d.settle==='pending'&&currentRole==='consultant'?`<button class="btn sm" data-settle="${esc(d.id)}" type="button">تسویه اختلاف</button>`:''}</div></div>`).join('')+(more>0?`<button class="btn ghost" type="button" data-lmore="1" style="width:100%;margin-top:8px">نمایش ${formatNumber(Math.min(300,more))} پرونده‌ی دیگر (${formatNumber(more)} مانده) — یا نام را جستجو کنید</button>`:'');decorateChequeAmountItems()}
+    ${d.settle==='pending'&&currentRole==='consultant'?`<button class="btn sm" data-settle="${esc(d.id)}" type="button">تسویه اختلاف</button>`:''}</div></div>`).join('')+(more>0?`<button class="btn ghost" type="button" data-lmore="1" style="width:100%;margin-top:8px">نمایش ${formatNumber(Math.min(300,more))} پرونده‌ی دیگر (${formatNumber(more)} مانده) — یا بیمار را جستجو کنید</button>`:'');decorateChequeAmountItems()}
 
-async function loadList(){try{const j=await api('list');archiveFiles=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
+async function loadList(){try{const j=await api('list');archiveFiles=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList();refreshOpenPatientSearches()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
 /* the record of a file, with its payments from the same «get» */
 async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}
@@ -4719,7 +4766,7 @@ let currentRole='',loginRole='staff',queueVersion='',queueItems=[],seenQueueIds=
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار',system:'سامانه'};
 /* the page for the current role: tabs, title, tiles, then the parts that depend on the account */
 function applyRole(){document.body.dataset.role=currentRole||'';try{$('attBtn').hidden=!currentRole||!HAS_SERVER}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(currentRole)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!HAS_SERVER));$('undBtn').hidden=true;$('whoami').textContent=currentRole?(currentUserName?currentUserName+' · ':'')+(ROLE_LBL[currentRole]||'')+(settings.clinic?' · '+settings.clinic:''):'';$('qTitle').textContent=currentRole==='consultant'?'کارتابل مشاور':currentRole==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار';
-  try{renderTiles()}catch(e){}markNoUserBodyClass();
+  try{renderTiles()}catch(e){}markNoUserBodyClass();setPatientSearchHints();
   try{updateRoleSwitchButton()}catch(e){}
   mountExtraDetailsButtons();
   try{if(BALANCE_BADGE_ROLES[currentRole])on_receptionMoneyRequests()}catch(e){}}
@@ -4820,9 +4867,9 @@ function renderSurgeryQueue(){const now=queueItems.filter(x=>x.queue==='surgery'
       <div class="row1"><div>${i!=null?`<span class="qn">${formatNumber(i+1)}</span>`:''}<span class="nm">${esc(x.name)}</span></div>${w?`<span class="pill">${x.jalali?'تأیید '+esc(x.jalali):'تأییدشده'}</span>`:buildQueuePillHtml(x)}</div>
       <div class="meta">${w?[x.age?'سن '+toPersianDigits(x.age):'',x.phone?toPersianDigits(x.phone):'',x.nid?'کد ملی '+toPersianDigits(x.nid):'',x.surgN?formatNumber(x.surgN)+' جلسه ثبت شده':''].filter(Boolean).map(esc).join('، '):buildQueueMetaHtml(x)}</div>${x.fx4w?`<div class="meta">${planChangedWaitBadge(x)}</div>`:''}${summarizeMedicalHistory(x.med)?`<div class="qwarn">⚠ ${esc(summarizeMedicalHistory(x.med))}</div>`:''}${!w&&x.note?`<div class="nt">${esc(x.note)}</div>`:''}</button>`;
   $('qList').innerHTML=now.length?now.map((x,i)=>`<div class="fx7sq">${card(x,i,false)}<div class="fx7sqa"><button class="btn sm ghost" type="button" data-fx5sc="${esc(x.id)}">امروز جراحی نشد</button></div></div>`).join(''):'<div class="empty">بیماری برای جراحی ارجاع نشده. منشی بیمار را با «ارجاع به جراح» می‌فرستد.</div>';
-  $('qWaitW').hidden=!wait.length;const q=toEnglishDigits($('qS').value.trim()).toLowerCase();
-  const rows=wait.filter(x=>!q||String(x.name||'').toLowerCase().includes(q)||toEnglishDigits(x.nid||'').includes(q)||toEnglishDigits(x.phone||'').includes(q)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
-  $('qWait').innerHTML=rows.length?rows.slice(0,q?60:30).map(x=>card(x,null,true)).join('')+(rows.length>(q?60:30)?`<p class="note">${formatNumber(rows.length-(q?60:30))} بیمار دیگر؛ برای پیدا کردن، نام را جستجو کنید.</p>`:''):'<div class="empty">بیماری با این مشخصات پیدا نشد.</div>'}
+  $('qWaitW').hidden=!wait.length;const q=$('qS').value.trim();
+  const rows=searchPatients(wait.sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))),q);
+  $('qWait').innerHTML=rows.length?rows.slice(0,q?60:30).map(x=>card(x,null,true)).join('')+(rows.length>(q?60:30)?`<p class="note">${formatNumber(rows.length-(q?60:30))} بیمار دیگر؛ برای پیدا کردن، جستجو کنید.</p>`:''):'<div class="empty">بیماری با این مشخصات پیدا نشد.</div>'}
 /* the tiles, the side cards and «صف من» run after every branch above them */
 function renderQueue(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();renderRecepAppts()}catch(e){console.error(e)}
   if(currentRole==='surgery'){const b=$('qBadge'),w=queueItems.filter(x=>x.queue==='surgery').length;b.hidden=!w;b.textContent=formatNumber(w);renderSurgeryQueue();document.title=(w?`(${formatNumber(w)}) `:'')+'کارتابل جراحی · طرح درمان ایمپلنت'}else{
@@ -5928,12 +5975,12 @@ function prosCard(x){const td=getTehranDayIso(),days=x.at?Math.max(0,countDaysBe
     <div class="acts"><button class="btn sm" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و مراحل</button>${canAppt()&&clin&&bk?`<button class="btn sm" type="button" data-pbook="${esc(x.id)}" data-pbn="${esc(x.name)}" data-pbp="${esc(x.phone||'')}" data-pbk="${bk[0]}" data-pbnote="${esc(bk[1])}">نوبت ${esc(bk[1])}</button>`:''}${canPros()&&NEXT_PROSTHESIS_STAGE[x.stage]?`<button class="btn sm ghost" type="button" data-pnext="${esc(x.id)}" data-pst="${NEXT_PROSTHESIS_STAGE[x.stage]}">${NEXT_LBL[x.stage]}</button>`:''}</div></div>`}
 function renderPros(){const n={all:0};prosthesisBoardState.items.forEach(x=>{n[x.stage]=(n[x.stage]||0)+1;if(x.stage!=='done'||x.repair)n.all++});
   $('prFilt').innerHTML=[['all','همه‌ی در جریان'],...PROSTHESIS_STAGES].filter(([k])=>k==='all'||n[k]).map(([k,l])=>`<button type="button" class="chip" data-prf="${k}" aria-pressed="${prosthesisBoardState.f===k}">${l} <span class="cnt">${formatNumber(n[k]||0)}</span></button>`).join('');
-  const q=toEnglishDigits($('prQ').value.trim()).toLowerCase(),order=Object.fromEntries(PROSTHESIS_STAGES.map((s,i)=>[s[0],i]));
+  const q=$('prQ').value.trim(),nobody=()=>`<div class="empty">${esc(noPatientFoundText(q,'بیماری پیدا نشد.'))}</div>`,order=Object.fromEntries(PROSTHESIS_STAGES.map((s,i)=>[s[0],i]));
   const B=prosthesisBoardState.m==='b';$('prBoard').hidden=!B;$('prList').hidden=B;$('prFilt').hidden=B;document.querySelectorAll('[data-prm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prm===prosthesisBoardState.m));
-  if(B){const its=prosthesisBoardState.items.filter(x=>!q||String(x.name||'').toLowerCase().includes(q)),CORE=['heal','impr','lab','tryin','deliv'];$('prBoard').innerHTML=PROSTHESIS_STAGES.filter(([k])=>k!=='done'&&(CORE.includes(k)||n[k])).map(([k,l])=>{const C=its.filter(x=>x.stage===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  if(B){const its=searchPatients([...prosthesisBoardState.items].sort((a,b)=>String(a.at).localeCompare(String(b.at))),q,renderPros),CORE=['heal','impr','lab','tryin','deliv'];if(q&&!its.length){$('prBoard').innerHTML=nobody();return}$('prBoard').innerHTML=PROSTHESIS_STAGES.filter(([k])=>k!=='done'&&(CORE.includes(k)||n[k])).map(([k,l])=>{const C=its.filter(x=>x.stage===k);
       return `<div class="bcol bc-${k}"><div class="bh"><b>${esc(l)}</b><span>${formatNumber(C.length)}</span></div><div class="bl">${C.map(buildProsthesisBoardCardHtml).join('')||'<div class="bempty">—</div>'}</div></div>`}).join('');return}
-  const rows=prosthesisBoardState.items.filter(x=>(prosthesisBoardState.f==='all'?(x.stage!=='done'||x.repair):x.stage===prosthesisBoardState.f)&&(!q||String(x.name||'').toLowerCase().includes(q))).sort((a,b)=>(order[a.stage]-order[b.stage])||String(a.at).localeCompare(String(b.at)));
-  $('prList').innerHTML=rows.length?rows.map(prosCard).join(''):'<div class="empty">'+(prosthesisBoardState.items.length?'بیماری در این مرحله نیست.':'هنوز بیماری وارد مرحله‌ی پروتز نشده. بعد از ثبت «آخرین جلسه‌ی جراحی» بیمار خودکار اینجا می‌آید.')+'</div>'}
+  const rows=searchPatients(prosthesisBoardState.items.filter(x=>prosthesisBoardState.f==='all'?(x.stage!=='done'||x.repair):x.stage===prosthesisBoardState.f).sort((a,b)=>(order[a.stage]-order[b.stage])||String(a.at).localeCompare(String(b.at))),q,renderPros);
+  $('prList').innerHTML=rows.length?rows.map(prosCard).join(''):q?nobody():'<div class="empty">'+(prosthesisBoardState.items.length?'بیماری در این مرحله نیست.':'هنوز بیماری وارد مرحله‌ی پروتز نشده. بعد از ثبت «آخرین جلسه‌ی جراحی» بیمار خودکار اینجا می‌آید.')+'</div>'}
 const createInstallmentForm=part=>({open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part});
 let installmentCalculator=createInstallmentForm('s');
 function shiftJalaliMonths(iso,n){const p=getJalaliDateParts(iso);let y=p[0],m=p[1]+n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}const key=(a,b,c)=>a*600+b*40+c;let d=addDays(iso,Math.round(n*30.44));
@@ -6725,8 +6772,8 @@ function buildProsthesisDayCardHtml(id,name,top,pr){return `<div class="item"><d
 /* each part after the two lists runs in its own try */
 function renderPday(){const P={};prosthesisDayState.pros.forEach(x=>P[x.id]=x);document.querySelectorAll('[data-pdd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pdd===prosthesisDayState.day));
   $('pdList').innerHTML=prosthesisDayState.appts.length?prosthesisDayState.appts.map(a=>buildProsthesisDayCardHtml(a.plan||'',a.name,`<b>${a.time?esc(toPersianDigits(a.time)):'بدون ساعت'}</b> · ${esc(APPOINTMENT_KIND_LABELS[a.kind]||a.kind)}${a.doc?' · '+esc(a.doc):''}`,P[a.plan])).join(''):`<div class="empty">${prosthesisDayState.day==='f'?'فردا':'امروز'} نوبت پروتزی ثبت نشده.</div>`;
-  const q=toEnglishDigits(($('pdQ')||{}).value||'').trim().toLowerCase(),inA=new Set(prosthesisDayState.appts.map(a=>a.plan)),R=prosthesisDayState.pros.filter(x=>x.stage!=='done'&&!inA.has(x.id)&&(!q||String(x.name||'').toLowerCase().includes(q)));
-  $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>buildProsthesisDayCardHtml(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):'<div class="empty">بیماری نیست.</div>';
+  const q=(($('pdQ')||{}).value||'').trim(),inA=new Set(prosthesisDayState.appts.map(a=>a.plan)),R=searchPatients(prosthesisDayState.pros.filter(x=>x.stage!=='done'&&(q||!inA.has(x.id))),q);/* a search finds the patients of today's appointments too */
+  $('pdAll').innerHTML=R.length?R.slice(0,60).map(x=>buildProsthesisDayCardHtml(x.id,x.name,x.doc?esc(x.doc):'',x)).join(''):`<div class="empty">${q?'بیماری پیدا نشد.':'بیماری نیست.'}</div>`;
   try{renderProsthesisReferralQueue()}catch(e){}
   try{renderDoctorMissingLabOrders()}catch(e){}
   try{renderProsthesisHoldList();renderStoppedDecisionList();addProsthesisCardActions($('viewPday'))}catch(e){console.error('m61 cards',e)}}
@@ -6989,8 +7036,8 @@ function renderWinBackList(){function wbDraw(){const A=winBack.items,cnt={};A.fo
       <div class="meta">${x.phone?esc(toPersianDigits(x.phone))+' · ':''}${x.since?'از '+esc(x.since.length>10?formatJalaliDate(x.since):formatJalaliDay(x.since)):''}${x.info?' · '+esc(x.kind==='pros'?(PROSTHESIS_STAGE_NAMES[x.info]||x.info):x.info):''}</div></div>
       <div class="acts">${x.phone?`<a class="btn sm" href="tel:${esc(String(x.phone).replace(/[^\d+]/g,''))}">تماس</a>`:''}${wa?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(wa)}">واتس‌اپ</a>`:''}${sm?`<a class="btn sm ghost" href="${esc(sm)}">پیامک</a>`:''}
       <button class="btn sm ghost" type="button" data-wbfile="${esc(x.id)}" data-wbn="${esc(x.name)}">پرونده</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="30">یک ماه بعد</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="3650">دیگر پیگیری نشود</button></div></div></div>`}).join('')+(V.length>300?`<p class="note">${formatNumber(V.length-300)} مورد دیگر هم هست.</p>`:''):'<div class="empty">موردی نیست.</div>'}
-  const all = winBack.items; try { let q = $('wbQ'); if (!q) { $('wbList').insertAdjacentHTML('beforebegin', '<input id="wbQ" type="search" placeholder="جستجوی نام یا موبایل" autocomplete="off">'); q = $('wbQ'); q.addEventListener('input', () => { winBack.q = q.value.trim(); winBack.n = 300; renderWinBackList() }) }
-      const k = toEnglishDigits(winBack.q || '').replace(/\s+/g, ''), V0 = winBack.q ? all.filter(x => String(x.name || '').includes(winBack.q) || (k && toEnglishDigits(String(x.phone || '')).includes(k))) : all, V = winBack.k === 'all' ? V0 : V0.filter(x => x.kind === winBack.k);
+  const all = winBack.items; try { let q = $('wbQ'); if (!q) { $('wbList').insertAdjacentHTML('beforebegin', '<input id="wbQ" type="search" placeholder="' + esc(getPatientSearchHint()) + '" autocomplete="off">'); q = $('wbQ'); q.addEventListener('input', () => { winBack.q = q.value.trim(); winBack.n = 300; renderWinBackList() }) }
+      const V0 = searchPatients(all, winBack.q), V = winBack.k === 'all' ? V0 : V0.filter(x => x.kind === winBack.k);
       if (V.length <= 300) { winBack.items = V0; wbDraw(); winBack.items = all; return }
       /* long list: draw it page by page with the original card of each row */
       const cut = V.slice(0, winBack.n); winBack.items = cut; const k0 = winBack.k; winBack.k = 'all'; wbDraw(); winBack.k = k0; winBack.items = V0; const cnt = {}; V0.forEach(x => cnt[x.kind] = (cnt[x.kind] || 0) + 1);
@@ -7208,7 +7255,14 @@ const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))retur
 const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',cdd:'تفاوت تخفیف نقدی',wvr:'بخشش در تسویه',payroll:'حقوق'};
 async function loadFinanceCatalog(force){if(!financeState.cat||force){financeState.cat=await api('finCatalog')}return financeState.cat}
 /* financeState.plq: the request on its way — a second caller waits for it */
-async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
+async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||'',phone:x.phone||'',fno:x.fno==null?'':String(x.fno)}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
+/* the choices of a patient box: the browser narrows them by any part, so each has the name and all the numbers this cartable sees */
+const getPatientOptionText=p=>[p.name,p.nid,p.fno?'پرونده '+p.fno:'',p.phone].filter(Boolean).join(' · ');
+const buildPatientOptionsHtml=()=>(financeState.pl||[]).slice(0,4000).map(p=>`<option value="${esc(getPatientOptionText(p))}">`).join('');
+/* the patient a box names for sure: a chosen line, the exact name, or a whole file number, national id or mobile — never a part of a number */
+function listNamedPatients(text,redraw){const t=String(text||'').trim(),L=financeState.pl||[];let R=L.filter(x=>getPatientOptionText(x)===t);if(R.length)return R;R=L.filter(x=>x.name===t);if(R.length||!t)return R;
+  const q=parsePatientSearch(t);if(!q)return [];R=L.filter(x=>rankPatientMatch(q,{fno:x.fno})===1);if(R.length||!q.digits)return R;
+  if(needsServerNumberSearch(q)){const ids=lookUpWholeNumber(q.digits,redraw);return L.filter(x=>ids&&ids.has(x.id))}return L.filter(x=>rankPatientMatch(q,{nid:x.nid,phone:x.phone},true))}
 function showFinanceMessage(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
 
 const parseMoneyText=s=>parseInt(toEnglishDigits(s||'').replace(/[^\d]/g,''),10)||0;
@@ -7220,7 +7274,7 @@ const journalMoreNote=j=>j.more?`<p class="note late">${formatNumber(j.more)} س
 /* invoices */
 FINANCE_SECTION_RENDERERS.inv=async B=>{const p=financeState.per.inv||(financeState.per.inv=getFinancePeriodRange('m'));const j=await api('finInvList',Object.assign({q:financeState.invq||''},p));const I=j.items;financeState.invBal=j.bal||{};
   const WW=I.filter(r=>r.st!=='void'&&r.wkw&&parseJsonOr(r.wkw,[]).length);/* the lasting warnings of the persons' forms (and of an automatic invoice that kept a recorded payee) */
-  B.innerHTML=`${WW.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری — صورتحساب‌هایی که باید بررسی شوند:</b><ul>${WW.map(r=>`<li>صورتحساب ${esc(formatNumber(r.no))} · ${esc(r.pname||'')} · ${esc(formatJalaliDay(r.day))}: ${parseJsonOr(r.wkw,[]).map(t=>esc(toPersianDigitsExceptToothCodes(t))).join('؛ ')}</li>`).join('')}</ul></div>`:''}<div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiNew">+ صورتحساب تازه</button><input id="fiQ" type="search" placeholder="جستجو: نام، کد ملی، موبایل، شماره" value="${esc(financeState.invq||'')}" style="max-width:280px"></div>${buildFinancePeriodPickerHtml('inv')}
+  B.innerHTML=`${WW.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری — صورتحساب‌هایی که باید بررسی شوند:</b><ul>${WW.map(r=>`<li>صورتحساب ${esc(formatNumber(r.no))} · ${esc(r.pname||'')} · ${esc(formatJalaliDay(r.day))}: ${parseJsonOr(r.wkw,[]).map(t=>esc(toPersianDigitsExceptToothCodes(t))).join('؛ ')}</li>`).join('')}</ul></div>`:''}<div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiNew">+ صورتحساب تازه</button><input id="fiQ" type="search" placeholder="${esc('شماره صورتحساب، '+getPatientSearchHint())}" value="${esc(financeState.invq||'')}" style="max-width:420px"></div>${buildFinancePeriodPickerHtml('inv')}
   ${buildAndStoreFinanceTable('fInv','صورتحساب‌های مراجعه',[{k:'no',l:'شماره',t:'n'},{k:'day',l:'تاریخ',t:'d'},{k:'pname',l:'بیمار',f:r=>esc(r.pname||'')+invoiceOweBadge(r.plan)},{k:'srv',l:'خدمات',v:r=>r.lines.map(l=>l.name+(l.qty>1?' ×'+l.qty:'')).join('، ')},{k:'total',l:'جمع خدمات',t:'m'},{k:'discC',l:'تخفیف کلینیک',t:'m'},{k:'discD',l:'تخفیف پزشک',t:'m'},{k:'parts',l:'قطعات',t:'m'},{k:'net',l:'خالص',t:'m'},
     {k:'fees',l:'سهم پزشکان',t:'m'},{k:'by',l:'ثبت'},{k:'st',l:'وضعیت',v:r=>r.st==='void'?'باطل':r.cr?'تفاوت اصلاح جلسه (دوره‌ی بسته)':r.wkw?'ثبت شده · هشدار':'ثبت شده'}],I,{sum:['total','discC','discD','parts','net','fees'],sub:describeFinancePeriod('inv'),rc:r=>r.st==='void'?'void':'',act:r=>`<button class="btn sm ghost" data-fiprt="${esc(r.id)}">چاپ</button>${r.st!=='void'&&!r.cr?`<button class="btn sm ghost" data-fied="${esc(r.id)}">ویرایش</button><button class="btn sm ghost" data-fivd="${esc(r.id)}">ابطال</button>`:''}`})}`;financeState.invItems=I};
 /* the patient's balance badge beside the name in the accountant's invoice list (same values as reception's cards) */
@@ -7274,7 +7328,7 @@ function renderInvoiceForm(){if(financeState.inv&&financeState.inv.xl){renderExc
       <td><input data-fil="qty" data-i="${i}" inputmode="decimal" value="${esc(toPersianDigits(l.qty||''))}" style="width:60px"></td><td><input class="mny" data-fil="price" data-i="${i}" inputmode="numeric" value="${price?formatNumber(price):''}" style="width:120px"></td><td class="num">${formatAccountingNumber(amt)}</td>${staff?'':`<td class="num">${formatAccountingNumber(f)}</td>`}<td><button type="button" class="btn sm ghost" data-fidel="${i}">✕</button></td></tr>`}).join('');
   const total=v.lines.reduce((a,l)=>a+(l._amt||0),0),fees=v.lines.reduce((a,l)=>a+(l._fee||0),0),net=total-v.discC-v.discD+v.parts,paid=v.pays.reduce((a,p)=>a+(Number(p.amount)||0),0),bal=v.bal||0;
   $('fiB').innerHTML=`<div class="fields"><label class="f">تاریخ<input id="fi_day" inputmode="numeric" value="${esc(formatJalaliDay(v.day))}"></label>
-    <label class="f">بیمار<input id="fi_pn" list="fiPl" value="${esc(v.pname)}" placeholder="جستجو در بیماران یا نام تازه" autocomplete="off"${v.id?' disabled':''}></label><datalist id="fiPl">${(financeState.pl||[]).slice(0,4000).map(p=>`<option value="${esc(p.name)}${p.nid?' · '+esc(p.nid):''}">`).join('')}</datalist>
+    <label class="f pqf">بیمار<input id="fi_pn" list="fiPl" value="${esc(v.pname)}" placeholder="شماره پرونده، نام، کد ملی، موبایل یا نام تازه" autocomplete="off"${v.id?' disabled':''}></label><datalist id="fiPl">${buildPatientOptionsHtml()}</datalist>
     <label class="f">کد ملی<input id="fi_nid" inputmode="numeric" value="${esc(v.nid)}"></label><label class="f">موبایل<input id="fi_ph" inputmode="tel" value="${esc(v.phone)}"></label><label class="f">شماره پرونده / گرافی<input id="fi_pf" value="${esc(v.pfile)}"></label></div>
     ${v.plan?'<p class="note">بیمار از پرونده‌های سایت انتخاب شده است.</p>':''}${buildInvoiceWorkWarningsHtml()}
     <div class="ftsc"><table class="tbl ftbl fiT"><thead><tr><th>خدمت</th><th>پزشک / همکار</th><th>تعداد</th><th class="num">تعرفه‌ی بیمار</th><th class="num">مبلغ</th>${staff?'':'<th class="num">سهم پزشک</th>'}<th></th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="empty"><span>ردیفی نیست؛ «افزودن خدمت» یا «پیشنهاد از کارهای این روز» را بزنید.</span></td></tr>`}</tbody></table></div>
@@ -7286,8 +7340,10 @@ function renderInvoiceForm(){if(financeState.inv&&financeState.inv.xl){renderExc
       <label class="f">مبلغ<input class="mny" data-fip="amount" data-i="${i}" inputmode="numeric" value="${p.amount?formatNumber(p.amount):''}"></label>${paymentExtraFieldsHtml(p,i)}${p.kind==='chq'?`<label class="f">سررسید<input data-fip="due" data-i="${i}" inputmode="numeric" value="${esc(p.dueJ||'')}" placeholder="۱۴۰۵/۰۹/۰۱"></label><label class="f">شماره چک<input data-fip="no" data-i="${i}" value="${esc(p.no||'')}"></label><label class="f">بانک<input data-fip="bank" data-i="${i}" value="${esc(p.bank||'')}"></label>`:''}<button type="button" class="btn sm ghost" data-fipd="${i}">✕</button></div>`).join('')}</div>
     <div class="btns"><button type="button" class="btn sm ghost" data-fipa="cash">+ نقد</button><button type="button" class="btn sm ghost" data-fipa="card">+ کارتخوان</button><button type="button" class="btn sm ghost" data-fipa="chq">+ چک</button></div>
     <label class="f full">توضیحات<input id="fi_note" value="${esc(v.note)}"></label>`}
+/* the manager's whole number was looked up: the form takes its patient */
+function refreshInvoicePatient(){if(financeState.inv&&$('fi_pn')&&!$('fiSheet').hidden){readInvoiceForm();renderInvoiceForm()}}
 function readInvoiceForm(){const v=financeState.inv;v.day=parseJalaliDate($('fi_day').value.trim())||v.day;v.nid=toEnglishDigits($('fi_nid').value.trim());v.phone=toEnglishDigits($('fi_ph').value.trim());v.pfile=$('fi_pf').value.trim();v.note=$('fi_note').value.trim();v.discC=readMoneyInput('fi_dc');v.discD=readMoneyInput('fi_dd');v.parts=readMoneyInput('fi_pt');
-  if(!v.id&&!v.xl){const t=$('fi_pn').value.trim(),nm=t.split(' · ')[0],nid=t.split(' · ')[1]||'';const p=(financeState.pl||[]).find(x=>x.name===nm&&(!nid||x.nid===nid));if(p&&p.id!==v.plan){v.plan=p.id;v.pname=p.name;if(!v.nid)v.nid=p.nid;v.bal=null;suggestInvoiceLines(true)}else if(!p){if(v.plan&&nm!==v.pname)v.plan='';v.pname=nm}}}
+  if(!v.id&&!v.xl){const nm=$('fi_pn').value.trim(),M=nm===v.pname&&v.plan?(financeState.pl||[]).filter(x=>x.id===v.plan):listNamedPatients(nm,refreshInvoicePatient),p=M.length===1||(M[0]&&[M[0].name,getPatientOptionText(M[0])].includes(nm))?M[0]:null;/* a number two patients share names nobody */if(p&&p.id!==v.plan){v.plan=p.id;v.pname=p.name;if(!v.nid)v.nid=p.nid;v.bal=null;suggestInvoiceLines(true)}else if(!p){if(v.plan&&nm!==v.pname)v.plan='';v.pname=nm}}}
 async function suggestInvoiceLines(quiet,only){const v=financeState.inv;if(!v.plan){if(!quiet)showInvoiceMessage('برای پیشنهاد، بیمار را از پرونده‌های سایت انتخاب کنید.',1);return}
   try{const j=await api('finSuggest',{id:v.plan,day:v.day});if(financeState.inv!==v)return;v.bal=j.balance;if(!v.phone)v.phone=j.patient.phone;if(!v.nid)v.nid=j.patient.nid;v.pname=j.patient.name;
     v.wkOn=!!j.wkOn;v.works=v.wkOn?j.lines:[];v.wkHeld=j.wkHeld||[];v.wkMiss=v.wkOn?j.wkMiss||[]:[];v.wkSvcW=v.wkOn?j.wkSvcW||[]:[];v.wkHu=v.wkOn?j.wkHu||[]:[];if(only){renderInvoiceForm();return}
@@ -7656,9 +7712,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ---------- owner, 2026-12-09: reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
    While the box #rS has text and a reception section tile is open, the section's own cards are filtered in place: the row caps and
    «نمایش بیشتر» limits are lifted (renderTasks, renderDischargeSection, listMyQueueItems, renderBookedAppointments read isSectionSearchOnFor()), cards of other patients, empty groups and
-   empty sections are hidden. Inside a section no patient-wide list is shown; «صف من» and the archive keep it.
+   empty sections are hidden. When nobody of the section is found, or the typed file number is exactly that of a patient who is not in it, the archive's
+   patient is shown under the box (searchReceptionPatients).
    Nothing is sent to the server and no card is drawn differently: the cards are the section's own. */
-var sectionSearchText='',sectionSearchWasOn=false,sectionSearchHitCount=0;
+var sectionSearchText='',sectionSearchWasOn=false,sectionSearchHitCount=0,sectionSearchFoundIds=new Set();/* the patients whose cards the open section shows, by the id on the card */
 const SECTION_SEARCH_CARD_SELECTOR='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* «صف من» keeps the patient-wide list (as the archive) */
 /* search mode: reception, a section tile open, text in the box (sectionSearchText first, so nothing else is read before the first search) */
 function isSectionSearchOn(){return !!sectionSearchText&&currentRole==='staff'&&!!activeTile&&!RSQ_SKIP.includes(activeTile)&&!!$('viewRecep')&&!$('viewRecep').hidden}
@@ -7666,30 +7723,27 @@ function isSectionSearchOn(){return !!sectionSearchText&&currentRole==='staff'&&
 function isSectionSearchOnFor(id){if(!isSectionSearchOn())return false;const e=$(id),s=e&&e.closest('#rAll>[data-tile]');return !s||s.dataset.tile.split(/\s+/).includes(activeTile)}
 function listSearchedSections(){const a=$('rAll');if(!a)return [];if(activeTile==='q'){const m=$('myq');return m?[m]:[]}
   return [...a.children].filter(s=>s.id!=='myq'&&s.dataset&&s.dataset.tile&&s.dataset.tile.split(/\s+/).includes(activeTile))}
-/* patients the text finds (same fields as the quick search: name, national id, mobile, file number) */
-function findMatchingPatientIds(q){const ids=new Set();[...queueItems,...archiveFiles].forEach(x=>{if(!x||!x.id)return;
-  if(String(x.name||'').toLowerCase().includes(q)||toEnglishDigits(x.nid||'').includes(q)||toEnglishDigits(x.phone||'').includes(q)||(x.fno!=null&&x.fno!==''&&toEnglishDigits(String(x.fno)).toLowerCase().includes(q)))ids.add(x.id)});return {ids}}
+/* the ids of the patients the text finds */
+function findMatchingPatientIds(text){return {ids:new Set(searchPatients(listSearchablePatients(),text).map(x=>x.id))}}
 const isMobileNumber=v=>/^0?9\d{9}$/.test(v);
-/* one card: its patient name contains the text, or it carries the id of a found patient, or (digits) its patient's mobile */
-function cardMatchesSearch(el,q,H,num){const nm=el.querySelector('.nm')||(el.matches('.nm')?el:null);const name=(nm?nm.textContent:el.textContent).toLowerCase();if(name.includes(q))return true;
+/* one card: its patient name has the typed words, or it carries the id of a found patient, or the mobile of its patient is the typed one */
+function cardMatchesSearch(el,q,H){if(!q.digits){const nm=el.querySelector('.nm')||(el.matches('.nm')?el:null);if(nm?rankPatientMatch(q,{name:nm.textContent}):q.words.every(w=>normalizeSearchText(el.textContent).includes(w)))return true}
   for(const e of [el,...el.querySelectorAll('*')])for(const a of e.attributes){if(!a.name.startsWith('data-')&&a.name!=='href')continue;const v=a.value;
-    if(H.ids.has(v))return true;if(num){const d=toEnglishDigits(v.replace(/^tel:/,''));if(isMobileNumber(d)&&d.includes(num))return true}}return false}
+    if(H.ids.has(v)){sectionSearchFoundIds.add(v);return true}if(q.digits){const d=toEnglishDigits(v.replace(/^tel:/,''));if(isMobileNumber(d)&&rankPatientMatch(q,{phone:d}))return true}}return false}
 /* hide what does not match; a group (a day, a kind) with no matching card is hidden; top-level notes, «more» buttons and empty lines too */
-function hideNonMatchingCards(node,top,q,H,num){let n=0;for(const c of [...node.children]){
-  if(c.matches(SECTION_SEARCH_CARD_SELECTOR)){if(cardMatchesSearch(c,q,H,num))n++;else c.classList.add('rsqx');continue}
-  if(c.querySelector(SECTION_SEARCH_CARD_SELECTOR)){const k=hideNonMatchingCards(c,false,q,H,num);if(!k)c.classList.add('rsqx');n+=k}
+function hideNonMatchingCards(node,top,q,H){let n=0;for(const c of [...node.children]){
+  if(c.matches(SECTION_SEARCH_CARD_SELECTOR)){if(cardMatchesSearch(c,q,H))n++;else c.classList.add('rsqx');continue}
+  if(c.querySelector(SECTION_SEARCH_CARD_SELECTOR)){const k=hideNonMatchingCards(c,false,q,H);if(!k)c.classList.add('rsqx');n+=k}
   else if(top&&!c.matches('.mqh'))c.classList.add('rsqx')}return n}
-function applySectionSearch(){sectionSearchHitCount=0;document.querySelectorAll('.rsqx').forEach(e=>e.classList.remove('rsqx'));
-  const on=isSectionSearchOn();document.body.classList.toggle('rsqon',on);if(!on)return;
-  const q=sectionSearchText,H=findMatchingPatientIds(q),num=/^\d{3,}$/.test(q)?q:'';
+function applySectionSearch(){sectionSearchHitCount=0;sectionSearchFoundIds.clear();document.querySelectorAll('.rsqx').forEach(e=>e.classList.remove('rsqx'));
+  const on=isSectionSearchOn();document.body.classList.toggle('rsqon',on);const q=on&&parsePatientSearch(sectionSearchText);if(!q)return;
+  const H=findMatchingPatientIds(sectionSearchText);
   for(const s of listSearchedSections()){const lists=s.id==='myq'?[s]:[...s.querySelectorAll('.list')];let n=0;
-    for(const L of lists)n+=hideNonMatchingCards(L,true,q,H,num);
+    for(const L of lists)n+=hideNonMatchingCards(L,true,q,H);
     if(lists.length&&!n)s.classList.add('rsqx');sectionSearchHitCount+=n}}
 /* lifted caps need a fresh draw when search mode starts, ends or moves to another section (sectionSearchWasOn = the section it is on) */
 function rerenderReceptionLists(){try{renderQueue()}catch(e){}try{renderTasks()}catch(e){}try{renderDischargeSection()}catch(e){}try{renderMyQueue()}catch(e){}try{renderBookedAppointments()}catch(e){}}
 function setSectionSearch(q){sectionSearchText=q||'';const now=isSectionSearchOn()?activeTile:false;if(now!==sectionSearchWasOn){sectionSearchWasOn=now;rerenderReceptionLists()}applySectionSearch()}
-/* owner, 2026-12-09: inside a section only that section's cards — no patient-wide list under the box (that list stays in «صف من» and the archive) */
-function buildNoSearchHitHtml(){return sectionSearchHitCount?'':'<div class="rsqh">در این بخش بیماری با این مشخصات نیست.</div>'}
 /* any redraw of the reception lists (poll, a button, a tile change) filters again and refreshes the list under the box */
 let RSQ_OBS=null,RSQ_RAF=0;
 function watchReceptionLists(){const a=$('rAll');if(!a||RSQ_OBS)return;RSQ_OBS=new MutationObserver(()=>{if(!sectionSearchText&&!sectionSearchWasOn)return;if(RSQ_RAF)return;RSQ_RAF=requestAnimationFrame(()=>{RSQ_RAF=0;try{searchReceptionPatients()}catch(e){}})});RSQ_OBS.observe(a,{childList:true,subtree:true})}
@@ -7777,12 +7831,20 @@ document.addEventListener('change',e=>{if(['ap_time','ap_dur','ap_doc'].includes
 function renderCheckupSheet(){const g=checkupGroup,day=convertDayChoiceToDate(checkupDayChoice),A=queueAppointments.filter(a=>a.st!=='cancel'&&a.day===day&&APPOINTMENT_KIND_GROUPS[g].includes(a.kind)).sort(compareAppointmentTimes);
   $('ckTitle').textContent=(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')+' — '+(checkupDayChoice==='t'?'امروز':'فردا');document.querySelectorAll('[data-ckd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ckd===checkupDayChoice));
   renderFilteredAppointments(A,APPOINTMENT_KIND_GROUPS[g],checkupKindFilter,'ckF','ckList',(checkupDayChoice==='t'?'امروز':'فردا')+' چکاپی ثبت نشده.');$('ckNew').textContent='＋ ثبت نوبت '+(g==='cs'?'چکاپ جراحی':'چکاپ پروتز')}
-function searchReceptionPatients(){const box=$('rSRes'),q=toEnglishDigits($('rS').value||'').trim().toLowerCase();setSectionSearch(q);if(!q){box.innerHTML='';return}if(isSectionSearchOn()){box.innerHTML=buildNoSearchHitHtml();return}
-  const seen=new Set(),pool=[...queueItems.map(x=>{const m29=archiveFiles.find(d=>d.id===x.id)||{};return {id:x.id,name:x.name,nid:x.nid,phone:x.phone,q:x.queue,fno:m29.fno,arc:m29.arc}}),...archiveFiles.map(d=>({id:d.id,name:d.name,nid:d.nid,phone:d.phone||'',st:d.status,fno:d.fno,arc:d.arc}))].filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id));
-  const hits=pool.filter(x=>String(x.name||'').toLowerCase().includes(q)||toEnglishDigits(x.nid||'').includes(q)||toEnglishDigits(x.phone||'').includes(q)||(x.fno!=null&&x.fno!==''&&toEnglishDigits(String(x.fno)).toLowerCase().includes(q))).slice(0,8);
-  const ap=queueAppointments.filter(a=>!a.plan&&(String(a.name||'').toLowerCase().includes(q)||toEnglishDigits(a.phone||'').includes(q))).slice(0,4);
-  box.innerHTML=hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QUEUE_STATUS_LABELS[x.q]?'امروز: '+QUEUE_STATUS_LABELS[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(toPersianDigits(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(toPersianDigits(x.nid)):''}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(currentRole)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEnglishDigits(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
-    ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(APPOINTMENT_KIND_LABELS[a.kind]||'')} ${esc(formatJalaliDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('')||'<div class="empty">بیماری پیدا نشد.</div>'}
+/* the patients of the cartables and the archive, each once: the row a search box looks in */
+function listSearchablePatients(){const files=new Map(archiveFiles.map(d=>[d.id,d])),seen=new Set(),L=[];
+  queueItems.forEach(x=>{if(!x.id||seen.has(x.id))return;seen.add(x.id);const d=files.get(x.id)||{};L.push({id:x.id,name:x.name,nid:x.nid,phone:x.phone||d.phone||'',q:x.queue,fno:x.fno||d.fno,arc:d.arc})});
+  archiveFiles.forEach(d=>{if(d.id&&!seen.has(d.id)){seen.add(d.id);L.push({id:d.id,name:d.name,nid:d.nid,phone:d.phone||'',st:d.status,fno:d.fno,arc:d.arc})}});return L}
+/* the archive has just arrived: a box with a text in it looks again */
+function refreshOpenPatientSearches(){if(currentRole==='staff'&&$('rS').value.trim())searchReceptionPatients();if($('ap_q')&&!$('apSheet').hidden)searchAppointmentPatient()}
+/* reception's quick search. Inside a section its own cards come first; when nobody is there, the patients found in the archive with their buttons (owner, 2026-12-26).
+   Cards found only by a part of a number do not hide the patient with exactly the typed file number: his row is shown under the box too */
+function searchReceptionPatients(){const box=$('rSRes'),q=$('rS').value.trim();setSectionSearch(q);if(!q){box.innerHTML='';return}if(!listLoaded)loadMissingArchive();const inSection=isSectionSearchOn(),cardsFound=inSection&&sectionSearchHitCount>0,parsed=parsePatientSearch(q);
+  const found=searchPatients(listSearchablePatients(),q),hits=(cardsFound?found.filter(x=>rankPatientMatch(parsed,x)===1&&!sectionSearchFoundIds.has(x.id)):found).slice(0,8),ap=cardsFound?[]:searchPatients(queueAppointments.filter(a=>!a.plan),q).slice(0,4);
+  if(cardsFound&&!hits.length){box.innerHTML='';return}
+  const rows=hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QUEUE_STATUS_LABELS[x.q]?'امروز: '+QUEUE_STATUS_LABELS[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(toPersianDigits(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(toPersianDigits(x.nid)):''}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(currentRole)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEnglishDigits(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
+    ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(APPOINTMENT_KIND_LABELS[a.kind]||'')} ${esc(formatJalaliDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('');
+  box.innerHTML=rows?(inSection?'<div class="rsqh">در این بخش نیست؛ در پرونده‌ها پیدا شد:</div>':'')+rows:`<div class="empty">${listLoaded?'بیماری پیدا نشد.':'در حال بارگذاری بایگانی…'}</div>`}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rS')searchReceptionPatients()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||currentRole!=='staff')return;
   if(t.dataset.rtab){openRoleTile({ex:'plan',ap:'surg',bk:'surg',fl:'fol'}[t.dataset.rtab]||'plan');return}
@@ -8535,11 +8597,10 @@ function openAppt(o){o=o||{};if(bookingReviewPick.day&&!o.day)o=Object.assign({}
 function renderAppointmentPatient(){const el=$('apWho');
   if(appointmentDraft.name&&!appointmentDraft.free){el.innerHTML=`<div class="who"><div><b>${esc(appointmentDraft.name)}</b>${appointmentDraft.phone?` <span class="note">${esc(toPersianDigits(appointmentDraft.phone))}</span>`:''}</div>${appointmentDraft.aid||appointmentDraft.lock?'':'<button class="btn sm ghost" type="button" id="apChg">تغییر بیمار</button>'}</div>`;return}
   if(appointmentDraft.free){el.innerHTML=`<div class="fields"><label class="f">نام بیمار *<input id="ap_name" value="${esc(appointmentDraft.name)}"></label><label class="f">موبایل<input id="ap_phone" class="ltr" inputmode="tel" value="${esc(appointmentDraft.phone)}"></label></div><button class="btn sm ghost" type="button" id="apChg">جستجو در پرونده‌ها</button>`;return}
-  el.innerHTML=`<label class="f">بیمار<input id="ap_q" placeholder="نام، کد ملی یا موبایل بیمار را بنویسید"></label><div class="qres" id="apRes"></div>`;searchAppointmentPatient()}
-function searchAppointmentPatient(){const box=$('apRes');if(!box)return;const q=toEnglishDigits(($('ap_q')||{}).value||'').trim().toLowerCase();
-  const pool=[...queueItems.map(x=>({id:x.id,name:x.name,nid:x.nid,phone:x.phone})),...archiveFiles.filter(d=>!queueItems.some(x=>x.id===d.id)).map(d=>({id:d.id,name:d.name,nid:d.nid,phone:'',st:d.status}))];
-  const hits=q?pool.filter(x=>String(x.name||'').toLowerCase().includes(q)||toEnglishDigits(x.nid||'').includes(q)||toEnglishDigits(x.phone||'').includes(q)).slice(0,12):[];
-  box.innerHTML=hits.map(x=>`<button type="button" data-appick="${esc(x.id)}" data-apn="${esc(x.name||'')}" data-app="${esc(x.phone||'')}">${esc(x.name||'بدون نام')}<small>${x.nid?'کد ملی '+esc(toPersianDigits(x.nid)):''}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</small></button>`).join('')+
+  el.innerHTML=`<label class="f">بیمار<input id="ap_q" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label><div class="qres" id="apRes"></div>`;searchAppointmentPatient()}
+function searchAppointmentPatient(){const box=$('apRes');if(!box)return;const q=(($('ap_q')||{}).value||'').trim();
+  const hits=q?searchPatients(listSearchablePatients(),q,searchAppointmentPatient).slice(0,12):[];
+  box.innerHTML=hits.map(x=>`<button type="button" data-appick="${esc(x.id)}" data-apn="${esc(x.name||'')}" data-app="${esc(x.phone||'')}">${esc(x.name||'بدون نام')}<small>${[x.fno!=null&&x.fno!==''?'پرونده '+x.fno:'',x.nid?'کد ملی '+x.nid:'',x.phone].filter(Boolean).map(t=>esc(toPersianDigits(t))).join(' · ')}</small></button>`).join('')+
     `<button type="button" data-apfree>${q?'بیمار بدون پرونده: '+esc($('ap_q').value):'بیمار بدون پرونده (فقط نام و موبایل)'}</button>`}
 function updateAppointmentDayHint(){const v=$('ap_day').value.trim(),iso=parseJalaliDate(v),h=$('ap_dayH');appointmentDraft.day=iso;h.className='dhint'+(v&&!iso?' bad':'');h.textContent=v?(iso?buildDayHint(iso):'تاریخ را به شکل ۱۴۰۵/۰۸/۱۵ بنویسید.'):'';showAppointmentConflicts()}
 function showAppointmentConflicts(){const w=$('apWarn');if(!appointmentDraft.day){w.hidden=true;return}const same=(calendarState.items||[]).filter(a=>a.day===appointmentDraft.day&&a.st!=='cancel'&&a.id!==appointmentDraft.aid),cap=Number(settings.cap)||0,M=[];
@@ -10441,21 +10502,23 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='xwClose'){$('xwSheet').hidden=true;return}
   if(t.id==='xwAdd'){const m=$('xwMsg');m.className='msg';m.textContent='';t.disabled=true;try{const j=await api('finXlWork',{sendId:uuid(),plan:t.dataset.plan,op:'add',svc:$('xw_svc').value,doc:$('xw_doc').value,qty:$('xw_qty').value,init:$('xw_init').value,note:$('xw_note').value});renderTodayWorkList(j.works||[]);$('xw_qty').value='۱';$('xw_note').value='';toast('کار امروز ثبت شد و به فرم رفت.')}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
   if(t.dataset.xwdel){try{const j=await api('finXlWork',{plan:t.dataset.plan,op:'del',id:t.dataset.xwdel});renderTodayWorkList(j.works||[])}catch(err){toast(err.message,1)}return}
-  if(t.id==='xfGo'){showFinanceMessage('');findPatientAndOpenEntryForm($('xf_q').value,parseJalaliDate($('xf_day').value.trim())||getTehranDayIso()).catch(err=>showFinanceMessage(err.message,1));return}
+  if(t.id==='xfOpen'){showFinanceMessage('');findPatientAndOpenEntryForm($('xf_q').value,parseJalaliDate($('xf_day').value.trim())||getTehranDayIso()).catch(err=>showFinanceMessage(err.message,1));return}
   if(t.dataset.xfopen){openExcelEntryForm(t.dataset.xfopen,t.dataset.xfday||getTehranDayIso()).catch(err=>showFinanceMessage(err.message,1));return}
   if(t.id==='sdWork'&&finishedSurgery){openTodayWorkSheet(finishedSurgery.pid||(finishedSurgery.rec&&finishedSurgery.rec.id)||'',finishedSurgery.rec&&finishedSurgery.rec.h?finishedSurgery.rec.h.name:'');return}
   if(t.dataset.xtsave){saveExcelTariffs(t.dataset.xtsave,t);return}});
 /* ۱ · فرم ثبت: pick the file and the day, then the form opens (same sheet as «صورتحساب مراجعه», Excel layout) */
 FINANCE_SECTION_RENDERERS.xform=async B=>{const pl=await loadFinancePatients().catch(()=>[]);const td=getTehranDayIso(),L=await api('finInvList',{from:td,to:td}).catch(()=>({items:[]}));
-  B.innerHTML=`<p class="note">همان فرم «۱» اکسل: شماره پرونده یا نام بیمار را بنویسید، تاریخ را بدهید و «باز کردن فرم» را بزنید. کارهای همان روز (جراحی، پروتز، «کار امروز») خودکار در فرم می‌نشینند و با ثبتِ جلسه، فرم آن روز خودکار ثبت می‌شود (برچسب «خودکار»، قابل اصلاح).</p>
-   <div class="fields"><label class="f">بیمار / شماره پرونده<input id="xf_q" list="xfPl" placeholder="شماره پرونده، نام یا کد ملی" autocomplete="off"></label><datalist id="xfPl">${pl.slice(0,4000).map(p=>`<option value="${esc(p.name)}${p.nid?' · '+esc(p.nid):''}">`).join('')}</datalist>
-   <label class="f">تاریخ<input id="xf_day" inputmode="numeric" value="${esc(formatJalaliDay(td))}"></label><button class="btn" type="button" id="xfGo">باز کردن فرم</button>${currentRole==='accountant'?'<button class="btn ghost" type="button" id="fiNew">صورتحساب بیمار بدون پرونده</button>':''}</div><div class="msg" id="xfMsg"></div>
+  B.innerHTML=`<p class="note">همان فرم «۱» اکسل: شماره پرونده، نام، کد ملی یا موبایل بیمار را بنویسید، تاریخ را بدهید و «باز کردن فرم» را بزنید. کارهای همان روز (جراحی، پروتز، «کار امروز») خودکار در فرم می‌نشینند و با ثبتِ جلسه، فرم آن روز خودکار ثبت می‌شود (برچسب «خودکار»، قابل اصلاح).</p>
+   <div class="fields"><label class="f pqf">بیمار<input id="xf_q" list="xfPl" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label><datalist id="xfPl">${buildPatientOptionsHtml()}</datalist>
+   <label class="f">تاریخ<input id="xf_day" inputmode="numeric" value="${esc(formatJalaliDay(td))}"></label><button class="btn" type="button" id="xfOpen">باز کردن فرم</button>${currentRole==='accountant'?'<button class="btn ghost" type="button" id="fiNew">صورتحساب بیمار بدون پرونده</button>':''}</div><div class="msg" id="xfMsg"></div>
    <section class="card">${buildAndStoreFinanceTable('xfT','فرم‌های ثبت‌شده‌ی امروز',[{k:'no',l:'شماره',t:'n'},{k:'pfile',l:'شماره پرونده'},{k:'pname',l:'نام بیمار'},{k:'n',l:'ردیف',t:'n',v:r=>r.lines.length},{k:'total',l:'کل هزینه درمان',t:'m'},{k:'net',l:'مانده این فرم',t:'m'},{k:'by',l:'ثبت'}],L.items||[],{sum:['total','net'],act:r=>`<button type="button" class="btn sm ghost" data-xfopen="${esc(r.plan)}" data-xfday="${esc(r.day)}">باز کردن</button>`,empty:'امروز فرمی ثبت نشده.'})}</section>`};
-async function findPatientAndOpenEntryForm(q,day){const pl=await loadFinancePatients().catch(()=>[]);const t=String(q||'').trim(),nm=t.split(' · ')[0],nid=t.split(' · ')[1]||'';
-  let p=pl.find(x=>x.name===nm&&(!nid||x.nid===nid));
-  if(!p){const n=toEnglishDigits(t).replace(/[^\d]/g,'');if(n){const b=await api('finXlSheet',{kind:'bank'}).catch(()=>null);const r=b&&b.rows.find(x=>String(x.file)===n||x.nid===n||toEnglishDigits(x.phone||'').endsWith(n));if(r)p={id:r.plan,name:r.name,nid:r.nid}}}
-  if(!p){if(!pl.length&&usesLimitedInvoiceForm())return showFinanceMessage('بیمار را از پرونده باز کنید («فرم ثبت» در پرونده‌ی بیمار).',1);return showFinanceMessage('بیمار پیدا نشد؛ از لیست انتخاب کنید یا شماره پرونده را درست بنویسید.',1)}
-  return openExcelEntryForm(p.id,day)}
+/* opens the form of the patient the box names; a name typed in part opens only when one patient has it, a number only when it is whole (a form is never opened for a guess) */
+async function findPatientAndOpenEntryForm(text,day){const pl=await loadFinancePatients().catch(()=>[]);const q=parsePatientSearch(text);
+  let L=listNamedPatients(text);if(needsServerNumberSearch(q)&&!L.length){await wholeNumberSearch.wait;if(wholeNumberSearch.error)throw new Error(wholeNumberSearch.error);L=listNamedPatients(text)}
+  if(!L.length&&q&&!q.digits)L=pl.filter(x=>rankPatientMatch(q,{name:x.name}));
+  if(L.length>1)return showFinanceMessage(formatNumber(L.length)+' بیمار با این مشخصات هست؛ از لیست انتخاب کنید یا شماره پرونده را بنویسید.',1);
+  if(!L.length){if(!pl.length&&usesLimitedInvoiceForm())return showFinanceMessage('بیمار را از پرونده باز کنید («فرم ثبت» در پرونده‌ی بیمار).',1);return showFinanceMessage('بیمار پیدا نشد؛ از لیست انتخاب کنید یا شماره پرونده، کد ملی یا موبایل را کامل بنویسید.',1)}
+  return openExcelEntryForm(L[0].id,day)}
 async function openExcelEntryForm(plan,day){const j=await api('finXlForm',{id:plan,day});if(!j.ok)throw new Error(j.error);const p={id:plan};
   const iv=usesLimitedInvoiceForm()?(j.inv.find(v=>v.by==='خودکار')||j.inv[0]):j.inv[0];/* reception / consultant open the automatic invoice of the day (the one they may correct) */
   /* the works of the day (each with its link wk) and what the live persons' forms hold; a new form takes only what no form holds yet */
@@ -14809,10 +14872,6 @@ function styleInitialFailureChip() { try { const B = $('sgPick2'); if (!B) retur
 /* ---------- owner, 2026-11-16: every drop-down list opens a searchable picker (type part of a name to narrow the list).
    The native <select> stays in the page (value, change/input events and all existing code keep working); only the way it opens is different. */
 let activeDropdown = null;
-const normalizeDropdownText = s => String(s == null ? '' : s).toLowerCase()
-  .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
-  .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه').replace(/ؤ/g, 'و')
-  .replace(/[‌‍‎‏ـً-ْ]/g, '').replace(/\s+/g, ' ').trim();
 /* lists that the lab cartable already turned into its own searchable box (hidden select, data-l8ss) are left to it */
 const canEnhanceSelect = s => !!(s && s.tagName === 'SELECT' && !s.multiple && !s.disabled && !(s.size > 1) && s.getAttribute('aria-hidden') !== 'true' && !s.hasAttribute('data-l8ss') && !(s.closest && s.closest('[data-m32off]')));
 function searchDropdownTitle(sel) {
@@ -14841,7 +14900,7 @@ function pickSearchDropdownItem(i) {
   if (sel.selectedIndex !== idx) { sel.selectedIndex = idx; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })) }
 }
 function filterSearchDropdown() {
-  const S = activeDropdown; if (!S) return; const q = normalizeDropdownText(S.inp.value).split(' ').filter(Boolean); let n = 0, first = -1;
+  const S = activeDropdown; if (!S) return; const q = normalizeSearchText(S.inp.value).split(' ').filter(Boolean); let n = 0, first = -1;
   S.items.forEach((it, i) => { const ok = q.every(w => it.n.includes(w)); it.b.hidden = !ok; if (ok) { n++; if (first < 0 && !it.dis) first = i } });
   S.groups.forEach(g => { g.el.hidden = !g.items.some(i => !S.items[i].b.hidden) });
   S.none.hidden = n > 0; S.cnt.textContent = q.length ? (typeof faN === 'function' ? faN(n) : n) + ' مورد' : '';
@@ -14867,7 +14926,7 @@ function openSearchDropdown(sel, seed) {
     const raw = o.textContent, t = raw.replace(/\s+/g, ' ').trim(); b.textContent = t || '—'; const dis = o.disabled || !!(g && g.disabled); if (dis) { b.disabled = true }
     if (i === sel.selectedIndex) { b.classList.add('cur'); b.setAttribute('aria-selected', 'true') } else b.setAttribute('aria-selected', 'false');
     if (!o.value && i === 0) b.classList.add('ph');
-    list.appendChild(b); const k = S.items.length; S.items.push({ b, i, v: o.value, raw, n: normalizeDropdownText(t + (g ? ' ' + g.label : '')), dis }); return k };
+    list.appendChild(b); const k = S.items.length; S.items.push({ b, i, v: o.value, raw, n: normalizeSearchText(t + (g ? ' ' + g.label : '')), dis }); return k };
   let i = 0;
   for (const c of sel.children) {
     if (c.tagName === 'OPTGROUP') { const h = document.createElement('div'); h.className = 'm32g'; h.textContent = c.label || ''; list.appendChild(h); const g = { el: h, items: [] }; S.groups.push(g);
@@ -16988,8 +17047,8 @@ function calcReimplantTariffDelta(n, k, rp) { try { const j = patientBalanceStat
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
 function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
-  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده، کد ملی یا موبایل پیدا کنید.</p>
-    <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده، کد ملی یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
+  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را پیدا و انتخاب کنید.</p>
+    <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
     <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
   s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
@@ -17006,7 +17065,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !jointP
   if (d.rjbk !== undefined) { const r = jointPayment.rows[+d.rjbk]; if (r) { r.bank = t.value; jointPayment.bank = t.value; try { chequePrintSettings.set('bank', t.value) } catch (x) { } } return } });});
 /* the patients found for the second file (joint payment and credit transfer): one who cannot be chosen is shown with the reason, not as a button */
 function buildSecondFileListHtml(L, q, pick, pickName) {
-  if (!L.length) return `<div class="empty">${/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.' : 'بیماری با این مشخصات نیست.'}</div>`;
+  if (!L.length) { const hint = getWholeNumberHint(q); return `<div class="empty">${hint || !/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'بیماری با این مشخصات نیست.' + hint : 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.'}</div>` }
   return L.map(x => { const meta = [x.file ? 'پرونده ' + x.file : 'بدون شماره پرونده', x.phone, x.note].filter(Boolean).map(t => `<span>${esc(toPersianDigits(t))}</span>`).join(' · '), tx = `<span class="nm">${esc(x.name || '—')}</span><span class="meta">${meta}${x.no ? `<b class="rjwhy">${esc(x.no)}</b>` : ''}</span>`;
     return x.no ? `<div class="item rjpick rjoff">${tx}</div>` : `<button type="button" class="item rjpick" data-${pick}="${esc(x.id)}" data-${pickName}="${esc(x.name)}">${tx}</button>` }).join('') }
 /* no second file any more: its balances and the payment form go; the typed payment rows stay for the next file */
@@ -17221,7 +17280,7 @@ let creditTransfer = null;
 function openCreditTransferSheet(id) { const j = (getPaymentsFile() || {}).j; if (!j) return; const cr = j.bal && Number(j.bal.credit) > 0 ? Number(j.bal.credit) : 0; if (!cr) return;
   creditTransfer = { from: id, to: null, credit: cr, mid: uuid().replace(/-/g, '').slice(0, 20) };
   const s = createSheet('pmvSheet', `<h3>انتقال بستانکاری</h3><p class="note">بستانکاری این پرونده: <b>${formatToman(cr)}</b>. مبلغ از این پرونده کم و به پرداخت‌های پرونده‌ی دیگر اضافه می‌شود (پول تازه نیست و در صندوق نمی‌آید).</p>
-    <div class="fields"><label class="f full">پرونده‌ی مقصد<input id="pmvQ" placeholder="نام، شماره‌ی پرونده، کد ملی یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="pmvFound"></div>
+    <div class="fields"><label class="f full">پرونده‌ی مقصد<input id="pmvQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="pmvFound"></div>
     <div class="fields"><label class="f">مبلغ انتقال (تومان)<input id="pmvAmt" class="price" inputmode="numeric" value="${esc(fmtInput(String(cr)))}"></label><label class="f">توضیح<input id="pmvNote" placeholder="مثلاً برای جراحی برادر بیمار"></label></div>
     <div class="msg" id="pmvMsg"></div><div class="btns"><button class="btn" type="button" id="pmvSave">ثبت انتقال</button><button class="btn ghost" type="button" id="pmvClose">بستن</button></div>`);
   s.hidden = false; setTimeout(() => { try { $('pmvQ').focus() } catch (e) { } }, 60) }
@@ -17274,7 +17333,7 @@ function refreshNoteCountAfterNoteSave(action, payload, opt, next) { const r = n
   try { if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op) && r && r.then) r.then(() => { delete patientNotesState.at[payload.id]; loadPatientNoteCounts() }).catch(() => { }) } catch (e) { } return r }
 
 /* the storekeeper */
-function openPatientNotesSearch() { openHtmlSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">نام بیمار یا شماره پرونده<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="دست‌کم دو حرف"></label><div class="nt3res" id="nt3Res"></div>
+function openPatientNotesSearch() { openHtmlSheet('nt3Find', `<h3>توضیحات بیمار</h3><label class="f">بیمار<input id="nt3Q" autocomplete="off" maxlength="60" placeholder="شماره پرونده، نام، کد ملی یا موبایل کامل"></label><div class="nt3res" id="nt3Res"></div>
   <div class="btns"><button class="btn ghost" type="button" data-fxclose="nt3Find" style="flex:1">بستن</button></div>`); { const sh = $('nt3Find'); if (sh && sh.nextElementSibling) document.body.appendChild(sh) } setTimeout(() => { try { $('nt3Q').focus() } catch (e) { } }, 60) }
 __onReady(()=>{{ let t = 0, seq = 0; document.addEventListener('input', e => { if (!e.target || e.target.id !== 'nt3Q') return; clearTimeout(t); const q = toEnglishDigits(e.target.value).trim(), my = ++seq;
   t = setTimeout(async () => { const box = $('nt3Res'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return } box.innerHTML = '<p class="note">در حال جستجو…</p>';
