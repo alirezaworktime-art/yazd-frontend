@@ -23,21 +23,23 @@ function buildSecondFileListHtml(L, q, pick, pickName) {
   if (!L.length) return `<div class="empty">${/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.' : 'بیماری با این مشخصات نیست.'}</div>`;
   return L.map(x => { const meta = [x.file ? 'پرونده ' + x.file : 'بدون شماره پرونده', x.phone, x.note].filter(Boolean).map(t => `<span>${esc(toPersianDigits(t))}</span>`).join(' · '), tx = `<span class="nm">${esc(x.name || '—')}</span><span class="meta">${meta}${x.no ? `<b class="rjwhy">${esc(x.no)}</b>` : ''}</span>`;
     return x.no ? `<div class="item rjpick rjoff">${tx}</div>` : `<button type="button" class="item rjpick" data-${pick}="${esc(x.id)}" data-${pickName}="${esc(x.name)}">${tx}</button>` }).join('') }
-async function findJointPaymentFile(q) { const box = $('rjFound'); if (!box || !jointPayment) return; q = String(q || '').trim(); if (q.length < 2) { box.innerHTML = ''; return }
+/* no second file any more: its balances and the payment form go; the typed payment rows stay for the next file */
+function dropJointPaymentSecondFile() { jointPayment.b = null; jointPayment.files = null; $('rjBody').innerHTML = ''; $('rjSave').hidden = true; $('rjMsg').className = 'msg'; $('rjMsg').textContent = '' }
+async function findJointPaymentFile(q) { const box = $('rjFound'); if (!box || !jointPayment) return; q = String(q || '').trim(); if (jointPayment.b && jointPayment.b.name.trim() !== q) dropJointPaymentSecondFile(); if (q.length < 2) { box.innerHTML = ''; return }
   const late = () => !jointPayment || String(($('rjQ') || {}).value || '').trim() !== q; /* the answer of an older text */
   let L = []; try { L = (await api('rcmJoint', { op: 'find', q, ids: [jointPayment.a.id, jointPayment.a.id] })).items || [] } catch (e) { if (!late()) box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   if (late()) return;
   box.innerHTML = buildSecondFileListHtml(L, q, 'rjpick', 'rjn') }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !jointPayment) return; const d = t.dataset;
   if (t.id === 'rjClose') { $('rcmJSheet').hidden = true; jointPayment = null; return }
-  if (d.rjpick) { jointPayment.b = { id: d.rjpick, name: d.rjn || '' }; $('rjFound').innerHTML = ''; $('rjQ').value = jointPayment.b.name; await loadJointPaymentBalances(); return }
+  if (d.rjpick) { dropJointPaymentSecondFile(); jointPayment.b = { id: d.rjpick, name: d.rjn || '' }; $('rjFound').innerHTML = ''; $('rjQ').value = jointPayment.b.name; await loadJointPaymentBalances(); return }
   if (d.rjpos !== undefined) { jointPayment.via = pickCardReader(t, 'rjpos'); const w = document.querySelector('[data-fin1w="rjacct"]'); if (w) w.hidden = jointPayment.via !== 'xfer'; return }
   if (d.rjacct !== undefined) { jointPayment.acct = pickChoiceChip(t, 'rjacct'); return }
   if (d.rjpe !== undefined) { jointPayment.payee = pickChoiceChip(t, 'rjpe'); const w = $('rjPeW'); if (w) w.hidden = jointPayment.payee !== '*'; return }
   if (d.rjadd !== undefined) { const last = jointPayment.rows.filter(r => r.kind === 'chq').pop(), iso = last && parseJalaliDate(last.due || ''); jointPayment.rows.push({ kind: 'chq', amount: 0, sa: 0, due: iso ? formatJalaliDay(addJalaliMonths(iso, 1)) : '', no: '', bank: (last && last.bank) || jointPayment.bank || BANK_NAMES[0], ctype: (last && last.ctype) || '' }); renderJointPaymentSheet(); return }
   if (d.rjx !== undefined) { jointPayment.rows.splice(+d.rjx, 1); splitJointPaymentShares(); renderJointPaymentSheet(); return }
   if (t.id === 'rjSave') { await saveJointPayment(t); return } });});
-async function loadJointPaymentBalances() { const m = $('rjMsg'); try { const r = await api('rcmJoint', { op: 'bal', ids: [jointPayment.a.id, jointPayment.b.id] }); jointPayment.files = r.files; if (!jointPayment.rows.length) jointPayment.rows.push({ kind: 'cash', amount: 0, sa: 0 }); renderJointPaymentSheet(); m.className = 'msg'; m.textContent = '' } catch (err) { m.className = 'msg err'; m.textContent = err.message } }
+async function loadJointPaymentBalances() { const m = $('rjMsg'), second = jointPayment.b, late = () => !jointPayment || jointPayment.b !== second; /* another file was chosen or typed meanwhile */ try { const r = await api('rcmJoint', { op: 'bal', ids: [jointPayment.a.id, second.id] }); if (late()) return; jointPayment.files = r.files; if (!jointPayment.rows.length) jointPayment.rows.push({ kind: 'cash', amount: 0, sa: 0 }); renderJointPaymentSheet(); m.className = 'msg'; m.textContent = '' } catch (err) { if (late()) return; m.className = 'msg err'; m.textContent = err.message } }
 const getFileRemainingBalance = f => Math.max(0, Number(f && f.rest) || 0);
 /* owner 2026-12-20: the shares are not typed: every amount first fills what the first file still owes of its SURGERY part (sOwe), the rest goes to the
    second file (beyond its surgery part it is its credit); the prosthesis part is not in the split. The server computes the same split and refuses another one. */
