@@ -3,11 +3,13 @@
    cost, invoice and balance follow, and a doctor's share of the healing when the manager has set one; the uncovery visits and the doctor's uncovery share follow the
    bases really uncovered. An empty number = automatic. */
 const canSetSessionCounts = () => ['staff', 'surgery', 'consultant', 'manager'].includes(currentRole);
-/* the numbers of a recorded session: automatic and charged; null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
+/* how many of the uncoveries are the free ones of a re-implant (freeReimplantUncoveries), beside their count; nothing when none is */
+const freeUncoveryText = n => n ? '، کاشت مجدد رایگان: ' + formatNumber(n) : '';
+/* the numbers of a recorded session: automatic and charged, and the free ones of each (autoFree, free); null = this session is corrected in «اصلاح جلسه‌ی جراحی» only (recorded before this count, or on paper) */
 function recordedSessionCounts(ss) { if (!ss || ss.arc || !Number(ss.ci) || !Number(ss.ucv)) return null; const S = restorePlanSections(ss.s || {}), units = planImplantCount(S), auto = units - coverFreeBases(ss, S), byCount = !!Number(ss.hlr);
-  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, byCount, heal: byCount ? parseNumber(ss.hl) : 0, byBase: !byCount && parseNumber(ss.hl) > 0 } : null }
+  const unc = units - uncoveryFreeBases(ss, S); return units || unc || (byCount && parseNumber(ss.hl)) ? { units, auto, unc, autoFree: freeReimplantUncoveries(Object.assign({}, ss, { ucn: null }), S), free: freeReimplantUncoveries(ss, S), byCount, heal: byCount ? parseNumber(ss.hl) : 0, byBase: !byCount && parseNumber(ss.hl) > 0 } : null }
 /* the counts as works of the session, for «سیر درمان» and the PDFs: [name, count] */
-const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد']].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
+const listSessionCountWorks = c => c ? [['آنکاوری', formatNumber(c.unc) + ' عدد' + freeUncoveryText(c.free)]].concat(c.byCount ? [['هیلینگ', formatNumber(c.heal) + ' عدد']] : []) : [];
 /* «سیر درمان»: uncovery and healing, each on its own line among the works of its surgery session, for every role that sees the file; the button that changes them only for the roles that may (owner, 2026-12-25) */
 function showSessionCountsInTimeline() { document.querySelectorAll('#pfBody .sescntl').forEach(x => x.remove()); if (!currentPatientFile || !currentPatientFile.j || currentPatientFile.sess || (currentPatientFile.tab || 'tl') !== 'tl') return; const can = canSetSessionCounts();
   (((currentPatientFile.j.surg || {}).sessions) || []).forEach((ss, i) => { const c = recordedSessionCounts(ss), el = c && surgerySessionTimelineEntry(i + 1); if (!el) return;
@@ -18,7 +20,7 @@ function calcSessionCountsDifference(j, n, uc, hl) { const rec = fromDoc(j.id, j
 /* the dialog: a box of its own for each number, a healing not charged by count says why it has none (owner, 2026-12-25) */
 async function changeSessionCounts(n) { const { id } = currentPatientFile, j = Object.assign({ id }, currentPatientFile.j), sg = j.surg || {}, S = sg.sessions || [], ss = S[n - 1], c = recordedSessionCounts(ss); if (!c) return;
   const v = await askDialog({ title: 'تغییر تعداد · جلسه‌ی ' + formatNumber(n), msg: 'خالی = تعداد خودکار.', ok: 'ادامه',
-    fields: [{ box: 'آنکاوری', k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + ')', type: 'num', v: formatNumber(c.unc), note: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' },
+    fields: [{ box: 'آنکاوری', k: 'uc', l: 'تعداد آنکاوری (خودکار ' + formatNumber(c.auto) + freeUncoveryText(c.autoFree) + ')', type: 'num', v: formatNumber(c.unc), note: 'هزینه‌ی بیمار عوض می‌شود؛ نوبت‌ها و سهم پزشک از آنکاوری نه.' },
       c.byCount ? { box: 'هیلینگ', k: 'hl', l: 'تعداد هیلینگ (خودکار ' + formatNumber(c.units) + ')', type: 'num', v: formatNumber(c.heal), note: 'هزینه‌ی بیمار و سهم پزشک از هیلینگ (اگر مدیر تعیین کرده باشد) عوض می‌شود.' }
         : { box: 'هیلینگ', type: 'html', html: `<p class="note" data-cntwhy>${c.byBase ? 'هیلینگ این جلسه امانی است و پایه‌به‌پایه ثبت شده؛ از «اصلاح جلسه‌ی جراحی» عوض می‌شود.' : 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ در «اصلاح جلسه‌ی جراحی» تیک «هزینه هیلینگ» را بزنید.'}</p>` }] }); if (!v) return;
   const get = (t, a) => t === '' || t === undefined ? a : /^\d{1,2}$/.test(t) ? Number(t) : NaN, un = get(v.uc, c.auto), hn = c.byCount ? get(v.hl, c.units) : 0;
