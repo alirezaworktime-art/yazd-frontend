@@ -8766,9 +8766,10 @@ async function loadRegisteredPaymentsIntoSheet(){
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
   chooseBothPartsWhenSurgeryUnpaid()}
 /* cash received for a part pays that part: first its cash, then its own cheques from the last one back; only what is more than the whole part counts for the
-   other part. What paid a second delivery of the final crown (server bal.sesPaid) is money of neither part of the plan. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
+   other part. What paid a second delivery of the final crown (server bal.sesPaid) is money of neither part of the plan, nor is
+   what paid surgery work beyond the plan (server bal.part: the more it costs, S less S0, without what of it is still due): the plan's cheques stay whole. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
    Returns the sum taken off the cheques */
-function countReceivedByPart(X,j){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,ses=Number((j.bal||{}).sesPaid)||0,sesP=Math.min(ses,Math.max(0,X.p.paid)),paid={s:X.s.paid-(ses-sesP),p:X.p.paid-sesP},over=k=>Math.max(0,paid[k]-need[k]),got={...paid};
+function countReceivedByPart(X,j){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,ses=Number((j.bal||{}).sesPaid)||0,sesP=Math.min(ses,Math.max(0,X.p.paid)),c=(j.bal||{}).part,s0=X.s.paid-(ses-sesP),more=c?Math.max(0,Math.min(s0,c.S-c.S0-(Number(c.due)||0))):0,paid={s:s0-more,p:X.p.paid-sesP},over=k=>Math.max(0,paid[k]-need[k]),got={...paid};
   [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-paid[b]));got[a]-=v;got[b]+=v});
   const L=o.chq.map(c=>({...c}));let cut=0;[['s',o.cashS],['p',o.cashP]].forEach(([k,cash])=>{let ex=Math.max(0,got[k]-(cash||0));for(let i=L.length-1;i>=0&&ex>0;i--)if(L[i].part===k){const d=Math.min(ex,L[i].amount);L[i].amount-=d;ex-=d;cut+=d}});
   paymentSheet.got=got;o.chq=L.filter(c=>c.amount>0);return cut}
