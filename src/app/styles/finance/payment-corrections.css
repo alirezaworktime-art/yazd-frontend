@@ -1,5 +1,5 @@
 /* payment corrections, credit transfer, joint payments in the patient file «پرداخت‌ها» */
-.pcxbox{margin:12px 0;padding:10px 12px;border:1px solid var(--line,#e3e3e3);border-radius:10px;background:var(--card,#fff)}
+.pcxbox{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .pcxbox>b{display:block;margin-bottom:6px}
 .pcxbox .prow:last-child{border-bottom:0}
 .pcxj p{margin:4px 0;line-height:1.8;overflow-wrap:anywhere}

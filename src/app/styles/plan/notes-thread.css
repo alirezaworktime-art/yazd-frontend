@@ -1,5 +1,5 @@
 /* ---------- pk3 ---------- */
-.pk3n{border:1px solid var(--line,#dfe5ef);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--card,#fff)}
+.pk3n{border:1px solid var(--line,#dfe5ef);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--surface)}
 .pk3n .pk3h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk3n .pk3h b{flex:1}
 .pk3n .pk3l{margin-top:6px}.pk3n .fxn{margin:6px 0}.pk3n .fxn.pk3mine{border-right:4px solid var(--accent,#1d7c73);background:#fffbe6}
 .pk3mh{font-size:.85em;color:#666;margin:6px 0 2px}

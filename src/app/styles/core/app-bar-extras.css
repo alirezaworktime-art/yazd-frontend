@@ -1,5 +1,5 @@
 /* ---------- m57a ---------- */
-.m57bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d6d3d1)}
+.m57bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line,#d6d3d1)}
 .m57bar[hidden]{display:none}
 /* sgo1: the bar is its own full-width row of the (sticky) header, also on a phone where the header row does not wrap; there it scrolls sideways in one line */
 .appbar-in>.m57bar{flex:1 0 100%;order:9;border-bottom:0;padding:4px 0 0;background:transparent}
