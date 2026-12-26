@@ -1,15 +1,21 @@
 const canSeePaperMoney=()=>['staff','consultant','accountant','manager'].includes(currentRole);
-/* the money of a paper file: implants priced per brand group, the per-line discounts synced first, the same arithmetic as the server; earlier payments above the
-   cost after discount: the patient in credit, unless settled or a remaining debt is given */
+/* the money of a paper file: implants priced per brand group, the per-line discounts synced first, the same arithmetic as the server (syncPaperFileBalance).
+   Earlier payments above the cost after discount: the patient in credit, unless settled or a remaining debt is given.
+   «settled» / a remaining debt as the file was stored: what the server counted for it is kept (payments made on the site since then lower the debt, a bounced
+   cheque or a refund raises it), so the form shows the balance the file and the lists show. Ticked or changed in this form: it speaks of the balance of this
+   moment (the server's arcNow: what such a statement counts besides the form's own earlier payments). X = what the stored file owes or holds beyond its
+   paper cost and the stored earlier payments, from the server's balance */
 function calcPaperTotals(){try { syncPaperDiscountTotals() } catch (e) { }
   const S=paperFile,cost=S.lines.reduce((s,l)=>s+calcImplantLineAmount(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEnglishDigits(String(p.v)).replace(/[^\d.]/g,''))||0)/100):parseNumber(p.v);return v};
-  const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+parseNumber(x.amount),0);
-  const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?parseNumber(p.amount):0),0);
-  const arcP=S.pays.reduce((a,p)=>a+parseNumber(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:parseNumber(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
-  const C={cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid};
-  try{const S=paperFile,rem=S.rem===''||S.rem==null?null:parseNumber(S.rem),want=C.paid+(!S.settled&&rem!=null?rem:0),vt=Math.max(C.net-C.imp,want>C.net?want:0);C.m41over=vt-(C.net-C.imp);C.bal=vt-C.paid}catch(e){}
-  try{const S=paperFile;if(!S.settled&&(S.rem===''||S.rem==null)){C.m41over=0;C.bal=C.net-C.imp-C.paid}}catch(e){}
-  return C}
+  const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},num=v=>Number(v)||0,rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+num(x.amount),0);
+  const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?num(p.amount):0),0); /* money moved to another file is a minus row */
+  const arcP=S.pays.reduce((a,p)=>a+parseNumber(p.amount),0),paid=arcP+other-rf,rem=S.rem===''||S.rem==null?null:parseNumber(S.rem),stated=!!S.settled||rem!=null,due=S.settled||rem==null?0:rem;
+  const d0=j.data||{},a0=d0.arc||{},arc0=(j.pays||[]).filter(p=>p.kind==='arc'&&p.st==='ok').reduce((a,p)=>a+num(p.amount),0),vt0=a0.vt!=null&&(a0.v6||d0.fx4c)?num(a0.vt):num(j.total);
+  const X=j.bal&&typeof j.bal==='object'?num(j.bal.rest)-vt0+arc0:rf-other,rem0=a0.rem==null||a0.rem===''?null:num(a0.rem);
+  const kept=!!a0.v6&&stated&&!!a0.settled===!!S.settled&&rem0===rem; /* the statement as it was stored */
+  const counted=arcP+(kept?num(a0.vt)-(a0.settled||rem0==null?0:rem0)-arc0:j.arcNow!=null?num(j.arcNow):-X); /* what the statement counts as paid */
+  const imp=stated?Math.max(0,net-counted-due):0,want=counted+due,vt=Math.max(net-imp,stated&&want>net?want:0);
+  return {cost,dc,dd,net,arcP,other,paid,imp,bal:vt+X-arcP,m41over:vt-(net-imp)}}
 /* the money card: with per-treatment discounts the file-level discount inputs become their sum; hints say what «remaining debt» means, the amount added to the
    file and a credit of the patient. Each hint calls calcPaperTotals() again. */
 function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?toPersianDigits(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${formatNumber(w==='c'?C.dc:C.dd)}</b></div>`};
@@ -17,10 +23,10 @@ function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{co
    <div id="a6Tab">${buildPaperCostTableHtml(C)}</div>${archiveGlobalDiscountHtml()}
    <div class="a6disc">${dm('c')}${dm('d')}<div class="a6dr a6dt"><span>تخفیف کل</span><b>${formatNumber(C.dc+C.dd)}</b></div></div>
    <div class="a6sum"><span>هزینه پس از تخفیف</span><b>${formatNumber(C.net)} تومان</b></div>
-   <h3>پرداخت‌های قبلی (با تاریخ)</h3><p class="note">پرداخت‌هایی که قبل از امروز انجام شده. این پرداخت‌ها در صندوق امروز نمی‌آیند. پرداخت امروز را در «مالی بیماران» ثبت کنید.</p>
+   <h3>پرداخت‌های قبلی (با تاریخ)</h3><p class="note">${S.id?'پرداخت‌هایی که قبل از ورود این پرونده به سایت انجام شده. پرداخت‌های بعد از آن را در «مالی بیماران» با تاریخ خودش ثبت کنید.':'پرداخت‌هایی که قبل از امروز انجام شده. این پرداخت‌ها در صندوق امروز نمی‌آیند. پرداخت امروز را در «مالی بیماران» ثبت کنید.'}</p>
    <div id="a6Pays">${S.pays.map(buildPaperPaymentRowHtml).join('')||'<p class="note">پرداختی وارد نشده.</p>'}</div>
    <div class="btns"><button type="button" class="btn sm ghost" id="a6PAdd">+ پرداخت قبلی</button></div>
-   ${C.other?`<p class="note">پرداخت‌های ثبت‌شده در سایت برای این بیمار: ${formatNumber(C.other)} تومان</p>`:''}
+   ${C.other>0?`<p class="note">پرداخت‌های ثبت‌شده در سایت برای این بیمار: ${formatNumber(C.other)} تومان</p>`:C.other<0?`<p class="note">از پرداخت‌های این بیمار ${formatNumber(-C.other)} تومان به پرونده‌ی دیگری منتقل شده است.</p>`:''}
    <div class="a6bal"><label class="a6ck"><input type="checkbox" id="a6Set"${S.settled?' checked':''}> حساب تسویه است (مانده صفر)</label>
     <label class="f">مانده‌ی بدهی طبق پرونده (تومان)<input id="a6Rem" inputmode="numeric" class="price" value="${esc(S.rem===''?'':fmtInput(S.rem))}" placeholder="خالی = حساب از روی هزینه و پرداخت‌ها"${S.settled?' disabled':''}></label></div>
    <div class="a6sum"><span>جمع پرداخت‌ها</span><b>${formatNumber(C.paid)}</b></div><div class="a6sum imp"${C.imp?'':' hidden'}><span>تسویه‌ی قبلی طبق پرونده</span><b>${formatNumber(C.imp)}</b></div>

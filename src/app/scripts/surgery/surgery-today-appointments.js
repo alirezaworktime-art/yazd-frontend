@@ -24,5 +24,5 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     t.disabled=true;try{const unc=implantFailure.kind==='uncover'&&implantFailure.plan?closedHealingsRequest():{},by=($('rc_asst')||{}).value||currentUserName||ROLE_LBL[currentRole]||'',{aid,task}=visitDoctorPick,fail=implantFailure.teeth.length>0;
       const r=task?await api('taskDone',Object.assign({id:task,how:'did',doc,by},unc)):await api('apptSet',Object.assign({aid,st:'done',doc},implantFailure.kind==='uncover'?{by}:{},unc));await submitImplantFailure(doc);$('dpkSheet').hidden=true;
       if(task){const x=receptionTasks.find(v=>v.id===task);if(x)x.done=1;renderTasks()}
-      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()});else toast('ثبت شد: '+doc);
+      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{const u=await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();return u});else toast('ثبت شد: '+doc);
       if(!$('viewCal').hidden)await loadCal();pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});

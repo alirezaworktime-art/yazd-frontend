@@ -4780,7 +4780,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.tall){TASK_ALL[t.dataset.tall]=true;renderTasks();return}
   if(t.dataset.tdall){TASK_DONE[t.dataset.tdall]=true;renderTasks();return}
   if(t.dataset.booklost){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='انصراف ثبت شود؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='انصراف داد؛ بایگانی'}},4000);return}t.disabled=true;try{await api('bookLost',{id:t.dataset.booklost,by:$('rc_asst').value||''});toast('انصراف ثبت شد.');pollQueue(true)}catch(err){toast(err.message);t.disabled=false}return}
-  if(t.dataset.tdone||t.dataset.tundo){t.disabled=true;try{await api('taskDone',{id:t.dataset.tdone||t.dataset.tundo,undo:!!t.dataset.tundo,by:$('rc_asst').value||''});const x=receptionTasks.find(v=>v.id===(t.dataset.tdone||t.dataset.tundo));if(x)x.done=t.dataset.tdone?1:0;renderTasks();pollQueue(true)}catch(err){toast(err.message)}finally{t.disabled=false}}});
+  if(t.dataset.tdone||t.dataset.tundo){t.disabled=true;try{const r=await api('taskDone',{id:t.dataset.tdone||t.dataset.tundo,undo:!!t.dataset.tundo,by:$('rc_asst').value||''});if(r&&r.warn)askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'});const x=receptionTasks.find(v=>v.id===(t.dataset.tdone||t.dataset.tundo));if(x)x.done=t.dataset.tdone?1:0;renderTasks();pollQueue(true)}catch(err){toast(err.message)}finally{t.disabled=false}}});
 const formatClockTime=iso=>{try{return new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const QUEUE_STATUS_LABELS={waiting:['wait','منتظر پزشک'],reviewing:['wait','منتظر پزشک'],consult:['wait','منتظر مشاور'],consulting:['rev','نزد مشاور'],done:['done','ثبت شد'],surgery:['surg','در جراحی'],surgdone:['done','جراحی انجام شد'],surgpart:['surg','جراحی ناتمام'],undecided:['wait','تصمیم نگرفته'],lost:['fail','انصراف داد']};
 function waitPill(x){const q=x.queue==='reviewing'?'waiting':x.queue;/* «نزد پزشک» still counts as waiting */if(!((q==='waiting'&&currentRole!=='consultant')||(q==='consult'&&currentRole==='consultant')))return '';const at=q==='consult'?(x.consultAt||x.queuedAt):x.queuedAt;if(!at)return '';const m=Math.max(0,Math.round((Date.now()-Date.parse(at))/60000));return `<span class="wt${m>=40?' w2':m>=20?' w1':''}">⏱ ${waitTxt(m)}</span>`}
@@ -8025,7 +8025,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     t.disabled=true;try{const unc=implantFailure.kind==='uncover'&&implantFailure.plan?closedHealingsRequest():{},by=($('rc_asst')||{}).value||currentUserName||ROLE_LBL[currentRole]||'',{aid,task}=visitDoctorPick,fail=implantFailure.teeth.length>0;
       const r=task?await api('taskDone',Object.assign({id:task,how:'did',doc,by},unc)):await api('apptSet',Object.assign({aid,st:'done',doc},implantFailure.kind==='uncover'?{by}:{},unc));await submitImplantFailure(doc);$('dpkSheet').hidden=true;
       if(task){const x=receptionTasks.find(v=>v.id===task);if(x)x.done=1;renderTasks()}
-      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()});else toast('ثبت شد: '+doc);
+      if(implantFailure.kind==='uncover'&&!fail&&r&&r.ev)toastUndo('ثبت شد: '+doc,async()=>{const u=await api('evUndo',{eid:r.ev,by});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();return u});else toast('ثبت شد: '+doc);
       if(!$('viewCal').hidden)await loadCal();pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){$('dpkMsg').className='msg err';$('dpkMsg').textContent=err.message}finally{t.disabled=false}}});
 const BANK_NAMES=['ملی','ملت','صادرات','تجارت','سپه','رفاه','کشاورزی','مسکن','پاسارگاد','پارسیان','سامان','اقتصاد نوین','شهر','آینده','دی','سینا','قرض‌الحسنه رسالت','سایر'];
 let paymentSheet=null;
@@ -8399,22 +8399,22 @@ function buildChequeDatesText(r){try{const iso=parseJalaliDate(((r&&r.pay)||{}).
 
 /* parts stored at confirm = what the signed texts ask for */
 function splitSurgeryProsthesisPaid(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-planCashDisc(r,S0));return {S,P:Math.max(0,T-S)}}}catch(e){}return {S:S0+P0>0?Math.round(S0*T/(S0+P0)):0,P:S0+P0>0?T-Math.round(S0*T/(S0+P0)):0}}
-/* undo toast: it stays 10 s; el._ux8u lets a plain toast() keep a live undo button */
+/* undo toast: it stays 10 s; el._ux8u lets a plain toast() keep a live undo button. undo() returns the server's answer: what it warns of (an invoice the accountant made by hand) is shown */
 function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
-  if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
+  if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{const r=await undo();el.hidden=true;toast('برگردانده شد.');if(r&&r.warn)askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})}catch(e){toast(e.message,1)}};el.appendChild(b)}
   el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}
 const APPOINTMENT_STATUS_MESSAGES={done:'انجام شد',noshow:'نیامد',cancel:'نوبت لغو شد'};
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const aid=t.dataset.aid,st=t.dataset.ast;if(st==='done'&&openUncoverDoneSheet(aid))return;t.disabled=true;
   try{const rj=await api('apptSet',{aid,st});if(rj&&rj.warn)askDialog({title:'حسابداری را بررسی کنید',msg:rj.warn,ok:'متوجه شدم',cancel:'بستن'});
-    toastUndo(rj&&rj.noUndo?'نوبت برگردانده شد.':APPOINTMENT_STATUS_MESSAGES[st]||'ثبت شد',rj&&rj.noUndo?null:async()=>{if(rj&&rj.ev)await api('evUndo',{eid:rj.ev,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});else await api('apptSet',{aid,st:'set'});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();try{if(!$('viewCal').hidden)loadCal()}catch(x){}});
+    toastUndo(rj&&rj.noUndo?'نوبت برگردانده شد.':APPOINTMENT_STATUS_MESSAGES[st]||'ثبت شد',rj&&rj.noUndo?null:async()=>{const r=rj&&rj.ev?await api('evUndo',{eid:rj.ev,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''}):await api('apptSet',{aid,st:'set'});pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile();try{if(!$('viewCal').hidden)loadCal()}catch(x){}return r});
     try{if(!$('viewCal').hidden)await loadCal()}catch(x){}pollQueue(true);if(currentPatientFile&&!$('pfSheet').hidden)refreshFile()}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-booklost]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const id=t.dataset.booklost;t.disabled=true;
   try{await api('bookLost',{id,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]});toastUndo('انصراف ثبت شد و به بایگانی رفت.',async()=>{await api('bookUndo',{id});pollQueue(true)});pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-tdone]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const id=t.dataset.tdone;t.disabled=true;
-  try{await api('taskDone',{id,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]});const x=(typeof receptionTasks!=='undefined'?receptionTasks:[]).find(v=>v.id===id);if(x){x.done=1;try{renderTasks()}catch(y){}}toastUndo('انجام شد.',async()=>{await api('taskDone',{id,undo:1});if(x){x.done=0;try{renderTasks()}catch(y){}}pollQueue(true)});pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
+  try{await api('taskDone',{id,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]});const x=(typeof receptionTasks!=='undefined'?receptionTasks:[]).find(v=>v.id===id);if(x){x.done=1;try{renderTasks()}catch(y){}}toastUndo('انجام شد.',async()=>{const r=await api('taskDone',{id,undo:1});if(x){x.done=0;try{renderTasks()}catch(y){}}pollQueue(true);return r});pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}},true);
 const REFUND_METHOD_LABELS={cash:'نقد',card:'کارت',bank:'واریز بانکی'};
 const buildRefundPayButtonsHtml=id=>Object.keys(REFUND_METHOD_LABELS).map(k=>`<button class="btn sm${k==='cash'?' main':' ghost'}" type="button" data-rfpay="${esc(id)}" data-rfm="${k}">پرداخت ${REFUND_METHOD_LABELS[k]}</button>`).join('')+(['consultant','accountant'].includes(currentRole)?`<button class="btn sm ghost" type="button" data-fx4rfc="${esc(id)}">لغو استرداد</button>`:'');
 function buildRefundListHtml(items){const open=items.filter(x=>x.st==='open'),paid=items.filter(x=>x.st==='paid');
@@ -8689,16 +8689,19 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.posact){t.disabled=true;try{await api('posSave',{x:{id:t.dataset.posact,active:t.dataset.on==='1'}});await ensurePos(true);loadAccRep()}catch(err){toast(err.message,1);t.disabled=false}return}
 },true);
 /* ---------- re-confirm shows what is already registered ---------- */
-/* a paper file with a new confirmed plan (data.fx4c): its 'arc' payments up to the value of the paper course paid that course, not the new plan (as the server does); by part: {s, p} */
-function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc;if(!a||!d.fx4c||a.vt==null)return {s:0,p:0};const vt=Number(a.vt)||0,sum=f=>P.filter(p=>p.kind==='arc'&&p.st==='ok'&&f(p)).reduce((t,p)=>t+(Number(p.amount)||0),0),s=Math.min(vt,sum(p=>p.part!=='p'));return {s,p:Math.min(vt-s,sum(p=>p.part==='p'))}}
+/* a paper file with a new confirmed plan (data.fx4c): the money of its old course paid that course, not the new plan, as the server counted it (splitMoneyBeforeNewPlan). s, p = its 'arc' payments up to the
+   value of the course, by part; of = of each payment the site received before the plan the amount that was for the old course (bal.oldOf; bal.oldSite in all); back = given back before the plan (bal.rfOld) */
+function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc,b=(j&&j.bal)||{},of=b.oldOf||{};if(!a||!d.fx4c||a.vt==null)return {s:0,p:0,of,back:0};
+  const sum=f=>P.filter(p=>p.kind==='arc'&&p.st==='ok'&&f(p)).reduce((t,p)=>t+(Number(p.amount)||0),0),cap=Math.min(Number(a.vt)||0,sum(()=>true)+Math.min(0,Number(b.oldSite)||0)),s=Math.min(cap,sum(p=>p.part!=='p'));
+  return {s,p:Math.min(cap-s,sum(p=>p.part==='p')),of,back:Number(b.rfOld)||0}}
 /* what the file holds for each part {s, p}, counted as the server's balance does (calculatePatientBalance): paid = received (a joint part of a cheque in hand too),
    less the refunds paid back; live = cheques in hand or cashed; bnc = bounced; chq = the part has a cheque in any of these states. A bounced cheque or
    joint part is neither received nor registered. need = the part's price by the plan */
 function registeredByPart(j){const q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:paymentSheet._o.need,X={s:{paid:0,live:0,bnc:0,chq:0,n:0},p:{paid:0,live:0,bnc:0,chq:0,n:0}},P=(j.pays||[]).filter(p=>p.st!=='del'),pc=paperCoursePaid(j,P);
-  P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=Number(p.amount)||0;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s;X.p.paid-=pc.p;
+  P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=(Number(p.amount)||0)-(pc.of[p.id]||0);if(pc.of[p.id]&&!a)return/* all of it paid the old course */;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s+pc.back;X.p.paid-=pc.p;
   /* a refund of a cost taken off the account (healing given back, surgery cheaper than the plan, a waived amount; less what the surgery cost more than the plan) was never part of what the plan asks for: only the rest comes
      off what was received, first off the part paid too much, then off the prosthesis part (the surgery part is paid first). The cash discount after surgery is taken off the plan by the sheet itself */
-  const b=j.bal||{},d5=Number((((j.surg||{}).m52d)||{}).amt)||0;let left=Math.max(0,(j.refunds||[]).filter(r=>r.st==='paid').reduce((a,r)=>a+(Number(r.amount)||0),0)-Math.max(0,(Number(b.waived)||0)-d5-(Number(b.diff)||0)+(Number(b.hlBack)||0)));
+  const b=j.bal||{},d5=Number((((j.surg||{}).m52d)||{}).amt)||0;let left=Math.max(0,(j.refunds||[]).filter(r=>r.st==='paid').reduce((a,r)=>a+(Number(r.amount)||0),0)-pc.back-Math.max(0,(Number(b.waived)||0)-d5-(Number(b.diff)||0)+(Number(b.hlBack)||0)));
   const off=(x,m)=>{const v=Math.min(left,Math.max(0,x.paid),Math.max(0,m));x.paid-=v;left-=v};off(X.s,X.s.paid+X.s.live-(need.s-d5));off(X.p,X.p.paid+X.p.live-need.p);off(X.p,left);off(X.s,left);return X}
 /* a bounced cheque of a part whose plan cheques are not offered again: what of it is still owed (nothing once it was replaced by cash or another cheque) */
 function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentSheet.reg[k],o=paymentSheet&&paymentSheet._o;if(!x||!o||!x.chq||!(x.bnc>0))return 0;const cash=k==='p'?o.cashP:o.cashS,b=(paymentSheet._j||{}).bal;
@@ -8779,7 +8782,7 @@ function loadPatientHistory(){if(!currentPatientFile)return;const id=currentPati
   const e0=currentPatientFile.ev[0],tb=document.querySelector('#pfBody .pftabs');if(e0&&tb&&!document.querySelector('#pfBody .evlast')){const d=document.createElement('div');d.className='evlast';d.textContent=`آخرین تغییر: ${localizeRecordedText(e0.title)} · ${formatJalaliDateTime(e0.at)}${e0.who?' · '+e0.who:''}`;tb.before(d)}}}).catch(()=>{if(currentPatientFile&&currentPatientFile.id===id){currentPatientFile.ev=[];if(currentPatientFile.tab==='hist')renderFile()}})}
 document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-evf]');if(c){historyFilter=c.dataset.evf;renderFile();return}
   const t=e.target.closest&&e.target.closest('button[data-evundo]');if(!t)return;if(!confirmBySecondTap(t,'برگردانده شود؟ دوباره بزنید'))return;t.disabled=true;
-  try{const j=await api('evUndo',{eid:t.dataset.evundo,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});toast('برگردانده شد: '+(j.title||''));currentPatientFile.ev=null;refreshFile();loadPatientHistory();pollQueue(true)}catch(err){toast(err.message,1);t.disabled=false}},true);
+  try{const j=await api('evUndo',{eid:t.dataset.evundo,by:($('rc_asst')||{}).value||ROLE_LBL[currentRole]||''});toast('برگردانده شد: '+(j.title||''));if(j.warn)askDialog({title:'حسابداری را بررسی کنید',msg:j.warn,ok:'متوجه شدم',cancel:'بستن'});currentPatientFile.ev=null;refreshFile();loadPatientHistory();pollQueue(true)}catch(err){toast(err.message,1);t.disabled=false}},true);
 /* ---------- هر بیمار فقط در یک جا دیده می‌شود ---------- */
 const staffOwn=x=>{const q=x.queue||'',td=getTehranDayIso();
   if((q==='surgdone'||q==='surgpart')&&x.sg&&x.sg.lastDay&&countDaysBetween(td,x.sg.lastDay)<=7&&!x.sg.dis)return true;
@@ -11131,9 +11134,9 @@ function creditorsListHtml(j){const L=j.cred||[];if(currentRole==='staff')return
   <div class="list">${L.map(d=>`<div class="item"><div class="row1"><div><span class="nm">${esc(d.name)}</span><div class="meta">${d.q==='lost'?'انصراف · ':''}هزینه ${formatToman(d.total)} · پرداخت ${formatToman(d.paid)}${d.creditW>0?' · '+waitingCreditText(d.credit,d.creditW):''}${d.rfOpen?' · استرداد باز '+formatToman(d.rfOpen):''}${d.phone?' · '+esc(toPersianDigits(d.phone)):''}</div></div><div class="acts"><b>${formatToman(d.credit+(d.creditW||0))}</b>${d.credit>0&&['consultant','accountant'].includes(currentRole)?`<button class="btn sm" type="button" data-fx4rf="${esc(d.id)}" data-fx4max="${d.credit}" data-fx4n="${esc(d.name)}">ثبت استرداد</button>`:''}<button class="btn sm ghost" type="button" data-wbfile="${esc(d.id)}" data-wbn="${esc(d.name)}">پرونده</button></div></div></div>`).join('')||'<div class="empty">بستانکاری نیست.</div>'}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx4allow],[data-fx4rf],[data-fx4rfc]');if(!t)return;e.preventDefault();
   if(t.dataset.fx4allow!==undefined)allowUnpaidStep(t);else if(t.dataset.fx4rf)openRefundSheet(t);else cancelRefund(t)});
-/* deleting / bouncing a payment that a refund relies on asks first */
-async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
-  if(!(await confirmDialog(m[2],'ادامه',true,/استرداد/.test(m[2])?'این پرداخت پشتوانه‌ی استرداد است':'پول این پرداخت در پرونده‌ی دیگری است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
+/* deleting / bouncing a payment that a refund, or money moved to another file, relies on asks first; so does voiding a bounced cheque that the patient of a paper file owes */
+async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^(FX7RF|CHQOWED)\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;const owed=m[1]==='CHQOWED';
+  if(!(await confirmDialog(m[3],owed?'باطل شود':'ادامه',true,owed?'این چک برگشتی بدهی بیمار است':/استرداد/.test(m[3])?'این پرداخت پشتوانه‌ی استرداد است':'پول این پرداخت در پرونده‌ی دیگری است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},owed?{owedAck:1}:{rfAck:1}),opt)}}
 /* ---------- «جراحی انجام نشد» ---------- */
 /* «امروز جراحی نشد» — the patient goes back where he came from (booking / continue surgery / operated) */
 async function cancelTodaySurgery(t){const reason=await new Promise(res=>{const s=openHtmlSheet('fx5ScSheet',`<h3>امروز جراحی نشد</h3><p class="note">بیمار از کارتابل جراحی به جای قبلی برمی‌گردد: اگر جلسه‌ای ثبت نشده به صف نوبت‌دهی، اگر جراحی ناتمام است به «ادامه‌ی جراحی» و اگر جراحی تمام شده بود به «جراحی‌شده». نوبت جراحی امروز «انجام نشد» ثبت می‌شود و دلیل در سیر درمان می‌ماند.</p><label class="f">دلیل (الزامی)<input id="fx5_scr" maxlength="300" placeholder="مثلاً: فشار خون بالا؛ جراحی به جلسه‌ی بعد موکول شد"></label><div class="msg" id="fx5ScM"></div><div class="btns"><button class="btn" type="button" id="fx5ScGo" style="flex:1">ثبت و برگرداندن بیمار</button><button class="btn ghost" type="button" id="fx5ScNo">انصراف</button></div>`);
@@ -12171,17 +12174,23 @@ function addPaperLine(k){const c=PAPER_TREATMENT_BY_KEY[k],last=paperFile.lines.
 function showLockedClinicDoctor(h, l) { if (!l || !FIXED_DOCTOR_LINE_KINDS[l.k]) return h;
   try { h = h.replace(/<select data-a6f="doc"[^>]*>[\s\S]*?<\/select>/, `<select data-a6f="doc" data-l="${l.id}" disabled title="فقط پزشک کلینیک"><option selected>${esc(ARC_DOC)}</option></select>`) } catch (e) { } return h }
 const canSeePaperMoney=()=>['staff','consultant','accountant','manager'].includes(currentRole);
-/* the money of a paper file: implants priced per brand group, the per-line discounts synced first, the same arithmetic as the server; earlier payments above the
-   cost after discount: the patient in credit, unless settled or a remaining debt is given */
+/* the money of a paper file: implants priced per brand group, the per-line discounts synced first, the same arithmetic as the server (syncPaperFileBalance).
+   Earlier payments above the cost after discount: the patient in credit, unless settled or a remaining debt is given.
+   «settled» / a remaining debt as the file was stored: what the server counted for it is kept (payments made on the site since then lower the debt, a bounced
+   cheque or a refund raises it), so the form shows the balance the file and the lists show. Ticked or changed in this form: it speaks of the balance of this
+   moment (the server's arcNow: what such a statement counts besides the form's own earlier payments). X = what the stored file owes or holds beyond its
+   paper cost and the stored earlier payments, from the server's balance */
 function calcPaperTotals(){try { syncPaperDiscountTotals() } catch (e) { }
   const S=paperFile,cost=S.lines.reduce((s,l)=>s+calcImplantLineAmount(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEnglishDigits(String(p.v)).replace(/[^\d.]/g,''))||0)/100):parseNumber(p.v);return v};
-  const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+parseNumber(x.amount),0);
-  const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?parseNumber(p.amount):0),0);
-  const arcP=S.pays.reduce((a,p)=>a+parseNumber(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:parseNumber(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
-  const C={cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid};
-  try{const S=paperFile,rem=S.rem===''||S.rem==null?null:parseNumber(S.rem),want=C.paid+(!S.settled&&rem!=null?rem:0),vt=Math.max(C.net-C.imp,want>C.net?want:0);C.m41over=vt-(C.net-C.imp);C.bal=vt-C.paid}catch(e){}
-  try{const S=paperFile;if(!S.settled&&(S.rem===''||S.rem==null)){C.m41over=0;C.bal=C.net-C.imp-C.paid}}catch(e){}
-  return C}
+  const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},num=v=>Number(v)||0,rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+num(x.amount),0);
+  const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?num(p.amount):0),0); /* money moved to another file is a minus row */
+  const arcP=S.pays.reduce((a,p)=>a+parseNumber(p.amount),0),paid=arcP+other-rf,rem=S.rem===''||S.rem==null?null:parseNumber(S.rem),stated=!!S.settled||rem!=null,due=S.settled||rem==null?0:rem;
+  const d0=j.data||{},a0=d0.arc||{},arc0=(j.pays||[]).filter(p=>p.kind==='arc'&&p.st==='ok').reduce((a,p)=>a+num(p.amount),0),vt0=a0.vt!=null&&(a0.v6||d0.fx4c)?num(a0.vt):num(j.total);
+  const X=j.bal&&typeof j.bal==='object'?num(j.bal.rest)-vt0+arc0:rf-other,rem0=a0.rem==null||a0.rem===''?null:num(a0.rem);
+  const kept=!!a0.v6&&stated&&!!a0.settled===!!S.settled&&rem0===rem; /* the statement as it was stored */
+  const counted=arcP+(kept?num(a0.vt)-(a0.settled||rem0==null?0:rem0)-arc0:j.arcNow!=null?num(j.arcNow):-X); /* what the statement counts as paid */
+  const imp=stated?Math.max(0,net-counted-due):0,want=counted+due,vt=Math.max(net-imp,stated&&want>net?want:0);
+  return {cost,dc,dd,net,arcP,other,paid,imp,bal:vt+X-arcP,m41over:vt-(net-imp)}}
 /* the money card: with per-treatment discounts the file-level discount inputs become their sum; hints say what «remaining debt» means, the amount added to the
    file and a credit of the patient. Each hint calls calcPaperTotals() again. */
 function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?toPersianDigits(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${formatNumber(w==='c'?C.dc:C.dd)}</b></div>`};
@@ -12189,10 +12198,10 @@ function buildPaperMoneyHtml(){const C=calcPaperTotals(),S=paperFile,dm=(w)=>{co
    <div id="a6Tab">${buildPaperCostTableHtml(C)}</div>${archiveGlobalDiscountHtml()}
    <div class="a6disc">${dm('c')}${dm('d')}<div class="a6dr a6dt"><span>تخفیف کل</span><b>${formatNumber(C.dc+C.dd)}</b></div></div>
    <div class="a6sum"><span>هزینه پس از تخفیف</span><b>${formatNumber(C.net)} تومان</b></div>
-   <h3>پرداخت‌های قبلی (با تاریخ)</h3><p class="note">پرداخت‌هایی که قبل از امروز انجام شده. این پرداخت‌ها در صندوق امروز نمی‌آیند. پرداخت امروز را در «مالی بیماران» ثبت کنید.</p>
+   <h3>پرداخت‌های قبلی (با تاریخ)</h3><p class="note">${S.id?'پرداخت‌هایی که قبل از ورود این پرونده به سایت انجام شده. پرداخت‌های بعد از آن را در «مالی بیماران» با تاریخ خودش ثبت کنید.':'پرداخت‌هایی که قبل از امروز انجام شده. این پرداخت‌ها در صندوق امروز نمی‌آیند. پرداخت امروز را در «مالی بیماران» ثبت کنید.'}</p>
    <div id="a6Pays">${S.pays.map(buildPaperPaymentRowHtml).join('')||'<p class="note">پرداختی وارد نشده.</p>'}</div>
    <div class="btns"><button type="button" class="btn sm ghost" id="a6PAdd">+ پرداخت قبلی</button></div>
-   ${C.other?`<p class="note">پرداخت‌های ثبت‌شده در سایت برای این بیمار: ${formatNumber(C.other)} تومان</p>`:''}
+   ${C.other>0?`<p class="note">پرداخت‌های ثبت‌شده در سایت برای این بیمار: ${formatNumber(C.other)} تومان</p>`:C.other<0?`<p class="note">از پرداخت‌های این بیمار ${formatNumber(-C.other)} تومان به پرونده‌ی دیگری منتقل شده است.</p>`:''}
    <div class="a6bal"><label class="a6ck"><input type="checkbox" id="a6Set"${S.settled?' checked':''}> حساب تسویه است (مانده صفر)</label>
     <label class="f">مانده‌ی بدهی طبق پرونده (تومان)<input id="a6Rem" inputmode="numeric" class="price" value="${esc(S.rem===''?'':fmtInput(S.rem))}" placeholder="خالی = حساب از روی هزینه و پرداخت‌ها"${S.settled?' disabled':''}></label></div>
    <div class="a6sum"><span>جمع پرداخت‌ها</span><b>${formatNumber(C.paid)}</b></div><div class="a6sum imp"${C.imp?'':' hidden'}><span>تسویه‌ی قبلی طبق پرونده</span><b>${formatNumber(C.imp)}</b></div>
@@ -12419,7 +12428,7 @@ B.push(buildPdfSectionTitle('درمان‌های انجام‌شده'));
   B.push(buildPdfTableBlock(L.map(l=>{const b=l.k==='imp'||l.k==='sub'||l.k==='reimp'?buildImplantBrandSummary(l):'';const lab=getPaperLineLabel(l)+b+(l.k==='sgd'?' ('+(paperRadiographState.scan[l.scan||'U'])+')':'')+(l.teeth&&l.teeth.length&&l.k!=='imp'?' — '+toothTxt(l.teeth):'');return [formatJalaliDay(l.day),lab,l.doc||''].concat(fin?[formatNumber(l.n)+' × '+formatNumber(l.price||0),formatNumber(l.amt||0)]:[formatNumber(l.n)])}),
     fin?[['تاریخ',0.12],['شرح درمان',0.4],['نام پزشک',0.18],['تعداد × تعرفه',0.17],['مبلغ کل',0.13]]:[['تاریخ',0.15],['شرح درمان',0.5],['نام پزشک',0.22],['تعداد',0.13]]));
   if(L.some(l=>l.sut)||a.other||a.note)B.push(textBlock('',[L.find(l=>l.sut)?'بخیه: '+(SUTURE_LABELS[L.find(l=>l.sut).sut]||''):'',a.other?'درمان‌های دیگر: '+a.other:'',a.note?'توضیح: '+a.note:''].filter(Boolean)));
-  if(fin){const P=(j.pays||[]).filter(p=>p.st!=='del'),paid=P.filter(p=>p.st==='ok'||(p.kind==='chq'&&p.st==='wait')).reduce((s,p)=>s+parseNumber(p.amount),0)-(j.refunds||[]).filter(x=>x.st==='paid').reduce((s,x)=>s+parseNumber(x.amount),0);
+  if(fin){const P=(j.pays||[]).filter(p=>p.st!=='del'),paid=P.filter(p=>p.st==='ok'||(p.kind==='chq'&&p.st==='wait')).reduce((s,p)=>s+(Number(p.amount)||0),0)-(j.refunds||[]).filter(x=>x.st==='paid').reduce((s,x)=>s+(Number(x.amount)||0),0); /* money moved to another file is a minus row */
     const sum=[['هزینه‌ی کل',formatToman(a.cost||0)]];if(a.dc)sum.push(['تخفیف سهم کلینیک',formatToman(a.dc)]);if(a.dd)sum.push(['تخفیف سهم پزشک',formatToman(a.dd)]);if(a.dc||a.dd)sum.push(['هزینه پس از تخفیف',formatToman(a.net||0)]);
     if(a.imp)sum.push(['تسویه‌ی قبلی طبق پرونده',formatToman(a.imp)]);sum.push(['جمع پرداخت‌ها',formatToman(paid)]);const bal=(Number(j.total)||0)-paid;sum.push([bal<0?'بستانکاری بیمار':'مانده',formatToman(Math.abs(bal))]);
     B.push(buildPdfGapBlock(16));B.push(buildPdfSectionTitle('هزینه‌ها'));B.push(buildPdfTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
@@ -17129,7 +17138,8 @@ function buildPaymentCorrectionsHtml(j, r) { let h = '';
   if (V.length) h += `<details class="pcxh"><summary>پرداخت‌های باطل‌شده (${formatNumber(V.length)})</summary>${V.map(p => `<div class="prow void"><div><span class="amt">${formatNumber(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}</span><div class="meta">${esc(formatJalaliDate(p.at))}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="acts"><span class="pill">باطل‌شده</span></div></div>`).join('')}</details>`;
   return h }
 const PCX_ACT = { edit: 'اصلاح', del: 'باطل', ok: 'وصول', bounce: 'برگشت', wait: 'در انتظار' };
-function buildPaymentSnapshotText(s) { if (!s) return '—'; return esc([formatNumber(s.amount || 0), CORRECTION_KIND_LABELS[s.kind] || s.kind, s.day ? formatJalaliDay(s.day) : '', s.kind === 'chq' && s.due ? 'سررسید ' + formatJalaliDay(s.due) : '', s.kind === 'chq' && s.no ? 'ش ' + toPersianDigits(String(s.no)) : '', extractTypedPaymentNote(s.note)].filter(Boolean).join(' · ')) }
+/* one version of a payment in the history table; an earlier payment of a paper file (changed in the paper form) and a transfer are named like in the payments list */
+function buildPaymentSnapshotText(s) { if (!s) return '—'; return esc([formatNumber(s.amount || 0), CORRECTION_KIND_LABELS[s.kind] || getPaperPaymentKindLabel(s), s.day ? formatJalaliDay(s.day) : '', s.kind === 'chq' && s.due ? 'سررسید ' + formatJalaliDay(s.due) : '', s.kind === 'chq' && s.no ? 'ش ' + toPersianDigits(String(s.no)) : '', extractTypedPaymentNote(s.kind === 'arc' ? stripOldPaymentPrefix(s.note) : s.note)].filter(Boolean).join(' · ')) }
 /* one joint payment with its shares and the re-split question */
 function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first ? x.bn : x.an, of = first ? x.bf : x.af;
   let h = `<div class="pcxj"><p>با <b>${esc(other || '')}</b>${of ? ' (پرونده ' + esc(toPersianDigits(of)) + ')' : ''} — ${esc(formatJalaliDateTime(x.at))}: کل ${formatToman(x.total)} · سهم پرونده‌ی اول (${esc(x.an)}) ${formatToman(x.sa)} · سهم پرونده‌ی دوم (${esc(x.bn)}) ${formatToman(x.sb)}</p>`;
