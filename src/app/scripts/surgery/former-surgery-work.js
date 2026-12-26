@@ -3,11 +3,14 @@
    and areas done before carry a tick. It lives in surgeryDay.former only: never in surgeryDay.prev, s, imp or need, so it is not counted in the session number,
    the cost, the invoice, the shares, the stock or the duplicate checks, and it ends with the sheet of its patient. */
 const FORMER_FILES_LIMIT = 5;
-/* the linked former files, the newest first; a file with another national id ends the chain (other = 1): the work of another patient is never shown */
+/* the linked former files, the newest first; a file with another national id ends the chain (end = 'other'): the work of another patient is never shown;
+   a deleted file ends it too (end = 'gone' when nothing could be read) */
+const isFileMissingError = e => /پیدا نشد/.test(String((e && e.message) || ''));
 async function readFormerFiles(id, nid) { const list = [], seen = new Set(), digits = v => toEnglishDigits(String(v || '')).replace(/\D/g, ''), me = digits(nid);
-  while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); const j = await api('get', { id }, { prio: 'bg', timeout: 12000 }), h = (j.data || {}).h || {}, his = digits(h.nid || j.nid);
-    if (me && his && me !== his) return { list, other: 1 }; list.push(Object.assign({}, j, { id })); id = h.prev || '' }
-  return { list, other: 0 } }
+  while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); let j; try { j = await api('get', { id }, { prio: 'bg', timeout: 12000 }) } catch (e) { if (!isFileMissingError(e)) throw e; return { list, end: list.length ? '' : 'gone' } }
+    const h = (j.data || {}).h || {}, his = digits(h.nid || j.nid);
+    if (me && his && me !== his) return { list, end: 'other' }; list.push(Object.assign({}, j, { id })); id = h.prev || '' }
+  return { list, end: '' } }
 const formerFileTitle = f => { const h = (f.data || {}).h || {}, day = f.jalali || h.date || ''; return 'پرونده‌ی قبلی' + (h.file ? ' ' + toPersianDigits(h.file) : '') + (day ? ' · ' + toPersianDigits(day) : '') };
 /* what each session did, per section: units = the marked teeth and areas (a base that failed and was not replaced is not done), text = the same words as the file */
 function collectSessionWorks(sessions, from) { return (sessions || []).map((ss, i) => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}, day = formatJalaliDate(ss.at), title = (from ? from + ' · ' : '') + 'جلسه‌ی ' + formatNumber(ss.n || i + 1) + (day ? ' · ' + toPersianDigits(day) : ''), secs = {};
@@ -26,12 +29,12 @@ function sessionWorkCardHtml(w) { const L = listSurgerySessionTimelineLines(w.ss
 const sessionWorksHtml = (sessions, none) => sessions && sessions.length ? `<div class="fworks">${collectSessionWorks(sessions).reverse().map(sessionWorkCardHtml).join('')}</div>` : none ? `<p class="note">${none}</p>` : '';
 /* the state of reading the linked files: being read, not read (try again), another patient */
 const formerFilesStateHtml = st => st === 'load' ? '<p class="note" role="status">در حال خواندن پرونده‌ی قبلی…</p>' : st === 'err' ? '<p class="msg err">پرونده‌ی قبلی خوانده نشد. <button type="button" class="btn sm ghost" data-formerretry>تلاش دوباره</button></p>'
-  : st === 'other' ? '<p class="msg err">کد ملی پرونده‌ی قبلی با این پرونده یکی نیست؛ کارهای آن نشان داده نمی‌شود.</p>' : '';
+  : st === 'other' ? '<p class="msg err">کد ملی پرونده‌ی قبلی با این پرونده یکی نیست؛ کارهای آن نشان داده نمی‌شود.</p>' : st === 'gone' ? '<p class="note">پرونده‌ی قبلی حذف شده است.</p>' : '';
 
 /* ----- the surgery form ----- */
 function startFormerSurgeryWork() { const S = surgeryDay; S.former = { files: [], state: '', works: collectSessionWorks(S.prev) }; readFormerFilesOfSurgery(S) }
 function readFormerFilesOfSurgery(S) { const h = S.rec.h || {}; if (!h.prev || !HAS_SERVER) return; S.former.state = 'load';
-  readFormerFiles(h.prev, h.nid).then(r => { S.former = { files: r.list, state: r.other ? 'other' : '', works: r.list.flatMap(f => collectSessionWorks((f.surg || {}).sessions, 'پرونده‌ی قبلی')).concat(collectSessionWorks(S.prev)) } }, () => { S.former.state = 'err' })
+  readFormerFiles(h.prev, h.nid).then(r => { S.former = { files: r.list, state: r.end, works: r.list.flatMap(f => collectSessionWorks((f.surg || {}).sessions, 'پرونده‌ی قبلی')).concat(collectSessionWorks(S.prev)) } }, () => { S.former.state = 'err' })
     .then(() => { if (surgeryDay === S) { renderFormerSurgeryWork(); markFormerWorkOnOpenSections() } }) }
 /* also run for a sheet without former work (first session, paper file): the card of the patient before goes away */
 function renderFormerSurgeryWork() { const c = $('sgFormer'); if (!c) return; const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, own = F ? surgeryDay.prev || [] : [];

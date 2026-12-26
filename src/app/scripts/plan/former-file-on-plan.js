@@ -2,14 +2,22 @@
    What the former file has done, what of its plan remains, and a warning when that remaining work (or a work already done) is written in this plan again. The
    former file keeps its own cost and balance until reception closes its surgery, so the same work written here is charged twice. Reading only: no amount changes. */
 let formerFileOfPlan = { key: '', files: [], state: '' };
+/* openForm clears the key, so the former files are read again on every opening of a plan (reception may have closed the surgery meanwhile), not on every redraw */
 function showFormerFileOnPlan() { const h = (planForm && planForm.h) || {}, key = planForm && h.prev ? planForm.id + '|' + h.prev : '';
   if (formerFileOfPlan.key !== key) { formerFileOfPlan = { key, files: [], state: '' }; if (key) readFormerFilesOfPlan() }
   renderFormerFileOnPlan() }
 function readFormerFilesOfPlan() { const F = formerFileOfPlan, h = (planForm && planForm.h) || {}; if (!F.key || !HAS_SERVER) return; F.state = 'load';
-  readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.other ? 'other' : '' }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
-/* the sections of a former plan still owed there: surgery until it is closed, prosthesis until it is delivered or stopped */
-function formerPlanLeft(f) { const sg = f.surg || {}, pr = f.pros || {}, prosDone = pr.stage === 'done' || !!(pr.pause && pr.pause.stop), L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
-  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || (x.pros ? prosDone : sg.finished)) L[x.id] = B[x.id] }); return L }
+  readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.end }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
+/* the sections of a former plan still owed there: surgery until it is closed, prosthesis until it is delivered or stopped («فقط پایه ایمپلنت» has none). A closed surgery is charged by its
+   sessions, so of the crowns only those of the bases placed in them are left */
+function formerPlanLeft(f) { const sg = f.surg || {}, pr = f.pros || {}, prosDone = pr.stage === 'done' || !!(pr.pause && pr.pause.stop) || !!((f.data || {}).h || {}).iOnly, L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
+  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || (x.pros ? prosDone : sg.finished)) L[x.id] = B[x.id] });
+  if (sg.finished && !prosDone) keepCrownsOfPlacedBases(L.crw, f); return L }
+function keepCrownsOfPlacedBases(crw, f) { const placed = onKeys(formerDoneSections(f).imp.sel), counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc), sel = {};
+  placed.forEach(k => { if (crw.sel[k] || parseNumber(crw.jc[k[0]])) sel[k] = true }); crw.sel = sel;
+  ['U', 'L'].forEach(j => { const n = Math.min(parseNumber(crw.jc[j]), counts.reduce((a, c) => a + parseNumber(c[j]), 0)); crw.jc[j] = n ? String(n) : '' }) }
+/* the surgery of a read former file is not closed and some of its work remains: only then has reception something to close there */
+function hasUnfinishedFormerSurgery(f) { const L = formerPlanLeft(f), v = { s: L, brand: 'ko', pay: {} }; return !(f.surg || {}).finished && PLAN_SECTIONS.some(x => !x.pros && isSectionUsed(v, x)) }
 /* the work that is in both plans, as text: the same teeth and areas; a total count meets any tooth of its jaw */
 function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = S[x.id], b = L[x.id], P = []; if (!a || !b || !x.price || x.id === 'cons') return '';
     const t = onKeys(a.sel).filter(k => b.sel[k]), th = t.filter(isTooth), jaws = x.cnt ? ['U', 'L'].filter(j => { const n = s => parseNumber(s.jc[j]), all = s => n(s) + teethSel(s, j); return (n(a) && all(b)) || (n(b) && all(a)) }) : [];
@@ -24,7 +32,7 @@ function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = 
 function formerDoneSections(f) { const D = blankSections(); ((f.surg || {}).sessions || []).forEach(ss => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {};
     PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); return D }
 function renderFormerFileOnPlan() { const c = $('formerPlan'); if (!c) return; const F = formerFileOfPlan, on = !!(F.key && !surgeryDay && (F.files.length || F.state)); c.hidden = !on;
-  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد. کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listPlanSectionLines(formerPlanLeft(f));
+  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listPlanSectionLines(formerPlanLeft(f));
     return `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}<div class="fleft"><h4>مانده از طرح قبلی</h4>${L.length ? `<ul>${L.map(l => `<li>${esc(l.t + ' — ' + l.d)}</li>`).join('')}</ul>` : '<p class="note">چیزی نمانده است.</p>'}</div>` }).join('')}${formerFilesStateHtml(F.state)}`;
   if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } warnRepeatedFormerWork() }
 /* the warning, in the card and beside the totals; refreshed on every change of the plan */

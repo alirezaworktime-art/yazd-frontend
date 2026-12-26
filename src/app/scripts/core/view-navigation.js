@@ -22,6 +22,7 @@ function openForm(r){
   try{if(currentRole==='consultant'&&planForm&&planForm.id&&planFormDirty)savePlanDraft()}catch(e){}
   try{preparePlanFormDefaults(r)}catch(e){}
   unselectedTreatmentsShown=false;planFormFoldState.all=false;planForm=r;currentPlanNumber=1;planFormDirty=false;confirmFlowState.undo=null;
+  formerFileOfPlan.key='';/* the former files are read again on every opening */
   renderForm();showView('form');loadPhoto();
   try{showStalePlanDraftBar()}catch(e){}
   fillGuideChargeFromPlan();
