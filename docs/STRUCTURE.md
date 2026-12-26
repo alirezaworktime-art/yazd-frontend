@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (586 files, 3130.6 KB)
+## index.html ← `src/app/` (586 files, 3132.7 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,10 +13,10 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.3 KB |
 | `app/scripts/consultant/` | 24 | 138.1 KB |
 | `app/scripts/core/` | 40 | 215.1 KB |
-| `app/scripts/finance/` | 64 | 467.3 KB |
+| `app/scripts/finance/` | 64 | 468.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
-| `app/scripts/manager/` | 22 | 159.5 KB |
+| `app/scripts/manager/` | 22 | 160.2 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
 | `app/scripts/plan/` | 31 | 146.3 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
@@ -291,7 +291,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 248 | `app/scripts/finance/report-table-export.js` | 8.1 KB |
 | 249 | `app/scripts/finance/finance-state-helpers.js` | 7.5 KB |
 | 250 | `app/scripts/finance/invoice-list-and-print.js` | 11.1 KB |
-| 251 | `app/scripts/finance/invoice-form.js` | 18.2 KB |
+| 251 | `app/scripts/finance/invoice-form.js` | 19.0 KB |
 | 252 | `app/scripts/finance/invoice-line-works.js` | 13.2 KB |
 | 253 | `app/scripts/finance/receipts-section.js` | 3.2 KB |
 | 254 | `app/scripts/finance/payments-and-money-forms.js` | 7.3 KB |
@@ -303,7 +303,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 260 | `app/scripts/finance/financial-statements.js` | 4.1 KB |
 | 261 | `app/scripts/finance/budget-and-tax.js` | 4.3 KB |
 | 262 | `app/scripts/reception/reception-appointment-lists.js` | 6.6 KB |
-| 263 | `app/scripts/finance/finance-settings.js` | 12.4 KB |
+| 263 | `app/scripts/finance/finance-settings.js` | 12.6 KB |
 | 264 | `app/scripts/reception/reception-now-list.js` | 4.2 KB |
 | 265 | `app/scripts/reception/reception-section-search.js` | 5.4 KB |
 | 266 | `app/scripts/ui/main-view-events.js` | 13.9 KB |
@@ -384,9 +384,9 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 341 | `app/scripts/lab/lab-stage-tabs.js` | 5.5 KB |
 | 342 | `app/scripts/lab/new-lab-order-form.js` | 12.7 KB |
 | 343 | `app/scripts/finance/clinic-excel-reports.js` | 2.9 KB |
-| 344 | `app/scripts/finance/excel-ledger-sheets.js` | 6.9 KB |
+| 344 | `app/scripts/finance/excel-ledger-sheets.js` | 7.1 KB |
 | 345 | `app/scripts/finance/today-work-entry.js` | 3.9 KB |
-| 346 | `app/scripts/finance/excel-invoice-form.js` | 15.5 KB |
+| 346 | `app/scripts/finance/excel-invoice-form.js` | 15.6 KB |
 | 347 | `app/scripts/finance/excel-tariff-tables.js` | 4.1 KB |
 | 348 | `app/scripts/inventory/brand-chart-and-consumables.js` | 4.3 KB |
 | 349 | `app/scripts/inventory/kits-assets-loans-events.js` | 8.3 KB |
@@ -540,7 +540,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 497 | `app/scripts/core/searchable-dropdown.js` | 9.9 KB |
 | 498 | `app/scripts/manager/deleted-patient-files.js` | 11.0 KB |
 | 499 | `app/scripts/archive/paper-file-implant-groups.js` | 4.7 KB |
-| 500 | `app/scripts/manager/doctors-daily-report.js` | 18.1 KB |
+| 500 | `app/scripts/manager/doctors-daily-report.js` | 18.7 KB |
 | 501 | `app/scripts/surgery/drug-tracking-code.js` | 2.9 KB |
 | 502 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
 | 503 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
@@ -558,7 +558,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 515 | `app/scripts/surgery/surgery-day-session-list.js` | 5.4 KB |
 | 516 | `app/scripts/plan/special-implant-pricing.js` | 4.4 KB |
 | 517 | `app/scripts/surgery/surgery-session-edit.js` | 5.9 KB |
-| 518 | `app/scripts/manager/tariff-and-doctor-share-tile.js` | 14.7 KB |
+| 518 | `app/scripts/manager/tariff-and-doctor-share-tile.js` | 14.9 KB |
 | 519 | `app/scripts/prosthesis/temporary-prosthesis-pricing.js` | 5.6 KB |
 | 520 | `app/scripts/archive/paper-file-temporary-prosthesis.js` | 3.5 KB |
 | 521 | `app/scripts/surgery/one-tooth-two-fixtures.js` | 6.5 KB |
