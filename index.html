@@ -7676,9 +7676,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ---------- owner, 2026-12-09: reception quick search inside a section (e.g. «جراحی‌شده‌ی امروز») shows that section's own cards with all their buttons (ترخیص, نوبت, …), not only the name ----------
    While the box #rS has text and a reception section tile is open, the section's own cards are filtered in place: the row caps and
    «نمایش بیشتر» limits are lifted (renderTasks, renderDischargeSection, listMyQueueItems, renderBookedAppointments read isSectionSearchOnFor()), cards of other patients, empty groups and
-   empty sections are hidden. A patient who is not in the section is shown under the box from the archive (searchReceptionPatients).
+   empty sections are hidden. When nobody of the section is found, or the typed file number is exactly that of a patient who is not in it, the archive's
+   patient is shown under the box (searchReceptionPatients).
    Nothing is sent to the server and no card is drawn differently: the cards are the section's own. */
-var sectionSearchText='',sectionSearchWasOn=false,sectionSearchHitCount=0;
+var sectionSearchText='',sectionSearchWasOn=false,sectionSearchHitCount=0,sectionSearchFoundIds=new Set();/* the patients whose cards the open section shows, by the id on the card */
 const SECTION_SEARCH_CARD_SELECTOR='.item,.mqi,.mql',RSQ_SKIP=['q','arch','wb'];/* «صف من» keeps the patient-wide list (as the archive) */
 /* search mode: reception, a section tile open, text in the box (sectionSearchText first, so nothing else is read before the first search) */
 function isSectionSearchOn(){return !!sectionSearchText&&currentRole==='staff'&&!!activeTile&&!RSQ_SKIP.includes(activeTile)&&!!$('viewRecep')&&!$('viewRecep').hidden}
@@ -7692,13 +7693,13 @@ const isMobileNumber=v=>/^0?9\d{9}$/.test(v);
 /* one card: its patient name has the typed words, or it carries the id of a found patient, or the mobile of its patient is the typed one */
 function cardMatchesSearch(el,q,H){if(!q.digits){const nm=el.querySelector('.nm')||(el.matches('.nm')?el:null);if(nm?rankPatientMatch(q,{name:nm.textContent}):q.words.every(w=>normalizeSearchText(el.textContent).includes(w)))return true}
   for(const e of [el,...el.querySelectorAll('*')])for(const a of e.attributes){if(!a.name.startsWith('data-')&&a.name!=='href')continue;const v=a.value;
-    if(H.ids.has(v))return true;if(q.digits){const d=toEnglishDigits(v.replace(/^tel:/,''));if(isMobileNumber(d)&&rankPatientMatch(q,{phone:d}))return true}}return false}
+    if(H.ids.has(v)){sectionSearchFoundIds.add(v);return true}if(q.digits){const d=toEnglishDigits(v.replace(/^tel:/,''));if(isMobileNumber(d)&&rankPatientMatch(q,{phone:d}))return true}}return false}
 /* hide what does not match; a group (a day, a kind) with no matching card is hidden; top-level notes, «more» buttons and empty lines too */
 function hideNonMatchingCards(node,top,q,H){let n=0;for(const c of [...node.children]){
   if(c.matches(SECTION_SEARCH_CARD_SELECTOR)){if(cardMatchesSearch(c,q,H))n++;else c.classList.add('rsqx');continue}
   if(c.querySelector(SECTION_SEARCH_CARD_SELECTOR)){const k=hideNonMatchingCards(c,false,q,H);if(!k)c.classList.add('rsqx');n+=k}
   else if(top&&!c.matches('.mqh'))c.classList.add('rsqx')}return n}
-function applySectionSearch(){sectionSearchHitCount=0;document.querySelectorAll('.rsqx').forEach(e=>e.classList.remove('rsqx'));
+function applySectionSearch(){sectionSearchHitCount=0;sectionSearchFoundIds.clear();document.querySelectorAll('.rsqx').forEach(e=>e.classList.remove('rsqx'));
   const on=isSectionSearchOn();document.body.classList.toggle('rsqon',on);const q=on&&parsePatientSearch(sectionSearchText);if(!q)return;
   const H=findMatchingPatientIds(sectionSearchText);
   for(const s of listSearchedSections()){const lists=s.id==='myq'?[s]:[...s.querySelectorAll('.list')];let n=0;
@@ -7800,9 +7801,11 @@ function listSearchablePatients(){const files=new Map(archiveFiles.map(d=>[d.id,
   archiveFiles.forEach(d=>{if(d.id&&!seen.has(d.id)){seen.add(d.id);L.push({id:d.id,name:d.name,nid:d.nid,phone:d.phone||'',st:d.status,fno:d.fno,arc:d.arc})}});return L}
 /* the archive has just arrived: a box with a text in it looks again */
 function refreshOpenPatientSearches(){if(currentRole==='staff'&&$('rS').value.trim())searchReceptionPatients();if($('ap_q')&&!$('apSheet').hidden)searchAppointmentPatient()}
-/* reception's quick search. Inside a section its own cards come first; when nobody is there, the patients found in the archive with their buttons (owner, 2026-12-26) */
-function searchReceptionPatients(){const box=$('rSRes'),q=$('rS').value.trim();setSectionSearch(q);if(!q){box.innerHTML='';return}if(!listLoaded)loadMissingArchive();const inSection=isSectionSearchOn();if(inSection&&sectionSearchHitCount){box.innerHTML='';return}
-  const hits=searchPatients(listSearchablePatients(),q).slice(0,8),ap=searchPatients(queueAppointments.filter(a=>!a.plan),q).slice(0,4);
+/* reception's quick search. Inside a section its own cards come first; when nobody is there, the patients found in the archive with their buttons (owner, 2026-12-26).
+   Cards found only by a part of a number do not hide the patient with exactly the typed file number: his row is shown under the box too */
+function searchReceptionPatients(){const box=$('rSRes'),q=$('rS').value.trim();setSectionSearch(q);if(!q){box.innerHTML='';return}if(!listLoaded)loadMissingArchive();const inSection=isSectionSearchOn(),cardsFound=inSection&&sectionSearchHitCount>0,parsed=parsePatientSearch(q);
+  const found=searchPatients(listSearchablePatients(),q),hits=(cardsFound?found.filter(x=>rankPatientMatch(parsed,x)===1&&!sectionSearchFoundIds.has(x.id)):found).slice(0,8),ap=cardsFound?[]:searchPatients(queueAppointments.filter(a=>!a.plan),q).slice(0,4);
+  if(cardsFound&&!hits.length){box.innerHTML='';return}
   const rows=hits.map(x=>`<div class="qrow"><button type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name||'')}">${esc(x.name||'بدون نام')}<small>${x.q&&QUEUE_STATUS_LABELS[x.q]?'امروز: '+QUEUE_STATUS_LABELS[x.q][1]+' · ':''}${x.fno!=null&&x.fno!==''?'پرونده '+esc(toPersianDigits(String(x.fno)))+' · ':''}${x.arc?'کاغذی · ':''}${x.nid?'کد ملی '+esc(toPersianDigits(x.nid)):''}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</small></button><span class="qacts">${x.arc&&['staff','consultant'].includes(currentRole)?`<button class="qdoc m29go" type="button" data-m29arc="${esc(x.id)}">ادامه‌ی درمان</button>`:''}<button class="qdoc" data-todoc="${esc(x.id)}" data-tdn="${esc(x.name||'')}" data-tdp="${esc(x.phone||'')}" type="button">ارجاع به پزشک…</button><button class="qdoc" type="button" data-qsappt="${esc(x.id)}" data-qsn="${esc(x.name||'')}" data-qsp="${esc(x.phone||'')}">نوبت</button>${x.phone?`<a class="qdoc" href="tel:${esc(toEnglishDigits(x.phone))}">تماس</a>`:''}<button class="qdoc" type="button" data-pdfall="${esc(x.id)}" data-pdfn="${esc(x.name||'')}">PDF</button></span></div>`).join('')+
     ap.map(a=>`<div class="qrow"><button type="button" data-aedit="${esc(a.id)}">${esc(a.name)}<small>بدون پرونده · نوبت ${esc(APPOINTMENT_KIND_LABELS[a.kind]||'')} ${esc(formatJalaliDay(a.day))}</small></button><button class="qdoc" data-todoc="${esc('')}" data-tdn="${esc(a.name||'')}" data-tdp="${esc(a.phone||'')}" type="button">ارجاع به پزشک…</button></div>`).join('');
   box.innerHTML=rows?(inSection?'<div class="rsqh">در این بخش نیست؛ در پرونده‌ها پیدا شد:</div>':'')+rows:`<div class="empty">${listLoaded?'بیماری پیدا نشد.':'در حال بارگذاری بایگانی…'}</div>`}
