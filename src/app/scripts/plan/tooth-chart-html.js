@@ -13,8 +13,8 @@ function buildJawCountHtml(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(su
    look(k) → {off: why the tooth is locked, cls, title} */
 function toothPickChartHTML(attr,on,look=()=>({})){const tb=(k,n)=>{const x=look(k),ti=x.off||x.title;return `<button type="button" class="t${x.cls?' '+x.cls:''}" data-${attr}="${k}" aria-pressed="${!!on(k)}"${x.off?' disabled':''}${ti?` title="${esc(ti)}"`:''}>${n}</button>`},half=(q,N)=>N.map(n=>tb(q+n,n)).join(''),R=[8,7,6,5,4,3,2,1],L=R.slice().reverse(),jaw=(j,l)=>`<div class="jaw"><span class="jlabel">${l}</span><div class="half">${half(j+'R',R)}</div><span class="mid"></span><div class="half">${half(j+'L',L)}</div></div>`;
   return `<div class="chart"><div class="chart-in" style="--n:8">${jaw('U','بالا')}${jaw('L','پایین')}<div class="sides"><span>راست بیمار</span><span>چپ بیمار</span></div></div></div>`}
-/* on the surgery day GBR has no tooth chart: totals per doctor instead (paper files keep the chart) */
-function chartHTML(x){if(x&&x.id==='gbr'&&surgeryDay&&!surgeryDay.arc){try{return surgeryGbrTotalsHtml()}catch(e){console.error('td2 html',e)}}
+/* on the surgery day GBR has no tooth chart: a row per doctor instead (paper files keep the chart); if that fails, an error line, never the chart */
+function chartHTML(x){if(x&&x.id==='gbr'&&surgeryDay&&!surgeryDay.arc){try{return surgeryGbrTotalsHtml()}catch(e){console.error('gbr rows',e);return '<p class="msg err" role="alert">فرم GBR باز نشد. صفحه را تازه کنید.</p>'}}
   const hc=(x.cnt==='jaw'||x.cnt==='jaws')&&(!surgeryDay||(surgeryDay.arc&&x.id==='gbr'));let h=`<div class="chart"><div class="chart-in${hc?' hascnt':''}" style="--n:${x.n}">`;
   [['U','بالا'],['L','پایین']].forEach(([j,l])=>{let r='',lf='';for(let i=x.n;i>=1;i--)r+=toothBtn(x.id,j+'R'+i,i);for(let i=1;i<=x.n;i++)lf+=toothBtn(x.id,j+'L'+i,i);
     h+=`<div class="jaw"><span class="jlabel">${l}</span><div class="half">${r}</div><span class="mid"></span><div class="half">${lf}</div>${buildJawCountHtml(x,j)}</div>`});
