@@ -22,8 +22,11 @@ function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.
 /* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with
    (the marks travel with the plan in imp.ip: m43, and spone for one special price per tooth) */
 function markSpecialBrandPricing(S){try{S.imp.ip.m43='1';S.imp.ip.spone='1'}catch(e){}}
+/* a third plan and after, and a plan put back from «طرح‌های دیگر» (consultant/alternative-plans.js; it was not the agreed one): one price per tooth where
+   special rows are priced at all */
+const markOneSpecialPricePerTooth=S=>{if(S&&S.imp&&S.imp.ip&&S.imp.ip.m43)S.imp.ip.spone='1'};
 function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)markSpecialBrandPricing(r.s);if(r.s2&&r.s2.imp&&r.s2.imp.ip)markSpecialBrandPricing(r.s2);
-  (r.sx||[]).forEach(S=>{if(S&&S.imp&&S.imp.ip&&S.imp.ip.m43)S.imp.ip.spone='1'})/* a third plan and after: one price per tooth where special rows are priced at all */}}catch(e){}}
+  (r.sx||[]).forEach(markOneSpecialPricePerTooth)}}catch(e){}}
 /* a copy kept aside and put back on its file (plan/stale-plan-draft.js) is counted as the file is: by the present rule while the plan is not agreed (whatever
    the page that made the copy counted), by the agreed plan's own mark after */
 function takeSpecialPriceRuleOfFile(r,file){try{if(file.status!=='confirmed'&&file.status!=='modified'){markOpenPlanSpecialBrandPricing(r);return}
