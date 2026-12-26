@@ -13,7 +13,8 @@ function recalcPlanForm(){
   applyImplantOnlyPlanForm();
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
-  try{renderImplantOnlyHealingForm()}catch(e){}}
+  try{renderImplantOnlyHealingForm()}catch(e){}
+  warnRepeatedFormerWork()}
 /* the totals card under a cash discount: the cost before it, the discount and what is paid (D: surgeryCashDiscountParts, or null) */
 function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>{document.getElementById(id).closest('.rowline').hidden=!D});
   document.getElementById('t_surgLbl').textContent=D?SURGERY_COST_LABEL:'پارت جراحی';document.getElementById('t_allLbl').textContent=D?'کل هزینه پیش از تخفیف':'جمع کل';if(!D)return;
