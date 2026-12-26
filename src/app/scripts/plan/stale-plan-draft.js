@@ -2,7 +2,7 @@
 const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',STALE_DRAFT_KEY_PREFIX='implantStale:';
 /* a plan sent by an older page (it waited in this device's queue): its total is without the healing by units (server surgery/healing-deposit.js, the same text) — kept aside like a stale one */
 const HEALING_NOT_IN_TOTAL_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در جمع طرح حساب نکرده است؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
-/* a plan sent by a page that still had healing in the plan (the same text there) — kept aside too; opened again, it is counted without it */
+/* a plan sent by a page that still had healing in the plan (healingLeft in the refusal, core/server-request-queue.js) — kept aside too; opened again, it is counted without it */
 const HEALING_LEFT_PLAN_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در طرح آورده است؛ هیلینگ حالا فقط روز جراحی گرفته می‌شود. صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan with exact amounts (pay.exact) sent by an older page, which rounds them (server finance/plan-amount-rounding.js, the same text) — kept aside too */
 const ROUNDED_AMOUNTS_MESSAGE='این صفحه قدیمی است و مبلغ‌های این طرح را گرد می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';

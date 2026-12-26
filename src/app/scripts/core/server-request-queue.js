@@ -28,6 +28,6 @@ async function callServerApi(action,payload={},opt={}){const prio=opt.prio||'use
   catch(e){if(e&&e.message==='aborted')throw new Error('aborted');throw new Error('اتصال به سرور برقرار نشد. اینترنت یا فیلترشکن را چک کنید.')}
   if(!j||typeof j!=='object')throw new Error('پاسخ سرور قابل خواندن نبود. آدرس سرور را چک کنید.');
   if(!j.ok){if(j.error==='auth'){try{const c=readSavedAuthHashes();delete c[currentRole||loginRole];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}signOut();throw new Error('رمز عبور اشتباه است.')}
-    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
+    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
     throw err}
   return j}
