@@ -14,7 +14,9 @@ const isFormerProsthesisOwed = f => { const pr = f.pros || {}; return !(pr.stage
    bases placed in them are left */
 function formerPlanLeft(f) { const sg = f.surg || {}, owed = isFormerProsthesisOwed(f), L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
   PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || sg.finished || (x.pros && !owed)) L[x.id] = B[x.id] });
-  if (owed) addCrownsOfBases(L, f); return L }
+  if (owed) { addCrownsOfBases(L, f); listDeliveredCrowns(f).forEach(k => { delete L.crw.sel[k] }) } return L }
+/* teeth whose crown is delivered while others of the same prosthesis still wait */
+function listDeliveredCrowns(f) { const ts = (f.pros || {}).ts || {}; return Object.keys(ts).filter(k => isTooth(k) && ts[k] === 'done') }
 /* every base is charged with its crown (sectionTariffTotals), ticked in «فقط روکش» or not: the crowns of the bases placed and of those still left are owed too */
 function addCrownsOfBases(L, f) { const counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc).concat(L.imp.jc, L.crw.jc);
   onKeys(formerDoneSections(f).imp.sel).concat(onKeys(L.imp.sel)).filter(isTooth).forEach(k => { L.crw.sel[k] = true });
@@ -36,7 +38,7 @@ function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = 
     return P.length ? x.t + ' (' + P.join('، ') + ')' : '' }).filter(Boolean) }
 /* the units done in the sessions of a former file, in the shape of a plan */
 function formerDoneSections(f) { const D = blankSections(); ((f.surg || {}).sessions || []).forEach(ss => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {};
-    PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); return D }
+    PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); listDeliveredCrowns(f).forEach(k => { D.crw.sel[k] = true }); return D }
 function renderFormerFileOnPlan() { const c = $('formerPlan'); if (!c) return; const F = formerFileOfPlan, on = !!(F.key && !surgeryDay && (F.files.length || F.state)); c.hidden = !on;
   const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listFormerPlanLeft(f);
     return `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}<div class="fleft"><h4>مانده از طرح قبلی</h4>${L.length ? `<ul>${L.map(l => `<li>${esc(l.t + ' — ' + l.d)}</li>`).join('')}</ul>` : '<p class="note">چیزی نمانده است.</p>'}</div>` }).join('')}${formerFilesStateHtml(F.state)}`;

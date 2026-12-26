@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (590 files, 3159.7 KB)
+## index.html ← `src/app/` (590 files, 3160.0 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -18,7 +18,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
-| `app/scripts/plan/` | 32 | 154.7 KB |
+| `app/scripts/plan/` | 32 | 155.0 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 129.6 KB |
 | `app/scripts/surgery/` | 39 | 255.0 KB |
@@ -208,7 +208,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 165 | `app/scripts/plan/jaw-and-tooth-locks.js` | 3.0 KB |
 | 166 | `app/scripts/plan/tooth-chart-html.js` | 10.0 KB |
 | 167 | `app/scripts/surgery/former-surgery-work.js` | 8.7 KB |
-| 168 | `app/scripts/plan/former-file-on-plan.js` | 7.9 KB |
+| 168 | `app/scripts/plan/former-file-on-plan.js` | 8.3 KB |
 | 169 | `app/scripts/surgery/surgery-day-teeth-to-pick.js` | 2.3 KB |
 | 170 | `app/scripts/plan/all-on-x-implant-mix.js` | 5.8 KB |
 | 171 | `app/scripts/plan/plan-section-card.js` | 6.7 KB |
