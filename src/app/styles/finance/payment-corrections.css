@@ -5,7 +5,7 @@
 .pcxj p{margin:4px 0;line-height:1.8;overflow-wrap:anywhere}
 .pcxask{margin:8px 0 4px;line-height:1.9}
 .pcxask .btns{margin-top:6px;flex-wrap:wrap}
-.pcxmk{color:#8a5a00;font-weight:600}
+.pcxmk{color:var(--warn);font-weight:600}
 .pcxh{margin:10px 0}
 .pcxh summary{cursor:pointer;font-weight:600;padding:4px 0}
 .pcxt{width:100%;border-collapse:collapse;font-size:13px}

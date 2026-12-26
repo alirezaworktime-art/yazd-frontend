@@ -7,7 +7,7 @@
 #uxAskSh .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #uxAskSh .btns .btn{flex:1 1 140px;min-height:44px}
 .btn.danger,#uxAskOk.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn.danger:hover{filter:brightness(1.06)}
+.btn.danger:hover,.btn.ghost.danger:hover{background:var(--bad);border-color:var(--bad);filter:brightness(1.06)}
 :root[data-theme="dark"] .btn.danger,:root[data-theme="dark"] #uxAskOk.danger{color:#1a0705}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.danger,:root:not([data-theme="light"]) #uxAskOk.danger{color:#1a0705}}
 

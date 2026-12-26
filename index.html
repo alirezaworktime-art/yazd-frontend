@@ -1402,7 +1402,7 @@ body.ux2tc #ux2TT:hover{border-color:var(--accent)}
 #uxAskSh .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #uxAskSh .btns .btn{flex:1 1 140px;min-height:44px}
 .btn.danger,#uxAskOk.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn.danger:hover{filter:brightness(1.06)}
+.btn.danger:hover,.btn.ghost.danger:hover{background:var(--bad);border-color:var(--bad);filter:brightness(1.06)}
 :root[data-theme="dark"] .btn.danger,:root[data-theme="dark"] #uxAskOk.danger{color:#1a0705}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.danger,:root:not([data-theme="light"]) #uxAskOk.danger{color:#1a0705}}
 
@@ -2643,7 +2643,7 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .pcxj p{margin:4px 0;line-height:1.8;overflow-wrap:anywhere}
 .pcxask{margin:8px 0 4px;line-height:1.9}
 .pcxask .btns{margin-top:6px;flex-wrap:wrap}
-.pcxmk{color:#8a5a00;font-weight:600}
+.pcxmk{color:var(--warn);font-weight:600}
 .pcxh{margin:10px 0}
 .pcxh summary{cursor:pointer;font-weight:600;padding:4px 0}
 .pcxt{width:100%;border-collapse:collapse;font-size:13px}
@@ -2655,21 +2655,22 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 @media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}
 /* td2 (owner, 2026-12-17): the patient file header balance, the option-3 rest in «تعیین تکلیف مالی», the cash discount row of an invoice */
 .td2ow{display:inline-block;max-width:100%;padding:1px 10px;border-radius:12px;font-size:13px;line-height:1.8;white-space:normal;font-variant-numeric:tabular-nums}
-.td2ow.d{background:#fdecea;color:#a3261b;border:1px solid #f3b8b1}
-.td2ow.c{background:#e8f5ec;color:#1d6b38;border:1px solid #a9d8b8}
-.td2ow.n{background:#f4f6f8;color:#444;border:1px solid #d9dee3;font-weight:400}
-.td2ow.ok{background:#eef8f1;color:#1d6b38;border:1px solid #cfe9d8}
+.td2ow.d{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.td2ow.c{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.td2ow.n{background:var(--sunk);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.td2ow.ok,.kv .td2ow.ok:nth-child(odd){background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
+.kv .td2ow .td2n:nth-child(odd){color:inherit}
 #pl11Note.td2o3{padding:8px 10px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);line-height:1.9}
 tr.td2cd td{color:#1d6b38}tr.td2cd small{color:#666;font-weight:400}
 .td2n{white-space:nowrap}
 /* td3: what the debt is for, and what is owed later (not today) */
 .oweb{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.oweb .owew{color:#a3261b;font-size:12px;line-height:1.6}
+.oweb .owew{color:var(--bad);font-size:12px;line-height:1.6}
 .owel{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6;color:var(--muted)}
 .owel1{padding:1px 8px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--line2);color:var(--ink)}.owel1 small{color:var(--warn);white-space:nowrap}
-.kv .owefull{grid-column:1/-1;color:#555;align-items:stretch}.kv .owefull0{display:none}
+.kv .owefull{grid-column:1/-1;color:var(--muted);align-items:stretch}.kv .owefull0{display:none}
 .pfsettle{padding:2px 12px}
-.mqi .why .cred,.sdr .owew{color:#1d6b38;font-weight:700}.sdr .owew{color:#a3261b;font-weight:400}
+.mqi .why .cred,.sdr .owew{color:#1d6b38;font-weight:700}.sdr .owew{color:var(--bad);font-weight:400}
 .rcmowe{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font-size:13px;line-height:1.9}
 .rcmowe .d{color:var(--bad)}.rcmowe .owel{margin-top:4px}
 /* td3 #4: reception's note on the patient file */
@@ -5832,7 +5833,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.id==='sumCopy'){const s=patientSummary();try{await navigator.clipboard.writeText(s);toast('خلاصه‌ی طرح کپی شد؛ در واتس‌اپ یا پیامک بفرستید.')}catch(err){$('sumBox').hidden=false;$('sumTxt').value=s;$('sumTxt').select()}return}
   if(t.id==='sumWa'){const w=buildWhatsAppLink(planForm.h.phone,patientSummary());if(!w){alertMsg('شماره موبایل بیمار وارد نشده.');return}window.open(w,'_blank');return}});
 document.addEventListener('input',e=>{if(['rc_nid','rc_phone','rc_name'].includes(e.target.id))scheduleDuplicateCheck()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sh=[...document.querySelectorAll('.sheet:not([hidden])')].pop();if(sh&&sh.dataset.asks){if(!e.defaultPrevented)pressWindowCloseButton(sh);return}if(sh&&sh.id!=='cSheet'&&!confirmBusy)sh.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sh=getTopSheet();if(sh&&sh.dataset.asks){if(!e.defaultPrevented)pressWindowCloseButton(sh);return}if(sh&&sh.id!=='cSheet'&&!confirmBusy)sh.hidden=true});
 /* ======================= treatment flow: appointments, prosthesis & lab, payments, follow-ups, consent, patient link, dashboard ======================= */
 const APPOINTMENT_KIND_LABELS={surg:'جراحی ایمپلنت',uncover:'آنکاوری',tooth:'دندان نهفته',soft:'بافت نرم',impr:'قالب‌گیری',tryin:'امتحان پروتز',rscr:'امتحان رزین پیچ‌شونده',rabt:'امتحان رزین اباتمنت',deliv:'تحویل کار نهایی',pother:'سایر (پروتز)',chks:'چکاپ جراحی',postop:'پیگیری بعد از جراحی',suture:'کشیدن بخیه',chkp:'چکاپ پروتز',check:'چکاپ دوره‌ای',other:'ویزیت',visit:'ویزیت اول',rpr:'ترمیم / سفت کردن پیچ',rmv:'برداشتن ایمپلنت'};
 const APPOINTMENT_KIND_GROUPS={sg:['surg','uncover','tooth','soft'],pr:['impr','tryin','rscr','rabt','deliv','pother','rpr'],cs:['chks','postop','suture','rmv'],cp:['chkp','check'],ot:['other']},APPOINTMENT_FILTER_LABELS={surg:'ایمپلنت',deliv:'تحویل'};
@@ -6658,7 +6659,8 @@ let backButtonArmed=false;
 const arm_managerDashboard=()=>{if(backButtonArmed||!currentRole)return;try{history.pushState({ipk:Date.now()},'');backButtonArmed=true}catch(e){}};
 ['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm_managerDashboard,true));
 function closeSheet(sh){if(sh.id==='cSheet'&&typeof confirmBusy!=='undefined'&&confirmBusy)return;const B=[...sh.querySelectorAll('button')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null),b=B.find(x=>/(Close|Cancel|No)$/.test(x.id))||B.find(x=>/^(بستن|انصراف|بازگشت)/.test((x.textContent||'').trim()));if(b)b.click();if(!sh.hidden)sh.hidden=true}
-function goBack(){const sh=[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop();if(sh){closeSheet(sh);return true}
+const getTopSheet=()=>[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop(); /* the open window the reader sees on top */
+function goBack(){const sh=getTopSheet();if(sh){closeSheet(sh);return true}
     const d=document.querySelector('details.more[open]');if(d){d.open=false;return true}
     if(!currentRole||!cur_managerDashboard||cur_managerDashboard==='login')return false;
     if(cur_managerDashboard==='form'&&planFormDirty){if(planForm&&planForm.id){try{savePlanDraft()}catch(e){}planFormDirty=false;toast('تغییرات این فرم روی همین دستگاه نگه داشته شد؛ با باز کردن دوباره‌ی بیمار برمی‌گردد.')}else{if(Date.now()-dirtyAt>4000){dirtyAt=Date.now();toast('این فرم هنوز ذخیره نشده. برای خروج از فرم دوباره «برگشت» را بزنید.',true);return true}planFormDirty=false}}
