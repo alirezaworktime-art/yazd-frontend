@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (590 files, 3215.6 KB)
+## index.html ← `src/app/` (590 files, 3216.5 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 32 | 161.8 KB |
 | `app/scripts/prosthesis/` | 16 | 121.8 KB |
 | `app/scripts/reception/` | 27 | 131.3 KB |
-| `app/scripts/surgery/` | 39 | 273.8 KB |
+| `app/scripts/surgery/` | 39 | 274.7 KB |
 | `app/scripts/ui/` | 28 | 158.3 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -251,7 +251,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 208 | `app/scripts/surgery/surgery-day-draft.js` | 7.9 KB |
 | 209 | `app/scripts/surgery/surgery-day-sheet.js` | 10.0 KB |
 | 210 | `app/scripts/surgery/surgery-implant-window.js` | 15.0 KB |
-| 211 | `app/scripts/surgery/surgery-session-save.js` | 13.1 KB |
+| 211 | `app/scripts/surgery/surgery-session-save.js` | 13.9 KB |
 | 212 | `app/scripts/pdf/surgery-report-pdf.js` | 6.2 KB |
 | 213 | `app/scripts/surgery/surgery-day-events.js` | 5.1 KB |
 | 214 | `app/scripts/inventory/inventory-page.js` | 22.5 KB |
