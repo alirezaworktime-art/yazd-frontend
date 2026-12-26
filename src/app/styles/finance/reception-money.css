@@ -32,7 +32,7 @@
 .rcmht td.tnum,.rcmjt td.tnum{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rcmht tr.bad td{color:#a3261b}.rcmht tr.rf td{color:#6a4c00}
 .rcmht td.rcmnt{font-size:12px;color:var(--muted,#666);max-width:220px;overflow-wrap:anywhere}
-.rcmjt td.d{color:#a3261b}.rcmjt td.c{color:#1d6b38}.rcmjt tr.tot td{font-weight:700}
+.rcmjt td.d{color:#a3261b}.rcmjt td.c{color:#1d6b38}.rcmjt tr.rcmjsum td{font-weight:700}
 .rcmg{font-size:11px;padding:0 6px;border-radius:999px;background:#eef2ff;color:#2c3e91;white-space:nowrap}
 .rcmhs{display:block;margin-top:8px}
 .rcmcq{margin-top:10px}
