@@ -8,6 +8,8 @@ const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
 const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
+/* a transfer that is a part of a cheque has the state of that cheque */
+const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
 const formatUnsignedAmount = v => formatNumber(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
 function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';
@@ -37,12 +39,14 @@ function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first 
       <div class="btns"><button class="btn sm main" type="button" data-jsy="${esc(x.jid)}" data-jsm="${mv}">بله، دوباره تقسیم شود</button><button class="btn sm ghost" type="button" data-jsn="${esc(x.jid)}" data-jsm="${mv}">نه، همین تقسیم بماند</button></div><div class="msg" data-jsmsg="${esc(x.jid)}"></div></div>` }
   return h + '</div>' }
 const canManageJointPayments = () => ['staff', 'consultant', 'manager'].includes(currentRole);
-function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } try { pollQueue(true) } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } }
+function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } try { pollQueueAfterChange() } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); refreshSurgeryReceipts(id); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } }
 
 /* 1 the correction sheet */
 let paymentCorrection = null;
-function openPaymentCorrection(pid) { const p = ((currentPatientFile && currentPatientFile.j && currentPatientFile.j.pays) || []).find(x => x.id === pid); if (!p) return;
-  paymentCorrection = { pid, plan: currentPatientFile.id, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p };
+/* the file whose payments are on the page: the receipts of the surgery (discharge list) when that sheet is open, else the patient file */
+const getPaymentsFile = () => getOpenSurgeryReceipts() || currentPatientFile;
+function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file && file.j && file.j.pays) || []).find(x => x.id === pid); if (!p) return;
+  paymentCorrection = { pid, plan: file.id, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p };
   ensurePos().then(() => renderPaymentCorrectionSheet()).catch(() => renderPaymentCorrectionSheet()) }
 function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = e.value }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
 function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was;
@@ -83,9 +87,9 @@ __onReady(() => {
       if (t.id === 'pmvSave') { await saveCreditTransfer(t); return }
       if (d.pmvpick) { creditTransfer.to = { id: d.pmvpick, name: d.pmvn || '' }; $('pmvFound').innerHTML = ''; $('pmvQ').value = creditTransfer.to.name; return } }
     if (d.pcxundo) { const y = await askDialog({ title: 'برگرداندن انتقال بستانکاری', msg: 'هر دو ردیف انتقال باطل می‌شوند و بستانکاری به این پرونده برمی‌گردد.', fields: [{ k: 'why', l: 'دلیل', req: 1, full: 1 }], ok: 'برگردانده شود', danger: true }); if (!y) return;
-      t.disabled = true; try { await api('creditMove', { op: 'undo', grp: d.pcxundo, reason: y.why, by: getCurrentUserLabel(), sendId: uuid() }); toast('انتقال برگردانده شد.'); refreshAfterPaymentChange(currentPatientFile && currentPatientFile.id) } catch (err) { alertMsg(err.message) } finally { t.disabled = false } return }
+      t.disabled = true; try { await api('creditMove', { op: 'undo', grp: d.pcxundo, reason: y.why, by: getCurrentUserLabel(), sendId: uuid() }); toast('انتقال برگردانده شد.'); refreshAfterPaymentChange((getPaymentsFile() || {}).id) } catch (err) { alertMsg(err.message) } finally { t.disabled = false } return }
     if (d.jsy || d.jsn) { const jid = d.jsy || d.jsn, m = document.querySelector(`[data-jsmsg="${jid}"]`); t.disabled = true;
-      try { const r = await api('rcmJoint', { op: 'resplit', jid, move: Number(d.jsm), yes: d.jsy ? 1 : 0, by: getCurrentUserLabel(), sendId: uuid() }); toast(d.jsy ? 'پرداخت مشترک دوباره تقسیم شد' + (r.moved ? ': ' + formatNumber(Math.abs(r.moved)) + ' تومان جابه‌جا شد.' : '.') : 'تقسیم پرداخت مشترک همان ماند.'); refreshAfterPaymentChange((currentPatientFile && currentPatientFile.id) || (paymentSheet && paymentSheet.id)) }
+      try { const r = await api('rcmJoint', { op: 'resplit', jid, move: Number(d.jsm), yes: d.jsy ? 1 : 0, by: getCurrentUserLabel(), sendId: uuid() }); toast(d.jsy ? 'پرداخت مشترک دوباره تقسیم شد' + (r.moved ? ': ' + formatNumber(Math.abs(r.moved)) + ' تومان جابه‌جا شد.' : '.') : 'تقسیم پرداخت مشترک همان ماند.'); refreshAfterPaymentChange((getPaymentsFile() || {}).id || (paymentSheet && paymentSheet.id)) }
       catch (err) { if (m) { m.className = 'msg err'; m.textContent = err.message } t.disabled = false } return } });
   document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'pmvQ' && creditTransfer) { clearTimeout(creditTransferSearchTimer); creditTransferSearchTimer = setTimeout(() => findCreditTransferFile(t.value), 250) } });
 });

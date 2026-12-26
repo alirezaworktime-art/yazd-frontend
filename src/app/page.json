@@ -371,6 +371,9 @@
    "file": "app/styles/finance/payment-corrections.css"
   },
   {
+   "file": "app/styles/finance/surgery-receipts-sheet.css"
+  },
+  {
    "file": "app/styles/finance/debtor-creditor-badge.css"
   },
   {
@@ -1788,6 +1791,9 @@
   },
   {
    "file": "app/scripts/finance/payment-corrections.js"
+  },
+  {
+   "file": "app/scripts/finance/surgery-receipts-sheet.js"
   },
   {
    "file": "app/scripts/finance/credit-transfer-sheet.js"
