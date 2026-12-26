@@ -17,3 +17,7 @@ async function saveCreditTransfer(btn) { const m = $('pmvMsg'), bad = t => { m.c
   btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
   try { await api('creditMove', { from: creditTransfer.from, to: creditTransfer.to.id, amount: a, mid: creditTransfer.mid, note: String(($('pmvNote') || {}).value || '').trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(formatNumber(a) + ' تومان به پرونده‌ی ' + creditTransfer.to.name + ' منتقل شد.'); $('pmvSheet').hidden = true; const id = creditTransfer.from, t = creditTransfer.to.id; creditTransfer = null; refreshAfterPaymentChange(id); try { delete fetchedPlansById[t] } catch (x) { } }
   catch (err) { bad(err.message); btn.disabled = false } }
+/* undoing a transfer; files that gave credit to each other: the server names the transfers that only go back together and asks first (TRRING). null = not confirmed */
+async function undoCreditTransfer(grp, reason) { const send = x => api('creditMove', { op: 'undo', grp, reason, by: getCurrentUserLabel(), sendId: uuid(), ...x });
+  try { return await send({}) } catch (e) { const m = /^TRRING\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e;
+    return await confirmDialog(m[2], 'همه برگردانده شوند', true, 'انتقال‌های متقابل') ? send({ ring: 1 }) : null } }

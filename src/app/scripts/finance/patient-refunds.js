@@ -24,4 +24,4 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.fx4allow!==undefined)allowUnpaidStep(t);else if(t.dataset.fx4rf)openRefundSheet(t);else cancelRefund(t)});
 /* deleting / bouncing a payment that a refund relies on asks first */
 async function confirmPaymentBackingRefund(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){const m=/^FX7RF\|(\d+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m||action!=='paySet')throw e;
-  if(!(await confirmDialog(m[2],'ادامه',true,'این پرداخت پشتوانه‌ی استرداد است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
+  if(!(await confirmDialog(m[2],'ادامه',true,/استرداد/.test(m[2])?'این پرداخت پشتوانه‌ی استرداد است':'پول این پرداخت در پرونده‌ی دیگری است')))throw new Error('تغییری ثبت نشد.');return await next(action,Object.assign({},payload||{},{rfAck:1}),opt)}}
