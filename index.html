@@ -12480,7 +12480,7 @@ function treatmentTariffNote(k){const c=PAPER_TREATMENT_BY_KEY[k],p=formatNumber
 function buildTreatmentPanelHtml(k){if(k==='reimp')return '';
   const c=PAPER_TREATMENT_BY_KEY[k],own=paperFile.lines.filter(l=>!l.ax),L=own.filter(l=>l.k===k),R=k==='imp'?own.filter(l=>l.k==='reimp'):[];
   if(k==='imp'&&!L.length&&!R.length)return '';
-  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>${treatmentTariffNote(k)}</small></h3>${L.map((l,i)=>buildPaperLineHtml(l,i,L.length)).join('')}
+  return `<section class="card a6p" data-a6p="${k}"><h3>${esc(c.t)} <small>${treatmentTariffNote(k)}</small></h3>${k==='unc'&&paperFile.lines.some(l=>l.k==='reimp'||(l.k==='imp'&&+l.ri>0&&l.teeth.length))?'<p class="note" data-reimpunc>آنکاوری پایه‌ی کاشت مجدد رایگان است؛ در تعداد آنکاوری حساب نکنید.</p>':''}${L.map((l,i)=>buildPaperLineHtml(l,i,L.length)).join('')}
    <div class="btns"><button type="button" class="btn sm ghost" data-a6add="${k}">+ جلسه‌ی دیگر (تاریخ یا پزشک دیگر)</button></div>${k==='imp'?`<div class="a11re"><h4>ایمپلنت مجدد <small>دندانی که دوباره کاشته شده؛ مبلغ را کلینیک وارد می‌کند</small></h4>${R.map((l,i)=>buildPaperLineHtml(l,i,R.length)).join('')}
    <div class="btns"><button type="button" class="btn sm ghost" data-a11re="1">+ ایمپلنت مجدد</button></div></div>`:''}</section>`}
 
@@ -13689,14 +13689,19 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   /* a session saved with ucv: 1 has uncovery only on its cover bases (uncoveryFreeBases) */
   const ui = parseNumber(((rec.pay || {}).unc)), rn = Number(ss.ucv) ? redo.filter(k => { const m = (ss.imp || {})[k]; return !(m && m.ht && m.ht !== 'cover') }).length : redo.length, ru = ss.ucn == null || ss.ucn === '' ? rn : Math.min(rn, parseNumber(ss.ucn)) /* not more than the uncovery charged */; if (ui && Number(ss.rh) < 3) a += 0.5 * ui * ru;
   return a + reimplantHealingHalf(rec, ss, redo) }
-/* rh 3 (owner, 2026-12-26): the uncovery units charged nothing — the re-implanted cover bases (implant, All on X, overdenture; «only»: of one section). A number typed for the uncovery
-   pays the other bases first. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way */
-function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2)) return 0; const im = ss.imp || {}, I = ['imp', 'aox', 'ovd'], of = id => { const x = (S[id] || {}).sel || {}; return Object.keys(x).filter(k => x[k] && isTooth(k) && im[k] && im[k].rs === 'redo' && (!Number(ss.ucv) || !im[k].ht || im[k].ht === 'cover')).length };
-  const n = I.reduce((a, id) => a + of(id), 0), units = planImplantCount(S); let left = Math.min(n, Math.max(0, units - uncoveryFreeBases(ss, S) - Math.max(0, units - coverFreeBases(ss, S) - n))); if (!only) return left;
-  for (const id of I) { const t = Math.min(left, of(id)); if (id === only) return t; left -= t } return 0 }
+/* rh 3 (owner, 2026-12-26): the uncovery units charged nothing — those of the re-implanted bases (implant, All on X, overdenture; «only»: of one section). A number typed for the uncovery
+   counts the other cover bases first, then the re-implanted cover bases, the other bases without a cover, the re-implanted ones without a cover; what is typed above all the bases is charged
+   only when the session has a base that is not re-implanted. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way */
+function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2)) return 0; const im = ss.imp || {}, I = ['imp', 'aox', 'ovd'], isCover = k => !Number(ss.ucv) || !im[k].ht || im[k].ht === 'cover';
+  const of = (id, c) => { const x = (S[id] || {}).sel || {}; return Object.keys(x).filter(k => x[k] && isTooth(k) && im[k] && im[k].rs === 'redo' && isCover(k) === c).length }, sum = c => I.reduce((a, id) => a + of(id, c), 0);
+  const n = sum(true), bare = sum(false), all = planImplantCount(S), units = all - uncoveryFreeBases(ss, S), covers = all - coverFreeBases(ss, S), left = Math.max(0, units - Math.max(0, covers - n)); let free = Math.min(n, left);
+  const more = all <= n + bare ? units - free : Math.min(bare, Math.max(0, left - n - Math.max(0, all - covers - bare))); if (!only) return free + more;
+  /* the units without a cover are in the first section with bases, as in uncoveryFreeBases */
+  const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0); free -= t } return 0 }
 /* the mark (ses.rh) of a session with a re-implant: 3 = this rule; 2 = recorded before its uncovery became free, 1 = before the rule of 2: its amount stays by the formula of that day, also when it is corrected
    (a crown came off a plan of implants only too; a ticked healing's half was taken off the surgery, for a tooth of the implant section only) */
-function getReimplantRule() { const e = getCorrectedSession(), redo = im => Object.values(im || {}).some(m => m && m.rs === 'redo'); return !redo(surgeryDay.imp) ? 0 : e && redo(e.old.imp) ? Number(e.old.rh) || 1 : 3 }
+const hasReimplantedBase = im => Object.values(im || {}).some(m => m && m.rs === 'redo');
+function getReimplantRule() { const e = getCorrectedSession(); return !hasReimplantedBase(surgeryDay.imp) ? 0 : e && hasReimplantedBase(e.old.imp) ? Number(e.old.rh) || 1 : 3 }
 /* the crown of a re-implanted tooth, not charged again (calcReimplantReduction); a plan of implants only charges none */
 const reimplantCrownPrice = (rec, ss) => rec.s.crw && !(rec.s._io && Number(ss.rh) > 1) ? parseNumber(rec.s.crw.price) : 0;
 /* the prosthesis part calcReimplantReduction takes off the sessions (the re-implanted teeth's crowns), so the cash discount base keeps the surgery part */
@@ -15629,15 +15634,15 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
 /* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); a re-implant goes by the rule of now (rh 3, getReimplantRule), but in a session counted already (p.cnt), which keeps its own */
+   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
-function olderSessionAsNow(ses,rec,counted){const r=Object.assign({},ses,Number(ses.rh)&&!counted?{rh:3}:{});
+function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});
   if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
-    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt&&!isHealingUndecided(p.session)?p.session:olderSessionAsNow(p.session,rec,!!p.cnt);
+    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=Number(p.cnt)>1&&!isHealingUndecided(p.session)?p.session:olderSessionAsNow(p.session,rec);
     p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:2,exact:countedExact(rec),seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery
@@ -18279,7 +18284,7 @@ async function changeSessionCounts(n) { const { id } = currentPatientFile, j = O
   if (!Number.isFinite(d)) { toast('هزینه‌ی جراحی این بیمار حساب نشد؛ صفحه را تازه کنید.', 1); return }
   if (!await askDialog({ title: 'ثبت تعداد جلسه‌ی ' + formatNumber(n), msg: what + ' — ' + (d ? `هزینه‌ی جراحی ${formatNumber(Math.abs(d))} تومان ${d > 0 ? 'بیشتر' : 'کمتر'} می‌شود.` : 'هزینه‌ی جراحی عوض نمی‌شود.'), ok: 'ثبت' })) return;
   const by = (($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || ''), seen = { s: surgerySessionMarks(S) }; if (sg.actual != null && sg.actual !== '') seen.a = Number(sg.actual);
-  const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: countedExact(fromDoc(id, j.data || {})), seen, by, sendId: uuid() });
+  const r = await api('surgCounts', { id, n, ...(un !== c.unc ? { uc } : {}), ...(hn !== c.heal ? { hl: hn } : {}), delta: d, prs: sessionsProsthesisShare(fromDoc(id, j.data || {}), S), exact: countedExact(fromDoc(id, j.data || {})), seen, cnt: 2, by, sendId: uuid() });
   toast(r.same ? 'تعداد همان بود؛ تغییری نکرد.' : 'تعداد جلسه‌ی ' + formatNumber(n) + ' ثبت شد.'); pollQueue(true); if (currentPatientFile && currentPatientFile.id === id) openFile(id); if (r.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: r.warn, ok: 'متوجه شدم', cancel: 'بستن' }) }
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sescnt]'); if (!b || !currentPatientFile) return; e.preventDefault(); b.disabled = true; try { await changeSessionCounts(Number(b.dataset.sescnt)) } catch (err) { toast(err.message, 1) } finally { b.disabled = false } });});
 /* ---------- the uncovery day: on which teeth a healing was closed (owner, 2026-12-25) ----------
