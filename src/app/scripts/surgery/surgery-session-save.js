@@ -51,7 +51,7 @@ function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))retu
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);
 /* the amounts of the recorded sessions of a patient (all), as surgSave takes them */
-function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryProsthesisShare(rec,surgActual.pr);return {actual:surgeryNetAfterCashDiscount(rec,a0),planned:planTotal(rec),prs,cq:(typeof discOn==='function'&&discOn(rec))?discPct(rec):0/* the cash discount % taken off; the server works out the money from the full plan */,hp:planHealingPrice(rec.s)/* the healing price counted with */}}
+function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryProsthesisShare(rec,surgActual.pr),prsFull=surgeryProsthesisShare(rec,surgActual.pr,true)/* before it is cut to the work */;return {actual:surgeryNetAfterCashDiscount(rec,a0),planned:planTotal(rec),prs,prsFull,cq:(typeof discOn==='function'&&discOn(rec))?discPct(rec):0/* the cash discount % taken off; the server works out the money from the full plan */,hp:planHealingPrice(rec.s)/* the healing price counted with */}}
 /* «تأیید و ثبت»: without internet the session stays on this device and is sent later */
 async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.id,keys=listSurgeryDraftKeys(id),nm=surgeryDay&&surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name||'';
   await sendSurgerySession(t);
