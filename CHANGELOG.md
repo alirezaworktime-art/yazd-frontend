@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.0 — 2026-12-26 — search, surgery form, receipts at discharge
+
+- Search boxes find by file number, name, national id and mobile; reception inside a section sees that section first, then the archive.
+- Surgery form: the plan stays on top; work of former sessions and of a linked former file is marked as done and not counted.
+- GBR of the surgery day: the doctor from a menu, then the counts of GBR and starred GBR for that doctor, «+ پزشک دیگر» for another; totals by themselves, with a note when they differ from the plan.
+- Discharge card: «حساب جراحی تسویه است» opens the receipts of the surgery part (cash, card, cheques; by whom and when), with correction and void there.
+- Joint payment and credit transfer: the second file by its number, with the reason when it cannot be chosen; the total row stands under its columns.
+- Accounting tables and the printed invoice show the file number given after the invoice.
+- Boxes that stayed white in dark mode follow the theme.
+
+
 ## 2.5.0 — 2026-12-25 — cards, surgery day, settlement
 
 - A «بیشتر» menu with one entry is shown as that entry.
