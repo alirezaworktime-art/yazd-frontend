@@ -2602,8 +2602,11 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 #rcmJSheet .rjsh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#ddd)}
 #rcmJSheet .rjsh .f{flex:1 1 160px;margin:0}
 #rcmJSheet .rjshb{flex:1 1 160px;padding-bottom:8px}
-#rcmJSheet .rjfound{display:flex;flex-direction:column;gap:4px;margin:4px 0}
-#rcmJSheet .rjpick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;cursor:pointer}
+.rjfound{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+.rjfound .rjpick{font:inherit;color:inherit;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;box-sizing:border-box;text-align:start;cursor:pointer}
+.rjfound .rjoff{cursor:default;box-shadow:none;background:var(--bg,#f4f4f4)}
+.rjfound .rjwhy{display:block;color:var(--warn);font-weight:700}
+.rjfound .empty{padding:18px 14px}
 @media (max-width:480px){.rcmsum{grid-template-columns:1fr 1fr}.rcmsum b{font-size:14px}.rcmht{font-size:12px}}
 /* the cheque table of «تعیین تکلیف مالی» never runs out of the sheet: narrower cells on desktop, one card per cheque on a phone */
 #pcSheet #pcList{max-width:100%}
@@ -16957,8 +16960,8 @@ function calcReimplantTariffDelta(n, k, rp) { try { const j = patientBalanceStat
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
 function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
-  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده یا موبایل پیدا کنید.</p>
-    <div class="fields"><label class="f">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
+  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده، کد ملی یا موبایل پیدا کنید.</p>
+    <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده، کد ملی یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
     <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
   s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
@@ -16973,9 +16976,16 @@ __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if 
 document.addEventListener('change', e => { const t = e.target; if (!t || !jointPayment) return; const d = t.dataset || {};
   if (d.rjct !== undefined) { const r = jointPayment.rows[+d.rjct]; if (r) r.ctype = t.value; return }
   if (d.rjbk !== undefined) { const r = jointPayment.rows[+d.rjbk]; if (r) { r.bank = t.value; jointPayment.bank = t.value; try { chequePrintSettings.set('bank', t.value) } catch (x) { } } return } });});
+/* the patients found for the second file (joint payment and credit transfer): one who cannot be chosen is shown with the reason, not as a button */
+function buildSecondFileListHtml(L, q, pick, pickName) {
+  if (!L.length) return `<div class="empty">${/^[\d\s]+$/.test(toEnglishDigits(q)) ? 'این شماره برای هیچ بیماری ثبت نشده است؛ با نام بیمار جست‌وجو کنید.' : 'بیماری با این مشخصات نیست.'}</div>`;
+  return L.map(x => { const meta = [x.file ? 'پرونده ' + x.file : 'بدون شماره پرونده', x.phone, x.note].filter(Boolean).map(t => `<span>${esc(toPersianDigits(t))}</span>`).join(' · '), tx = `<span class="nm">${esc(x.name || '—')}</span><span class="meta">${meta}${x.no ? `<b class="rjwhy">${esc(x.no)}</b>` : ''}</span>`;
+    return x.no ? `<div class="item rjpick rjoff">${tx}</div>` : `<button type="button" class="item rjpick" data-${pick}="${esc(x.id)}" data-${pickName}="${esc(x.name)}">${tx}</button>` }).join('') }
 async function findJointPaymentFile(q) { const box = $('rjFound'); if (!box || !jointPayment) return; q = String(q || '').trim(); if (q.length < 2) { box.innerHTML = ''; return }
-  let L = []; try { L = (await api('rcmJoint', { op: 'find', q, ids: [jointPayment.a.id, jointPayment.a.id] })).items || [] } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
-  box.innerHTML = L.length ? L.map(x => `<button type="button" class="item rjpick" data-rjpick="${esc(x.id)}" data-rjn="${esc(x.name)}"><span class="nm">${esc(x.name || '—')}</span><span class="meta">${x.file ? 'پرونده ' + esc(toPersianDigits(x.file)) : ''}${x.phone ? ' · ' + esc(toPersianDigits(x.phone)) : ''}</span></button>`).join('') : '<div class="empty">پرونده‌ی تأییدشده‌ای با این مشخصات نیست.</div>' }
+  const late = () => !jointPayment || String(($('rjQ') || {}).value || '').trim() !== q; /* the answer of an older text */
+  let L = []; try { L = (await api('rcmJoint', { op: 'find', q, ids: [jointPayment.a.id, jointPayment.a.id] })).items || [] } catch (e) { if (!late()) box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
+  if (late()) return;
+  box.innerHTML = buildSecondFileListHtml(L, q, 'rjpick', 'rjn') }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t || !jointPayment) return; const d = t.dataset;
   if (t.id === 'rjClose') { $('rcmJSheet').hidden = true; jointPayment = null; return }
   if (d.rjpick) { jointPayment.b = { id: d.rjpick, name: d.rjn || '' }; $('rjFound').innerHTML = ''; $('rjQ').value = jointPayment.b.name; await loadJointPaymentBalances(); return }
@@ -17120,14 +17130,16 @@ let creditTransfer = null;
 function openCreditTransferSheet(id) { const j = currentPatientFile && currentPatientFile.j; if (!j) return; const cr = j.bal && Number(j.bal.credit) > 0 ? Number(j.bal.credit) : 0; if (!cr) return;
   creditTransfer = { from: id, to: null, credit: cr, mid: uuid().replace(/-/g, '').slice(0, 20) };
   const s = createSheet('pmvSheet', `<h3>انتقال بستانکاری</h3><p class="note">بستانکاری این پرونده: <b>${formatToman(cr)}</b>. مبلغ از این پرونده کم و به پرداخت‌های پرونده‌ی دیگر اضافه می‌شود (پول تازه نیست و در صندوق نمی‌آید).</p>
-    <div class="fields"><label class="f">پرونده‌ی مقصد<input id="pmvQ" placeholder="نام، شماره‌ی پرونده یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="pmvFound"></div>
+    <div class="fields"><label class="f full">پرونده‌ی مقصد<input id="pmvQ" placeholder="نام، شماره‌ی پرونده، کد ملی یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="pmvFound"></div>
     <div class="fields"><label class="f">مبلغ انتقال (تومان)<input id="pmvAmt" class="price" inputmode="numeric" value="${esc(fmtInput(String(cr)))}"></label><label class="f">توضیح<input id="pmvNote" placeholder="مثلاً برای جراحی برادر بیمار"></label></div>
     <div class="msg" id="pmvMsg"></div><div class="btns"><button class="btn" type="button" id="pmvSave">ثبت انتقال</button><button class="btn ghost" type="button" id="pmvClose">بستن</button></div>`);
   s.hidden = false; setTimeout(() => { try { $('pmvQ').focus() } catch (e) { } }, 60) }
 let creditTransferSearchTimer = 0;
-async function findCreditTransferFile(q) { const box = $('pmvFound'); if (!box || !creditTransfer) return; q = String(q || '').trim(); if (q.length < 2) { box.innerHTML = ''; return }
-  let L = []; try { L = (await api('creditMove', { op: 'find', q, ids: [creditTransfer.from] })).items || [] } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
-  box.innerHTML = L.length ? L.map(x => `<button type="button" class="item rjpick" data-pmvpick="${esc(x.id)}" data-pmvn="${esc(x.name)}"><span class="nm">${esc(x.name || '—')}</span><span class="meta">${x.file ? 'پرونده ' + esc(toPersianDigits(x.file)) : ''}${x.phone ? ' · ' + esc(toPersianDigits(x.phone)) : ''}</span></button>`).join('') : '<div class="empty">پرونده‌ی تأییدشده‌ای با این مشخصات نیست.</div>' }
+async function findCreditTransferFile(q) { const box = $('pmvFound'); if (!box || !creditTransfer) return; q = String(q || '').trim(); if (creditTransfer.to && creditTransfer.to.name !== q) creditTransfer.to = null; /* another text: the file chosen before is not the destination any more */ if (q.length < 2) { box.innerHTML = ''; return }
+  const late = () => !creditTransfer || String(($('pmvQ') || {}).value || '').trim() !== q; /* the answer of an older text */
+  let L = []; try { L = (await api('creditMove', { op: 'find', q, ids: [creditTransfer.from] })).items || [] } catch (e) { if (!late()) box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
+  if (late()) return;
+  box.innerHTML = buildSecondFileListHtml(L, q, 'pmvpick', 'pmvn') }
 async function saveCreditTransfer(btn) { const m = $('pmvMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
   if (!creditTransfer || !creditTransfer.to) return bad('پرونده‌ی مقصد را از فهرست انتخاب کنید.');
   const a = parseAmountText(($('pmvAmt') || {}).value); if (!a) return bad('مبلغ انتقال را بنویسید.'); if (a > creditTransfer.credit) return bad('مبلغ از بستانکاری (' + formatNumber(creditTransfer.credit) + ' تومان) بیشتر است.');
