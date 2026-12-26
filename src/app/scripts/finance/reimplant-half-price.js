@@ -9,7 +9,7 @@ function calcReimplantReduction(rec, sessions) { const b = getEffectiveBrand(rec
   adj = Math.round(adj);
   try{(sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=parsePositiveTariff(m.rp)})})}catch(e){}return Math.round(adj) }
 /* re-implant (owner, 2026-12-20), sessions saved with rh — the rest of the surgery of that tooth at half tariff too, as the invoice books it: its extraction / EXT IMPLANT, the alveoloplasty of its quadrant, the sinus of its side, and in the GBR
-   totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit and its ticked healing */
+   totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit (free from rh 3 on: freeReimplantUncoveries) and its ticked healing */
 const JAW_QUADRANT_KEYS = { UR: 'q1', UL: 'q2', LR: 'q4', LL: 'q3' }, SINUS_SIDE_LABELS = { UR: 'راست', UL: 'چپ' };
 function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += 0.5 * parseNumber(P[id].price) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
   ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, redo.filter(k => x.sel[k]).length) });
@@ -18,11 +18,16 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(parseNumber(g.r), parseNumber(g.n)) + Math.min(parseNumber(g.rs), parseNumber(g.s)));
   /* its uncovery unit (plan pay.unc) and its healing when ticked (ses.hlk; the healing tariff as surgeryHealingDepositAmount) */
   /* a session saved with ucv: 1 has uncovery only on its cover bases (uncoveryFreeBases) */
-  const ui = parseNumber(((rec.pay || {}).unc)), rn = Number(ss.ucv) ? redo.filter(k => { const m = (ss.imp || {})[k]; return !(m && m.ht && m.ht !== 'cover') }).length : redo.length, ru = ss.ucn == null || ss.ucn === '' ? rn : Math.min(rn, parseNumber(ss.ucn)) /* not more than the uncovery charged */; if (ui) a += 0.5 * ui * ru;
+  const ui = parseNumber(((rec.pay || {}).unc)), rn = Number(ss.ucv) ? redo.filter(k => { const m = (ss.imp || {})[k]; return !(m && m.ht && m.ht !== 'cover') }).length : redo.length, ru = ss.ucn == null || ss.ucn === '' ? rn : Math.min(rn, parseNumber(ss.ucn)) /* not more than the uncovery charged */; if (ui && Number(ss.rh) < 3) a += 0.5 * ui * ru;
   return a + reimplantHealingHalf(rec, ss, redo) }
-/* the mark (ses.rh) of a session with a re-implant: 2 = this rule; 1 = recorded before it, its amount stays by the formula of that day, also when it is corrected
+/* rh 3 (owner, 2026-12-26): the uncovery units charged nothing — the re-implanted cover bases (implant, All on X, overdenture; «only»: of one section). A number typed for the uncovery
+   pays the other bases first. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way */
+function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2)) return 0; const im = ss.imp || {}, I = ['imp', 'aox', 'ovd'], of = id => { const x = (S[id] || {}).sel || {}; return Object.keys(x).filter(k => x[k] && isTooth(k) && im[k] && im[k].rs === 'redo' && (!Number(ss.ucv) || !im[k].ht || im[k].ht === 'cover')).length };
+  const n = I.reduce((a, id) => a + of(id), 0), units = planImplantCount(S); let left = Math.min(n, Math.max(0, units - uncoveryFreeBases(ss, S) - Math.max(0, units - coverFreeBases(ss, S) - n))); if (!only) return left;
+  for (const id of I) { const t = Math.min(left, of(id)); if (id === only) return t; left -= t } return 0 }
+/* the mark (ses.rh) of a session with a re-implant: 3 = this rule; 2 = recorded before its uncovery became free, 1 = before the rule of 2: its amount stays by the formula of that day, also when it is corrected
    (a crown came off a plan of implants only too; a ticked healing's half was taken off the surgery, for a tooth of the implant section only) */
-function getReimplantRule() { const e = getCorrectedSession(), redo = im => Object.values(im || {}).some(m => m && m.rs === 'redo'); return !redo(surgeryDay.imp) ? 0 : e && redo(e.old.imp) ? Number(e.old.rh) || 1 : 2 }
+function getReimplantRule() { const e = getCorrectedSession(), redo = im => Object.values(im || {}).some(m => m && m.rs === 'redo'); return !redo(surgeryDay.imp) ? 0 : e && redo(e.old.imp) ? Number(e.old.rh) || 1 : 3 }
 /* the crown of a re-implanted tooth, not charged again (calcReimplantReduction); a plan of implants only charges none */
 const reimplantCrownPrice = (rec, ss) => rec.s.crw && !(rec.s._io && Number(ss.rh) > 1) ? parseNumber(rec.s.crw.price) : 0;
 /* the prosthesis part calcReimplantReduction takes off the sessions (the re-implanted teeth's crowns), so the cash discount base keeps the surgery part */

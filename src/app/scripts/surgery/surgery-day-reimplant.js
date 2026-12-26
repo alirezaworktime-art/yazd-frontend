@@ -4,7 +4,7 @@ const IMPLANT_REASON_LABELS={new:'جديد',redo:'کاشت مجدد',fail:'في�
 function updateImplantReasonButtons(){document.querySelectorAll('#impSheet [data-rs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rs===selectedImplantReason));try{updateLoanAndFailureFields()}catch(e){}try{updateReimplantTariffUi()}catch(e){}}
 
 /* ---------- surgery day — «کاشت مجدد» is «اول» or «دوم» and has a typed tariff per implant (default 0, owner's choice, same rule as the paper file);
-   the consumables of that tooth are at half price. Stored on the implant: m.ri (1|2), m.rp (toman). Accounting: service «کاشت مجدد» at the typed tariff (server). ---------- */
+   the consumables of that tooth are at half price, its uncovery is free. Stored on the implant: m.ri (1|2), m.rp (toman). Accounting: service «کاشت مجدد» at the typed tariff (server). ---------- */
 var reimplantDefaults={ri:1,rp:''};
 const REIMPLANT_ROUND_LABELS={1:'کاشت مجدد اول',2:'کاشت مجدد دوم'};
 const parsePositiveTariff=v=>{const n=Math.round(Number(toEnglishDigits(String(v==null?'':v)).replace(/[^\d.]/g,'')));return isFinite(n)&&n>0?n:0};
