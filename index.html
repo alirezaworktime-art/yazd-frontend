@@ -13945,6 +13945,7 @@ const canSee=()=>['consultant','staff','manager','accountant'].includes(currentR
 const implantsByBrandText=G=>{const K=Object.keys(G).filter(g=>G[g].n>0).sort((a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b));if(!K.length)return '';const sum=K.reduce((a,g)=>a+G[g].n*G[g].p,0);
   return K.map(g=>`${getImplantBrandGroupName(g)} ${formatNumber(G[g].n)} × ${formatNumber(G[g].p)}`).join(' + ')+(K.length>1?' = '+formatNumber(sum):'')};
 function planImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='ref')return null;const q=getSectionQuantity(s,PLAN_SECTION_BY_ID.imp);if(!q)return null;const b=getEffectiveBrand(r),M=brandGroupImplantMix(s),Z=specialImplantMix(s),G={},n=q-M.n-Z.n;
+  if(n<0)return null;/* a plan agreed when two rows on one tooth were both priced: more special prices than implants, which no «count × tariff» line says */
   if(n>0)G[b]={n,p:parseNumber(s.bp[b])};Object.keys(M.by||{}).forEach(g=>{G[g]=G[g]||{n:0,p:parseNumber(s.bp[g])};G[g].n+=M.by[g]});Object.keys(Z.by).forEach(k=>{G[k]={n:Z.by[k],p:parseNumber(s.ip['sp'+k])}});return G}catch(e){return null}}
 function sessionImplantsByBrand(r,ss){try{const b=getEffectiveBrand(r),P=r.s,S=restorePlanSections(ss.s||{}),im=ss.imp||{},G={};let redo=0;
   Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const x=surgeryToothImplant(P.imp,im[k],b,planSpecialImplantType(P.imp,k));/* as it is charged */G[x.g]=G[x.g]||{n:0,p:x.p};G[x.g].n++});
