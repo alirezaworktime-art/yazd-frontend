@@ -25,4 +25,8 @@ const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع ب�
   fix5:'اصلاح تسویه‌ی تخفیف نقدی'};
 /* m1Rep carries several works: the row names the one that was done */
 const REPORT_OP_LABELS={ptDel:'حذف کامل پرونده',ptRest:'برگرداندن پرونده‌ی حذف‌شده',drRxc:'کد رهگیری دارو',drMapSave:'جدول تطبیق گزارش پزشکان'};
-function auditActionLabel(r){let s={};if(r.action==='m1Rep')try{s=JSON.parse(r.info||'{}')}catch(e){}return REPORT_OP_LABELS[s.op]||ACTION_LABELS[r.action]||r.action}
+/* lab5 carries the money works of the lab office too: the row names which one */
+const LAB_MONEY_OP_LABELS={inv:'ردیف دفتر معین سفارش لابراتوار',mset:'تغییر ردیف دفتر معین لابراتوار',madd:'ردیف دستی دفتر معین لابراتوار',mdel:'حذف ردیف دستی دفتر معین لابراتوار',invSet:'برگه‌ی فاکتور ردیف لابراتوار',
+  facMake:'صدور فاکتور لابراتوار',facSt:'تغییر فاکتور لابراتوار',facUnrow:'برگرداندن ردیف از فاکتور لابراتوار',facDel:'ابطال فاکتور لابراتوار',pay:'دریافتی لابراتوار',pay6:'دریافتی لابراتوار',payDel:'حذف دریافتی لابراتوار',
+  ret:'مرجوع سفارش لابراتوار',retUndo:'لغو مرجوعی سفارش لابراتوار'};
+function auditActionLabel(r){let s={};if(r.action==='m1Rep'||r.action==='lab5')try{s=JSON.parse(r.info||'{}')||{}}catch(e){}return (r.action==='m1Rep'?REPORT_OP_LABELS[s.op]:r.action==='lab5'?LAB_MONEY_OP_LABELS[s.op]:'')||ACTION_LABELS[r.action]||r.action}
