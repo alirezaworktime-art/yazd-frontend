@@ -4660,7 +4660,7 @@ async function callServerApi(action,payload={},opt={}){const prio=opt.prio||'use
   catch(e){if(e&&e.message==='aborted')throw new Error('aborted');throw new Error('اتصال به سرور برقرار نشد. اینترنت یا فیلترشکن را چک کنید.')}
   if(!j||typeof j!=='object')throw new Error('پاسخ سرور قابل خواندن نبود. آدرس سرور را چک کنید.');
   if(!j.ok){if(j.error==='auth'){try{const c=readSavedAuthHashes();delete c[currentRole||loginRole];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}signOut();throw new Error('رمز عبور اشتباه است.')}
-    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.deposit)err.deposit=1; /* the question about the deposit has to be answered again */
+    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
     throw err}
   return j}
 /* ---------- email text ---------- */
@@ -6161,7 +6161,7 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.dataset.icg){installmentCalculator.gap=+t.dataset.icg;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));refreshInstallmentPreview();return}
   if(t.dataset.icp!==undefined){installmentCalculator.part=t.dataset.icp;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}if(t.id==='icGo'){registerInstallmentCheques(t)}});
 /* ---------- patient file: extra tabs ---------- */
-function refreshFile(){if(!currentPatientFile)return;const {id}=currentPatientFile;api('get',{id},{timeout:12000}).then(j=>{if(currentPatientFile&&currentPatientFile.id===id){currentPatientFile.j=j;renderFile()}}).catch(()=>{})}
+function refreshFile(){if(!currentPatientFile)return;const {id}=currentPatientFile;return api('get',{id},{timeout:12000}).then(j=>{if(currentPatientFile&&currentPatientFile.id===id){currentPatientFile.j=j;renderFile()}}).catch(()=>{})}
 function buildPatientFileTabsHtml(j){const T=[['tl','سیر درمان'],['hist','تاریخچه'+(currentPatientFile&&currentPatientFile.ev?' <small id="pfEvN">'+formatNumber(currentPatientFile.ev.length)+'</small>':' <small id="pfEvN"></small>')]];if(seesMoney()&&HAS_SERVER)T.push(['pay','پرداخت‌ها']);if(HAS_SERVER&&(j.pros||j.status==='confirmed'||j.status==='modified'))T.push(['pros','پروتز و لابراتوار']);if(HAS_SERVER)T.push(['ap','نوبت‌ها']);if(currentRole!=='lab'&&currentRole!=='inventory')T.push(['img','تصاویر'+((j.files||[]).length?' ('+formatNumber(j.files.length)+')':'')]);
   let n=0;try{n=patientNoteList(j).length}catch(e){}T.push(['cm','همه‌ی توضیح‌ها'+(n?' <small>'+formatNumber(n)+'</small>':'')]);
   if(!T.some(t=>t[0]===currentPatientFile.tab))currentPatientFile.tab='tl';return `<div class="seg pftabs" role="group" aria-label="بخش پرونده" style="margin:12px 0">${T.map(([k,l])=>`<button type="button" data-pft="${k}" aria-pressed="${currentPatientFile.tab===k}">${l}</button>`).join('')}</div>`}
@@ -6631,8 +6631,8 @@ async function takeReferralConsent(id,depositTaken){if(referralConsent&&$('sgnSh
   const n=await api('referralNeeds',{id}),r=await fetchRecord(id);if(n.deposit&&n.deposit.open)await ensurePos();if(surgeryDay)throw new Error('اول روز جراحی باز را ببندید.');
   /* the sheet, its texts and the PDF read the open form: the stored plan stands in for it meanwhile */
   const prev={form:planForm,dirty:planFormDirty,no:currentPlanNumber};planForm=r;planFormDirty=false;currentPlanNumber=1;
-  const p=r.pay||{},dep=n.deposit&&n.deposit.open&&{...readDepositState(n.deposit),on:depositTaken?'1':'',day:formatJalaliDay(n.deposit.day),via:p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':p.mt==='pos'?p.pos||'':'',acct:p.acct||''};
-  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,depositOnly:n.depositOnly,total:n.total,dep,brand:r.brand,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid:uuid(),done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer','deponly');s.querySelector('h3').textContent='رضایت‌نامه و امضای بیمار';$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
+  const p=r.pay||{},sid=uuid(),dep=n.deposit&&n.deposit.open&&{...readDepositState(n.deposit),sheet:sid,on:depositTaken?'1':'',day:formatJalaliDay(n.deposit.day),via:p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':p.mt==='pos'?p.pos||'':'',acct:p.acct||''};
+  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,depositOnly:n.depositOnly,total:n.total,dep,brand:r.brand,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid,done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer','deponly');s.querySelector('h3').textContent='رضایت‌نامه و امضای بیمار';$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
       planForm=prev.form;planFormDirty=prev.dirty;currentPlanNumber=prev.no;if(saved&&!ok)rej(new Error('طرح و امضا ثبت شد ولی ارجاع انجام نشد.'));else res(ok)}};
     try{if(!n.settled){takeHealingOutOfPlans();markPlanExactAmounts()}
       if(n.need.plan&&referralConsent.alt.mode!=='full')chooseReferralPlan(1);else if(n.need.plan)planForm.alt={mode:'none',text:''};
@@ -6640,7 +6640,7 @@ async function takeReferralConsent(id,depositTaken){if(referralConsent&&$('sgnSh
     catch(e){console.error(e);referralConsent.done(false);toast('رضایت‌نامه باز نشد: '+(e&&e.message||e),1)}})}
 
 /* the amounts of the deposit question, from the state the server gives */
-const readDepositState=s=>({amount:Number(s.typed)||0,missing:Number(s.missing)||0,recorded:Number(s.recorded)||0,others:Number(s.others)||0});
+const readDepositState=s=>({amount:Number(s.typed)||0,missing:Number(s.missing)||0,recorded:Number(s.recorded)||0,others:Number(s.others)||0,answer:s.answer||null});
 /* nothing but the deposit is left to answer: no consent text, no new signature */
 function showOnlyDepositQuestion(){const s=$('sgnSheet');referralConsent.depositOnly=1;s.classList.add('deponly');s.querySelector('h3').textContent='بیعانه‌ی ثبت‌نشده';$('sgnOk').textContent='ثبت پاسخ و ارجاع به جراح';$('sgnSkip').hidden=true}
 
@@ -6658,7 +6658,7 @@ function findMissingReferralChoice(){const c=referralConsent,p=planForm.pay||{};
   if(c.pay==='chq'&&!(parseNumber(p.cs)>=1&&parseNumber(p.cs)<100))return 'درصد نقد پارت جراحی را بین ۱ تا ۹۹ بنویسید.';
   if(c.pay==='chq'&&!(parseNumber(p.n1)>=1&&parseNumber(p.n1)<=36))return 'تعداد چک را بنویسید (۱ تا ۳۶).';
   if(c.need.why&&!String(p.gdwhy||'').trim())return 'برای تخفیف کلی، «دلیل تخفیف» را بنویسید.';
-  const d=c.dep;if(d){if(!d.on)return 'بگویید بیعانه گرفته شده است یا نه.';if(d.on==='1'){const day=parseJalaliDate(d.day);if(!d.via)return 'روش دریافت بیعانه را انتخاب کنید.';if(d.via==='xfer'&&!d.acct)return 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.';if(!day||day>getTehranDayIso())return 'تاریخ دریافت بیعانه درست نیست.'}}
+  const d=c.dep;if(d&&!d.closed){if(!d.on)return 'بگویید بیعانه گرفته شده است یا نه.';if(d.on==='1'){const day=parseJalaliDate(d.day);if(!d.via)return 'روش دریافت بیعانه را انتخاب کنید.';if(d.via==='xfer'&&!d.acct)return 'حسابی را که بیعانه به آن واریز شد انتخاب کنید.';if(!day||day>getTehranDayIso())return 'تاریخ دریافت بیعانه درست نیست.'}}
   return ''}
 function buildReferralTotalText(){const c=referralConsent;
   /* an agreed plan keeps its recorded amount, also when today's calculation differs */
@@ -6673,7 +6673,8 @@ function renderReferralChoices(){const c=referralConsent,el=$('sgnNeed'),p=planF
   if(c.need.why)h+=`<label class="f">دلیل تخفیف کلی<input id="rf_gdwhy" maxlength="200" value="${esc(p.gdwhy||'')}"></label>`;
   el.innerHTML=`<div class="rfwho">${esc((planForm.h||{}).name||'')}</div>${h}<p class="rftot" id="rfTotal"></p>`;el.hidden=false;updateReferralTotal();$('sgnTxt').textContent=consentText(planForm);layoutSignatureSheet()}
 /* the deposit written in the plan but not (or only partly) in the payments, beside the other money received: taken or not, and then how and when */
-function buildReferralDepositHtml(d){return `<div class="grp"><span>بیعانه‌ی ${formatNumber(d.amount)} تومان در طرح نوشته شده ولی ${d.recorded>0?`فقط ${formatNumber(d.recorded)} تومان آن در «پرداخت‌ها» ثبت است`:'در «پرداخت‌ها» ثبت نیست'}</span>${d.others>0?`<p class="note">سایر دریافتی‌های پرونده: ${formatNumber(d.others)} تومان</p>`:''}<div class="rfch">${[['1',d.recorded>0?`${formatNumber(d.missing)} تومان دیگر هم گرفته شده؛ ثبت شود`:'گرفته شده؛ ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']].map(([k,l])=>`<button type="button" class="tot" data-referdep="${k}" aria-pressed="${d.on===k}"><b>${l}</b></button>`).join('')}</div>${d.on==='1'?`<div class="f"><span>روش دریافت بیعانه</span>${buildCardReaderChipsHtml('refervia',d.via,{cash:1})}</div>`+(d.via==='xfer'?`<div class="f"><span>به کدام حساب؟</span>${buildChoiceChipsHtml('referacct',TRANSFER_ACCOUNTS,d.acct)}</div>`:'')+`<label class="f">تاریخ دریافت بیعانه<input id="rf_day" data-jd="1" value="${esc(d.day)}"></label>`:''}</div>`}
+function buildReferralDepositHtml(d){if(d.closed)return `<div class="grp"><span>بیعانه‌ی ${formatNumber(d.recorded)} تومان در «پرداخت‌ها» ثبت است</span><p class="note">اگر این پول گرفته نشده، حسابدار آن را در «پرداخت‌ها» باطل کند.</p></div>`;
+  return `<div class="grp"><span>بیعانه‌ی ${formatNumber(d.amount)} تومان در طرح نوشته شده ولی ${d.recorded>0?`فقط ${formatNumber(d.recorded)} تومان آن در «پرداخت‌ها» ثبت است`:'در «پرداخت‌ها» ثبت نیست'}</span>${d.others>0?`<p class="note">سایر دریافتی‌های پرونده: ${formatNumber(d.others)} تومان</p>`:''}${d.answer?`<p class="note">${esc(d.answer.by||'همکار')}${d.answer.who&&d.answer.who!==d.answer.by?' ('+esc(d.answer.who)+')':''} در ${esc(formatJalaliDateTime(d.answer.at))} پاسخ داده است: گرفته نشده یا قبلاً ثبت شده</p>`:''}<div class="rfch">${[['1',d.recorded>0?`${formatNumber(d.missing)} تومان دیگر هم گرفته شده؛ ثبت شود`:'گرفته شده؛ ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']].map(([k,l])=>`<button type="button" class="tot" data-referdep="${k}" aria-pressed="${d.on===k}"><b>${l}</b></button>`).join('')}</div>${d.on==='1'?`<div class="f"><span>روش دریافت بیعانه</span>${buildCardReaderChipsHtml('refervia',d.via,{cash:1})}</div>`+(d.via==='xfer'?`<div class="f"><span>به کدام حساب؟</span>${buildChoiceChipsHtml('referacct',TRANSFER_ACCOUNTS,d.acct)}</div>`:'')+`<label class="f">تاریخ دریافت بیعانه<input id="rf_day" data-jd="1" value="${esc(d.day)}"></label>`:''}</div>`}
 function updateReferralTotal(){const t=$('rfTotal');if(t){t.textContent=buildReferralTotalText();t.hidden=!t.textContent}}
 (function(){const el=$('sgnNeed');if(!el)return;
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!referralConsent||t.disabled)return;const d=t.dataset;$('sgnMsg').textContent='';
@@ -6700,18 +6701,20 @@ async function confirmReferralConsent(t,withSign){const c=referralConsent,m=$('s
     catch(e){toast('طرح ثبت شد ولی PDF ساخته نشد: '+(e&&e.message||e),1)}}
     if(c.dep){c.need={};c.askBrand=false;showOnlyDepositQuestion();await refreshReferralDeposit();throw new Error('طرح ثبت شد ولی بیعانه ثبت نشد: '+c.depositError)}
     forgetFailedDeposit(planForm.id);m.textContent='';c.done(true);pollQueue(true)}
-  catch(e){if(e&&e.deposit&&!c.saved)await refreshReferralDeposit();say(e&&e.message||'ثبت نشد.')}
+  catch(e){if(e&&e.deposit&&!c.saved)await refreshReferralDeposit(e.deposit);say(e&&e.message||'ثبت نشد.')}
   finally{c.busy=false;B.forEach(b=>{b.disabled=false})}}
 
 /* the answer as the server takes it, with the amounts the person saw: other money recorded meanwhile makes the server ask again */
-const buildDepositAnswer=d=>({taken:d.on,amount:d.amount,recorded:d.recorded,others:d.others,by:ROLE_LBL[currentRole],...(d.on==='1'?{rcvDay:parseJalaliDate(d.day),pay:{kind:getPaymentKindOfReader(d.via),pos:getCardReaderId(d.via),acct:d.via==='xfer'?d.acct:'',by:ROLE_LBL[currentRole]}}:{})});
-/* the amounts of the question again after a refusal; nothing changes on the sheet when they are the same */
-async function refreshReferralDeposit(){const c=referralConsent;if(!c||!c.dep)return;try{const n=await api('referralNeeds',{id:planForm.id}),s=n.deposit;if(referralConsent!==c||!s||!s.open)return;
-  const x=readDepositState(s),same=['amount','missing','recorded','others'].every(k=>c.dep[k]===x[k]);Object.assign(c.dep,x,same?{}:{on:''})}catch(e){}if(referralConsent===c)renderReferralChoices()}
+const buildDepositAnswer=d=>({taken:d.on,amount:d.amount,recorded:d.recorded,others:d.others,seenAnswer:d.answer?d.answer.at:'',sheet:d.sheet||'',by:ROLE_LBL[currentRole],...(d.on==='1'?{rcvDay:parseJalaliDate(d.day),pay:{kind:getPaymentKindOfReader(d.via),pos:getCardReaderId(d.via),acct:d.via==='xfer'?d.acct:'',by:ROLE_LBL[currentRole]}}:{})});
+/* the amounts of the question again after a refusal; nothing changes on the sheet when they are the same. The deposit is recorded by now (a first answer whose reply was lost,
+   or somebody else): the sheet says so instead of asking, and the referral goes on when it is pressed again. told: the state that came with the refusal. An answer somebody gave meanwhile is shown
+   beside the question, and the next press counts */
+async function refreshReferralDeposit(told){const c=referralConsent;if(!c||!c.dep)return;try{const s=told||(await api('referralNeeds',{id:planForm.id})).deposit;if(referralConsent!==c||!s)return;
+  const x=readDepositState(s),same=['amount','missing','recorded','others'].every(k=>c.dep[k]===x[k]);Object.assign(c.dep,x,same?{}:{on:''},{closed:!s.open&&!s.missing});if(c.dep.closed)c.dep.on='0';if(c.depositOnly){$('sgnSheet').querySelector('h3').textContent=c.dep.closed?'بیعانه‌ی ثبت‌شده':'بیعانه‌ی ثبت‌نشده';$('sgnOk').textContent=c.dep.closed?'ارجاع به جراح':'ثبت پاسخ و ارجاع به جراح'}}catch(e){}if(referralConsent===c)renderReferralChoices()}
 /* only the deposit question of a confirmed and signed plan */
 async function answerReferralDeposit(say){const c=referralConsent,m=$('sgnMsg'),B=[$('sgnOk'),$('sgnClose')];c.busy=true;B.forEach(b=>{b.disabled=true});m.className='msg';m.textContent='در حال ثبت…';
   try{await api('depEdit',{id:planForm.id,fill:1,forReferral:1,...buildDepositAnswer(c.dep)});forgetFailedDeposit(planForm.id);m.textContent='';c.done(true);pollQueue(true)}
-  catch(e){await refreshReferralDeposit();say(e&&e.message||'ثبت نشد.')}
+  catch(e){await refreshReferralDeposit(e&&e.deposit);say(e&&e.message||'ثبت نشد.')}
   finally{c.busy=false;B.forEach(b=>{b.disabled=false})}}
 
 /* the referral itself after an outcome was recorded in the consultant's form */
@@ -12709,9 +12712,9 @@ async function addPayment(t){const i=$('py_amount');if(i&&isInvalidAmountInput(i
   const due=paymentFormState.kind==='chq'?parseJalaliDate(paymentFormState.due||''):'';if(paymentFormState.kind==='chq'&&!due){m.className='msg err';m.textContent='تاریخ سررسید چک را درست وارد کنید.';return}
   if(paymentFormState.kind==='card'&&!paymentFormState.pos){m.className='msg err';m.textContent='کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.';return}if(paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'&&!paymentFormState.acct){m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return}if(paymentFormState.kind==='chq'&&(!paymentFormState.ctype||!paymentFormState.payee)){m.className='msg err';m.textContent='نوع چک (صیادی / دیجیتال) و «در وجه» را انتخاب کنید.';return}
   t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
-  try{await api('payAdd',{id:currentPatientFile.id,pay:{kind:paymentFormState.kind,part:paymentFormState.part,amount,due,no:paymentFormState.no||'',bank:paymentFormState.bank||'',note:((paymentFormState.kind==='chq'&&(paymentFormState.repl||'').trim())?'جایگزین چک شماره‌ی '+toPersianDigits((paymentFormState.repl||'').trim())+(paymentFormState.note?' — ':''):'')+(paymentFormState.note||''),pos:paymentFormState.kind==='card'?getCardReaderId(paymentFormState.pos):'',acct:paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'?paymentFormState.acct||'':'',ctype:paymentFormState.kind==='chq'?paymentFormState.ctype||'':'',payee:paymentFormState.kind==='chq'?paymentFormState.payee||'':''},sendId:t.dataset.sid});delete t.dataset.sid;
+  try{await api('payAdd',{id:currentPatientFile.id,depositSeen:((currentPatientFile.j||{}).deposit||{}).recorded,/* the server refuses a second «بیعانه» when the recorded deposit has changed since this file was shown */pay:{kind:paymentFormState.kind,part:paymentFormState.part,amount,due,no:paymentFormState.no||'',bank:paymentFormState.bank||'',note:((paymentFormState.kind==='chq'&&(paymentFormState.repl||'').trim())?'جایگزین چک شماره‌ی '+toPersianDigits((paymentFormState.repl||'').trim())+(paymentFormState.note?' — ':''):'')+(paymentFormState.note||''),pos:paymentFormState.kind==='card'?getCardReaderId(paymentFormState.pos):'',acct:paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'?paymentFormState.acct||'':'',ctype:paymentFormState.kind==='chq'?paymentFormState.ctype||'':'',payee:paymentFormState.kind==='chq'?paymentFormState.payee||'':''},sendId:t.dataset.sid});delete t.dataset.sid;
     toast(`${PAYMENT_KIND_NAMES[paymentFormState.kind]} ${formatNumber(amount)} تومان ثبت شد.`);paymentFormState={kind:paymentFormState.kind,part:paymentFormState.part,bank:paymentFormState.kind==='chq'?paymentFormState.bank:'',ctype:paymentFormState.kind==='chq'?paymentFormState.ctype:'',payee:paymentFormState.kind==='chq'?paymentFormState.payee:''};refreshFile();pollQueue(true)}
-  catch(e){m.className='msg err';m.textContent=e.message;t.disabled=false}}
+  catch(e){if(e&&e.deposit)await refreshFile();/* the payments as they are now; what was typed stays in the form */const n=$('pyMsg')||m;n.className='msg err';n.textContent=e.message;t.disabled=false;if(n!==m)n.scrollIntoView({block:'center'})}}
 
 /* ---- «مالی بیماران» / payments tab: payment date (an earlier date is an earlier payment, not today's cash box) ---- */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pyAdd');if(!t)return;const i=$('py_day');pendingPaymentDay='';if(!i)return;const v=i.value.trim(),d=v?parseJalaliDate(v):getTehranDayIso(),m=$('pyMsg');
@@ -12788,7 +12791,7 @@ function sendToConsult(t){
    (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
    the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    a deposit emptied or lowered while more is recorded is told first (confirmRecordedDepositStays),
-   the same deposit typed again while the server says it is still open (getDepositState) asks the consultant whether it was taken, and the answer is written now (depEdit fill): never silently;
+   the same deposit typed again, or a changed one that is not in the payments, while the server says it is still open (getDepositState) asks the consultant whether it was taken, and the answer is written now (depEdit fill): never silently;
    the consultant's first confirm with a deposit stops here, the form still open, when today's cash day is closed (depDay) — the deposit could not be recorded; the dialog asks the day the money was
    received (today by default; the server takes it only from the plan's first save to today, with that day's cash-day guards); no correction while this plan's confirm or deposit still waits
    in this device's send queue (the server copy would be old),
@@ -12806,6 +12809,18 @@ async function correctChangedDeposit(prev){const p=planForm.pay,now=parseNumber(
   if(!q||q.ok===false)throw new Error((q&&q.error)||'خطای نامعلوم');
   try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
   if(!q.same)toast('بیعانه از '+formatNumber(q.from)+' به '+formatNumber(q.to)+' تومان اصلاح شد.')}
+/* the deposit question at the ordinary confirm: s = its open state from the server, prev = the deposit stored in the plan. Answer: the confirm may go on */
+async function askOpenDepositAtConfirm(s,prev){const now=Number(s.typed),p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
+  if(!via){alertMsg('بیعانه‌ی '+formatNumber(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return false}
+  const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
+  const ans=await askDialog({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+formatNumber(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است'+(s.recorded>0?'؛ فقط '+formatNumber(s.recorded)+' تومان آن ثبت است':'')+'.'+(s.others>0?'\nسایر دریافتی‌های پرونده: '+formatNumber(s.others)+' تومان':''),fields:[{k:'taken',l:'این بیعانه گرفته شده است؟',type:'select',v:'1',opts:[['1','گرفته شده؛ '+(s.recorded>0?formatNumber(s.missing)+' تومان دیگر ':'')+'ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']],full:1},{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:formatJalaliDay(getTehranDayIso()),req:1,full:1}],ok:'ثبت پاسخ',cancel:'بعداً؛ فقط طرح تأیید شود'});
+  if(ans){const taken=ans.taken!=='0',rd=parseJalaliDate(ans.day);if(taken&&!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+formatJalaliDay(getTehranDayIso())+')؛ بیعانه ثبت نشد.');return false}if(taken&&rd>getTehranDayIso()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return false}
+    const q=await api('depEdit',{id:planForm.id,prev,typed:now,fill:1,...buildDepositAnswer({...readDepositState(s),on:taken?'1':'0',day:ans.day,via,acct:p.acct||''}),sendId:uuid()});
+    if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return false}
+    forgetFailedDeposit(planForm.id);
+    try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
+    if(taken)toast('بیعانه‌ی '+formatNumber(s.missing)+' تومان که ثبت نشده بود با تاریخ '+formatJalaliDay(rd)+' در پرونده ثبت شد.')}
+  return true}
 async function finalizePlan(t){
   try{const ed=HAS_SERVER&&planForm&&planForm.id&&(planForm.status==='confirmed'||planForm.status==='modified')&&['consultant','manager','staff'].includes(currentRole)&&planForm.pay,blank=ed&&String(planForm.pay.rcv==null?'':planForm.pay.rcv).trim()==='';
     if(ed&&pendingSendJobs.some(o=>o.id===planForm.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
@@ -12813,17 +12828,9 @@ async function finalizePlan(t){
       if(blank){if(prev>0&&!(await confirmRecordedDepositStays(g&&g.deposit,0)))return}
       else if(prev!==now){const p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        await correctChangedDeposit(prev)}
-      else if(currentRole==='consultant'&&g&&g.deposit&&g.deposit.open){const s=g.deposit,p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
-        if(!via){alertMsg('بیعانه‌ی '+formatNumber(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
-        const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
-        const ans=await askDialog({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+formatNumber(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است'+(s.recorded>0?'؛ فقط '+formatNumber(s.recorded)+' تومان آن ثبت است':'')+'.'+(s.others>0?'\nسایر دریافتی‌های پرونده: '+formatNumber(s.others)+' تومان':''),fields:[{k:'taken',l:'این بیعانه گرفته شده است؟',type:'select',v:'1',opts:[['1','گرفته شده؛ '+(s.recorded>0?formatNumber(s.missing)+' تومان دیگر ':'')+'ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']],full:1},{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:formatJalaliDay(getTehranDayIso()),req:1,full:1}],ok:'ثبت پاسخ',cancel:'بعداً؛ فقط طرح تأیید شود'});
-        if(ans){const taken=ans.taken!=='0',rd=parseJalaliDate(ans.day);if(taken&&!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+formatJalaliDay(getTehranDayIso())+')؛ بیعانه ثبت نشد.');return}if(taken&&rd>getTehranDayIso()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return}
-        const q=await api('depEdit',{id:planForm.id,prev,fill:1,...buildDepositAnswer({...readDepositState(s),on:taken?'1':'0',day:ans.day,via,acct:p.acct||''}),sendId:uuid()});
-        if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
-        forgetFailedDeposit(planForm.id);
-        try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
-        if(taken)toast('بیعانه‌ی '+formatNumber(s.missing)+' تومان که ثبت نشده بود با تاریخ '+formatJalaliDay(rd)+' در پرونده ثبت شد.')}}}
+        /* the amount before was never recorded (or answered «گرفته نشده»): the same question for the amount in the form */
+        try{await correctChangedDeposit(prev)}catch(e){if(!(currentRole==='consultant'&&e.deposit&&e.deposit.open))throw e;if(!(await askOpenDepositAtConfirm(e.deposit,prev)))return}}
+      else if(currentRole==='consultant'&&g&&g.deposit&&g.deposit.open){if(!(await askOpenDepositAtConfirm(g.deposit,prev)))return}}
     else if(HAS_SERVER&&planForm&&currentRole==='consultant'&&planForm.status!=='confirmed'&&planForm.status!=='modified'&&planForm.pay&&parseNumber(planForm.pay.rcv)>0&&Date.now()-remainderPaymentClickedAt>20000){
       if(await isDepositStoppedByCashDay()){alertMsg(buildClosedCashDayText(planForm.pay));try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}
