@@ -11626,12 +11626,12 @@ const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر 
 const HEALING_NOT_IN_TOTAL_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در جمع طرح حساب نکرده است؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan with exact amounts (pay.exact) sent by an older page, which rounds them (server finance/plan-amount-rounding.js, the same text) — kept aside too */
 const ROUNDED_AMOUNTS_MESSAGE='این صفحه قدیمی است و مبلغ‌های این طرح را گرد می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
-/* a final confirmation sent by an older page with a percent it read wrongly («۲/۵» as 25; server plans/older-page-plan-entries.js, the same text) — kept aside too */
-const MISREAD_PERCENT_MESSAGE='این صفحه قدیمی است و درصد اعشاری این طرح را اشتباه می‌خواند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* a final confirmation sent by an older page with a percent it read wrongly («۲/۵» as 25, or above 100; server plans/older-page-plan-entries.js, the same text) — kept aside too */
+const MISREAD_PERCENT_MESSAGE='این صفحه قدیمی است و درصد این طرح را اشتباه می‌خواند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan sent by an older page with two «موارد خاص» rows on one tooth, which it prices twice (server plans/older-page-plan-entries.js, the same text) — kept aside too */
 const TWO_SPECIAL_ROWS_MESSAGE='این صفحه قدیمی است و دو مورد خاص روی یک دندان را دو بار حساب می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* why the server turned a plan of an older page away, as the toast says it */
-const OLDER_PAGE_REFUSALS={[HEALING_NOT_IN_TOTAL_MESSAGE]:'هزینه‌ی هیلینگ در جمع آن نبود.',[ROUNDED_AMOUNTS_MESSAGE]:'مبلغ‌های آن گرد شده بود.',[MISREAD_PERCENT_MESSAGE]:'درصد اعشاری آن اشتباه خوانده شده بود.',[TWO_SPECIAL_ROWS_MESSAGE]:'دو مورد خاص روی یک دندان دو بار حساب شده بود.'};
+const OLDER_PAGE_REFUSALS={[HEALING_NOT_IN_TOTAL_MESSAGE]:'هزینه‌ی هیلینگ در جمع آن نبود.',[ROUNDED_AMOUNTS_MESSAGE]:'مبلغ‌های آن گرد شده بود.',[MISREAD_PERCENT_MESSAGE]:'درصد آن اشتباه خوانده شده بود.',[TWO_SPECIAL_ROWS_MESSAGE]:'دو مورد خاص روی یک دندان دو بار حساب شده بود.'};
 /* the version the form was opened with travels with every save / confirm */
 function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(STALE_DRAFT_KEY_PREFIX+rec.id,JSON.stringify({role:currentRole,at:Date.now(),d}));deletePlanDraft(rec.id);
@@ -12657,7 +12657,7 @@ const isInvalidAmountInput=i=>isInvalidAmountText(i.value)||i.dataset.fx7bad==='
 const markInvalidAmountInput=(el,bad,text)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent=text||'فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
 /* the percents that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3) are stored as digits and a dot (plan/plan-form-input-events.js);
    a text kept from an older page («۲/۵», read as 25) is refused at the final confirmation until it is typed again. The stored text is what is checked, the one
-   the count reads and the server checks by the same pattern (plans/older-page-plan-entries.js), not the text of a box. Refused too: a percent the count takes for
+   the count reads and the server checks by the same rule (plans/older-page-plan-entries.js), not the text of a box. Refused too: a percent the count takes for
    another one (above 100: «تخفیف کلی» takes 100, option 3 its default 70, as it does for 0), e.g. an amount left in the box when «تومان» is changed to «درصد» */
 const DECIMAL_PERCENT_INPUT_SELECTOR='#p_gdv,#p_c3',INVALID_PERCENT_MESSAGE='درصد را دوباره بنویسید: عددی تا ۱۰۰، فقط رقم، اعشار با نقطه (مثل ۲.۵).';
 const isInvalidPercentText=(v,k)=>{const s=toEnglishDigits(String(v==null?'':v)).trim(),n=parseFloat(s);return s!==''&&(!/^\d+(\.\d+)?\s*[%٪]?$/.test(s)||n>100||(k==='c3'&&n===0))};
