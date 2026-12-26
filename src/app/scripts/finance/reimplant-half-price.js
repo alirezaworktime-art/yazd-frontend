@@ -22,13 +22,16 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   return a + reimplantHealingHalf(rec, ss, redo) }
 /* rh 3 (owner, 2026-12-26): the uncovery units charged nothing — those of the re-implanted bases (implant, All on X, overdenture; «only»: of one section). A number typed for the uncovery
    counts the other cover bases first, then the re-implanted cover bases, the other bases without a cover, the re-implanted ones without a cover; what is typed above all the bases is charged
-   only when the session has a base that is not re-implanted. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way */
+   only when the session has a base that is not re-implanted. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way.
+   An All on X or overdenture jaw with a re-implanted base has as many bases as its teeth placed in the session: the rest of its jaw count («0:4» and one tooth) was not placed, so it takes no uncovery either (countJawBasesNotPlaced) */
+function countJawBasesNotPlaced(ss, S, only) { const im = ss.imp || {}; return ['aox', 'ovd'].filter(id => !only || id === only).reduce((a, id) => { const x = (S[id] || {}).sel || {}, K = Object.keys(x).filter(k => x[k]);
+  return a + ['U', 'L'].reduce((b, j) => { const T = K.filter(k => isTooth(k) && k[0] === j), n = K.filter(k => !isTooth(k) && k.split(':')[0] === (j === 'U' ? '0' : '1')).reduce((c, k) => c + parseNumber(k.split(':')[1]), 0); return b + (T.some(k => im[k] && im[k].rs === 'redo') ? Math.max(0, n - T.length) : 0) }, 0) }, 0) }
 function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2)) return 0; const im = ss.imp || {}, I = ['imp', 'aox', 'ovd'], isCover = k => !Number(ss.ucv) || !im[k].ht || im[k].ht === 'cover';
   const of = (id, c) => { const x = (S[id] || {}).sel || {}; return Object.keys(x).filter(k => x[k] && isTooth(k) && im[k] && im[k].rs === 'redo' && isCover(k) === c).length }, sum = c => I.reduce((a, id) => a + of(id, c), 0);
-  const n = sum(true), bare = sum(false), all = planImplantCount(S), units = all - uncoveryFreeBases(ss, S), covers = all - coverFreeBases(ss, S), left = Math.max(0, units - Math.max(0, covers - n)); let free = Math.min(n, left);
-  const more = all <= n + bare ? units - free : Math.min(bare, Math.max(0, left - n - Math.max(0, all - covers - bare))); if (!only) return free + more;
+  const extra = countJawBasesNotPlaced(ss, S), off = ss.ucn == null || ss.ucn === '' ? 1 : 0 /* a typed number is of the bases placed */, n = sum(true), bare = sum(false), all = planImplantCount(S) - extra, units = all + extra - uncoveryFreeBases(ss, S) - off * extra, covers = all - coverFreeBases(ss, S), left = Math.max(0, units - Math.max(0, covers - n)); let free = Math.min(n, left);
+  const more = all <= n + bare ? units - free : Math.min(bare, Math.max(0, left - n - Math.max(0, all - covers - bare))); if (!only) return off * extra + free + more;
   /* the units without a cover are in the first section with bases, as in uncoveryFreeBases */
-  const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0); free -= t } return 0 }
+  const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0) + off * countJawBasesNotPlaced(ss, S, only); free -= t } return 0 }
 /* the mark (ses.rh) of a session with a re-implant: 3 = this rule; 2 = recorded before its uncovery became free, 1 = before the rule of 2: its amount stays by the formula of that day, also when it is corrected
    (a crown came off a plan of implants only too; a ticked healing's half was taken off the surgery, for a tooth of the implant section only) */
 const hasReimplantedBase = im => Object.values(im || {}).some(m => m && m.rs === 'redo');
