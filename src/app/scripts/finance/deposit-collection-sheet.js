@@ -17,13 +17,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
 
 /* ---------- owner, 2026-11-26: editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
-/* a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» (no deposit row and the live
-   payments are less than it); it says whether it still waits on this device's send queue or how to record it (isDepositRecorded).
-   a refusal the server kept in the history (event depmiss) keeps the warning even when other payments reached the amount; the
-   accountant is told to check with the consultant first (the deposit may still wait on the consultant's device) and to note it «بیعانه» */
+/* a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» and nobody answered about it (j.deposit, the state from the
+   server); it says whether it still waits on this device's send queue or how to record it, and why the server refused it (event depmiss). The accountant is told to
+   check with the consultant first (the deposit may still wait on the consultant's device) and to note it «بیعانه» */
 function buildDepositWarningHtml(id,j){try{if(!['consultant','staff','manager','accountant'].includes(currentRole)||!j||!(j.status==='confirmed'||j.status==='modified'))return '';
-  const a=parseNumber(((j.data||{}).pay||{}).rcv);if(!(a>0)||isDepositRecorded(id,j.pays))return '';
-  const ms=((currentPatientFile&&currentPatientFile.id===id&&currentPatientFile.ev)||[]).filter(e=>e&&e.kind==='depmiss'),paid=sumNonChequePayments(j.pays);if(paid>=a&&!ms.length)return '';
+  const s=j.deposit;if(!s||!s.open)return '';
+  const ms=((currentPatientFile&&currentPatientFile.id===id&&currentPatientFile.ev)||[]).filter(e=>e&&e.kind==='depmiss');
   const q=pendingSendJobs.some(o=>o.kind==='dep'&&o.id===id);
-  const how=q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':currentRole==='consultant'&&paid<a?'. طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید تا ثبت شود.':currentRole==='consultant'?'. پرداخت‌های دیگر پرونده به این مبلغ رسیده‌اند؛ با حسابدار بررسی کنید.':'. پیش از ثبت دستی با مشاور هماهنگ کنید (شاید هنوز روی دستگاه مشاور در صف ارسال باشد)؛ اگر ثبت نشده، دریافتی را در «پرداخت‌ها» با توضیح «بیعانه» ثبت کنید.';
-  return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${formatNumber(a)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نشده است${how}${ms.length&&!q?'<br><small>'+esc(String(ms[0].detail||''))+'</small>':''}</div>`}catch(e){return ''}}
+  const how=q?'؛ روی همین دستگاه در صف ارسال است و خودکار دوباره فرستاده می‌شود.':currentRole==='consultant'?'. طرح را باز کنید و با همان مبلغ بیعانه دوباره تأیید کنید؛ همان‌جا می‌پرسد گرفته شده است یا نه.':'. پیش از ثبت دستی با مشاور هماهنگ کنید (شاید هنوز روی دستگاه مشاور در صف ارسال باشد)؛ اگر ثبت نشده، دریافتی را در «پرداخت‌ها» با توضیح «بیعانه» ثبت کنید.';
+  return `<div class="qwarn pfdep" id="pfDepW" role="alert">⚠ بیعانه‌ی ${formatNumber(s.typed)} تومان در طرح نوشته شده ولی ${s.recorded>0?formatNumber(s.missing)+' تومان آن ':''}در «پرداخت‌ها» ثبت نشده است${how}${ms.length&&!q?'<br><small>'+esc(String(ms[0].detail||''))+'</small>':''}</div>`}catch(e){return ''}}
