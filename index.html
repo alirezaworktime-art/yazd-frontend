@@ -3826,6 +3826,13 @@ function renderFormerSurgeryWork() { const c = $('sgFormer'); if (!c) return; co
   c.hidden = !h; if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } }
 /* when the tooth or area k of section id was done before («» = not done) */
 function formerUnitTitle(id, k) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former; if (!F) return ''; const w = F.works.filter(x => x.secs[id] && x.secs[id].units.includes(k)); return w.length ? 'انجام‌شده: ' + w.map(x => x.title).join('، ') : '' }
+/* what is left of this plan (text of the review), without the teeth and areas done in the linked former files. A base that failed there later, and was not replaced, is still to be done;
+   a total count (GBR, jaws) names no tooth, so it stays: this plan may ask for more of it */
+function dropFormerFileWork(left) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, done = {}; if (!F) return left;
+  F.files.slice().reverse().forEach(f => { const pr = f.pros || {}, fails = (pr.fails || []).filter(x => x && !x.end).concat(pr.stage === 'fail' && pr.fail ? pr.fail : []);
+    collectSessionWorks((f.surg || {}).sessions).forEach(w => { Object.keys(w.secs).forEach(id => { const D = done[id] = done[id] || new Set(); w.secs[id].units.forEach(k => D.add(k)) }); Object.entries(w.ss.imp || {}).forEach(([k, m]) => { if (isFailedBase(m)) Object.values(done).forEach(D => D.delete(k)) }) });
+    fails.forEach(x => (x.teeth || []).forEach(k => { if (done.imp) done.imp.delete(k) })) });
+  Object.keys(done).forEach(id => done[id].forEach(k => ['sel', 'isel', 'icnt'].forEach(p => { if (left[id][p]) delete left[id][p][k] }))); return left }
 /* a button of a chart, with the mark */
 function markFormerUnit(h, id, k) { const t = formerUnitTitle(id, k); if (!t) return h; h = h.replace(' class="', ' class="was '); return / title="/.test(h) ? h.replace(' title="', ` title="${esc(t)} · `) : h.replace('<button ', `<button title="${esc(t)}" `) }
 /* under the title of a section: what was done in it before (GBR and total counts have no tooth to mark) */
@@ -5690,7 +5697,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
   const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
-  const left=fin?listPlanSectionLines(getRemainingPlanSections(surgeryDay.plan,all)):[];
+  const left=fin?listPlanSectionLines(dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all))):[];
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
@@ -8380,7 +8387,9 @@ function openPostConfirm(snap){
   try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
   loadMoneyRequestsForSheet();
   rememberAgreedPercentAmounts(snap)}
-function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap);paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:c.chq,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:c.cash,printed:false,k:Date.now().toString(36)};
+/* the recorded deposit of the file as it was read for the sheet: «فقط بیعانه» sends it, the server refuses a second «بیعانه» when it has changed since */
+const getRecordedDeposit=id=>((fetchedPlansById[id]||{}).deposit||{}).recorded;
+function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap);paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:c.chq,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:c.cash,printed:false,k:Date.now().toString(36),depositSeen:getRecordedDeposit(snap.id)};
   const s=createSheet('pcSheet',`<h3>دریافت نقد و چک‌ها · ${esc(paymentSheet.name)}</h3><p class="note">${c.disc?`۱۰۰٪ نقد با ${formatNumber(discPct(snap))}٪ تخفیف (${formatNumber(c.disc)} تومان). `:''}نقد مورد انتظار: <b>${formatNumber(c.cash)}</b> تومان${c.chq.length?` · ${formatNumber(c.chq.length)} چک ماهانه به مبلغ ${formatNumber(c.chq.reduce((a,x)=>a+x.amount,0))} تومان`:''}</p>
     <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="pc_cash" inputmode="numeric" value="${formatNumber(c.cash)}" class="price"></label>${c.chq.length?`<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first)}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b=>`<option${b===paymentSheet.bank?' selected':''}>${b}</option>`).join('')}</select></label>`:''}</div>
     <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="pcPos">${buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})}</div></div>
@@ -9789,9 +9798,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&paymentSheet&&paymentSheet.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=parseNumber(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}
-    t.disabled=true;try{const q=await api('payAdd',{id:paymentSheet.id,pid:'dep-'+paymentSheet.id.slice(0,36)+'-'+paymentSheet.k,pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),part:'s',amount:a,by:ROLE_LBL[currentRole],note:'بیعانه',acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':''}});
+    t.disabled=true;try{const q=await api('payAdd',{id:paymentSheet.id,depositSeen:paymentSheet.depositSeen,pid:'dep-'+paymentSheet.id.slice(0,36)+'-'+paymentSheet.k,pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),part:'s',amount:a,by:ROLE_LBL[currentRole],note:'بیعانه',acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':''}});
       m.className='msg ok';m.textContent=(q&&q.dup?'این بیعانه قبلاً ثبت شده بود.':'بیعانه‌ی '+formatNumber(a)+' تومان در پرونده ثبت شد.');toast(m.textContent);setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;paymentSheet=null},800)}
-    catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
+    catch(err){if(err&&err.deposit)await readSheetDepositAgain();m.className='msg err';m.textContent=err.message;t.disabled=false}return}},true);
+/* the deposit was recorded meanwhile: the sheet shows the money of the file as it is now, so one more «ثبت بیعانه» is of other money */
+async function readSheetDepositAgain(){const q=paymentSheet;if(!q)return;try{await api('get',{id:q.id});q.depositSeen=getRecordedDeposit(q.id);if(currentRole==='staff')await loadPaymentSheetFile(q.id)}catch(e){}}
 
 /* ---------- owner, 2026-11-26: editing a confirmed plan also corrects the recorded deposit (بیعانه); the re-downloaded patient PDF and the debt follow ---------- */
 /* a lasting warning in the patient file while the deposit typed at the consultation is not in «پرداخت‌ها» and nobody answered about it (j.deposit, the state from the
@@ -13698,13 +13709,16 @@ function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const 
   return a + reimplantHealingHalf(rec, ss, redo) }
 /* rh 3 (owner, 2026-12-26): the uncovery units charged nothing — those of the re-implanted bases (implant, All on X, overdenture; «only»: of one section). A number typed for the uncovery
    counts the other cover bases first, then the re-implanted cover bases, the other bases without a cover, the re-implanted ones without a cover; what is typed above all the bases is charged
-   only when the session has a base that is not re-implanted. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way */
+   only when the session has a base that is not re-implanted. surgActual, reception's «بابت» breakdown and the server (freeReimplantUncoveries there) count them the same way.
+   An All on X or overdenture jaw with a re-implanted base has as many bases as its teeth placed in the session: the rest of its jaw count («0:4» and one tooth) was not placed, so it takes no uncovery either (countJawBasesNotPlaced) */
+function countJawBasesNotPlaced(ss, S, only) { const im = ss.imp || {}; return ['aox', 'ovd'].filter(id => !only || id === only).reduce((a, id) => { const x = (S[id] || {}).sel || {}, K = Object.keys(x).filter(k => x[k]);
+  return a + ['U', 'L'].reduce((b, j) => { const T = K.filter(k => isTooth(k) && k[0] === j), n = K.filter(k => !isTooth(k) && k.split(':')[0] === (j === 'U' ? '0' : '1')).reduce((c, k) => c + parseNumber(k.split(':')[1]), 0); return b + (T.some(k => im[k] && im[k].rs === 'redo') ? Math.max(0, n - T.length) : 0) }, 0) }, 0) }
 function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2)) return 0; const im = ss.imp || {}, I = ['imp', 'aox', 'ovd'], isCover = k => !Number(ss.ucv) || !im[k].ht || im[k].ht === 'cover';
   const of = (id, c) => { const x = (S[id] || {}).sel || {}; return Object.keys(x).filter(k => x[k] && isTooth(k) && im[k] && im[k].rs === 'redo' && isCover(k) === c).length }, sum = c => I.reduce((a, id) => a + of(id, c), 0);
-  const n = sum(true), bare = sum(false), all = planImplantCount(S), units = all - uncoveryFreeBases(ss, S), covers = all - coverFreeBases(ss, S), left = Math.max(0, units - Math.max(0, covers - n)); let free = Math.min(n, left);
-  const more = all <= n + bare ? units - free : Math.min(bare, Math.max(0, left - n - Math.max(0, all - covers - bare))); if (!only) return free + more;
+  const extra = countJawBasesNotPlaced(ss, S), off = ss.ucn == null || ss.ucn === '' ? 1 : 0 /* a typed number is of the bases placed */, n = sum(true), bare = sum(false), all = planImplantCount(S) - extra, units = all + extra - uncoveryFreeBases(ss, S) - off * extra, covers = all - coverFreeBases(ss, S), left = Math.max(0, units - Math.max(0, covers - n)); let free = Math.min(n, left);
+  const more = all <= n + bare ? units - free : Math.min(bare, Math.max(0, left - n - Math.max(0, all - covers - bare))); if (!only) return off * extra + free + more;
   /* the units without a cover are in the first section with bases, as in uncoveryFreeBases */
-  const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0); free -= t } return 0 }
+  const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0) + off * countJawBasesNotPlaced(ss, S, only); free -= t } return 0 }
 /* the mark (ses.rh) of a session with a re-implant: 3 = this rule; 2 = recorded before its uncovery became free, 1 = before the rule of 2: its amount stays by the formula of that day, also when it is corrected
    (a crown came off a plan of implants only too; a ticked healing's half was taken off the surgery, for a tooth of the implant section only) */
 const hasReimplantedBase = im => Object.values(im || {}).some(m => m && m.rs === 'redo');
