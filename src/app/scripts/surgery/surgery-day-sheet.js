@@ -27,7 +27,7 @@ function openSurg(x){
   prepareGbrTotals(x)}
 function openSurgerySheet(x){try{if(surgeryDay&&x&&surgeryDay.id!==x.id)saveSurgeryDraft()}catch(e){}if(!x.fix)clearSurgeryCorrection();const d=x.data||{};const rec=fromDoc(x.id,d);if(!rec.h.name)Object.assign(rec.h,{name:x.name,nid:x.nid,phone:x.phone,age:x.age});
   const sg=x.surg||{sessions:[]},prev=sg.sessions||[];
-  planForm=blankForm();const st0=sessionStart(rec.s,prev);surgeryDay={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false,hlT:null,ucT:null/* the typed healing and uncovery counts (surgery/surgery-healing-deposit.js) */,file:x.file?Promise.resolve(x.file):null/* surgeryFile */};
+  planForm=blankForm();const st0=sessionStart(rec.s,prev);surgeryDay={id:x.id,rec,prev,plan:rec.s,s:st0.R,need:st0.need,imp:{},sid:uuid(),asst:'',sa:{},sa2:{},st:{},unc:3,uncT:false,hlOn:null,hlM:null,hlT:null,ucT:null/* the healing tick, its type and the typed healing and uncovery counts (surgery/surgery-healing-deposit.js) */,file:x.file?Promise.resolve(x.file):null/* surgeryFile */};
   /* «پزشک دستیار امروز» is not used on the surgery day (each section has its own) */
   $('sgName').textContent=(rec.h.name||'')+` · جلسه‌ی ${formatNumber(prev.length+1)} جراحی · ${toJalaliDate(new Date()).slash}`;
   $('sgMeta').textContent=[rec.h.nid?'کد ملی '+toPersianDigits(rec.h.nid):'',rec.h.age?'سن '+toPersianDigits(rec.h.age):'',rec.h.phone?toPersianDigits(rec.h.phone):'',rec.brand&&rec.brand!=='ref'?'برند طرح: '+BRANDS.find(b=>b.k===rec.brand).n:'',rec.jalali?'تأیید طرح '+rec.jalali:''].filter(Boolean).join(' · ');

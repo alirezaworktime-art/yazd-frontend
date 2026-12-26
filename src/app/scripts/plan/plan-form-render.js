@@ -1,6 +1,6 @@
 /* the whole plan form: the form itself, then the parts each feature adds, in this order */
 function renderForm(){
-  try{setPlanHealingDefaults();markPlanExactAmounts()}catch(e){console.error('plan defaults',e)}
+  try{takeHealingOutOfPlans();markPlanExactAmounts()}catch(e){console.error('plan defaults',e)}
   renderPlanFormBody();
   try{showQuoteBanner()}catch(e){}
   try{updatePlanFormFolding()}catch(e){}
@@ -16,7 +16,7 @@ function renderForm(){
   try{renderTreatmentTypeChips();updateConsultantSectionVisibility(true)}catch(e){}
   moveDoctorNotesToFormEnd();
   mountGeneralAnesthesiaCard();
-  try{renderImplantOnlyHealingForm()}catch(e){console.error('cl15 heal',e)}}
+  try{renderPlanHealingLine()}catch(e){console.error('plan healing',e)}}
 function renderPlanFormBody(){
   if(currentPlanNumber>=2&&!(currentPlanNumber===2&&planForm.alt.mode==='text')&&!(planForm.alt.mode==='full'&&planForm.sx&&planForm.sx[currentPlanNumber-2]))currentPlanNumber=1;
   const textOnly=currentPlanNumber===2&&planForm.alt.mode==='text';
