@@ -7,11 +7,13 @@ const SPECIAL_IMPLANT_TYPES = [['روت', 'rt'], ['اشترومن', 'sw'], ['ز�
 const SPECIAL_IMPLANT_TYPE_NAMES = { z: 'زایگوما', n: 'نازال', t: 'تریگوئید' }, SPECIAL_IMPLANT_TARIFF_KEYS = { z: 'aox_z', n: 'aox_n', t: 'aox_t' };
 const detectSpecialImplantType = b => { b = String(b || ''); return /زایگوما|zygoma/i.test(b) ? 'z' : /نازال|nasal/i.test(b) ? 'n' : /تریگوئید|پتریگوئید|pteryg/i.test(b) ? 't' : /root|روت/i.test(b) ? 'rt' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : '' };
 const getDefaultSpecialImplantTariff = k => { const P = (settings && settings.prices) || {}; return fmtInput((P['sp_' + k] || {}).price || (P[SPECIAL_IMPLANT_TARIFF_KEYS[k]] || {}).price || (((P.imp || {}).bp || {}).it) || '') };
-/* {n, by:{z:n}, sum} — the zygoma / nasal / pterygoid rows that change the price (one per selected tooth; the first known row of a tooth counts) */
-function specialImplantMix(s) { const o = { n: 0, by: {}, sum: 0 }; try { if (!s || !s.ip || !s.ip.m43) return o; const seen = {};
-  (s.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || !s.sel || !s.sel[r.k] || seen[r.k]) return; const ty = detectSpecialImplantType(r.b); if (!ty) return;
+/* {n, by:{z:n}, sum} — the zygoma / nasal / pterygoid rows that change the price (one per selected tooth; the first known row of a tooth counts: listPricedSpecialRows).
+   A plan approved without the mark of that rule keeps this rule's own list of teeth: a Root / Straumann row with a known tariff takes the tooth, any other row leaves it */
+function specialImplantMix(s) { const o = { n: 0, by: {}, sum: 0 }; try { if (!s || !s.ip || !s.ip.m43) return o; const add = (ty, p) => { o.n++; o.by[ty] = (o.by[ty] || 0) + 1; o.sum += p };
+  if (hasOneSpecialPricePerTooth(s)) { listPricedSpecialRows(s).forEach(r => { if (r.ty) add(r.ty, r.p) }); return o }
+  const seen = {}; (s.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || !s.sel || !s.sel[r.k] || seen[r.k]) return; const ty = detectSpecialImplantType(r.b); if (!ty) return;
     if (ty === 'rt' || ty === 'sw') { if (parseNumber(s.bp[ty])) seen[r.k] = 1; return }
-    const p = parseNumber(s.ip['sp' + ty]); if (!p) return; seen[r.k] = 1; o.n++; o.by[ty] = (o.by[ty] || 0) + 1; o.sum += p }) } catch (e) { } return o }
+    const p = parseNumber(s.ip['sp' + ty]); if (!p) return; seen[r.k] = 1; add(ty, p) }) } catch (e) { } return o }
 function fillSpecialImplantTariffs(S) { try { ['z', 'n', 't'].forEach(k => { S.imp.ip['sp' + k] = getDefaultSpecialImplantTariff(k) }) } catch (e) { } }
 function applySpecialImplantTypeTotals(r, x, o) { try { if (x && x.id === 'imp' && x.price === 'brandUnit' && r && r.s && r.s.imp) { const s = r.s.imp, M = specialImplantMix(s);
   if (M.n) { BRANDS.forEach(b => { o.brand[b.k] += M.sum - M.n * parseNumber(s.bp[b.k]) }); o.m55 = M } } } catch (e) { console.error('m55a', e) } }

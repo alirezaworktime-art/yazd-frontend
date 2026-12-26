@@ -20,7 +20,7 @@ function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } c
 
 /* the cash share of the other brands; with an agreed percent (payment option 3) it is that percent of the surgery part, without cheques */
 function otherBrandsCashLine(r){const t=`برای سایر برندها هم پیش‌پرداخت: ${formatNumber(getSurgeryCashPercent(r))}٪ پارت جراحی + ${formatNumber(getProsthesisCashPercent(r))}٪ پارت پروتز (ستون پرداخت نقدی).`;
-  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
+  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatPlainPercent(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}

@@ -11,13 +11,15 @@ function showPlanBrand(){if(currentPatientFile&&currentPatientFile.j&&(currentPa
    kind of the fixture placed (saveImplantWindow: catalog group g, brand b, system sys): زایگوما / نازال / تریگوئید by its name → the plan's «موارد خاص» tariff
    of that kind (imp.ip.spz/spn/spt; empty: today's settings, as the plan form getDefaultSpecialImplantTariff); otherwise its price group (catalog g; a fixture typed by hand:
    Root / Straumann by name, else the plan's brand) → the plan's tariff of that group (imp.bp), else today's settings, Root 21,000,000.
-   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual. */
+   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual; surgeryToothImplant also names what is charged:
+   g = the price group, or z / n / t */
 function settingsBrandGroupPrice(g) { const P = ((settings && settings.prices) || {}).imp || {}; return parseNumber((P.bp || {})[g]) || (g === 'rt' ? 21000000 : 0) }
-function surgeryToothImplantPrice(P, m, b, planTy) {
+const surgeryToothImplantPrice = (P, m, b, planTy) => surgeryToothImplant(P, m, b, planTy).p;
+function surgeryToothImplant(P, m, b, planTy) {
   const ip = P.ip || {}, nm = m ? String(m.b || '') + ' ' + String(m.sys || '') : '', ty = (m && String(nm).trim() ? detectSpecialImplantType(nm) : '') || (m && m.b ? '' : planTy || ''); /* a fixture with no name keeps the plan's own special kind */
-  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return v }
+  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return { g: ty, p: v } }
   let g = (ty === 'rt' || ty === 'sw') ? ty : m && m.g ? m.g : b; if (!BRANDS.some(x => x.k === g)) g = b;
-  return parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g) || parseNumber((P.bp || {})[b]) }
+  const p = parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g); return p ? { g, p } : { g: b, p: parseNumber((P.bp || {})[b]) } }
 /* the plan's special implant of a tooth on the open surgery sheet («موارد خاص» of the plan): { ty, name, d, l } or null; ty is empty for a brand typed in an older plan */
 function plannedSpecialImplant(k, sid) { try { if (!surgeryDay || surgeryDay.arc || (sid || 'imp') !== 'imp') return null; const r = (surgeryDay.rec.s.imp.sp || []).find(x => x && x.k === k && x.b); if (!r) return null; const ty = detectSpecialImplantType(r.b), t = SPECIAL_IMPLANT_TYPES.find(x => x[1] === ty), n = v => toEnglishDigits(String(v == null ? '' : v)).trim();
   return { ty, name: t ? t[0] : String(r.b).trim(), d: n(r.d), l: n(r.l) } } catch (e) { return null } }
@@ -27,5 +29,5 @@ const isPlannedSpecialKind = (p, b, sys) => { const nm = [b, sys].filter(Boolean
 function plannedSpecialNote(p, b, sys, typed) { const size = [p.d ? 'Ø' + p.d : '', p.l ? 'L' + p.l : ''].filter(Boolean).join(' × '), plan = 'در طرح: ' + p.name + (size ? ' · \u2066' + size + '\u2069' : '');
   if (isPlannedSpecialKind(p, b, sys)) return plan; if (typed && p.ty) return plan + `. برای حساب شدن با تعرفه‌ی ${p.name}، کلمه‌ی «${p.name}» را در برند بنویسید.`;
   return b ? `در طرح «${p.name}» بود؛ هزینه با برند انتخاب‌شده حساب می‌شود.` : plan + '؛ برند آن را انتخاب کنید.' }
-/* the plan's own special marking of a tooth (imp.sp rows): z / n / t / rt / sw or '' */
-function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }
+/* the plan's own special marking of a tooth (imp.sp rows; a row without a kind marks nothing, as in the plan's price): z / n / t / rt / sw or '' */
+function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k && x.b); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }

@@ -3394,6 +3394,8 @@ const normalizeDecimalText=s=>toEnglishDigits(s).trim().replace(/[٫٬،,\/]/g,'
 const percentText=s=>normalizeDecimalText(s).replace(/[^\d.]/g,'');
 const fmtInput=v=>{const n=parseNumber(v);return n?n.toLocaleString('en-US'):''};
 const toPersianDigits=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+/* a percent written beside the amount counted with it keeps its decimal part: 62.5 is «۶۲.۵» (formatNumber would write ۶۳) */
+const formatPlainPercent=v=>toPersianDigits(String(Number(v)||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const formatToman=n=>formatNumber(n)+' تومان';
@@ -3522,9 +3524,10 @@ const planHealingMark = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlc;
    'c' = a cost, not refundable (the default), 'd' = a deposit given back when the healings come back (the default of «فقط پایه ایمپلنت» plans and of plans
    with overdenture bases). A plan without hlm keeps the rules above, amount for amount. */
 const planHealingMode = S => { const v = S && S.imp && S.imp.ip && S.imp.ip.hlm; return v === 'c' || v === 'd' ? v : '' };
-/* sent with every plan total this page works out: the healing by units is in it (healUnits), and a plan with the mark pay.exact is counted to the toman
-   (exact; 2 = this page also knows the exact cash discount of an earlier plan, pay.discExact); the server refuses such plans from an older page */
-const PLAN_TOTAL_MARK = { healUnits: 1, exact: 2 };
+/* sent with every plan total this page works out: the healing by units is in it (healUnits), a plan with the mark pay.exact is counted to the toman
+   (exact; 2 = this page also knows the exact cash discount of an earlier plan, pay.discExact), and a tooth with two «موارد خاص» rows has one special price
+   where the plan has the mark imp.ip.spone (spone); the server refuses such plans from an older page */
+const PLAN_TOTAL_MARK = { healUnits: 1, exact: 2, spone: 1 };
 /* sent with an amount worked out from the plan r this page holds: 2 = its cash discount is to the toman, 1 = it was rounded, as the file still said when it was read.
    A file that became exact meanwhile is refused, or counted again (surgery/surgery-offline-session-queue.js) */
 const countedExact = r => Number(((r && r.pay) || {}).exact) === 1 || Number(((r && r.pay) || {}).discExact) === 1 ? 2 : 1;
@@ -3621,8 +3624,8 @@ function buildPaymentTermsText(rIn,brand){const r=fillBlankChequeCounts(rIn),T=c
     else{const m=parseNumber(p.m2),x=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(x.rest?` · مانده در یک فقره چک ${formatNumber(x.rest)}`:'')+(m?` برای ${formatNumber(m)} ماه بعد از تاریخ جراحی`:'')}}
   if(T.pros){const n=parseNumber(p.n3),x=splitPay(T.pros,getProsthesisCashFractionOrAmount(r),n,r);out.pros=`${formatNumber(pp)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}}
   let o=out;
-  try { if (isPartialCashOption(rIn)) { const T = calcPlanTotals(rIn), b = brand || getEffectiveBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(rIn, S, P); o = { surg: `${formatNumber(getPartialCashPercent(rIn))}٪ کل طرح نقد قبل از جراحی: ${formatNumber(C)}`, pros: `مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
-  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);return {surg:`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}
+  try { if (isPartialCashOption(rIn)) { const T = calcPlanTotals(rIn), b = brand || getEffectiveBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(rIn, S, P); o = { surg: `${formatPlainPercent(getPartialCashPercent(rIn))}٪ کل طرح نقد قبل از جراحی: ${formatNumber(C)}`, pros: `مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
+  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);return {surg:`${formatPlainPercent(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}
 function isSectionUsed(r,x){const s=r.s[x.id];return !!(getSectionQuantity(s,x)||teethSel(s)||(x.cnt&&(parseNumber(s.jc.U)||parseNumber(s.jc.L)))||s.text||(x.items&&x.items.some(it=>itemQty(s,it))))}
 const isJawCountLocked=(x,j)=>!!x.cnt&&!!parseNumber(getActiveSections()[x.id].jc[j]);
 const EXCLUSIVE_JAW_SECTIONS=['imp','aox','ovd'],FIXTURE_SECTIONS=EXCLUSIVE_JAW_SECTIONS;
@@ -3728,8 +3731,10 @@ function cbctHTML(x){const s=getActiveSections()[x.id],ct=!!s.isel['m:ct'],sp=!!
 /* only in the plan form: on the surgery day the brand and size are given on the tooth, and its window shows the planned kind (owner, 2026-12-25) */
 function buildSpecialImplantsHtml(x) { if (surgeryDay) return ''; const s = getActiveSections()[x.id], rows = s.sp || [];
   const teeth = []; ['UR', 'UL', 'LR', 'LL'].forEach(q => { for (let i = 1; i <= 7; i++) teeth.push(q + i) }); const selT = teeth.filter(k => s.sel[k]);
-  const opt = v => `<option value="">دندان</option>` + (selT.length ? `<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>` : '') +
-    `<optgroup label="ناحیه">${['UR', 'UL', 'LR', 'LL'].map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${QUADRANT_NAMES[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k => !s.sel[k]).map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
+  /* a tooth that has a special row is not offered to another row */
+  const tooth = (k, v) => { const taken = v !== k && rows.some(r => r && r.k === k); return `<option value="${k}" ${v === k ? 'selected' : ''}${taken ? ' disabled' : ''}>${esc(toothTxt([k]))}${taken ? ' — مورد خاص دارد' : ''}</option>` };
+  const opt = v => `<option value="">دندان</option>` + (selT.length ? `<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k => tooth(k, v)).join('')}</optgroup>` : '') +
+    `<optgroup label="ناحیه">${['UR', 'UL', 'LR', 'LL'].map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${QUADRANT_NAMES[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k => !s.sel[k]).map(k => tooth(k, v)).join('')}</optgroup>`;
   const kind = v => { const known = SPECIAL_IMPLANT_TYPES.some(([l]) => l === v); return `<option value="">نوع ایمپلنت</option>` + SPECIAL_IMPLANT_TYPES.map(([l]) => `<option value="${l}" ${v === l ? 'selected' : ''}>${l}</option>`).join('') + (v && !known ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : '') };
   const used = ['z', 'n', 't'].filter(k => rows.some(r => detectSpecialImplantType(r.b) === k));
   return `<div class="sp"><div class="sp-h"><b>موارد خاص</b><button type="button" class="btn sm ghost" data-spadd>+ افزودن مورد خاص</button></div>` +
@@ -3844,16 +3849,16 @@ function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>
   document.getElementById('t_surgLbl').textContent=D?SURGERY_COST_LABEL:'پارت جراحی';document.getElementById('t_allLbl').textContent=D?'کل هزینه پیش از تخفیف':'جمع کل';if(!D)return;
   document.getElementById('t_discLbl').textContent=cashDiscountLabel(D.pct);document.getElementById('t_disc').textContent='− '+formatNumber(D.disc);document.getElementById('t_surgnetLbl').textContent=SURGERY_PAYABLE_LABEL;document.getElementById('t_surgnet').textContent=formatNumber(D.net);
   document.getElementById('t_netLbl').textContent=PLAN_PAYABLE_LABEL;document.getElementById('t_net').textContent=formatNumber(all)}
-function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay};
+function showPlanAmounts(){if(surgeryDay)setTimeout(needUpd,0);const pv={s:getActiveSections(),brand:planForm.brand,pay:planForm.pay},noPros=!!pv.s._io;/* «فقط پایه ایمپلنت»: the plan has no prosthesis part, so no prosthesis line under All on X and overdenture */
   PLAN_SECTIONS.forEach(x=>{const el=document.getElementById('calc_'+x.id);if(!el)return;const s=pv.s[x.id],q=getSectionQuantity(s,x);try{el.closest('.card').classList.toggle('used',!!isSectionUsed({s:pv.s,brand:'ko',pay:{}},x))}catch(e){}
     if(x.price==='unit'&&q)el.innerHTML=`${formatNumber(q)} ${x.kind==='quad'?'Q':'واحد'} × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(q*parseNumber(s.price))}</b>`;
     else if(x.price==='aox'){}
-    else if((x.price==='brandUnit'||x.price==='implantBrand')&&q){const rt=calcSectionTotals(pv,x),t=rt.brand;el.innerHTML=`${formatNumber(q)} ${x.price==='implantBrand'?'پایه':'واحد'} · `+BRANDS.map(b=>`${b.n} <b>${formatNumber(t[b.k])}</b>`).join(' · ')+(rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): ${formatNumber(q)} × ${formatNumber(parseNumber(pv.s.crw.price))} = <b>${formatNumber(rt.pros)}</b>`:'')}
+    else if((x.price==='brandUnit'||x.price==='implantBrand')&&q){const rt=calcSectionTotals(pv,x),t=rt.brand;el.innerHTML=`${formatNumber(q)} ${x.price==='implantBrand'?'پایه':'واحد'} · `+BRANDS.map(b=>`${b.n} <b>${formatNumber(t[b.k])}</b>`).join(' · ')+(x.id==='imp'&&rt.pros/* the overdenture's prosthesis is a price per jaw, written in its own line below */?`<br>روکش روی پایه‌ها (پارت پروتز): ${formatNumber(q)} × ${formatNumber(parseNumber(pv.s.crw.price))} = <b>${formatNumber(rt.pros)}</b>`:'')}
     else if(x.kind==='teeth')el.textContent=q?`${formatNumber(q)} واحد`:'';else el.textContent='';
     if(x.price==='aox'){const t=calcSectionTotals(pv,x),L=!!s.isel['t:long'],e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);
-      if(L){el.innerHTML='';if(e3)e3.innerHTML=(t.flat||t.pros)?`پایه‌ها <b>${formatNumber(t.flat)}</b> · پروتز <b>${formatNumber(t.pros||0)}</b>`:(q||j?'قیمت لانگ را بنویسید.':'')}
-      else{el.innerHTML=q?['U','L'].map(j=>describeAllOnXBaseMix(s,j)).filter(Boolean).join(' | ')+` = <b>${formatNumber(t.flat)}</b>`:'';if(e3)e3.innerHTML=j?`پروتز: ${formatNumber(q)} پایه × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(t.pros)}</b>`:''}}
-    else if(x.prosJaw){const e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);if(e3)e3.innerHTML=j?`پروتز: ${formatNumber(j)} فک × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(j*parseNumber(s.price))}</b>`:''}
+      if(L){el.innerHTML='';if(e3)e3.innerHTML=(t.flat||t.pros)?`پایه‌ها <b>${formatNumber(t.flat)}</b>`+(noPros?'':` · پروتز <b>${formatNumber(t.pros||0)}</b>`):(q||j?'قیمت لانگ را بنویسید.':'')}
+      else{el.innerHTML=q?['U','L'].map(j=>describeAllOnXBaseMix(s,j)).filter(Boolean).join(' | ')+` = <b>${formatNumber(t.flat)}</b>`:'';if(e3)e3.innerHTML=j&&!noPros?`پروتز: ${formatNumber(q)} پایه × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(t.pros)}</b>`:''}}
+    else if(x.prosJaw){const e3=document.getElementById('pcalc_'+x.id),j=chipSel(s);if(e3)e3.innerHTML=j&&!noPros?`پروتز: ${formatNumber(j)} فک × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(j*parseNumber(s.price))}</b>`:''}
     if(x.base){const e4=document.getElementById('bcalc_'+x.id),bq=teethQty(s,x);if(e4)e4.innerHTML=bq?`${formatNumber(bq)} واحد × ${formatNumber(parseNumber(s.price))} = <b>${formatNumber(bq*parseNumber(s.price))}</b>`:''}
     (x.items||[]).forEach(it=>{const e2=document.getElementById(`icalc_${x.id}_${it.k}`);if(!e2)return;if(isPricedPerQuadrant(x,it)){const P=TOOTH_QUADRANTS.filter(q=>getItemQuantityInQuadrant(s,it,q));e2.innerHTML=P.length?P.map(q=>`${q}: ${formatNumber(getItemQuantityInQuadrant(s,it,q))} × ${formatNumber(getQuadrantItemTariff(s,it,q))}`).join(' · ')+` = <b>${formatNumber(itemCost(x,s,it))}</b>`:'';return}const iq=itemQty(s,it),u=parseNumber(s.ip[it.k]);e2.innerHTML=iq?`${formatNumber(iq)} × ${formatNumber(u)} = <b>${formatNumber(iq*u)}</b>`:''})});
   if(!(currentPlanNumber===2&&planForm.alt.mode==='text')){
@@ -3898,7 +3903,7 @@ function storedSelections(d){const S=blankSections();PLAN_SECTIONS.forEach(x=>{l
   if(x.cnt)['U','L'].forEach(j=>{if(parseNumber(t.jc[j])){if(x.cnt==='jaws'&&!v.lock)t.jc[j]=String(Math.min(x.jmax,parseNumber(t.jc[j])+teethSel(t,j)));clrJ(j)}});
   if(x.excl)Object.keys(x.excl).forEach(k=>{if(t.isel[k]&&t.isel[x.excl[k]]&&k[0]==='c')t.isel[k]=false})});return S}
 /* a stored plan keeps the pricing rules it was made with: without its mark it stays on the old price */
-function keepSpecialBrandPricingMark(S,d){try{S.imp.ip.m43=(d&&d.imp&&d.imp.ip&&d.imp.ip.m43)?'1':''}catch(e){}}
+function keepSpecialBrandPricingMark(S,d){try{const ip=(d&&d.imp&&d.imp.ip)||{};S.imp.ip.m43=ip.m43?'1':'';S.imp.ip.spone=ip.spone?'1':''}catch(e){}}
 function keepOldTemporaryProsthesisPrice(S,d){try{const v=d&&d.tmp;if(v&&typeof v==='object'&&!(v.ip&&v.ip.m43d)){S.tmp.ip.m43d='';S.tmp.ip.es='';S.tmp.ip.dn=''}}catch(e){}}
 function restoreSpecialImplantTariffs(S,d){try{const ip=(d&&d.imp&&d.imp.ip)||{};['z','n','t'].forEach(k=>{if(ip['sp'+k]!==undefined&&ip['sp'+k]!=='')S.imp.ip['sp'+k]=fmtInput(ip['sp'+k])})}catch(e){}}
 function restoreGbrTotals(S,d){try{const g=d&&d.gbr&&getGbrTotals(d.gbr);if(g&&S.gbr)S.gbr.gt=copyGbrTotals(g)}catch(e){}}
@@ -4012,7 +4017,7 @@ function sectionPriceLines(r,x){const s=r.s[x.id],q=getSectionQuantity(s,x),L=[]
   else if(x.price==='flat'){const v=calcSectionTotals(r,x).flat;if(v)L.push({t:formatNumber(v),b:1})}
   else if(x.price==='aox'){const t=calcSectionTotals(r,x),Lg=!!s.isel['t:long'];if(Lg){if(t.flat)L.push({t:`پایه‌ها: ${formatNumber(t.flat)}`,c:'#444',s:17});if(t.pros)L.push({t:`پروتز: ${formatNumber(t.pros)}`,c:'#444',s:17})}else{if(q){const m=['U','L'].map(j=>getAllOnXBaseMix(s,j));const tot=k=>m.reduce((a,x)=>a+x[k],0);if(tot('p')){const kp=getKoreanImplantTariff(r),B=brandsFor(r).filter(b=>b.k==='it'||kp),one=B.length<2||(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand));(one?B.filter(b=>B.length<2||b.k===r.brand):B).forEach(b=>L.push({t:`${B.length>1?b.n+' ':''}${formatNumber(tot('p'))} پلاس × ${formatNumber(b.k==='ko'?kp:parseNumber(s.ip.cb))}`,c:'#444',s:17}))}/* Italian; Korean too only when the plan allows it */ALL_ON_X_SPECIAL_BASES.forEach(([k,l,pk])=>{if(tot(k))L.push({t:`${formatNumber(tot(k))} ${l} × ${formatNumber(parseNumber(s.ip[pk]))}`,c:'#444',s:17})})}if(t.pros)L.push({t:`پروتز: ${formatNumber(getSectionQuantity(s,x))} پایه × ${formatNumber(parseNumber(s.price))}`,c:'#444',s:17})}{const KO=brandsFor(r).some(b=>b.k==='ko')&&!Lg,kb=KO&&r.brand==='ko'?(t.brand.ko||0):0,v=t.flat+kb+(t.pros||0);if(KO&&(!r.brand||r.brand==='ref')&&t.brand.ko){L.push({t:`ایتالیایی: ${formatNumber(v)}`,b:1,s:17});L.push({t:`کره‌ای: ${formatNumber(v+t.brand.ko)}`,b:1,s:17})}else if(v)L.push({t:formatNumber(v),b:1})}}
   else if(x.price==='items'){let sum=0;if(x.base){const bq=teethQty(s,x),u=parseNumber(s.price);if(bq&&u){sum+=bq*u;L.push({t:`جراحی: ${formatNumber(bq)}×${formatNumber(u)}`,c:'#444',s:17})}}x.items.forEach(it=>{if(isPricedPerQuadrant(x,it)){TOOTH_QUADRANTS.forEach(q=>{const iq=getItemQuantityInQuadrant(s,it,q),u=getQuadrantItemTariff(s,it,q);if(iq&&u){sum+=iq*u;L.push({t:`${it.l} ${q}: ${formatNumber(iq)}×${formatNumber(u)}`,c:'#444',s:17})}});return}const iq=itemQty(s,it),u=parseNumber(s.ip[it.k]);if(iq&&u){sum+=iq*u;L.push({t:`${it.l}: ${formatNumber(iq)}×${formatNumber(u)}`,c:'#444',s:17})}});if(sum)L.push({t:formatNumber(sum),b:1})}
-  else{const rt0=calcSectionTotals(r,x),t=rt0.brand;if(x.id==='imp'&&rt0.pros){L.push({t:`روکش: ${formatNumber(q)}×${formatNumber(parseNumber(r.s.crw.price))}`,c:'#444',s:16});L.push({t:`= ${formatNumber(rt0.pros)}`,c:'#444',s:16})}if(x.prosJaw&&chipSel(s)&&parseNumber(s.price))L.push({t:`پروتز: ${formatNumber(chipSel(s))} فک × ${formatNumber(parseNumber(s.price))}`,c:'#444',s:17});if(q)L.push({t:`${formatNumber(q)} ${x.price==='implantBrand'?'پایه':'واحد'}`,c:'#444',s:17});BRANDS.forEach(b=>{if(t[b.k])L.push({t:`${b.n}: ${formatNumber(t[b.k])}`,b:b.k===r.brand,s:b.k===r.brand?19:17,c:b.k===r.brand?PDF_INK_COLOR:'#555'})})}
+  else{const rt0=calcSectionTotals(r,x),t=rt0.brand;if(x.id==='imp'&&rt0.pros){L.push({t:`روکش: ${formatNumber(q)}×${formatNumber(parseNumber(r.s.crw.price))}`,c:'#444',s:16});L.push({t:`= ${formatNumber(rt0.pros)}`,c:'#444',s:16})}if(x.prosJaw&&rt0.pros)/* the section's own prosthesis amount: none in a plan of implants only */L.push({t:`پروتز: ${formatNumber(chipSel(s))} فک × ${formatNumber(parseNumber(s.price))}`,c:'#444',s:17});if(q)L.push({t:`${formatNumber(q)} ${x.price==='implantBrand'?'پایه':'واحد'}`,c:'#444',s:17});BRANDS.forEach(b=>{if(t[b.k])L.push({t:`${b.n}: ${formatNumber(t[b.k])}`,b:b.k===r.brand,s:b.k===r.brand?19:17,c:b.k===r.brand?PDF_INK_COLOR:'#555'})})}
   return L}
 
 function sectionRow(r,x){try{if(isOldPriceTemporaryProsthesisRow(r,x))return sectionRowBlock(r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return sectionRowBlock(r,x)}
@@ -4116,7 +4121,7 @@ function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } c
 
 /* the cash share of the other brands; with an agreed percent (payment option 3) it is that percent of the surgery part, without cheques */
 function otherBrandsCashLine(r){const t=`برای سایر برندها هم پیش‌پرداخت: ${formatNumber(getSurgeryCashPercent(r))}٪ پارت جراحی + ${formatNumber(getProsthesisCashPercent(r))}٪ پارت پروتز (ستون پرداخت نقدی).`;
-  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
+  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatPlainPercent(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
@@ -5086,7 +5091,10 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!surgeryDay)setPlanCrownPrice(getActiveSections(),i.value);else getActiveSections()[i.dataset.pr].price=i.value}else getActiveSections()[i.dataset.bp].bp[i.dataset.b]=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);planForm.pay.cash=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cs'||i.id==='p_cp'){planForm.pay.cash='';const c=$('p_cash');if(c){c.value='';markInvalidAmountInput(c,false)}}
-  if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
+  if(i.id&&i.id.startsWith('p_')){if(isDecimalPercentBox(i)){const t=percentText(i.value);if(i.value!==t){let c=null;try{c=percentText(i.value.slice(0,i.selectionStart)).length}catch(x){}i.value=t;try{if(c!==null)i.setSelectionRange(c,c)/* the cursor stays where it was */}catch(x){}}}planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
+/* the two percents of the payment terms that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3): «۲/۵», «۲٫۵» and «2,5» are kept as 2.5,
+   the only form the count reads (page and server drop every other separator, which made 25 of it); the box shows that text as it is typed */
+const isDecimalPercentBox=i=>i.id==='p_c3'||(i.id==='p_gdv'&&planForm.pay.gdm==='p');
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
 const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));
 function parseMillionShorthand(v){const t=toEnglishDigits(v).replace(/[,٬\s]/g,'').replace(/[\/٫]/g,'.');const f=parseFloat(t);if(!isFinite(f)||f<=0)return '';return fmtInput(String(Math.round(f<1000?f*ONE_MILLION:f)))}
@@ -5100,7 +5108,10 @@ function rerenderPlanSection(id){const el=document.querySelector(`[data-sec="${i
   applyImplantOnlyPlanForm()}
 
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=getActiveSections().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}rerenderPlanSection('cbct');markPlanChanged();return}
-  if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=getActiveSections().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;markPlanChanged()}return}});
+  if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const sp=getActiveSections().imp.sp,r=sp[Number(i.dataset.sp)];
+    /* one special row per tooth (a tooth has one special price): the tooth of another row is refused, that row is the one to change */
+    if(r&&i.dataset.spf==='k'&&isTooth(i.value)&&sp.some(x=>x&&x!==r&&x.k===i.value)){i.value=r.k||'';toast('این دندان یک مورد خاص دارد؛ همان ردیف را تغییر دهید.',true);return}
+    if(r){r[i.dataset.spf]=i.value;markPlanChanged()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=getActiveSections().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEnglishDigits(i.value);markPlanChanged()}e.stopPropagation()}},true);
 document.addEventListener('change',e=>{const i=e.target;if(i.tagName!=='SELECT')return;if(i.dataset.sp!==undefined)return;{const pk=i.closest('.pick');if(pk){pk.querySelector('.pv').textContent=parseNumber(i.value)?formatNumber(parseNumber(i.value)):'—';pk.classList.toggle('on',!!parseNumber(i.value))}}
   if(i.dataset.cnt){getActiveSections()[i.dataset.cnt].cnt=i.value}else if(i.dataset.jc){const sid=i.dataset.jc,j=i.dataset.j,sc=getActiveSections()[sid];sc.jc[j]=i.value;
@@ -6045,7 +6056,7 @@ document.addEventListener('input',e=>{if(e.target&&(e.target.id==='cp_amt'||e.ta
 function getPaymentSummary(j){if(j&&j.bal&&typeof j.bal==='object'){const b=j.bal;return {total:b.total,got:b.paid,wait:b.wait,bounce:b.bounce,rest:b.rest,credit:b.credit,rfOpen:b.rfOpen,waived:b.waived}}const P=j.pays||[],sg=j.surg||{},sum=f=>P.filter(f).reduce((a,p)=>a+(Number(p.amount)||0),0);
   const total=(Number(j.total)||0)+(j.settle&&sg.diff?Number(sg.diff):0),got=sum(p=>p.st==='ok')-(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+(Number(x.amount)||0),0),wait=sum(p=>p.kind==='chq'&&p.st==='wait'),bounce=sum(p=>p.st==='bounce');return {total,got,wait,bounce,rest:total-got-wait}}
 /* the suggested payments; option 3: two rows for the rest, no cheque */
-function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPlanTotals(getPlanView(r,1)),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(r,S);return [['cash','s',C,`نقد قبل از جراحی (${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی)`],['cash','s',Math.max(0,S-C),'مانده‌ی پارت جراحی — تا روز قالب‌گیری'],['cash','p',P,'پارت پروتز — تا روز قالب‌گیری']].filter(s=>s[2]>0)}}catch(e){}
+function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPlanTotals(getPlanView(r,1)),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(r,S);return [['cash','s',C,`نقد قبل از جراحی (${formatPlainPercent(getPartialCashPercent(r))}٪ پارت جراحی)`],['cash','s',Math.max(0,S-C),'مانده‌ی پارت جراحی — تا روز قالب‌گیری'],['cash','p',P,'پارت پروتز — تا روز قالب‌گیری']].filter(s=>s[2]>0)}}catch(e){}
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=parseNumber(r.pay.n3)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
@@ -11599,6 +11610,12 @@ const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر 
 const HEALING_NOT_IN_TOTAL_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در جمع طرح حساب نکرده است؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan with exact amounts (pay.exact) sent by an older page, which rounds them (server finance/plan-amount-rounding.js, the same text) — kept aside too */
 const ROUNDED_AMOUNTS_MESSAGE='این صفحه قدیمی است و مبلغ‌های این طرح را گرد می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* a final confirmation sent by an older page with a percent it read wrongly («۲/۵» as 25; server plans/older-page-plan-entries.js, the same text) — kept aside too */
+const MISREAD_PERCENT_MESSAGE='این صفحه قدیمی است و درصد اعشاری این طرح را اشتباه می‌خواند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* a plan sent by an older page with two «موارد خاص» rows on one tooth, which it prices twice (server plans/older-page-plan-entries.js, the same text) — kept aside too */
+const TWO_SPECIAL_ROWS_MESSAGE='این صفحه قدیمی است و دو مورد خاص روی یک دندان را دو بار حساب می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* why the server turned a plan of an older page away, as the toast says it */
+const OLDER_PAGE_REFUSALS={[HEALING_NOT_IN_TOTAL_MESSAGE]:'هزینه‌ی هیلینگ در جمع آن نبود.',[ROUNDED_AMOUNTS_MESSAGE]:'مبلغ‌های آن گرد شده بود.',[MISREAD_PERCENT_MESSAGE]:'درصد اعشاری آن اشتباه خوانده شده بود.',[TWO_SPECIAL_ROWS_MESSAGE]:'دو مورد خاص روی یک دندان دو بار حساب شده بود.'};
 /* the version the form was opened with travels with every save / confirm */
 function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(STALE_DRAFT_KEY_PREFIX+rec.id,JSON.stringify({role:currentRole,at:Date.now(),d}));deletePlanDraft(rec.id);
@@ -11607,8 +11624,8 @@ function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;co
     pendingSendJobs=pendingSendJobs.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm'||o.kind==='dep')));if(pendingSendJobs.length!==n){saveOutbox();try{sendingPlanIds.delete(rec.id)}catch(e){}try{renderSendQueueBar()}catch(e){}}}}catch(e){}}
 function getStashedPlanDraft(id){try{const x=JSON.parse(localStorage.getItem(STALE_DRAFT_KEY_PREFIX+id)||'null');return x&&x.role===currentRole&&x.d?x:null}catch(e){return null}}
 async function keepLocalCopyOfStalePlan(action,payload,opt,next){try{return await next(action,payload,opt)}catch(e){
-  if(e&&[STALE_FILE_MESSAGE,HEALING_NOT_IN_TOTAL_MESSAGE,ROUNDED_AMOUNTS_MESSAGE].includes(e.message)&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
-    try{toast((e.message===STALE_FILE_MESSAGE?STALE_FILE_MESSAGE:'طرحی که پیش از تازه شدن صفحه در صف مانده بود ثبت نشد، چون '+(e.message===HEALING_NOT_IN_TOTAL_MESSAGE?'هزینه‌ی هیلینگ در جمع آن نبود.':'مبلغ‌های آن گرد شده بود.'))+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
+  if(e&&(e.message===STALE_FILE_MESSAGE||OLDER_PAGE_REFUSALS[e.message])&&['save','toConsult','confirm','undecided'].includes(action)&&payload&&payload.record){stashPlanDraftLocally(payload.record,true);
+    try{toast((e.message===STALE_FILE_MESSAGE?STALE_FILE_MESSAGE:'طرحی که پیش از تازه شدن صفحه در صف مانده بود ثبت نشد، چون '+OLDER_PAGE_REFUSALS[e.message])+' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.',true)}catch(x){}}
   throw e}}
 
 /* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
@@ -11618,7 +11635,7 @@ function showStalePlanDraftBar(){let b=$('fx6Stale');if(b)b.remove();if(!planFor
   b.innerHTML='<div>تغییرات شما در این پرونده ('+esc(when)+') ثبت نشد، چون پرونده یا روش محاسبه‌ی آن در این فاصله تغییر کرده بود. آن نسخه روی این دستگاه نگه داشته شده است.</div><div class="btns"><button class="btn sm" type="button" data-fx6st="use">بازگرداندن نسخه‌ی من</button><button class="btn sm ghost" type="button" data-fx6st="drop">دور انداختن</button></div>';
   const v=$('viewForm');if(v)v.insertBefore(b,v.firstChild)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx6st]');if(!t||!planForm||!planForm.id)return;const s=getStashedPlanDraft(planForm.id);
-  if(t.dataset.fx6st==='use'&&s){const cur=planForm,r=fromDoc(cur.id,s.d);r._v=cur._v;['status','jalali','emailStatus','pdfName','edits','surg'].forEach(k=>{if(cur[k]!==undefined)r[k]=cur[k]});if(cur.pay&&cur.pay.exact)r.pay.exact=1;else delete r.pay.exact;if(cur.pay&&cur.pay.discExact)r.pay.discExact=1;else delete r.pay.discExact;if(cur._discountTurnsExact)r._discountTurnsExact=1;/* exact or rounded amounts: as the file */planForm=r;currentPlanNumber=1;renderForm();planFormDirty=true;toast('نسخه‌ی شما بازگردانده شد؛ بررسی و ذخیره کنید.')}
+  if(t.dataset.fx6st==='use'&&s){const cur=planForm,r=fromDoc(cur.id,s.d);r._v=cur._v;['status','jalali','emailStatus','pdfName','edits','surg'].forEach(k=>{if(cur[k]!==undefined)r[k]=cur[k]});if(cur.pay&&cur.pay.exact)r.pay.exact=1;else delete r.pay.exact;if(cur.pay&&cur.pay.discExact)r.pay.discExact=1;else delete r.pay.discExact;if(cur._discountTurnsExact)r._discountTurnsExact=1;/* exact or rounded amounts: as the file */takeSpecialPriceRuleOfFile(r,cur);/* one special price per tooth: as the file */planForm=r;currentPlanNumber=1;renderForm();planFormDirty=true;toast('نسخه‌ی شما بازگردانده شد؛ بررسی و ذخیره کنید.')}
   try{localStorage.removeItem(STALE_DRAFT_KEY_PREFIX+planForm.id)}catch(x){}const b=$('fx6Stale');if(b)b.remove()});
 /* storekeeper — stock ↔ surgery catalog */
 const inventoryCatalog={j:null,sel:{}};
@@ -12621,11 +12638,22 @@ const AMOUNT_INPUT_SELECTOR='#py_amount,#st_amt,#rf_amt,#fx4_rfa,#fx4_wv,#pc_cas
 const INVALID_AMOUNT_MESSAGE='فقط رقم بنویسید — بدون اعشار، منفی یا حرف (جداکننده‌ی هزارگان مجاز است).';
 const isInvalidAmountText=v=>{const s=toEnglishDigits(String(v==null?'':v)).replace(/[\s,٬،'’‌٬]/g,'');return s!==''&&!/^\d+$/.test(s)};
 const isInvalidAmountInput=i=>isInvalidAmountText(i.value)||i.dataset.fx7bad==='1';/* a formatter may already have taken the minus / dot out: the mark stays until the field is edited */
-const markInvalidAmountInput=(el,bad)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent='فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(AMOUNT_INPUT_SELECTOR))markInvalidAmountInput(t,isInvalidAmountText(t.value))},true);
+const markInvalidAmountInput=(el,bad,text)=>{el.dataset.fx7bad=bad?'1':'';el.classList.toggle('fx7bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');let m=el.parentNode&&el.parentNode.querySelector(':scope > .fx7am');if(bad&&!m){m=document.createElement('small');m.className='fx7am';m.setAttribute('role','alert');m.textContent=text||'فقط رقم — بدون اعشار، منفی یا حرف.';el.insertAdjacentElement('afterend',m)}else if(!bad&&m)m.remove()};
+/* the percents that may have a decimal part («تخفیف کلی» in percent, the cash percent of option 3) are stored as digits and a dot (plan/plan-form-input-events.js);
+   a text kept from an older page («۲/۵», read as 25) is refused at the final confirmation until it is typed again. The stored text is what is checked, the one
+   the count reads and the server checks by the same pattern (plans/older-page-plan-entries.js), not the text of a box. Refused too: a percent the count takes for
+   another one (above 100: «تخفیف کلی» takes 100, option 3 its default 70, as it does for 0), e.g. an amount left in the box when «تومان» is changed to «درصد» */
+const DECIMAL_PERCENT_INPUT_SELECTOR='#p_gdv,#p_c3',INVALID_PERCENT_MESSAGE='درصد را دوباره بنویسید: عددی تا ۱۰۰، فقط رقم، اعشار با نقطه (مثل ۲.۵).';
+const isInvalidPercentText=(v,k)=>{const s=toEnglishDigits(String(v==null?'':v)).trim(),n=parseFloat(s);return s!==''&&(!/^\d+(\.\d+)?\s*[%٪]?$/.test(s)||n>100||(k==='c3'&&n===0))};
+const isDecimalPercentInUse=(k,p)=>k==='gdv'?p.gdm==='p':String(p.opt)==='3'&&getPaymentMode()!=='cash';
+const findInvalidPercentKey=()=>{const p=planForm&&planForm.pay;return (p&&currentRole!=='doctor'/* the doctor's form has no payment terms */&&['gdv','c3'].find(k=>isDecimalPercentInUse(k,p)&&isInvalidPercentText(p[k],k)))||''};
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(AMOUNT_INPUT_SELECTOR))markInvalidAmountInput(t,isInvalidAmountText(t.value));else if(t&&t.matches&&t.matches(DECIMAL_PERCENT_INPUT_SELECTOR))markInvalidAmountInput(t,false)},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
   /* «نتیجه‌ی مشاوره» / «ثبت نهایی» is outside the card of the payment terms: its boxes in use are checked there (2.5% was read as 25%) */
-  const cf=t.id==='confirmBtn',c=cf?$('payCard'):t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(AMOUNT_INPUT_SELECTOR)].find(i=>!i.disabled&&(!cf||i.offsetParent||(i.id==='p_disc'&&c.offsetParent&&discOn(planForm))/* out of sight in instalments, but in use when the surgery part is all cash */)&&isInvalidAmountInput(i));if(!bad)return;
+  const cf=t.id==='confirmBtn',c=cf?$('payCard'):t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(AMOUNT_INPUT_SELECTOR)].find(i=>!i.disabled&&(!cf||i.offsetParent||(i.id==='p_disc'&&c.offsetParent&&discOn(planForm))/* out of sight in instalments, but in use when the surgery part is all cash */)&&isInvalidAmountInput(i));
+  const badPercent=cf&&!bad?findInvalidPercentKey():'';
+  if(badPercent){e.preventDefault();e.stopImmediatePropagation();const i=$('p_'+badPercent);if(i){markInvalidAmountInput(i,true,INVALID_PERCENT_MESSAGE);try{i.focus({preventScroll:false})}catch(x){}}toast(INVALID_PERCENT_MESSAGE,true);return}
+  if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();markInvalidAmountInput(bad,true);try{bad.focus({preventScroll:false})}catch(x){}const m=c.querySelector('#uxAskM');if(m){m.className='msg err';m.textContent=INVALID_AMOUNT_MESSAGE}else toast(bad.offsetParent?INVALID_AMOUNT_MESSAGE:'درصد تخفیف نقدی اعشاری یا نادرست است؛ «نقد کامل» را بزنید و آن را با رقم صحیح بنویسید.',true)},true);
 /* ---------- (owner, 2026-11-04): duplicate / unused options are not shown ---------- */
 /* file › payments: one entry «＋ دریافت پرداخت» (one payment / several monthly cheques / cheques of the plan / consultant's balance) */
@@ -13114,7 +13142,7 @@ function showSectionCalcLines() {
   if (typeof currentPlanNumber !== 'undefined' && currentPlanNumber === 2 && planForm.alt && planForm.alt.mode === 'text') return; const pv = { s: getActiveSections(), brand: planForm.brand, pay: planForm.pay };
   PLAN_SECTIONS.forEach(x => { const el = document.getElementById('calc_' + x.id), s = pv.s[x.id]; if (!el || !s) return;
     if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = getSectionQuantity(s, x); if (!q) return; const rt = calcSectionTotals(pv, x), bp = x.price === 'implantBrand' ? pv.s.imp.bp : s.bp;
-      el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${formatNumber(q)} × ${formatNumber(parseNumber(bp[b.k]))}${buildUncoverSuffix(pv, x)} = <b>${formatNumber(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${formatNumber(q)} × ${formatNumber(parseNumber(pv.s.crw.price))} = <b>${formatNumber(rt.pros)}</b>` : '') }
+      el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${formatNumber(q)} × ${formatNumber(parseNumber(bp[b.k]))}${buildUncoverSuffix(pv, x)} = <b>${formatNumber(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (x.id === 'imp' && rt.pros /* crowns on the implants; the overdenture's prosthesis (a price per jaw) has its own line */ ? `<br>روکش روی پایه‌ها (پارت پروتز): ${formatNumber(q)} × ${formatNumber(parseNumber(pv.s.crw.price))} = <b>${formatNumber(rt.pros)}</b>` : '') }
     if (x.id === 'anes') { const it = (x.items || []).find(i => itemQty(s, i)); el.innerHTML = it ? `${esc(it.l)}: <b>${formatNumber(parseNumber(s.ip[it.k]))}</b>` : '' } });
   document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = wrapMultiplicationsLtr(h) }) }
 
@@ -13193,13 +13221,13 @@ function updatePlanPaymentOptionsUI() { if ($('pl9Pm') && planForm && planForm.p
   const L = id => { const x = $(id); return x && x.closest('label') }; setElementHidden(L('p_chq1'), true);
   const c3 = $('pl10C3'), c3n = $('pl10C3N'); if (c3) c3.hidden = cash || !o3; if (c3n) c3n.hidden = cash || !o3;
   if (!cash && o3) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => setElementHidden(x, true)); const ps = $('paySurg'), pg = ps && ps.nextElementSibling; if (pg && pg.classList.contains('grp')) pg.hidden = true; setElementHidden($('p_cp') && $('p_cp').closest('.fields'), true); setElementHidden(L('p_cash'), true);
-    const ci = $('p_c3'); if (ci && document.activeElement !== ci) ci.value = p.c3 || ''; try { const T = calcPlanTotals({ s: getActiveSections(), brand: planForm.brand, pay: p }), b = getEffectiveBrand(planForm), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(planForm, S, P); if (c3n) c3n.textContent = `${formatNumber(getPartialCashPercent(planForm))}٪ کل طرح (${formatNumber(S + P)}) = ${formatNumber(C)} نقد قبل از جراحی · مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری` } catch (e) { } }
+    const ci = $('p_c3'); if (ci && document.activeElement !== ci) ci.value = p.c3 || ''; try { const T = calcPlanTotals({ s: getActiveSections(), brand: planForm.brand, pay: p }), b = getEffectiveBrand(planForm), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(planForm, S, P); if (c3n) c3n.textContent = `${formatPlainPercent(getPartialCashPercent(planForm))}٪ کل طرح (${formatNumber(S + P)}) = ${formatNumber(C)} نقد قبل از جراحی · مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری` } catch (e) { } }
   else if (!cash) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => setElementHidden(x, false)) }
   const rk = $('pl9Rk'); if (rk) rk.hidden = true; if (parseNumber(p.rcv) > 0 && p.rk !== 'dep') { p.rk = 'dep'; try { updatePlanPaymentModeUI() } catch (e) { } }
   renderDepositMethodFields(); addPlanBrandButton() }
   /* the % of the surgery part (calcAgreedSurgeryCash / buildNoChequeBalanceText) */
   try{const p=planForm&&planForm.pay;if(p&&String(p.opt)==='3'){const ci=$('p_c3'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='درصد نقد قبل از جراحی (از پارت جراحی)';
-  const n=$('pl10C3N');if(n&&!n.hidden){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),b=getEffectiveBrand(planForm),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(planForm,S);n.textContent=`${formatNumber(getPartialCashPercent(planForm))}٪ پارت جراحی (${formatNumber(S)}) = ${formatNumber(C)} نقد قبل از جراحی · `+buildNoChequeBalanceText(S,P,C)}}}catch(e){} }
+  const n=$('pl10C3N');if(n&&!n.hidden){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),b=getEffectiveBrand(planForm),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(planForm,S);n.textContent=`${formatPlainPercent(getPartialCashPercent(planForm))}٪ پارت جراحی (${formatNumber(S)}) = ${formatNumber(C)} نقد قبل از جراحی · `+buildNoChequeBalanceText(S,P,C)}}}catch(e){} }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !planForm || !planForm.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) planForm.pay.pos = pickCardReader(t, 'pl10pos'); else planForm.pay.acct = pickChoiceChip(t, 'pl10acct'); markPlanChanged() }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !planForm || !planForm.pay) return; if (t.dataset.opt === '3') { planForm.pay.n1 = ''; planForm.pay.n3 = ''; planForm.pay.cash = ''; /* this option has its own cash percent (c3) and hides the two percent boxes: a 100% typed there before would stay unseen and give the 5% of a plan paid all in cash */ ['cs', 'cp'].forEach(k => { planForm.pay[k] = ''; const i = $('p_' + k); if (i) i.value = '' }) } else if (String(planForm.pay.opt) === '3') planForm.pay.cash = '' }, true);
 /* the consultant's «نتیجه‌ی مشاوره»: the method of the deposit must be complete; the deposit is saved without the collection sheet */
@@ -13891,16 +13919,17 @@ function paintSectionBrandSums(){try{if(typeof planForm==='undefined'||!planForm
 
 /* ---------- owner, 2026-11-17: the patient file shows the implant cost split by brand — «count × tariff» for every brand group — in «سیر درمان»:
    under «تأیید طرح درمان» (the plan: plan brand + the special teeth of other brands) and under every surgery session (the fixtures that were really
-   placed). Only for the roles that see prices. ---------- */
+   placed). A zygoma / nasal / pterygoid implant has its own line and tariff (z / n / t), as in the price of the plan and of the surgery. Only for the roles
+   that see prices. ---------- */
 
-const getImplantBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
+const getImplantBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:SPECIAL_IMPLANT_TYPE_NAMES[g]||g};
 const canSee=()=>['consultant','staff','manager','accountant'].includes(currentRole);
 const implantsByBrandText=G=>{const K=Object.keys(G).filter(g=>G[g].n>0).sort((a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b));if(!K.length)return '';const sum=K.reduce((a,g)=>a+G[g].n*G[g].p,0);
   return K.map(g=>`${getImplantBrandGroupName(g)} ${formatNumber(G[g].n)} × ${formatNumber(G[g].p)}`).join(' + ')+(K.length>1?' = '+formatNumber(sum):'')};
-function planImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='ref')return null;const q=getSectionQuantity(s,PLAN_SECTION_BY_ID.imp);if(!q)return null;const b=getEffectiveBrand(r),M=brandGroupImplantMix(s),G={};
-  if(q-M.n>0)G[b]={n:q-M.n,p:parseNumber(s.bp[b])};Object.keys(M.by||{}).forEach(g=>{G[g]=G[g]||{n:0,p:parseNumber(s.bp[g])};G[g].n+=M.by[g]});return G}catch(e){return null}}
+function planImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand||r.brand==='ref')return null;const q=getSectionQuantity(s,PLAN_SECTION_BY_ID.imp);if(!q)return null;const b=getEffectiveBrand(r),M=brandGroupImplantMix(s),Z=specialImplantMix(s),G={},n=q-M.n-Z.n;
+  if(n>0)G[b]={n,p:parseNumber(s.bp[b])};Object.keys(M.by||{}).forEach(g=>{G[g]=G[g]||{n:0,p:parseNumber(s.bp[g])};G[g].n+=M.by[g]});Object.keys(Z.by).forEach(k=>{G[k]={n:Z.by[k],p:parseNumber(s.ip['sp'+k])}});return G}catch(e){return null}}
 function sessionImplantsByBrand(r,ss){try{const b=getEffectiveBrand(r),P=r.s,S=restorePlanSections(ss.s||{}),im=ss.imp||{},G={};let redo=0;
-  Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const g=m.g&&parseNumber(P.imp.bp[m.g])?m.g:b;G[g]=G[g]||{n:0,p:parseNumber(P.imp.bp[g])};G[g].n++});
+  Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const x=surgeryToothImplant(P.imp,im[k],b,planSpecialImplantType(P.imp,k));/* as it is charged */G[x.g]=G[x.g]||{n:0,p:x.p};G[x.g].n++});
   const jc=['U','L'].reduce((a,j)=>a+parseNumber(S.imp.jc[j]),0);if(jc){G[b]=G[b]||{n:0,p:parseNumber(P.imp.bp[b])};G[b].n+=jc}return {G,redo}}catch(e){return null}}
 function showImplantsByBrand(){if(currentPatientFile&&currentPatientFile.j&&(currentPatientFile.tab||'tl')==='tl'&&canSee()&&!((currentPatientFile.j.surg||{}).arc)){const j=currentPatientFile.j,r=fromDoc(currentPatientFile.id,j.data||{}),box=document.querySelector('#pfBody .tl');
     if(box){const items=[...box.querySelectorAll('.tl-i')],find=t=>items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===t}),add=(el,label,t)=>{if(el&&t&&!el.querySelector('.m43g'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m43g">${esc(label)}: <bdi dir="ltr">${esc(t)}</bdi></p>`)};
@@ -13933,10 +13962,10 @@ function showSurgeryRadiographs(x){try{const m=$('sgMed');if(m&&x&&x.id){documen
 
 /* prosthesis session page */
 function addRadiographsToProsthesisSession(){const b=$('pfBody');if(b&&currentPatientFile&&currentPatientFile.id&&currentPatientFile.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',radiographStripHtml(currentPatientFile.j.files||[],currentPatientFile.id))}}
-/* ---------- «فقط ایمپلنت» (reception tick): the doctor/consultant form hides the prosthesis sections (روکش، روکش موقت، پروتز All on X / ساب‌پریوستئال) and the consultant's prosthesis cash/cheque fields; only the surgery part is calculated. ---------- */
+/* ---------- «فقط ایمپلنت» (reception tick): the doctor/consultant form hides the prosthesis sections (روکش، روکش موقت، پروتز All on X / ساب‌پریوستئال / اوردنچر) and the consultant's prosthesis cash/cheque fields; only the surgery part is calculated. ---------- */
 function applyImplantOnlyPlanForm(){try{if(typeof planForm==='undefined'||!planForm||!planForm.h||(typeof surgeryDay!=='undefined'&&surgeryDay))return;const io=!!planForm.h.iOnly;
   ['crw','tmp'].forEach(id=>{const c=document.querySelector('[data-sec="'+id+'"]');if(c)c.classList.toggle('q4hide',io)});
-  ['pr_aox','pr_sub'].forEach(id=>{const e=$(id),l=e&&e.closest('label');if(l)l.classList.toggle('q4hide',io)});
+  [$('pr_aox'),$('pr_sub'),$('pr_ovd'),document.querySelector('[data-ip="aox"][data-ik="lq"]')/* prosthesis of a long All on X */].forEach(e=>{const l=e&&e.closest('label');if(l)l.classList.toggle('q4hide',io)});
   const cp=$('p_cp');if(cp){const f=cp.closest('.fields'),g=f&&f.previousElementSibling;[f,(g&&g.classList.contains('grp'))?g:null,$('payPros')].forEach(e=>{if(e)e.classList.toggle('q4hide',io)})}
   const h=$('pl11Tag');if(h&&io)h.textContent='فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود؛ بخش‌های پروتز و نقد/چک پروتز در این طرح خاموش است.'}catch(e){}}
 
@@ -15726,12 +15755,28 @@ __onReady(()=>{try{if(currentRole==='surgery')setTimeout(()=>loadSameDaySessions
 const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';try{const C=settings.catalog||[];const c=C.find(c=>((c.b||'')+(c.sys?' '+c.sys:'')).trim()===b)||C.find(c=>c.b===b)||C.find(c=>c.b&&b.toLowerCase().startsWith(String(c.b).toLowerCase()+' '));if(c&&c.g)return c.g}catch(e){}
   return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':''};
 const getSpecialImplantGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
+/* one special price per tooth, for both rules (price group here, kind in special-implant-types.js): the first row of a selected tooth whose price is known
+   counts and a later row of that tooth is not priced. A zygoma / nasal / pterygoid row is known by its own tariff, any other row by the tariff of its
+   price group. Rows: {ty, p} or {g, p}.
+   Which plans follow it: the mark imp.ip.spone, put on with imp.ip.m43 while the plan is not finally approved. A plan approved without it keeps the count it
+   was approved with: each rule with its own list of teeth already counted, so two rows on one tooth can both be priced */
+const hasOneSpecialPricePerTooth=s=>!!(s&&s.ip&&s.ip.spone);
+function listPricedSpecialRows(s){const L=[],seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;
+  const ty=detectSpecialImplantType(r.b);if(ty==='z'||ty==='n'||ty==='t'){const p=parseNumber(s.ip['sp'+ty]);if(p){seen[r.k]=1;L.push({ty,p});return}}
+  const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;L.push({g,p:parseNumber(s.bp[g])})});return L}
 /* {n, by:{group:count}, sum} for the special rows that change the price */
-function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=parseNumber(s.bp[g])})}catch(e){}return o}
+function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const add=(g,p)=>{o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=p};
+  if(hasOneSpecialPricePerTooth(s)){listPricedSpecialRows(s).forEach(r=>{if(r.g)add(r.g,r.p)});return o}
+  const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=implantBrandGroup(r.b);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;add(g,parseNumber(s.bp[g]))})}catch(e){}return o}
 /* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with
-   (the mark travels with the plan in imp.ip.m43) */
-function markSpecialBrandPricing(S){try{S.imp.ip.m43='1'}catch(e){}}
-function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}}
+   (the marks travel with the plan in imp.ip: m43, and spone for one special price per tooth) */
+function markSpecialBrandPricing(S){try{S.imp.ip.m43='1';S.imp.ip.spone='1'}catch(e){}}
+function markOpenPlanSpecialBrandPricing(r){try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)markSpecialBrandPricing(r.s);if(r.s2&&r.s2.imp&&r.s2.imp.ip)markSpecialBrandPricing(r.s2);
+  (r.sx||[]).forEach(S=>{if(S&&S.imp&&S.imp.ip&&S.imp.ip.m43)S.imp.ip.spone='1'})/* a third plan and after: one price per tooth where special rows are priced at all */}}catch(e){}}
+/* a copy kept aside and put back on its file (plan/stale-plan-draft.js) is counted as the file is: by the present rule while the plan is not agreed (whatever
+   the page that made the copy counted), by the agreed plan's own mark after */
+function takeSpecialPriceRuleOfFile(r,file){try{if(file.status!=='confirmed'&&file.status!=='modified'){markOpenPlanSpecialBrandPricing(r);return}
+  const F=[file.s].concat(file.sx||[]);[r.s].concat(r.sx||[]).forEach((S,i)=>{const o=F[i]||F[0];if(S&&S.imp&&S.imp.ip)S.imp.ip.spone=hasOneSpecialPricePerTooth(o&&o.imp)?'1':''})}catch(e){}}
 
 const listSpecialImplantPriceParts=(s,M)=>Object.keys(M.by).map(g=>`${getSpecialImplantGroupName(g)} ${formatNumber(M.by[g])} × ${formatNumber(parseNumber(s.bp[g]))}`);
 function applySpecialBrandTotals(r,x,o){try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=brandGroupImplantMix(s);
@@ -16515,11 +16560,13 @@ const SPECIAL_IMPLANT_TYPES = [['روت', 'rt'], ['اشترومن', 'sw'], ['ز�
 const SPECIAL_IMPLANT_TYPE_NAMES = { z: 'زایگوما', n: 'نازال', t: 'تریگوئید' }, SPECIAL_IMPLANT_TARIFF_KEYS = { z: 'aox_z', n: 'aox_n', t: 'aox_t' };
 const detectSpecialImplantType = b => { b = String(b || ''); return /زایگوما|zygoma/i.test(b) ? 'z' : /نازال|nasal/i.test(b) ? 'n' : /تریگوئید|پتریگوئید|pteryg/i.test(b) ? 't' : /root|روت/i.test(b) ? 'rt' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : '' };
 const getDefaultSpecialImplantTariff = k => { const P = (settings && settings.prices) || {}; return fmtInput((P['sp_' + k] || {}).price || (P[SPECIAL_IMPLANT_TARIFF_KEYS[k]] || {}).price || (((P.imp || {}).bp || {}).it) || '') };
-/* {n, by:{z:n}, sum} — the zygoma / nasal / pterygoid rows that change the price (one per selected tooth; the first known row of a tooth counts) */
-function specialImplantMix(s) { const o = { n: 0, by: {}, sum: 0 }; try { if (!s || !s.ip || !s.ip.m43) return o; const seen = {};
-  (s.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || !s.sel || !s.sel[r.k] || seen[r.k]) return; const ty = detectSpecialImplantType(r.b); if (!ty) return;
+/* {n, by:{z:n}, sum} — the zygoma / nasal / pterygoid rows that change the price (one per selected tooth; the first known row of a tooth counts: listPricedSpecialRows).
+   A plan approved without the mark of that rule keeps this rule's own list of teeth: a Root / Straumann row with a known tariff takes the tooth, any other row leaves it */
+function specialImplantMix(s) { const o = { n: 0, by: {}, sum: 0 }; try { if (!s || !s.ip || !s.ip.m43) return o; const add = (ty, p) => { o.n++; o.by[ty] = (o.by[ty] || 0) + 1; o.sum += p };
+  if (hasOneSpecialPricePerTooth(s)) { listPricedSpecialRows(s).forEach(r => { if (r.ty) add(r.ty, r.p) }); return o }
+  const seen = {}; (s.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || !s.sel || !s.sel[r.k] || seen[r.k]) return; const ty = detectSpecialImplantType(r.b); if (!ty) return;
     if (ty === 'rt' || ty === 'sw') { if (parseNumber(s.bp[ty])) seen[r.k] = 1; return }
-    const p = parseNumber(s.ip['sp' + ty]); if (!p) return; seen[r.k] = 1; o.n++; o.by[ty] = (o.by[ty] || 0) + 1; o.sum += p }) } catch (e) { } return o }
+    const p = parseNumber(s.ip['sp' + ty]); if (!p) return; seen[r.k] = 1; add(ty, p) }) } catch (e) { } return o }
 function fillSpecialImplantTariffs(S) { try { ['z', 'n', 't'].forEach(k => { S.imp.ip['sp' + k] = getDefaultSpecialImplantTariff(k) }) } catch (e) { } }
 function applySpecialImplantTypeTotals(r, x, o) { try { if (x && x.id === 'imp' && x.price === 'brandUnit' && r && r.s && r.s.imp) { const s = r.s.imp, M = specialImplantMix(s);
   if (M.n) { BRANDS.forEach(b => { o.brand[b.k] += M.sum - M.n * parseNumber(s.bp[b.k]) }); o.m55 = M } } } catch (e) { console.error('m55a', e) } }
@@ -17521,13 +17568,15 @@ function showPlanBrand(){if(currentPatientFile&&currentPatientFile.j&&(currentPa
    kind of the fixture placed (saveImplantWindow: catalog group g, brand b, system sys): زایگوما / نازال / تریگوئید by its name → the plan's «موارد خاص» tariff
    of that kind (imp.ip.spz/spn/spt; empty: today's settings, as the plan form getDefaultSpecialImplantTariff); otherwise its price group (catalog g; a fixture typed by hand:
    Root / Straumann by name, else the plan's brand) → the plan's tariff of that group (imp.bp), else today's settings, Root 21,000,000.
-   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual. */
+   Teeth without a placed fixture keep the plan's own marking (the plan's rule). Used by surgActual; surgeryToothImplant also names what is charged:
+   g = the price group, or z / n / t */
 function settingsBrandGroupPrice(g) { const P = ((settings && settings.prices) || {}).imp || {}; return parseNumber((P.bp || {})[g]) || (g === 'rt' ? 21000000 : 0) }
-function surgeryToothImplantPrice(P, m, b, planTy) {
+const surgeryToothImplantPrice = (P, m, b, planTy) => surgeryToothImplant(P, m, b, planTy).p;
+function surgeryToothImplant(P, m, b, planTy) {
   const ip = P.ip || {}, nm = m ? String(m.b || '') + ' ' + String(m.sys || '') : '', ty = (m && String(nm).trim() ? detectSpecialImplantType(nm) : '') || (m && m.b ? '' : planTy || ''); /* a fixture with no name keeps the plan's own special kind */
-  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return v }
+  if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return { g: ty, p: v } }
   let g = (ty === 'rt' || ty === 'sw') ? ty : m && m.g ? m.g : b; if (!BRANDS.some(x => x.k === g)) g = b;
-  return parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g) || parseNumber((P.bp || {})[b]) }
+  const p = parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g); return p ? { g, p } : { g: b, p: parseNumber((P.bp || {})[b]) } }
 /* the plan's special implant of a tooth on the open surgery sheet («موارد خاص» of the plan): { ty, name, d, l } or null; ty is empty for a brand typed in an older plan */
 function plannedSpecialImplant(k, sid) { try { if (!surgeryDay || surgeryDay.arc || (sid || 'imp') !== 'imp') return null; const r = (surgeryDay.rec.s.imp.sp || []).find(x => x && x.k === k && x.b); if (!r) return null; const ty = detectSpecialImplantType(r.b), t = SPECIAL_IMPLANT_TYPES.find(x => x[1] === ty), n = v => toEnglishDigits(String(v == null ? '' : v)).trim();
   return { ty, name: t ? t[0] : String(r.b).trim(), d: n(r.d), l: n(r.l) } } catch (e) { return null } }
@@ -17537,8 +17586,8 @@ const isPlannedSpecialKind = (p, b, sys) => { const nm = [b, sys].filter(Boolean
 function plannedSpecialNote(p, b, sys, typed) { const size = [p.d ? 'Ø' + p.d : '', p.l ? 'L' + p.l : ''].filter(Boolean).join(' × '), plan = 'در طرح: ' + p.name + (size ? ' · \u2066' + size + '\u2069' : '');
   if (isPlannedSpecialKind(p, b, sys)) return plan; if (typed && p.ty) return plan + `. برای حساب شدن با تعرفه‌ی ${p.name}، کلمه‌ی «${p.name}» را در برند بنویسید.`;
   return b ? `در طرح «${p.name}» بود؛ هزینه با برند انتخاب‌شده حساب می‌شود.` : plan + '؛ برند آن را انتخاب کنید.' }
-/* the plan's own special marking of a tooth (imp.sp rows): z / n / t / rt / sw or '' */
-function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }
+/* the plan's own special marking of a tooth (imp.sp rows; a row without a kind marks nothing, as in the plan's price): z / n / t / rt / sw or '' */
+function planSpecialImplantType(P, k) { try { if (!P || !P.ip || !P.ip.m43) return ''; const r = (P.sp || []).find(x => x && x.k === k && x.b); return r ? detectSpecialImplantType(r.b) : '' } catch (e) { return '' } }
 </script>
 <script>/* ---------- owner, 2026-12-12: in every cartable Enter moves to the next field ----------
    Enter in a text box or a menu → the next visible field of the same sheet / page; after the last field the save button gets the focus (it is
@@ -18122,7 +18171,7 @@ function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o
   /* every amount of the note has one date, and they add up to what is left of the part */
   const O3 = ((((paymentSheet._j || {}).owe || {}).later || []).find(x => x.k === 'o3') || {}).t || '', when = O3.includes(' — ') ? O3.split(' — ').pop() : 'تا روز آنکاوری/قالب‌گیری'; /* the day the server names (without an implant: after the surgery) */
   const lS = rS - mS, later = lS > 0 ? `${mS > 0 ? 'بقیه' : 'مانده‌ی پارت جراحی'} <b>${formatNumber(lS)}</b> تومان — ${when}؛ <b>تسویه نشده</b>` : '';
-  const sP = `پارت جراحی (${formatNumber(q.pct)}٪ نقد): ` + (rS > 0 ? [mS > 0 ? `${after ? 'امروز' : `تا ${formatNumber(q.pct)}٪، پیش از جراحی`} <b>${formatNumber(mS)}</b> تومان` : after ? '' : `${formatNumber(q.pct)}٪ پیش از جراحی پرداخت شده`, later, mS > 0 && lS > 0 ? `جمع مانده <b>${formatNumber(rS)}</b> تومان` : ''].filter(Boolean).join(' · ') : 'پارت جراحی تسویه است');
+  const sP = `پارت جراحی (${formatPlainPercent(q.pct)}٪ نقد): ` + (rS > 0 ? [mS > 0 ? `${after ? 'امروز' : `تا ${formatPlainPercent(q.pct)}٪، پیش از جراحی`} <b>${formatNumber(mS)}</b> تومان` : after ? '' : `${formatPlainPercent(q.pct)}٪ پیش از جراحی پرداخت شده`, later, mS > 0 && lS > 0 ? `جمع مانده <b>${formatNumber(rS)}</b> تومان` : ''].filter(Boolean).join(' · ') : 'پارت جراحی تسویه است');
   const pP2 = q.P ? (rP > 0 ? `پارت پروتز: مانده <b>${formatNumber(rP)}</b> تومان — تا تحویل پروتز` : 'پارت پروتز تسویه است') : '';
   const n = $('pl11Note'); if (n) { n.innerHTML = (k === 'p' ? [pP2, rS > 0 ? sP : ''] : k === 's' ? [sP] : [sP, pP2]).filter(Boolean).join('<br>'); n.classList.toggle('td2o3', rS + rP > 0) } }
 /* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe);
