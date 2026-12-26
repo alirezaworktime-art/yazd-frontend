@@ -17,7 +17,7 @@ function sendToConsult(t){
    (editing a confirmed plan: a changed deposit (بیعانه) is corrected on the server first; stops on a missing method or a failed correction;
    the previous value goes along, so the server refuses when the recorded consultation deposit is not that value),
    a deposit emptied or lowered while more is recorded is told first (confirmRecordedDepositStays),
-   the same deposit typed again while the server says it is still open (getDepositState) asks the consultant whether it was taken, and the answer is written now (depEdit fill): never silently;
+   the same deposit typed again, or a changed one that is not in the payments, while the server says it is still open (getDepositState) asks the consultant whether it was taken, and the answer is written now (depEdit fill): never silently;
    the consultant's first confirm with a deposit stops here, the form still open, when today's cash day is closed (depDay) — the deposit could not be recorded; the dialog asks the day the money was
    received (today by default; the server takes it only from the plan's first save to today, with that day's cash-day guards); no correction while this plan's confirm or deposit still waits
    in this device's send queue (the server copy would be old),
@@ -35,6 +35,18 @@ async function correctChangedDeposit(prev){const p=planForm.pay,now=parseNumber(
   if(!q||q.ok===false)throw new Error((q&&q.error)||'خطای نامعلوم');
   try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
   if(!q.same)toast('بیعانه از '+formatNumber(q.from)+' به '+formatNumber(q.to)+' تومان اصلاح شد.')}
+/* the deposit question at the ordinary confirm: s = its open state from the server, prev = the deposit stored in the plan. Answer: the confirm may go on */
+async function askOpenDepositAtConfirm(s,prev){const now=Number(s.typed),p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
+  if(!via){alertMsg('بیعانه‌ی '+formatNumber(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return false}
+  const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
+  const ans=await askDialog({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+formatNumber(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است'+(s.recorded>0?'؛ فقط '+formatNumber(s.recorded)+' تومان آن ثبت است':'')+'.'+(s.others>0?'\nسایر دریافتی‌های پرونده: '+formatNumber(s.others)+' تومان':''),fields:[{k:'taken',l:'این بیعانه گرفته شده است؟',type:'select',v:'1',opts:[['1','گرفته شده؛ '+(s.recorded>0?formatNumber(s.missing)+' تومان دیگر ':'')+'ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']],full:1},{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:formatJalaliDay(getTehranDayIso()),req:1,full:1}],ok:'ثبت پاسخ',cancel:'بعداً؛ فقط طرح تأیید شود'});
+  if(ans){const taken=ans.taken!=='0',rd=parseJalaliDate(ans.day);if(taken&&!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+formatJalaliDay(getTehranDayIso())+')؛ بیعانه ثبت نشد.');return false}if(taken&&rd>getTehranDayIso()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return false}
+    const q=await api('depEdit',{id:planForm.id,prev,typed:now,fill:1,...buildDepositAnswer({...readDepositState(s),on:taken?'1':'0',day:ans.day,via,acct:p.acct||''}),sendId:uuid()});
+    if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return false}
+    forgetFailedDeposit(planForm.id);
+    try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
+    if(taken)toast('بیعانه‌ی '+formatNumber(s.missing)+' تومان که ثبت نشده بود با تاریخ '+formatJalaliDay(rd)+' در پرونده ثبت شد.')}
+  return true}
 async function finalizePlan(t){
   try{const ed=HAS_SERVER&&planForm&&planForm.id&&(planForm.status==='confirmed'||planForm.status==='modified')&&['consultant','manager','staff'].includes(currentRole)&&planForm.pay,blank=ed&&String(planForm.pay.rcv==null?'':planForm.pay.rcv).trim()==='';
     if(ed&&pendingSendJobs.some(o=>o.id===planForm.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
@@ -42,17 +54,9 @@ async function finalizePlan(t){
       if(blank){if(prev>0&&!(await confirmRecordedDepositStays(g&&g.deposit,0)))return}
       else if(prev!==now){const p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        await correctChangedDeposit(prev)}
-      else if(currentRole==='consultant'&&g&&g.deposit&&g.deposit.open){const s=g.deposit,p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
-        if(!via){alertMsg('بیعانه‌ی '+formatNumber(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
-        const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
-        const ans=await askDialog({title:'بیعانه‌ی ثبت‌نشده',msg:'بیعانه‌ی '+formatNumber(now)+' تومان ('+vl+') این طرح در «پرداخت‌ها» ثبت نشده است'+(s.recorded>0?'؛ فقط '+formatNumber(s.recorded)+' تومان آن ثبت است':'')+'.'+(s.others>0?'\nسایر دریافتی‌های پرونده: '+formatNumber(s.others)+' تومان':''),fields:[{k:'taken',l:'این بیعانه گرفته شده است؟',type:'select',v:'1',opts:[['1','گرفته شده؛ '+(s.recorded>0?formatNumber(s.missing)+' تومان دیگر ':'')+'ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']],full:1},{k:'day',l:'تاریخ دریافت بیعانه',type:'date',v:formatJalaliDay(getTehranDayIso()),req:1,full:1}],ok:'ثبت پاسخ',cancel:'بعداً؛ فقط طرح تأیید شود'});
-        if(ans){const taken=ans.taken!=='0',rd=parseJalaliDate(ans.day);if(taken&&!rd){alertMsg('تاریخ دریافت بیعانه درست نیست (مثلاً '+formatJalaliDay(getTehranDayIso())+')؛ بیعانه ثبت نشد.');return}if(taken&&rd>getTehranDayIso()){alertMsg('تاریخ دریافت بیعانه از امروز جلوتر است؛ بیعانه ثبت نشد.');return}
-        const q=await api('depEdit',{id:planForm.id,prev,fill:1,...buildDepositAnswer({...readDepositState(s),on:taken?'1':'0',day:ans.day,via,acct:p.acct||''}),sendId:uuid()});
-        if(!q||q.ok===false){alertMsg('بیعانه‌ی ثبت‌نشده ثبت نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
-        forgetFailedDeposit(planForm.id);
-        try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
-        if(taken)toast('بیعانه‌ی '+formatNumber(s.missing)+' تومان که ثبت نشده بود با تاریخ '+formatJalaliDay(rd)+' در پرونده ثبت شد.')}}}
+        /* the amount before was never recorded (or answered «گرفته نشده»): the same question for the amount in the form */
+        try{await correctChangedDeposit(prev)}catch(e){if(!(currentRole==='consultant'&&e.deposit&&e.deposit.open))throw e;if(!(await askOpenDepositAtConfirm(e.deposit,prev)))return}}
+      else if(currentRole==='consultant'&&g&&g.deposit&&g.deposit.open){if(!(await askOpenDepositAtConfirm(g.deposit,prev)))return}}
     else if(HAS_SERVER&&planForm&&currentRole==='consultant'&&planForm.status!=='confirmed'&&planForm.status!=='modified'&&planForm.pay&&parseNumber(planForm.pay.rcv)>0&&Date.now()-remainderPaymentClickedAt>20000){
       if(await isDepositStoppedByCashDay()){alertMsg(buildClosedCashDayText(planForm.pay));try{const r=$('pl9Rcv');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return}}}
   catch(e){alertMsg('اصلاح بیعانه: '+(e&&e.message||e));return}

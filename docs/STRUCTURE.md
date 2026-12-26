@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3187.2 KB)
+## index.html ← `src/app/` (591 files, 3189.4 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,9 +11,9 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.8 KB |
 | `app/scripts/archive/` | 37 | 245.8 KB |
-| `app/scripts/consultant/` | 25 | 160.1 KB |
+| `app/scripts/consultant/` | 25 | 161.9 KB |
 | `app/scripts/core/` | 40 | 215.8 KB |
-| `app/scripts/finance/` | 64 | 471.5 KB |
+| `app/scripts/finance/` | 64 | 471.8 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
@@ -276,7 +276,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 233 | `app/scripts/consultant/signature-full-page-pad.js` | 12.1 KB |
 | 234 | `app/scripts/consultant/fingerprint-capture.js` | 11.3 KB |
 | 235 | `app/scripts/consultant/signature-sheet-layout.js` | 1.9 KB |
-| 236 | `app/scripts/consultant/surgery-referral-consent.js` | 20.1 KB |
+| 236 | `app/scripts/consultant/surgery-referral-consent.js` | 21.4 KB |
 | 237 | `app/scripts/ui/voice-to-text.js` | 18.8 KB |
 | 238 | `app/scripts/ui/browser-back-navigation.js` | 3.0 KB |
 | 239 | `app/scripts/consultant/patient-short-card.js` | 2.0 KB |
@@ -448,12 +448,12 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 405 | `app/scripts/archive/paper-file-money.js` | 11.1 KB |
 | 406 | `app/scripts/archive/paper-file-save.js` | 6.5 KB |
 | 407 | `app/scripts/archive/paper-file-editor.js` | 16.5 KB |
-| 408 | `app/scripts/finance/patient-payment-form.js` | 4.0 KB |
+| 408 | `app/scripts/finance/patient-payment-form.js` | 4.4 KB |
 | 409 | `app/scripts/finance/payment-surplus-notice.js` | 2.8 KB |
 | 410 | `app/scripts/ui/jalali-date-picker-inputs.js` | 1.2 KB |
 | 411 | `app/scripts/archive/paper-file-pdf.js` | 4.6 KB |
 | 412 | `app/scripts/reception/patient-left-button.js` | 1.1 KB |
-| 413 | `app/scripts/consultant/plan-confirm-and-send.js` | 17.2 KB |
+| 413 | `app/scripts/consultant/plan-confirm-and-send.js` | 17.8 KB |
 | 414 | `app/scripts/prosthesis/prosthesis-lab-order-purposes.js` | 5.2 KB |
 | 415 | `app/scripts/finance/money-amount-checks.js` | 2.6 KB |
 | 416 | `app/scripts/finance/receive-payment-menu.js` | 2.3 KB |
