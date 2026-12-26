@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3189.4 KB)
+## index.html ← `src/app/` (591 files, 3189.6 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -22,7 +22,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 129.7 KB |
 | `app/scripts/surgery/` | 39 | 259.1 KB |
-| `app/scripts/ui/` | 28 | 158.2 KB |
+| `app/scripts/ui/` | 28 | 158.4 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
 | `app/styles/consultant/` | 4 | 13.0 KB |
@@ -311,7 +311,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 268 | `app/scripts/finance/finance-settings.js` | 12.6 KB |
 | 269 | `app/scripts/reception/reception-now-list.js` | 4.2 KB |
 | 270 | `app/scripts/reception/reception-section-search.js` | 5.4 KB |
-| 271 | `app/scripts/ui/main-view-events.js` | 14.2 KB |
+| 271 | `app/scripts/ui/main-view-events.js` | 14.4 KB |
 | 272 | `app/scripts/reception/reception-search-and-checkups.js` | 5.8 KB |
 | 273 | `app/scripts/manager/settings-sheet-fill.js` | 1.7 KB |
 | 274 | `app/scripts/ui/home-tile-navigation.js` | 6.5 KB |
