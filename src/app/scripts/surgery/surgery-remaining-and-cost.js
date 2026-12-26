@@ -81,8 +81,8 @@ function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);re
   if(teeth.length){takeBasesOff(S,teeth);out.ucn=ss.ucn!=null&&ss.ucn!==''?parseNumber(ss.ucn):planImplantCount(S)-coverFreeBases(ss,S);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
-/* the sessions as they are charged; a file on the earlier count: as recorded */
-const chargedSessions=sessions=>sessionsCountDiscountByPart(sessions)?withoutSameDayRepeats(sessions):sessions;
+/* the sessions as they are charged: the old course of a paper file (ss.arc) has its cost in that file, its implants are not charged again at the tariffs of a new plan; a file on the earlier count: as recorded */
+const chargedSessions=sessions=>sessionsCountDiscountByPart(sessions)?withoutSameDayRepeats((sessions||[]).filter(ss=>!(ss&&ss.arc))):sessions;
 function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCountDiscountByPart(sessions);sessions=chargedSessions(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;

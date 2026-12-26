@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (583 files, 3155.4 KB)
+## index.html ← `src/app/` (583 files, 3156.1 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 246.8 KB |
 | `app/scripts/consultant/` | 24 | 138.9 KB |
 | `app/scripts/core/` | 39 | 210.2 KB |
-| `app/scripts/finance/` | 63 | 467.5 KB |
+| `app/scripts/finance/` | 63 | 468.0 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
 | `app/scripts/lab/` | 61 | 413.8 KB |
 | `app/scripts/manager/` | 22 | 160.7 KB |
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 31 | 153.0 KB |
 | `app/scripts/prosthesis/` | 16 | 121.7 KB |
 | `app/scripts/reception/` | 27 | 128.0 KB |
-| `app/scripts/surgery/` | 38 | 255.6 KB |
+| `app/scripts/surgery/` | 38 | 255.7 KB |
 | `app/scripts/ui/` | 28 | 158.2 KB |
 | `app/styles/appointments/` | 3 | 17.7 KB |
 | `app/styles/archive/` | 12 | 23.7 KB |
@@ -241,7 +241,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 198 | `app/scripts/plan/total-count-picker.js` | 1.9 KB |
 | 199 | `app/scripts/plan/plan-form-input-events.js` | 5.8 KB |
 | 200 | `app/scripts/plan/treatment-section-texts.js` | 5.8 KB |
-| 201 | `app/scripts/surgery/surgery-remaining-and-cost.js` | 16.5 KB |
+| 201 | `app/scripts/surgery/surgery-remaining-and-cost.js` | 16.6 KB |
 | 202 | `app/scripts/surgery/surgery-day-draft.js` | 7.7 KB |
 | 203 | `app/scripts/surgery/surgery-day-sheet.js` | 9.4 KB |
 | 204 | `app/scripts/surgery/surgery-implant-window.js` | 14.9 KB |
@@ -573,7 +573,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 530 | `app/scripts/manager/implant-usage-report.js` | 2.0 KB |
 | 531 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 532 | `app/scripts/finance/surgery-difference-payment-form.js` | 10.8 KB |
-| 533 | `app/scripts/finance/payment-mode-change.js` | 6.1 KB |
+| 533 | `app/scripts/finance/payment-mode-change.js` | 6.5 KB |
 | 534 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 535 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.3 KB |
 | 536 | `app/scripts/core/patient-file-close.js` | 2.5 KB |

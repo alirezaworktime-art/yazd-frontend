@@ -11,6 +11,9 @@ const calcPlanPartTotals = r => { const T = calcPlanTotals(getPlanView(r, 1)), b
 /* after the surgery day the whole-plan cash discount is refused (server m50PayMode; then «نقد جراحی با تخفیف»). The same rule as the server:
    any surgery session, except — on a paper file with a new confirmed plan (data.fx4c) — the paper course's sessions (s.arc). null = not known yet. */
 function patientHasSurgery(id) { const j = fetchedPlansById[id]; if (!j || !j.data) return null; const fx = !!j.data.fx4c; return ((j.surg && j.surg.sessions) || []).some(s => s && !(fx && s.arc)) }
+/* the surgery record sg is of the old course of a paper file alone (the server's isPaperCourseSurgery): a new plan confirmed on the file (data.fx4c) has its own surgery, the sessions recorded on the
+   site since that confirm (arc.np) */
+function isPaperCourseSurgery(data, sg) { const d = data || {}, np = (d.arc && d.arc.np) || ''; return !!(sg && sg.arc) && !(d.fx4c && (sg.sessions || []).some(s => s && !s.arc && !(String(s.savedAt || s.at || '') < np))) }
 const CASH_DISCOUNT_AFTER_SURGERY_NOTE = 'بعد از روز جراحی تخفیف نقدی فقط روی پارت جراحی است.';
 function syncCashDiscountButton() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = paymentSheet && paymentSheet.m50r; if (!b || !r || r.pay.m50o || !patientHasSurgery(paymentSheet.id)) return; b.disabled = true; const n = $('m50PmN'); if (n) n.textContent = CASH_DISCOUNT_AFTER_SURGERY_NOTE }
 function mountPaymentModeChips(snap) { if (currentRole !== 'staff' || !paymentSheet || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
