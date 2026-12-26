@@ -3,7 +3,7 @@ let currentRole='',loginRole='staff',queueVersion='',queueItems=[],seenQueueIds=
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار',system:'سامانه'};
 /* the page for the current role: tabs, title, tiles, then the parts that depend on the account */
 function applyRole(){document.body.dataset.role=currentRole||'';try{$('attBtn').hidden=!currentRole||!HAS_SERVER}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(currentRole)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!HAS_SERVER));$('undBtn').hidden=true;$('whoami').textContent=currentRole?(currentUserName?currentUserName+' · ':'')+(ROLE_LBL[currentRole]||'')+(settings.clinic?' · '+settings.clinic:''):'';$('qTitle').textContent=currentRole==='consultant'?'کارتابل مشاور':currentRole==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار';
-  try{renderTiles()}catch(e){}markNoUserBodyClass();
+  try{renderTiles()}catch(e){}markNoUserBodyClass();setPatientSearchHints();
   try{updateRoleSwitchButton()}catch(e){}
   mountExtraDetailsButtons();
   try{if(BALANCE_BADGE_ROLES[currentRole])on_receptionMoneyRequests()}catch(e){}}

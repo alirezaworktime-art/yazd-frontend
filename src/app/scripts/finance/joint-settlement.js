@@ -2,8 +2,8 @@
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
 function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
-  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را با نام، شماره‌ی پرونده یا موبایل پیدا کنید.</p>
-    <div class="fields"><label class="f">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="نام، شماره‌ی پرونده یا موبایل" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
+  const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را پیدا و انتخاب کنید.</p>
+    <div class="fields"><label class="f">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
     <div class="btns"><button class="btn" type="button" id="rjSave" hidden>ثبت دریافت‌ها در هر دو پرونده</button><button class="btn ghost" type="button" id="rjClose">بستن</button></div>`);
   s.hidden = false; try { ensurePos() } catch (e) { } setTimeout(() => { try { $('rjQ').focus() } catch (e) { } }, 60) }
