@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3186.6 KB)
+## index.html ← `src/app/` (591 files, 3186.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.8 KB |
 | `app/scripts/consultant/` | 25 | 160.1 KB |
 | `app/scripts/core/` | 40 | 215.8 KB |
-| `app/scripts/finance/` | 64 | 470.9 KB |
+| `app/scripts/finance/` | 64 | 471.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
@@ -596,7 +596,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 553 | `app/scripts/prosthesis/prosthesis-today-work-save.js` | 12.6 KB |
 | 554 | `app/scripts/reception/duplicate-patient-question.js` | 2.9 KB |
 | 555 | `app/scripts/reception/plan-view-from-card.js` | 3.2 KB |
-| 556 | `app/scripts/finance/settlement-sheet-sections.js` | 20.3 KB |
+| 556 | `app/scripts/finance/settlement-sheet-sections.js` | 20.5 KB |
 | 557 | `app/scripts/finance/patient-balance-badges.js` | 5.6 KB |
 | 558 | `app/scripts/finance/settlement-reimplant-tariff.js` | 4.6 KB |
 | 559 | `app/scripts/finance/joint-settlement.js` | 15.9 KB |
