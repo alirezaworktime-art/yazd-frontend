@@ -5190,15 +5190,24 @@ function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))ret
 const sessionsCountDiscountByPart=L=>(L||[]).every(ss=>!ss||ss.arc||Number(ss.gdp)===1);
 /* the mark of the session on the sheet (surgSave): a new session of a file on that count; a correction keeps the mark of the session it replaces */
 function sessionDiscountMark(){const e=getCorrectedSession();return (e?Number(e.old.gdp)===1:sessionsCountDiscountByPart(surgeryDay.prev))?{gdp:1}:{}}
-/* one tooth, one row (owner, 2026-12-14): the same work on the same tooth (or sinus side, quadrant, area) in two sessions of one day is one work. The patient's cost
+/* one tooth, one row (owner, 2026-12-14): the same work on the same tooth (or sinus side, quadrant, jaw, area) in two sessions of one day is one work. The patient's cost
    counts it once, in the first of them, as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
-   fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts and GBR totals without teeth */
-const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi'];
+   fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts, GBR totals without teeth and an anesthesia / sedation */
+const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi','ram','sub','tmp','vip'];
+/* the impacted teeth, one key per unit charged (the server: impactedUnitKeys): a canine quadrant with its teeth marked (cn:UR3) stands for those teeth, so another canine of the
+   quadrant in a later session is not a repeat; a quadrant that some session of the day has without a tooth (byQuadrant) is compared as a quadrant */
+const markedCanines=(I,k)=>k.startsWith('c:')?I.filter(z=>z.startsWith('cn:'+k.slice(2))):[];
+const impactedUnitKeys=(I,byQuadrant)=>I.filter(k=>k.startsWith('cn:')?!byQuadrant.has('c:'+k.slice(3,5)):byQuadrant.has(k)||!markedCanines(I,k).length);
+/* the teeth, sides, quadrants and jaws of a section x that tell a work by its place; a tooth in a jaw with a typed count does not: the count is what is charged */
+function listWorkPlaces(id,x,f,byQuadrant){const K=toSelectionKeys(x[f]);if(id==='surg'&&f==='isel')return impactedUnitKeys(K,byQuadrant);
+  return ['ram','sub','tmp'].includes(id)?K.filter(k=>!(isTooth(k)&&parseNumber((x.jc||{})[k[0]]))):K}
 /* the repeats of each session: teeth = its implants, heals = those of them whose base was ticked with a healing (ses.hlk) in the earlier session too, works = [section, sel / isel, tooth or area] */
-function listSameDayRepeats(sessions){const had=new Set();return (sessions||[]).map(ss=>{const r={teeth:[],heals:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
+function listSameDayRepeats(sessions){const had=new Set(),Q={},quadrantsOf=day=>Q[day]=Q[day]||new Set();
+  (sessions||[]).forEach(ss=>{if(!ss||ss.arc||!ss.at)return;const I=toSelectionKeys(((ss.s||{}).surg||{}).isel);I.forEach(k=>{if(k.startsWith('c:')&&!markedCanines(I,k).length)quadrantsOf(tehranDay(ss.at)).add(k)})});
+  return (sessions||[]).map(ss=>{const r={teeth:[],heals:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
   const day=tehranDay(ss.at),again=(id,k)=>{const q=day+'|'+id+'|'+k,a=had.has(q);had.add(q);return a};
   Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(!m||m.rs==='redo'||m.rs==='fail')return;if(again('imp',k))r.teeth.push(k);if(Array.isArray(ss.hlk)&&ss.hlk.includes(k)&&again('hlk',k))r.heals.push(k)});
-  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>toSelectionKeys(x[f]).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
+  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>listWorkPlaces(id,x,f,quadrantsOf(day)).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
 /* the repeats of ses, recorded after the sessions prev, and its repeated implant teeth; none for a file on the earlier count */
 const repeatsAfterSessions=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop():{teeth:[],heals:[],works:[]}};
 const repeatedImplantTeeth=(prev,ses)=>repeatsAfterSessions(prev,ses).teeth;
@@ -5210,7 +5219,7 @@ function takeBasesOff(S,teeth){teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]
    off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); an uncovery or healing number typed by a person is
    charged as typed. The server: sessionUncoveryUnits, sessionsWithChargedHealings */
 function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works}=R[i];if(!teeth.length&&!works.length)return ss;
-  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};works.forEach(([id,f,k])=>{S[id][f][k]=false});
+  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};works.forEach(([id,f,k])=>{const x=S[id][f];x[k]=false;if(/^cn:/.test(k)&&!Object.keys(x).some(z=>x[z]&&z.startsWith(k.slice(0,5))))x['c:'+k.slice(3,5)]=false/* no tooth of that quadrant is left */});
   if(teeth.length){takeBasesOff(S,teeth);out.ucn=ss.ucn!=null&&ss.ucn!==''?parseNumber(ss.ucn):planImplantCount(S)-coverFreeBases(ss,S);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
@@ -5527,7 +5536,8 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
 /* what the session repeats from an earlier session of the same day, told in the review: it is charged once */
-function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const {teeth,works}=listSameDayRepeats(all).pop(),L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t));
+function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const {teeth,works:W}=listSameDayRepeats(all).pop(),tmp=(all[all.length-1].s||{}).tmp||{},kindOnly=!toSelectionKeys(tmp.sel).some(k=>!/^0:/.test(k))&&!parseNumber((tmp.jc||{}).U)&&!parseNumber((tmp.jc||{}).L),
+  works=W.filter(([id,,k])=>id!=='tmp'||kindOnly||!/^0:/.test(k))/* the kind of a temporary crown is not a work beside its teeth or jaws */,L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t));
   return L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:''}
 
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
