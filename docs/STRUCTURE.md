@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (590 files, 3160.0 KB)
+## index.html ← `src/app/` (590 files, 3160.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,10 +13,10 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.3 KB |
 | `app/scripts/consultant/` | 24 | 138.1 KB |
 | `app/scripts/core/` | 40 | 215.2 KB |
-| `app/scripts/finance/` | 64 | 468.6 KB |
+| `app/scripts/finance/` | 64 | 469.0 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
-| `app/scripts/manager/` | 22 | 160.2 KB |
+| `app/scripts/manager/` | 22 | 160.1 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
 | `app/scripts/plan/` | 32 | 155.0 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
@@ -292,10 +292,10 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 249 | `app/scripts/finance/daily-cash-and-expenses.js` | 15.4 KB |
 | 250 | `app/scripts/core/xlsx-file-builder.js` | 6.5 KB |
 | 251 | `app/scripts/finance/finance-panel.js` | 3.3 KB |
-| 252 | `app/scripts/finance/report-table-export.js` | 8.1 KB |
+| 252 | `app/scripts/finance/report-table-export.js` | 8.4 KB |
 | 253 | `app/scripts/finance/finance-state-helpers.js` | 7.5 KB |
-| 254 | `app/scripts/finance/invoice-list-and-print.js` | 11.1 KB |
-| 255 | `app/scripts/finance/invoice-form.js` | 19.0 KB |
+| 254 | `app/scripts/finance/invoice-list-and-print.js` | 11.2 KB |
+| 255 | `app/scripts/finance/invoice-form.js` | 19.1 KB |
 | 256 | `app/scripts/finance/invoice-line-works.js` | 13.2 KB |
 | 257 | `app/scripts/finance/receipts-section.js` | 3.2 KB |
 | 258 | `app/scripts/finance/payments-and-money-forms.js` | 7.3 KB |
@@ -388,7 +388,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 345 | `app/scripts/lab/lab-stage-tabs.js` | 5.5 KB |
 | 346 | `app/scripts/lab/new-lab-order-form.js` | 12.7 KB |
 | 347 | `app/scripts/finance/clinic-excel-reports.js` | 2.9 KB |
-| 348 | `app/scripts/finance/excel-ledger-sheets.js` | 7.1 KB |
+| 348 | `app/scripts/finance/excel-ledger-sheets.js` | 7.0 KB |
 | 349 | `app/scripts/finance/today-work-entry.js` | 3.9 KB |
 | 350 | `app/scripts/finance/excel-invoice-form.js` | 15.6 KB |
 | 351 | `app/scripts/finance/excel-tariff-tables.js` | 4.1 KB |
@@ -544,7 +544,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 501 | `app/scripts/core/searchable-dropdown.js` | 9.9 KB |
 | 502 | `app/scripts/manager/deleted-patient-files.js` | 11.0 KB |
 | 503 | `app/scripts/archive/paper-file-implant-groups.js` | 4.7 KB |
-| 504 | `app/scripts/manager/doctors-daily-report.js` | 18.7 KB |
+| 504 | `app/scripts/manager/doctors-daily-report.js` | 18.6 KB |
 | 505 | `app/scripts/surgery/drug-tracking-code.js` | 2.9 KB |
 | 506 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
 | 507 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
