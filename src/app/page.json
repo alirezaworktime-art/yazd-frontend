@@ -320,6 +320,9 @@
    "file": "app/styles/surgery/session-counts.css"
   },
   {
+   "file": "app/styles/surgery/former-surgery-work.css"
+  },
+  {
    "file": "app/styles/surgery/closed-healings.css"
   },
   {
@@ -504,6 +507,12 @@
   },
   {
    "file": "app/scripts/plan/tooth-chart-html.js"
+  },
+  {
+   "file": "app/scripts/surgery/former-surgery-work.js"
+  },
+  {
+   "file": "app/scripts/plan/former-file-on-plan.js"
   },
   {
    "file": "app/scripts/surgery/surgery-day-teeth-to-pick.js"

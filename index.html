@@ -2262,6 +2262,23 @@ body.m41dock{padding-bottom:84px}
 #cl15Heal .cl15k{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-height:36px;line-height:1.5}
 #cl15Heal .cl15k input{flex:none;width:18px;height:18px;min-height:0;margin:0}
 #cl15Heal .cl15c{white-space:nowrap}
+/* the work done before: its cards (surgery form, plan form), its mark on the charts and in the plan of the surgery form */
+.fworks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.fwork,.fleft{border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:12px;padding:10px 12px;background:var(--sunk);min-width:0;overflow-wrap:anywhere}
+.fleft{border-inline-start-color:var(--warn)}
+.fwork h3,.fleft h4{margin:0 0 6px;font-size:.92rem;font-weight:800}.fwork h3{color:var(--ok)}.fleft h4{color:var(--warn)}
+.fwork ul,.fleft ul{margin:0;padding-inline-start:18px;font-size:.86rem;line-height:1.8}.fwork p,.fleft p{margin:4px 0 0}
+.fworkh{margin:4px 0 0;font-size:.95rem}
+#viewSurg.arcm #sgFormer{display:none}
+.wasdot{color:var(--ok)}
+.wasnote{display:flex;flex-direction:column;gap:2px;margin:0;padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ink);font-size:.84rem;line-height:1.7;overflow-wrap:anywhere}.wasnote b{color:var(--ok)}
+/* a tooth or area done before: green with a tick; marked again today it keeps the colour of today's work and the tick */
+#surgSecs .was{position:relative}
+#viewSurg .was.was[aria-pressed="false"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:800;box-shadow:none}
+#viewSurg .t.was[aria-pressed="false"]:disabled{opacity:.55}
+#surgSecs .was::before{content:'✓';position:absolute;top:0;inset-inline-end:1px;font-size:9px;line-height:1;font-weight:800;color:currentColor;pointer-events:none}
+#sgPlan .mc i.on.was{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.pv-was{color:var(--ok);font-weight:700}
 /* the healings closed on the uncovery day: the tooth chart of the visit's sheet and of the patient file */
 #clhPick .chart{margin:8px 0}
 #clhPick .t.base:not(:disabled){border:2px solid var(--accent)}
@@ -3037,6 +3054,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
       <div class="arcrow"><label class="f">تاریخ این جلسه *<input id="arc_day" placeholder="۱۴۰۲/۰۳/۱۵" autocomplete="off"></label><label class="f" id="arcUncW">انکاوری (تعداد)<input id="arc_unc" inputmode="numeric" autocomplete="off" placeholder="۰"></label><button type="button" class="chip" data-arcby>جراح معلوم نیست: «پزشک کلینیک»</button><button type="button" class="btn sm ghost" id="arcSesDel" hidden>حذف جلسه</button></div>
       <div id="arcTeam"></div><div class="msg" id="sgArcMsg"></div><p class="note" id="sgArcMore" hidden></p></section>
     <section class="card"><h2>طرح درمان تأییدشده</h2><div class="pview" id="sgPlan"></div><div id="sgPrev"></div></section>
+    <section class="card" id="sgFormer" hidden></section>
     <div class="sgpick" id="sgPick"></div>
     <div id="surgSecs" class="wrap" style="padding:0"></div>
     <div class="sgpick sgpick2" id="sgPick2"></div>
@@ -3087,7 +3105,9 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
       <div class="banner info" id="staffNote" hidden></div>
       <div class="med" id="fMed" data-medbox="f"></div>
     </section>
+    <section class="card" id="formerPlan" hidden></section>
     <div id="sections" class="wrap" style="padding:0"></div>
+    <p class="banner formerwarn" hidden></p>
     <section class="card" id="totalsCard">
       <h2 id="totTitle">جمع کل درمان</h2>
       <p class="note">هزینه‌ی هر پنج برند در PDF می‌آید. برند انتخابی بیمار را بزنید تا در PDF پررنگ شود و شرایط پرداخت بر اساس آن نوشته شود.</p>
@@ -3713,7 +3733,8 @@ function lockNote(x){if(surgeryDay||!['crw','sub','aox'].includes(x.id))return '
 const pickHTML=(attrs,max,v,lbl)=>`<span class="pick${parseNumber(v)?' on':''}" role="button" tabindex="0" data-pick="${esc(lbl||'')}"><span class="pv">${parseNumber(v)?formatNumber(parseNumber(v)):'—'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select ${attrs} tabindex="-1">${buildNumberOptionsHtml(max,v)}</select></span>`;
 const buildNumberOptionsHtml=(max,v,from=1)=>`<option value="">—</option>`+Array.from({length:max-from+1},(_,i)=>i+from).map(n=>`<option value="${n}" ${String(v)===String(n)?'selected':''}>${formatNumber(n)}</option>`).join('');
 const hasJawChip=(s,j)=>Object.keys(s.sel).some(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1'));
-function toothBtn(sid,key,label){const bl=getJawBlockingTreatment(sid,key[0]),nc=surgeryDay&&(sid==='aox'||sid==='ovd')&&!hasJawChip(getActiveSections()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=isJawCountLocked(PLAN_SECTION_BY_ID[sid]||{},key[0]);const pl=surgeryDay&&surgeryDay.plan[sid]&&surgeryDay.plan[sid].sel[key],hi=surgeryDay&&sid==='imp'&&surgeryDay.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!getActiveSections()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
+const toothBtn=(sid,key,label)=>markFormerUnit(toothButtonHtml(sid,key,label),sid,key);
+function toothButtonHtml(sid,key,label){const bl=getJawBlockingTreatment(sid,key[0]),nc=surgeryDay&&(sid==='aox'||sid==='ovd')&&!hasJawChip(getActiveSections()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=isJawCountLocked(PLAN_SECTION_BY_ID[sid]||{},key[0]);const pl=surgeryDay&&surgeryDay.plan[sid]&&surgeryDay.plan[sid].sel[key],hi=surgeryDay&&sid==='imp'&&surgeryDay.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!getActiveSections()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
   /* a tooth is either an implant or a pontic */
   try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = getActiveSections(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h}
 function buildJawCountHtml(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(surgeryDay&&!(surgeryDay.arc&&x.id==='gbr'))return '';const s=getActiveSections()[x.id];
@@ -3736,19 +3757,120 @@ function buildTotalCountHtml(x){const s=getActiveSections()[x.id];if(surgeryDay&
   return ''}
 function chipsHTML(x){const t=temporaryProsthesisChipsHTML(x);return t===null?chipGroupsHTML(x):t}
 function chipGroupsHTML(x){return x.groups.map((g,gi)=>{const bl=EXCLUSIVE_JAW_SECTIONS.includes(x.id)&&g.single?getJawBlockingTreatment(x.id,gi===0?'U':'L'):'';
-  return `<div class="grp">${g.l?`<span>${g.l}${bl?` <small style="color:var(--warn)">(در این فک «${esc(bl)}» انتخاب شده)</small>`:''}</span>`:''}<div class="chips">${g.o.map(o=>{const k=gi+':'+o;return `<button type="button" class="chip" data-sid="${x.id}" data-k="${esc(k)}" data-g="${gi}" ${g.single?'data-single="1"':''} aria-pressed="${!bl&&!!getActiveSections()[x.id].sel[k]}"${bl?' disabled':''}>${o}</button>`}).join('')}</div></div>`}).join('')}
+  return `<div class="grp">${g.l?`<span>${g.l}${bl?` <small style="color:var(--warn)">(در این فک «${esc(bl)}» انتخاب شده)</small>`:''}</span>`:''}<div class="chips">${g.o.map(o=>{const k=gi+':'+o;return markFormerUnit(`<button type="button" class="chip" data-sid="${x.id}" data-k="${esc(k)}" data-g="${gi}" ${g.single?'data-single="1"':''} aria-pressed="${!bl&&!!getActiveSections()[x.id].sel[k]}"${bl?' disabled':''}>${o}</button>`,x.id,k)}).join('')}</div></div>`}).join('')}
 const ITEM_QUADRANTS=[['UR','بالا · راست بیمار'],['UL','بالا · چپ بیمار'],['LR','پایین · راست بیمار'],['LL','پایین · چپ بیمار']];
 const NUMBERED_QUADRANTS=[['q1','بالا · راست بیمار'],['q2','بالا · چپ بیمار'],['q4','پایین · راست بیمار'],['q3','پایین · چپ بیمار']];
-function quadHTML(x){const s=getActiveSections()[x.id];return `<div class="quad">${NUMBERED_QUADRANTS.map(([k,t])=>`<button type="button" class="qd" data-sid="${x.id}" data-k="${k}" title="${t}" aria-pressed="${!!s.sel[k]}">Q</button>`).join('')}</div><div class="sides quad-sides"><span>راست بیمار</span><span>چپ بیمار</span></div>`}
+function quadHTML(x){const s=getActiveSections()[x.id];return `<div class="quad">${NUMBERED_QUADRANTS.map(([k,t])=>markFormerUnit(`<button type="button" class="qd" data-sid="${x.id}" data-k="${k}" title="${t}" aria-pressed="${!!s.sel[k]}">Q</button>`,x.id,k)).join('')}</div><div class="sides quad-sides"><span>راست بیمار</span><span>چپ بیمار</span></div>`}
 function itemsHTML(x){const s=getActiveSections()[x.id];
   return `<div class="items${x.two?' two':''}${x.three?' three':''}">${x.items.map(it=>`<div class="item-box"><b>${it.l}</b>
-    ${it.type==='quad'?`<div class="quad">${ITEM_QUADRANTS.map(([q,t])=>`<button type="button" class="qd" data-isid="${x.id}" data-ik="${it.k}:${q}" title="${t}" aria-pressed="${!!s.isel[it.k+':'+q]}">${q}</button>`).join('')}</div><div class="sides quad-sides"><span>راست بیمار</span><span>چپ بیمار</span></div>`+
+    ${it.type==='quad'?`<div class="quad">${ITEM_QUADRANTS.map(([q,t])=>markFormerUnit(`<button type="button" class="qd" data-isid="${x.id}" data-ik="${it.k}:${q}" title="${t}" aria-pressed="${!!s.isel[it.k+':'+q]}">${q}</button>`,x.id,it.k+':'+q)).join('')}</div><div class="sides quad-sides"><span>راست بیمار</span><span>چپ بیمار</span></div>`+
       (it.qn?`<div class="qcnt">${['UR','UL','LR','LL'].filter(q=>s.isel[it.k+':'+q]).map(q=>`<div class="f"><span>تعداد ${q}</span>${pickHTML(`data-icnt="${x.id}" data-ik="${it.k}:${q}"`,it.qn,s.icnt[it.k+':'+q]||'1',it.l+'، تعداد ناحیه‌ی '+QUADRANT_NAMES[q])}</div>`).join('')}</div>`:'')+
-      (it.tn&&['UR','UL','LR','LL'].some(q=>s.isel[it.k+':'+q])?`<div class="qtn"><small>شماره‌ی دندان را بزنید</small>${['UR','UL','LR','LL'].filter(q=>s.isel[it.k+':'+q]).map(q=>{const nn=Array.from({length:it.tn},(_,i)=>i+1);if(q[1]==='R')nn.reverse();return `<div class="qtr" data-q="${q}"><b>${q}</b>${nn.map(i=>`<button type="button" class="tq" data-isid="${x.id}" data-ik="${it.k}n:${q}${i}" aria-pressed="${!!s.isel[it.k+'n:'+q+i]}">${i}</button>`).join('')}</div>`}).join('')}</div>`:'')
-      :it.type==='chips'?`<div class="chips">${it.o.map(o=>`<button type="button" class="chip" data-isid="${x.id}" data-ik="${esc(it.k+':'+o)}" aria-pressed="${!!s.isel[it.k+':'+o]}"${x.excl&&s.isel[x.excl[it.k+':'+o]]?' disabled':''}>${o}</button>`).join('')}</div>`
+      (it.tn&&['UR','UL','LR','LL'].some(q=>s.isel[it.k+':'+q])?`<div class="qtn"><small>شماره‌ی دندان را بزنید</small>${['UR','UL','LR','LL'].filter(q=>s.isel[it.k+':'+q]).map(q=>{const nn=Array.from({length:it.tn},(_,i)=>i+1);if(q[1]==='R')nn.reverse();return `<div class="qtr" data-q="${q}"><b>${q}</b>${nn.map(i=>markFormerUnit(`<button type="button" class="tq" data-isid="${x.id}" data-ik="${it.k}n:${q}${i}" aria-pressed="${!!s.isel[it.k+'n:'+q+i]}">${i}</button>`,x.id,it.k+'n:'+q+i)).join('')}</div>`}).join('')}</div>`:'')
+      :it.type==='chips'?`<div class="chips">${it.o.map(o=>markFormerUnit(`<button type="button" class="chip" data-isid="${x.id}" data-ik="${esc(it.k+':'+o)}" aria-pressed="${!!s.isel[it.k+':'+o]}"${x.excl&&s.isel[x.excl[it.k+':'+o]]?' disabled':''}>${o}</button>`,x.id,it.k+':'+o)).join('')}</div>`
       :`<div class="f"><span>تعداد</span>${pickHTML(`data-icnt="${x.id}" data-ik="${it.k}"`,it.max,s.icnt[it.k],x.t+'، '+it.l)}</div>`}
     ${surgeryDay?'':isPricedPerQuadrant(x,it)&&TOOTH_QUADRANTS.some(q=>s.isel[it.k+':'+q])?`<div class="qprice">${TOOTH_QUADRANTS.filter(q=>s.isel[it.k+':'+q]).map(q=>{const v=s.ip[it.k+'@'+q];return `<label class="f pz">قیمت هر دندان ${q}<small class="dr-only"> (میلیون تومان)</small><input class="price" inputmode="decimal" data-ip="${x.id}" data-ik="${it.k}@${q}" value="${esc(v!==undefined&&v!==''?v:s.ip[it.k])}"></label>`}).join('')}</div>`:`<label class="f pz">قیمت ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}${x.id==='surg'?'<small class="dr-only"> (میلیون تومان)</small>':''}<input class="price" inputmode="decimal" data-ip="${x.id}" data-ik="${it.k}" value="${esc(s.ip[it.k])}"></label>`}
     <div class="calc" id="icalc_${x.id}_${it.k}"></div></div>`).join('')}</div>`}
+/* ---------- surgery form: the work already done, marked and for reading only (owner, 2026-12-26) ----------
+   The plan stays at the top. Under it one card per former session of this file, and of the former files it is linked to (h.prev); on the tooth charts the teeth
+   and areas done before carry a tick. It lives in surgeryDay.former only: never in surgeryDay.prev, s, imp or need, so it is not counted in the session number,
+   the cost, the invoice, the shares, the stock or the duplicate checks, and it ends with the sheet of its patient. */
+const FORMER_FILES_LIMIT = 5;
+/* the linked former files, the newest first; a file with another national id ends the chain (end = 'other'): the work of another patient is never shown;
+   a deleted file ends it too (end = 'gone' when nothing could be read) */
+const isFileMissingError = e => /پیدا نشد/.test(String((e && e.message) || ''));
+/* two files with different national ids are of two patients; an empty one says nothing */
+const isOtherNationalId = (a, b) => { const digits = v => toEnglishDigits(String(v || '')).replace(/\D/g, ''); return !!digits(a) && !!digits(b) && digits(a) !== digits(b) };
+const fileNationalId = j => ((j.data || {}).h || {}).nid || j.nid;
+async function readFormerFiles(id, nid) { const list = [], seen = new Set();
+  while (id && !seen.has(id) && list.length < FORMER_FILES_LIMIT) { seen.add(id); let j; try { j = await api('get', { id }, { prio: 'bg', timeout: 12000 }) } catch (e) { if (!isFileMissingError(e)) throw e; return { list, end: list.length ? '' : 'gone' } }
+    if (isOtherNationalId(nid, fileNationalId(j))) return { list, end: 'other' }; list.push(Object.assign({}, j, { id })); id = ((j.data || {}).h || {}).prev || '' }
+  return { list, end: '' } }
+const formerFileTitle = f => { const h = (f.data || {}).h || {}, day = f.jalali || h.date || ''; return 'پرونده‌ی قبلی' + (h.file ? ' ' + toPersianDigits(h.file) : '') + (day ? ' · ' + toPersianDigits(day) : '') };
+/* what each session did, per section: units = the marked teeth and areas (a base that failed and was not replaced is not done), text = the same words as the file */
+function collectSessionWorks(sessions, from) { return (sessions || []).map((ss, i) => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}, day = formatJalaliDate(ss.at), title = (from ? from + ' · ' : '') + 'جلسه‌ی ' + formatNumber(ss.n || i + 1) + (day ? ' · ' + toPersianDigits(day) : ''), secs = {};
+    PLAN_SECTIONS.filter(x => isSectionUsed({ s: S, brand: 'ko', pay: {} }, x)).forEach(x => { const s = S[x.id], bad = onKeys(s.sel).filter(k => isFailedBase(im[k]));
+      secs[x.id] = { units: onKeys(s.sel).concat(onKeys(s.isel)).filter(k => !bad.includes(k) && (x.kind !== 'teeth' || isTooth(k))), text: (describePlanSection(S, x) || '') + (bad.length ? ' — ناموفق، کاشته نشد: ' + toothTxt(bad) : '') } });
+    return { ss, title, secs } }) }
+/* the plan after its sessions, for reading: a base that failed and was not replaced is still to be done */
+function planLeftAfterSessions(planS, sessions) { const L = getRemainingPlanSections(planS, sessions), placed = new Set(), failed = new Set(); L.imp.sp = [];
+  (sessions || []).forEach(ss => Object.entries(ss.imp || {}).forEach(([k, m]) => (isFailedBase(m) ? failed : placed).add(k)));
+  failed.forEach(k => { if (!placed.has(k) && planS.imp && planS.imp.sel[k]) L.imp.sel[k] = true }); return L }
+/* one session: its works, other services and counts, then its note and team; no amounts */
+function sessionWorkCardHtml(w) { const L = listSurgerySessionTimelineLines(w.ss), foot = []; while (L.length && /^(توضیحات|جراح|دستیار): /.test(L[L.length - 1])) foot.unshift(L.pop());
+  const A = L.concat(listOtherServiceLines(w.ss), listSessionCountWorks(recordedSessionCounts(w.ss)).map(c => c.join(' — ')));
+  const line = t => esc(t.replace(/\u2066[^\u2069]*\u2069/g, m => m.replace(/ /g, '\u00a0'))); /* a brand or a size (Ø × L) stays on one line */
+  return `<article class="fwork"><h3>✓ ${esc(w.title)}</h3>${A.length ? `<ul>${A.map(t => `<li>${line(t)}</li>`).join('')}</ul>` : '<p class="note">کار جراحی ثبت نشده.</p>'}${foot.map(t => `<p class="note">${esc(t)}</p>`).join('')}</article>` }
+const sessionWorksHtml = (sessions, none) => sessions && sessions.length ? `<div class="fworks">${collectSessionWorks(sessions).reverse().map(sessionWorkCardHtml).join('')}</div>` : none ? `<p class="note">${none}</p>` : '';
+/* the state of reading the linked files: being read, not read (try again), another patient */
+const formerFilesStateHtml = st => st === 'load' ? '<p class="note" role="status">در حال خواندن پرونده‌ی قبلی…</p>' : st === 'err' ? '<p class="msg err">پرونده‌ی قبلی خوانده نشد. <button type="button" class="btn sm ghost" data-formerretry>تلاش دوباره</button></p>'
+  : st === 'other' ? '<p class="msg err">کد ملی پرونده‌ی قبلی با این پرونده یکی نیست؛ کارهای آن نشان داده نمی‌شود.</p>' : st === 'gone' ? '<p class="note">پرونده‌ی قبلی حذف شده است.</p>' : '';
+
+/* ----- the surgery form ----- */
+function startFormerSurgeryWork() { const S = surgeryDay; S.former = { files: [], state: '', works: collectSessionWorks(S.prev) }; readFormerFilesOfSurgery(S) }
+function readFormerFilesOfSurgery(S) { const h = S.rec.h || {}; if (!h.prev || !HAS_SERVER) return; S.former.state = 'load';
+  readFormerFiles(h.prev, h.nid).then(r => { S.former = { files: r.list, state: r.end, works: r.list.flatMap(f => collectSessionWorks((f.surg || {}).sessions, 'پرونده‌ی قبلی')).concat(collectSessionWorks(S.prev)) } }, () => { S.former.state = 'err' })
+    .then(() => { if (surgeryDay === S) { renderFormerSurgeryWork(); markFormerWorkOnOpenSections() } }) }
+/* also run for a sheet without former work (first session, paper file): the card of the patient before goes away */
+function renderFormerSurgeryWork() { const c = $('sgFormer'); if (!c) return; const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, own = F ? surgeryDay.prev || [] : [];
+  const h = !F || !(own.length || F.files.length || F.state) ? '' : `<h2>کارهای جراحی انجام‌شده</h2><p class="note">فقط برای دیدن؛ دوباره حساب نمی‌شود. روی نمودارها با <b class="wasdot">✓</b> سبز علامت خورده‌اند.</p>${sessionWorksHtml(own)}${F.files.map(f => `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}`).join('')}${formerFilesStateHtml(F.state)}`;
+  c.hidden = !h; if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } }
+/* when the tooth or area k of section id was done before («» = not done) */
+function formerUnitTitle(id, k) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former; if (!F) return ''; const w = F.works.filter(x => x.secs[id] && x.secs[id].units.includes(k)); return w.length ? 'انجام‌شده: ' + w.map(x => x.title).join('، ') : '' }
+/* a button of a chart, with the mark */
+function markFormerUnit(h, id, k) { const t = formerUnitTitle(id, k); if (!t) return h; h = h.replace(' class="', ' class="was '); return / title="/.test(h) ? h.replace(' title="', ` title="${esc(t)} · `) : h.replace('<button ', `<button title="${esc(t)}" `) }
+/* under the title of a section: what was done in it before (GBR and total counts have no tooth to mark) */
+function formerSectionNote(id) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, w = F ? F.works.filter(x => x.secs[id]) : []; return w.length ? `<p class="wasnote">${w.map(x => `<span><b>✓ ${esc(x.title)}:</b> ${esc(x.secs[id].text || 'انجام شد')}</span>`).join('')}</p>` : '' }
+/* the linked file arrived while sections are open: marks only, nothing the user is typing is drawn again */
+function markFormerWorkOnOpenSections() { document.querySelectorAll('#surgSecs [data-sid][data-k],#surgSecs [data-isid][data-ik]').forEach(b => { if (b.classList.contains('was')) return; const t = formerUnitTitle(b.dataset.sid || b.dataset.isid, b.dataset.k || b.dataset.ik); if (t) { b.classList.add('was'); b.title = t + (b.title ? ' · ' + b.title : '') } });
+  document.querySelectorAll('#surgSecs [data-sec]').forEach(c => { const n = formerSectionNote(c.dataset.sec), o = c.querySelector('.wasnote'); if (o) o.remove(); if (n) c.querySelector('h2').insertAdjacentHTML('afterend', n) }) }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-formerretry]'); if (!t) return; e.preventDefault(); if (t.closest('#sgFormer')) { if (surgeryDay) { readFormerFilesOfSurgery(surgeryDay); renderFormerSurgeryWork() } } else { readFormerFilesOfPlan(); renderFormerFileOnPlan() } });
+/* ---------- plan form of a file linked to a former one (h.prev) whose surgery may not be finished (owner, 2026-12-26) ----------
+   What the former file has done, what of its plan remains, and a warning when that remaining work (or a work already done) is written in this plan again. The
+   former file keeps its own cost and balance until reception closes its surgery, so the same work written here is charged twice. Reading only: no amount changes. */
+let formerFileOfPlan = { key: '', files: [], state: '' };
+/* openForm clears the key, so the former files are read again on every opening of a plan (reception may have closed the surgery meanwhile), not on every redraw */
+function showFormerFileOnPlan() { const h = (planForm && planForm.h) || {}, key = planForm && h.prev ? planForm.id + '|' + h.prev : '';
+  if (formerFileOfPlan.key !== key) { formerFileOfPlan = { key, files: [], state: '' }; if (key) readFormerFilesOfPlan() }
+  renderFormerFileOnPlan() }
+function readFormerFilesOfPlan() { const F = formerFileOfPlan, h = (planForm && planForm.h) || {}; if (!F.key || !HAS_SERVER) return; F.state = 'load';
+  readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.end }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
+/* the prosthesis of a former file is owed there until it is delivered or stopped; «فقط پایه ایمپلنت» has none */
+const isFormerProsthesisOwed = f => { const pr = f.pros || {}; return !(pr.stage === 'done' || (pr.pause && pr.pause.stop) || ((f.data || {}).h || {}).iOnly) };
+/* the sections of a former plan still owed there: surgery until it is closed, and the prosthesis. A closed surgery is charged by its sessions, so of the crowns only those of the
+   bases placed in them are left */
+function formerPlanLeft(f) { const sg = f.surg || {}, owed = isFormerProsthesisOwed(f), L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
+  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || sg.finished || (x.pros && !owed)) L[x.id] = B[x.id] });
+  if (owed) addCrownsOfBases(L, f); return L }
+/* every base is charged with its crown (sectionTariffTotals), ticked in «فقط روکش» or not: the crowns of the bases placed and of those still left are owed too */
+function addCrownsOfBases(L, f) { const counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc).concat(L.imp.jc, L.crw.jc);
+  onKeys(formerDoneSections(f).imp.sel).concat(onKeys(L.imp.sel)).filter(isTooth).forEach(k => { L.crw.sel[k] = true });
+  L.crw.jc = Object.fromEntries(['U', 'L'].map(j => { const n = counts.reduce((a, c) => a + parseNumber(c[j]), 0); return [j, n ? String(n) : ''] })) }
+/* «مانده از طرح قبلی» as lines; the prosthesis of a jaw whose All on X or overdenture bases are placed has no section of its own, so it gets a line */
+function listFormerPlanLeft(f) { const D = formerDoneSections(f), jaws = x => [...new Set(onKeys(D[x.id].sel).filter(k => !isTooth(k)).map(k => x.groups[k.split(':')[0]].l.split('،')[0]))];
+  return listPlanSectionLines(formerPlanLeft(f)).concat(isFormerProsthesisOwed(f) ? PLAN_SECTIONS.filter(x => x.prosJaw && jaws(x).length).map(x => ({ t: 'پروتز ' + x.t, d: jaws(x).join(' و ') })) : []) }
+/* the surgery of a read former file is not closed and some of its work remains: only then has reception something to close there */
+function hasUnfinishedFormerSurgery(f) { const L = formerPlanLeft(f), v = { s: L, brand: 'ko', pay: {} }; return !(f.surg || {}).finished && PLAN_SECTIONS.some(x => !x.pros && isSectionUsed(v, x)) }
+/* the work that is in both plans, as text: the same teeth and areas; a total count meets any tooth of its jaw */
+function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = S[x.id], b = L[x.id], P = []; if (!a || !b || !x.price || x.id === 'cons') return '';
+    const t = onKeys(a.sel).filter(k => b.sel[k]), th = t.filter(isTooth), jaws = x.cnt ? ['U', 'L'].filter(j => { const n = s => parseNumber(s.jc[j]), all = s => n(s) + teethSel(s, j); return (n(a) && all(b)) || (n(b) && all(a)) }) : [];
+    if (x.both && (parseNumber(a.cnt) || parseNumber(b.cnt)) && teethQty(a, x) && teethQty(b, x)) P.push('تعداد کل');
+    if (th.length) P.push(toothTxt(th)); if (jaws.length) P.push(jaws.map(j => j === 'U' ? 'فک بالا' : 'فک پایین').join(' و '));
+    /* chips of one choice (All on X, overdenture): the same jaw, whatever the number of bases; other chips and quarters: the same one */
+    const chips = s => x.kind === 'teeth' ? [] /* the kind of the work, not an area */ : onKeys(s.sel).filter(k => !isTooth(k)), one = k => ((x.groups || [])[k.split(':')[0]] || {}).single, jaw = k => k.split(':')[0];
+    chips(a).filter(k => one(k) ? chips(b).some(q => jaw(q) === jaw(k)) : b.sel[k]).forEach(k => P.push(one(k) ? x.groups[jaw(k)].l.split('،')[0] : NUMBERED_QUADRANT_NAMES[k] || ((x.groups || [])[jaw(k)] || { l: '' }).l + ' ' + k.split(':').slice(1).join(':')));
+    (x.items || []).forEach(it => { if (it.type === 'count') { if (itemQty(a, it) && itemQty(b, it)) P.push(it.l); return } const k = onKeys(a.isel).filter(k => k.startsWith(it.k + ':') && b.isel[k]).map(k => k.split(':')[1]); if (k.length) P.push(it.type === 'toggle' ? it.l : it.l + ' ' + k.map(q => QUADRANT_NAMES[q] || q).join('، ')) });
+    return P.length ? x.t + ' (' + P.join('، ') + ')' : '' }).filter(Boolean) }
+/* the units done in the sessions of a former file, in the shape of a plan */
+function formerDoneSections(f) { const D = blankSections(); ((f.surg || {}).sessions || []).forEach(ss => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {};
+    PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); return D }
+function renderFormerFileOnPlan() { const c = $('formerPlan'); if (!c) return; const F = formerFileOfPlan, on = !!(F.key && !surgeryDay && (F.files.length || F.state)); c.hidden = !on;
+  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listFormerPlanLeft(f);
+    return `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}<div class="fleft"><h4>مانده از طرح قبلی</h4>${L.length ? `<ul>${L.map(l => `<li>${esc(l.t + ' — ' + l.d)}</li>`).join('')}</ul>` : '<p class="note">چیزی نمانده است.</p>'}</div>` }).join('')}${formerFilesStateHtml(F.state)}`;
+  if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } warnRepeatedFormerWork() }
+/* the warning, in the card and beside the totals; refreshed on every change of the plan */
+function warnRepeatedFormerWork() { const F = formerFileOfPlan, S = F.files.length && planForm && !surgeryDay ? getActiveSections() : null, rest = S ? F.files.flatMap(f => describeRepeatedWork(S, formerPlanLeft(f))) : [], done = S ? F.files.flatMap(f => describeRepeatedWork(S, formerDoneSections(f))) : [];
+  const t = [rest.length ? 'در پرونده‌ی قبلی مانده و هزینه‌اش آن‌جا حساب شده: ' + rest.join('؛ ') + '.' : '', done.length ? 'در پرونده‌ی قبلی انجام شده: ' + done.join('؛ ') + '.' : ''].filter(Boolean).join(' ');
+  document.querySelectorAll('.formerwarn').forEach(b => { b.hidden = !t; b.textContent = t ? '⚠ تکراری با پرونده‌ی قبلی — ' + t : '' }) }
 /* surgery day: where the All on X / overdenture fixtures went */
 function buildFixtureChartHtml(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
 /* surgery day: plan used «total count»; the teeth have to be picked now */
@@ -3821,7 +3943,7 @@ function sectionHTML(x){
   return addDoctorBadges(x,h)}
 function sectionCardHTML(x){const s=getActiveSections()[x.id];
   const tag=x.pros?'<span class="tag p">پروتز</span>':(x.price?'<span class="tag">جراحی</span>':'');const wide=x.kind==='teeth'||(x.kind==='items'&&x.n);
-  return `<section class="card" data-sec="${x.id}" data-kind="${x.pros?'pros':x.price?'surg':'info'}"${wide?' data-wide':''}><h2><span class="h2t">${x.t}</span>${surgeryDay?asstSel(x):tag}</h2>${lockNote(x)}${x.kind==='teeth'?chartHTML(x)+(x.groups?chipsHTML(x):'')+buildTotalCountHtml(x)+needHTML(x):x.kind==='chips'?(x.price==='aox'?'<p class="note">'+(isKoreanAllowedOnScreen()?'برند ایتالیایی یا کره‌ای.':'فقط برند ایتالیایی (کره‌ای فقط با «کره‌ای هم مجاز»).')+'</p>':'')+chipsHTML(x)+(x.price==='aox'?buildAllOnXFieldsHtml(x):'')+(surgeryDay&&x.sgt?buildFixtureChartHtml(x):''):x.kind==='items'?(x.n?chartHTML(x)+buildTotalCountHtml(x):'')+(x.base&&!surgeryDay?`<label class="f">قیمت جراحی هر واحد<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="bcalc_${x.id}"></div>`:'')+itemsHTML(x):x.kind==='quad'?quadHTML(x)+(x.id==='cbct'?cbctHTML(x):''):''}${x.id==='imp'?buildSpecialImplantsHtml(x):''}
+  return `<section class="card" data-sec="${x.id}" data-kind="${x.pros?'pros':x.price?'surg':'info'}"${wide?' data-wide':''}><h2><span class="h2t">${x.t}</span>${surgeryDay?asstSel(x):tag}</h2>${formerSectionNote(x.id)}${lockNote(x)}${x.kind==='teeth'?chartHTML(x)+(x.groups?chipsHTML(x):'')+buildTotalCountHtml(x)+needHTML(x):x.kind==='chips'?(x.price==='aox'?'<p class="note">'+(isKoreanAllowedOnScreen()?'برند ایتالیایی یا کره‌ای.':'فقط برند ایتالیایی (کره‌ای فقط با «کره‌ای هم مجاز»).')+'</p>':'')+chipsHTML(x)+(x.price==='aox'?buildAllOnXFieldsHtml(x):'')+(surgeryDay&&x.sgt?buildFixtureChartHtml(x):''):x.kind==='items'?(x.n?chartHTML(x)+buildTotalCountHtml(x):'')+(x.base&&!surgeryDay?`<label class="f">قیمت جراحی هر واحد<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="bcalc_${x.id}"></div>`:'')+itemsHTML(x):x.kind==='quad'?quadHTML(x)+(x.id==='cbct'?cbctHTML(x):''):''}${x.id==='imp'?buildSpecialImplantsHtml(x):''}
     ${x.text?`<label class="f">${x.text}<input id="tx_${x.id}" data-tx="${x.id}" value="${esc(s.text)}"></label>`:''}
     ${priceHTML(x)}<div class="calc" id="calc_${x.id}"></div></section>`}
 const getDefaultSurgeon=()=>settings.surgeon||'دکتر علویکیا',listAssistantDoctors=()=>{const L=(settings.assts&&settings.assts.length?settings.assts:['دکتر صادقی','دکتر اکبرپور','دکتر باصری']);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
@@ -3859,7 +3981,8 @@ function renderForm(){
   try{renderTreatmentTypeChips();updateConsultantSectionVisibility(true)}catch(e){}
   moveDoctorNotesToFormEnd();
   mountGeneralAnesthesiaCard();
-  try{renderImplantOnlyHealingForm()}catch(e){console.error('cl15 heal',e)}}
+  try{renderImplantOnlyHealingForm()}catch(e){console.error('cl15 heal',e)}
+  showFormerFileOnPlan()}
 function renderPlanFormBody(){
   if(currentPlanNumber>=2&&!(currentPlanNumber===2&&planForm.alt.mode==='text')&&!(planForm.alt.mode==='full'&&planForm.sx&&planForm.sx[currentPlanNumber-2]))currentPlanNumber=1;
   const textOnly=currentPlanNumber===2&&planForm.alt.mode==='text';
@@ -3905,7 +4028,8 @@ function recalcPlanForm(){
   applyImplantOnlyPlanForm();
   try{setupConsultantReferenceBrand()}catch(e){}
   refreshConsultantTotalsAndSections();
-  try{renderImplantOnlyHealingForm()}catch(e){}}
+  try{renderImplantOnlyHealingForm()}catch(e){}
+  warnRepeatedFormerWork()}
 /* the totals card under a cash discount: the cost before it, the discount and what is paid (D: surgeryCashDiscountParts, or null) */
 function showCashDiscountRows(D,all){['t_disc','t_surgnet','t_net'].forEach(id=>{document.getElementById(id).closest('.rowline').hidden=!D});
   document.getElementById('t_surgLbl').textContent=D?SURGERY_COST_LABEL:'پارت جراحی';document.getElementById('t_allLbl').textContent=D?'کل هزینه پیش از تخفیف':'جمع کل';if(!D)return;
@@ -4918,16 +5042,23 @@ async function openQueuePatient(t){if(t.disabled)return;const id=t.dataset.qopen
     openForm(r);if(nd){planFormDirty=true;toast('آخرین تغییراتِ ذخیره‌نشده‌ی این بیمار روی این دستگاه بازیابی شد.')}pollQueue(true)}
   catch(e){if(e.message!=='aborted')showQueueError(e.message)}finally{t.disabled=false;t.classList.remove('loading')}}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
+/* the newest of the linked files of a patient ({id, j}): a referral goes on from it, so no file of the chain is left out; a deleted file is passed over, and so is one that now carries another
+   national id than the opened file: it is another patient's */
+async function readNewestLinkedFile(pid){let id=pid,j=await api('get',{id},{timeout:12000});const seen=new Set([id]),nid=fileNationalId(j);
+  for(;;){let to=null;for(const n of [...((j.data||{}).next||[])].reverse()){if(seen.has(n))continue;seen.add(n);try{const later=await api('get',{id:n},{timeout:12000});if(isOtherNationalId(nid,fileNationalId(later)))continue;to={id:n,j:later};break}catch(e){if(!isFileMissingError(e))throw e}}if(!to)return {id,j};id=to.id;j=to.j}}
+/* the surgery of a file was finished, also when the patient is on the surgeon's list for an extra session (surg.fx7back: where he came from; the server's cancelSurgeryToday reads it the same way) */
+function isSurgeryFinished(j){const sg=j.surg||{},b=sg.fx7back;if(j.queue!=='surgery')return j.queue==='surgdone'||!!sg.finished;return b?b.q==='surgdone'||(b.q!=='surgpart'&&!!b.fin):!!sg.finishedAt}
 /* a half-filled admission form asks before it is cleared; then the reception tile is opened and the patient is sent */
 async function sendToDoctor(pid,name,phone){try{if(currentRole==='staff'&&!editedPatientId&&((($('rc_name')||{}).value||'').trim()||(($('rc_phone')||{}).value||'').trim())){const ok=await askDialog({title:'فرم پذیرش نیمه‌کاره',msg:'فرم پذیرش «'+($('rc_name').value.trim()||$('rc_phone').value.trim())+'» هنوز ارسال نشده و پاک می‌شود. ادامه می‌دهید؟',ok:'بله، پاک شود',cancel:'نه، برگرد',danger:true});if(!ok)return}}catch(e){}
   try{if(currentRole==='staff'&&$('viewRecep').hidden)openRoleTile('plan')}catch(e){}
   if(currentRole!=='staff')return;resetReceptionForm();let note='';
-  if(pid){try{const j=await api('get',{id:pid},{timeout:12000});const q=j.queue||'',d=j.data||{},h=d.h||{};
-      if(['waiting','reviewing','consult','consulting'].includes(q)){toast((h.name||name||'این بیمار')+' همین الان در کارتابل است.');return}
+  if(pid){try{const N=await readNewestLinkedFile(pid),j=N.j,newer=N.id!==pid;pid=N.id;const q=j.queue||'',d=j.data||{},h=d.h||{},onList=q==='surgery'&&!((j.surg||{}).sessions||[]).length&&!j.surgN;
+      if(['waiting','reviewing','consult','consulting'].includes(q)){toast((newer?'پرونده‌ی تازه‌ی ':'')+(h.name||name||'این بیمار')+' همین الان در کارتابل است.');return}
       RECEPTION_FIELDS.forEach(k=>{if(!['asst','date','note'].includes(k)&&h[k]!=null)$('rc_'+k).value=h[k]});if(!$('rc_name').value)$('rc_name').value=name||'';
       receptionMedicalHistory=normalizeMedicalHistory(d.med);renderMed('rc');
-      if(isTreatmentFinished(j)&&(j.status==='confirmed'||j.status==='modified')){previousFileId=pid;reopenedPatientId=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(q==='surgery'||q==='surgdone'||q==='surgpart')note='طرح قبلی این بیمار در مرحله‌ی جراحی است؛ یک طرح درمان تازه ساخته می‌شود.';
-      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}}
+      if(isTreatmentFinished(j)&&(j.status==='confirmed'||j.status==='modified')){previousFileId=pid;reopenedPatientId=null;note='درمان قبلی این بیمار تمام شده است؛ پرونده‌ی تازه (دوره‌ی درمان تازه) با همان مشخصات ساخته و به پرونده‌ی قبلی لینک می‌شود.'}else if(['surgery','surgdone','surgpart'].includes(q)&&!onList){/* the surgery has begun: a new file linked to this one, whose plan, sessions and payments stay as they are (owner, 2026-12-26) */if(j.status==='confirmed'||j.status==='modified')previousFileId=pid;reopenedPatientId=null;note=(q==='surgery'?'بیمار از کارتابل جراح برداشته می‌شود. ':'')+(isSurgeryFinished(j)?'جراحی این بیمار تمام شده است'+(j.pros&&!(j.pros.pause&&j.pros.pause.stop)?' و پروتزش در پرونده‌ی قبلی ادامه دارد':'')+'؛ برای درمان تازه، پرونده‌ی تازه با همان مشخصات ساخته و به پرونده‌ی قبلی وصل می‌شود.':'جراحی این بیمار تمام نشده است؛ پرونده‌ی تازه با همان مشخصات ساخته و به پرونده‌ی قبلی وصل می‌شود. پرونده‌ی قبلی، پرداخت‌ها و مانده‌ی آن دست نمی‌خورد. اگر کارهای مانده در طرح تازه نوشته می‌شود، در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزنید.')}
+      else{reopenedPatientId=pid;TYPE_REC={id:pid,data:d,queue:q};[['rc_ponly','pOnly'],['rc_ionly','iOnly'],['rc_oonly','oOnly']].forEach(([k,f])=>{const c=$(k);if(c)c.checked=!!h[f]});/* the file's own type: only a change made here changes it */note=onList?'برای این بیمار هنوز جراحی ثبت نشده است؛ از کارتابل جراح برداشته و همان طرح برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':(j.status==='confirmed'||j.status==='modified')?'طرح قبلی بیمار برای پزشک باز می‌شود و بعد از ویرایش دوباره به مشاور می‌رود.':'همان پرونده‌ی قبلی برای پزشک باز می‌شود.'}
+      if(newer)note='این بیمار پرونده‌ی تازه‌تری دارد؛ ارجاع از همان انجام می‌شود. '+note}
     catch(e){toast(e.message||'خطا');return}}
   else{$('rc_name').value=name||'';$('rc_phone').value=phone||''}
   try{$('pfSheet').hidden=true}catch(e){}
@@ -4958,6 +5089,7 @@ function openForm(r){
   try{if(currentRole==='consultant'&&planForm&&planForm.id&&planFormDirty)savePlanDraft()}catch(e){}
   try{preparePlanFormDefaults(r)}catch(e){}
   unselectedTreatmentsShown=false;planFormFoldState.all=false;planForm=r;currentPlanNumber=1;planFormDirty=false;confirmFlowState.undo=null;
+  formerFileOfPlan.key='';/* the former files are read again on every opening */
   renderForm();showView('form');loadPhoto();
   try{showStalePlanDraftBar()}catch(e){}
   fillGuideChargeFromPlan();
@@ -5351,7 +5483,7 @@ function openSurgerySheet(x){try{if(surgeryDay&&x&&surgeryDay.id!==x.id)saveSurg
   $('sgMeta').textContent=[rec.h.nid?'کد ملی '+toPersianDigits(rec.h.nid):'',rec.h.age?'سن '+toPersianDigits(rec.h.age):'',rec.h.phone?toPersianDigits(rec.h.phone):'',rec.brand&&rec.brand!=='ref'?'برند طرح: '+BRANDS.find(b=>b.k===rec.brand).n:'',rec.jalali?'تأیید طرح '+rec.jalali:''].filter(Boolean).join(' · ');
   const ms=summarizeMedicalHistory(rec.med);$('sgMed').hidden=!ms;$('sgMed').textContent=ms?'⚠ '+ms:'';
   {const n=$('sgRcNote');if(n){n.innerHTML=receptionNoteHtml(x);n.hidden=!n.innerHTML}}/* reception's note on the surgery day too */
-  $('sgPlan').innerHTML=planViewHTML(rec.s);
+  $('sgPlan').innerHTML=planViewHTML(rec.s,prev);startFormerSurgeryWork();
   const ph=$('sgPhoto');ph.hidden=true;ph.removeAttribute('src');if(x.photo){ph.src=x.photo;ph.hidden=false}else if(HAS_SERVER)surgeryFile(x.id).then(j=>{if(j.photo&&surgeryDay&&surgeryDay.id===x.id){ph.src=j.photo;ph.hidden=false}}).catch(()=>{});
   document.querySelectorAll('[data-fu]').forEach(c=>c.checked=true);
   const nd=Object.keys(surgeryDay.need);
@@ -5367,6 +5499,7 @@ const SURG_SECS=()=>PLAN_SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='
 function renderSurg(){
   if(surgeryDay){surgeryDay.openSecs=surgeryDay.openSecs||new Set();renderPick();
     $('surgSecs').innerHTML=SURG_SECS().filter(x=>surgeryDay.openSecs.has(x.id)).map(sectionHTML).join('');renderImps()}
+  renderFormerSurgeryWork();
   positionSurgeryPickers();
   showUncoveringCardOfPaperFile();
   renderSurgeryFailureCards();
@@ -5389,11 +5522,13 @@ function drawTreatmentButtons(){if(!surgeryDay)return;const P=surgeryDay.plan,S=
   $('sgPick').innerHTML=(surgeryDay.arc?'<span class="sgh">جراحی‌های این جلسه</span>':'<span class="sgh">درمان‌های طرح</span>')+(A.length?A.map(btn).join(''):'<span class="sgh">—</span>');
   $('sgPick2').innerHTML=(surgeryDay.arc?'<span class="sgh">پروتز و سایر</span>':'<span class="sgh">خارج از طرح</span>')+B.map(btn).join('')}
 
-function planViewHTML(S){const pv={s:S,brand:'ko',pay:{}};const used=PLAN_SECTIONS.filter(x=>isSectionUsed(pv,x));if(!used.length)return '<p class="note">طرحی ثبت نشده.</p>';
-  return used.map(x=>{const st=S[x.id];let mc='';
-    if(x.kind==='teeth'||x.n){const row=j=>{let r='';for(let i=x.n;i>=1;i--)r+=`<i class="${st.sel[j+'R'+i]?'on':''}">${i}</i>`;r+='<b></b>';for(let i=1;i<=x.n;i++)r+=`<i class="${st.sel[j+'L'+i]?'on':''}">${i}</i>`;return `<div class="mr">${r}</div>`};
+/* the plan for reading; with the sessions already recorded (surgery form) the work they did is marked «انجام‌شده» */
+function planViewHTML(S,sessions){const W=sessions&&sessions.length?collectSessionWorks(sessions):[],left=W.length?planLeftAfterSessions(S,sessions):null,was=(id,k)=>W.some(w=>w.secs[id]&&w.secs[id].units.includes(k));const pv={s:S,brand:'ko',pay:{}};const used=PLAN_SECTIONS.filter(x=>isSectionUsed(pv,x));if(!used.length)return '<p class="note">طرحی ثبت نشده.</p>';
+  return used.map(x=>{const st=S[x.id],on=k=>st.sel[k]?was(x.id,k)?'on was':'on':'';let mc='',dn='';
+    if(W.some(w=>w.secs[x.id]))dn=isSectionUsed({s:left,brand:'ko',pay:{}},x)?'✓ بخشی انجام شد — مانده: '+(describePlanSection(left,x)||'—'):'✓ انجام‌شده';
+    if(x.kind==='teeth'||x.n){const row=j=>{let r='';for(let i=x.n;i>=1;i--)r+=`<i class="${on(j+'R'+i)}">${i}</i>`;r+='<b></b>';for(let i=1;i<=x.n;i++)r+=`<i class="${on(j+'L'+i)}">${i}</i>`;return `<div class="mr">${r}</div>`};
       if(Object.keys(st.sel).some(k=>st.sel[k]&&isTooth(k)))mc=`<div class="mc">${row('U')}${row('L')}</div>`}
-    return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(describePlanSection(S,x)||'—')}</p></div>`}).join('')}
+    return `<div class="pv-card" data-kind="${x.pros?'pros':'surg'}"><h3>${x.t}</h3>${mc}<p>${esc(describePlanSection(S,x)||'—')}</p>${dn?`<p class="pv-was">${esc(dn)}</p>`:''}</div>`}).join('')}
 
 /* uncover 2–7 months; default 3, Korean 4 until the assistant picks one */
 const getImplantBrandGroup = m => { if (!m) return ''; if (m.g) return m.g; const c = (settings.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };
@@ -16105,11 +16240,14 @@ const surgerySessionTimelineEntry=n=>document.querySelector(`#pfBody .tl [data-t
 function insertSurgerySessionLines(el,li){const ul=el.querySelector('.tl-w');if(!ul){el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`);return}
   ul.classList.add('m46o');const foot=x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent);let at=[...ul.children].reverse().find(foot);while(at&&at.previousElementSibling&&foot(at.previousElementSibling))at=at.previousElementSibling;
   if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
+/* the other services of a session, one line each, without the amount (surgery and plan forms) */
+const describeOtherService=(ss,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return LBL_surgeryOtherServices+' — '+String(ss.oth[i].t||'')+(tx?' ('+tx+')':'')};
+const listOtherServiceLines=ss=>(Array.isArray(ss.oth)?ss.oth:[]).map((o,i)=>describeOtherService(ss,i));
 /* patient file: the other services of every session */
 function showOtherServicesOfSessions(){if(!currentPatientFile||!currentPatientFile.j||(currentPatientFile.tab||'tl')!=='tl')return;const price=['consultant','staff','manager','accountant'].includes(currentRole);
   (((currentPatientFile.j.surg||{}).sessions)||[]).forEach((ss,n)=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=surgerySessionTimelineEntry(n+1);if(!el||el.querySelector('.m46o'))return;
     /* each other service on its own line, after the works of the session */
-    insertSurgerySessionLines(el,O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''))})}
+    insertSurgerySessionLines(el,O.map((o,i)=>`<li>${esc(describeOtherService(ss,i))+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`).join(''))})}
 
 /* a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};
