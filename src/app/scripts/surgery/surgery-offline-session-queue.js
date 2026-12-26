@@ -16,7 +16,7 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
 /* a session kept by an older page (no cnt) in the shape this page records: a plan with healing by units charges its units, a plan without healing none;
    a re-implant goes by the rule of now (rh 2, getReimplantRule) */
-function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:2}:{}),units=planImplantCount(restorePlanSections(r.s||{})),off=planHealingMark(rec.s)==='0';
+function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:2}:{},listReimplantedJawBases(ses.imp,restorePlanSections(ses.s||{})).length?{rhb:1}:{}),units=planImplantCount(countReimplantedJaws(r,restorePlanSections(r.s||{}))),off=planHealingMark(rec.s)==='0';
   if(off){if(r.hl!=null||rec.s._io){r.hl=0;r.hlk=[]}}else if(planHealingByCount(rec.s)&&units>0){r.hlr=1;r.hl=units;delete r.hlk}
   return r}
 /* a session of a page from before the discounts were counted by plan part, for a file recorded on that count: it gets the mark of the count, and a healing number

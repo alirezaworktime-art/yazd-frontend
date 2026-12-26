@@ -4,18 +4,19 @@
    earlier count (sessionsCountDiscountByPart) keeps the exact half, rounded once over all its units */
 const reimplantHalfOff = sessions => sessionsCountDiscountByPart(sessions) ? p => p - Math.round(p / 2) : p => 0.5 * p;
 function calcReimplantReduction(rec, sessions) { const b = getEffectiveBrand(rec), P = rec.s, off = reimplantHalfOff(sessions); let adj = 0;
-  (sessions || []).forEach(ss => { const { S, im, redo } = reimplantSessionTeeth(ss);
-    redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : parseNumber(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* the same price the tooth was charged */ adj += reimplantCrownPrice(rec, ss);
-      if (S.gbr && S.gbr.sel[k]) adj += off(parseNumber(P.gbr.price)) * Math.max(1, parseNumber((S.gbr.icnt || {})['gn:' + k])); });
-    if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (PLAN_SECTION_BY_ID.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += off(parseNumber(P.vip.ip[it.k])) * (parseNumber((S.vip.icnt || {})[key]) || 1) }) }) }
-    if (redo.length && Number(ss.rh)) adj += reimplantHalfAdj(rec, ss, S, redo, off) });
+  (sessions || []).forEach(ss => { const { S, im, redo, all } = reimplantSessionTeeth(ss);
+    redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : parseNumber(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* the same price the tooth was charged */ adj += reimplantCrownPrice(rec, ss) });
+    all.forEach(k => { if (S.gbr && S.gbr.sel[k]) adj += off(parseNumber(P.gbr.price)) * Math.max(1, parseNumber((S.gbr.icnt || {})['gn:' + k])); });
+    if (all.length && S.vip && P.vip) { const qs = new Set(all.map(k => k.slice(0, 2))); (PLAN_SECTION_BY_ID.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += off(parseNumber(P.vip.ip[it.k])) * (parseNumber((S.vip.icnt || {})[key]) || 1) }) }) }
+    if (all.length && Number(ss.rh)) adj += reimplantHalfAdj(rec, ss, S, redo, off, all) });
   adj = Math.round(adj);
-  try{(sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=parsePositiveTariff(m.rp)})})}catch(e){}return Math.round(adj) }
+  try{(sessions||[]).forEach(ss=>{const {im,all}=reimplantSessionTeeth(ss);all.forEach(k=>{adj-=parsePositiveTariff(im[k].rp)})})}catch(e){}return Math.round(adj) }
 /* re-implant (owner, 2026-12-20), sessions saved with rh — the rest of the surgery of that tooth at half tariff too, as the invoice books it: its extraction / EXT IMPLANT, the alveoloplasty of its quadrant, the sinus of its side, and in the GBR
    totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit and its ticked healing */
 const JAW_QUADRANT_KEYS = { UR: 'q1', UL: 'q2', LR: 'q4', LL: 'q3' }, SINUS_SIDE_LABELS = { UR: 'راست', UL: 'چپ' };
-function reimplantHalfAdj(rec, ss, S, redo, off) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += off(parseNumber(P[id].price)) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
-  ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, redo.filter(k => x.sel[k]).length) });
+/* all: every re-implanted tooth; redo: those of the implant section, the only ones whose uncovery is at half (rh 2) */
+function reimplantHalfAdj(rec, ss, S, redo, off, all) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += off(parseNumber(P[id].price)) * n }, Q = [...new Set(all.map(k => k.slice(0, 2)))];
+  ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, all.filter(k => x.sel[k]).length) });
   if (S.alv && S.alv.sel) half('alv', Q.filter(q => S.alv.sel[JAW_QUADRANT_KEYS[q]]).length);
   if (S.sin && S.sin.isel && P.sin) Q.filter(q => SINUS_SIDE_LABELS[q]).forEach(q => ['o', 'c'].forEach(t => { if (S.sin.isel[t + ':' + SINUS_SIDE_LABELS[q]]) a += off(parseNumber((P.sin.ip || {})[t])) }));
   const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(parseNumber(g.r), parseNumber(g.n)) + Math.min(parseNumber(g.rs), parseNumber(g.s)));
@@ -30,8 +31,21 @@ function getReimplantRule() { const e = getCorrectedSession(), redo = im => Obje
 const reimplantCrownPrice = (rec, ss) => rec.s.crw && !(rec.s._io && Number(ss.rh) > 1) ? parseNumber(rec.s.crw.price) : 0;
 /* the prosthesis part calcReimplantReduction takes off the sessions (the re-implanted teeth's crowns), so the cash discount base keeps the surgery part */
 function reimplantCrownsOff(rec, sessions) { let a = 0; (sessions || []).forEach(ss => { if (ss) a += reimplantSessionTeeth(ss).redo.length * reimplantCrownPrice(rec, ss) }); return a }
-/* the session's re-implanted teeth (as calcReimplantReduction counts them) */
-function reimplantSessionTeeth(ss) { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}; return { S, im, redo: Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]) } }
+/* the session's re-implanted teeth (as calcReimplantReduction counts them): redo = of the implant section, all = with the All on X and overdenture bases of a session with their rule (ses.rhb) */
+function reimplantSessionTeeth(ss) { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}, redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]); return { S, im, redo, all: redo.concat(reimplantedJawBases(ss, S).map(b => b.k)) } }
+/* a re-implanted base inside All on X (also «لانگ») or an overdenture: ses.rhb = 1, the mark of a session counted so. Its fixture and prosthesis are free and the surgery of its tooth is at
+   half tariff, as for a re-implanted implant; and in a jaw that has one the bases of the session are the teeth recorded on that jaw, whatever number is ticked for it (the jaw's other bases
+   are of an earlier session). A session with such a base recorded before the mark keeps its amount, also when it is corrected. The server: normalizeReimplantedJaws, withoutReimplantedBases */
+const listReimplantedJawBases = (im, S) => ['aox', 'ovd'].flatMap(id => { const sel = ((S || {})[id] || {}).sel || {}; return Object.keys(sel).filter(k => sel[k] && isTooth(k) && (im || {})[k] && im[k].rs === 'redo').map(k => ({ id, k, jaw: k[0] === 'U' ? '0' : '1' })) });
+const reimplantedJawBases = (ss, S) => ss && Number(ss.rhb) ? listReimplantedJawBases(ss.imp, S) : [];
+function reimplantedBaseMark() { const e = getCorrectedSession(), has = (im, S) => listReimplantedJawBases(im, S).length > 0; return has(surgeryDay.imp, surgeryDay.s) && !(e && !Number(e.old.rhb) && has(e.old.imp, restorePlanSections(e.old.s || {}))) ? { rhb: 1 } : {} }
+/* the sections S of the session ss with the number of such a jaw = its teeth */
+function countReimplantedJaws(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S);
+  L.forEach(({ id, jaw }) => { const sel = {}; Object.keys(R[id].sel).filter(k => R[id].sel[k] && (isTooth(k) || k.split(':')[0] !== jaw)).forEach(k => { sel[k] = true }); sel[jaw + ':' + teethSel({ sel }, jaw === '0' ? 'U' : 'L')] = true; R[id] = Object.assign({}, R[id], { sel }) }); return R }
+/* and without those bases: one off the number of the jaw, a zygoma / nasal / pterygoid one off its kind too (icnt mx:U:). What is left is what the session charges for its fixtures and prosthesis */
+function withoutReimplantedBases(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S); ['imp', 'crw', 'aox', 'ovd'].forEach(id => { R[id] = Object.assign({}, S[id], { sel: Object.assign({}, S[id].sel), icnt: Object.assign({}, S[id].icnt) }) });
+  L.filter(b => b.id === 'aox' && b.jaw === '0').forEach(({ k }) => { const m = ss.imp[k], c = 'mx:U:' + detectSpecialImplantType([m.b, m.sys].filter(Boolean).join(' ')), n = parseNumber(R.aox.icnt[c]); if (n) R.aox.icnt[c] = String(n - 1) });
+  return takeBasesOff(R, L.map(b => b.k)) }
 /* rh 1: the half of a ticked healing on a re-implanted tooth (charged by count, ses.hlr, or saved with rh 2: in healingCountAmount; the healing tariff as surgeryHealingDepositAmount) */
 function reimplantHealingHalf(rec, ss, redo) { if (Number(ss.rh) > 1 || !(Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '')) return 0; return 0.5 * planHealingPrice(rec.s) * redo.filter(k => ss.hlk.includes(k)).length }
 /* the healing deposit of the sessions as charged (surgeryHealingDepositAmount less the half calcReimplantReduction takes off a re-implanted tooth's healing) */
