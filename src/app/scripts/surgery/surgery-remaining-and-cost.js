@@ -47,7 +47,7 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=tr
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* the fixture placed (surgery/surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=parseNumber(S.imp.jc[j])*parseNumber(P.imp.bp[b]));
-    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-uncoveryFreeBases(ss,S)*parseNumber((rec.pay||{}).unc)});
+    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-(uncoveryFreeBases(ss,S)+freeReimplantUncoveries(ss,S))*parseNumber((rec.pay||{}).unc)});
   t0=tot}finally{implantOnlyCalcActive = false}
   try { t = Math.max(0, t0 - calcReimplantReduction(rec, sessions)) } catch (e) { t = t0 }}finally{guideDiscountSwitch.off=false}
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));
