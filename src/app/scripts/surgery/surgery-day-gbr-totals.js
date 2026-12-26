@@ -33,7 +33,7 @@ function convertOldGbrTotals(s, who, extra, sur) { const g = { n: clampGbrUnits(
 function prepareGbrTotals(x){try { if (surgeryDay && !surgeryDay.arc && x && surgeryDay.id === x.id) { const s = surgeryDay.s.gbr;
   if (s && !getGbrTotals(s) && (teethSel(s) || parseNumber((s.jc || {}).U) || parseNumber((s.jc || {}).L) || parseNumber(s.cnt))) { /* an old-shape draft / reopened session */
     const who = Object.assign({}, (surgeryDay.st || {}).gbr || {}, (surgeryDay.pl9st || {}).gbr || {}); applyGbrTotals(s, convertOldGbrTotals(s, who, 0, getGbrSurgeon())); if (surgeryDay.st) delete surgeryDay.st.gbr; if (surgeryDay.pl9st) delete surgeryDay.pl9st.gbr; if (surgeryDay.need) delete surgeryDay.need.gbr }
-  if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon())); surgeryDay.gbrSurgeon = getGbrSurgeon();
+  if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon())); surgeryDay.gbrSurgeon = surgeryDay.gbrSurgeon || getGbrSurgeon();/* a draft brings its own */
   if (surgeryDay.openSecs && surgeryDay.openSecs.has('gbr')) rerenderPlanSection('gbr') } } catch (e) { console.error('td2 open', e) }}
 
 /* the doctors offered: the surgeon first, the section doctors (listSurgeryDoctors), and the rows' own doctors, also at zero */
@@ -81,7 +81,9 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   r[k] = Math.max(0, Math.min(r[k] + Number(d), MAX_GBR_UNITS - sumGbrRows(R, k) + r[k])); storeGbrRows(R); redrawGbrCard(at) }, true);
 document.addEventListener('change', e => { const t = e.target; if (!surgeryDay || surgeryDay.arc || !t || !t.dataset) return;
   if (t.dataset.gbrDoctor !== undefined) { const i = Number(t.dataset.gbrDoctor), R = copyGbrRows(); if (!R[i] || !t.value) return; R[i].d = t.value; storeGbrRows(R); redrawGbrCard(`[data-gbr-doctor="${i}"]`); return }
-  /* the session's surgeon changes: his row goes to the new name, unless that doctor already has counts of his own (his row without any goes) */
-  if (t.id === 'sg_by') { const was = surgeryDay.gbrSurgeon, now = getGbrSurgeon(); surgeryDay.gbrSurgeon = now; if (!was || was === now) return;
-    const L = copyGbrRows().filter(x => x.d !== now || x.n || x.s), r = L.find(x => x.d === was); if (r && !L.some(x => x.d === now)) { r.d = now; storeGbrRows(L) } if (document.getElementById('gbrDoctors')) redrawGbrCard() } });});
+  /* the session's surgeon changes: the surgeon's row (surgeryDay.gbrSurgeon = the name it is under) goes to the new name. A new surgeon with counts of his own
+     keeps them and the surgeon's row stays where it is, so a later change moves that row and never his. His row without any count goes */
+  if (t.id === 'sg_by') { const was = surgeryDay.gbrSurgeon, now = getGbrSurgeon(), L = copyGbrRows().filter(x => x.d !== now || x.n || x.s);
+    if (was !== now && !L.some(x => x.d === now)) { surgeryDay.gbrSurgeon = now; const r = L.find(x => x.d === was); if (r) { r.d = now; storeGbrRows(L) } }
+    if (document.getElementById('gbrDoctors')) redrawGbrCard() } });});
 function settleGbrTotals() { try { if (surgeryDay && !surgeryDay.arc) { const s = surgeryDay.s.gbr; if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon(), true)) } } catch (e) { } }
