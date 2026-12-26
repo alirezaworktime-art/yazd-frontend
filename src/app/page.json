@@ -698,6 +698,9 @@
    "file": "app/scripts/consultant/signature-sheet-layout.js"
   },
   {
+   "file": "app/scripts/consultant/surgery-referral-consent.js"
+  },
+  {
    "file": "app/scripts/ui/voice-to-text.js"
   },
   {

@@ -9,7 +9,7 @@ function renderConx(){const w=$('conxW');w.hidden=currentRole!=='consultant'||!H
   const und=Object.fromEntries(undecidedPlans.map(u=>[u.id,u])),T=receptionTasks.filter(t=>!t.done&&(t.kind==='fol1'||t.kind==='fol4')),due=T.filter(t=>countDaysBetween(t.due,td)<=0);
   const card=(u,t)=>{const L=u.lost||{};return `<div class="item${t&&countDaysBetween(t.due,td)<0?' late':''}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${L.r?'دلیل: '+esc(L.r):''}${L.note?' — '+esc(L.note):''}${u.total?' · طرح '+formatNumber(u.total)+' تومان':''}</div><div class="meta">${t?(t.kind==='fol1'?'پیگیری یک هفته بعد':'پیگیری چهار هفته بعد'):'تصمیم‌نگرفته از '+esc(formatJalaliDate(L.at))}</div></div>${t?`<span class="pill ${countDaysBetween(t.due,td)<0?'settle':'wait'}">${buildDueDateLabel(t.due)}</span>`:''}</div>
     <div class="acts">${u.phone?`<a class="btn sm ghost" href="tel:${esc(toEnglishDigits(u.phone))}">تماس</a>${buildWhatsAppLink(u.phone)?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${buildWhatsAppLink(u.phone,buildFollowUpMessage('fol',u.name))}">واتس‌اپ</a>`:''}`:''}
-      ${t?`<button class="btn sm ghost" type="button" data-tdone="${esc(t.id)}">پیگیری شد</button>`:''}<button class="btn sm" type="button" data-undto="back" data-uid="${esc(u.id)}">بیمار برگشت؛ به کارتابل</button><button class="btn sm ghost" type="button" data-undto="lost" data-uid="${esc(u.id)}">انصراف قطعی</button><button class="btn sm ghost" type="button" data-file="${esc(u.id)}" data-fname="${esc(u.name)}">پرونده</button></div></div>`};
+      ${t?`<button class="btn sm ghost" type="button" data-tdone="${esc(t.id)}">پیگیری شد</button>`:''}<button class="btn sm" type="button" data-undto="back" data-uid="${esc(u.id)}">بیمار برگشت؛ به کارتابل</button><button class="btn sm" type="button" data-tosurg="${esc(u.id)}">ارجاع به جراح</button><button class="btn sm ghost" type="button" data-undto="lost" data-uid="${esc(u.id)}">انصراف قطعی</button><button class="btn sm ghost" type="button" data-file="${esc(u.id)}" data-fname="${esc(u.name)}">پرونده</button></div></div>`};
   const rows=UND_ALL?undecidedPlans.map(u=>card(u,T.find(t=>t.plan===u.id&&countDaysBetween(t.due,td)<=0))):due.filter(t=>und[t.plan]).map(t=>card(und[t.plan],t));
   $('folList').innerHTML=rows.length?rows.join(''):`<div class="empty">${undecidedPlans.length?'امروز پیگیری‌ای سررسید نشده.':'طرح تأییدنشده‌ای در انتظار نیست. اگر بیمار تصمیم نگرفت، در فرم «تصمیم نگرفت» را بزنید.'}</div>`;
   const b=$('undAll');b.hidden=!undecidedPlans.length;b.textContent=UND_ALL?'فقط پیگیری‌های امروز':`همه‌ی تصمیم‌نگرفته‌ها (${formatNumber(undecidedPlans.length)})`}
@@ -21,6 +21,7 @@ __onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id===
    after a successful save the plan PDF downloads. patientTabsState, loadKoreanSmsNumber and PRICE_QUOTE_REASON come from later scripts and are read only when the button is clicked;
    the SMS and PDF parts run only once their file has run (flags koreanSmsReady, undecidedPdfDownloadReady). */
 async function sendUndecided(t){
+  let saved = ''; /* the answer: the id of the plan whose outcome was recorded */
   const m57 = typeof koreanSmsReady !== 'undefined', m17 = typeof undecidedPdfDownloadReady !== 'undefined';
   if (m57) { patientTabsState.think = !(undecidedForm && undecidedForm.mode === 'lost'); try { if (patientTabsState.think) await loadKoreanSmsNumber(true) } catch (e) { } }
   try {
@@ -31,13 +32,14 @@ async function sendUndecided(t){
   try{const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
     const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm),...PLAN_TOTAL_MARK},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(undecidedForm.mode==='lost')await api('undecidedSet',{id:uj.id||planForm.id,to:'lost',reason:undecidedForm.why,note:$('un_note').value.trim()});
-    $('unSheet').hidden=true;leaveForm(undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
+    saved=uj.id||planForm.id;$('unSheet').hidden=true;leaveForm(undecidedForm.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQueue(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
     /* PDF only when the plan was saved and left (also runs after the «choose a reason» message, where it does nothing) */
-    if (m17) try { if (planForm === F0 || !nm || !$('unSheet').hidden) return; /* not saved: no PDF */
+    if (m17) try { if (planForm === F0 || !nm || !$('unSheet').hidden) return saved; /* not saved: no PDF */
       const j = toJalaliDate(new Date()), fname = `${safeName(nm)} - ${j.dash}.pdf`, R = Object.assign({}, F0, { jalali: j.slash, pdfName: fname });
       const pdf = await buildPDF(R, { jalali: j.slash, undecided: 1 }); downloadBlob(pdf.blob, fname) }
     catch (e) { alertMsg('ثبت انجام شد ولی PDF ساخته نشد: ' + (e && e.message || e)) }
+    return saved;
   } finally { if (m57) patientTabsState.think = false } }
 
 /* ---------- consultant outcome «مردد» (think / «تصمیم نگرفت») and «انصراف» (lost): after a successful save the plan PDF downloads on the consultant's device, same content and file name as the other outcomes (owner, 2026-11-11); download only, nothing stored on the server ---------- */
