@@ -31,7 +31,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
   const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
-  const left=fin?listPlanSectionLines(getRemainingPlanSections(surgeryDay.plan,all)):[];
+  const left=fin?listPlanSectionLines(dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all))):[];
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+

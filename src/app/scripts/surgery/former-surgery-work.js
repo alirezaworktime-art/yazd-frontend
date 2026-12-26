@@ -44,6 +44,13 @@ function renderFormerSurgeryWork() { const c = $('sgFormer'); if (!c) return; co
   c.hidden = !h; if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } }
 /* when the tooth or area k of section id was done before («» = not done) */
 function formerUnitTitle(id, k) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former; if (!F) return ''; const w = F.works.filter(x => x.secs[id] && x.secs[id].units.includes(k)); return w.length ? 'انجام‌شده: ' + w.map(x => x.title).join('، ') : '' }
+/* what is left of this plan (text of the review), without the teeth and areas done in the linked former files. A base that failed there later, and was not replaced, is still to be done;
+   a total count (GBR, jaws) names no tooth, so it stays: this plan may ask for more of it */
+function dropFormerFileWork(left) { const F = surgeryDay && !surgeryDay.arc && surgeryDay.former, done = {}; if (!F) return left;
+  F.files.slice().reverse().forEach(f => { const pr = f.pros || {}, fails = (pr.fails || []).filter(x => x && !x.end).concat(pr.stage === 'fail' && pr.fail ? pr.fail : []);
+    collectSessionWorks((f.surg || {}).sessions).forEach(w => { Object.keys(w.secs).forEach(id => { const D = done[id] = done[id] || new Set(); w.secs[id].units.forEach(k => D.add(k)) }); Object.entries(w.ss.imp || {}).forEach(([k, m]) => { if (isFailedBase(m)) Object.values(done).forEach(D => D.delete(k)) }) });
+    fails.forEach(x => (x.teeth || []).forEach(k => { if (done.imp) done.imp.delete(k) })) });
+  Object.keys(done).forEach(id => done[id].forEach(k => ['sel', 'isel', 'icnt'].forEach(p => { if (left[id][p]) delete left[id][p][k] }))); return left }
 /* a button of a chart, with the mark */
 function markFormerUnit(h, id, k) { const t = formerUnitTitle(id, k); if (!t) return h; h = h.replace(' class="', ' class="was '); return / title="/.test(h) ? h.replace(' title="', ` title="${esc(t)} · `) : h.replace('<button ', `<button title="${esc(t)}" `) }
 /* under the title of a section: what was done in it before (GBR and total counts have no tooth to mark) */
