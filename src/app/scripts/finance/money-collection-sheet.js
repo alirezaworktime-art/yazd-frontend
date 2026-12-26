@@ -12,7 +12,9 @@ function openPostConfirm(snap){
   try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
   loadMoneyRequestsForSheet();
   rememberAgreedPercentAmounts(snap)}
-function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap);paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:c.chq,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:c.cash,printed:false,k:Date.now().toString(36)};
+/* the recorded deposit of the file as it was read for the sheet: «فقط بیعانه» sends it, the server refuses a second «بیعانه» when it has changed since */
+const getRecordedDeposit=id=>((fetchedPlansById[id]||{}).deposit||{}).recorded;
+function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap);paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:c.chq,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:c.cash,printed:false,k:Date.now().toString(36),depositSeen:getRecordedDeposit(snap.id)};
   const s=createSheet('pcSheet',`<h3>دریافت نقد و چک‌ها · ${esc(paymentSheet.name)}</h3><p class="note">${c.disc?`۱۰۰٪ نقد با ${formatNumber(discPct(snap))}٪ تخفیف (${formatNumber(c.disc)} تومان). `:''}نقد مورد انتظار: <b>${formatNumber(c.cash)}</b> تومان${c.chq.length?` · ${formatNumber(c.chq.length)} چک ماهانه به مبلغ ${formatNumber(c.chq.reduce((a,x)=>a+x.amount,0))} تومان`:''}</p>
     <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="pc_cash" inputmode="numeric" value="${formatNumber(c.cash)}" class="price"></label>${c.chq.length?`<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first)}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b=>`<option${b===paymentSheet.bank?' selected':''}>${b}</option>`).join('')}</select></label>`:''}</div>
     <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="pcPos">${buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})}</div></div>

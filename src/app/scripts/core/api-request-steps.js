@@ -12,6 +12,7 @@ function apiSteps() { return [
   { around: saveSmsNumberWithSettings },
   { around: askFollowUpResultAndSyncFile },
   { around: openSettlementWhenBrandMissing },
+  { around: askConsentBeforeReferral },
   addPaperFileTemporaryProsthesis,
   { around: sendSurgerySessionCorrection },
   { around: sendSurgeryDaySessionEdit },
