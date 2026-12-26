@@ -1,4 +1,7 @@
 /* ---------- inventory (انبار) ---------- */
+/* value of an item's stock: the value the item holds on the server (val), which is the figure of the stock report: the clinic's own units (without the supplier's consigned ones) at their cost; an item used beyond its stock
+   counts with the cost of the shortage, until its receipt is typed. An item without a cost has no value here */
+const getOwnStockValue=i=>i&&i.avg!=null?(i.val!=null?Number(i.val)||0:Math.round(i.avg*((Number(i.qty)||0)-(Number(i.cq)||0)))):0;
 const inventoryState={ver:'',items:[],moves:[],usage:[],loaded:false,seg:'fix',low:false,busy:false,cur:null,kind:'fix',mvType:'in'};
 const INV_SUG=['پودر استخوان','ممبران','نخ بخیه','تگ','کیت CGF','کارپول بی‌حسی','تیغ بیستوری','سرنگ','گاز استریل','اباتمنت'];
 const STOCK_KIND_LABELS={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور',other:'مواد مصرفی'};
@@ -35,7 +38,7 @@ function renderInv(){if($('viewInv').hidden&&currentRole!=='inventory'){updateIn
   $('invKpis').innerHTML=`<div class="kpi"><b>${formatNumber(fixQ)}</b><span>فیکسچر در انبار</span></div>
     <button type="button" class="kpi low" data-ikpi="low" aria-pressed="${inventoryState.low}"><b>${formatNumber(low)}</b><span>رو به اتمام</span></button>
     <button type="button" class="kpi out" data-ikpi="low" aria-pressed="${inventoryState.low}"><b>${formatNumber(out)}</b><span>تمام‌شده</span></button>
-    <div class="kpi"><b>${formatNumber(used)}</b><span>مصرف ۳۰ روز اخیر</span></div>${inventoryState.price?`<div class="kpi"><b>${formatNumber(it.reduce((a,i)=>a+(i.avg!=null?Math.round(i.avg*Math.max(0,(Number(i.qty)||0)-(Number(i.cq)||0))):0),0))}</b><span>ارزش انبار (تومان)</span></div>`:''}`;
+    <div class="kpi"><b>${formatNumber(used)}</b><span>مصرف ۳۰ روز اخیر</span></div>${inventoryState.price?`<div class="kpi"><b>${formatNumber(it.reduce((a,i)=>a+getOwnStockValue(i),0))}</b><span>ارزش انبار (تومان)</span></div>`:''}`;
   document.querySelectorAll('[data-iseg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iseg===inventoryState.seg));$('invLow').setAttribute('aria-pressed',inventoryState.low);
   $('invTools').hidden=inventoryState.seg==='log'||!!EXTRA_INVENTORY_TABS[inventoryState.seg];$('invAdd').hidden=!canEditInventory()||$('viewInv').hidden;
   const q=toEnglishDigits($('invQ').value.trim()).toLowerCase(),match=s=>!q||toEnglishDigits(s).toLowerCase().includes(q);

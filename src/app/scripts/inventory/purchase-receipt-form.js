@@ -30,7 +30,7 @@ async function saveStockReceipt(t,again){const R=stockReportState.recv,m=$('i2RM
 /* item sheet: receipt details for «ورود», supplier for «برگشت», reason for «ضایعات» */
 const hasOwnAndConsignedUnits=i=>!!i&&Number(i.cq)>0&&(Number(i.qty)||0)>Number(i.cq);/* our own and consigned units together: a return needs its supplier */
 function renderStockMoveExtraFields(i){const x=$('ivX');if(!x)return;const t=inventoryState.mvType,P=!!inventoryState.price;
-  if(P&&i&&i.avg!=null){const st=$('ivState');if(st&&!st.dataset.i2)st.textContent+=' · میانگین بها '+formatNumber(i.avg)+' تومان · ارزش '+formatNumber(Math.round(i.avg*(Number(i.qty)||0)))}
+  if(P&&i&&i.avg!=null){const st=$('ivState');if(st&&!st.dataset.i2)st.textContent+=' · میانگین بها '+formatNumber(i.avg)+' تومان · ارزش '+formatNumber(getOwnStockValue(i))}
   if(t==='in'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده<select id="ivSup">${buildSupplierOptionsHtml('')}</select></label><label class="f">شماره فاکتور<input id="ivInv" maxlength="40"></label><label class="f">قیمت واحد (تومان)<input id="ivPrice" class="mny" inputmode="numeric"></label><label class="f">تاریخ رسید<input id="ivDay" inputmode="numeric" value="${esc(formatJalaliDay(getTehranDayIso()))}"></label>`}
   else if(t==='ret'){x.hidden=false;x.innerHTML=`<label class="f">تأمین‌کننده${hasOwnAndConsignedUnits(i)?' * (هم کالای خودمان دارد و هم امانی)':''}<select id="ivSup">${buildSupplierOptionsHtml('')}</select></label><label class="f">شماره فاکتور برگشت<input id="ivInv" maxlength="40"></label>`}
   else{x.hidden=true;x.innerHTML=''}
