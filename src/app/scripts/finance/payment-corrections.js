@@ -8,6 +8,8 @@ const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
 const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
+/* a transfer that is a part of a cheque has the state of that cheque */
+const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
 const formatUnsignedAmount = v => formatNumber(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
 function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';

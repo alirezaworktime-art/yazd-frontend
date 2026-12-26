@@ -6016,7 +6016,7 @@ function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPla
   if(P){const n=parseNumber(r.pay.n3)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
 let paymentFormState={kind:'cash',part:'s'};
 /* one payment with its status and buttons (ed: this role may change payments) */
-function buildPaymentRowHtml(p,ed,td){const s=p.kind==='tr'?['',p.st==='wait'?'انتقال (چک در جریان)':p.st==='bounce'?'انتقال (چک برگشتی)':'انتقال']:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
+function buildPaymentRowHtml(p,ed,td){const s=p.kind==='tr'?['',getTransferStatusLabel(p)]:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
     return `<div class="prow"><div><span class="amt">${p.kind==='tr'?formatUnsignedAmount(p.amount):formatNumber(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}${p.part&&p.kind!=='tr'?' · '+(p.part==='s'?'پارت جراحی':'پارت پروتز'):''}</span>
       <div class="meta">${p.kind==='chq'?`سررسید <span class="${late?'late':''}">${esc(formatJalaliDay(p.due))}</span>${p.no?' · شماره '+esc(toPersianDigits(p.no)):''}${p.bank?' · '+esc(p.bank):''}`:'ثبت '+esc(formatJalaliDate(p.at))+(p.pos?' · کارتخوان '+esc(getCardReaderName(p.pos)||'؟'):'')}${p.note?' · '+esc(p.note):''}${getRecorderName(p.wrec)?' · ثبت: '+esc(getRecorderName(p.wrec)):''}${buildCorrectedMarkHtml(p)}</div></div>
       <div class="acts"><span class="pill ${s[0]}">${s[1]}${late?' (گذشته)':''}</span>${ed&&p.kind==='chq'&&p.st!=='ok'?`<button class="btn sm" type="button" data-pyst="ok" data-pid="${esc(p.id)}">وصول شد</button>`:''}${ed&&p.kind==='chq'&&p.st==='wait'?`<button class="btn sm ghost" type="button" data-pyst="bounce" data-pid="${esc(p.id)}">برگشت خورد</button><button class="btn sm ghost cl15u" type="button" data-cl15u="${esc(p.id)}" aria-pressed="false">ثبت‌نشده</button>`:''}${ed&&p.kind==='chq'?`<button class="btn sm ghost" type="button" data-chqp="${esc(p.id)}">🖨 چاپ چک</button>`:''}${buildCorrectPaymentButtonHtml(p)}${ed&&p.kind!=='tr'?`<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>`:''}</div></div>`}
@@ -17062,6 +17062,8 @@ const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
 const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
+/* a transfer that is a part of a cheque has the state of that cheque */
+const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
 const formatUnsignedAmount = v => formatNumber(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
 function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';
@@ -17182,13 +17184,13 @@ function buildSurgeryPartAccountHtml(j, r) { const b = j.bal || {}, sg = j.surg 
 const describeReceiptMethod = p => p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' : p.pos ? 'کارتخوان ' + (getCardReaderName(p.pos) || '؟') : PAYMENT_KIND_NAMES.card) : getPaymentKindLabel(p);
 const isJointShare = p => p.kind !== 'tr' && (!!p.grp || /^jt-/.test(String(p.id)));
 function buildReceiptRowHtml(p, td) { const chq = p.kind === 'chq', tr = p.kind === 'tr', late = chq && p.st === 'wait' && p.due && p.due < td, S = PAYMENT_STATUS_PILLS[p.st] || ['', p.st], who = formatPerformerWithRecorder(p.by, p.wrec);
-  const st = tr ? ['', 'انتقال'] : chq && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : S;
+  const st = tr ? ['', getTransferStatusLabel(p)] : chq && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : S;
   return `<div class="prow srcr" data-srcrow="${esc(p.id)}"><div class="srci"><span class="amt">${tr ? formatUnsignedAmount(p.amount) : formatNumber(p.amount)}</span> <span class="srck">${esc(describeReceiptMethod(p))}</span>${isJointShare(p) ? ' <span class="srcj">سهم پرداخت مشترک</span>' : ''}${buildCorrectedMarkHtml(p)}
     ${chq ? `<div class="meta">${[p.no ? 'شماره ' + esc(toPersianDigits(p.no)) : 'بدون شماره', p.bank ? 'بانک ' + esc(String(p.bank).replace(/^بانک\s+/, '')) : '', p.due ? `سررسید <span class="${late ? 'late' : ''}">${esc(formatJalaliDay(p.due))}</span>` : ''].filter(Boolean).join(' · ')}</div>` : ''}
-    <div class="meta">بابت ${tr ? 'بستانکاری' : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}</div>
+    <div class="meta">بابت ${tr ? (/^cm-/.test(String(p.grp || '')) ? 'بستانکاری' : 'تقسیم دوباره‌ی پرداخت مشترک') : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}</div>
     <div class="acts"><span class="pill ${st[0]}">${esc(st[1])}${late ? ' (گذشته)' : ''}</span>${buildCorrectPaymentButtonHtml(p)}${canCorrectPayments() && !tr ? `<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>` : ''}</div></div>` }
 /* the received money by kind: its sum is «دریافت‌شده» of the file; cheques not cashed yet are apart */
-const RECEIPT_KIND_TOTALS = [['cash', 'نقد'], ['card', 'کارت / واریز'], ['chq', 'چک وصول‌شده'], ['tr', 'انتقال بستانکاری'], ['arc', PAYMENT_KIND_NAMES.arc]];
+const RECEIPT_KIND_TOTALS = [['cash', 'نقد'], ['card', 'کارت / واریز'], ['chq', 'چک وصول‌شده'], ['tr', 'انتقال بین دو پرونده'], ['arc', PAYMENT_KIND_NAMES.arc]];
 function sumReceiptsByKind(j, P) { const sum = f => P.filter(f).reduce((s, p) => s + (Number(p.amount) || 0), 0), L = RECEIPT_KIND_TOTALS.map(([k, l]) => [k, l, sum(p => p.kind === k && p.st === 'ok')]).filter(x => x[2]);
   const back = (j.refunds || []).filter(x => x.st === 'paid').reduce((s, x) => s + (Number(x.amount) || 0), 0); if (back) L.push(['refund', 'پس داده‌شده به بیمار', -back]); return L }
 function buildReceiptTotalsHtml(j, P) { const b = j.bal || {}, L = sumReceiptsByKind(j, P), wait = Number(b.wait) || 0, bounce = Number(b.bounce) || 0; if (!L.length && !wait && !bounce) return '';
