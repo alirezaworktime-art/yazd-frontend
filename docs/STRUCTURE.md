@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3191.9 KB)
+## index.html ← `src/app/` (591 files, 3193.1 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,8 +11,8 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.8 KB |
 | `app/scripts/archive/` | 37 | 245.8 KB |
-| `app/scripts/consultant/` | 25 | 161.9 KB |
-| `app/scripts/core/` | 40 | 215.8 KB |
+| `app/scripts/consultant/` | 25 | 162.4 KB |
+| `app/scripts/core/` | 40 | 215.9 KB |
 | `app/scripts/finance/` | 64 | 473.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 32 | 151.2 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 129.7 KB |
-| `app/scripts/surgery/` | 39 | 260.3 KB |
+| `app/scripts/surgery/` | 39 | 260.8 KB |
 | `app/scripts/ui/` | 28 | 158.2 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -227,7 +227,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 184 | `app/scripts/core/server-api-client.js` | 3.1 KB |
 | 185 | `app/scripts/core/api-request-steps.js` | 4.4 KB |
 | 186 | `app/scripts/core/firestore-backend.js` | 13.8 KB |
-| 187 | `app/scripts/core/server-request-queue.js` | 4.1 KB |
+| 187 | `app/scripts/core/server-request-queue.js` | 4.2 KB |
 | 188 | `app/scripts/plan/plan-text-and-link.js` | 3.1 KB |
 | 189 | `app/scripts/ui/messages-and-sheets.js` | 4.2 KB |
 | 190 | `app/scripts/core/background-send-queue.js` | 8.3 KB |
@@ -270,13 +270,13 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 227 | `app/scripts/finance/patient-payments-tab.js` | 11.3 KB |
 | 228 | `app/scripts/finance/surgery-difference-settlement.js` | 15.4 KB |
 | 229 | `app/scripts/reception/duplicate-national-id-check.js` | 4.5 KB |
-| 230 | `app/scripts/consultant/undecided-plans-cheques-due.js` | 10.0 KB |
+| 230 | `app/scripts/consultant/undecided-plans-cheques-due.js` | 10.2 KB |
 | 231 | `app/scripts/consultant/consent-clause-texts.js` | 5.2 KB |
 | 232 | `app/scripts/consultant/signature-sheet.js` | 3.1 KB |
 | 233 | `app/scripts/consultant/signature-full-page-pad.js` | 12.1 KB |
 | 234 | `app/scripts/consultant/fingerprint-capture.js` | 11.3 KB |
 | 235 | `app/scripts/consultant/signature-sheet-layout.js` | 1.9 KB |
-| 236 | `app/scripts/consultant/surgery-referral-consent.js` | 21.4 KB |
+| 236 | `app/scripts/consultant/surgery-referral-consent.js` | 21.7 KB |
 | 237 | `app/scripts/ui/voice-to-text.js` | 18.8 KB |
 | 238 | `app/scripts/ui/browser-back-navigation.js` | 3.0 KB |
 | 239 | `app/scripts/consultant/patient-short-card.js` | 2.0 KB |
@@ -431,7 +431,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 388 | `app/scripts/lab/lab-table-click-events.js` | 1.8 KB |
 | 389 | `app/scripts/lab/lab-invoice-detail.js` | 8.0 KB |
 | 390 | `app/scripts/lab/missing-lab-orders.js` | 5.2 KB |
-| 391 | `app/scripts/plan/stale-plan-draft.js` | 5.8 KB |
+| 391 | `app/scripts/plan/stale-plan-draft.js` | 5.9 KB |
 | 392 | `app/scripts/inventory/catalog-stock-matching.js` | 8.1 KB |
 | 393 | `app/scripts/plan/compact-plan-form.js` | 2.0 KB |
 | 394 | `app/scripts/reception/reception-patient-form.js` | 8.0 KB |
@@ -623,8 +623,8 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 580 | `app/scripts/surgery/surgery-duplicate-session.js` | 5.0 KB |
 | 581 | `app/scripts/surgery/surgery-section-doctor-check.js` | 2.5 KB |
 | 582 | `app/scripts/finance/doctor-share-rebuild-button.js` | 2.4 KB |
-| 583 | `app/scripts/surgery/surgery-healing-deposit.js` | 17.1 KB |
-| 584 | `app/scripts/surgery/session-counts-card.js` | 6.8 KB |
+| 583 | `app/scripts/surgery/surgery-healing-deposit.js` | 17.2 KB |
+| 584 | `app/scripts/surgery/session-counts-card.js` | 7.3 KB |
 | 585 | `app/scripts/surgery/closed-healings.js` | 13.1 KB |
 | 586 | `app/scripts/surgery/surgery-day-gbr-totals.js` | 14.6 KB |
 | 587 | `app/scripts/finance/patient-balance-summary.js` | 2.8 KB |
