@@ -62,11 +62,14 @@ const surgerySessionTimelineEntry=n=>document.querySelector(`#pfBody .tl [data-t
 function insertSurgerySessionLines(el,li){const ul=el.querySelector('.tl-w');if(!ul){el.querySelector('div').insertAdjacentHTML('beforeend',`<ul class="tl-w m46o">${li}</ul>`);return}
   ul.classList.add('m46o');const foot=x=>/^(توضیحات|جراح|دستیار): /.test(x.textContent);let at=[...ul.children].reverse().find(foot);while(at&&at.previousElementSibling&&foot(at.previousElementSibling))at=at.previousElementSibling;
   if(at)at.insertAdjacentHTML('beforebegin',li);else ul.insertAdjacentHTML('beforeend',li)}
+/* the other services of a session, one line each, without the amount (surgery and plan forms) */
+const describeOtherService=(ss,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return LBL_surgeryOtherServices+' — '+String(ss.oth[i].t||'')+(tx?' ('+tx+')':'')};
+const listOtherServiceLines=ss=>(Array.isArray(ss.oth)?ss.oth:[]).map((o,i)=>describeOtherService(ss,i));
 /* patient file: the other services of every session */
 function showOtherServicesOfSessions(){if(!currentPatientFile||!currentPatientFile.j||(currentPatientFile.tab||'tl')!=='tl')return;const price=['consultant','staff','manager','accountant'].includes(currentRole);
   (((currentPatientFile.j.surg||{}).sessions)||[]).forEach((ss,n)=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=surgerySessionTimelineEntry(n+1);if(!el||el.querySelector('.m46o'))return;
     /* each other service on its own line, after the works of the session */
-    insertSurgerySessionLines(el,O.map((o,i)=>{const tx=otherServiceExtrasText((ss.othx||[])[i]);return `<li>${LBL_surgeryOtherServices} — ${esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`}).join(''))})}
+    insertSurgerySessionLines(el,O.map((o,i)=>`<li>${esc(describeOtherService(ss,i))+(price&&o.amt?' — '+otherServiceAmountText(o,(ss.othx||[])[i]):'')}</li>`).join(''))})}
 
 /* a recorded session opened for a correction brings back each row's teeth, count and doctor (the count prices the row) */
 const keepSessionExtras=(id,ses)=>{try{const O=Array.isArray(ses&&ses.oth)?ses.oth:[],X=Array.isArray(ses&&ses.othx)?ses.othx:[];saveExtras(id,extrasList(O.map((o,i)=>[o&&o.t,X[i]]).filter(([t])=>String(t||'').trim())))}catch(e){}};
