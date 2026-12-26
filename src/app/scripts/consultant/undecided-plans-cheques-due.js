@@ -20,6 +20,9 @@ __onReady(()=>{document.addEventListener('input',e=>{if(e.target&&e.target.id===
 /* saves an undecided / lost patient: the reason «استعلام قیمت» stores planForm.quote before the save; the «think» PDF carries the SMS block (patientTabsState.think is on while saving);
    after a successful save the plan PDF downloads. patientTabsState, loadKoreanSmsNumber and PRICE_QUOTE_REASON come from later scripts and are read only when the button is clicked;
    the SMS and PDF parts run only once their file has run (flags koreanSmsReady, undecidedPdfDownloadReady). */
+/* the outcome lacks its reason, or the text of «سایر»: said on the sheet */
+function showOutcomeGap(){const m=$('unMsg');if(!undecidedForm.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.';return true}
+  if(undecidedForm.mode==='other'&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus();return true}return false}
 async function sendUndecided(t){
   let saved = ''; /* the answer: the id of the plan whose outcome was recorded */
   const m57 = typeof koreanSmsReady !== 'undefined', m17 = typeof undecidedPdfDownloadReady !== 'undefined';
@@ -28,7 +31,7 @@ async function sendUndecided(t){
     /* what the plan was before the save */
     const F0 = planForm, nm = String((F0 && F0.h && F0.h.name) || '').trim();
     if(undecidedForm&&undecidedForm.why===PRICE_QUOTE_REASON){const u=parseJalaliDate(($('fx3_until')||{}).value||'');planForm.quote={at:getTehranDayIso(),until:u&&u>=getTehranDayIso()?u:addDays(getTehranDayIso(),30)}}
-    const m=$('unMsg'),O=undecidedForm.mode==='other';if(!undecidedForm.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.'}else if(O&&!$('un_note').value.trim()){m.className='msg err';m.textContent='متن «سایر» را بنویسید.';$('un_note').focus()}else{t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
+    const m=$('unMsg'),O=undecidedForm.mode==='other';if(!showOutcomeGap()){t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(planForm);d.updatedAt=new Date().toISOString();const name=planForm.h.name.trim();
     const uj=await api('undecided',{record:{id:planForm.id,data:d,name,nid:planForm.h.nid||'',status:'draft',total:planTotal(planForm),...PLAN_TOTAL_MARK},reason:undecidedForm.why,note:$('un_note').value.trim(),...(O?{out:'other'}:{}),sendId:t.dataset.sid});delete t.dataset.sid;
     if(undecidedForm.mode==='lost')await api('undecidedSet',{id:uj.id||planForm.id,to:'lost',reason:undecidedForm.why,note:$('un_note').value.trim()});

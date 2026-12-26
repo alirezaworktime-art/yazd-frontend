@@ -30,16 +30,19 @@ function isDepositRecorded(id,pays){const pre='dep-'+String(id||'').slice(0,36)+
    cleared afterwards), then the approval itself (PDF on this device now, Drive + email in the background). */
 async function isCashDayClosedForDeposit(){let c=null;try{c=await api('depDay',{},{timeout:8000})}catch(e){}return !!(c&&c.closed)}
 const buildClosedCashDayText=pay=>'صندوق امروز بسته شده است؛ بیعانه‌ی '+formatNumber(parseNumber(pay.rcv))+' تومان را فقط حسابدار می‌تواند ثبت کند و طرح تأیید نشد. از حسابدار بخواهید صندوق امروز را باز کند و دوباره تأیید کنید، یا مبلغ بیعانه را پاک کنید و حسابدار دریافتی را در «پرداخت‌ها» ثبت کند.';
+/* a deposit changed on an agreed plan: the recorded one is corrected from prev to the amount in the form; throws when the server refuses */
+async function correctChangedDeposit(prev){const p=planForm.pay,now=parseNumber(p.rcv),via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'cash');
+  const q=await api('depEdit',{id:planForm.id,amount:now,prev,pay:{kind:getPaymentKindOfReader(via),pos:getCardReaderId(via),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[currentRole]},sendId:uuid()});
+  if(!q||q.ok===false)throw new Error((q&&q.error)||'خطای نامعلوم');
+  try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
+  if(!q.same)toast('بیعانه از '+formatNumber(q.from)+' به '+formatNumber(q.to)+' تومان اصلاح شد.')}
 async function finalizePlan(t){
   try{const ed=HAS_SERVER&&planForm&&planForm.id&&(planForm.status==='confirmed'||planForm.status==='modified')&&['consultant','manager','staff'].includes(currentRole)&&planForm.pay&&String(planForm.pay.rcv==null?'':planForm.pay.rcv).trim()!=='';
     if(ed&&pendingSendJobs.some(o=>o.id===planForm.id&&(o.kind==='dep'||o.kind==='confirm'))){alertMsg('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره تأیید کنید.');try{processOutbox()}catch(e){}return}
     if(ed){const g=await api('get',{id:planForm.id},{timeout:10000});const prev=parseNumber(((g&&g.data&&g.data.pay)||{}).rcv),now=parseNumber(planForm.pay.rcv);
       if(prev!==now){const p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(now>prev&&!via){alertMsg('روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید.');return}
-        const q=await api('depEdit',{id:planForm.id,amount:now,prev,pay:{kind:getPaymentKindOfReader(via||'cash'),pos:getCardReaderId(via||'cash'),acct:via==='xfer'?p.acct||'':'',by:ROLE_LBL[currentRole]},sendId:uuid()});
-        if(!q||q.ok===false){alertMsg('بیعانه اصلاح نشد: '+((q&&q.error)||'خطای نامعلوم'));return}
-        try{const g2=await api('get',{id:planForm.id});if(g2&&Array.isArray(g2.pays))planForm.pays=g2.pays}catch(e){}
-        if(!q.same)toast('بیعانه از '+formatNumber(q.from)+' به '+formatNumber(q.to)+' تومان اصلاح شد.')}
+        await correctChangedDeposit(prev)}
       else if(currentRole==='consultant'&&now>0&&g&&Array.isArray(g.pays)&&!isDepositRecorded(planForm.id,g.pays)&&sumNonChequePayments(g.pays)<now&&!pendingSendJobs.some(o=>o.kind==='dep'&&o.id===planForm.id)){const p=planForm.pay,via=p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':(p.pos||'');
         if(!via){alertMsg('بیعانه‌ی '+formatNumber(now)+' تومان این طرح در «پرداخت‌ها» ثبت نشده است. روش دریافت بیعانه (اسکناس / کارتخوان / واریز) را انتخاب کنید تا همین حالا ثبت شود.');return}
         const vl=via==='cash'?'اسکناس':via==='xfer'?'واریز به حساب':'کارتخوان';
