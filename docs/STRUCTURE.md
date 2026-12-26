@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (583 files, 3156.1 KB)
+## index.html ← `src/app/` (583 files, 3156.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,14 +13,14 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 246.8 KB |
 | `app/scripts/consultant/` | 24 | 138.9 KB |
 | `app/scripts/core/` | 39 | 210.2 KB |
-| `app/scripts/finance/` | 63 | 468.0 KB |
+| `app/scripts/finance/` | 63 | 468.3 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
 | `app/scripts/lab/` | 61 | 413.8 KB |
 | `app/scripts/manager/` | 22 | 160.7 KB |
 | `app/scripts/pdf/` | 15 | 80.1 KB |
 | `app/scripts/plan/` | 31 | 153.0 KB |
 | `app/scripts/prosthesis/` | 16 | 121.7 KB |
-| `app/scripts/reception/` | 27 | 128.0 KB |
+| `app/scripts/reception/` | 27 | 128.5 KB |
 | `app/scripts/surgery/` | 38 | 255.7 KB |
 | `app/scripts/ui/` | 28 | 158.2 KB |
 | `app/styles/appointments/` | 3 | 17.7 KB |
@@ -331,7 +331,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 288 | `app/scripts/ui/first-run-hints.js` | 2.0 KB |
 | 289 | `app/scripts/prosthesis/prosthesis-file-tab.js` | 13.4 KB |
 | 290 | `app/scripts/finance/card-reader-selection.js` | 4.3 KB |
-| 291 | `app/scripts/finance/registered-payments-deduction.js` | 8.6 KB |
+| 291 | `app/scripts/finance/registered-payments-deduction.js` | 8.9 KB |
 | 292 | `app/scripts/surgery/surgery-finished-sheet.js` | 4.8 KB |
 | 293 | `app/scripts/manager/manager-password-change.js` | 0.7 KB |
 | 294 | `app/scripts/core/patient-history-tab.js` | 4.4 KB |
@@ -621,7 +621,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 578 | `app/scripts/surgery/surgery-day-gbr-totals.js` | 10.8 KB |
 | 579 | `app/scripts/finance/patient-balance-summary.js` | 3.3 KB |
 | 580 | `app/scripts/finance/amount-due-today.js` | 5.1 KB |
-| 581 | `app/scripts/reception/reception-edit-patient-info.js` | 6.9 KB |
+| 581 | `app/scripts/reception/reception-edit-patient-info.js` | 7.4 KB |
 | 582 | `app/scripts/core/start-app.js` | 1.1 KB |
 | 583 | `app/scripts/core/run-load-queue.js` | 0.3 KB |
 
