@@ -36,8 +36,8 @@ function prepareGbrTotals(x){try { if (surgeryDay && !surgeryDay.arc && x && sur
   if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon())); surgeryDay.gbrSurgeon = getGbrSurgeon();
   if (surgeryDay.openSecs && surgeryDay.openSecs.has('gbr')) rerenderPlanSection('gbr') } } catch (e) { console.error('td2 open', e) }}
 
-/* the doctors offered: the surgeon first, the section doctors (listSurgeryDoctors), and any name already given units */
-function listGbrDoctors(g, sur) { const L = [sur].concat(listSurgeryDoctors()).concat(Object.keys(g.by || {}), Object.keys(g.sby || {})).filter(Boolean); return L.filter((n, i) => L.indexOf(n) === i) }
+/* the doctors offered: the surgeon first, the section doctors (listSurgeryDoctors), and the rows' own doctors, also at zero */
+function listGbrDoctors(R, sur) { const L = [sur].concat(listSurgeryDoctors(), R.map(r => r.d)).filter(Boolean); return L.filter((n, i) => L.indexOf(n) === i) }
 const sumGbrRows = (R, k) => R.reduce((a, r) => a + r[k], 0);
 /* the rows of the card, surgeryDay.gbrRows = [{ d: doctor ('' = not picked yet), n, s }]; made again from the totals whenever they no longer say the same */
 function getGbrRows() { const sur = getGbrSurgeon(), g = normalizeGbrTotals(getGbrTotalsOrEmpty(surgeryDay.s.gbr), sur), R = surgeryDay.gbrRows;
@@ -57,8 +57,8 @@ function gbrRowHtml(R, i, D, sur) { const r = R[i], who = r.d || 'ردیف ' + f
   return `<div class="gbrr${R.length > 1 ? '' : ' solo'}" data-gbr-row="${i}"${r.d ? ` style="--c:${getDoctorColor(r.d)}"` : ''}><select data-gbr-doctor="${i}" aria-label="پزشک GBR، ردیف ${formatNumber(i + 1)}"${r.ask ? ' aria-invalid="true"' : ''}>${r.d ? '' : '<option value="" selected disabled>انتخاب پزشک…</option>'}${D.filter(d => !taken.includes(d)).map(d => `<option value="${esc(d)}"${d === r.d ? ' selected' : ''}>${esc(d)}${d === sur ? ' (جراح)' : ''}</option>`).join('')}</select>${
     GBR_KINDS.map(([k, l]) => `<span class="gbrq" data-gbr-kind="${k}"><small>${l}</small>${gbrStepperHtml(`data-gbr-step="${k}|${i}`, r[k], sumGbrRows(R, k) < MAX_GBR_UNITS, l + ' ' + who)}</span>`).join('')}${
     R.length > 1 ? `<button type="button" class="gbrx" data-gbr-remove="${i}" aria-label="حذف ${esc(who)}" title="حذف این ردیف">✕</button>` : ''}${r.ask ? '<small class="gbrask" role="alert">اول پزشک این ردیف را انتخاب کنید.</small>' : ''}</div>` }
-/* the sum beside the plan's number; the patient pays every unit, so a difference is said */
-function gbrSumHtml(R) { const n = sumGbrRows(R, 'n'), s = sumGbrRows(R, 's'), t = n + s, all = countPlanGbr([]), left = countPlanGbr(surgeryDay.prev), d = t - left, idle = R.filter((r, i) => i && r.d && !r.n && !r.s).map(r => r.d), N = [];
+/* the sum beside the plan's number (what the other sessions left; in a correction also the ones recorded after it); the patient pays every unit, so a difference is said */
+function gbrSumHtml(R) { const n = sumGbrRows(R, 'n'), s = sumGbrRows(R, 's'), t = n + s, all = countPlanGbr([]), left = countPlanGbr(surgeryDay.prev.concat((getCorrectedSession() || {}).after || [])), d = t - left, idle = R.filter((r, i) => i && r.d && !r.n && !r.s).map(r => r.d), N = [];
   if (d > 0) N.push((all ? `جمع ${formatNumber(d)} عدد بیشتر از ${left < all ? 'مانده‌ی طرح' : 'طرح'} است و` : 'GBR در طرح این بیمار نیست؛') + ' به هزینه‌ی بیمار اضافه می‌شود.' + (all && R.filter(r => r.n + r.s).length > 1 ? ' اگر پزشک دیگر بخشی از همان کار را انجام داده، از تعداد ردیف اول کم کنید.' : ''));
   if (d < 0) N.push(`جمع ${formatNumber(-d)} عدد کمتر از ${left < all ? 'مانده‌ی طرح' : 'طرح'} است.`);
   if (idle.length && t) N.push(`برای ${esc(idle.join(' و '))} تعدادی زده نشده.`);
@@ -66,7 +66,7 @@ function gbrSumHtml(R) { const n = sumGbrRows(R, 'n'), s = sumGbrRows(R, 's'), t
 /* re-implant: how many of the units are for a re-implanted tooth */
 function gbrReimplantHtml(g) { return hasReimplantedTooth() && g.n + g.s ? `<div class="gbrre" data-gbr-reimplant><div><b>کاشت مجدد</b><small>چند تا برای دندان کاشت مجدد است؟ نصف تعرفه</small></div>${[['r', 'n', 'GBR'], ['rs', 's', 'GBR ستاره‌دار']].filter(([, t]) => g[t] > 0).map(([rk, t, l]) => { const v = getGbrReimplantUnits(g, rk);
   return `<span class="gbrq"><small>${l}</small>${gbrStepperHtml(`data-gbr-step="${rk}|`, v, v < g[t], l + ' کاشت مجدد')}</span>` }).join('')}</div>` : '' }
-function surgeryGbrTotalsHtml() { const sur = getGbrSurgeon(), R = getGbrRows(), g = normalizeGbrTotals(getGbrTotalsOrEmpty(surgeryDay.s.gbr), sur), D = listGbrDoctors(g, sur), free = D.some(d => !R.some(r => r.d === d));
+function surgeryGbrTotalsHtml() { const sur = getGbrSurgeon(), R = getGbrRows(), g = normalizeGbrTotals(getGbrTotalsOrEmpty(surgeryDay.s.gbr), sur), D = listGbrDoctors(R, sur), free = D.some(d => !R.some(r => r.d === d));
   return `<div class="gbrd" id="gbrDoctors"><p class="note">پزشک را انتخاب کنید، بعد تعداد GBR و GBR ستاره‌دار او را بزنید.</p>${R.map((r, i) => gbrRowHtml(R, i, D, sur)).join('')}${free ? '<button type="button" class="btn sm ghost gbradd" data-gbr-add>+ پزشک دیگر</button>' : ''}${gbrSumHtml(R)}${gbrReimplantHtml(g)}</div>` }
 /* redraws the card and keeps the keyboard where it was (sel = another place to go to) */
 function redrawGbrCard(sel) { rerenderPlanSection('gbr'); try { renderPick() } catch (x) { } const e = sel && document.querySelector('#gbrDoctors ' + sel); if (e) e.focus({ preventScroll: true }) }
@@ -81,7 +81,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   r[k] = Math.max(0, Math.min(r[k] + Number(d), MAX_GBR_UNITS - sumGbrRows(R, k) + r[k])); storeGbrRows(R); redrawGbrCard(at) }, true);
 document.addEventListener('change', e => { const t = e.target; if (!surgeryDay || surgeryDay.arc || !t || !t.dataset) return;
   if (t.dataset.gbrDoctor !== undefined) { const i = Number(t.dataset.gbrDoctor), R = copyGbrRows(); if (!R[i] || !t.value) return; R[i].d = t.value; storeGbrRows(R); redrawGbrCard(`[data-gbr-doctor="${i}"]`); return }
-  /* the session's surgeon changes: his row goes to the new name, unless that doctor already has a row */
+  /* the session's surgeon changes: his row goes to the new name, unless that doctor already has counts of his own (his row without any goes) */
   if (t.id === 'sg_by') { const was = surgeryDay.gbrSurgeon, now = getGbrSurgeon(); surgeryDay.gbrSurgeon = now; if (!was || was === now) return;
-    const L = copyGbrRows(), r = L.find(x => x.d === was); if (r && !L.some(x => x.d === now)) { r.d = now; storeGbrRows(L) } if (document.getElementById('gbrDoctors')) redrawGbrCard() } });});
+    const L = copyGbrRows().filter(x => x.d !== now || x.n || x.s), r = L.find(x => x.d === was); if (r && !L.some(x => x.d === now)) { r.d = now; storeGbrRows(L) } if (document.getElementById('gbrDoctors')) redrawGbrCard() } });});
 function settleGbrTotals() { try { if (surgeryDay && !surgeryDay.arc) { const s = surgeryDay.s.gbr; if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon(), true)) } } catch (e) { } }

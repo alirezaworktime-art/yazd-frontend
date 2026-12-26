@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (584 files, 3114.1 KB)
+## index.html ← `src/app/` (584 files, 3114.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 31 | 146.4 KB |
 | `app/scripts/prosthesis/` | 16 | 120.0 KB |
 | `app/scripts/reception/` | 27 | 126.8 KB |
-| `app/scripts/surgery/` | 38 | 244.7 KB |
+| `app/scripts/surgery/` | 38 | 244.9 KB |
 | `app/scripts/ui/` | 28 | 157.9 KB |
 | `app/styles/appointments/` | 3 | 17.7 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -619,7 +619,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 576 | `app/scripts/surgery/surgery-healing-deposit.js` | 13.9 KB |
 | 577 | `app/scripts/surgery/session-counts-card.js` | 6.8 KB |
 | 578 | `app/scripts/surgery/closed-healings.js` | 13.1 KB |
-| 579 | `app/scripts/surgery/surgery-day-gbr-totals.js` | 14.1 KB |
+| 579 | `app/scripts/surgery/surgery-day-gbr-totals.js` | 14.3 KB |
 | 580 | `app/scripts/finance/patient-balance-summary.js` | 2.8 KB |
 | 581 | `app/scripts/finance/amount-due-today.js` | 4.9 KB |
 | 582 | `app/scripts/reception/reception-edit-patient-info.js` | 6.1 KB |
