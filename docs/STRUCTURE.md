@@ -3,17 +3,17 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3186.0 KB)
+## index.html ← `src/app/` (591 files, 3186.9 KB)
 
 | folder | files | size |
 |---|---|---|
 | `app/assets/` | 2 | 87.0 KB |
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.8 KB |
-| `app/scripts/archive/` | 37 | 245.5 KB |
+| `app/scripts/archive/` | 37 | 245.8 KB |
 | `app/scripts/consultant/` | 25 | 160.1 KB |
 | `app/scripts/core/` | 40 | 215.8 KB |
-| `app/scripts/finance/` | 64 | 470.6 KB |
+| `app/scripts/finance/` | 64 | 471.3 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 32 | 151.2 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 129.7 KB |
-| `app/scripts/surgery/` | 39 | 259.2 KB |
+| `app/scripts/surgery/` | 39 | 259.1 KB |
 | `app/scripts/ui/` | 28 | 158.2 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -444,7 +444,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 401 | `app/scripts/ui/app-bar-title.js` | 1.9 KB |
 | 402 | `app/scripts/archive/paper-file-treatment-catalog.js` | 8.2 KB |
 | 403 | `app/scripts/archive/paper-file-open.js` | 8.3 KB |
-| 404 | `app/scripts/archive/paper-file-treatment-lines.js` | 9.6 KB |
+| 404 | `app/scripts/archive/paper-file-treatment-lines.js` | 9.9 KB |
 | 405 | `app/scripts/archive/paper-file-money.js` | 11.1 KB |
 | 406 | `app/scripts/archive/paper-file-save.js` | 6.5 KB |
 | 407 | `app/scripts/archive/paper-file-editor.js` | 16.5 KB |
@@ -489,7 +489,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 446 | `app/scripts/finance/stop-with-open-balance.js` | 2.9 KB |
 | 447 | `app/scripts/surgery/loan-and-failed-fixture.js` | 3.0 KB |
 | 448 | `app/scripts/archive/paper-file-whole-discount.js` | 2.5 KB |
-| 449 | `app/scripts/finance/reimplant-half-price.js` | 6.7 KB |
+| 449 | `app/scripts/finance/reimplant-half-price.js` | 7.4 KB |
 | 450 | `app/scripts/archive/paper-file-radiographs.js` | 6.7 KB |
 | 451 | `app/scripts/core/patient-radiograph-button.js` | 2.5 KB |
 | 452 | `app/scripts/archive/paper-file-department-notes.js` | 3.8 KB |
