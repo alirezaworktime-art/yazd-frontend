@@ -92,3 +92,6 @@
 .rftot{margin:0;font-weight:700;font-size:.92rem;line-height:1.8;white-space:pre-line}
 .unbtns{flex-wrap:wrap}
 .unbtns #unGo,.unbtns #unRefer{flex:1 1 180px}
+
+/* only the question about the deposit: the consent and the signature are already recorded */
+#sgnSheet.deponly :is(#sgnTxtW,.ex1sg,#ex1GW,.sg1row,#sgnClear){display:none}

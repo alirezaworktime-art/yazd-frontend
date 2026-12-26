@@ -1,28 +1,34 @@
 /* ---------- the consent and signature at the moment of the referral to the surgeon (owner, 2026-12-25) ----------
    After every consultation outcome reception and the consultant can refer the patient. When the plan is not confirmed or signed yet, the refusal of the
    server (consent) opens the consent sheet right there, with whatever the plan still lacks (plan, brand, payment terms, reason of the discount) on top,
-   and the question about a typed deposit that is not in the payments; after the signature the stored plan is confirmed (confirmForReferral), the deposit recorded, and the same referral is sent again, now with the usual payment questions. */
-let referralConsent=null; /* the open one: { need, plans, alt, brand, pick, pay, dep, settled, total, saved, prev, done } */
+   and the question about a typed deposit that is not in the payments; after the signature the stored plan is confirmed and the answer about the deposit written by one request (confirmForReferral), and the same
+   referral is sent again, now with the usual payment questions. A plan that is already confirmed and signed is asked only about its deposit (depositOnly). Whether a deposit is open is told by the server (getDepositState). */
+let referralConsent=null; /* the open one: { need, plans, alt, brand, pick, pay, dep, depositOnly, settled, total, saved, prev, done } */
 const isSurgeryReferral=(action,payload)=>action==='toSurgery'||(action==='sendDoc'&&!!payload&&payload.kind==='surg');
 function askConsentBeforeReferral(action,payload,opt,next){const p=next(action,payload,opt);
   if(!isSurgeryReferral(action,payload)||!payload||!payload.id||!['staff','consultant'].includes(currentRole))return p;
   return Promise.resolve(p).catch(async e=>{if(!e||!e.consent)throw e;
-    if(!(await takeReferralConsent(payload.id)))throw new Error('ارجاع انجام نشد؛ رضایت‌نامه امضا نشد.');
+    if(!(await takeReferralConsent(payload.id)))throw new Error('ارجاع انجام نشد؛ رضایت‌نامه امضا نشد یا پرسش بیعانه بی‌پاسخ ماند.');
     return next(action,payload,opt)})}
 
 /* opens the sheet for the stored plan; the answer is true after the plan is confirmed, false when it is closed. depositTaken: the
    consultant typed or changed the deposit just now in the outcome form, so «گرفته شده» is already chosen; else the person answers it */
 async function takeReferralConsent(id,depositTaken){if(referralConsent&&$('sgnSheet').hidden)referralConsent.done(false);if(referralConsent)throw new Error('رضایت‌نامه‌ی یک بیمار دیگر باز است؛ اول آن را ببندید.');
-  const n=await api('referralNeeds',{id}),r=await fetchRecord(id);if(n.deposit)await ensurePos();if(surgeryDay)throw new Error('اول روز جراحی باز را ببندید.');
+  const n=await api('referralNeeds',{id}),r=await fetchRecord(id);if(n.deposit&&n.deposit.open)await ensurePos();if(surgeryDay)throw new Error('اول روز جراحی باز را ببندید.');
   /* the sheet, its texts and the PDF read the open form: the stored plan stands in for it meanwhile */
   const prev={form:planForm,dirty:planFormDirty,no:currentPlanNumber};planForm=r;planFormDirty=false;currentPlanNumber=1;
-  const p=r.pay||{},dep=n.deposit&&{amount:n.deposit.amount,others:Number(n.deposit.others)||0,on:depositTaken?'1':'',day:formatJalaliDay(n.deposit.day),via:p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':p.mt==='pos'?p.pos||'':'',acct:p.acct||''};
-  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,total:n.total,dep,brand:r.brand,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid:uuid(),done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer');$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
+  const p=r.pay||{},dep=n.deposit&&n.deposit.open&&{...readDepositState(n.deposit),on:depositTaken?'1':'',day:formatJalaliDay(n.deposit.day),via:p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':p.mt==='pos'?p.pos||'':'',acct:p.acct||''};
+  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,depositOnly:n.depositOnly,total:n.total,dep,brand:r.brand,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid:uuid(),done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer','deponly');s.querySelector('h3').textContent='رضایت‌نامه و امضای بیمار';$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
       planForm=prev.form;planFormDirty=prev.dirty;currentPlanNumber=prev.no;if(saved&&!ok)rej(new Error('طرح و امضا ثبت شد ولی ارجاع انجام نشد.'));else res(ok)}};
     try{if(!n.settled){setPlanHealingDefaults();markPlanExactAmounts()}
       if(n.need.plan&&referralConsent.alt.mode!=='full')chooseReferralPlan(1);else if(n.need.plan)planForm.alt={mode:'none',text:''};
-      showSignatureSheet(null);showGuardianChoice();const s=$('sgnSheet');s.classList.add('refer');$('sgnOk').textContent='ثبت امضا و ارجاع به جراح';$('sgnSkip').hidden=!!n.need.sign;renderReferralChoices();layoutSignatureSheet();s.querySelector('.in').scrollTop=0}
+      showSignatureSheet(null);showGuardianChoice();const s=$('sgnSheet');s.classList.add('refer');$('sgnOk').textContent='ثبت امضا و ارجاع به جراح';$('sgnSkip').hidden=!!n.need.sign;if(n.depositOnly)showOnlyDepositQuestion();renderReferralChoices();layoutSignatureSheet();s.querySelector('.in').scrollTop=0}
     catch(e){console.error(e);referralConsent.done(false);toast('رضایت‌نامه باز نشد: '+(e&&e.message||e),1)}})}
+
+/* the amounts of the deposit question, from the state the server gives */
+const readDepositState=s=>({amount:Number(s.typed)||0,missing:Number(s.missing)||0,recorded:Number(s.recorded)||0,others:Number(s.others)||0});
+/* nothing but the deposit is left to answer: no consent text, no new signature */
+function showOnlyDepositQuestion(){const s=$('sgnSheet');referralConsent.depositOnly=1;s.classList.add('deponly');s.querySelector('h3').textContent='بیعانه‌ی ثبت‌نشده';$('sgnOk').textContent='ثبت پاسخ و ارجاع به جراح';$('sgnSkip').hidden=true}
 
 function chooseReferralPlan(n){const c=referralConsent;c.pick=n;planForm.s=c.plans[n-1];planForm.sx=[];planForm.s2=null;planForm.alt={mode:'none',text:''};
   /* the stored brand stays, unless this plan cannot get it: then it is asked */
@@ -52,8 +58,8 @@ function renderReferralChoices(){const c=referralConsent,el=$('sgnNeed'),p=planF
   if(c.dep)h+=buildReferralDepositHtml(c.dep);
   if(c.need.why)h+=`<label class="f">دلیل تخفیف کلی<input id="rf_gdwhy" maxlength="200" value="${esc(p.gdwhy||'')}"></label>`;
   el.innerHTML=`<div class="rfwho">${esc((planForm.h||{}).name||'')}</div>${h}<p class="rftot" id="rfTotal"></p>`;el.hidden=false;updateReferralTotal();$('sgnTxt').textContent=consentText(planForm);layoutSignatureSheet()}
-/* the deposit written in the plan but not in the payments, beside the other money received: taken or not, and then how and when */
-function buildReferralDepositHtml(d){return `<div class="grp"><span>بیعانه‌ی ${formatNumber(d.amount)} تومان در طرح نوشته شده ولی در «پرداخت‌ها» ثبت نیست</span>${d.others>0?`<p class="note">سایر دریافتی‌های پرونده: ${formatNumber(d.others)} تومان</p>`:''}<div class="rfch">${[['1','گرفته شده؛ ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']].map(([k,l])=>`<button type="button" class="tot" data-referdep="${k}" aria-pressed="${d.on===k}"><b>${l}</b></button>`).join('')}</div>${d.on==='1'?`<div class="f"><span>روش دریافت بیعانه</span>${buildCardReaderChipsHtml('refervia',d.via,{cash:1})}</div>`+(d.via==='xfer'?`<div class="f"><span>به کدام حساب؟</span>${buildChoiceChipsHtml('referacct',TRANSFER_ACCOUNTS,d.acct)}</div>`:'')+`<label class="f">تاریخ دریافت بیعانه<input id="rf_day" data-jd="1" value="${esc(d.day)}"></label>`:''}</div>`}
+/* the deposit written in the plan but not (or only partly) in the payments, beside the other money received: taken or not, and then how and when */
+function buildReferralDepositHtml(d){return `<div class="grp"><span>بیعانه‌ی ${formatNumber(d.amount)} تومان در طرح نوشته شده ولی ${d.recorded>0?`فقط ${formatNumber(d.recorded)} تومان آن در «پرداخت‌ها» ثبت است`:'در «پرداخت‌ها» ثبت نیست'}</span>${d.others>0?`<p class="note">سایر دریافتی‌های پرونده: ${formatNumber(d.others)} تومان</p>`:''}<div class="rfch">${[['1',d.recorded>0?`${formatNumber(d.missing)} تومان دیگر هم گرفته شده؛ ثبت شود`:'گرفته شده؛ ثبت شود'],['0','گرفته نشده یا قبلاً ثبت شده']].map(([k,l])=>`<button type="button" class="tot" data-referdep="${k}" aria-pressed="${d.on===k}"><b>${l}</b></button>`).join('')}</div>${d.on==='1'?`<div class="f"><span>روش دریافت بیعانه</span>${buildCardReaderChipsHtml('refervia',d.via,{cash:1})}</div>`+(d.via==='xfer'?`<div class="f"><span>به کدام حساب؟</span>${buildChoiceChipsHtml('referacct',TRANSFER_ACCOUNTS,d.acct)}</div>`:'')+`<label class="f">تاریخ دریافت بیعانه<input id="rf_day" data-jd="1" value="${esc(d.day)}"></label>`:''}</div>`}
 function updateReferralTotal(){const t=$('rfTotal');if(t){t.textContent=buildReferralTotalText();t.hidden=!t.textContent}}
 (function(){const el=$('sgnNeed');if(!el)return;
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!referralConsent||t.disabled)return;const d=t.dataset;$('sgnMsg').textContent='';
@@ -63,26 +69,36 @@ function updateReferralTotal(){const t=$('rfTotal');if(t){t.textContent=buildRef
   el.addEventListener('input',e=>{day(e);const i=e.target,k={rf_cs:'cs',rf_n1:'n1',rf_gdwhy:'gdwhy'}[i.id];if(!k||!referralConsent)return;planForm.pay[k]=k==='gdwhy'?i.value:toEnglishDigits(i.value).replace(/[^\d]/g,'');if(k!=='gdwhy')i.value=toPersianDigits(planForm.pay[k]);updateReferralTotal()})})();
 
 /* «ثبت امضا و ارجاع به جراح»: withSign = the new signature, else the one already saved. The plan stays on the sheet when the server refuses.
-   A refused deposit (a closed cash day …) leaves only the question about it: the plan is recorded, and the next press tries the deposit again */
+   A deposit the server refuses (a closed cash day, a wrong date …) is refused before anything is written, with the whole sheet still open; should it fail after the confirm, only its question stays */
 async function confirmReferralConsent(t,withSign){const c=referralConsent,m=$('sgnMsg'),say=x=>{m.className='msg err';m.textContent=x};if(!c||c.busy)return;
   const miss=findMissingReferralChoice();if(miss){say(miss);return}
+  if(c.depositOnly){await answerReferralDeposit(say);return}
   if(withSign){if(!signatureState.drawn){say('بیمار هنوز امضا نکرده.');return}planForm.sign=signData()}
   if(readGuardianSigner()===false)return;try{saveFingerprintToPlan()}catch(e){console.error(e)}
   c.busy=true;const B=[$('sgnOk'),$('sgnSkip'),$('sgnClear'),$('sgnClose')];B.forEach(b=>{b.disabled=true});m.className='msg';m.textContent='در حال ثبت…';
   try{if(!c.saved){const r=planForm,name=(r.h.name||'').trim(),j=toJalaliDate(new Date()),fname=`${safeName(name||'بیمار')} - ${j.dash}.pdf`;Object.assign(r.pay,c.settled?{}:{blater:0,plater:0});
     const d=toDoc(r);d.updatedAt=new Date().toISOString();d.status='confirmed';
-    const payload={record:{id:r.id,data:d,name,nid:r.h.nid||'',status:'confirmed',total:planTotal(r),jalali:j.slash,...PLAN_TOTAL_MARK},fileName:fname,pick:c.pick||undefined,sign:withSign?r.sign:'',fprint:r.fprint||'',fprintF:r.fprintF||'',sendId:c.sid};
-    await api('confirmForReferral',payload,{timeout:12000});c.saved=1;
+    const payload={record:{id:r.id,data:d,name,nid:r.h.nid||'',status:'confirmed',total:planTotal(r),jalali:j.slash,...PLAN_TOTAL_MARK},fileName:fname,pick:c.pick||undefined,sign:withSign?r.sign:'',fprint:r.fprint||'',fprintF:r.fprintF||'',sendId:c.sid,deposit:c.dep?buildDepositAnswer(c.dep):undefined};
+    const q=await api('confirmForReferral',payload,{timeout:12000});c.saved=1;c.dep=c.dep&&q.deposit&&q.deposit.error?c.dep:null;c.depositError=c.dep?q.deposit.error:'';
     /* the signed plan is recorded: a PDF that fails does not stop the referral */
     try{m.textContent='در حال ساخت PDF…';r.status='confirmed';r.jalali=j.slash;r.pdfName=fname;const pdf=await buildPDF(r,{jalali:j.slash});downloadBlob(pdf.blob,fname);
       if(currentRole==='consultant'){pendingSendJobs.push({kind:'pdf',pid:r.id,role:currentRole,name,at:Date.now(),payload:Object.assign({},payload,{pdf:pdf.b64,mail:mailFor(r)})});saveOutbox();processPdf()}}
     catch(e){toast('طرح ثبت شد ولی PDF ساخته نشد: '+(e&&e.message||e),1)}}
-    if(c.dep&&c.dep.on==='1'){m.textContent='در حال ثبت بیعانه…';try{await recordReferralDeposit(planForm.id,c.dep)}catch(e){c.need={sign:c.need.sign};c.askBrand=false;renderReferralChoices();throw new Error('طرح ثبت شد ولی بیعانه ثبت نشد: '+(e&&e.message||e))}}
-    m.textContent='';c.done(true);pollQueue(true)}
-  catch(e){say(e&&e.message||'ثبت نشد.')}
+    if(c.dep){c.need={};c.askBrand=false;showOnlyDepositQuestion();await refreshReferralDeposit();throw new Error('طرح ثبت شد ولی بیعانه ثبت نشد: '+c.depositError)}
+    forgetFailedDeposit(planForm.id);m.textContent='';c.done(true);pollQueue(true)}
+  catch(e){if(e&&e.deposit&&!c.saved)await refreshReferralDeposit();say(e&&e.message||'ثبت نشد.')}
   finally{c.busy=false;B.forEach(b=>{b.disabled=false})}}
 
-const recordReferralDeposit=(id,d)=>api('depEdit',{id,amount:d.amount,prev:d.amount,fill:1,forReferral:1,rcvDay:parseJalaliDate(d.day),pay:{kind:getPaymentKindOfReader(d.via),pos:getCardReaderId(d.via),acct:d.via==='xfer'?d.acct:'',by:ROLE_LBL[currentRole]},sendId:uuid()});
+/* the answer as the server takes it, with the amounts the person saw: other money recorded meanwhile makes the server ask again */
+const buildDepositAnswer=d=>({taken:d.on,amount:d.amount,recorded:d.recorded,others:d.others,by:ROLE_LBL[currentRole],...(d.on==='1'?{rcvDay:parseJalaliDate(d.day),pay:{kind:getPaymentKindOfReader(d.via),pos:getCardReaderId(d.via),acct:d.via==='xfer'?d.acct:'',by:ROLE_LBL[currentRole]}}:{})});
+/* the amounts of the question again after a refusal; nothing changes on the sheet when they are the same */
+async function refreshReferralDeposit(){const c=referralConsent;if(!c||!c.dep)return;try{const n=await api('referralNeeds',{id:planForm.id}),s=n.deposit;if(referralConsent!==c||!s||!s.open)return;
+  const x=readDepositState(s),same=['amount','missing','recorded','others'].every(k=>c.dep[k]===x[k]);Object.assign(c.dep,x,same?{}:{on:''})}catch(e){}if(referralConsent===c)renderReferralChoices()}
+/* only the deposit question of a confirmed and signed plan */
+async function answerReferralDeposit(say){const c=referralConsent,m=$('sgnMsg'),B=[$('sgnOk'),$('sgnClose')];c.busy=true;B.forEach(b=>{b.disabled=true});m.className='msg';m.textContent='در حال ثبت…';
+  try{await api('depEdit',{id:planForm.id,fill:1,forReferral:1,...buildDepositAnswer(c.dep)});forgetFailedDeposit(planForm.id);m.textContent='';c.done(true);pollQueue(true)}
+  catch(e){await refreshReferralDeposit();say(e&&e.message||'ثبت نشد.')}
+  finally{c.busy=false;B.forEach(b=>{b.disabled=false})}}
 
 /* the referral itself after an outcome was recorded in the consultant's form */
 async function referToSurgeon(id,name){try{await api('toSurgery',{id});toast(`${name} به کارتابل جراحی فرستاده شد.`)}catch(e){toast(e.message,1)}pollQueue(true);if(!$('viewList').hidden)loadList()}
@@ -90,18 +106,20 @@ async function referToSurgeon(id,name){try{await api('toSurgery',{id});toast(`${
 async function waitForPlanInSendQueue(id,ms=60000){const end=Date.now()+ms;await new Promise(z=>setTimeout(z,600));
   while(pendingSendJobs.some(o=>o.id===id&&(o.kind==='confirm'||o.kind==='dep'))){if(Date.now()>end)return false;await new Promise(z=>setTimeout(z,300))}return true}
 async function referAfterConfirm(id,name){if(await waitForPlanInSendQueue(id))return referToSurgeon(id,name);toast(`طرح ${name} هنوز به سرور نرسیده؛ بعد از رسیدن، از بایگانی «ارسال به جراحی» را بزنید.`,1)}
-/* «ثبت نتیجه و ارجاع به جراح»: the outcome is recorded as by the plain button, then the consent; a deposit of a plan never agreed to is recorded by the consent
-   sheet, once, after the plan is confirmed; a changed deposit of an agreed plan is corrected first, as at its ordinary confirm, and a refusal stops here with the form open.
-   A closed cash day stops only when there is a deposit left to record */
+/* «ثبت نتیجه و ارجاع به جراح»: the outcome is recorded as by the plain button, then the consent, with the question about a deposit that is not recorded (typed now or raised: already
+   answered «گرفته شده»). Only a deposit lowered under what is recorded is corrected first, as at the ordinary confirm, and a refusal stops here with the form open.
+   A closed cash day stops a deposit typed now that still has to be recorded */
 async function saveOutcomeAndRefer(t){const F=planForm,name=((F.h||{}).name||'').trim(),m=$('unMsg'),stop=x=>{m.className='msg err';m.textContent=x},dep=parseNumber((F.pay||{}).rcv)>0;
   if(planEmpty(F)){stop('هیچ درمانی در طرح انتخاب نشده است؛ ارجاع به جراح ممکن نیست.');return}
   const miss=dep?findDepositMethodGap(F.pay):'';if(miss){stop(miss);return}
   if(showOutcomeGap())return;
-  t.disabled=true;try{const now=parseNumber((F.pay||{}).rcv),agreed=F.status==='confirmed'||F.status==='modified';let depositTaken=false;
-    if(String((F.pay||{}).rcv||'').trim()!==''){if(pendingSendJobs.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){stop('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره بزنید.');return}
-      const g=await api('get',{id:F.id},{timeout:10000}),prev=parseNumber(((g&&g.data&&g.data.pay)||{}).rcv);depositTaken=dep&&prev!==now;
-      if(dep&&!agreed&&!isDepositRecorded(F.id,(g&&g.pays)||[])&&await isCashDayClosedForDeposit()){stop(buildClosedCashDayText(F.pay));return}
-      if(agreed&&prev!==now){try{await correctChangedDeposit(prev)}catch(e){stop('بیعانه اصلاح نشد: '+(e&&e.message||e));return}}}
+  t.disabled=true;try{let depositTaken=false;
+    if(F.id){if(pendingSendJobs.some(o=>o.id===F.id&&(o.kind==='dep'||o.kind==='confirm'))){stop('طرح و بیعانه‌ی قبلی این بیمار هنوز در صف ارسال است؛ چند ثانیه بعد دوباره بزنید.');return}
+      const now=parseNumber((F.pay||{}).rcv),g=await api('get',{id:F.id},{timeout:10000}),prev=parseNumber(((g&&g.data&&g.data.pay)||{}).rcv),s=(g&&g.deposit)||{};depositTaken=dep&&prev!==now;
+      if(depositTaken&&await isDepositStoppedByCashDay()){stop(buildClosedCashDayText(F.pay));return}
+      if(prev!==now){const lower=String((F.pay||{}).rcv||'').trim()!==''&&s.chain>now;
+        if(!(await confirmRecordedDepositStays(lower?{recorded:s.separate>0?s.separate+now:0,separate:s.separate}:s,now)))return;
+        if(lower){try{await correctChangedDeposit(s.chain)}catch(e){stop('بیعانه اصلاح نشد: '+(e&&e.message||e));return}}}}
     if(planForm!==F)return;/* the form was left meanwhile */
     const id=await sendUndecided($('unGo'));t.disabled=false;/* the sheet is for the next patient while this referral goes on */if(!id)return;
     if(!(await takeReferralConsent(id,depositTaken))){toast('نتیجه ثبت شد؛ ارجاع انجام نشد چون رضایت‌نامه امضا نشد.',1);return}

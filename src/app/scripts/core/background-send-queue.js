@@ -23,6 +23,8 @@ function renderSendQueueBar(){const el=$('obBar'),M=pendingSendJobs.filter(o=>(o
 const isTemporarySendError=m=>/^(اتصال به سرور برقرار نشد|پاسخ سرور قابل خواندن نبود|aborted|هنوز در حال انجام است)/.test(String(m||''));
 const isFinalDepositError=(m,n)=>!isTemporarySendError(m)&&(n>=20||/بسته شده|قبلاً|پیدا نشد|درست نیست|درست وارد|انتخاب کنید|وارد کنید|بنویسید|تکراری|جدا از مشاوره|دوره‌ی بسته|این کار با|اجازه|دسترسی/.test(String(m||'')));
 function addFailedDeposit(x){failedDeposits=failedDeposits.filter(v=>!(v.id===x.id&&v.role===x.role)).concat([x]).slice(-20);try{localStorage.setItem('implantDepErr',JSON.stringify(failedDeposits))}catch(e){}}
+/* the deposit question of this plan was answered: its red bar is done */
+function forgetFailedDeposit(id){failedDeposits=failedDeposits.filter(x=>x.id!==id);try{localStorage.setItem('implantDepErr',JSON.stringify(failedDeposits))}catch(e){}renderSendQueueBar()}
 async function processOutbox(){processPdf();const mine=()=>pendingSendJobs.filter(o=>(o.role||'doctor')===currentRole&&o.kind!=='pdf');
   if(sendQueueRunning||!currentRole||!mine().length)return renderSendQueueBar();sendQueueRunning=true;clearTimeout(sendQueueTimer);
   try{while(mine().length){const o=mine()[0];renderSendQueueBar();
