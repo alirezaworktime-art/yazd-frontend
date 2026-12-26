@@ -5,6 +5,7 @@
      the last one to see the answer. It may ask the user and call next(...) again, or send a second request that skips the steps above it. */
 function apiSteps() { return [
   { around: confirmDuplicateSurgerySession },
+  { around: askRepeatedProsthesisSession },
   { around: saveMarketerListWithSettings },
   addLabOrderTeethGroups,
   { around: refreshNoteCountAfterNoteSave },

@@ -4,7 +4,7 @@ async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentShe
   const X = paymentSheet.reg = registeredByPart(j); const got = paymentSheet.got || { s: X.s.paid, p: X.p.paid }; paymentSheet.paidS = got.s; paymentSheet.paidP = got.p; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
-  selectPaymentPart(((j.surg || {}).sessions || []).length ? 'p' : 's') } catch (e) { } }
+  selectPaymentPart(((j.surg || {}).sessions || []).length || (sheetAsksStillOwed() && !partStillOwed('s')) ? 'p' : 's') } catch (e) { } }
 /* after a surgery session the sheet starts on the prosthesis part; with surgery money still unpaid that part is chosen too */
 function chooseUnpaidParts() { try { if (paymentSheet && paymentSheet._o && paymentSheet.part === 'p') { const o = paymentSheet._o, cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0);
   const rs = partCashLeft('s') + (cq.s ? 0 : sum('s')), rp = partCashLeft('p') + (cq.p ? 0 : sum('p')); if (rs > 0) selectPaymentPart(rp > 0 ? 'b' : 's') } } catch (e) { } }
@@ -19,8 +19,8 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
     paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Object.keys(cq).length ? Math.max(0, o.cash - pS - pP) : lS + lP }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
-  /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
-  const parts = k === 'b' ? ['s', 'p'] : [k], own = !!paymentSheet.after && partStillOwed(parts[0]) !== null;
+  /* after the surgery (sheetAsksStillOwed): the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
+  const parts = k === 'b' ? ['s', 'p'] : [k], own = sheetAsksStillOwed();
   if (own) { const left = { s: 0, p: 0 }; const c0 = paymentSheet._j.bal.part.plan, room = { s: c0 === undefined ? Infinity : Number(c0) || 0, p: Infinity } /* 70% or more agreed in cash: the plan's cheque covers the plan, never the more work */; parts.forEach(x => { left[x] = partStillOwed(x) }); paymentSheet.chq = paymentSheet.chq.map(c => { const a = Math.min(left[c.part], room[c.part], c.amount); left[c.part] -= a; room[c.part] -= a; return Object.assign({}, c, { amount: a }) }).filter(c => c.amount > 0);
     paymentSheet.cashS = left.s; paymentSheet.cashP = left.p; paymentSheet.cash = left.s + left.p; const cap = surgeryDueTodayCap(); paymentSheet.rcash = (cap === null ? left.s : Math.min(left.s, cap)) + left.p }
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));

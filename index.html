@@ -4242,6 +4242,7 @@ async function callGoogleAppsScript(action,payload={},opt={}){if(!GAS_URL)throw 
      the last one to see the answer. It may ask the user and call next(...) again, or send a second request that skips the steps above it. */
 function apiSteps() { return [
   { around: confirmDuplicateSurgerySession },
+  { around: askRepeatedProsthesisSession },
   { around: saveMarketerListWithSettings },
   addLabOrderTeethGroups,
   { around: refreshNoteCountAfterNoteSave },
@@ -8708,9 +8709,12 @@ function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentShe
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
-/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more; c.held: money was given back, what of each part is still here, cheques too); null when the server did not say */
-function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,k,ah)=>Math.max(0,c.held?cost-c.held[k]:cost+ah-X[k].paid-X[k].live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0),'s',ahead));
-  return k==='p'?Math.min(rest-s,left(c.P,'p',-ahead)):s}
+/* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more; c.held: money was given back, what of each part is still here, cheques too); null when the server did not say. A second delivery not paid yet (bal.sesOwed less bal.sesPaid) is asked for with the prosthesis part, also when that part received more than it costs */
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,again=Math.min(rest,Math.max(0,(Number(b.sesOwed)||0)-(Number(b.sesPaid)||0))),left=(cost,k,ah)=>Math.max(0,c.held?cost-c.held[k]:cost+ah-X[k].paid-X[k].live),s=Math.min(rest-again,left(c.S+(Number(b.othOpen)||0),'s',ahead));
+  return k==='p'?Math.min(rest-s,again+left(c.P-again,'p',-ahead)):s}
+/* the sheet asks for what is still owed of the part (partStillOwed), not for the terms of the plan: after the surgery, and in any file with an owed second delivery of the final crown
+   (server bal.sesOwed) — a file for the prosthesis only has no surgery, and the terms of the plan do not know that amount */
+const sheetAsksStillOwed=()=>(!!paymentSheet.after||Number(((paymentSheet._j||{}).bal||{}).sesOwed)>0)&&partStillOwed('s')!==null;
 async function loadRegisteredPaymentsIntoSheet(){
   const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
   if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
@@ -8721,10 +8725,10 @@ async function loadRegisteredPaymentsIntoSheet(){
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
   chooseBothPartsWhenSurgeryUnpaid()}
 /* cash received for a part pays that part: first its cash, then its own cheques from the last one back; only what is more than the whole part counts for the
-   other part. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
+   other part. What paid a second delivery of the final crown (server bal.sesPaid) is money of neither part of the plan. Sets paymentSheet.got (what counts for each part) and _o.chq (the cheques still to ask for, new rows: the plan's own stay as they are).
    Returns the sum taken off the cheques */
-function countReceivedByPart(X){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,over=k=>Math.max(0,X[k].paid-need[k]),got={s:X.s.paid,p:X.p.paid};
-  [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-X[b].paid));got[a]-=v;got[b]+=v});
+function countReceivedByPart(X,j){const o=paymentSheet._o,q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:o.need,ses=Number((j.bal||{}).sesPaid)||0,sesP=Math.min(ses,Math.max(0,X.p.paid)),paid={s:X.s.paid-(ses-sesP),p:X.p.paid-sesP},over=k=>Math.max(0,paid[k]-need[k]),got={...paid};
+  [['s','p'],['p','s']].forEach(([a,b])=>{const v=Math.min(over(a),Math.max(0,need[b]-paid[b]));got[a]-=v;got[b]+=v});
   const L=o.chq.map(c=>({...c}));let cut=0;[['s',o.cashS],['p',o.cashP]].forEach(([k,cash])=>{let ex=Math.max(0,got[k]-(cash||0));for(let i=L.length-1;i>=0&&ex>0;i--)if(L[i].part===k){const d=Math.min(ex,L[i].amount);L[i].amount-=d;ex-=d;cut+=d}});
   paymentSheet.got=got;o.chq=L.filter(c=>c.amount>0);return cut}
 /* cash and cheques already in the file are taken off what the sheet asks for */
@@ -8732,7 +8736,7 @@ async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id
   /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
   if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
   const X=registeredByPart(j),cash=X.s.paid+X.p.paid,cq=X.s.chq||X.p.chq,cn=X.s.n+X.p.n,bn=X.s.bnc+X.p.bnc;if(!cash&&!cq)return;
-  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else{const cut=countReceivedByPart(X);if(cut){paymentSheet.chq=paymentSheet._o.chq.slice();paymentSheet.exDep=cut;renderPaymentSheet()}}
+  paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else{const cut=countReceivedByPart(X,j);if(cut){paymentSheet.chq=paymentSheet._o.chq.slice();paymentSheet.exDep=cut;renderPaymentSheet()}}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
   n.innerHTML=`برای این بیمار قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(X.s.live+X.p.live)} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
 /* finished surgery: downloads (assistant) and settlement (consultant) */
@@ -10033,6 +10037,17 @@ async function saveProsthesisSession(withLab,b){readProsthesisSessionForm();cons
     toast(withLab?`جلسه ثبت شد و سفارش${files.length?' با '+formatNumber(files.length)+' فایل':''} به لابراتوار رفت.`:(r.msg||'جلسه ثبت شد؛ پرونده به کارتابل منشی رفت.'));
     pollQueue(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
+
+/* the sheet marks its session like «ادامه درمان» (dk; dkt = the abutment teeth picked on the chart, none for a step without teeth): a session the patient
+   already holds today with the same work, result and teeth — saved before from this sheet, on another device or under another login — answers dup1 and
+   is recorded again (with its invoice lines, its doctor's share and its typed amount) only after the doctor's yes: force, with a new sendId (the first
+   one keeps the answer «already recorded») */
+async function askRepeatedProsthesisSession(action,payload,opt,next){
+  const s=labOrSessionState;if(action!=='prosSess'||!payload||Array.isArray(payload.dkt)||!s||!s.work||!currentPatientFile||currentPatientFile.sess!==s)return next(action,payload,opt);
+  const dkt=SESSION_STEPS_WITH_TEETH[s.work]?Object.keys(s.pt||{}).filter(k=>s.pt[k]==='a'):[],p=Object.assign({},payload,{dkt});p.dk=prosthesisDedupKey(p.id,{dkt,work:s.work,ty:s.work,result:s.res||''});
+  const r=await next(action,p,opt);if(!(r&&r.dup1))return r;
+  if(!(await askDialog({title:'این جلسه امروز ثبت شده است',msg:'برای این بیمار امروز جلسه‌ای با همین کار و همین دندان‌ها قبلاً ثبت شده است (شاید از دستگاه یا ورود دیگری). آیا این یک جلسه‌ی دوم است که باید جدا ثبت شود؟',ok:'بله، جلسه‌ی دوم ثبت شود',cancel:'نه، دوباره ثبت نشود'})))throw new Error('این جلسه امروز قبلاً ثبت شده بود و دوباره ثبت نشد.');
+  return next(action,Object.assign({},p,{force:true,sendId:uuid()}),opt)}
 
 /* entry points: referral card, prosthesis-day cards, patient name */
 document.addEventListener('click',e=>{const nmEl=e.target.closest&&e.target.closest('[data-l5nm]');if(nmEl&&currentRole&&['surgery','doctor'].includes(currentRole)){openProsthesisSession(nmEl.dataset.l5nm,nmEl.dataset.l5n,nmEl.dataset.aid||'');return}
@@ -13228,7 +13243,7 @@ async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentShe
   const X = paymentSheet.reg = registeredByPart(j); const got = paymentSheet.got || { s: X.s.paid, p: X.p.paid }; paymentSheet.paidS = got.s; paymentSheet.paidP = got.p; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
-  selectPaymentPart(((j.surg || {}).sessions || []).length ? 'p' : 's') } catch (e) { } }
+  selectPaymentPart(((j.surg || {}).sessions || []).length || (sheetAsksStillOwed() && !partStillOwed('s')) ? 'p' : 's') } catch (e) { } }
 /* after a surgery session the sheet starts on the prosthesis part; with surgery money still unpaid that part is chosen too */
 function chooseUnpaidParts() { try { if (paymentSheet && paymentSheet._o && paymentSheet.part === 'p') { const o = paymentSheet._o, cq = paymentSheet.cqParts || {}, sum = p => (o.chq || []).filter(c => c.part === p).reduce((a, c) => a + c.amount, 0);
   const rs = partCashLeft('s') + (cq.s ? 0 : sum('s')), rp = partCashLeft('p') + (cq.p ? 0 : sum('p')); if (rs > 0) selectPaymentPart(rp > 0 ? 'b' : 's') } } catch (e) { } }
@@ -13243,8 +13258,8 @@ function selectPaymentPartBase(k) { if (!paymentSheet || !paymentSheet._o) retur
     paymentSheet.cash = o.cash + bS + bP; paymentSheet.rcash = bS + bP ? Math.min(lS + lP, b ? Math.max(0, Number(b.rest) || 0) : Infinity) : Object.keys(cq).length ? Math.max(0, o.cash - pS - pP) : lS + lP }
   { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(partCashLeft('s'), cap) + (k === 'b' ? partCashLeft('p') : 0) }
   paymentSheet.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
-  /* after the surgery: the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
-  const parts = k === 'b' ? ['s', 'p'] : [k], own = !!paymentSheet.after && partStillOwed(parts[0]) !== null;
+  /* after the surgery (sheetAsksStillOwed): the plan cheques not registered yet and, in cash, the rest of what the part costs with the work done */
+  const parts = k === 'b' ? ['s', 'p'] : [k], own = sheetAsksStillOwed();
   if (own) { const left = { s: 0, p: 0 }; const c0 = paymentSheet._j.bal.part.plan, room = { s: c0 === undefined ? Infinity : Number(c0) || 0, p: Infinity } /* 70% or more agreed in cash: the plan's cheque covers the plan, never the more work */; parts.forEach(x => { left[x] = partStillOwed(x) }); paymentSheet.chq = paymentSheet.chq.map(c => { const a = Math.min(left[c.part], room[c.part], c.amount); left[c.part] -= a; room[c.part] -= a; return Object.assign({}, c, { amount: a }) }).filter(c => c.amount > 0);
     paymentSheet.cashS = left.s; paymentSheet.cashP = left.p; paymentSheet.cash = left.s + left.p; const cap = surgeryDueTodayCap(); paymentSheet.rcash = (cap === null ? left.s : Math.min(left.s, cap)) + left.p }
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
@@ -13802,7 +13817,7 @@ function prosthesisStepTypeBlockHtml(){try{if(labOrSessionState&&labOrSessionSta
     <div class="grp"><span>مجدد بوده؟</span><div class="chips"><button type="button" class="chip" data-pk4redo="0" aria-pressed="${!s.redo}">نه</button><button type="button" class="chip" data-pk4redo="1" aria-pressed="${!!s.redo}">بله، ${esc(SESSION_STEP_NAMES[w])} مجدد (رایگان)</button></div></div></div>`;
   if(w==='cem')h+=`<div class="grp"><span>نوع چسب *</span><div class="chips">${Object.keys(SESSION_CEMENT_NAMES).map(k=>`<button type="button" class="chip" data-pk4cem="${k}" aria-pressed="${s.cem===k}">${SESSION_CEMENT_NAMES[k]}</button>`).join('')}</div></div>`;
   h+=`<label class="f">مبلغ این جلسه برای حسابداری (تومان) — خالی = تعرفه‌ی فهرست حسابداری<input id="pk4_amt" class="price" inputmode="numeric" value="${free?'۰':esc(s.amt?fmtInput(String(s.amt)):'')}"${free?' disabled':''} placeholder="تومان"></label>${free?'<p class="note">مرحله‌ی مجدد رایگان است؛ مبلغ صفر.</p>':''}</div>`;
-  try { if (labOrSessionState && labOrSessionState.work === 'deliv2') { h = removeRedoQuestionHtml(h).replace('<div class="pk4b">', '<div class="pk4b"><p class="note">روکش نهایی برای بار دوم (یا بیشتر) به بیمار تحویل شد. مبلغ اختیاری است؛ اگر خالی بماند چیزی به حساب بیمار اضافه نمی‌شود.</p>') } } catch (e) { }
+  try { if (labOrSessionState && labOrSessionState.work === 'deliv2') { h = removeRedoQuestionHtml(h).replace('<div class="pk4b">', '<div class="pk4b"><p class="note">روکش نهایی برای بار دوم (یا بیشتر) به بیمار تحویل شد. مبلغ اختیاری است؛ مبلغی که بنویسید به بدهی بیمار در پرونده اضافه می‌شود و اگر خالی بماند چیزی به حساب بیمار اضافه نمی‌شود.</p>') } } catch (e) { }
   return h}
 const describeProsthesisSessionExtras=s=>[s.pt&&Object.keys(s.pt).length?describeAbutmentPonticTeeth(s.pt):'',s.redo?(s.re2?'بار دوم به بعد':'مجدد (رایگان)'):'',s.cem?'چسب '+(SESSION_CEMENT_NAMES[s.cem]||s.cem):'',s.amt?'مبلغ '+formatNumber(s.amt)+' تومان':''].filter(Boolean).join(' · ');
 function previousProsthesisSessionsHtml(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(SESSION_STEP_NAMES[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(formatJalaliDate(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&describeProsthesisSessionExtras(s)?`<div class="meta pk4x">${esc(describeProsthesisSessionExtras(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
@@ -18070,9 +18085,9 @@ function patientFileSettleButtonHtml(id) { return id && currentRole === 'staff' 
    the patient file header shows «بدهکار» / «بستانکار» for the money roles (the server sends j.owe only to them) ---------- */
 /* option 3 in «تعیین تکلیف مالی» */
 
-function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const after = !!paymentSheet.after && partStillOwed('s') !== null, X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
-  /* after the surgery: what the parts cost with the work done, and what of it is due today */
-  const rS = after ? partStillOwed('s') : Math.max(0, q.S - pS), rP = after ? partStillOwed('p') : Math.max(0, q.P - pP), due = surgeryDueTodayCap(), mS = after ? Math.min(rS, due === null ? rS : due) : Math.min(rS, Math.max(0, q.C - pS));
+function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const still = sheetAsksStillOwed(), after = still && !!paymentSheet.after, X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
+  /* what is still owed of the parts (after the surgery with the work done; before it too when a second delivery is owed), and what of the surgery part is due today: before the surgery the agreed percent */
+  const rS = still ? partStillOwed('s') : Math.max(0, q.S - pS), rP = still ? partStillOwed('p') : Math.max(0, q.P - pP), due = surgeryDueTodayCap(), mS = after ? Math.min(rS, due === null ? rS : due) : Math.min(rS, Math.max(0, q.C - pS));
   if (k === 's') { paymentSheet.cashS = rS; paymentSheet.cashP = 0; paymentSheet.cash = rS; paymentSheet.rcash = mS > 0 ? mS : rS }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = rP; paymentSheet.cash = rP; paymentSheet.rcash = rP }
   else { paymentSheet.cashS = rS; paymentSheet.cashP = rP; paymentSheet.cash = rS + rP; paymentSheet.rcash = rS + rP }
@@ -18084,9 +18099,10 @@ function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o
   const sP = `پارت جراحی (${formatNumber(q.pct)}٪ نقد): ` + (rS > 0 ? [mS > 0 ? `${after ? 'امروز' : `تا ${formatNumber(q.pct)}٪، پیش از جراحی`} <b>${formatNumber(mS)}</b> تومان` : after ? '' : `${formatNumber(q.pct)}٪ پیش از جراحی پرداخت شده`, later, mS > 0 && lS > 0 ? `جمع مانده <b>${formatNumber(rS)}</b> تومان` : ''].filter(Boolean).join(' · ') : 'پارت جراحی تسویه است');
   const pP2 = q.P ? (rP > 0 ? `پارت پروتز: مانده <b>${formatNumber(rP)}</b> تومان — تا تحویل پروتز` : 'پارت پروتز تسویه است') : '';
   const n = $('pl11Note'); if (n) { n.innerHTML = (k === 'p' ? [pP2, rS > 0 ? sP : ''] : k === 's' ? [sP] : [sP, pP2]).filter(Boolean).join('<br>'); n.classList.toggle('td2o3', rS + rP > 0) } }
-/* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe) */
+/* while the surgery goes on (or option 3's remaining % waits), the surgery part's cash today is at most what is owed now (server j.owe);
+   a typed second delivery of the final crown («redel») is owed now too, but it is not surgery money */
 function surgeryDueTodayCap() { try { const j = paymentSheet && (paymentSheet._j || (typeof fetchedPlansById !== 'undefined' && fetchedPlansById[paymentSheet.id])), w = j && j.owe; if (!w || Number(w.c) > 0 || !(w.later || []).some(x => x.k === 'next' || x.k === 'o3')) return null;
-  return (w.why || []).filter(x => x.k !== 'all').concat((w.later || []).filter(x => x.k === 'pre')) /* what is due before the surgery is proposed before that day too */.reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
+  return (w.why || []).filter(x => x.k !== 'all' && x.k !== 'redel').concat((w.later || []).filter(x => x.k === 'pre')) /* what is due before the surgery is proposed before that day too */.reduce((s, x) => s + (Number(x.a) || 0), 0) } catch (e) { return null } }
 /* inside «تعیین تکلیف مالی»: what is owed today and for what, and what waits (not today's debt) */
 function owedTodaySheetHtml(w) { try { if (!w || Number(w.c) > 0) return ''; const N = (w.why || []).filter(x => Number(x.a) > 0), L = (w.later || []).filter(x => Number(x.a) >= 1000); if (!L.concat(N).some(x => ['next', 'o3', 'pre'].includes(x.k))) return '';
   return `<div class="rcmowe" id="rcmOwe">${N.length ? `امروز: <b class="d">${formatNumber(N.reduce((s, x) => s + x.a, 0))} تومان</b> بابت ${N.map(x => esc(x.t)).join(' + ')}` : 'امروز بدهی ندارد.'}<span class="owel">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span></div>` } catch (e) { return '' } }
