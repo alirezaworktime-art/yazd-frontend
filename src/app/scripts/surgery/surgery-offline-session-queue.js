@@ -14,15 +14,15 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
-/* a session kept by an older page (no cnt) in the shape this page records: a plan with healing by units charges its units, a plan without healing none;
-   a re-implant goes by the rule of now (rh 3, getReimplantRule) */
-function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,Number(ses.rh)?{rh:3}:{}),units=planImplantCount(restorePlanSections(r.s||{})),off=planHealingMark(rec.s)==='0';
+/* a session kept by an older page in the shape this page records. Counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule);
+   without the counts (no cnt) also its healing: a plan with healing by units charges its units, a plan without healing none */
+function olderSessionAsNow(ses,rec,cnt){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});if(cnt)return r;const units=planImplantCount(restorePlanSections(r.s||{})),off=planHealingMark(rec.s)==='0';
   if(off){if(r.hl!=null||rec.s._io){r.hl=0;r.hlk=[]}}else if(planHealingByCount(rec.s)&&units>0){r.hlr=1;r.hl=units;delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     try{return await send('surgSave',Object.assign({},p,{rc:1}),opt)}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
-    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=p.cnt?p.session:olderSessionAsNow(p.session,rec);
+    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=Number(p.cnt)>1?p.session:olderSessionAsNow(p.session,rec,p.cnt);
     p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:2,exact:countedExact(rec),seen:{s:surgerySessionMarks(S)}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery

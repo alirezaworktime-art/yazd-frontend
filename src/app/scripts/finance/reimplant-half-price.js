@@ -31,7 +31,8 @@ function freeReimplantUncoveries(ss, S, only) { if (!ss || !(Number(ss.rh) > 2))
   const first = I.find(id => planImplantCount({ [id]: S[id] })) || 'imp'; for (const id of I) { const t = Math.min(free, of(id, true)); if (id === only) return t + (id === first ? more : 0); free -= t } return 0 }
 /* the mark (ses.rh) of a session with a re-implant: 3 = this rule; 2 = recorded before its uncovery became free, 1 = before the rule of 2: its amount stays by the formula of that day, also when it is corrected
    (a crown came off a plan of implants only too; a ticked healing's half was taken off the surgery, for a tooth of the implant section only) */
-function getReimplantRule() { const e = getCorrectedSession(), redo = im => Object.values(im || {}).some(m => m && m.rs === 'redo'); return !redo(surgeryDay.imp) ? 0 : e && redo(e.old.imp) ? Number(e.old.rh) || 1 : 3 }
+const hasReimplantedBase = im => Object.values(im || {}).some(m => m && m.rs === 'redo');
+function getReimplantRule() { const e = getCorrectedSession(); return !hasReimplantedBase(surgeryDay.imp) ? 0 : e && hasReimplantedBase(e.old.imp) ? Number(e.old.rh) || 1 : 3 }
 /* the crown of a re-implanted tooth, not charged again (calcReimplantReduction); a plan of implants only charges none */
 const reimplantCrownPrice = (rec, ss) => rec.s.crw && !(rec.s._io && Number(ss.rh) > 1) ? parseNumber(rec.s.crw.price) : 0;
 /* the prosthesis part calcReimplantReduction takes off the sessions (the re-implanted teeth's crowns), so the cash discount base keeps the surgery part */
