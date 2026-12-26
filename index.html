@@ -18122,9 +18122,10 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 document.addEventListener('change', e => { const t = e.target; if (!surgeryDay || surgeryDay.arc || !t || !t.dataset) return;
   if (t.dataset.gbrDoctor !== undefined) { const i = Number(t.dataset.gbrDoctor), R = copyGbrRows(); if (!R[i] || !t.value) return; R[i].d = t.value; storeGbrRows(R); redrawGbrCard(`[data-gbr-doctor="${i}"]`); return }
   /* the session's surgeon changes: the surgeon's row (surgeryDay.gbrSurgeon = the name it is under) goes to the new name. A new surgeon with counts of his own
-     keeps them and the surgeon's row stays where it is, so a later change moves that row and never his. His row without any count goes */
+     keeps them and the surgeon's row stays where it is, so a later change moves that row and never his; when no row has the
+     former name any more, his row is the surgeon's. His row without any count goes */
   if (t.id === 'sg_by') { const was = surgeryDay.gbrSurgeon, now = getGbrSurgeon(), L = copyGbrRows().filter(x => x.d !== now || x.n || x.s);
-    if (was !== now && !L.some(x => x.d === now)) { surgeryDay.gbrSurgeon = now; const r = L.find(x => x.d === was); if (r) { r.d = now; storeGbrRows(L) } }
+    if (was !== now && !(L.some(x => x.d === now) && L.some(x => x.d === was))) { surgeryDay.gbrSurgeon = now; const r = L.find(x => x.d === was); if (r) { r.d = now; storeGbrRows(L) } }
     if (document.getElementById('gbrDoctors')) redrawGbrCard() } });});
 function settleGbrTotals() { try { if (surgeryDay && !surgeryDay.arc) { const s = surgeryDay.s.gbr; if (getGbrTotals(s)) applyGbrTotals(s, normalizeGbrTotals(getGbrTotals(s), getGbrSurgeon(), true)) } } catch (e) { } }
 </script>
