@@ -8,14 +8,20 @@ function showFormerFileOnPlan() { const h = (planForm && planForm.h) || {}, key 
   renderFormerFileOnPlan() }
 function readFormerFilesOfPlan() { const F = formerFileOfPlan, h = (planForm && planForm.h) || {}; if (!F.key || !HAS_SERVER) return; F.state = 'load';
   readFormerFiles(h.prev, h.nid).then(r => { F.files = r.list; F.state = r.end }, () => { F.state = 'err' }).then(() => { if (formerFileOfPlan === F) renderFormerFileOnPlan() }) }
-/* the sections of a former plan still owed there: surgery until it is closed, prosthesis until it is delivered or stopped («فقط پایه ایمپلنت» has none). A closed surgery is charged by its
-   sessions, so of the crowns only those of the bases placed in them are left */
-function formerPlanLeft(f) { const sg = f.surg || {}, pr = f.pros || {}, prosDone = pr.stage === 'done' || !!(pr.pause && pr.pause.stop) || !!((f.data || {}).h || {}).iOnly, L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
-  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || (x.pros ? prosDone : sg.finished)) L[x.id] = B[x.id] });
-  if (sg.finished && !prosDone) keepCrownsOfPlacedBases(L.crw, f); return L }
-function keepCrownsOfPlacedBases(crw, f) { const placed = onKeys(formerDoneSections(f).imp.sel), counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc), sel = {};
-  placed.forEach(k => { if (crw.sel[k] || parseNumber(crw.jc[k[0]])) sel[k] = true }); crw.sel = sel;
-  ['U', 'L'].forEach(j => { const n = Math.min(parseNumber(crw.jc[j]), counts.reduce((a, c) => a + parseNumber(c[j]), 0)); crw.jc[j] = n ? String(n) : '' }) }
+/* the prosthesis of a former file is owed there until it is delivered or stopped; «فقط پایه ایمپلنت» has none */
+const isFormerProsthesisOwed = f => { const pr = f.pros || {}; return !(pr.stage === 'done' || (pr.pause && pr.pause.stop) || ((f.data || {}).h || {}).iOnly) };
+/* the sections of a former plan still owed there: surgery until it is closed, and the prosthesis. A closed surgery is charged by its sessions, so of the crowns only those of the
+   bases placed in them are left */
+function formerPlanLeft(f) { const sg = f.surg || {}, owed = isFormerProsthesisOwed(f), L = planLeftAfterSessions(fromDoc(f.id, f.data || {}).s, sg.sessions), B = blankSections();
+  PLAN_SECTIONS.forEach(x => { if (!x.price || x.id === 'cons' || sg.finished || (x.pros && !owed)) L[x.id] = B[x.id] });
+  if (owed) addCrownsOfBases(L, f); return L }
+/* every base is charged with its crown (sectionTariffTotals), ticked in «فقط روکش» or not: the crowns of the bases placed and of those still left are owed too */
+function addCrownsOfBases(L, f) { const counts = ((f.surg || {}).sessions || []).map(ss => restorePlanSections(ss.s || {}).imp.jc).concat(L.imp.jc, L.crw.jc);
+  onKeys(formerDoneSections(f).imp.sel).concat(onKeys(L.imp.sel)).filter(isTooth).forEach(k => { L.crw.sel[k] = true });
+  L.crw.jc = Object.fromEntries(['U', 'L'].map(j => { const n = counts.reduce((a, c) => a + parseNumber(c[j]), 0); return [j, n ? String(n) : ''] })) }
+/* «مانده از طرح قبلی» as lines; the prosthesis of a jaw whose All on X or overdenture bases are placed has no section of its own, so it gets a line */
+function listFormerPlanLeft(f) { const D = formerDoneSections(f), jaws = x => [...new Set(onKeys(D[x.id].sel).filter(k => !isTooth(k)).map(k => x.groups[k.split(':')[0]].l.split('،')[0]))];
+  return listPlanSectionLines(formerPlanLeft(f)).concat(isFormerProsthesisOwed(f) ? PLAN_SECTIONS.filter(x => x.prosJaw && jaws(x).length).map(x => ({ t: 'پروتز ' + x.t, d: jaws(x).join(' و ') })) : []) }
 /* the surgery of a read former file is not closed and some of its work remains: only then has reception something to close there */
 function hasUnfinishedFormerSurgery(f) { const L = formerPlanLeft(f), v = { s: L, brand: 'ko', pay: {} }; return !(f.surg || {}).finished && PLAN_SECTIONS.some(x => !x.pros && isSectionUsed(v, x)) }
 /* the work that is in both plans, as text: the same teeth and areas; a total count meets any tooth of its jaw */
@@ -32,7 +38,7 @@ function describeRepeatedWork(S, L) { return PLAN_SECTIONS.map(x => { const a = 
 function formerDoneSections(f) { const D = blankSections(); ((f.surg || {}).sessions || []).forEach(ss => { const S = restorePlanSections(ss.s || {}), im = ss.imp || {};
     PLAN_SECTIONS.filter(x => x.kind !== 'none').forEach(x => { onKeys(S[x.id].sel).filter(k => !isFailedBase(im[k])).forEach(k => { D[x.id].sel[k] = true }); onKeys(S[x.id].isel).forEach(k => { D[x.id].isel[k] = true }) }) }); return D }
 function renderFormerFileOnPlan() { const c = $('formerPlan'); if (!c) return; const F = formerFileOfPlan, on = !!(F.key && !surgeryDay && (F.files.length || F.state)); c.hidden = !on;
-  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listPlanSectionLines(formerPlanLeft(f));
+  const h = !on ? '' : `<h2>پرونده‌ی قبلی این بیمار</h2><p class="note">این طرح پرونده و حساب جدا دارد.${F.files.some(hasUnfinishedFormerSurgery) ? ' کارهای مانده‌ی زیر هنوز در حساب پرونده‌ی قبلی است؛ اگر در این طرح نوشته شوند، پذیرش باید در پرونده‌ی قبلی «ادامه‌ی جراحی نمی‌دهد» را بزند تا هزینه دو بار گرفته نشود.' : ''}</p><p class="banner formerwarn" role="status" hidden></p>${F.files.map(f => { const L = listFormerPlanLeft(f);
     return `<h3 class="fworkh">${esc(formerFileTitle(f))}</h3>${sessionWorksHtml((f.surg || {}).sessions, 'در این پرونده جراحی ثبت نشده.')}<div class="fleft"><h4>مانده از طرح قبلی</h4>${L.length ? `<ul>${L.map(l => `<li>${esc(l.t + ' — ' + l.d)}</li>`).join('')}</ul>` : '<p class="note">چیزی نمانده است.</p>'}</div>` }).join('')}${formerFilesStateHtml(F.state)}`;
   if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h } warnRepeatedFormerWork() }
 /* the warning, in the card and beside the totals; refreshed on every change of the plan */
