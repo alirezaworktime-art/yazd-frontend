@@ -1,12 +1,16 @@
 /* edit order */
 const convertFdiToQuadrantTooth=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};
+/* the base fee «پایه» that belongs to q units at the unit price p on the order's own line (line: as loaded), the same count as the server's getLabLineBase: free work and one amount for the whole
+   work have none; it comes back with the price of the list. rule: from the server, with the sheet */
+function getLabLineBase(rule,line,q,p){if(!q||!p||(q===1&&(rule.several?p!==rule.p:rule.b>0&&p>=rule.p+rule.b)))return 0;
+  return Number(line.b)||(rule.list&&p===rule.p&&(line.whole||!Number(line.q)||!Number(line.p))?rule.b:0)}
 /* invoice */
-async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=isLabSupervisor();let lines=I.lines.map(x=>Object.assign({},x)),orig=I.lines.slice();
+async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=isLabSupervisor();let lines=I.lines.map(x=>Object.assign({},x)),orig=I.lines.slice(),baseRule=j.base;
   const s=createSheet('l5InvSh','');s.style.zIndex=66;
   /* the same count as the server: a line is units × unit price + the base fee «پایه» of the price list; a line whose units and unit price are as loaded shows its
      stored amount. While no line's money is changed, the sheet shows the debit the row has in the ledger (it may be typed there, or carry a material cost), so
      what is shown and printed adds up to «مبلغ قابل پرداخت» */
-  const lineAmount=(x,i)=>{const o=orig[i];return o&&parseLabNumber(x.q)===(Number(o.q)||0)&&parseLabNumber(x.p)===(Number(o.p)||0)?Number(o.amt)||0:Math.round(parseLabNumber(x.q)*parseLabNumber(x.p)+(Number(x.b)||0))};
+  const lineAmount=(x,i)=>{const o=orig[i],q=parseLabNumber(x.q),p=parseLabNumber(x.p);return o&&q===(Number(o.q)||0)&&p===(Number(o.p)||0)?Number(o.amt)||0:Math.round(q*p+(baseRule&&i===0&&o&&o===I.lines[0]?getLabLineBase(baseRule,o,q,p):Number(x.b)||0))};
   const draw=()=>{const linesSum=lines.reduce((a,x,i)=>a+lineAmount(x,i),0),asLoaded=lines.length===I.lines.length&&lines.every((x,i)=>orig[i]===I.lines[i]&&parseLabNumber(x.q)===(Number(orig[i].q)||0)&&parseLabNumber(x.p)===(Number(orig[i].p)||0)),mat=Number(I.mat)||0,sum=asLoaded?Number(I.sum)||0:linesSum;
     s.querySelector('.in').innerHTML=`<div class="l5inv" id="l5InvP"><div class="row1"><h3 style="margin:0">فاکتور ${formatNumber(I.no)}${I.st==='void'?' <span class="pill late">باطل</span>':''}</h3><div class="meta">${esc(S.lab_name||'')}${S.phone1?' · '+esc(toPersianDigits(S.phone1)):''}</div></div>
       <div class="l2info"><div><small>طرف حساب</small><b>${esc(I.aname||'—')}</b></div><div><small>سفارش</small><b>${formatLabOrderNumber(I.lno)} · ${esc(I.lname||'')}</b></div><div><small>نوع کار</small><b>${esc((I.ldata||{}).wt||'—')}</b></div><div><small>تاریخ</small><b>${esc(formatJalaliDay(I.day))}</b></div></div>
@@ -22,5 +26,5 @@ async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',
     try{if(b.id==='l5iSave'){await api('lab5',{op:'invSet',id:I.id,lines,disc:parseLabNumber(($('l5disc')||{}).value),note:($('l5inote')||{}).value||''});toast('فاکتور ذخیره شد.')}
       else if(b.id==='l5iRe'){const r=await api('lab5',{op:'inv',lid:I.lab,force:1});/* a row in an issued invoice is not priced again: the server says so */if(r.warn)askDialog({title:'مبلغ سفارش را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'});else toast('از لیست قیمت دوباره محاسبه شد.')}
       else if(b.id==='l5iVoid'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='دوباره بزنید تا باطل شود';return}await api('lab5',{op:'invSet',id:I.id,void:1});toast('فاکتور باطل شد.');s.hidden=true;refreshLabView();return}
-      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);lines=I.lines.map(x=>Object.assign({},x));orig=I.lines.slice();draw();refreshLabView()}catch(x){m.className='msg err';m.textContent=x.message}};
+      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);baseRule=k.base;lines=I.lines.map(x=>Object.assign({},x));orig=I.lines.slice();draw();refreshLabView()}catch(x){m.className='msg err';m.textContent=x.message}};
   draw();s.hidden=false}
