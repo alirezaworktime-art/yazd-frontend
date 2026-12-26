@@ -3429,11 +3429,12 @@ function searchPatients(rows,text,redraw){const q=parsePatientSearch(text);if(!q
   rows.forEach(x=>{const k=rankPatientMatch(q,x)||(ids&&ids.has(x.id)?3:0);if(k)groups[k-1].push(x)});return groups[0].concat(groups[1],groups[2])}
 
 const needsServerNumberSearch=q=>!!q&&currentRole==='manager'&&q.digits.length>=10;
-/* the last whole number the manager looked up: ids = its patients (null while waiting), error = the answer did not come */
+/* the last whole number the manager looked up: at = when it was asked, then answered; ids = its patients (null while waiting), error = the answer did not come */
 let wholeNumberSearch={number:'',at:0,ids:null,error:'',wait:null,redraw:null};
-function startWholeNumberSearch(number){const S=wholeNumberSearch={number,at:Date.now(),ids:null,error:'',wait:null,redraw:null};
-  S.wait=api('nt3',{op:'find',q:number}).then(j=>{S.ids=new Set((j.items||[]).map(x=>x.id))},e=>{S.error=e.message||'جستجو انجام نشد.'}).then(()=>{if(S===wholeNumberSearch&&S.redraw)S.redraw()});return S}
-function lookUpWholeNumber(number,redraw){let S=wholeNumberSearch;if(S.number!==number||Date.now()-S.at>60000)S=startWholeNumberSearch(number);S.redraw=redraw;return S.ids}
+function startWholeNumberSearch(number,ids){const S=wholeNumberSearch={number,at:Date.now(),ids,error:'',wait:null,redraw:null};
+  S.wait=api('nt3',{op:'find',q:number}).then(j=>{S.ids=new Set((j.items||[]).map(x=>x.id))},e=>{S.error=e.message||'جستجو انجام نشد.'}).then(()=>{S.at=Date.now();if(S===wholeNumberSearch&&S.redraw)S.redraw()});return S}
+/* asked again after a minute (the patients found before stay until the answer), or a second after it failed: not at once, as redraw() comes back here */
+function lookUpWholeNumber(number,redraw){let S=wholeNumberSearch;const same=S.number===number;if(!same||Date.now()-S.at>(S.error?1000:60000))S=startWholeNumberSearch(number,same?S.ids:null);S.redraw=redraw;return S.ids}
 /* the line of an empty result: still looking, not answered, or nobody (plain) */
 function noPatientFoundText(text,plain){const q=parsePatientSearch(text);if(!q||currentRole!=='manager')return plain;
   if(needsServerNumberSearch(q)&&wholeNumberSearch.number===q.digits){if(wholeNumberSearch.error)return 'جستجو انجام نشد: '+wholeNumberSearch.error;if(!wholeNumberSearch.ids)return 'در حال جستجو…'}
