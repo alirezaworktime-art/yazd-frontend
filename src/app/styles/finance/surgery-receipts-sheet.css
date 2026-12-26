@@ -1,0 +1,24 @@
+/* the account row of the discharge card is one button over the whole row; the settlement button stays above it */
+.sdr.sdacc{position:relative;flex-wrap:wrap}
+.sdr.sdacc .tx{flex:1 1 200px}
+.sdaccb{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.sdaccb::after{content:"";position:absolute;inset:0;border-radius:10px}
+.sdaccb:focus-visible{outline:none}.sdaccb:focus-visible::after{outline:2px solid var(--lapis);outline-offset:2px}
+.sdr.sdacc:hover{border-color:var(--lapis)}
+.sdr.sdacc .sdaccb small:last-child{color:var(--lapis);text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.sdr.sdacc .sdowe{display:block}
+.sdr.sdacc>.btn{position:relative;z-index:1}
+/* the sheet of the receipts */
+#pcxSheet,#pmvSheet{z-index:11}
+#srcSheet .srcowe:empty{display:none}
+#srcSheet .srch{margin:14px 0 4px;font-size:.95rem}
+.srcbox{border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:4px 12px;margin:8px 0}
+.srcl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;font-size:.9rem}
+.srcl+.srcl{border-top:1px solid var(--line)}
+.srcl>span{min-width:0;overflow-wrap:anywhere}.srcl>span .note{display:block}
+.srcl b{white-space:nowrap;font-variant-numeric:tabular-nums}.srcl b small{font-weight:400;color:var(--muted)}
+.srcl.sum{font-weight:800}.srcl.warn b{color:var(--bad)}.srcl.ok b{color:var(--ok)}
+.srcr{align-items:flex-start}.srcr .srci{flex:1 1 220px;min-width:0}.srcr .meta{overflow-wrap:anywhere;line-height:1.8}
+.srck{font-weight:600}.srcj{display:inline-block;padding:0 8px;border:1px solid var(--line2);border-radius:10px;font-size:.76rem;color:var(--muted)}
+.srcr .acts{align-items:center}
+@media (max-width:560px){.srcr .srci,.srcr .acts{flex-basis:100%}}
