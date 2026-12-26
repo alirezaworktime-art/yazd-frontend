@@ -12,11 +12,11 @@ function renderList(){try{renderPaperFileBar()}catch(e){}
   try{if(currentRole==='manager')renderDeletedPatientsBar(false)}catch(e){}
   try{renderDoctorPlanCounts()}catch(e){}}
 /* the filter chips and the rows of the given files (typing in the search box redraws only this part, for all files) */
-function renderArchiveRows(files){const q=toEnglishDigits($('q').value.trim()).toLowerCase();const el=$('list');
+function renderArchiveRows(files){const q=$('q').value.trim(),el=$('list');
   if(!listLoaded){el.innerHTML='<div class="empty">در حال بارگذاری بایگانی…</div>';return}
   if(!files.length){el.innerHTML='<div class="empty">هنوز فرمی ثبت نشده. از «فرم جدید» اولین طرح درمان را پر کنید.</div>';return}
-  renderFilt(files);const rows=files.filter(d=>(archiveStageFilter==='all'||archiveStageKey(d)===archiveStageFilter)&&(!q||(String(d.name||'').toLowerCase().includes(q)||toEnglishDigits(d.nid||'').includes(q)||(d.fno!=null&&d.fno!==''&&toEnglishDigits(String(d.fno)).toLowerCase().includes(q)))));
-  if(!rows.length){el.innerHTML='<div class="empty">نتیجه‌ای پیدا نشد.</div>';return}
+  renderFilt(files);const rows=searchPatients(files.filter(d=>archiveStageFilter==='all'||archiveStageKey(d)===archiveStageFilter),q,()=>renderArchiveRows(files));
+  if(!rows.length){el.innerHTML=`<div class="empty">${esc(noPatientFoundText(q,'نتیجه‌ای پیدا نشد.'))}</div>`;return}
   const lk=q+'|'+archiveStageFilter;if(lk!==archiveFilterKey){archiveFilterKey=lk;archiveRowLimit=150}const more=rows.length-archiveRowLimit;
   el.innerHTML=rows.slice(0,archiveRowLimit).map(d=>`<div class="item"><div class="row1"><div><div class="nm">${esc(d.name||'بدون نام')}${buildFullPdfIconHtml(d.id,d.name)}</div>
     <div class="meta">${d.fno!=null&&d.fno!==''?'پرونده '+esc(toPersianDigits(String(d.fno)))+' · ':''}${d.arc?'<b class="fxarc-tag">کاغذی</b> · ':''}${d.nid?'کد ملی '+esc(toPersianDigits(d.nid))+' · ':''}${d.jalali?(d.arc?'':'تأیید ')+esc(d.jalali):'ثبت نشده'}${currentRole==='surgery'||currentRole==='doctor'?'':' · جمع '+formatNumber(Number(d.total)||0)}${Number(d.surgN)?' · '+formatNumber(Number(d.surgN))+' جلسه جراحی':''}${d.settle==='pending'?' · <b style="color:var(--warn)">منتظر تسویه</b>':''}</div>
@@ -25,9 +25,9 @@ function renderArchiveRows(files){const q=toEnglishDigits($('q').value.trim()).t
     ${d.status!=='draft'&&d.status!=='queued'&&currentRole!=='surgery'?`<button class="btn sm ghost" data-pdf="${esc(d.id)}" type="button">PDF</button>${currentRole!=='staff'&&currentRole!=='manager'?`<button class="btn sm ghost" data-resend="${esc(d.id)}" type="button">ارسال دوباره</button>`:''}`:''}
     ${HAS_SERVER&&currentRole!=='surgery'&&currentRole!=='manager'&&currentRole!=='accountant'&&(d.status==='confirmed'||d.status==='modified')&&d.queue!=='surgery'&&d.queue!=='lost'?`<button class="btn sm ghost" data-tosurg="${esc(d.id)}" type="button">${Number(d.surgN)?'ارسال دوباره به جراحی':'ارسال به جراحی'}</button>`:''}
     ${Number(d.surgN)?`<button class="btn sm ghost" data-srep="${esc(d.id)}" type="button">گزارش جراحی</button><button class="btn sm ghost" data-scard="${esc(d.id)}" type="button">کارت ایمپلنت</button>`:''}
-    ${d.settle==='pending'&&currentRole==='consultant'?`<button class="btn sm" data-settle="${esc(d.id)}" type="button">تسویه اختلاف</button>`:''}</div></div>`).join('')+(more>0?`<button class="btn ghost" type="button" data-lmore="1" style="width:100%;margin-top:8px">نمایش ${formatNumber(Math.min(300,more))} پرونده‌ی دیگر (${formatNumber(more)} مانده) — یا نام را جستجو کنید</button>`:'');decorateChequeAmountItems()}
+    ${d.settle==='pending'&&currentRole==='consultant'?`<button class="btn sm" data-settle="${esc(d.id)}" type="button">تسویه اختلاف</button>`:''}</div></div>`).join('')+(more>0?`<button class="btn ghost" type="button" data-lmore="1" style="width:100%;margin-top:8px">نمایش ${formatNumber(Math.min(300,more))} پرونده‌ی دیگر (${formatNumber(more)} مانده) — یا بیمار را جستجو کنید</button>`:'');decorateChequeAmountItems()}
 
-async function loadList(){try{const j=await api('list');archiveFiles=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList()}
+async function loadList(){try{const j=await api('list');archiveFiles=j.items||[];listLoaded=true;if(!$('viewList').hidden)renderList();refreshOpenPatientSearches()}
   catch(e){$('list').innerHTML=`<div class="empty">بایگانی بارگذاری نشد: ${esc(e.message)}</div>`}}
 /* the record of a file, with its payments from the same «get» */
 async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,j.data||{});if(j.surg)r.surg=j.surg;if(j.sign)r.sign=j.sign;if(j.fprint){r.fprint=j.fprint;r.fprintF=j.fprintF||''}

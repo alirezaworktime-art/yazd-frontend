@@ -1,0 +1,17 @@
+/* the work done before: its cards (surgery form, plan form), its mark on the charts and in the plan of the surgery form */
+.fworks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.fwork,.fleft{border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:12px;padding:10px 12px;background:var(--sunk);min-width:0;overflow-wrap:anywhere}
+.fleft{border-inline-start-color:var(--warn)}
+.fwork h3,.fleft h4{margin:0 0 6px;font-size:.92rem;font-weight:800}.fwork h3{color:var(--ok)}.fleft h4{color:var(--warn)}
+.fwork ul,.fleft ul{margin:0;padding-inline-start:18px;font-size:.86rem;line-height:1.8}.fwork p,.fleft p{margin:4px 0 0}
+.fworkh{margin:4px 0 0;font-size:.95rem}
+#viewSurg.arcm #sgFormer{display:none}
+.wasdot{color:var(--ok)}
+.wasnote{display:flex;flex-direction:column;gap:2px;margin:0;padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ink);font-size:.84rem;line-height:1.7;overflow-wrap:anywhere}.wasnote b{color:var(--ok)}
+/* a tooth or area done before: green with a tick; marked again today it keeps the colour of today's work and the tick */
+#surgSecs .was{position:relative}
+#viewSurg .was.was[aria-pressed="false"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:800;box-shadow:none}
+#viewSurg .t.was[aria-pressed="false"]:disabled{opacity:.55}
+#surgSecs .was::before{content:'✓';position:absolute;top:0;inset-inline-end:1px;font-size:9px;line-height:1;font-weight:800;color:currentColor;pointer-events:none}
+#sgPlan .mc i.on.was{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.pv-was{color:var(--ok);font-weight:700}

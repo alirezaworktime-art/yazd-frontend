@@ -16,7 +16,8 @@ function renderForm(){
   try{renderTreatmentTypeChips();updateConsultantSectionVisibility(true)}catch(e){}
   moveDoctorNotesToFormEnd();
   mountGeneralAnesthesiaCard();
-  try{renderImplantOnlyHealingForm()}catch(e){console.error('cl15 heal',e)}}
+  try{renderImplantOnlyHealingForm()}catch(e){console.error('cl15 heal',e)}
+  showFormerFileOnPlan()}
 function renderPlanFormBody(){
   if(currentPlanNumber>=2&&!(currentPlanNumber===2&&planForm.alt.mode==='text')&&!(planForm.alt.mode==='full'&&planForm.sx&&planForm.sx[currentPlanNumber-2]))currentPlanNumber=1;
   const textOnly=currentPlanNumber===2&&planForm.alt.mode==='text';

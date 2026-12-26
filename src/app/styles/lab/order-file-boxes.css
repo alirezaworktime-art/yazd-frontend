@@ -1,6 +1,6 @@
 /* lab15 (owner, 2026-12-13): lab file boxes, search, pontic chart, teeth groups */
 .l15boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
-.l15drop{border:1.5px dashed var(--line,#c9ccd3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card,#fff);min-height:74px;transition:border-color .15s,background .15s}
+.l15drop{border:1.5px dashed var(--line,#c9ccd3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--surface);min-height:74px;transition:border-color .15s,background .15s}
 .l15drop:hover,.l15drop:focus-visible{border-color:var(--accent,#2f6fdf);outline:none}
 .l15drop.l15on{border-color:var(--accent,#2f6fdf);background:color-mix(in srgb,var(--accent,#2f6fdf) 8%,transparent)}
 .l15drop.l15need{border-color:var(--warn,#c98a00)}
@@ -19,7 +19,7 @@
 .l15chart{display:flex;flex-direction:column;gap:6px;margin:10px 0;overflow-x:auto}
 .l15tr{display:flex;gap:3px;align-items:center;justify-content:center}
 .l15mid{width:1px;align-self:stretch;background:var(--line,#c9ccd3);margin:0 4px}
-.l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}
+.l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}
 .l15t.l15a{background:var(--accent,#2f6fdf);border-color:var(--accent,#2f6fdf);color:#fff}
 .l15t.l15p{background:var(--warn,#c98a00);border-color:var(--warn,#c98a00);color:#fff}
 .l15sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}

@@ -7,7 +7,8 @@ let backButtonArmed=false;
 const arm_managerDashboard=()=>{if(backButtonArmed||!currentRole)return;try{history.pushState({ipk:Date.now()},'');backButtonArmed=true}catch(e){}};
 ['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm_managerDashboard,true));
 function closeSheet(sh){if(sh.id==='cSheet'&&typeof confirmBusy!=='undefined'&&confirmBusy)return;const B=[...sh.querySelectorAll('button')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null),b=B.find(x=>/(Close|Cancel|No)$/.test(x.id))||B.find(x=>/^(بستن|انصراف|بازگشت)/.test((x.textContent||'').trim()));if(b)b.click();if(!sh.hidden)sh.hidden=true}
-function goBack(){const sh=[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop();if(sh){closeSheet(sh);return true}
+const getTopSheet=()=>[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop(); /* the open window the reader sees on top */
+function goBack(){const sh=getTopSheet();if(sh){closeSheet(sh);return true}
     const d=document.querySelector('details.more[open]');if(d){d.open=false;return true}
     if(!currentRole||!cur_managerDashboard||cur_managerDashboard==='login')return false;
     if(cur_managerDashboard==='form'&&planFormDirty){if(planForm&&planForm.id){try{savePlanDraft()}catch(e){}planFormDirty=false;toast('تغییرات این فرم روی همین دستگاه نگه داشته شد؛ با باز کردن دوباره‌ی بیمار برمی‌گردد.')}else{if(Date.now()-dirtyAt>4000){dirtyAt=Date.now();toast('این فرم هنوز ذخیره نشده. برای خروج از فرم دوباره «برگشت» را بزنید.',true);return true}planFormDirty=false}}

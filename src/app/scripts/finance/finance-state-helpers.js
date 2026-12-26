@@ -24,7 +24,14 @@ const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))retur
 const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',cdd:'تفاوت تخفیف نقدی',wvr:'بخشش در تسویه',payroll:'حقوق'};
 async function loadFinanceCatalog(force){if(!financeState.cat||force){financeState.cat=await api('finCatalog')}return financeState.cat}
 /* financeState.plq: the request on its way — a second caller waits for it */
-async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||''}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
+async function loadFinancePatients(){if(!financeState.pl){if(!financeState.plq)financeState.plq=api('list').then(j=>{financeState.pl=(j.items||[]).map(x=>({id:x.id,name:x.name||'',nid:x.nid||'',phone:x.phone||'',fno:x.fno==null?'':String(x.fno)}))}).finally(()=>{financeState.plq=null});await financeState.plq}return financeState.pl}
+/* the choices of a patient box: the browser narrows them by any part, so each has the name and all the numbers this cartable sees */
+const getPatientOptionText=p=>[p.name,p.nid,p.fno?'پرونده '+p.fno:'',p.phone].filter(Boolean).join(' · ');
+const buildPatientOptionsHtml=()=>(financeState.pl||[]).slice(0,4000).map(p=>`<option value="${esc(getPatientOptionText(p))}">`).join('');
+/* the patient a box names for sure: a chosen line, the exact name, or a whole file number, national id or mobile — never a part of a number */
+function listNamedPatients(text,redraw){const t=String(text||'').trim(),L=financeState.pl||[];let R=L.filter(x=>getPatientOptionText(x)===t);if(R.length)return R;R=L.filter(x=>x.name===t);if(R.length||!t)return R;
+  const q=parsePatientSearch(t);if(!q)return [];R=L.filter(x=>rankPatientMatch(q,{fno:x.fno})===1);if(R.length||!q.digits)return R;
+  if(needsServerNumberSearch(q)){const ids=lookUpWholeNumber(q.digits,redraw);return L.filter(x=>ids&&ids.has(x.id))}return L.filter(x=>rankPatientMatch(q,{nid:x.nid,phone:x.phone},true))}
 function showFinanceMessage(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'})}if(t)toast(t,bad)}
 
 const parseMoneyText=s=>parseInt(toEnglishDigits(s||'').replace(/[^\d]/g,''),10)||0;
