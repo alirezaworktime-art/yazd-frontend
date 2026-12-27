@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (594 files, 3234.8 KB)
+## index.html ← `src/app/` (594 files, 3235.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -15,7 +15,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/core/` | 40 | 215.9 KB |
 | `app/scripts/finance/` | 64 | 473.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
-| `app/scripts/lab/` | 63 | 445.0 KB |
+| `app/scripts/lab/` | 63 | 445.4 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
 | `app/scripts/plan/` | 32 | 151.2 KB |
@@ -29,7 +29,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/styles/core/` | 14 | 35.0 KB |
 | `app/styles/finance/` | 14 | 26.1 KB |
 | `app/styles/inventory/` | 1 | 0.4 KB |
-| `app/styles/lab/` | 17 | 43.5 KB |
+| `app/styles/lab/` | 17 | 43.6 KB |
 | `app/styles/manager/` | 6 | 14.4 KB |
 | `app/styles/plan/` | 12 | 10.7 KB |
 | `app/styles/prosthesis/` | 5 | 1.8 KB |
@@ -128,7 +128,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 85 | `app/styles/lab/lab-side-section-tabs.css` | 2.8 KB |
 | 86 | `app/styles/lab/lab-employee-cartable.css` | 0.6 KB |
 | 87 | `app/styles/lab/lab-step-back-forward.css` | 0.4 KB |
-| 88 | `app/styles/lab/lab-stage-flow.css` | 6.2 KB |
+| 88 | `app/styles/lab/lab-stage-flow.css` | 6.3 KB |
 | 89 | `app/styles/core/save-close-dock.css` | 1.5 KB |
 | 90 | `app/styles/manager/staff-role-ticks.css` | 1.0 KB |
 | 91 | `app/styles/core/patient-file-comments.css` | 0.5 KB |
@@ -371,7 +371,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 328 | `app/scripts/inventory/storekeeper-purchase-tab.js` | 5.5 KB |
 | 329 | `app/scripts/lab/lab-workflow-core.js` | 6.6 KB |
 | 330 | `app/scripts/lab/lab-ask-dialog.js` | 1.6 KB |
-| 331 | `app/scripts/lab/lab-order-sheet.js` | 18.2 KB |
+| 331 | `app/scripts/lab/lab-order-sheet.js` | 18.6 KB |
 | 332 | `app/scripts/lab/lab-stage-flow.js` | 19.5 KB |
 | 333 | `app/scripts/lab/lab-order-file-transfer.js` | 4.5 KB |
 | 334 | `app/scripts/lab/lab-click-events.js` | 2.3 KB |

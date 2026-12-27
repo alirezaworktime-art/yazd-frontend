@@ -2187,6 +2187,8 @@ body.m40plain #l5Nav,body.m40plain #l4Fab,body.m40plain #lbSeg,body.m40plain #m3
 .lsf .lsf-teal,.lsf .lsf-teal:hover{background:#0b7580}
 .lsf .lsf-red,.lsf .lsf-red:hover{background:#b93329}
 .lsf .lsf-pink,.lsf .lsf-pink:hover{background:#bf3a80}
+.lsf .lsf-orange,.lsf .lsf-orange:hover{background:#b8560f}
+.lsf .lsf-brown,.lsf .lsf-brown:hover{background:#7a4a2b}
 .lsf .lsf-pale,.lsf .lsf-pale:hover{background:#cfe2f8;color:#17406f}
 .lsf .lsf-line,.lsf .lsf-line:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}
 .lsf .lsf-b:disabled{opacity:.42}
@@ -2211,7 +2213,7 @@ button.lsf-s{cursor:pointer}
 .lsf-s:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .lsf-pills{background:var(--lsf-blue);border-radius:14px;padding:10px;position:relative;margin-top:9px}
 .lsf-pills:not(.lsf-pills2)::before{content:"";position:absolute;top:-11px;inset-inline:0;height:1px;background:var(--line)}
-.lsf-pills2{margin-top:0}.lsf-pills2:empty{display:none}
+.lsf-pills2{margin-top:0}
 .lsf .lsf-p{border-radius:999px;font-size:.86rem;padding:8px 16px}
 .lsf-more{border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
 .lsf-more>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:11px 0}
@@ -10025,7 +10027,7 @@ async function loadLabOrder(lid,quiet){try{const [j]=await Promise.all([api('lab
 function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=labWorkflow.me||{},lab=currentRole==='lab',steps=J.steps||[],rec=lab&&(me.recep||me.sup);
   const info=[['پزشک',d.doc||o.doc],['نوع کار',d.wt],['پروسه',d.procName],['طراح',d.designer&&d.designer.name],['جعبه',d.box&&toPersianDigits(d.box)],['تحویل',formatJalaliDay(o.due)],['ثبت',formatJalaliDate(o.created)],['رنگ',d.shade],['اولویت',d.prio==='urgent'?'فوری':'']].filter(r=>r[1]);
   const xo=Object.assign({},o,{steps});
-  const open=!!document.querySelector(`#l2In .lsf-more[open][data-lid="${CSS.escape(o.id)}"]`);let h=`<div class="row1"><h3 style="margin:0">${esc(o.name)} <span class="meta tnum">#${formatLabOrderNumber(o.no)}</span></h3>${o.st==='making'&&areAllLabStepsFinished(xo)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LAB_STATUS_CLASSES[o.st]||''}">${esc(LAB_STATUS_LABELS[o.st]||o.st)}</span>`}</div>`;
+  const open=!!document.querySelector(`#l2In .lsf-more[open][data-lid="${CSS.escape(o.id)}"]`);let h=`<div class="row1"><h3 style="margin:0">${esc(o.name)} <span class="meta tnum">#${formatLabOrderNumber(o.no)}</span></h3>${o.st==='making'&&areAllLabStepsFinished(xo)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LAB_STATUS_CLASSES[o.st]||''}">${esc(LAB_STATUS_LABELS[o.st]||o.st)}</span>`}</div>${drawLabCancelNote(o,d)}`;
   h+=steps.length?`<section class="lsf"><div class="lsf-live">${buildLabStageFlowHtml(J)}</div><details class="lsf-more" data-lid="${esc(o.id)}"${open?' open':''}><summary>جدول مراحل: چه کسی، کی، یادداشت و وضعیت</summary><div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&isLabStepAvailable(steps,s)&&o.st==='making',mine=lab&&isLabStepMine(s),f=findLabDepartment(s.dept).flags||{},late=o.st==='making'&&isLabStepLate(xo,s);const B=[];
       if(mine&&av)B.push(`<button class="btn sm main" type="button" data-l2step="accept" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">${f.single?'پذیرش و تکمیل':'پذیرش'}</button>${f.single?'':`<button class="btn sm" type="button" data-l2step="quick" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">انجام شد</button>`}`);
       if(mine&&s.st==='acc'&&(s.acc_by===me.id||me.sup))B.push(`<button class="btn sm main" type="button" data-l2step="done" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">تکمیل</button>`);
@@ -10044,7 +10046,7 @@ function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=
     ${canUp?`<div class="l2up"><select id="l2fk">${Object.entries(LAB_FILE_KIND_LABELS).map(([k,l])=>`<option value="${k}"${(lab?'design':'scan')===k?' selected':''}>${l}</option>`).join('')}</select><label class="btn sm">افزودن فایل<input type="file" id="l2file" multiple hidden accept=".webm,.ogg,.m4a,.mp3,.wav,.aac,.stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov,.html,.htm,.txt"></label><span class="meta" id="l2upM"></span></div>`:''}`;
   const R=J.rets||[];if(R.length)h+=`<h3 class="pf-h">برگشت‌ها و اصلاح‌ها</h3><ul class="llog">${R.map(r=>`<li><b>${esc(LAB_RETURN_KIND_LABELS[r.kind]||r.kind)}</b>${r.dname?' · مرحله‌ی '+esc(r.dname):''}${r.designer?' · طراح: '+esc(r.designer):''}${r.suser?' · کارمند مرحله: '+esc(r.suser):''}${r.reason?' — '+esc(r.reason):''}<small>${esc(formatJalaliDateTime(r.at))}${r.by?' · '+esc(r.by):''}</small></li>`).join('')}</ul>`;
   h+=`<h3 class="pf-h">پیام‌ها و سابقه</h3>${buildLabOrderLogHtml((o.log||[]).slice().reverse().slice(0,40).reverse())||'<div class="empty">—</div>'}`;
-  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>uploadLabOrderFiles(o.id,[...fi.files]);centerLabStagePath()
+  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>uploadLabOrderFiles(o.id,[...fi.files]);if(!steps.length){const c=drawLabCancelButtons(o,d),a=$('l2In').querySelector('.l2acts');if(c&&a)a.insertAdjacentHTML('afterend',`<section class="lsf">${c}</section>`)}centerLabStagePath()
   /* stage and clinic above the info */
   try{const box=$('l2In'),o=labWorkflow.ord.order,d=o.data||{};const p=box&&box.querySelector('.l2info');
   if(p&&!box.querySelector('.l4st'))p.insertAdjacentHTML('beforebegin',`<div class="meta l4st">مرحله: <b>${esc(getLabStageLabel(getLabOrderStage(o)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div>`)}catch(e){}
@@ -10063,7 +10065,8 @@ function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=
   /* trim the sheet */
   try{hideLabEditButtons($('l2In'))}catch(e){}
   /* implant and implant crown in the info, step buttons */
-  try{const d=((labWorkflow.ord||{}).order||{}).data||{},el=$('l2In');if(el&&(d.implant||(d.ctype||[]).length)){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>ایمپلنت</small><b>${esc(d.implant||'—')}</b></div><div><small>روکش ایمپلنت</small><b dir="auto">${esc([(d.ctype||[]).join('، '),(d.cmat||[]).join('، ')].filter(Boolean).join(' · ')||'—')}</b></div>`)}
+  try{const d=((labWorkflow.ord||{}).order||{}).data||{},el=$('l2In');if(el&&d.crown){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>روکش دندانی</small><b dir="auto">${esc(d.crown)}</b></div>`)}
+  if(el&&(d.implant||(d.ctype||[]).length)){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>ایمپلنت</small><b>${esc(d.implant||'—')}</b></div><div><small>روکش ایمپلنت</small><b dir="auto">${esc([(d.ctype||[]).join('، '),(d.cmat||[]).join('، ')].filter(Boolean).join(' · ')||'—')}</b></div>`)}
   addLabStepButtons()}catch(e){}}
 function renderLabOrderWithArchiveMessages() { const r = renderLabOrderBase.apply(this, arguments); try { const J = labWorkflow.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = buildPaperFileNotesBoxHtml(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } return r }
 function renderLabOrderWithPlanLink(){const r=renderLabOrderWithArchiveMessages.apply(this,arguments);try{const o=labWorkflow&&labWorkflow.ord&&labWorkflow.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.lsf')||box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',stageNotesPanelHtml(o.plan,'lab',{name:o.name||'',lab:currentRole==='lab'}));fillStageNotesPanel(box.querySelector('.pk3n'))}}catch(e){}return r}
@@ -10151,11 +10154,11 @@ function buildLabStagePathHtml(J,s){const S=sortLabSteps(J.steps),V=getLabStageV
 /* ---- the buttons that change the path (reception and the supervisor) ---- */
 function buildLabStagePillsHtml(J,s){const V=getLabStageViewer(J);if(!V.work||!V.rec||!s)return '';const o=J.order,S=sortLabSteps(J.steps),P=listLabPartSteps(S,s),p=P[P.indexOf(s)-1],lid=`data-lid="${esc(o.id)}"`,a=lid+` data-sid="${esc(s.id)}"`,fin=isFinalShippingStep(s);
   const wait=s.st==='pend'&&!Number(s.dc)&&!fin,isPar=areLabStepsParallel(p,s),pill=(cls,icon,attr,l,on,why)=>`<button class="btn lsf-b lsf-p ${cls}" type="button" ${attr}${on?'':` disabled title="${esc(why)}"`}>${buildLabStageIcon(icon)}${l}</button>`;
-  return `<div class="lsf-pills">${pill('lsf-green','add',`data-lsf="add" ${a}`,'اضافه کردن مرحله',true)}${pill('lsf-teal','go',`data-lb1="${esc(o.id)}" data-sid="${esc(s.id)}"`,'رفتن به مرحله',canReturnLabStage(Object.assign({},o,{steps:S})),'مرحله‌ی دیگری برای رفتن نیست')}${pill('lsf-red','del',`data-lsf="del" ${a}`,'حذف کردن مرحله',wait&&P.some(x=>x!==s&&!isLabStepFinished(x)&&!isFinalShippingStep(x)),'فقط مرحله‌ی شروع‌نشده، و نه تنها مرحله‌ی باقی‌مانده')}${pill('lsf-blue','par',`data-lsf="par" data-on="${isPar?0:1}" ${a}`,isPar?'لغو موازی بودن مرحله':'موازی کردن مرحله',wait&&!!p&&(isPar||!isLabStepFinished(p)),'فقط مرحله‌ی شروع‌نشده‌ای که مرحله‌ی قبلش تمام نشده')}${pill('lsf-pink','test',`data-l6a="test" ${lid}`,'ارسال برای تست',true)}</div><div class="lsf-pills lsf-pills2"></div>`}
+  return `<div class="lsf-pills">${pill('lsf-green','add',`data-lsf="add" ${a}`,'اضافه کردن مرحله',true)}${pill('lsf-teal','go',`data-lb1="${esc(o.id)}" data-sid="${esc(s.id)}"`,'رفتن به مرحله',canReturnLabStage(Object.assign({},o,{steps:S})),'مرحله‌ی دیگری برای رفتن نیست')}${pill('lsf-red','del',`data-lsf="del" ${a}`,'حذف کردن مرحله',wait&&P.some(x=>x!==s&&!isLabStepFinished(x)&&!isFinalShippingStep(x)),'فقط مرحله‌ی شروع‌نشده، و نه تنها مرحله‌ی باقی‌مانده')}${pill('lsf-blue','par',`data-lsf="par" data-on="${isPar?0:1}" ${a}`,isPar?'لغو موازی بودن مرحله':'موازی کردن مرحله',wait&&!!p&&(isPar||!isLabStepFinished(p)),'فقط مرحله‌ی شروع‌نشده‌ای که مرحله‌ی قبلش تمام نشده')}${pill('lsf-pink','test',`data-l6a="test" ${lid}`,'ارسال برای تست',true)}</div>`}
 
 /* the whole section; the table of the steps comes from renderLabOrderBase and stays closed below it */
 function buildLabStageFlowHtml(J){const s=chooseLabStage(J),d=J.order.data||{},V=getLabStageViewer(J),panel=buildLabStagePanelHtml(J,s),pills=buildLabStagePillsHtml(J,s);
-  return `${V.lab&&d.back?`<div class="m36bk"><b>برگشت از ${esc(d.back.from||'')} (${esc(d.back.dname||'')}):</b> ${esc(d.back.text||'')}</div>`:''}${panel}${buildLabStagePathHtml(J,s)}${pills}`}
+  return `${V.lab&&d.back?`<div class="m36bk"><b>برگشت از ${esc(d.back.from||'')} (${esc(d.back.dname||'')}):</b> ${esc(d.back.text||'')}</div>`:''}${panel}${buildLabStagePathHtml(J,s)}${pills}${drawLabCancelButtons(J.order,d)}`}
 /* the chosen (or current) circle is brought into view inside its own row; the page itself does not move */
 function centerLabStagePath(){document.querySelectorAll('#l2In .lsf-steps').forEach(b=>{const e=b.querySelector('.lsf-on')||b.querySelector('.lsf-cur');if(!e)return;const r=e.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollLeft+=((r.left+r.right)-(q.left+q.right))/2/(window.ZM?ZM():1)})}
 function redrawLabStageFlow(){const b=document.querySelector('#l2In .lsf-live'),J=labWorkflow.ord;if(!b||!J||!J.order)return;const at=[...b.querySelectorAll('.lsf-steps')].map(x=>x.scrollLeft);b.innerHTML=buildLabStageFlowHtml(J);b.querySelectorAll('.lsf-steps').forEach((x,i)=>{x.scrollLeft=at[i]||0})}
@@ -11970,10 +11973,10 @@ async function reprocessLabOrderPart(lid,part){let j,D;try{j=await loadLabOrderS
   $('l6rpR').onchange=upd;if($('l6rpP'))$('l6rpP').onchange=upd;upd();$('l6rpX').onclick=()=>s.hidden=true;
   $('l6rpOk').onclick=async()=>{const B=$('l6rpOk');B.disabled=true;try{await api('lab5',{op:'reproc',lid,part:$('l6rpP')?$('l6rpP').value:'',proc:$('l6rpR').value,start:$('l6rpS').value,note:$('l6rpN').value.trim()});s.hidden=true;showDoneAndRefreshLab('پروسه عوض شد.')}catch(e){$('l6rpM').className='msg err';$('l6rpM').textContent=e.message;B.disabled=false}}}
 /* «کنسل کردن سفارش» of the order sheet: without or with an invoice, and taking the cancel back. Only for the lab supervisor; the server checks again. */
-const canCancelLabOrder=(x,d)=>isLabSupervisor()&&!(d||{}).del&&['new','recv','making','redo'].includes(x.st);
+const canCancelLabOrder=(x,d)=>currentRole==='lab'&&isLabSupervisor()&&!(d||{}).del&&['new','recv','making','redo'].includes(x.st);
 const drawLabCancelButtons=(x,d)=>canCancelLabOrder(x,d)?`<div class="lsf-pills lsf-pills2">${[['0','کنسل کردن سفارش بدون صدور فاکتور','lsf-orange'],['1','کنسل کردن سفارش با صدور فاکتور','lsf-brown']].map(([v,l,c])=>`<button class="btn lsf-b lsf-p ${c}" type="button" data-lcancel="${v}" data-lid="${escapeTextOrEmpty(x.id)}">${l}</button>`).join('')}</div>`:'';
 const drawLabCancelNote=(x,d)=>{const c=(d||{}).cancel;if(x.st!=='cancel'||!c||((x.log||[]).filter(g=>g.st).pop()||{}).at!==c.at)return'';
-  return `<div class="qwarn">این سفارش کنسل شده (${c.withInv?'با صدور فاکتور':'بدون صدور فاکتور'}): ${escapeTextOrEmpty(c.reason)} · ${escapeTextOrEmpty(c.by)} · ${escapeTextOrEmpty(formatJalaliDateTime(c.at))}${isLabSupervisor()?` <button type="button" class="btn sm ghost" data-luncancel="${escapeTextOrEmpty(x.id)}">برگرداندن سفارش</button>`:''}</div>`};
+  return `<div class="qwarn">این سفارش کنسل شده (${c.withInv?'با صدور فاکتور':'بدون صدور فاکتور'}): ${escapeTextOrEmpty(c.reason)} · ${escapeTextOrEmpty(c.by)} · ${escapeTextOrEmpty(formatJalaliDateTime(c.at))}${currentRole==='lab'&&isLabSupervisor()?` <button type="button" class="btn sm ghost" data-luncancel="${escapeTextOrEmpty(x.id)}">برگرداندن سفارش</button>`:''}</div>`};
 async function askLabOrderCancel(lid,withInv){
   const fields=[{k:'reason',l:'دلیل کنسل',full:1,req:1}],M=[];let rows=[];
   if(withInv){const j=await api('lab5',{op:'cancelInfo',lid});rows=j.rows||[];if(!j.acct){alertMsg('اول «طرف حساب» این سفارش را در «ویرایش سفارش» تعیین کنید.');return}

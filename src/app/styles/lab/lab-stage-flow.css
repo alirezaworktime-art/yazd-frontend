@@ -32,6 +32,8 @@
 .lsf .lsf-teal,.lsf .lsf-teal:hover{background:#0b7580}
 .lsf .lsf-red,.lsf .lsf-red:hover{background:#b93329}
 .lsf .lsf-pink,.lsf .lsf-pink:hover{background:#bf3a80}
+.lsf .lsf-orange,.lsf .lsf-orange:hover{background:#b8560f}
+.lsf .lsf-brown,.lsf .lsf-brown:hover{background:#7a4a2b}
 .lsf .lsf-pale,.lsf .lsf-pale:hover{background:#cfe2f8;color:#17406f}
 .lsf .lsf-line,.lsf .lsf-line:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}
 .lsf .lsf-b:disabled{opacity:.42}
@@ -56,7 +58,7 @@ button.lsf-s{cursor:pointer}
 .lsf-s:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .lsf-pills{background:var(--lsf-blue);border-radius:14px;padding:10px;position:relative;margin-top:9px}
 .lsf-pills:not(.lsf-pills2)::before{content:"";position:absolute;top:-11px;inset-inline:0;height:1px;background:var(--line)}
-.lsf-pills2{margin-top:0}.lsf-pills2:empty{display:none}
+.lsf-pills2{margin-top:0}
 .lsf .lsf-p{border-radius:999px;font-size:.86rem;padding:8px 16px}
 .lsf-more{border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
 .lsf-more>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:11px 0}

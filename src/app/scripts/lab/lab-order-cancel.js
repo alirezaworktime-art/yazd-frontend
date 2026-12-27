@@ -1,8 +1,8 @@
 /* «کنسل کردن سفارش» of the order sheet: without or with an invoice, and taking the cancel back. Only for the lab supervisor; the server checks again. */
-const canCancelLabOrder=(x,d)=>isLabSupervisor()&&!(d||{}).del&&['new','recv','making','redo'].includes(x.st);
+const canCancelLabOrder=(x,d)=>currentRole==='lab'&&isLabSupervisor()&&!(d||{}).del&&['new','recv','making','redo'].includes(x.st);
 const drawLabCancelButtons=(x,d)=>canCancelLabOrder(x,d)?`<div class="lsf-pills lsf-pills2">${[['0','کنسل کردن سفارش بدون صدور فاکتور','lsf-orange'],['1','کنسل کردن سفارش با صدور فاکتور','lsf-brown']].map(([v,l,c])=>`<button class="btn lsf-b lsf-p ${c}" type="button" data-lcancel="${v}" data-lid="${escapeTextOrEmpty(x.id)}">${l}</button>`).join('')}</div>`:'';
 const drawLabCancelNote=(x,d)=>{const c=(d||{}).cancel;if(x.st!=='cancel'||!c||((x.log||[]).filter(g=>g.st).pop()||{}).at!==c.at)return'';
-  return `<div class="qwarn">این سفارش کنسل شده (${c.withInv?'با صدور فاکتور':'بدون صدور فاکتور'}): ${escapeTextOrEmpty(c.reason)} · ${escapeTextOrEmpty(c.by)} · ${escapeTextOrEmpty(formatJalaliDateTime(c.at))}${isLabSupervisor()?` <button type="button" class="btn sm ghost" data-luncancel="${escapeTextOrEmpty(x.id)}">برگرداندن سفارش</button>`:''}</div>`};
+  return `<div class="qwarn">این سفارش کنسل شده (${c.withInv?'با صدور فاکتور':'بدون صدور فاکتور'}): ${escapeTextOrEmpty(c.reason)} · ${escapeTextOrEmpty(c.by)} · ${escapeTextOrEmpty(formatJalaliDateTime(c.at))}${currentRole==='lab'&&isLabSupervisor()?` <button type="button" class="btn sm ghost" data-luncancel="${escapeTextOrEmpty(x.id)}">برگرداندن سفارش</button>`:''}</div>`};
 async function askLabOrderCancel(lid,withInv){
   const fields=[{k:'reason',l:'دلیل کنسل',full:1,req:1}],M=[];let rows=[];
   if(withInv){const j=await api('lab5',{op:'cancelInfo',lid});rows=j.rows||[];if(!j.acct){alertMsg('اول «طرف حساب» این سفارش را در «ویرایش سفارش» تعیین کنید.');return}
