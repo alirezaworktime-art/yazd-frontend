@@ -15865,15 +15865,15 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
 /* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule), with the bases of All on X and overdenture too (rhb, reimplantedBaseMark) */
+   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
-function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{},listReimplantedJawBases(ses.imp,restorePlanSections(ses.s||{})).length?{rhb:1}:{}),S=countReimplantedJaws(r,restorePlanSections(r.s||{}));
+function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{}),S=restorePlanSections(r.s||{});
   if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(S);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(S)>0);delete r.hlk}
   return r}
-/* a new session with a re-implanted base of All on X or an overdenture, of a page from before their rule: it gets the mark of the rule (ses.rhb), and a healing number that was all its
-   implants is the automatic one of now. The server refuses it without the mark (sentWithoutReimplantedBaseRule) */
+/* a new session with a re-implanted base of All on X or an overdenture, of a page from before their rule: it gets the mark of the rule (ses.rhb), and an automatic healing number (ses.hla,
+   or one that was all its implants) is the automatic one of now. The server refuses it without the mark (sentWithoutReimplantedBaseRule) */
 function sessionWithReimplantedBaseRule(ses){const S=restorePlanSections(ses.s||{});if(ses.arc||Number(ses.rhb)||!Number(ses.rh)||!listReimplantedJawBases(ses.imp,S).length)return ses;const r=Object.assign({},ses,{rhb:1});
-  if(Number(r.hlr)&&!Number(r.hla)&&parseNumber(r.hl)===planImplantCount(S)){r.hla=1;r.hl=automaticSessionCounts(r,S).hs}return r}
+  if(Number(r.hlr)&&(r.hla===undefined?parseNumber(r.hl)===planImplantCount(S):Number(r.hla))){r.hla=1;r.hl=automaticSessionCounts(r,S).hs}return r}
 /* a session of a page from before the discounts were counted by plan part, for a file recorded on that count: it gets the mark of the count, and a healing number
    that was all its implants is the automatic one of now */
 function sessionOnCountOfFile(ses,S){if(Number(ses.gdp)===1||!S.some(x=>x&&!x.arc)||!sessionsCountDiscountByPart(S))return ses;const r=Object.assign({},ses,{gdp:1}),A=automaticSessionCounts(r,restorePlanSections(r.s||{}));
