@@ -1166,6 +1166,9 @@
    "file": "app/scripts/lab/lab-order-row-menu.js"
   },
   {
+   "file": "app/scripts/lab/lab-order-cancel.js"
+  },
+  {
    "file": "app/scripts/lab/lab-accounts-ledger.js"
   },
   {

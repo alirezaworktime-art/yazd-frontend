@@ -1083,6 +1083,7 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 .h9photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800}
 .h9box{border:2px solid #1f4d3a;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
 .h9bl{font-weight:800;margin-inline-end:6px}
+.h9work{display:grid;gap:8px}.h9wk{font-weight:800}.h9sec{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}.h9sec+.h9sec{border-top:1px solid var(--line);padding-top:8px}
 .h9ic{align-items:flex-start}.h9col{display:grid;gap:4px;min-width:0}.h9col b{font-size:15px}
 .h9o{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;font:inherit;color:inherit;cursor:pointer;min-height:40px}
 .h9o i{width:22px;height:22px;border:2px solid #a08a3c;border-radius:50%;flex:0 0 auto;display:grid;place-items:center}
@@ -10509,14 +10510,15 @@ function workOrderOptionHtml(g,v){const on=(labOrderDraft.h9[g]||[]).includes(v)
 function workOrderFieldHtml(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||currentRole==='lab')return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(labOrderDraft.h9[k]||'')}"${o||''}></label>`;const v=labOrderDraft.h9[k]||'',L=workOrderFieldOptions(k);if(v&&!L.includes(v))L.unshift(v);
   return `<label class="h9f"><span>${l}</span><select data-h9f="${k}"${k==='shade'?' class="ltr"':''}><option value="">—</option>${L.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
 /* the sheet; «ساخت برای» offers only the purposes of this patient's path */
-function workOrderSheetHtml(j){const purposes=labOrderPurposes(j),H=initWorkOrder(j,purposes);
+function workOrderSheetHtml(j){const purposes=labOrderPurposes(j),H=initWorkOrder(j,purposes),star=isStarredWorkOrder();
   return addTypedNotesAndToothBrands(`<div class="h9sheet"><div class="h9hd"><div class="h9no">شماره: <b>—</b><small>(بعد از ارسال، شماره‌ی لابراتوار)</small></div><div class="h9tt">لابراتوار تخصصی حانی</div></div>
     <div class="h9grid">${workOrderFieldHtml('doc','نام پزشک :',' list="h9Docs"')}${workOrderFieldHtml('brand','برند :')}${workOrderFieldHtml('asst','نام دستیار :',' list="h9Assts"')}${workOrderFieldHtml('name','نام بیمار:')}${workOrderFieldHtml('file','شماره پرونده :')}${workOrderFieldHtml('day','تاریخ :',' inputmode="numeric"')}${workOrderFieldHtml('shade','رنگ کار :',' class="ltr" list="h9Shades"')}${workOrderFieldHtml('age','سن بیمار :',' inputmode="numeric"')}</div>
     <datalist id="h9Docs">${clinicalNames(listClinicDoctors().concat([getDefaultSurgeon()])).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Assts">${SURG_ASSTS().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Shades">${(PROSTHESIS_WORKFLOW.SHADES||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <div class="h9photo"><span>عکس دهانی :</span><button type="button" class="h9o" data-h9p="yes" aria-pressed="${H.photo==='yes'}"><i></i><span>دارد</span></button><button type="button" class="h9o" data-h9p="no" aria-pressed="${H.photo==='no'}"><i></i><span>ندارد</span></button></div>
-    <div class="h9box"><span class="h9bl">روکش دندانی :</span>${WORK_ORDER_OPTIONS.crown.map(v=>workOrderOptionHtml('crown',v)).join('')}</div>
-    <div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : <small class="l8rq">یک گزینه</small></span>${WORK_ORDER_OPTIONS.imp.map(v=>workOrderOptionHtml('imp',v)).join('')}</div>
-    <div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : </span><div class="h9col"><b dir="ltr">Type</b>${WORK_ORDER_OPTIONS.itype.map(v=>workOrderOptionHtml('itype',v)).join('')}</div><div class="h9col"><b dir="ltr">material</b>${WORK_ORDER_OPTIONS.imat.map(v=>workOrderOptionHtml('imat',v)).join('')}</div></div>
+    <div class="h9box h9work" data-l8g="work">${star?`<div class="h9wk">نوع کار${REQUIRED_STAR}<small class="l8rq">یکی از گزینه‌های این کادر الزامی است</small></div>`:''}
+      <div class="h9sec"><span class="h9bl">روکش دندانی :</span>${WORK_ORDER_OPTIONS.crown.map(v=>workOrderOptionHtml('crown',v)).join('')}</div>
+      <div class="h9sec"><span class="h9bl">ایمپلنت : <small class="l8rq">یک گزینه</small></span>${WORK_ORDER_OPTIONS.imp.map(v=>workOrderOptionHtml('imp',v)).join('')}</div></div>
+    <div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : </span><div class="h9col"><b dir="ltr">Type</b>${WORK_ORDER_OPTIONS.itype.map(v=>workOrderOptionHtml('itype',v)).join('')}</div><div class="h9col"><b dir="ltr">material${star?REQUIRED_STAR:''}</b>${star?'<small class="l8rq">برای کار ایمپلنت الزامی است</small>':''}${WORK_ORDER_OPTIONS.imat.map(v=>workOrderOptionHtml('imat',v)).join('')}</div></div>
     <div class="h9charts">${workOrderToothChartHtml('base',H.base)}${workOrderToothChartHtml('pon',H.pon)}</div>
     <div class="h9notes"><span>توضیحات :</span><button type="button" class="h9draw" id="h9Draw">${H.draw?`<img src="${H.draw}" alt="توضیحات">`:'<em>برای نوشتن با قلم تبلت بزنید</em>'}</button></div>
     ${buildVoiceNotesHtml()}<div class="h9sch"><span>تحویل از لابراتوار:</span><input id="lo_due" inputmode="numeric" value="${esc(formatJalaliDay(labOrderDraft.due))}"><small class="dhint" id="lo_dueH">${esc(buildDayHint(labOrderDraft.due))}</small>
@@ -11803,6 +11805,27 @@ async function reprocessLabOrderPart(lid,part){let j,D;try{j=await loadLabOrderS
     $('l6rpI').textContent='انجام‌شده (می‌ماند): '+(mine.filter(isLabStepFinished).map(x=>x.dname).join('، ')||'—')+' · برداشته می‌شود: '+(mine.filter(x=>!isLabStepFinished(x)).map(x=>x.dname+(x.st==='acc'?' (در دست '+(x.acc_name||'')+')':'')).join('، ')||'—')};
   $('l6rpR').onchange=upd;if($('l6rpP'))$('l6rpP').onchange=upd;upd();$('l6rpX').onclick=()=>s.hidden=true;
   $('l6rpOk').onclick=async()=>{const B=$('l6rpOk');B.disabled=true;try{await api('lab5',{op:'reproc',lid,part:$('l6rpP')?$('l6rpP').value:'',proc:$('l6rpR').value,start:$('l6rpS').value,note:$('l6rpN').value.trim()});s.hidden=true;showDoneAndRefreshLab('پروسه عوض شد.')}catch(e){$('l6rpM').className='msg err';$('l6rpM').textContent=e.message;B.disabled=false}}}
+/* «کنسل کردن سفارش» of the order sheet: without or with an invoice, and taking the cancel back. Only for the lab supervisor; the server checks again. */
+const canCancelLabOrder=(x,d)=>isLabSupervisor()&&!(d||{}).del&&['new','recv','making','redo'].includes(x.st);
+const drawLabCancelButtons=(x,d)=>canCancelLabOrder(x,d)?`<div class="lsf-pills lsf-pills2">${[['0','کنسل کردن سفارش بدون صدور فاکتور','lsf-orange'],['1','کنسل کردن سفارش با صدور فاکتور','lsf-brown']].map(([v,l,c])=>`<button class="btn lsf-b lsf-p ${c}" type="button" data-lcancel="${v}" data-lid="${escapeTextOrEmpty(x.id)}">${l}</button>`).join('')}</div>`:'';
+const drawLabCancelNote=(x,d)=>{const c=(d||{}).cancel;if(x.st!=='cancel'||!c||((x.log||[]).filter(g=>g.st).pop()||{}).at!==c.at)return'';
+  return `<div class="qwarn">این سفارش کنسل شده (${c.withInv?'با صدور فاکتور':'بدون صدور فاکتور'}): ${escapeTextOrEmpty(c.reason)} · ${escapeTextOrEmpty(c.by)} · ${escapeTextOrEmpty(formatJalaliDateTime(c.at))}${isLabSupervisor()?` <button type="button" class="btn sm ghost" data-luncancel="${escapeTextOrEmpty(x.id)}">برگرداندن سفارش</button>`:''}</div>`};
+async function askLabOrderCancel(lid,withInv){
+  const fields=[{k:'reason',l:'دلیل کنسل',full:1,req:1}],M=[];let rows=[];
+  if(withInv){const j=await api('lab5',{op:'cancelInfo',lid});rows=j.rows||[];if(!j.acct){alertMsg('اول «طرف حساب» این سفارش را در «ویرایش سفارش» تعیین کنید.');return}
+    const cur=((labOrSessionState.boot||{}).set||{}).currency||'ریال',fixed=rows.filter(r=>r.fixed).reduce((s,r)=>s+r.total,0);
+    if(rows.some(r=>!r.fixed))M.push(`مبلغ از حساب این سفارش یا لیست قیمت آمده است؛ می‌توانید عوضش کنید. طرف حساب: ${j.acctName||'—'}`);
+    if(fixed)M.push(`${formatNumber(fixed)} ${cur} از قبل در حساب است و همان می‌ماند.`);if(j.vatPct)M.push(`مالیات ${formatNumber(j.vatPct)}٪ روی مبلغ اضافه می‌شود.`);
+    rows.forEach((r,i)=>{if(!r.fixed)fields.push({k:'a'+i,l:`مبلغ ${r.title} (${cur})`+(r.disc?` — تخفیف ثبت‌شده‌ی ${formatNumber(r.disc)} از آن کم می‌شود`:''),v:r.sum?formatNumber(r.sum):'',type:'num',full:1,req:1})})}
+  else M.push('هیچ مبلغی در حساب مشتری نمی‌ماند.');
+  const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
+  const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.part]=r['a'+i]||'0'});
+  const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
+  showDoneAndRefreshLab(withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.')}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lcancel],[data-luncancel]');if(!t||t.disabled)return;t.disabled=true;
+  try{if(t.dataset.luncancel){const r=await askLabDialog('سفارش از همان‌جا که کنسل شد ادامه پیدا کند؟ مبلغ‌ها هم مثل قبل از کنسل می‌شود.',[],'برگردد');if(r){await api('lab5',{op:'uncancel',lid:t.dataset.luncancel});forgetLabSends();showDoneAndRefreshLab('سفارش برگردانده شد.')}}
+    else await askLabOrderCancel(t.dataset.lid,t.dataset.lcancel==='1')}
+  catch(x){alertMsg(x.message)}finally{if(t.isConnected)t.disabled=false}});
 /* ===== دفتر معین like Hani ===== */
 async function renderLabLedgerSection(L){await loadLabBootData().catch(()=>{});const M=labTablesState.mo;
   if(M.v==='moein'&&M.acct)return renderLabLedgerView(L);if(M.v==='facs'&&M.acct)return renderLabAccountInvoices(L);if(M.v==='fac'&&M.fac)return renderLabInvoiceDetail(L);return renderLabAccountsLedger(L)}
@@ -13075,15 +13098,19 @@ function fillLabOrderAccountSelect() { const r = fillLabOrderAccountSelectBase.a
     s.innerHTML = `<option value="">${N.mode === 'site' ? '— کلینیک خودمان —' : '— انتخاب کلینیک —'}</option>` + cl.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (dr.length ? `<optgroup label="پزشک بدون کلینیک">${dr.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>` : ''); s.value = cur;
     const old = s.onchange; s.onchange = function () { const x = old ? old.apply(this, arguments) : undefined; renderLabClinicDoctorSelect(); return x };
     const h = $('l8acH'); if (h) h.hidden = true; renderLabClinicDoctorSelect() } } catch (e) { console.error('lab15 new order', e) } return r }
-/* ===== work-order sheet: only one «ایمپلنت» option; nothing in it is required ===== */
+/* ===== work-order sheet: only one «ایمپلنت» option ===== */
 
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!labOrderDraft||!labOrderDraft.h9)return;if(t.dataset.h9o==='imp'&&!(labOrderDraft.h9.imp||[]).includes(t.dataset.v))labOrderDraft.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
-function missingLabWorkOrderFields(H){return [];/* nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
-function buildMissingWorkOrderMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
+/* owner, 2026-12-27: the lab's own new work for a patient with a file: one option of «روکش دندانی / ایمپلنت», and for an implant work the material of
+   «روکش ایمپلنت». Another clinic's patient and the doctors' order forms: nothing is required */
+const REQUIRED_STAR='<b class="l8req" title="الزامی">*</b>';
+function isStarredWorkOrder(){return currentRole==='lab'&&!!newLabOrder&&newLabOrder.mode==='site'}
+function missingLabWorkOrderFields(H){if(!isStarredWorkOrder())return [];const m=[],imp=(H.imp||[]).length;if(!imp&&!(H.crown||[]).length)m.push({g:'work',l:'یکی از گزینه‌های «روکش دندانی» یا «ایمپلنت»'});if(imp&&!(H.imat||[]).length)m.push({g:'ic',l:'«مونولیتیک» یا «پرسلن»'});return m}
+function buildMissingWorkOrderMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، و ')+' را انتخاب کنید (الزامی است).'}
 function markMissingLabWorkOrderFields(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function checkLabWorkOrderComplete(msgId){try{if(typeof readWorkOrderFields==='function')readWorkOrderFields()}catch(e){}const H=labOrderDraft&&labOrderDraft.h9;if(!H)return true;const m=missingLabWorkOrderFields(H);if(!m.length)return true;markMissingLabWorkOrderFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=buildMissingWorkOrderMessage(m)}else alertMsg(buildMissingWorkOrderMessage(m));return false}
 
-function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&labOrderDraft&&labOrderDraft.h9){const H=labOrderDraft.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
+function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&labOrderDraft&&labOrderDraft.h9){const H=labOrderDraft.h9;Object.assign(body.order,{crown:(H.crown||[]).slice(0,1),implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
   if(action==='lab4New'&&body&&typeof newLabOrder!=='undefined'&&newLabOrder&&newLabOrder.box&&body.box===undefined)body.box=newLabOrder.box}catch(e){}}
 
 /* 4: a second open lab order for the same step asks first */
