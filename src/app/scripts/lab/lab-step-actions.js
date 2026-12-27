@@ -51,7 +51,7 @@ async function finishLabStep(lid, sid, picks) { const { x, S, s } = findLabOrder
   sh.style.zIndex = 66; sh.hidden = false; $('m36DoneNo').onclick = () => sh.hidden = true;
   $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = null; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { await uploadAllLabBoxFiles(sh, lid, (n, q) => { m.textContent = 'بارگذاری «' + n + '» — ' + formatNumber(Math.round(q * 100)) + '٪' });
-      const j = await sendLabOnce({ op: 'perf', lid, sid, n, day: (picks && picks.day) || '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
+      const j = await sendLabOnce({ op: 'perf', lid, sid, n, day: (picks && picks.day) || '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '', nextSid: $('m36nx') && nx ? nx.id : '' });
       sh.hidden = true; showDoneAndRefreshLab(j.dc < j.tot ? 'ثبت شد: ' + formatNumber(j.dc) + ' از ' + formatNumber(j.tot) + ' دندان.' : j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;
