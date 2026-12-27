@@ -49,7 +49,7 @@ const sessionsCountDiscountByPart=L=>(L||[]).every(ss=>!ss||ss.arc||Number(ss.gd
 /* the mark of the session on the sheet (surgSave): a new session of a file on that count; a correction keeps the mark of the session it replaces */
 function sessionDiscountMark(){const e=getCorrectedSession();return (e?Number(e.old.gdp)===1:sessionsCountDiscountByPart(surgeryDay.prev))?{gdp:1}:{}}
 /* one tooth, one row (owner, 2026-12-14): the same work on the same tooth (or sinus side, quadrant, jaw, area) in two sessions of one day is one work. The patient's cost
-   counts it once, in the first of them, as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
+   counts it once, in the first of them (a CGF or membrane with the larger count of the two: owner, 2026-12-26), as the invoice of the day bills it (server finance/one-line-per-tooth.js, the same sections and the same day). A re-implant, or a new
    fixture after one that failed, is not a repeat; the same work on another day is counted, and so are jaw counts, GBR totals without teeth and an anesthesia / sedation */
 const ONE_PER_TOOTH_SECTIONS=['gbr','sin','alv','fgg','surg','ext','pon','exi','ram','sub','tmp','vip'];
 /* the impacted teeth, one key per unit charged (the server: impactedUnitKeys): a canine quadrant with its teeth marked (cn:UR3) stands for those teeth, so another canine of the
@@ -59,13 +59,14 @@ const impactedUnitKeys=(I,byQuadrant)=>I.filter(k=>k.startsWith('cn:')?!byQuadra
 /* the teeth, sides, quadrants and jaws of a section x that tell a work by its place; a tooth in a jaw with a typed count does not: the count is what is charged */
 function listWorkPlaces(id,x,f,byQuadrant){const K=toSelectionKeys(x[f]);if(id==='surg'&&f==='isel')return impactedUnitKeys(K,byQuadrant);
   return ['ram','sub','tmp'].includes(id)?K.filter(k=>!(isTooth(k)&&parseNumber((x.jc||{})[k[0]]))):K}
-/* the repeats of each session: teeth = its implants, heals = those of them whose base was ticked with a healing (ses.hlk) in the earlier session too, works = [section, sel / isel, tooth or area] */
-function listSameDayRepeats(sessions){const had=new Set(),Q={},quadrantsOf=day=>Q[day]=Q[day]||new Set();
+/* the repeats of each session: teeth = its implants, heals = those of them whose base was ticked with a healing (ses.hlk) in the earlier session too, works = [section, sel / isel, tooth or area];
+   more = { CGF / membrane of a quadrant: the larger count of a later session of the day }, in the session that is charged for it */
+function listSameDayRepeats(sessions){const had=new Set(),first={},Q={},quadrantsOf=day=>Q[day]=Q[day]||new Set();
   (sessions||[]).forEach(ss=>{if(!ss||ss.arc||!ss.at)return;const I=toSelectionKeys(((ss.s||{}).surg||{}).isel);I.forEach(k=>{if(k.startsWith('c:')&&!markedCanines(I,k).length)quadrantsOf(tehranDay(ss.at)).add(k)})});
-  return (sessions||[]).map(ss=>{const r={teeth:[],heals:[],works:[]};if(!ss||ss.arc||!ss.at)return r;
+  return (sessions||[]).map(ss=>{const r={teeth:[],heals:[],works:[],more:{}};if(!ss||ss.arc||!ss.at)return r;
   const day=tehranDay(ss.at),again=(id,k)=>{const q=day+'|'+id+'|'+k,a=had.has(q);had.add(q);return a};
   Object.keys(ss.imp||{}).forEach(k=>{const m=ss.imp[k];if(!m||m.rs==='redo'||m.rs==='fail')return;if(again('imp',k))r.teeth.push(k);if(Array.isArray(ss.hlk)&&ss.hlk.includes(k)&&again('hlk',k))r.heals.push(k)});
-  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>listWorkPlaces(id,x,f,quadrantsOf(day)).forEach(k=>{if(again(id,k))r.works.push([id,f,k])}))});return r})}
+  ONE_PER_TOOTH_SECTIONS.forEach(id=>{const x=(ss.s||{})[id];if(x)['sel','isel'].forEach(f=>listWorkPlaces(id,x,f,quadrantsOf(day)).forEach(k=>{if(again(id,k))r.works.push([id,f,k]);if(id==='vip'){const q=day+'|'+k,n=parseNumber((x.icnt||{})[k])||1,c=first[q]=first[q]||{r,n};if(n>c.n)c.r.more[k]=c.n=n}}))});return r})}
 /* the repeats of ses, recorded after the sessions prev, and its repeated implant teeth; none for a file on the earlier count */
 const repeatsAfterSessions=(prev,ses)=>{const L=(prev||[]).concat([ses]);return sessionsCountDiscountByPart(L)?listSameDayRepeats(L).pop():{teeth:[],heals:[],works:[]}};
 const repeatedImplantTeeth=(prev,ses)=>repeatsAfterSessions(prev,ses).teeth;
@@ -76,8 +77,8 @@ function takeBasesOff(S,teeth){teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]
    jaw, its uncovery with it. Its healing goes too. All are worked out here each time and never stored, so a correction of any session of the day is right for all of them. The healing comes
    off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); an uncovery or healing number typed by a person is
    charged as typed, an automatic uncovery is counted on the bases left (uncoveryFreeBases, freeReimplantUncoveries: neither takes it for a typed one). The server: sessionUncoveryUnits, sessionsWithChargedHealings */
-function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works}=R[i];if(!teeth.length&&!works.length)return ss;
-  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};works.forEach(([id,f,k])=>{const x=S[id][f];x[k]=false;if(/^cn:/.test(k)&&!Object.keys(x).some(z=>x[z]&&z.startsWith(k.slice(0,5))))x['c:'+k.slice(3,5)]=false/* no tooth of that quadrant is left */});
+function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works,more}=R[i],counts=Object.keys(more);if(!teeth.length&&!works.length&&!counts.length)return ss;
+  const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};counts.forEach(k=>{S.vip.icnt[k]=String(more[k])});works.forEach(([id,f,k])=>{const x=S[id][f];x[k]=false;if(/^cn:/.test(k)&&!Object.keys(x).some(z=>x[z]&&z.startsWith(k.slice(0,5))))x['c:'+k.slice(3,5)]=false/* no tooth of that quadrant is left */});
   if(teeth.length){takeBasesOff(S,teeth);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
