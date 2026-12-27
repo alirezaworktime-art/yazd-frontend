@@ -12,7 +12,8 @@ function calcReimplantReduction(rec, sessions) { const b = getEffectiveBrand(rec
    totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit (free from rh 3 on: freeReimplantUncoveries) and its ticked healing */
 const JAW_QUADRANT_KEYS = { UR: 'q1', UL: 'q2', LR: 'q4', LL: 'q3' }, SINUS_SIDE_LABELS = { UR: 'راست', UL: 'چپ' };
 function reimplantHalfAdj(rec, ss, S, redo) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += 0.5 * parseNumber(P[id].price) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
-  ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, redo.filter(k => x.sel[k]).length) });
+  if (S.ext && S.ext.sel) half('ext', redo.filter(k => S.ext.sel[k]).length);
+  if (S.exi && S.exi.sel && P.exi) redo.filter(k => S.exi.sel[k]).forEach(k => { a += 0.5 * extImplantToothPrice(P, ss, k) });
   if (S.alv && S.alv.sel) half('alv', Q.filter(q => S.alv.sel[JAW_QUADRANT_KEYS[q]]).length);
   if (S.sin && S.sin.isel && P.sin) Q.filter(q => SINUS_SIDE_LABELS[q]).forEach(q => ['o', 'c'].forEach(t => { if (S.sin.isel[t + ':' + SINUS_SIDE_LABELS[q]]) a += 0.5 * parseNumber((P.sin.ip || {})[t]) }));
   const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(parseNumber(g.r), parseNumber(g.n)) + Math.min(parseNumber(g.rs), parseNumber(g.s)));
