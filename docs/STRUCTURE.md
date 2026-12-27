@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3246.6 KB)
+## index.html ← `src/app/` (591 files, 3246.9 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -16,7 +16,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/finance/` | 64 | 489.9 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
 | `app/scripts/lab/` | 61 | 414.0 KB |
-| `app/scripts/manager/` | 22 | 161.4 KB |
+| `app/scripts/manager/` | 22 | 161.6 KB |
 | `app/scripts/pdf/` | 15 | 80.1 KB |
 | `app/scripts/plan/` | 32 | 157.9 KB |
 | `app/scripts/prosthesis/` | 16 | 121.8 KB |
@@ -545,7 +545,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 502 | `app/scripts/core/searchable-dropdown.js` | 9.9 KB |
 | 503 | `app/scripts/manager/deleted-patient-files.js` | 11.0 KB |
 | 504 | `app/scripts/archive/paper-file-implant-groups.js` | 4.7 KB |
-| 505 | `app/scripts/manager/doctors-daily-report.js` | 18.6 KB |
+| 505 | `app/scripts/manager/doctors-daily-report.js` | 18.9 KB |
 | 506 | `app/scripts/surgery/drug-tracking-code.js` | 2.9 KB |
 | 507 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
 | 508 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
