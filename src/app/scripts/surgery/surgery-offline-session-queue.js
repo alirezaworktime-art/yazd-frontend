@@ -14,11 +14,11 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
-/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
+/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healings it recorded stay, else the healing of
+   its implants is charged only when the plan was agreed with it, as a new session starts (surgery/surgery-healing-deposit.js, healingTickAtStart); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||(isPlanHealingCharged(rec)?planImplantCount(restorePlanSections(r.s||{})):0);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){

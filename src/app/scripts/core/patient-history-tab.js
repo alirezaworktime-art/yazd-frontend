@@ -1,7 +1,7 @@
 /* ---------- hist: recorded patient history tab ---------- */
 const HISTORY_CATEGORY_LABELS={all:'همه',plan:'طرح و پذیرش',fin:'مالی',appt:'نوبت و پیگیری',surg:'جراحی',pros:'پروتز و لابراتوار',file:'فایل و لینک'};
 /* localizeRecordedText: a stored line as the page writes it — dates, times, amounts, counts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
-const localizeRecordedText=t=>String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
+const localizeRecordedText=t=>String(t||'').replace('EXT IMPLANT (کشیدن و کاشت فوری)','EXT IMPLANT')/* its name before 2026-12-27 */.replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
   .replace(/\b\d{1,2}:\d{2}\b/g,m=>toPersianDigits(m))
   .replace(/\d{1,3}(?:,\d{3})+|\d+(?= تومان)/g,m=>formatNumber(Number(m.replace(/,/g,''))))
   .replace(/((?:مبلغ|هزینه|کلینیک|پزشک|طبق پرونده|←) )([1-9]\d{3,}|0)(?![\d\/.,])/g,(m,a,n)=>a+formatNumber(Number(n)))

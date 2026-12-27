@@ -11,7 +11,7 @@ h2 .sgas{font-size:.78rem;font-weight:600;padding:3px 6px;border-radius:8px;bord
 .outs{display:grid;gap:8px}.outb{font:inherit;text-align:right;border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
 .outb b{font-size:.98rem}.outb small{color:var(--muted);font-size:.78rem}.outb:hover{border-color:var(--accent)}.outb.bad b{color:var(--bad)}
 .xnob{background:var(--warn);color:#fff;font-weight:800;font-size:.8rem;border-radius:8px;padding:3px 10px;margin:-2px 0 6px;width:max-content}
-.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}
+.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}.sgdoc.clinic{white-space:normal;text-align:end;line-height:1.5}/* a clinic name may be long: it wraps on a phone */
 .sgasw{display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}.sgasw .sgas{margin:0}
 .sgadd{font:inherit;font-weight:800;width:28px;height:28px;border-radius:8px;border:1px dashed var(--accent);background:transparent;color:var(--accent);cursor:pointer;padding:0}
 .chart{container-type:inline-size}.chart-in{--fx:110px;--tm:34px}.chart-in.hascnt{--fx:154px;--tm:31px}

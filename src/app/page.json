@@ -491,6 +491,9 @@
    "file": "app/scripts/plan/all-on-x-prosthesis-price.js"
   },
   {
+   "file": "app/scripts/plan/ext-implant-price.js"
+  },
+  {
    "file": "app/scripts/plan/plan-form-state.js"
   },
   {
