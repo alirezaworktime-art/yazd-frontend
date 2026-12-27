@@ -1680,10 +1680,12 @@ th .l8ssb{min-height:34px;padding:7px 10px;background:var(--surface);font-size:.
 /* id1: cheque numbers, «موبایل ندارد» */
 input.id1no{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;width:150px;max-width:100%;background:var(--surface);color:var(--ink);direction:ltr}
 .cqt td input.id1no{width:130px}
+.ictab .icchq{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}.ictab .icchq select{width:auto;min-width:110px}
+#cqSheet td.cqct select{width:auto;min-width:96px}
 /* cheque plan of the file on a phone: each cheque in a block, so its number, state and print button stay in view */
 @media (max-width:600px){#cqSheet table.cqt,#cqSheet table.cqt tbody{display:block}#cqSheet table.cqt thead{display:none}
   #cqSheet table.cqt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}#cqSheet table.cqt td{border:0;padding:0}
-  #cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
+  #cqSheet table.cqt td.cqct::before{content:"نوع چک: ";color:var(--muted)}#cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
 .id1st{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
 label.chk.id1np{margin-top:-4px}
 
@@ -2321,8 +2323,8 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 /* ---------- m50a ---------- */
 #m50GenL .m50gen{border-inline-start:4px solid #7c3aed}
 .sdr.m50owe .tx b{color:var(--bad,#b91c1c)}
-.m50cq{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;margin:6px 0}
-.m50cq .btn{min-height:42px}
+.m50cq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin:6px 0}
+.m50cq .btn{min-height:42px;justify-self:start}
 /* ---------- m50b ---------- */
 .m50pm{margin:8px 0 10px;padding:10px 12px;border:1.5px solid #b45309;border-radius:12px;background:#fffbeb}
 .m50pm>span{display:block;font-weight:800;margin-bottom:6px;color:#451a03} /* fa1 M: readable on the light box in the dark theme too */
@@ -2643,9 +2645,10 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 #pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
 #pcSheet #pcList table.cqt td input.id1no{width:110px}
 #pcSheet #pcList select.chqpart{width:auto;min-width:78px;max-width:100%;padding-inline:8px}
-#pcSheet #pcList table.cqt td input.price{width:115px}
+#pcSheet #pcList table.cqt td input.price{width:160px} /* 12 digits with their separators, never cut */
+@media (min-width:760px){#pcSheet>.in{max-width:780px}}
 #pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
-#pcSheet .rcmcts{min-width:0;width:88px}
+#pcSheet .rcmcts{min-width:0;width:104px}
 .rcmcq .grp{font-size:15px}
 @media (max-width:640px){
   #pcSheet #pcList table.cqt,#pcSheet #pcList table.cqt tbody{display:block;width:100%}
@@ -6154,10 +6157,10 @@ function buildInstallmentCalculatorHtml(rest){if(!installmentCalculator.total&&r
     <div id="icPrev">${buildInstallmentPreviewHtml(P)}</div>
     <p class="note">پیش‌پرداخت را جداگانه با «ثبت پرداخت تازه» ثبت کنید. شماره‌ی هر چک را بعداً می‌توانید در توضیح بنویسید.</p>
     <div class="msg" id="icMsg"></div><div class="btns"><button class="btn" type="button" id="icGo"${P.rows.length?'':' disabled'}>ثبت ${formatNumber(P.rows.length||0)} چک</button></div></details>`}
-/* the preview rows of the instalments, with the cheque number and kind beside each row number */
+/* the preview rows of the instalments: due day and amount, the cheque number and kind under them */
 function buildInstallmentPreviewHtml(P){if(!P.rows.length)return `<div class="empty">${P.rest<=0&&parseNumber(installmentCalculator.total)?'پیش‌پرداخت از مبلغ کل بیشتر است.':'مبلغ و تاریخ را وارد کنید.'}</div>`;
-  const h=`<div class="ictab">${P.rows.map((r,i)=>`<div><span>${formatNumber(i+1)}</span><span>${esc(getWeekdayName(r.due))} ${esc(formatJalaliDay(r.due))}</span><b>${formatNumber(r.amount)}</b></div>`).join('')}<div class="tot"><span></span><span>جمع ${formatNumber(P.rows.length)} چک</span><b>${formatNumber(P.rest)}</b></div></div>`;
-  installmentCalculator.nos = installmentCalculator.nos || {}; installmentCalculator.cts = installmentCalculator.cts || {}; return h.replace(/<div><span>([۰-۹]+)<\/span>/g, (m0, n) => { const i = Number(toEnglishDigits(n)) - 1; return `<div><span>${n} <input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(installmentCalculator.nos[i] || '')}" aria-label="شماره چک ${n}"> <select data-icct="${i}" aria-label="نوع چک ${n}">${chequeTypeOptionsHtml(installmentCalculator.cts[i] || DEFAULT_CHEQUE_TYPE)}</select></span>` })}
+  const nos=installmentCalculator.nos=installmentCalculator.nos||{},cts=installmentCalculator.cts=installmentCalculator.cts||{};
+  return `<div class="ictab">${P.rows.map((r,i)=>{const n=formatNumber(i+1);return `<div><span>${n}</span><span>${esc(getWeekdayName(r.due))} ${esc(formatJalaliDay(r.due))}</span><b>${formatNumber(r.amount)}</b><span class="icchq"><input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(nos[i]||'')}" aria-label="شماره چک ${n}"><select data-icct="${i}" aria-label="نوع چک ${n}">${chequeTypeOptionsHtml(cts[i]||DEFAULT_CHEQUE_TYPE)}</select></span></div>`}).join('')}<div class="tot"><span></span><span>جمع ${formatNumber(P.rows.length)} چک</span><b>${formatNumber(P.rest)}</b></div></div>`}
 function readInstallmentForm(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','ic_first'],['bank','ic_bank']].forEach(([k,id])=>{const e=$(id);if(e)installmentCalculator[k]=e.value})}
 function refreshInstallmentPreview(){readInstallmentForm();const P=calcInstallments();$('icPrev').innerHTML=buildInstallmentPreviewHtml(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${formatNumber(P.rows.length||0)} چک`}
 /* every cheque needs a number and the bank is required; a cheque counts as recorded only when the server wrote it */
@@ -6257,8 +6260,8 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
   /* the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(formatJalaliDay(getTehranDayIso()))}" value="${esc(paymentDayText||formatJalaliDay(getTehranDayIso()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
   try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
-  /* the consultant / manager can allow a referral without settlement */
-  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && getPaymentSummary(j).rest > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
+  /* a patient who has paid nothing for the surgery: the consultant / manager can allow the referral (any payment makes it free: server, hasPaidForSurgery) */
+  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && getPaymentSummary(j).rest > 0 && !(j.bal || {}).surgPaid) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون هیچ پرداخت…</button></div>` } catch (e) { }
   /* «مغایرت» banner */
   try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   /* the cheque marks and the alarm banner are filled in once the tab is on the page */
@@ -13540,8 +13543,8 @@ function enqueueConsultationDeposit(snap) { try { const p = (snap && snap.pay) |
 /* ---------- payment warning with a reason · collection tasks · consultant price quote · photos (camera / gallery / scanner, before–after) ---------- */
 /* ---- payment warning: the server asks for a reason; the call is repeated with it ---- */
 const INCOMPLETE_PAYMENT_STEP_LABELS={surg:'ارجاع به جراحی',dis:'ترخیص',deliv:'تحویل پروتز'};
-function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ پرداخت بیمار کامل نیست</h3>
-  <p><b>${esc(INCOMPLETE_PAYMENT_STEP_LABELS[step]||'')}</b>: ${esc(msg)}${short?` <b>${formatNumber(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`:''}</p>
+function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ ${step==='surg'?'بیمار هنوز هیچ پولی نداده است':'پرداخت بیمار کامل نیست'}</h3>
+  <p><b>${esc(INCOMPLETE_PAYMENT_STEP_LABELS[step]||'')}</b>: ${esc(msg)}${short?(step==='surg'?` طبق قرار پیش از جراحی <b>${formatNumber(short)} تومان</b> باید دریافت می‌شد.`:` <b>${formatNumber(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`):''}</p>
   <p class="note">اگر با وجود این ادامه می‌دهید، دلیل را بنویسید. دلیل و نام شما در تاریخچه‌ی پرونده ثبت می‌شود و برای پذیرش کار «وصول مانده» ساخته می‌شود.</p>
   <label class="f">دلیل ادامه (الزامی)<textarea id="fx3AckR" rows="3" maxlength="300" placeholder="مثلاً: بیمار فردا مانده را واریز می‌کند؛ هماهنگ با مدیر"></textarea></label><div class="msg" id="fx3AckM"></div>
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
@@ -13550,15 +13553,15 @@ function addPaidPartsToConfirm(action,payload){
   if((action==='confirm'||action==='confirmForReferral')&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=getSurgeryPartTotal(r),P0=getProsthesisPartTotal(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=splitSurgeryProsthesisPaid(r,S0,P0,T);try{const q=calcProposedPlanTotals(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}}
 async function askReasonForIncompletePayment(action,payload,opt,next){
   try{return await next(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
-    const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
+    const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error(m[2]==='surg'?'ارجاع انجام نشد: بیمار هنوز هیچ پولی نداده است.':'انجام نشد: پرداخت بیمار کامل نیست.');
     return await next(action,Object.assign({},payload,{payAck:reason}),opt)}}
 
 async function allowUnpaidStep(t){const id=t.dataset.fx4allow,step=t.dataset.fx4step;const reason=await confirmIncompletePayment(0,step,'پزشک می‌خواهد ادامه دهد.');if(!reason)return;t.disabled=true;
   try{const j=await api('fx4Allow',{id,step,reason});toast('ثبت شد؛ پزشک حالا می‌تواند ادامه دهد'+(j.short?' (برای مانده کار «وصول» ساخته شد).':'.'));pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 
-/* reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
+/* reception sheet title; the consultant / manager can allow the referral of a patient who has paid nothing (with a reason) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
-  const v = await askDialog({ title: 'اجازه‌ی ارجاع بدون تسویه', msg: 'منشی می‌تواند بیمار را با پرداخت ناقص به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
+  const v = await askDialog({ title: 'اجازه‌ی ارجاع بدون هیچ پرداخت', msg: 'این بیمار برای پارت جراحی هنوز هیچ پولی نداده است. با این اجازه منشی می‌تواند او را به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
   t.disabled = true; try { const r = await api('fx4Allow', { id: t.dataset.pl10allow, step: 'surg', reason: v.reason, sendId: uuid() }); toast('اجازه ثبت شد' + (r && r.short ? ' (' + formatNumber(r.short) + ' تومان مانده)' : '') + '.') } catch (err) { toast(err.message, 1) } finally { t.disabled = false } }, true);});
 </script>
 <script>/* ---------- owner 2026-11-05 — reception «فقط ایمپلنت» / «فقط اوردنچر» beside «فقط پروتز»; «تعیین تکلیف مالی» by part (surgery / prosthesis / both) ---------- */
@@ -13640,8 +13643,8 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 function openBrandSheetWhenBrandMissing(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')) return p;
   return Promise.resolve(p).catch(async e => { if (currentRole === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await next('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e }) }
 
-/* ---------- reception — when «ارجاع به جراحی» stops on the payment gate, a sheet offers «با تأیید مدیریت بدون تعیین تکلیف مالی» with a required note, then repeats the referral ---------- */
-function showPaymentGateOverrideSheet(action, payload, msg) { const id = payload.id; const s = createSheet('q9Sh', `<h3>ارجاع به جراحی بدون تعیین تکلیف مالی</h3><p class="note">${esc(msg || '')}</p><p class="note"><b>با تأیید مدیریت این بیمار بدون تعیین تکلیف مالی جراحی خواهد شد.</b> توضیح (چه کسی تأیید کرد، چرا، قرار پرداخت) را بنویسید؛ در تاریخچه و گزارش مدیر ثبت می‌شود و کار «وصول» برای پذیرش می‌ماند.</p><label class="f full">توضیح *<textarea id="q9Note" rows="3" maxlength="300" placeholder="مثلاً با تأیید آقای … ؛ بقیه روز قالب‌گیری"></textarea></label><div class="msg" id="q9Msg"></div><div class="btns"><button class="btn" type="button" id="q9Go">ثبت تأیید مدیریت و ارجاع به جراحی</button><button class="btn ghost" type="button" id="q9X">انصراف</button></div>`); s.hidden = false; setTimeout(() => { try { $('q9Note').focus() } catch (e) { } }, 50);
+/* ---------- reception — when «ارجاع به جراحی» stops because the patient has paid nothing yet, a sheet offers «با تأیید مدیریت بدون پرداخت» with a required note, then repeats the referral ---------- */
+function showPaymentGateOverrideSheet(action, payload, msg) { const id = payload.id; const s = createSheet('q9Sh', `<h3>ارجاع به جراحی بدون هیچ پرداخت</h3><p class="note">${esc(msg || '')}</p><p class="note"><b>با تأیید مدیریت این بیمار بدون هیچ پرداختی جراحی خواهد شد.</b> توضیح (چه کسی تأیید کرد، چرا، قرار پرداخت) را بنویسید؛ در تاریخچه و گزارش مدیر ثبت می‌شود و کار «وصول» برای پذیرش می‌ماند.</p><label class="f full">توضیح *<textarea id="q9Note" rows="3" maxlength="300" placeholder="مثلاً با تأیید آقای … ؛ بقیه روز قالب‌گیری"></textarea></label><div class="msg" id="q9Msg"></div><div class="btns"><button class="btn" type="button" id="q9Go">ثبت تأیید مدیریت و ارجاع به جراحی</button><button class="btn ghost" type="button" id="q9X">انصراف</button></div>`); s.hidden = false; setTimeout(() => { try { $('q9Note').focus() } catch (e) { } }, 50);
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'q9X') { s.hidden = true; return } if (b.id !== 'q9Go') return; const m = $('q9Msg'), why = ($('q9Note').value || '').trim(); if (why.length < 3) { m.className = 'msg err'; m.textContent = 'توضیح را بنویسید.'; return } b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { await api('q9Allow', { id, reason: why, sendId: uuid() }); const r = await api(action, Object.assign({}, payload, { payAck: 'با تأیید مدیریت — ' + why })); s.hidden = true; toast('ثبت شد؛ بیمار به جراحی ارجاع شد.'); try { pollQueue(true) } catch (e) { } try { if (typeof openPostConfirm === 'function' && r && r.ok && action === 'toSurgery' && typeof fetchedPlansById !== 'undefined') { } } catch (e) { } } catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } } }
 function offerPaymentGateOverride(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'toSurgery' || action === 'sendDoc')) return p;
@@ -16386,7 +16389,7 @@ function addBtns(){if(currentRole!=='staff'||typeof receptionTasks==='undefined'
   document.querySelectorAll('button[data-booklost]').forEach(b=>{const k=receptionTasks.find(x=>x.id===b.dataset.tid);if(k&&k.kind==='book'&&!k.done&&k.plan)put(b,k.plan,k.name)})}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button[data-m46]');if(!t||t.dataset.m46ok||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
-  askDialog({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا پرداخت پارت جراحی کامل نیست، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
+  askDialog({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا بیمار هنوز هیچ پولی نداده، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
 /* a patient whose brand the consultant left to reception: the refusal opens «تعیین تکلیف مالی», where the brand is asked */
 function openSettlementWhenBrandMissing(action,payload,opt,next){const p=next(action,payload,opt);if(action!=='toSurgery'||currentRole!=='staff'||!payload||!payload.id)return p;
   return Promise.resolve(p).catch(e=>{try{if(/برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e&&e.message)||''))setTimeout(()=>{try{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.p4rest=payload.id;document.body.appendChild(b);b.click();b.remove()}catch(x){}},400)}catch(x){}throw e})}
