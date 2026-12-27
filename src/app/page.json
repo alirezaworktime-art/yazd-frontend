@@ -269,6 +269,9 @@
    "file": "app/styles/lab/lab-step-back-forward.css"
   },
   {
+   "file": "app/styles/lab/lab-stage-flow.css"
+  },
+  {
    "file": "app/styles/core/save-close-dock.css"
   },
   {
@@ -999,6 +1002,9 @@
   },
   {
    "file": "app/scripts/lab/lab-order-sheet.js"
+  },
+  {
+   "file": "app/scripts/lab/lab-stage-flow.js"
   },
   {
    "file": "app/scripts/lab/lab-order-file-transfer.js"
