@@ -6,7 +6,7 @@
 const PCX_ROLES = ['staff', 'accountant', 'manager'];
 const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
-const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
+const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |در وجه )/.test(x) && !Object.values(CHEQUE_TYPE_LABELS).some(l => x === 'چک ' + l)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
 /* a transfer that is a part of a cheque has the state of that cheque */
 const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
@@ -75,7 +75,7 @@ __onReady(() => {
     if (paymentCorrection && t.closest('#pcxSheet')) {
       if (t.id === 'pcxClose') { $('pcxSheet').hidden = true; paymentCorrection = null; return }
       if (t.id === 'pcxSave') { await savePaymentCorrection(t); return }
-      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; renderPaymentCorrectionSheet(); return }
+      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; if (d.pcxk === 'chq' && paymentCorrection.was.kind !== 'chq' && !paymentCorrection.ctype) paymentCorrection.ctype = DEFAULT_CHEQUE_TYPE; renderPaymentCorrectionSheet(); return }
       if (d.pcxp !== undefined) { readPaymentCorrectionForm(); paymentCorrection.part = d.pcxp; t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); return }
       if (d.pcxpos !== undefined) { paymentCorrection.via = pickCardReader(t, 'pcxpos'); const w = document.querySelector('[data-fin1w="pcxacct"]'); if (w) w.hidden = paymentCorrection.via !== 'xfer'; return }
       if (d.pcxacct !== undefined) { paymentCorrection.acct = pickChoiceChip(t, 'pcxacct'); return }
