@@ -37,6 +37,8 @@ function buildFinancePdfBlocks(j,r,sg){const B=[buildPdfSectionTitle('مالی')
   if(N.bounce)sum.push(['چک برگشتی',formatToman(N.bounce)]);if(N.rest<0)sum.push(['بستانکاری بیمار',formatToman(-N.rest)]);
   try{if(discOn(r)){const pv=getPlanView(r,1),T=calcPlanTotals(pv),S=T.surg[getEffectiveBrand(r)]||0;sum.push(['تخفیف نقدی (پارت جراحی)',formatNumber(discPct(r))+'٪ · '+formatToman(discAmt(r,cashDiscBase(pv,S)))])}}catch(e){}
   B.push(buildPdfTable(sum,[['شرح',0.5],['مبلغ',0.5]]));
+  /* the same account by its two parts; the prosthesis part is settled from the day of the impression on */
+  const X=(j.bal||{}).split;if(X&&X.P>0){B.push(buildPdfGapBlock(10));B.push(buildPdfTable([['جراحی',formatToman(X.S),formatToman(X.sGot),(X.sRest<0?'بستانکار ':'')+formatToman(Math.abs(X.sRest))],['پروتز',formatToman(X.P),formatToman(X.pGot),formatToman(Math.max(0,X.pRest))+(X.pRest>0&&!X.due?' (روز قالب‌گیری)':'')]],[['پارت',0.16],['هزینه',0.26],['دریافتی'+(N.wait?' با چک‌ها':''),0.26],['مانده',0.32]]))}
   if(sg.planned||sg.actual||sg.diff){const L=[];if(sg.planned)L.push('هزینه‌ی برآوردی طرح: '+formatToman(sg.planned));if(sg.actual)L.push('هزینه‌ی واقعی جراحی: '+formatToman(sg.actual));
     if(sg.diff)L.push('اختلاف هزینه: '+(sg.diff>0?'+':'−')+formatToman(Math.abs(sg.diff))+(j.settle==='pending'?' · منتظر تسویه':j.settle==='done'?' · تسویه شد'+(sg.settledAt?' ('+formatJalaliDateTime(sg.settledAt)+')':'')+(sg.settleNote?' — '+sg.settleNote:''):''));
     B.push(textBlock('تسویه‌ی جراحی',L))}
