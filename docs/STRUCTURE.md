@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (594 files, 3235.3 KB)
+## index.html ← `src/app/` (594 files, 3236.4 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -15,7 +15,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/core/` | 40 | 215.9 KB |
 | `app/scripts/finance/` | 64 | 473.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
-| `app/scripts/lab/` | 63 | 445.4 KB |
+| `app/scripts/lab/` | 63 | 446.6 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
 | `app/scripts/plan/` | 32 | 151.2 KB |
@@ -372,7 +372,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 329 | `app/scripts/lab/lab-workflow-core.js` | 6.6 KB |
 | 330 | `app/scripts/lab/lab-ask-dialog.js` | 1.6 KB |
 | 331 | `app/scripts/lab/lab-order-sheet.js` | 18.6 KB |
-| 332 | `app/scripts/lab/lab-stage-flow.js` | 19.5 KB |
+| 332 | `app/scripts/lab/lab-stage-flow.js` | 20.0 KB |
 | 333 | `app/scripts/lab/lab-order-file-transfer.js` | 4.5 KB |
 | 334 | `app/scripts/lab/lab-click-events.js` | 2.3 KB |
 | 335 | `app/scripts/lab/lab-order-start-restart.js` | 15.8 KB |
@@ -428,7 +428,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 385 | `app/scripts/ui/ask-dialog.js` | 8.8 KB |
 | 386 | `app/scripts/ui/home-tile-setup.js` | 5.7 KB |
 | 387 | `app/scripts/lab/lab-order-row-menu.js` | 10.2 KB |
-| 388 | `app/scripts/lab/lab-order-cancel.js` | 3.7 KB |
+| 388 | `app/scripts/lab/lab-order-cancel.js` | 4.1 KB |
 | 389 | `app/scripts/lab/lab-accounts-ledger.js` | 9.2 KB |
 | 390 | `app/scripts/lab/lab-subsidiary-ledger.js` | 11.5 KB |
 | 391 | `app/scripts/lab/lab-table-click-events.js` | 1.8 KB |
@@ -531,7 +531,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 488 | `app/scripts/surgery/surgery-chart-tooth-marks.js` | 3.6 KB |
 | 489 | `app/scripts/finance/cheque-print-layout.js` | 5.7 KB |
 | 490 | `app/scripts/prosthesis/prosthesis-session-doctor.js` | 2.2 KB |
-| 491 | `app/scripts/lab/lab-cartable-list.js` | 8.8 KB |
+| 491 | `app/scripts/lab/lab-cartable-list.js` | 9.1 KB |
 | 492 | `app/scripts/finance/cheque-amounts-editor.js` | 8.5 KB |
 | 493 | `app/scripts/lab/searchable-picker.js` | 8.4 KB |
 | 494 | `app/scripts/consultant/consultant-section-visibility.js` | 5.9 KB |

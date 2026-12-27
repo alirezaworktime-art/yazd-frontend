@@ -97,4 +97,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(op==='teeth'){const m=t.nextElementSibling;m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden));return}
   if(op==='tooth'){const k=t.dataset.k,c=labStageChoice,add=!c.teeth.includes(k),b=$('labStageTeeth'),s=chooseLabStage(J);c.teeth=add?c.teeth.concat([k]):c.teeth.filter(x=>x!==k);b.innerHTML=buildLabStageTeethHtml(listLabStageTeeth(J.order,s),add);return}
   try{if(op==='add')await openLabStageAdd(t.dataset.lid,t.dataset.sid);else if(op==='del')await deleteLabStage(t.dataset.lid,t.dataset.sid);else if(op==='par')await setLabStageParallel(t.dataset.lid,t.dataset.sid,t.dataset.on==='1')}catch(x){alertMsg(x.message)}});
+/* somebody is writing the day, has the calendar or the list of employees open, or is choosing teeth */
+function isLabStagePanelBusy(){const f=document.activeElement,s=$('l2Sheet');if(!s||s.hidden)return false;return !!(f&&(f.id==='labStageDay'||f.id==='labStageEmployee'))||!!(datePickerState&&datePickerState.inp&&datePickerState.inp.id==='labStageDay')||!!document.querySelector('#l2In .lsf-menu:not([hidden])')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='labStageDay')labStageChoice.day=e.target.value});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='labStageEmployee')referLabStageFromPanel(t);else if(t.id==='labStageDay')labStageChoice.day=t.value});

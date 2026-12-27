@@ -10193,6 +10193,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(op==='teeth'){const m=t.nextElementSibling;m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden));return}
   if(op==='tooth'){const k=t.dataset.k,c=labStageChoice,add=!c.teeth.includes(k),b=$('labStageTeeth'),s=chooseLabStage(J);c.teeth=add?c.teeth.concat([k]):c.teeth.filter(x=>x!==k);b.innerHTML=buildLabStageTeethHtml(listLabStageTeeth(J.order,s),add);return}
   try{if(op==='add')await openLabStageAdd(t.dataset.lid,t.dataset.sid);else if(op==='del')await deleteLabStage(t.dataset.lid,t.dataset.sid);else if(op==='par')await setLabStageParallel(t.dataset.lid,t.dataset.sid,t.dataset.on==='1')}catch(x){alertMsg(x.message)}});
+/* somebody is writing the day, has the calendar or the list of employees open, or is choosing teeth */
+function isLabStagePanelBusy(){const f=document.activeElement,s=$('l2Sheet');if(!s||s.hidden)return false;return !!(f&&(f.id==='labStageDay'||f.id==='labStageEmployee'))||!!(datePickerState&&datePickerState.inp&&datePickerState.inp.id==='labStageDay')||!!document.querySelector('#l2In .lsf-menu:not([hidden])')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='labStageDay')labStageChoice.day=e.target.value});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='labStageEmployee')referLabStageFromPanel(t);else if(t.id==='labStageDay')labStageChoice.day=t.value});
 /* uploads the files of an order and reports every one that failed */
 async function uploadLabOrderFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
@@ -11985,10 +11988,13 @@ async function askLabOrderCancel(lid,withInv){
     if(fixed)M.push(`${formatNumber(fixed)} ${cur} از قبل در حساب است و همان می‌ماند.`);if(j.vatPct)M.push(`مالیات ${formatNumber(j.vatPct)}٪ روی مبلغ اضافه می‌شود.`);
     rows.forEach((r,i)=>{if(!r.fixed)fields.push({k:'a'+i,l:`مبلغ ${r.title} (${cur})`+(r.disc?` — تخفیف ثبت‌شده‌ی ${formatNumber(r.disc)} از آن کم می‌شود`:''),v:r.sum?formatNumber(r.sum):'',type:'num',full:1,req:1})})}
   else M.push('هیچ مبلغی در حساب مشتری نمی‌ماند.');
-  const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
-  const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.part]=r['a'+i]||'0'});
-  const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
-  showDoneAndRefreshLab(withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.')}
+  /* a request that fails opens the window again with everything that was typed */
+  for(;;){
+    const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
+    const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.key]=r['a'+i]||'0'});
+    try{const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
+      showDoneAndRefreshLab(j.same?'این سفارش قبلاً کنسل شده بود؛ چیز تازه‌ای ثبت نشد.':withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.');return}
+    catch(x){M.splice(0,M.length,'ثبت نشد: '+x.message);fields.forEach(q=>{q.v=q.type==='num'?formatNumber(Number(r[q.k])||0):r[q.k]})}}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lcancel],[data-luncancel]');if(!t||t.disabled)return;t.disabled=true;
   try{if(t.dataset.luncancel){const r=await askLabDialog('سفارش از همان‌جا که کنسل شد ادامه پیدا کند؟ مبلغ‌ها هم مثل قبل از کنسل می‌شود.',[],'برگردد');if(r){await api('lab5',{op:'uncancel',lid:t.dataset.luncancel});forgetLabSends();showDoneAndRefreshLab('سفارش برگردانده شد.')}}
     else await askLabOrderCancel(t.dataset.lid,t.dataset.lcancel==='1')}
@@ -13383,7 +13389,7 @@ CONFIRM_RULES.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صن�
   const n=parseWholeNumber($('ac_cnt').value),k=typeof calcCashBoxOpening==='function'?calcCashBoxOpening():null,sh=k&&k.typed?k.x-n:0;
   t._ux8block=0;t._ux8m='صندوق روز '+formatJalaliDay(d)+' بسته شود؟ نقد شمرده‌شده: '+formatToman(n)+'.'+(k&&k.typed?' موجودی اول روز: '+formatToman(k.o)+'؛ نقد مورد انتظار: '+formatToman(k.x)+'.'+(sh>0?' با این موجودی اول روز صندوق '+formatToman(sh)+' کسری نشان می‌دهد؛ اگر موجودی اول روز را درست نشمرده‌اید، «نه، برگرد» را بزنید.':''):'')+' بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
 /* ===== «نظارت»: who did what in the lab, when ===== */
-const LAB_EVENT_LABELS={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',stageAdd:'اضافه کردن مرحله',stageDel:'حذف مرحله',stagePar:'موازی کردن مرحله',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
+const LAB_EVENT_LABELS={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',stageAdd:'اضافه کردن مرحله',stageDel:'حذف مرحله',stagePar:'موازی کردن مرحله',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',labCancel:'کنسل سفارش در لابراتوار',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
 async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOut'))return;const F=labViewState.evF;if(!F.from)F.from=addDays(getTehranDayIso(),-6);
   L.innerHTML=`<section class="card l8ev"><div class="l8evf"><label class="f">از تاریخ<input id="l8eFrom" inputmode="numeric" value="${esc(formatJalaliDay(F.from))}"></label><label class="f">تا تاریخ<input id="l8eTo" inputmode="numeric" placeholder="امروز" value="${esc(F.to?formatJalaliDay(F.to):'')}"></label>
     <label class="f">شخص<select id="l8ePer"><option value="">همه</option></select></label><label class="f">کار<select id="l8eAct"><option value="">همه</option>${Object.entries(LAB_EVENT_LABELS).map(([k,l])=>`<option value="${k}"${F.act===k?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -14991,7 +14997,9 @@ async function pollLab(force){if(!(currentRole!=='lab'||document.hidden&&!force)
     if(!j.same){labBoard.ver=j.ver;const prev=labBoard.seen;labBoard.items=j.items||[];labBoard.seen=new Set(labBoard.items.map(x=>x.id+':'+x.st));
     if(prev&&labBoard.items.some(x=>(x.st==='new'||x.st==='redo')&&!prev.has(x.id+':'+x.st)))playBeep();
     const fo=document.activeElement;if(!(fo&&fo.id==='l2Q'))renderLab();
-    if(labWorkflow.ord&&$('l2Sheet')&&!$('l2Sheet').hidden)loadLabOrder(labWorkflow.ord.id,true)}}
+    labWorkflow.ordStale=true}
+    /* the open order is drawn again, but not under the hands of a person who is choosing in its stage panel: then at a later poll */
+    if(labWorkflow.ordStale&&!isLabStagePanelBusy()){labWorkflow.ordStale=false;if(labWorkflow.ord&&$('l2Sheet')&&!$('l2Sheet').hidden)loadLabOrder(labWorkflow.ord.id,true)}}
   catch(e){if(e.message!=='aborted'){$('lbLive').classList.add('off');$('lbLive').textContent='اتصال قطع است؛ دوباره تلاش می‌شود…'}}}
   if(currentRole==='lab'&&!labOrSessionState.boot&&!labOrSessionState.booting){labOrSessionState.booting=1;loadLabBootData().then(()=>{labOrSessionState.booting=0;renderLabSideMenu()}).catch(()=>{labOrSessionState.booting=0})}
   try{if(currentRole==='lab'&&labOrSessionState.sec==='bench'&&labTablesState.bv==='tbl'&&!labTablesState.statsBusy){labTablesState.statsBusy=1;loadLabBenchStats().finally(()=>{labTablesState.statsBusy=0})}}catch(e){}}

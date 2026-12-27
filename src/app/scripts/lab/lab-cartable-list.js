@@ -36,7 +36,9 @@ async function pollLab(force){if(!(currentRole!=='lab'||document.hidden&&!force)
     if(!j.same){labBoard.ver=j.ver;const prev=labBoard.seen;labBoard.items=j.items||[];labBoard.seen=new Set(labBoard.items.map(x=>x.id+':'+x.st));
     if(prev&&labBoard.items.some(x=>(x.st==='new'||x.st==='redo')&&!prev.has(x.id+':'+x.st)))playBeep();
     const fo=document.activeElement;if(!(fo&&fo.id==='l2Q'))renderLab();
-    if(labWorkflow.ord&&$('l2Sheet')&&!$('l2Sheet').hidden)loadLabOrder(labWorkflow.ord.id,true)}}
+    labWorkflow.ordStale=true}
+    /* the open order is drawn again, but not under the hands of a person who is choosing in its stage panel: then at a later poll */
+    if(labWorkflow.ordStale&&!isLabStagePanelBusy()){labWorkflow.ordStale=false;if(labWorkflow.ord&&$('l2Sheet')&&!$('l2Sheet').hidden)loadLabOrder(labWorkflow.ord.id,true)}}
   catch(e){if(e.message!=='aborted'){$('lbLive').classList.add('off');$('lbLive').textContent='اتصال قطع است؛ دوباره تلاش می‌شود…'}}}
   if(currentRole==='lab'&&!labOrSessionState.boot&&!labOrSessionState.booting){labOrSessionState.booting=1;loadLabBootData().then(()=>{labOrSessionState.booting=0;renderLabSideMenu()}).catch(()=>{labOrSessionState.booting=0})}
   try{if(currentRole==='lab'&&labOrSessionState.sec==='bench'&&labTablesState.bv==='tbl'&&!labTablesState.statsBusy){labTablesState.statsBusy=1;loadLabBenchStats().finally(()=>{labTablesState.statsBusy=0})}}catch(e){}}

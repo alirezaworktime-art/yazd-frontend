@@ -11,10 +11,13 @@ async function askLabOrderCancel(lid,withInv){
     if(fixed)M.push(`${formatNumber(fixed)} ${cur} از قبل در حساب است و همان می‌ماند.`);if(j.vatPct)M.push(`مالیات ${formatNumber(j.vatPct)}٪ روی مبلغ اضافه می‌شود.`);
     rows.forEach((r,i)=>{if(!r.fixed)fields.push({k:'a'+i,l:`مبلغ ${r.title} (${cur})`+(r.disc?` — تخفیف ثبت‌شده‌ی ${formatNumber(r.disc)} از آن کم می‌شود`:''),v:r.sum?formatNumber(r.sum):'',type:'num',full:1,req:1})})}
   else M.push('هیچ مبلغی در حساب مشتری نمی‌ماند.');
-  const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
-  const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.part]=r['a'+i]||'0'});
-  const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
-  showDoneAndRefreshLab(withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.')}
+  /* a request that fails opens the window again with everything that was typed */
+  for(;;){
+    const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
+    const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.key]=r['a'+i]||'0'});
+    try{const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
+      showDoneAndRefreshLab(j.same?'این سفارش قبلاً کنسل شده بود؛ چیز تازه‌ای ثبت نشد.':withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.');return}
+    catch(x){M.splice(0,M.length,'ثبت نشد: '+x.message);fields.forEach(q=>{q.v=q.type==='num'?formatNumber(Number(r[q.k])||0):r[q.k]})}}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lcancel],[data-luncancel]');if(!t||t.disabled)return;t.disabled=true;
   try{if(t.dataset.luncancel){const r=await askLabDialog('سفارش از همان‌جا که کنسل شد ادامه پیدا کند؟ مبلغ‌ها هم مثل قبل از کنسل می‌شود.',[],'برگردد');if(r){await api('lab5',{op:'uncancel',lid:t.dataset.luncancel});forgetLabSends();showDoneAndRefreshLab('سفارش برگردانده شد.')}}
     else await askLabOrderCancel(t.dataset.lid,t.dataset.lcancel==='1')}
