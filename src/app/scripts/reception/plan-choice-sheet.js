@@ -10,8 +10,7 @@ function openBrandAmounts(r){return r&&r.brand==='ref'&&r.pay&&r.pay.blater&&!r.
 /* (owner, 2026-12-01: «the amount must follow the final treatment plan»): an older plan has no stored amounts
    (data.q7t); reception's page computes them from the stored plans with the same calcProposedPlanTotals, under the consultant's terms (pay.m50o while «نقدی کامل»),
    and sends them with the choice — the server takes them only for such a row */
-function previousPlanPayment(r){if(!r||!r.pay)return null;const p=Object.assign({},r.pay),k0=r.pay.m50o;if(k0&&typeof k0==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(k=>{if(k0[k]!==undefined)p[k]=k0[k];else delete p[k]});delete p.m50o}
-  return calcProposedPlanTotals(Object.assign({},r,{pay:p,sx:(r.sx&&r.sx.length)?r.sx:(r.s2?[r.s2]:[])}))}
+function previousPlanPayment(r){if(!r||!r.pay)return null;return calcProposedPlanTotals(Object.assign({},r,{pay:consultantPayTerms(r.pay),sx:(r.sx&&r.sx.length)?r.sx:(r.s2?[r.s2]:[])}))}
 /* reception: plan sheet before the brand sheet */
 function alternativePlansPrintSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((s,i)=>({no:i+2,s})));
   const sum=p=>{try{const r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});const T=calcPlanTotals(getPlanView(r2,1));const B=brandsFor(getPlanView(r2,1)),mn=Math.min(...B.map(b=>T.surg[b.k])),mx=Math.max(...B.map(b=>T.surg[b.k]));return {T,txt:(snap.brand&&snap.brand!=='ref'?'جمع '+formatNumber(planTotal(r2)):'جراحی '+(mn===mx?formatNumber(mn):formatNumber(mn)+' تا '+formatNumber(mx))+(T.pros?' · پروتز '+formatNumber(T.pros):''))}}catch(e){return {txt:''}}};

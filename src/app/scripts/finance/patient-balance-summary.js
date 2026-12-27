@@ -9,7 +9,8 @@ function patientBalanceSummaryHtml(j) { try { if (!j || !j.owe || !['staff', 'co
   if (cr >= 1000) v = `<b class="td2ow c">بستانکار <span class="td2n">${formatNumber(cr)} تومان</span></b>${back ? `<small class="note">استرداد باز: ${formatNumber(back)} تومان</small>` : ''}${Number(w.cw) > 0 ? `<small class="note">${waitingCreditText(w.c - w.cw, w.cw)}</small>` : ''}`;
   else if (Number(w.d) >= 1000) v = `<b class="td2ow d">بدهکار <span class="td2n">${formatNumber(w.d)} تومان</span></b>${why.length ? `<small class="owew">بابت ${why.map(x => esc(x.t) + (why.length > 1 ? ' ' + formatNumber(x.a) : '')).join(' + ')}</small>` : ''}`;
   else if (L.length) v = '<span class="td2ow ok">امروز بدهی ندارد</span>';
-  else if (Number(b.rest) >= 1000) v = `<span class="td2ow n">مانده‌ی طرح <span class="td2n">${formatNumber(b.rest)} تومان</span></span>`;
+  else if (Number(b.rest) >= 1000) { const x = b.split, two = x && x.P > 0, n = (l, a) => `<span class="td2ow n">${l} <span class="td2n">${formatNumber(a)} تومان</span></span>`; /* the two parts are two figures */
+    v = two ? n('مانده‌ی پارت جراحی', Math.max(0, x.sRest)) + (x.pRest >= 1000 ? `<small class="note">پارت پروتز، جدا: ${formatNumber(x.pRest)} تومان</small>` : '') : n('مانده‌ی طرح', b.rest) }
   else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
   /* the later amounts take the full width of the header grid (a pair of cells, so the label / value colours of the rows after it stay in step) */
   const lt = v && L.length && !(cr >= 1000) ? `<span class="owel owefull">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span><span class="owefull0"></span>` : '';

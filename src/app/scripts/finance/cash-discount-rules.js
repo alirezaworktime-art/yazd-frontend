@@ -34,7 +34,7 @@ const fillBlankChequeCounts=r=>{try{const p=(r&&r.pay)||null;if(!p)return r;cons
 /* cash and cheques of a plan: a blank cheque count is one cheque (fillBlankChequeCounts); option 3 = pct% of the surgery part in cash before surgery, no cheques */
 function calcCashAndCheques(r0){const r=fillBlankChequeCounts(r0),pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
   if(S){if(p.opt==='1'){const n=parseNumber(p.n1);if(n){const x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'s',amount:x.am[i]})}}else{const x=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r);if(x.rest)out.push({part:'s',amount:x.rest})}}
-  if(P){const n=parseNumber(p.n3);if(n){const x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
+  if(P){const n=getProsthesisChequeCount(r);if(n){const x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
   const cS=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r).c,cP=splitPay(P,getProsthesisCashFractionOrAmount(r),1,r).c,disc=discOn(r)?planCashDisc(r,S):0;
   let o={S,P,cash:cS+cP-disc,cashS:cS-disc,cashP:cP,disc,chq:out};
   /* pct% of the whole plan: used only while the rule of the surgery part (below) is not loaded yet or fails */

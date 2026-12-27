@@ -9,7 +9,7 @@
 .sdr.sdacc .sdowe{display:block}
 .sdr.sdacc>.btn{position:relative;z-index:1}
 /* the sheet of the receipts */
-#pcxSheet,#pmvSheet{z-index:11}
+#srcSheet{z-index:11}#pcxSheet,#pmvSheet{z-index:12}
 #srcSheet .srcowe:empty{display:none}
 #srcSheet .srch{margin:14px 0 4px;font-size:.95rem}
 .srcbox{border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:4px 12px;margin:8px 0}
