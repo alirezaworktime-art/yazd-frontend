@@ -83,3 +83,15 @@
 .sgfBar .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
 .sgfBar .btn{min-width:120px;min-height:48px;font-size:.95rem}
 @media (max-width:420px){.sgfBar .btn{flex:1 1 0;min-width:0;padding-inline:8px}}
+/* the consent opened by a referral to the surgeon: above the sheet that asked for it, with what the plan still lacks on top */
+#sgnSheet.refer{z-index:12}
+.rfneed{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rfwho{font-weight:800;overflow-wrap:anywhere}
+.rfch{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rfch .tot{min-width:0;min-height:56px}
+.rftot{margin:0;font-weight:700;font-size:.92rem;line-height:1.8;white-space:pre-line}
+.unbtns{flex-wrap:wrap}
+.unbtns #unGo,.unbtns #unRefer{flex:1 1 180px}
+
+/* only the question about the deposit: the consent and the signature are already recorded */
+#sgnSheet.deponly :is(#sgnTxtW,.ex1sg,#ex1GW,.sg1row,#sgnClear){display:none}

@@ -75,10 +75,10 @@ function takeBasesOff(S,teeth){teeth.forEach(k=>{S.imp.sel[k]=false;S.crw.sel[k]
 /* the sessions as they are charged: a repeated implant goes out with its crown and the uncovery of its cover base; an All on X or overdenture base comes off the number of its
    jaw, its uncovery with it. Its healing goes too. All are worked out here each time and never stored, so a correction of any session of the day is right for all of them. The healing comes
    off the automatic number (ses.hla: ses.hl is all the implants of the session), off the ticked bases (ses.hlk); an uncovery or healing number typed by a person is
-   charged as typed. The server: sessionUncoveryUnits, sessionsWithChargedHealings */
+   charged as typed, an automatic uncovery is counted on the bases left (uncoveryFreeBases, freeReimplantUncoveries: neither takes it for a typed one). The server: sessionUncoveryUnits, sessionsWithChargedHealings */
 function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);return (sessions||[]).map((ss,i)=>{const {teeth,heals,works}=R[i];if(!teeth.length&&!works.length)return ss;
   const S=restorePlanSections(ss.s||{}),imp=Object.assign({},ss.imp),out={s:null,imp};works.forEach(([id,f,k])=>{const x=S[id][f];x[k]=false;if(/^cn:/.test(k)&&!Object.keys(x).some(z=>x[z]&&z.startsWith(k.slice(0,5))))x['c:'+k.slice(3,5)]=false/* no tooth of that quadrant is left */});
-  if(teeth.length){takeBasesOff(S,teeth);out.ucn=ss.ucn!=null&&ss.ucn!==''?parseNumber(ss.ucn):planImplantCount(S)-coverFreeBases(ss,S);
+  if(teeth.length){takeBasesOff(S,teeth);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
 /* the sessions as they are charged: the old course of a paper file (ss.arc) has its cost in that file, its implants are not charged again at the tariffs of a new plan; a file on the earlier count: as recorded */
@@ -89,7 +89,7 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCount
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* the fixture placed (surgery/surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=parseNumber(S.imp.jc[j])*parseNumber(P.imp.bp[b]));
-    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-uncoveryFreeBases(ss,S)*parseNumber((rec.pay||{}).unc)});
+    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-(uncoveryFreeBases(ss,S)+freeReimplantUncoveries(ss,S))*parseNumber((rec.pay||{}).unc)});
   t0=tot}finally{implantOnlyCalcActive = false}
   try { t = Math.max(0, t0 - calcReimplantReduction(rec, sessions)) } catch (e) { t = t0 }}finally{guideDiscountSwitch.off=false}
   if(byPart)crownsOff();/* taken off before the discount's share below, which is of the crowns charged; a file on the earlier count: after it */
@@ -97,9 +97,9 @@ function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCount
   if(!byPart)crownsOff();
   const work=t;/* the work less the general discount, without what is charged in full beside it */
   try{(sessions||[]).forEach(ss=>{t+=calcSessionOtherServices(ss)})}catch(e){}
-  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,sessions)}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
+  let hd=0;try{t+=surgeryHealingDepositAmount(rec,sessions);hd=surgeryHealingCharged(rec,planHealingMark(rec.s)?sessions:(sessions||[]).filter(x=>x&&x.hlm))}catch(e){}/* healing of the implants placed («فقط پایه ایمپلنت») */
   /* plan-marked زایگوما / نازال / تریگوئید teeth are priced in surgeryToothImplantPrice above */
-  surgActual.pr=pr;surgActual.hl=hd;surgActual.byPart=byPart;surgActual.work=work;return t}
+  surgActual.pr=pr;surgActual.hl=hd;/* the healing the cash discount leaves out */surgActual.byPart=byPart;surgActual.work=work;return t}
 /* owner, 2026-12-20: the prosthesis part inside a surgery-day amount (the sessions carry the plan's crowns too) — its share of the general
    discount off, exactly as surgActual takes it; the server keeps it so the settlement of a surgery not finished asks only for the surgery work done */
 /* a general discount above the surgery work done takes from the prosthesis too: its share is then what is left of the work (surgActual.work), never the healing or «سایر خدمات»,
@@ -109,8 +109,8 @@ function surgeryProsthesisShare(rec,pr,full){try{pr=Number(pr)||0;if(!(pr>0))ret
 function sessionsProsthesisShare(rec,sessions){surgActual(rec,sessions);return surgeryProsthesisShare(rec,surgActual.pr)}
 /* the 5% cash discount of a surgery-day amount comes off its surgery part only (the prosthesis the sessions carry never gets it) */
 /* owner, 2026-12-21: nor does the healing deposit of the sessions (.hl of the actual cost, as charged: a re-implanted tooth's at half): paid in full, given back in full */
-/* only for a plan with the healing mark (imp.ip.hlc); a plan without it keeps its amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
+/* for a plan with the healing mark (imp.ip.hlc) and the sessions that decide their healing themselves (ses.hlm); an earlier session of a plan without the mark keeps its amount (owner: «قدیمی‌ها همان مبلغ قبلی») */
 /* the prosthesis inside a0 is already less its share of the general discount (surgeryProsthesisShare), so that is what comes off: the base is the surgery
    work after its own share of the general discount, as in the plan (planCashDisc), and work done exactly as planned costs the plan total. A file on the
    earlier count (surgActual.byPart of the sessions just counted) keeps its base: the prosthesis before that share */
-function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=surgActual.byPart?surgeryProsthesisShare(rec,surgActual.pr):Number(surgActual.pr)||0,hl=planHealingMark(rec&&rec.s)?Number(surgActual.hl)||0:0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
+function surgeryNetAfterCashDiscount(rec,a0){if(!(typeof discOn==='function'&&discOn(rec)))return a0;const pr=surgActual.byPart?surgeryProsthesisShare(rec,surgActual.pr):Number(surgActual.pr)||0,hl=Number(surgActual.hl)||0;return a0-discAmt(rec,Math.max(0,a0-pr-hl))}
