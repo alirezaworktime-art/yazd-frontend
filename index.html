@@ -2781,10 +2781,19 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 .l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}
 .l15t.l15a{background:var(--accent,#2f6fdf);border-color:var(--accent,#2f6fdf);color:#fff}
 .l15t.l15p{background:var(--warn,#c98a00);border-color:var(--warn,#c98a00);color:#fff}
-.l15sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.l15sg .l15t{padding:2px 8px;height:auto;min-height:32px}
-.l15sg .l15g1{border-color:#2f6fdf}.l15sg .l15g2{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}
-.l15sg .l15g3{border-color:#c98a00;background:color-mix(in srgb,#c98a00 12%,transparent)}.l15sg .l15g4{border-color:#b83280;background:color-mix(in srgb,#b83280 12%,transparent)}
+/* «جدا کردن دندان‌ها»: every group has one colour, for its teeth and for its box */
+[data-group="1"]{--group:#2f6fdf}[data-group="2"]{--group:#1f9d55}[data-group="3"]{--group:#c98a00}[data-group="4"]{--group:#b83280}
+.splitteeth{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.splittooth{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:4px 8px;border:2px solid var(--group);border-radius:10px;background:color-mix(in srgb,var(--group) 14%,var(--surface));color:var(--ink);font:inherit;cursor:pointer}
+.splittooth b{font-size:1.25rem;line-height:1.3}.splittooth small{font-size:.74rem}
+.splittooth[aria-pressed="false"]{border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.splittooth:focus-visible{outline:2px solid var(--group);outline-offset:2px}
+.splitgroup{border:1px solid var(--line);border-inline-start:5px solid var(--group);border-radius:10px;padding:10px;margin:8px 0}
+.splithead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.splitnums{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:1.1rem}
+.splitgroup .f,.splitgroup select{min-width:0;max-width:100%}.splitgroup .note{margin-top:6px}.note.splitskip{color:var(--bad)}
+.splitline{display:block}
+@media (max-width:420px){.splitgroup .fields{grid-template-columns:1fr}}
 .l15sp{margin:6px 0;align-items:center}
 </style>
 </head>
@@ -10065,7 +10074,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='l2All'){labWorkflow.all=e.target.checked;renderLab()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='l2Q'){labWorkflow.q=e.target.value;clearTimeout(labWorkflow.qt);labWorkflow.qt=setTimeout(()=>{const p=e.target.selectionStart;renderLab();const i=$('l2Q');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(x){}}},250)}});
 /* ---------- start / restart an order ---------- */
-/* the start of an order: resin process preselected, multi-part orders, part names on the redo chips, the box, the first step given to a person */
+/* the start of an order: resin process preselected, multi-part orders (each part with its work type, starting stage and person), part names on the redo chips, the box,
+   the first step given to a person */
 async function openLabOrderStart(lid){const x4=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.order:null);
   open:{const x=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?Object.assign({},labWorkflow.ord.order,{steps:labWorkflow.ord.steps}):null);if(!x)break open;
   let D;try{D=await loadLabDefinitions()}catch(e){alertMsg(e.message);break open}const d=x.data||{},steps=x.steps||[],redo=steps.length>0;
@@ -10092,21 +10102,36 @@ async function openLabOrderStart(lid){const x4=labBoard.items.find(i=>i.id===lid
   part:try{const sh=$('l2StSh');if(!sh||sh.hidden||sh.querySelector('#l6mp'))break part;
   const x=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.order:null);if(!x)break part;const steps=x.steps||(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?labWorkflow.ord.steps:[])||[];if(steps.length&&$('l2From'))break part;
   const D=await loadLabDefinitions(),d=x.data||{},T=(d.teeth||[]).filter(isQuadrantToothKey),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
-  const st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
-  if(Array.isArray(d.split)&&d.split.length>1){st.parts=d.split.map(g=>({label:g.label,teeth:(g.teeth||[]).filter(k=>T.includes(k)),wt:d.wtid||'',proc:''})).filter(p=>p.teeth.length);st.on=st.parts.length>1}/* the groups chosen in the work order */
-  const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active);
-  const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${escapeTextOrEmpty(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
-      <div class="chips">${T.map(k=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}">${convertToothKeyToFdi(k)}</button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>
-      <div class="fields"><label class="f">نوع کار<select data-pf="wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(p.wt)?' selected':''}>${escapeTextOrEmpty(w.name)}</option>`).join('')}</select></label>
-      <label class="f">پروسه<select data-pf="proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(q=>`<option value="${q.id}"${String(q.id)===String(p.proc)?' selected':''}>${escapeTextOrEmpty(q.name)}</option>`).join('')}</select></label></div></div>`).join('')+`<button type="button" class="btn sm ghost" id="l6mpAdd">＋ بخش دیگر</button>`};
+  const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active),st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
+  /* the groups chosen in the work order, with their work type and starting stage; a tooth added to the order later is in the first group */
+  if(Array.isArray(d.split)&&d.split.length>1){const parts=d.split.map(g=>{const wt=g.wt||d.wtid||'',s=g.start?listLabProcessStages(D,findLabWorkProcess(D,wt))[g.start]:null,same=!!s&&s.dept===g.dept;return{label:g.label,teeth:(g.teeth||[]).filter(k=>T.includes(k)),wt,proc:'',start:same?g.start:0,moved:!!g.start&&!same}}).filter(p=>p.teeth.length);
+    if(parts.length>1){parts[0].teeth=parts[0].teeth.concat(T.filter(k=>!parts.some(p=>p.teeth.includes(k))));st.parts=parts;st.on=true}}
+  st.parts.forEach(p=>{if(!W.some(w=>String(w.id)===String(p.wt)))p.wt=''});
+  const stagesOf=p=>listLabProcessStages(D,findLabWorkProcess(D,p.wt,p.proc)),assigneeOf=p=>buildLabStartAssignee(D,stagesOf(p)[p.start||0]||null,p.asg);
+  const drawFields=p=>{const S=stagesOf(p),a=assigneeOf(p),skip=listSkippedLabStages(S,p.start);
+    return `<div class="fields"><label class="f">نوع کار<select data-pf="wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(p.wt)?' selected':''}>${escapeTextOrEmpty(w.name)}</option>`).join('')}</select></label>
+      <label class="f">پروسه<select data-pf="proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(q=>`<option value="${q.id}"${String(q.id)===String(p.proc)?' selected':''}>${escapeTextOrEmpty(q.name)}</option>`).join('')}</select></label>
+      <label class="f">شروع از دپارتمان<select data-pf="start"${S.length?'':' disabled'}>${S.length?buildLabStartStageOptions(S,p.start):`<option value="">${p.wt?'— پروسه ندارد —':'— اول نوع کار —'}</option>`}</select></label>
+      <label class="f">ارجاع به<select data-pf="asg">${a.html}</select></label></div>
+      ${skip?`<p class="note splitskip">رد می‌شود و انجام نمی‌شود: ${esc(skip)}</p>`:''}${p.moved?'<p class="note splitskip">مراحل این کار بعد از ثبت سفارش عوض شده؛ دپارتمان شروع را دوباره انتخاب کنید.</p>':''}${p.wt&&!S.length?'<p class="note splitskip">برای این نوع کار پروسه تعریف نشده؛ پروسه را انتخاب کنید.</p>':''}<p class="note">${esc(a.note)}</p>`};
+  const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part splitgroup" data-group="${i%4+1}" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${escapeTextOrEmpty(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
+      <div class="splitteeth">${T.map(k=>`<button type="button" class="splittooth" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}"><b>${formatNumber(convertToothKeyToFdi(k))}</b></button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>
+      <div data-pbody>${drawFields(p)}</div></div>`).join('')+`<button type="button" class="btn sm ghost" id="l6mpAdd">＋ بخش دیگر</button>`};
   const box=document.createElement('div');box.className='grp l6mp';box.id='l6mp';box.innerHTML=`<label class="chk"><input type="checkbox" id="l6mpOn"> جدا کردن دندان‌ها (هر گروه نوع کار و مراحل خودش؛ همه هم‌زمان جلو می‌روند)</label><div id="l6mpB" hidden></div>`;
   const f=sh.querySelector('#l2StF');(f||sh.querySelector('.fields')).insertAdjacentElement('beforebegin',box);draw();
-  $('l6mpOn').onchange=e=>{st.on=e.target.checked;if(f)f.hidden=st.on;draw()};if(st.on){$('l6mpOn').checked=true;if(f)f.hidden=true;draw()}
+  /* with parts, the single work type, designer, stage list and person are out of the way: every part has its own */
+  const showMode=()=>{if(f)f.hidden=st.on;const des=$('l2des')&&$('l2des').closest('label');if(des)des.hidden=st.on;if($('l2StP'))$('l2StP').hidden=st.on;if($('m36asgF'))$('m36asgF').hidden=st.on};
+  $('l6mpOn').onchange=e=>{st.on=e.target.checked;showMode();draw()};if(st.on){$('l6mpOn').checked=true;showMode();draw()}
   box.addEventListener('click',e=>{const t=e.target.closest('[data-pt],[data-pdel],#l6mpAdd');if(!t)return;if(t.id==='l6mpAdd'){st.parts.push({label:'بخش '+formatNumber(st.parts.length+1),teeth:[],wt:'',proc:''});draw();return}
     if(t.dataset.pdel){st.parts.splice(Number(t.dataset.pdel),1);draw();return}const i=Number(t.closest('[data-pi]').dataset.pi),k=t.dataset.pt;st.parts.forEach((p,j)=>{if(j!==i)p.teeth=p.teeth.filter(v=>v!==k)});const p=st.parts[i];p.teeth=p.teeth.includes(k)?p.teeth.filter(v=>v!==k):p.teeth.concat(k);draw()});
-  box.addEventListener('input',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});box.addEventListener('change',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});
-  const ok=$('l2StOk'),orig=ok.onclick;ok.onclick=async function(){if(!st.on)return orig.apply(this,arguments);ok.disabled=true;const m=$('l2StM');
-    try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc})),box:toEnglishDigits(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;showDoneAndRefreshLab('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
+  box.addEventListener('input',e=>{const t=e.target.closest('[data-pf="label"]');if(t)st.parts[Number(t.closest('[data-pi]').dataset.pi)].label=t.value});
+  box.addEventListener('change',e=>{const t=e.target.closest('select[data-pf]');if(!t)return;const el=t.closest('[data-pi]'),p=st.parts[Number(el.dataset.pi)],k=t.dataset.pf;p[k]=k==='start'?Number(t.value)||0:t.value;if(k==='wt'||k==='proc')p.start=0;if(k!=='asg')p.moved=false;
+    el.querySelector('[data-pbody]').innerHTML=drawFields(p);const n=el.querySelector(`select[data-pf="${k}"]`);if(n)n.focus({preventScroll:true})});
+  /* what is still missing, before the request: a tooth in no part would be neither made nor charged */
+  const findMissing=()=>{const left=T.filter(k=>!st.parts.some(p=>p.teeth.includes(k)));if(left.length)return'دندان '+left.map(k=>formatNumber(convertToothKeyToFdi(k))).join('، ')+' در هیچ بخشی نیست؛ آن را در یکی از بخش‌ها بزنید.';
+    for(const p of st.parts){const S=stagesOf(p),a=assigneeOf(p);if(!p.wt)return'نوع کارِ «'+p.label+'» را انتخاب کنید.';if(a.need&&!a.value)return'مرحله‌ی «'+S[p.start||0].name+'» از «'+p.label+'» را به چه کسی می‌دهید؟ در «ارجاع به» یک نام انتخاب کنید.'}return''};
+  const ok=$('l2StOk'),orig=ok.onclick;ok.onclick=async function(){if(!st.on)return orig.apply(this,arguments);const m=$('l2StM'),miss=findMissing();if(miss){m.className='msg err';m.textContent=miss;return}ok.disabled=true;
+    try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc,start:p.start||0,asg:assigneeOf(p).value})),box:toEnglishDigits(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;showDoneAndRefreshLab('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
     catch(e){if(m){m.className='msg err';m.textContent=e.message}ok.disabled=false}}}catch(e){}
   chips:try{const sh=$('l2StSh'),c=sh&&sh.querySelector('#l2From');if(!c)break chips;const o=(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid)?labWorkflow.ord:null,x=labBoard.items.find(i=>i.id===lid),steps=(x&&x.steps)||(o&&o.steps)||[],P=(((x||o&&o.order)||{}).data||{}).parts||[];
   if(!P.length)break chips;c.querySelectorAll('[data-from]').forEach(b=>{const s=steps.find(v=>String(v.idx)===b.dataset.from),p=s&&P.find(q=>q.p===s.part);if(p)b.insertAdjacentHTML('afterbegin',`<small class="l6pt">${esc(p.label)}</small> `)})}catch(e){}
@@ -18042,28 +18067,47 @@ document.addEventListener('click', async e => { if (!e.target || e.target.id !==
   try { await api('lab5', { op: 'acctSave', x: { name: String(name).trim(), kind: 'doctor', clinic: a.name, parent: a.id, active: 1 } }); await loadLabBootData(true) } catch (er) { toast(er.message || 'ثبت نشد'); return }
   if (labOrderDraft && labOrderDraft.h9) labOrderDraft.h9.doc = String(name).trim(); const i = findLabOrderDoctorInput(); if (i) i.value = labOrderDraft.h9.doc; renderLabClinicDoctorSelect() });});
 /* ---------- «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
-   own work type and stages, all at the same time (the start sheet opens with these groups). ---------- */
+   own work type and stages, all at the same time (the start sheet opens with these groups). Owner, 2026-12-27: every tooth by its number, and for each group
+   the work type and the department it starts in; both may be left for the start of the work. ---------- */
 /* the process of a work type (or the one chosen by hand) and its stages; the stages a work may start at leave out «ارسال کار نهایی», which closes itself */
 function findLabWorkProcess(D, wt, proc) { const w = (D.wts || []).find(v => String(v.id) === String(wt || '')); return (D.procs || []).find(v => String(v.id) === String(proc || (w && w.proc) || '')) || null }
 function listLabProcessStages(D, p) { return p ? (p.steps || []).map((s, i) => { const d = (D.depts || []).find(z => z.id === Number(s.d)); return { i, dept: Number(s.d), name: d ? d.name : '؟' } }) : [] }
+function buildLabStartStageOptions(stages, start) { return stages.filter(s => s.i === 0 || !isFinalShippingStep({ dname: s.name })).map(s => `<option value="${s.i}"${s.i === Number(start || 0) ? ' selected' : ''}>${formatNumber(s.i + 1)}. ${esc(s.name)}</option>`).join('') }
+const listSkippedLabStages = (stages, start) => stages.filter(s => s.i < Number(start || 0)).map(s => '«' + s.name + '»').join('، ');
 function addLabSplitTeethButton() { const sh = $('l4nSheet'); if (!sh || sh.hidden || sh.querySelector('#l15split')) return; const at = sh.querySelector('.h9charts') || sh.querySelector('.l15nb'); if (!at) return;
   at.insertAdjacentHTML('afterend', '<div class="acts l15sp"><button type="button" class="btn sm ghost" id="l15split">جدا کردن دندان‌ها</button><span class="meta" id="l15splitT"></span></div>'); updateSplitTeethText() }
-function updateSplitTeethText() { const t = $('l15splitT'), S = newLabOrder && newLabOrder.split; if (t) t.textContent = S && S.length > 1 ? S.map(g => g.label + ': ' + formatNumber(g.teeth.length) + ' دندان').join(' · ') : 'همه‌ی دندان‌ها یک کار' }
+function updateSplitTeethText() { const t = $('l15splitT'), S = newLabOrder && newLabOrder.split; if (t) t.innerHTML = S && S.length > 1 ? S.map(g => `<span class="splitline">${esc(g.label)}: ${formatNumber(g.teeth.length)} دندان (${esc(formatFdiTeeth(g.teeth))})${g.wtName ? ' — ' + esc(g.wtName) + (g.stage ? '، از «' + esc(g.stage) + '»' : '') : ''}</span>`).join('') : 'همه‌ی دندان‌ها یک کار' }
 __onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.target.id !== 'l15split' || !newLabOrder) return; try { readWorkOrderFields() } catch (x) { } try { applyWorkOrderTeeth() } catch (x) { }
-  const T = ((labOrderDraft && labOrderDraft.teeth) || []).slice(); if (T.length < 2) { alertMsg('برای جدا کردن، دست‌کم دو دندان در دستور کار انتخاب کنید.'); return }
-  const G = {}; (newLabOrder.split || []).forEach((g, i) => g.teeth.forEach(k => { G[k] = i + 1 })); T.forEach(k => { if (!G[k]) G[k] = 1 });
-  const sh = createSheet('l15SpSh', `<h3>جدا کردن دندان‌ها</h3><p class="note">هر دندان را بزنید تا به گروه بعد برود. هر گروه در لابراتوار نوع کار و مراحل خودش را می‌گیرد و گروه‌ها هم‌زمان جلو می‌روند.</p><div class="l15sg" id="l15SpG"></div><div class="msg" id="l15SpM"></div>
+  const T = ((labOrderDraft && labOrderDraft.teeth) || []).slice().sort((a, b) => convertToothKeyToFdi(a).localeCompare(convertToothKeyToFdi(b))); if (T.length < 2) { alertMsg('برای جدا کردن، دست‌کم دو دندان در دستور کار انتخاب کنید.'); return }
+  const G = {}, C = { 1: {}, 2: {}, 3: {}, 4: {} }; (newLabOrder.split || []).forEach((g, i) => { C[i + 1] = { wt: g.wt || '', start: g.start || 0, saved: g.wt ? { wt: g.wt, start: g.start || 0, wtName: g.wtName, stage: g.stage } : null }; g.teeth.forEach(k => { G[k] = i + 1 }) }); T.forEach(k => { if (!G[k]) G[k] = 1 });
+  let D = null, defsError = false;
+  const sh = createSheet('l15SpSh', `<h3>جدا کردن دندان‌ها</h3><p class="note">هر دندان را بزنید تا به گروه بعد برود. هر گروه نوع کار و مراحل خودش را می‌گیرد و گروه‌ها هم‌زمان جلو می‌روند.</p><div class="splitteeth" id="l15SpG"></div><div id="l15SpC"></div><div class="msg" id="l15SpM"></div>
     <div class="btns"><button type="button" class="btn main" id="l15SpOk">ثبت گروه‌ها</button><button type="button" class="btn ghost" id="l15SpOne">همه یک کار</button><button type="button" class="btn ghost" id="l15SpNo">انصراف</button></div>`);
   sh.style.zIndex = 68; sh.hidden = false;
-  const draw = () => { $('l15SpG').innerHTML = T.map(k => `<button type="button" class="l15t l15g${G[k]}" data-l15sg="${esc(k)}">${esc(typeof toothTxt === 'function' ? toothTxt([k]) : k)} <small>گروه ${formatNumber(G[k])}</small></button>`).join('') };
-  sh.onclick = ev => { const b = ev.target.closest && ev.target.closest('[data-l15sg]'); if (!b) return; const k = b.dataset.l15sg; G[k] = G[k] >= 4 ? 1 : G[k] + 1; draw() };
+  const used = () => [1, 2, 3, 4].filter(n => T.some(k => G[k] === n));
+  const drawGroup = n => { const c = C[n], W = D ? D.wts.filter(w => w.active) : [], teeth = T.filter(k => G[k] === n); if (D && !W.some(w => String(w.id) === String(c.wt))) c.wt = '';
+    const stages = D && c.wt ? listLabProcessStages(D, findLabWorkProcess(D, c.wt)) : [], skip = listSkippedLabStages(stages, c.start);
+    return `<div class="splitgroup" data-group="${n}"><div class="splithead"><b>گروه ${formatNumber(n)}</b><span class="splitnums">${teeth.map(k => `<b>${formatNumber(convertToothKeyToFdi(k))}</b>`).join('')}</span></div>${D ? `<div class="fields">
+      <label class="f">نوع کار<select data-split-wt="${n}"><option value="">— هنگام شروع —</option>${W.map(w => `<option value="${w.id}"${String(w.id) === String(c.wt) ? ' selected' : ''}>${esc(w.name)}</option>`).join('')}</select></label>
+      <label class="f">شروع از دپارتمان<select data-split-start="${n}"${stages.length ? '' : ' disabled'}>${stages.length ? buildLabStartStageOptions(stages, c.start) : `<option value="">${c.wt ? '— هنگام شروع —' : '— اول نوع کار —'}</option>`}</select></label></div>
+      ${skip ? `<p class="note splitskip">انجام نمی‌شود: ${esc(skip)}</p>` : ''}` : ''}</div>` };
+  const draw = () => { $('l15SpG').innerHTML = T.map(k => `<button type="button" class="splittooth" data-group="${G[k]}" data-l15sg="${esc(k)}"><b>${formatNumber(convertToothKeyToFdi(k))}</b><small>گروه ${formatNumber(G[k])}</small></button>`).join('');
+    $('l15SpC').innerHTML = used().map(drawGroup).join('') + (D ? '' : `<p class="note">${defsError ? 'نوع کارها بارگذاری نشد؛ نوع کار و دپارتمان هر گروه را هنگام شروع کار انتخاب کنید.' : 'در حال آوردن نوع کارها…'}</p>`) };
+  sh.onclick = ev => { const b = ev.target.closest && ev.target.closest('[data-l15sg]'); if (!b) return; const k = b.dataset.l15sg; G[k] = G[k] >= 4 ? 1 : G[k] + 1; draw(); const f = sh.querySelector(`[data-l15sg="${k}"]`); if (f) f.focus({ preventScroll: true }) };
+  sh.onchange = ev => { const wt = ev.target.dataset.splitWt, st = ev.target.dataset.splitStart, n = wt || st; if (!n) return; if (wt) C[n] = { wt: ev.target.value, start: 0 }; else C[n].start = Number(ev.target.value) || 0;
+    sh.querySelector(`.splitgroup[data-group="${n}"]`).outerHTML = drawGroup(Number(n)); const f = sh.querySelector(wt ? `[data-split-wt="${n}"]` : `[data-split-start="${n}"]`); if (f) f.focus({ preventScroll: true }) };
   $('l15SpNo').onclick = () => sh.hidden = true;
   $('l15SpOne').onclick = () => { newLabOrder.split = null; sh.hidden = true; updateSplitTeethText() };
-  $('l15SpOk').onclick = () => { const g = [1, 2, 3, 4].map(n => ({ label: 'گروه ' + formatNumber(n), teeth: T.filter(k => G[k] === n) })).filter(x => x.teeth.length); if (g.length < 2) { const m = $('l15SpM'); m.className = 'msg err'; m.textContent = 'دست‌کم دو گروه لازم است؛ یا «همه یک کار» را بزنید.'; return }
+  $('l15SpOk').onclick = () => { const g = used().map(n => { const c = C[n], x = { label: 'گروه ' + formatNumber(n), teeth: T.filter(k => G[k] === n) }, w = D && c.wt ? D.wts.find(v => String(v.id) === String(c.wt)) : null;
+      if (!D && c.saved) Object.assign(x, c.saved); /* the definitions did not load: the earlier choice stays */
+      if (w) { const s = listLabProcessStages(D, findLabWorkProcess(D, w.id))[c.start || 0]; Object.assign(x, { wt: w.id, start: c.start || 0, wtName: w.name, stage: s ? s.name : '' }) } return x });
+    if (g.length < 2) { const m = $('l15SpM'); m.className = 'msg err'; m.textContent = 'دست‌کم دو گروه لازم است؛ یا «همه یک کار» را بزنید.'; return }
     newLabOrder.split = g; sh.hidden = true; updateSplitTeethText() };
-  draw() });});
+  draw(); loadLabDefinitions().then(j => { D = j }).catch(() => { defsError = true }).then(() => { if (!sh.hidden && $('l15SpC')) draw() }) });});
 
-function addLabOrderTeethGroups(action, body) { try { if (action === 'lab4New' && body && body.order && typeof newLabOrder !== 'undefined' && newLabOrder && Array.isArray(newLabOrder.split) && newLabOrder.split.length > 1) { const T = body.order.teeth || []; const g = newLabOrder.split.map(x => ({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)) })).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } }
+/* the groups go with the order; a tooth added to the order after the groups were chosen belongs to the first group, as in the sheet above */
+function addLabOrderTeethGroups(action, body) { try { if (action === 'lab4New' && body && body.order && typeof newLabOrder !== 'undefined' && newLabOrder && Array.isArray(newLabOrder.split) && newLabOrder.split.length > 1) { const T = body.order.teeth || [], S = newLabOrder.split, added = T.filter(k => !S.some(x => x.teeth.includes(k)));
+  const g = S.map((x, i) => Object.assign({ label: x.label, teeth: x.teeth.filter(k => T.includes(k)).concat(i ? [] : added) }, x.wt ? { wt: x.wt, start: x.start || 0 } : {})).filter(x => x.teeth.length); if (g.length > 1) body.order.split = g } } catch (e) { } }
 </script>
 <script>/* search */
 let labOrderSearch={q:'',t:null,n:0};

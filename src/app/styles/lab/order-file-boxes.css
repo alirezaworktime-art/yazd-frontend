@@ -22,8 +22,17 @@
 .l15t{min-width:30px;height:32px;border:1px solid var(--line,#c9ccd3);border-radius:7px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}
 .l15t.l15a{background:var(--accent,#2f6fdf);border-color:var(--accent,#2f6fdf);color:#fff}
 .l15t.l15p{background:var(--warn,#c98a00);border-color:var(--warn,#c98a00);color:#fff}
-.l15sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.l15sg .l15t{padding:2px 8px;height:auto;min-height:32px}
-.l15sg .l15g1{border-color:#2f6fdf}.l15sg .l15g2{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}
-.l15sg .l15g3{border-color:#c98a00;background:color-mix(in srgb,#c98a00 12%,transparent)}.l15sg .l15g4{border-color:#b83280;background:color-mix(in srgb,#b83280 12%,transparent)}
+/* «جدا کردن دندان‌ها»: every group has one colour, for its teeth and for its box */
+[data-group="1"]{--group:#2f6fdf}[data-group="2"]{--group:#1f9d55}[data-group="3"]{--group:#c98a00}[data-group="4"]{--group:#b83280}
+.splitteeth{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.splittooth{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:4px 8px;border:2px solid var(--group);border-radius:10px;background:color-mix(in srgb,var(--group) 14%,var(--surface));color:var(--ink);font:inherit;cursor:pointer}
+.splittooth b{font-size:1.25rem;line-height:1.3}.splittooth small{font-size:.74rem}
+.splittooth[aria-pressed="false"]{border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.splittooth:focus-visible{outline:2px solid var(--group);outline-offset:2px}
+.splitgroup{border:1px solid var(--line);border-inline-start:5px solid var(--group);border-radius:10px;padding:10px;margin:8px 0}
+.splithead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.splitnums{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:1.1rem}
+.splitgroup .f,.splitgroup select{min-width:0;max-width:100%}.splitgroup .note{margin-top:6px}.note.splitskip{color:var(--bad)}
+.splitline{display:block}
+@media (max-width:420px){.splitgroup .fields{grid-template-columns:1fr}}
 .l15sp{margin:6px 0;align-items:center}
