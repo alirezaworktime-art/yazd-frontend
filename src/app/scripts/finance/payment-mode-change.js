@@ -20,6 +20,8 @@ function cashDiscountNote(snap, cashOn, afterSurgery, own) { try { if (cashOn) r
   return `اگر بیمار پارت جراحی را نقد بدهد: ${surgeryCashText(copyPlanWithPayment(snap, buildFullCashPayment(snap)))}.` } catch (e) { return '' } }
 /* the file was read: what was received before is in the note; after the surgery day the button is closed */
 function syncCashDiscountButton() { const b = document.querySelector('#m50Pm [data-m50pm="cash"]'), r = paymentSheet && paymentSheet.m50r, n = $('m50PmN'); if (!b || !r) return; const cashOn = !!r.pay.m50o, sg = !cashOn && !!patientHasSurgery(paymentSheet.id); if (sg) b.disabled = true; if (n) n.textContent = cashDiscountNote(r, cashOn, sg, !cashOn && !sg && b.disabled) }
+/* the box is of the surgery part: hidden while the prosthesis part is collected, and once nothing is left of the surgery part (a discount given here stays there, to be taken back) */
+function showPaymentModeBox() { const b = $('m50Pm'), x = getSheetSplit(); if (!b || !paymentSheet) return; const given = !!((paymentSheet.m50r || {}).pay || {}).m50o || !!(paymentSheet.m52 || {}).on; b.hidden = !!x && ((isSheetProsthesisDue() && paymentSheet.part === 'p') || (!(x.sRest > 0) && !given)) }
 function mountPaymentModeChips(snap) { if (currentRole !== 'staff' || !paymentSheet || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   paymentSheet.m50r = snap; const cashOn = !!snap.pay.m50o, sg = !cashOn && !!patientHasSurgery(paymentSheet.id), own = !cashOn && !sg && (() => { try { return discOn(snap) } catch (e) { return false } })();
   const note = cashDiscountNote(snap, cashOn, sg, own);
