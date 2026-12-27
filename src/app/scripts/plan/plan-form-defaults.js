@@ -4,5 +4,5 @@ const getTariffOrDefault = (k, d) => { try { return parseNumber(((settings.price
 const isPlanOpenForEdit = r => !!r && !['confirmed', 'modified'].includes(r.status);
 function preparePlanFormDefaults(r) { if (!isPlanOpenForEdit(r)) return; r.pay = r.pay || {};
   if (r.pay.unc === undefined || r.pay.unc === '') r.pay.unc = getTariffOrDefault('arc_unc', DEFAULT_UNCOVER_TARIFF);
-  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)) });
+  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)); fillExtImplantStartPrice(S) });
   if (currentRole === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
