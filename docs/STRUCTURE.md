@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (594 files, 3218.7 KB)
+## index.html ← `src/app/` (594 files, 3219.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.8 KB |
 | `app/scripts/consultant/` | 25 | 162.5 KB |
 | `app/scripts/core/` | 40 | 216.1 KB |
-| `app/scripts/finance/` | 66 | 492.2 KB |
+| `app/scripts/finance/` | 66 | 493.3 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.5 KB |
@@ -339,7 +339,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 296 | `app/scripts/ui/first-run-hints.js` | 2.0 KB |
 | 297 | `app/scripts/prosthesis/prosthesis-file-tab.js` | 13.4 KB |
 | 298 | `app/scripts/finance/card-reader-selection.js` | 4.3 KB |
-| 299 | `app/scripts/finance/registered-payments-deduction.js` | 7.8 KB |
+| 299 | `app/scripts/finance/registered-payments-deduction.js` | 8.8 KB |
 | 300 | `app/scripts/surgery/surgery-finished-sheet.js` | 4.8 KB |
 | 301 | `app/scripts/manager/manager-password-change.js` | 0.7 KB |
 | 302 | `app/scripts/core/patient-history-tab.js` | 4.4 KB |
@@ -581,7 +581,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 538 | `app/scripts/manager/implant-usage-report.js` | 2.0 KB |
 | 539 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 540 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.5 KB |
-| 541 | `app/scripts/finance/payment-mode-change.js` | 7.2 KB |
+| 541 | `app/scripts/finance/payment-mode-change.js` | 7.3 KB |
 | 542 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 543 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.1 KB |
 | 544 | `app/scripts/core/patient-file-close.js` | 2.7 KB |
