@@ -1,18 +1,19 @@
 /* ---------- payment corrections (owner, 2026-12-20), patient file «پرداخت‌ها»
    1 «اصلاح» beside every payment (reception, accountant, manager): amount, day, cash / card reader / card-to-card / cheque, part, note + a reason (payEdit);
+     a share of a joint payment opens the whole payment of both files (finance/joint-payment-correction.js);
      «باطل» asks its reason; the history of every correction and void is listed under the payments; voided payments stay visible
    2 «انتقال بستانکاری» (creditMove): part of this file's credit to another file (two linked rows, not new money), listed with «برگرداندن»
    3 joint payments of this file (rcmJoint): the share of each file and the re-split question when the first file's surgery cost changed ---------- */
 const PCX_ROLES = ['staff', 'accountant', 'manager'];
 const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
-const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
+const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |در وجه )/.test(x) && !Object.values(CHEQUE_TYPE_LABELS).some(l => x === 'چک ' + l)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
 /* a transfer that is a part of a cheque has the state of that cheque */
 const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
 const formatUnsignedAmount = v => formatNumber(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
-function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';
+function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind)) return '';
   return `<button class="btn sm ghost" type="button" data-pcxed="${esc(p.id)}">اصلاح</button>` }
 function buildCorrectedMarkHtml(p) { return Number(p.ed) > 0 ? ' · <span class="pcxmk">اصلاح‌شده</span>' : '' }
 /* the section under the payments: joint payments, credit transfer, corrections history, voided payments */
@@ -24,12 +25,13 @@ function buildPaymentCorrectionsHtml(j, r) { let h = '';
   const cw = (j.bal && Number(j.bal.creditW)) || 0;
   if (canCorrectPayments() && (cr || cw || T.length)) h += `<div class="pcxbox"><b>انتقال بستانکاری</b>${cr ? `<p class="note">این پرونده ${formatToman(cr)} بستانکار است؛ می‌شود آن را از پرونده‌ی دیگری (مثلاً برادر بیمار) کم کرد.</p><div class="btns"><button class="btn sm" type="button" data-pcxmv="${esc(j.id)}">انتقال بستانکاری به پرونده‌ی دیگر…</button></div>` : ''}${cw ? `<p class="note">${formatToman(cw)}${cr ? ' دیگر' : ''} از بستانکاری این پرونده بعد از وصول چک‌ها قابل استرداد یا انتقال است.</p>` : ''}
     ${T.map(p => `<div class="prow"><div><span class="amt">${formatUnsignedAmount(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}</span><div class="meta">${esc(formatJalaliDate(p.at))} · ${esc(p.note || '')}</div></div><div class="acts"><button class="btn sm ghost" type="button" data-pcxundo="${esc(p.grp)}">برگرداندن انتقال</button></div></div>`).join('')}</div>`;
-  const H = j.payHist || [], V = (j.pays || []).filter(p => p.st === 'del');
+  /* a correction that took the money out of the surgery part, or into it, is also of the surgery */ const closed = isProsthesisMoneyHidden(j), ofPros = x => (x || {}).part === 'p', H = (j.payHist || []).filter(x => !closed || !ofPros(x.old) || (x.nw && !ofPros(x.nw))), V = (j.pays || []).filter(p => p.st === 'del' && !(closed && isProsthesisPay(p)));
   if (H.length) h += `<details class="pcxh"><summary>سابقه‌ی اصلاح و باطل کردن پرداخت‌ها (${formatNumber(H.length)})</summary><div class="tblw"><table class="pcxt"><thead><tr><th>زمان</th><th>چه کسی</th><th>کار</th><th>قبل</th><th>بعد</th><th>دلیل</th></tr></thead><tbody>${H.slice().reverse().map(x => `<tr><td data-l="زمان">${esc(formatJalaliDateTime(x.at))}</td><td data-l="چه کسی">${esc(x.by || ROLE_LBL[x.role] || '')}</td><td data-l="کار">${esc(PCX_ACT[x.act] || x.act)}</td><td data-l="قبل">${buildPaymentSnapshotText(x.old)}</td><td data-l="بعد">${x.act === 'edit' ? buildPaymentSnapshotText(x.nw) : '—'}</td><td data-l="دلیل">${esc(x.reason || '')}</td></tr>`).join('')}</tbody></table></div></details>`;
-  if (V.length) h += `<details class="pcxh"><summary>پرداخت‌های باطل‌شده (${formatNumber(V.length)})</summary>${V.map(p => `<div class="prow void"><div><span class="amt">${formatNumber(p.amount)}</span> <span class="note">${esc(getPaymentKindLabel(p))}</span><div class="meta">${esc(formatJalaliDate(p.at))}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="acts"><span class="pill">باطل‌شده</span></div></div>`).join('')}</details>`;
+  if (V.length) h += `<details class="pcxh"><summary>پرداخت‌های باطل‌شده (${formatNumber(V.length)})</summary>${V.map(p => `<div class="prow void"><div><span class="amt">${formatNumber(p.amount)}</span> <span class="note">${esc([getPaymentKindLabel(p), p.kind === 'tr' ? '' : paymentPartLabel(p.part)].filter(Boolean).join(' · '))}</span><div class="meta">${esc(formatJalaliDate(p.at))}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="acts"><span class="pill">باطل‌شده</span></div></div>`).join('')}</details>`;
   return h }
+const paymentPartLabel = part => part === 's' ? 'پارت جراحی' : part === 'p' ? 'پارت پروتز' : '';
 const PCX_ACT = { edit: 'اصلاح', del: 'باطل', ok: 'وصول', bounce: 'برگشت', wait: 'در انتظار' };
-function buildPaymentSnapshotText(s) { if (!s) return '—'; return esc([formatNumber(s.amount || 0), CORRECTION_KIND_LABELS[s.kind] || s.kind, s.day ? formatJalaliDay(s.day) : '', s.kind === 'chq' && s.due ? 'سررسید ' + formatJalaliDay(s.due) : '', s.kind === 'chq' && s.no ? 'ش ' + toPersianDigits(String(s.no)) : '', extractTypedPaymentNote(s.note)].filter(Boolean).join(' · ')) }
+function buildPaymentSnapshotText(s) { if (!s) return '—'; return esc([formatNumber(s.amount || 0), CORRECTION_KIND_LABELS[s.kind] || s.kind, paymentPartLabel(s.part), s.day ? formatJalaliDay(s.day) : '', s.kind === 'chq' && s.due ? 'سررسید ' + formatJalaliDay(s.due) : '', s.kind === 'chq' && s.no ? 'ش ' + toPersianDigits(String(s.no)) : '', extractTypedPaymentNote(s.note)].filter(Boolean).join(' · ')) }
 /* one joint payment with its shares and the re-split question */
 function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first ? x.bn : x.an, of = first ? x.bf : x.af;
   let h = `<div class="pcxj"><p>با <b>${esc(other || '')}</b>${of ? ' (پرونده ' + esc(toPersianDigits(of)) + ')' : ''} — ${esc(formatJalaliDateTime(x.at))}: کل ${formatToman(x.total)} · سهم پرونده‌ی اول (${esc(x.an)}) ${formatToman(x.sa)} · سهم پرونده‌ی دوم (${esc(x.bn)}) ${formatToman(x.sb)}</p>`;
@@ -45,29 +47,31 @@ function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } cat
 let paymentCorrection = null;
 /* the file whose payments are on the page: the receipts of the surgery (discharge list) when that sheet is open, else the patient file */
 const getPaymentsFile = () => getOpenSurgeryReceipts() || currentPatientFile;
-function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file && file.j && file.j.pays) || []).find(x => x.id === pid); if (!p) return;
-  paymentCorrection = { pid, plan: file.id, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p };
+function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file && file.j && file.j.pays) || []).find(x => x.id === pid); if (!p) return; if (isJointShare(p)) return openJointPaymentCorrection(p, file.id);
+  paymentCorrection = buildPaymentCorrection(p, file.id);
   ensurePos().then(() => renderPaymentCorrectionSheet()).catch(() => renderPaymentCorrectionSheet()) }
+function buildPaymentCorrection(p, plan) { return { pid: p.id, plan, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p } }
 function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = e.value }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
-function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was;
-  const s = createSheet('pcxSheet', `<h3>اصلاح پرداخت</h3><p class="note">پرداخت فعلی: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
+function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was, file = getPaymentsFile(), noPros = !!file && X.part !== 'p' && w.part !== 'p' && isProsthesisMoneyHidden(file.j);
+  const s = createSheet('pcxSheet', `<h3>${X.joint ? 'اصلاح پرداخت مشترک دو پرونده' : 'اصلاح پرداخت'}</h3><p class="note">پرداخت فعلی${X.joint ? ' (کل)' : ''}: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
     <div class="seg" role="group" aria-label="نوع پرداخت">${Object.keys(CORRECTION_KIND_LABELS).map(k => `<button type="button" data-pcxk="${k}" aria-pressed="${X.kind === k}">${CORRECTION_KIND_LABELS[k]}</button>`).join('')}</div>
     ${X.kind === 'card' ? `<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('pcxpos', X.via, {})}</div>` + buildTransferAccountHtml('pcxacct', X.via === 'xfer', X.acct) : ''}
-    <div class="seg" role="group" aria-label="بابت">${[['s', 'پارت جراحی'], ['p', 'پارت پروتز'], ['', 'سایر']].map(([v, l]) => `<button type="button" data-pcxp="${v}" aria-pressed="${X.part === v}">${l}</button>`).join('')}</div>
-    <div class="fields"><label class="f">مبلغ (تومان)<input id="pcx_amount" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>
-    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک<select id="pcx_bank">${(BANK_NAMES.includes(X.bank) || !X.bank ? BANK_NAMES : [X.bank].concat(BANK_NAMES)).map(b => `<option${b === X.bank ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
+    ${X.joint ? '' : `<div class="seg" role="group" aria-label="بابت">${[['s', 'پارت جراحی'], ['p', 'پارت پروتز'], ['', 'سایر']].filter(x => !noPros || x[0] !== 'p').map(([v, l]) => `<button type="button" data-pcxp="${v}" aria-pressed="${X.part === v}">${l}</button>`).join('')}</div>`}
+    <div class="fields"><label class="f">${X.joint ? 'کل مبلغ (تومان)' : 'مبلغ (تومان)'}<input id="pcx_amount" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>${X.joint ? buildJointSharesHtml(X) : ''}
+    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک${buildBankSelectHtml('id="pcx_bank"', X.bank)}</label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
     <div class="fields"><label class="f full">توضیح<input id="pcx_note" value="${esc(X.note)}"></label><label class="f full">دلیل اصلاح *<input id="pcx_reason" value="${esc(X.reason)}" placeholder="مثلاً مبلغ اشتباه تایپ شده بود"></label></div>
     <div class="msg" id="pcxMsg"></div><div class="btns"><button class="btn" type="button" id="pcxSave">ثبت اصلاح</button><button class="btn ghost" type="button" id="pcxClose">بستن</button></div>`);
-  s.hidden = false }
+  s.hidden = false; if (X.joint) updateJointSharesSum() }
 async function savePaymentCorrection(btn) { readPaymentCorrectionForm(); const X = paymentCorrection, m = $('pcxMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
   if (String(X.reason || '').trim().length < 3) return bad('دلیل اصلاح را بنویسید.');
   const day = parseJalaliDate(X.day || ''); if (!day) return bad('تاریخ پرداخت را درست بنویسید (مثلاً ' + formatJalaliDay(getTehranDayIso()) + ').');
   const pay = { kind: X.kind, part: X.part, amount: parseAmountText(X.amount), note: String(X.note || '').trim() };
   if (!pay.amount) return bad('مبلغ را بنویسید.');
+  if (X.joint) { const e = getJointSharesError(X); if (e) return bad(e) }
   if (X.kind === 'card') { if (!X.via || X.via === 'cash') return bad('کارتخوان یا کارت‌به‌کارت را انتخاب کنید.'); if (X.via === 'xfer') { if (!X.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.'); pay.acct = X.acct; pay.pos = '' } else pay.pos = X.via }
-  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return bad('سررسید چک را درست بنویسید.'); pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
+  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return bad('سررسید چک را درست بنویسید.'); pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; if (!pay.bank && (X.was.kind !== 'chq' || X.was.bank)) return bad('بانک چک را انتخاب کنید یا نامش را بنویسید.'); pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
   btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-  try { const r = await api('payEdit', { pid: X.pid, day, pay, reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; paymentCorrection = null; refreshAfterPaymentChange(id) }
+  try { const r = await api('payEdit', { pid: X.pid, day, pay, ...(X.joint ? { joint: { v: X.joint.v, shares: X.joint.shares.map(x => ({ plan: x.plan, amount: x.to })) } } : {}), reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; if (X.joint) X.joint.shares.forEach(x => { try { delete fetchedPlansById[x.plan] } catch (e) { } }); paymentCorrection = null; refreshAfterPaymentChange(id) }
   catch (err) { bad(err.message); btn.disabled = false } }
 __onReady(() => {
   document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -75,7 +79,7 @@ __onReady(() => {
     if (paymentCorrection && t.closest('#pcxSheet')) {
       if (t.id === 'pcxClose') { $('pcxSheet').hidden = true; paymentCorrection = null; return }
       if (t.id === 'pcxSave') { await savePaymentCorrection(t); return }
-      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; renderPaymentCorrectionSheet(); return }
+      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; if (d.pcxk === 'chq' && paymentCorrection.was.kind !== 'chq' && !paymentCorrection.ctype) paymentCorrection.ctype = DEFAULT_CHEQUE_TYPE; renderPaymentCorrectionSheet(); return }
       if (d.pcxp !== undefined) { readPaymentCorrectionForm(); paymentCorrection.part = d.pcxp; t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); return }
       if (d.pcxpos !== undefined) { paymentCorrection.via = pickCardReader(t, 'pcxpos'); const w = document.querySelector('[data-fin1w="pcxacct"]'); if (w) w.hidden = paymentCorrection.via !== 'xfer'; return }
       if (d.pcxacct !== undefined) { paymentCorrection.acct = pickChoiceChip(t, 'pcxacct'); return }

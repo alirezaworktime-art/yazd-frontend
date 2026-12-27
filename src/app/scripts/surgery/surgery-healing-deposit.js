@@ -11,7 +11,7 @@ function healingDepositBases() { if (!surgeryDay) return []; const io = isImplan
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a paper file of a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
-/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (on from the start), «هزینه» or «امانی», and the number —
+/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (off from the start: owner, 2026-12-27, isHealingOnToday), «هزینه» or «امانی», and the number —
    the session's implant units, cover or healing alike (ses.hlr 1, ses.hl; 0 = the tick is off; ses.hlm 'c' / 'd'). The assistant may type another number. What the
    assistant chose: surgeryDay.hlOn, hlM, hlT (healing) and ucT (uncovery); null = automatic. The uncovery number (ses.ucn: the bases with a cover) changes the
    patient's cost only: the visits and the doctor's share follow the bases really uncovered. */
@@ -20,7 +20,10 @@ const isHealingByBase = () => { const o = (getCorrectedSession() || {}).old; ret
 const isHealingCountedToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && !isHealingByBase());
 /* a session recorded without healing is not charged by its correction, until the tick is put on by hand */
 function wasRecordedWithoutHealing() { const o = (getCorrectedSession() || {}).old; return !!o && !(Number(o.hlr) && parseNumber(o.hl) > 0) && planImplantCount(restorePlanSections(o.s || {})) > 0 }
-const isHealingOnToday = () => surgeryDay.hlOn == null ? !wasRecordedWithoutHealing() : surgeryDay.hlOn;
+/* owner, 2026-12-27: the tick starts off and the staff put it on when healing is charged. A corrected session opens as it was recorded. A plan agreed with healing in
+   its total starts on: the patient agreed to that amount, and only the difference to it is charged (planHealingInTotal), so it is neither lost nor taken twice. */
+function healingTickAtStart() { const o = (getCorrectedSession() || {}).old; return o && planImplantCount(restorePlanSections(o.s || {})) > 0 ? !wasRecordedWithoutHealing() : isPlanHealingCharged(surgeryDay.rec) }
+const isHealingOnToday = () => surgeryDay.hlOn == null ? healingTickAtStart() : surgeryDay.hlOn;
 /* the type: as chosen, else the corrected session's, the patient's last session's, else that of the plan or the kind of patient (defaultHealingMode) */
 function healingModeToday() { const o = (getCorrectedSession() || {}).old || {}, S = surgeryDay.rec.s, last = (surgeryDay.prev || []).filter(x => x && x.hlm && parseNumber(x.hl) > 0).pop(), own = Number(o.hlr) ? planHealingMode(S) || 'd' : '';
   return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
@@ -54,7 +57,7 @@ const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), 
 /* the head of the healing box: the tick, then cost or deposit */
 const buildHealingTickHtml = C => `<div class="sghlt"><label><input type="checkbox" data-sghl="on"${C.heal ? ' checked' : ''}> <b>هزینه هیلینگ</b></label>${C.heal ? `<span class="sghlk" role="radiogroup" aria-label="نوع هیلینگ">${[['c', 'هزینه'], ['d', 'امانی']].map(([v, l]) => `<label><input type="radio" name="sgHlKind" data-sghl="${v}"${healingModeToday() === v ? ' checked' : ''}> ${l}</label>`).join('')}</span>` : ''}</div>`
   + (C.heal ? (healingModeToday() === 'd' ? '<p class="note">امانی: با برگرداندن هیلینگ پس داده می‌شود.</p>' : '')
-    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود.'}</p>`);
+    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود؛ اگر لازم است تیک را بزنید.'}</p>`);
 function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), byBase = !!surgeryDay && !isHealingCountedToday() && healingDepositBases().length > 0; /* healing base by base: its line is #sgHlW (paintSurgeryHealingSummary) */
   const L = { uc: C.unc ? { row: ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] } : null, hl: C.box ? { head: buildHealingTickHtml(C), row: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null } : byBase ? {} : null };
   Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'), A = document.activeElement; box.hidden = r === null;
@@ -73,6 +76,8 @@ function surgeryCountsReviewHtml(ses) { const C = surgeryDayCounts(), p = getSur
 
 /* the patient file */
 /* the healings of the file on screen (hlReturn info) are kept with the file read (j.healings), so a file read again — a correction, a return, another device — asks again */
+/* where the rest of the money went (hlReturn: to) */
+const returnedHealingText = x => x ? (x.s > 0 ? ` · ${formatNumber(x.s)} تومان از بدهی پارت جراحی کم شد` : '') + (x.p > 0 ? ` · ${formatNumber(x.p)} تومان به حساب پارت پروتز رفت` : '') + (x.w > 0 ? ` · ${formatNumber(x.w)} تومان بستانکاری است و بعد از وصول چک‌ها پس داده می‌شود` : '') : '';
 const canReturnHealing = () => ['staff', 'consultant', 'accountant', 'manager'].includes(currentRole);
 async function renderHealingDepositCard() { const B = $('pfBody'); if (!B || !currentPatientFile || !currentPatientFile.j || currentPatientFile.sess) return; const id = currentPatientFile.id, j = currentPatientFile.j, io = !!(((j.data || {}).h || {}).iOnly);
   let sg = j.surg; if (typeof sg === 'string') try { sg = JSON.parse(sg) } catch (e) { sg = null }
@@ -83,8 +88,8 @@ async function renderHealingDepositCard() { const B = $('pfBody'); if (!B || !cu
     ${I.out && canReturnHealing() ? `<div class="btns"><label class="f">تعداد برگشتی<input id="td1HlN" inputmode="numeric" maxlength="2" value="${formatNumber(I.out)}"></label><button type="button" class="btn sm" id="td1HlGo">ثبت عودت هیلینگ</button></div>` : ''}${I.rest ? `<br>همه‌ی هیلینگ‌ها برگشته‌اند؛ با اصلاح جلسه <b>${formatNumber(I.rest)}</b> تومان هنوز بابت هیلینگ حساب است.${canReturnHealing() ? '<div class="btns"><button type="button" class="btn sm" id="td1HlGo">ثبت عودت باقی‌مانده</button></div>' : ''}` : ''}${I.fg && I.out ? `<br><span class="note">${formatNumber(I.fg)} تومان از هزینه‌ی این هیلینگ‌ها بخشیده شده است و با عودت پس داده نمی‌شود.</span>` : ''}</div>`) }
 __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#td1HlGo'); if (!t || !currentPatientFile) return; e.preventDefault();
   const id = currentPatientFile.id, I = currentPatientFile.j.healings || {}, rest = I.rest || 0, n = rest ? 0 : parseNumber(($('td1HlN') || {}).value); if (!rest && (!n || n > (I.out || 0))) { toast('تعداد برگشتی باید بین ۱ و ' + formatNumber(I.out || 0) + ' باشد.'); return }
-  const back = rest || (I.amts || [])[n - 1] || 0, ok = await askDialog({ title: 'عودت هیلینگ', msg: !back && I.fg ? `${formatNumber(n)} هیلینگ برگشت داده شد. هزینه‌ی آن بخشیده شده بود؛ پولی برنمی‌گردد و حساب پرونده عوض نمی‌شود. ثبت شود؟` : `${rest ? 'باقی‌مانده‌ی مبلغ هیلینگ‌های برگشته' : formatNumber(n) + ' هیلینگ برگشت داده شد'}؛ ${formatNumber(back)} تومان${I.fg ? ' (بدون بخش بخشیده‌شده)' : ''} از هزینه‌ی پرونده کم می‌شود و اگر بیمار پرداخت کرده، همان مبلغ به‌عنوان استرداد ثبت می‌شود (حسابدار پرداخت می‌کند). ثبت شود؟`, ok: 'ثبت' });
+  const back = rest || (I.amts || [])[n - 1] || 0, ok = await askDialog({ title: 'عودت هیلینگ', msg: !back && I.fg ? `${formatNumber(n)} هیلینگ برگشت داده شد. هزینه‌ی آن بخشیده شده بود؛ پولی برنمی‌گردد و حساب پرونده عوض نمی‌شود. ثبت شود؟` : `${rest ? 'باقی‌مانده‌ی مبلغ هیلینگ‌های برگشته' : formatNumber(n) + ' هیلینگ برگشت داده شد'}؛ ${formatNumber(back)} تومان${I.fg ? ' (بدون بخش بخشیده‌شده)' : ''} از هزینه‌ی پرونده کم می‌شود و اول بدهی بیمار، بعد مانده‌ی پارت پروتز را کم می‌کند؛ اگر بدهی نداشته باشد، به‌عنوان استرداد ثبت می‌شود (حسابدار پرداخت می‌کند). ثبت شود؟`, ok: 'ثبت' });
   if (!ok) return; t.disabled = true;
   try { const by = (($('rc_asst') || {}).value || currentUserName || ROLE_LBL[currentRole] || ''); const r = await api('hlReturn', { id, n, by, sendId: uuid() });
-    toast((rest ? 'عودت باقی‌مانده ثبت شد' : `عودت ${formatNumber(r.n)} هیلینگ ثبت شد`) + (r.refund ? ` · استرداد ${formatNumber(r.refund)} تومان ثبت شد` : '') + '.'); try { openFile(id) } catch (x) { } }
+    toast((rest ? 'عودت باقی‌مانده ثبت شد' : `عودت ${formatNumber(r.n)} هیلینگ ثبت شد`) + (r.refund ? ` · استرداد ${formatNumber(r.refund)} تومان ثبت شد` : '') + returnedHealingText(r.to) + '.'); try { openFile(id) } catch (x) { } }
   catch (err) { toast(err.message) } finally { t.disabled = false } });});

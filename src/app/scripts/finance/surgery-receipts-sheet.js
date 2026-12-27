@@ -21,10 +21,11 @@ function drawSurgeryReceipts(inner) { const old = $('srcSheet'), at = old && old
   s.dataset.asks = '1' /* Escape and a click outside press «بستن» */; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'srcT');
   s.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true }); s.firstElementChild.scrollTop = at; if (hadFocus) try { $('srcClose').focus({ preventScroll: true }) } catch (e) { } }
 const buildAmountLineHtml = (label, amount, cls = '') => `<div class="srcl${cls ? ' ' + cls : ''}"><span>${label}</span><b>${amount < 0 ? '−' : ''}${formatNumber(Math.abs(amount))} <small>تومان</small></b></div>`;
-function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), P = (j.pays || []).filter(p => p.st !== 'del'), td = getTehranDayIso();
-  return `<div class="kv srcowe">${patientBalanceSummaryHtml(j)}</div>${buildSurgeryPartAccountHtml(j, r)}
-    <h4 class="srch">دریافتی‌ها (${formatNumber(P.length)})</h4>${P.length ? P.map(p => buildReceiptRowHtml(p, td)).join('') : '<div class="empty">هنوز پرداختی ثبت نشده.</div>'}
-    ${buildReceiptTotalsHtml(j, P)}${buildPaymentCorrectionsHtml(j, r)}` }
+/* two accounts, each with its receipts and its sum; for reception the prosthesis one is behind «علی‌الحساب پارت پروتز» until the impression, for the other roles it is always there */
+function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), all = (j.pays || []).filter(p => p.st !== 'del'), td = getTehranDayIso(), closed = isProsthesisMoneyHidden(j), apart = !closed && !!getProsthesisMoneyState(j), P = closed || apart ? all.filter(p => !isProsthesisPay(p)) : all, Q = apart ? all.filter(isProsthesisPay) : [], x = (j.bal || {}).split;
+  return `<div class="kv srcowe">${patientBalanceSummaryHtml(j, true)}</div>${buildSurgeryPartAccountHtml(j, r)}
+    <h4 class="srch">دریافتی‌ها${closed || apart ? 'ی پارت جراحی' : ''} (${formatNumber(P.length)})</h4>${P.length ? P.map(p => buildReceiptRowHtml(p, td)).join('') : '<div class="empty">هنوز پرداختی ثبت نشده.</div>'}
+    ${buildReceiptTotalsHtml(j, P, closed || apart)}${buildProsthesisMoneyOptionHtml(j)}${apart ? `<section class="prosbox" id="srcPros" aria-label="پارت پروتز"><div class="srcbox">${buildAmountLineHtml('هزینه‌ی پارت پروتز', x.P)}${buildAmountLineHtml('دریافتی پارت پروتز', x.pGot)}${buildAmountLineHtml('مانده‌ی پارت پروتز', Math.max(0, x.pRest), 'sum')}</div><h4 class="srch">دریافتی‌های پارت پروتز (${formatNumber(Q.length)})</h4>${Q.map(p => buildReceiptRowHtml(p, td)).join('')}</section>` : ''}${buildPaymentCorrectionsHtml(j, r)}` }
 /* the cost of the surgery part: before the cash discount, the discount, what is forgiven of this part or given back, what is left to pay */
 function buildSurgeryPartAccountHtml(j, r) { const b = j.bal || {}, sg = j.surg || {}, A = (b.part || {}).acc; if (!A) return '';
   const D = fileCashDiscountParts(j, r), free = Number(A.free) || 0, back = Number(b.hlBack) || 0, other = D ? A.cost - (D.net - free - back) : 0, why = String(sg.waiveNote || '').trim();
@@ -46,11 +47,12 @@ function buildReceiptRowHtml(p, td) { const chq = p.kind === 'chq', tr = p.kind 
 const RECEIPT_KIND_TOTALS = [['cash', 'نقد'], ['card', 'کارت / واریز'], ['chq', 'چک وصول‌شده'], ['tr', 'انتقال بین دو پرونده'], ['arc', PAYMENT_KIND_NAMES.arc]];
 function sumReceiptsByKind(j, P) { const sum = f => P.filter(f).reduce((s, p) => s + (Number(p.amount) || 0), 0), L = RECEIPT_KIND_TOTALS.map(([k, l]) => [k, l, sum(p => p.kind === k && p.st === 'ok')]).filter(x => x[2]);
   const back = (j.refunds || []).filter(x => x.st === 'paid').reduce((s, x) => s + (Number(x.amount) || 0), 0); if (back) L.push(['refund', 'پس داده‌شده به بیمار', -back]); return L }
-function buildReceiptTotalsHtml(j, P) { const b = j.bal || {}, L = sumReceiptsByKind(j, P), wait = Number(b.wait) || 0, bounce = Number(b.bounce) || 0; if (!L.length && !wait && !bounce) return '';
-  return `<h4 class="srch">جمع دریافتی‌ها (همه‌ی پارت‌ها)</h4><div class="srcbox" id="srcTotals">${L.map(x => buildAmountLineHtml(x[1], x[2])).join('')}${buildAmountLineHtml('جمع دریافت‌شده', L.reduce((s, x) => s + x[2], 0), 'sum')}${wait ? buildAmountLineHtml('چک در جریان (هنوز وصول نشده)', wait) : ''}${bounce ? buildAmountLineHtml('چک برگشتی', bounce, 'warn') : ''}</div>` }
+/* surgery: P holds the receipts of the surgery part only; a bounced cheque of the prosthesis part is named all the same */
+function buildReceiptTotalsHtml(j, P, surgery) { const b = j.bal || {}, L = sumReceiptsByKind(j, P), bP = countProsthesisCheques(j, 'bounce').a, wait = (Number(b.wait) || 0) - (surgery ? countProsthesisCheques(j, 'wait').a : 0), bounce = (Number(b.bounce) || 0) - bP; if (!L.length && !wait && !bounce && !bP) return '';
+  return `<h4 class="srch">جمع دریافتی‌ها${surgery ? 'ی پارت جراحی' : ' (همه‌ی پارت‌ها)'}</h4><div class="srcbox" id="srcTotals">${L.map(x => buildAmountLineHtml(x[1], x[2])).join('')}${buildAmountLineHtml('جمع دریافت‌شده', L.reduce((s, x) => s + x[2], 0), 'sum')}${wait ? buildAmountLineHtml('چک در جریان (هنوز وصول نشده)', wait) : ''}${surgery ? (b.split.over > 0 ? buildAmountLineHtml('از این مبلغ، به حساب پارت پروتز', b.split.over) : '') : b.split && b.split.pGot > 0 ? buildAmountLineHtml('بابت پارت جراحی', b.split.sGot) + buildAmountLineHtml('بابت پارت پروتز', b.split.pGot) : ''}${bounce ? buildAmountLineHtml('چک برگشتی' + (bP ? ' پارت جراحی' : ''), bounce, 'warn') : ''}${bP ? buildAmountLineHtml('چک برگشتی پارت پروتز', bP, 'warn') : ''}</div>` }
 __onReady(() => {
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t) return;
-    if (t.dataset.sdacc) { openSurgeryReceipts(t.dataset.sdacc, t.dataset.sdn); return }
+    if (t.dataset.sdacc) { openedProsthesisMoney.delete(t.dataset.sdacc); openSurgeryReceipts(t.dataset.sdacc, t.dataset.sdn); return }
     if (t.id === 'srcClose') { closeSurgeryReceipts(); return }
     if (t.dataset.srcagain) { loadSurgeryReceipts(); return }
     if (t.dataset.srcpay) { const id = t.dataset.srcpay; closeSurgeryReceipts(); reopenPaymentSheet(id) } });

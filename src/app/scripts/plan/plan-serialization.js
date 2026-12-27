@@ -28,6 +28,7 @@ function restorePlanSections(d){const S=storedSelections(d);
   keepOldTemporaryProsthesisPrice(S,d);
   restoreSpecialImplantTariffs(S,d);
   restoreGbrTotals(S,d);
+  keepExtImplantStartMark(S,d);
   return S}
 
 /* the plan as stored: price quote, the version (_v), the surgery difference (sgDiff) and the archived plans «طرح‌های دیگر» (alts) */

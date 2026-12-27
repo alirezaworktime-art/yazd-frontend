@@ -38,16 +38,31 @@ const hasClassicAox=S=>!!(S&&S.aox&&chipSel(S.aox)&&!S.aox.isel['t:long']);
 const sessionSecPrice=(P,ss,id)=>id==='aox'&&parseNumber(ss&&ss.axp)?parseNumber(ss.axp):P[id].price;
 function sessionAoxPrice(){const e=getCorrectedSession();if(e&&hasClassicAox(restorePlanSections(e.old.s||{})))return parseNumber(e.old.axp);/* a correction keeps the recorded price */
   const P=surgeryDay.rec.s;return hasClassicAox(surgeryDay.s)&&!chipSel(P.aox)&&!P.aox.isel['t:long']?calcAllOnXProsthesisPrice(P.crw.price):0}
+/* owner, 2026-12-27 («هر دندان ۲ میلیون»): an EXT IMPLANT tooth added on the surgery day to an agreed plan whose EXT IMPLANT price is blank is charged the starting price of
+   the settings (getExtImplantStartPrice). The session keeps the price and those teeth, ses.exa = { p, k }: a later change of the tariff does not move it. A tooth of the plan stays
+   inside the agreed amount; a session recorded without exa stays as it was, corrected too, but for a tooth the correction adds. The invoice reads the same record (server
+   surgery/ext-implant-added-on-surgery-day.js). A correction keeps the recorded price. */
+const addedExtImplantTeeth=ss=>{const a=ss&&ss.exa;return a&&Array.isArray(a.k)&&parseNumber(a.p)?a.k:[]};
+const extImplantToothPrice=(P,ss,k)=>parseNumber(addedExtImplantTeeth(ss).includes(k)?ss.exa.p:P.exi.price);
+/* one tooth, one row: such a tooth recorded again in a later session of the same day is one work (owner, 2026-12-26: «بیمار هم یک بار»). The patient pays it in the first of them, as the invoice of the
+   day bills it (server finance/one-line-per-tooth.js), also when that one was recorded without exa: it stays as it was and the later session adds nothing for the tooth; on another day it is counted. Worked out here each time, the sessions stay as recorded */
+function withoutRepeatedExtImplants(sessions){const had=new Set();return (sessions||[]).map(ss=>{const x=ss&&!ss.arc&&ss.at&&ss.s&&ss.s.exi;if(!x)return ss;
+  const day=tehranDay(ss.at),T=addedExtImplantTeeth(ss),again=T.filter(k=>had.has(day+k));toSelectionKeys(x.sel).forEach(k=>had.add(day+k));if(!again.length)return ss;
+  const left=L=>L.filter(k=>!again.includes(k));return {...ss,s:{...ss.s,exi:{...x,sel:left(toSelectionKeys(x.sel))}},exa:{...ss.exa,k:left(T)}}})}
+const addedExtImplantCost=(P,ss,S)=>onKeys(S.exi.sel).reduce((t,k)=>t+extImplantToothPrice(P,ss,k)-parseNumber(P.exi.price),0);
+function findAddedExtImplants(P,s,old){const had=addedExtImplantTeeth(old),was=old?onKeys(restorePlanSections(old.s||{}).exi.sel):[],k=onKeys(s.exi.sel).filter(t=>isTooth(t)&&(had.includes(t)||(!parseNumber(P.exi.price)&&!P.exi.sel[t]&&!was.includes(t))));
+  return k.length?{p:had.length?parseNumber(old.exa.p):parseNumber(getExtImplantStartPrice()),k}:null}
+function sessionAddedExtImplants(){const e=getCorrectedSession();return surgeryDay.arc?null:findAddedExtImplants(surgeryDay.rec.s,surgeryDay.s,e&&e.old)}
 /* All on X «لانگ»: its two prices (ip.lt, ip.lq) are typed for the whole treatment, so the first session that has it carries them and a later one (the
    other jaw) adds nothing. S: the session's sections priced from the plan; seen: an earlier session had it. Returns seen for the next session. */
 function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))return seen;if(seen)s.ip=Object.assign({},s.ip,{lt:'',lq:''});return true}
-function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
+function surgActual(rec,sessions){sessions=withoutRepeatedExtImplants(sessions);let t,pr=0,lg=false;guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* the fixture placed (surgery/surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=parseNumber(S.imp.jc[j])*parseNumber(P.imp.bp[b]));
-    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)-(uncoveryFreeBases(ss,S)+freeReimplantUncoveries(ss,S))*parseNumber((rec.pay||{}).unc)});
+    tot+=t-impRow+imp+calcKoreanAllOnXDifference(rec,S,im,b)+addedExtImplantCost(P,ss,S)-(uncoveryFreeBases(ss,S)+freeReimplantUncoveries(ss,S))*parseNumber((rec.pay||{}).unc)});
   t0=tot}finally{implantOnlyCalcActive = false}
   try { t = Math.max(0, t0 - calcReimplantReduction(rec, sessions)) } catch (e) { t = t0 }}finally{guideDiscountSwitch.off=false}
   try{const p=(rec&&rec.pay)||{};const sg=readSurgicalGuideCharge(p);t+=sg.amt;const T=calcPlanTotals(rec);/* the sessions carry the prosthesis part too, so its share of the discount comes off as in planTotal (no false difference); with less prosthesis than planned only that proportion of it, so the discount of crowns never charged stays out */if(T.gd){const P0=T.pros+T.gd.dP;t-=T.gd.dS+(pr>=P0?T.gd.dP:Math.round(T.gd.dP*pr/P0))}}catch(e){}t=Math.max(0,Math.round(t));

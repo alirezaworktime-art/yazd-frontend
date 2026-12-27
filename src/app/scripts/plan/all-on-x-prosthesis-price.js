@@ -15,7 +15,7 @@ function setAoxLong(S,long){const s=S.aox;if(long){if(!s.isel['t:long'])AOX_WAS_
   if(!surgeryDay&&s.isel['t:long']&&!AOX_WAS_CLASSIC.has(s))setAoxProsPrice(S);delete s.isel['t:long']}
 /* the tariff a new plan / the settings page shows: crown × 1.7; without a crown tariff the old All on X tariff */
 const getAllOnXProsthesisTariff=P=>calcAllOnXProsthesisPrice((P.crw||{}).price)||parseNumber((P.aox||{}).price)||parseNumber(PLAN_SECTION_BY_ID.aox.def);
-function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.pk||x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:buildBrandAmounts(k=>fmtInput(bp[k]||(x.id==='imp'&&k==='rt'?'21000000':''))),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   s.aox.price=fmtInput(getAllOnXProsthesisTariff(P));
