@@ -19,20 +19,28 @@ const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o
 function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
   return k==='p'?Math.min(rest-s,left(c.P-ahead,X.p)):s}
 async function loadRegisteredPaymentsIntoSheet(){
-  const id=paymentSheet&&paymentSheet.id;if(paymentSheet)paymentSheet._o={cash:paymentSheet.cash,cashS:paymentSheet.cashS,cashP:paymentSheet.cashP,chq:(paymentSheet.chq||[]).slice()};
-  if(paymentSheet){const q=k=>paymentSheet._o.chq.filter(c=>c.part===k).reduce((a,c)=>a+c.amount,0);paymentSheet._o.need={s:(paymentSheet.cashS||0)+q('s'),p:(paymentSheet.cashP||0)+q('p')}}
-  await deductRegisteredPayments();
-  await addPaymentPartButtons(id);
+  const q=paymentSheet,id=q&&q.id,open=()=>paymentSheet===q;if(!q)return;
+  showSheetReading('busy');
+  const read=await deductRegisteredPayments();if(!open())return;if(!read)return showSheetReading('failed');
+  await addPaymentPartButtons(id);if(!open())return;if(!q.part)return showSheetReading('failed');
   chooseUnpaidParts();
   try{syncCashDiscountButton()}catch(e){console.error('m50b',e)}
   try{await openSurgeryPartSettlementSheet()}catch(e){console.error('m52a',e)}
-  chooseBothPartsWhenSurgeryUnpaid()}
-/* cash and cheques already in the file are taken off what the sheet asks for */
-async function deductRegisteredPayments(){const id=paymentSheet&&paymentSheet.id;if(!id)return;try{const j=await api('get',{id});if(!paymentSheet||paymentSheet.id!==id)return;
+  if(!open())return;chooseBothPartsWhenSurgeryUnpaid();showSheetReading('')}
+/* reception: until the file has been read the sheet knows neither what was received before nor whether the prosthesis part is due: nothing is typed, printed or recorded from it (st: busy, failed, '' = read) */
+function showSheetReading(st){const box=$('pcRead');if(!box||currentRole==='consultant')return;const on=!!st;
+  ['pcSave','pcPrint','pc_cash'].forEach(k=>{const e=$(k);if(e)e.disabled=on});const l=$('pcList');if(l)l.inert=on;
+  box.hidden=!on;box.className=st==='failed'?'banner':'note';
+  box.innerHTML=st==='failed'?'پرونده‌ی بیمار خوانده نشد؛ تا خوانده نشود چیزی ثبت نمی‌شود. <button class="btn sm" type="button" id="pcReadAgain">تلاش دوباره</button>':on?'در حال خواندن پرونده‌ی بیمار…':''}
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcReadAgain');if(!t||!paymentSheet)return;loadRegisteredPaymentsIntoSheet();if(currentRole==='staff')loadPaymentSheetFile(paymentSheet.id)});});
+/* cash and cheques already in the file are taken off what the sheet asks for; false = the file could not be read */
+async function deductRegisteredPayments(){const q=paymentSheet,id=q&&q.id;if(!id)return false;let j;try{j=await api('get',{id})}catch(e){return false}if(!j||!j.data)return false;if(paymentSheet!==q)return true;try{
   /* any row of the file, a deleted or refunded one too, keeps its id: this sheet's payments and cheques are new ones */
   if((j.pays||[]).length)paymentSheet.again=1;paymentSheet.hasChq=(j.pays||[]).some(p=>p.kind==='chq');
   /* before the impression only the money of the surgery part is named and taken off (owner, 2026-12-27) */
-  const X=registeredByPart(j),two=!!(((j.bal||{}).split)||{}).due||!(paymentSheet._o.need.s>0),of=k=>X.s[k]+(two?X.p[k]:0),cash=of('paid'),cq=of('chq'),cn=of('n'),bn=of('bnc');if(!cash&&!cq)return;
+  const X=registeredByPart(j),two=!!(((j.bal||{}).split)||{}).due||!(paymentSheet._o.need.s>0),of=k=>X.s[k]+(two?X.p[k]:0),cash=of('paid'),cq=of('chq'),cn=of('n'),bn=of('bnc');
+  if(two||patientHasSurgery(id)){q.cash=q._o.cash;q.chq=q._o.chq.slice()} /* the plan's terms of both parts */
+  if(!cash&&!cq)return true;
   paymentSheet.rcash=Math.max(0,paymentSheet.cash-cash);const ci=$('pc_cash');if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰';if(cq){paymentSheet.chq=[];renderPaymentSheet()}else if(cash>paymentSheet.cash){let ex=cash-paymentSheet.cash;for(let i=paymentSheet.chq.length-1;i>=0&&ex>0;i--){const d=Math.min(ex,paymentSheet.chq[i].amount);paymentSheet.chq[i].amount-=d;ex-=d}paymentSheet.chq=paymentSheet.chq.filter(c=>c.amount>0);paymentSheet.exDep=cash-paymentSheet.cash;renderPaymentSheet()}
   let n=$('pcPrev');if(!n){n=document.createElement('div');n.id='pcPrev';$('pcList').before(n)}n.className='msg warn';
-  n.innerHTML=`برای ${two?'این بیمار':'پارت جراحی این بیمار'} قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(of('live'))} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){}}
+  n.innerHTML=`برای ${two?'این بیمار':'پارت جراحی این بیمار'} قبلاً ثبت شده: نقد/کارت <b>${formatNumber(cash)}</b> تومان${cn?` و ${formatNumber(cn)} چک (${formatNumber(of('live'))} تومان)`:''}. فقط مانده پیشنهاد شد${paymentSheet.exDep?`؛ ${formatNumber(paymentSheet.exDep)} تومانِ بیش از نقدِ طرح از مبلغ چک‌ها کم شد`:''}${cq?'؛ چک‌های ثبت‌شده دوباره پیشنهاد نمی‌شوند (اصلاح آن‌ها در «پرداخت‌ها»ی پرونده)':''}.${cq&&Number((j.bal||{}).rest)>0?' برای مانده، مبلغ نقد را بنویسید یا «افزودن چک» را بزنید.':''}${bn>0?` چک برگشتی (<b>${formatNumber(bn)}</b> تومان) دریافت‌شده حساب نشده؛ هرچه از آن جایگزین نشده در مانده‌ی نقد است (برای چک جایگزین: «افزودن چک»).`:''}`}catch(e){console.error('registered payments',e);return false}return true}
