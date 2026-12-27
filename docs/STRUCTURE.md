@@ -291,7 +291,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 248 | `app/scripts/surgery/post-op-prescriptions.js` | 8.2 KB |
 | 249 | `app/scripts/reception/win-back-list.js` | 5.9 KB |
 | 250 | `app/scripts/manager/staff-attendance.js` | 8.5 KB |
-| 251 | `app/scripts/finance/daily-cash-and-expenses.js` | 16.8 KB |
+| 251 | `app/scripts/finance/daily-cash-and-expenses.js` | 16.6 KB |
 | 252 | `app/scripts/core/xlsx-file-builder.js` | 6.5 KB |
 | 253 | `app/scripts/finance/finance-panel.js` | 3.3 KB |
 | 254 | `app/scripts/finance/report-table-export.js` | 8.4 KB |
@@ -339,7 +339,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 296 | `app/scripts/ui/first-run-hints.js` | 2.0 KB |
 | 297 | `app/scripts/prosthesis/prosthesis-file-tab.js` | 13.4 KB |
 | 298 | `app/scripts/finance/card-reader-selection.js` | 4.3 KB |
-| 299 | `app/scripts/finance/registered-payments-deduction.js` | 7.2 KB |
+| 299 | `app/scripts/finance/registered-payments-deduction.js` | 7.4 KB |
 | 300 | `app/scripts/surgery/surgery-finished-sheet.js` | 4.8 KB |
 | 301 | `app/scripts/manager/manager-password-change.js` | 0.7 KB |
 | 302 | `app/scripts/core/patient-history-tab.js` | 4.4 KB |
