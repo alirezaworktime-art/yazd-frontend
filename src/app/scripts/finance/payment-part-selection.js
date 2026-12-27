@@ -1,6 +1,6 @@
 /* «پارت جراحی / پارت پروتز / هر دو», and what each part has been paid */
 async function addPaymentPartButtons(id) { try { if (!paymentSheet || paymentSheet.id !== id) return;
-  let j = fetchedPlansById[id]; if (!j) { j = await api('get', { id }); if (!paymentSheet || paymentSheet.id !== id) return } paymentSheet._j = j; /* the owed-now answer caps the surgery part's cash */
+  let j = paymentSheet._j /* as just read */ || fetchedPlansById[id]; if (!j) { j = await api('get', { id }); if (!paymentSheet || paymentSheet.id !== id) return } paymentSheet._j = j; /* the owed-now answer caps the surgery part's cash */
   const X = paymentSheet.reg = registeredByPart(j); paymentSheet.paidS = X.s.paid; paymentSheet.paidP = X.p.paid; paymentSheet.cqParts = {}; ['s', 'p'].forEach(k => { if (X[k].chq) paymentSheet.cqParts[k] = 1 });
   const sh = $('pcSheet'); if (!sh || $('pl11Pt')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   h3.insertAdjacentHTML('afterend', '<div class="seg pl11pt" id="pl11Pt" role="group" aria-label="کدام پارت"><button type="button" data-pl11pt="s">پارت جراحی</button><button type="button" data-pl11pt="p">پارت پروتز</button><button type="button" data-pl11pt="b">هر دو</button></div><p class="note" id="pl11Note"></p>');
