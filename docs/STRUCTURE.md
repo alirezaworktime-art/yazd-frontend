@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (595 files, 3249.3 KB)
+## index.html ← `src/app/` (595 files, 3250.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 163.5 KB |
 | `app/scripts/core/` | 40 | 217.6 KB |
-| `app/scripts/finance/` | 67 | 514.6 KB |
+| `app/scripts/finance/` | 67 | 515.5 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -339,7 +339,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 296 | `app/scripts/ui/first-run-hints.js` | 2.0 KB |
 | 297 | `app/scripts/prosthesis/prosthesis-file-tab.js` | 13.4 KB |
 | 298 | `app/scripts/finance/card-reader-selection.js` | 4.3 KB |
-| 299 | `app/scripts/finance/registered-payments-deduction.js` | 8.7 KB |
+| 299 | `app/scripts/finance/registered-payments-deduction.js` | 9.5 KB |
 | 300 | `app/scripts/surgery/surgery-finished-sheet.js` | 6.0 KB |
 | 301 | `app/scripts/manager/manager-password-change.js` | 0.7 KB |
 | 302 | `app/scripts/core/patient-history-tab.js` | 4.9 KB |
@@ -483,7 +483,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 440 | `app/scripts/consultant/plan-payment-options.js` | 8.5 KB |
 | 441 | `app/scripts/finance/incomplete-payment-warning.js` | 4.6 KB |
 | 442 | `app/scripts/reception/treatment-scope-buttons.js` | 3.9 KB |
-| 443 | `app/scripts/finance/payment-part-selection.js` | 7.7 KB |
+| 443 | `app/scripts/finance/payment-part-selection.js` | 7.8 KB |
 | 444 | `app/scripts/reception/repeat-treatment-cycle.js` | 2.5 KB |
 | 445 | `app/scripts/surgery/referral-stop-questions.js` | 3.4 KB |
 | 446 | `app/scripts/archive/paper-file-guide-jaws.js` | 3.7 KB |
@@ -581,7 +581,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 538 | `app/scripts/manager/implant-usage-report.js` | 2.0 KB |
 | 539 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 540 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.5 KB |
-| 541 | `app/scripts/finance/payment-mode-change.js` | 7.7 KB |
+| 541 | `app/scripts/finance/payment-mode-change.js` | 7.8 KB |
 | 542 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 543 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.2 KB |
 | 544 | `app/scripts/core/patient-file-close.js` | 3.6 KB |
