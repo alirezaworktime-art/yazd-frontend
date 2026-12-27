@@ -2152,6 +2152,71 @@ body.m40plain #l5Nav,body.m40plain #l4Fab,body.m40plain #lbSeg,body.m40plain #m3
 .lb1fx-back{background:var(--bad-soft);border-inline-start:4px solid var(--bad)}
 .lb1fx-fwd{background:var(--warn-soft);border-inline-start:4px solid var(--warn)}
 #lb1Sh select:disabled{opacity:.6}
+/* the order page of the lab: work panel of a stage, path of the stages, buttons that change the path */
+.lsf{--lsf-red:#9b1f35;--lsf-ring:#2f6fc4;--lsf-peach:#fdeee2;--lsf-blue:#e6f0fb;display:grid;gap:12px;min-width:0;margin:4px 0 14px}
+:root[data-theme="dark"] .lsf{--lsf-red:#d2596d;--lsf-ring:#6ea4ea;--lsf-peach:#33251c;--lsf-blue:#17263a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lsf{--lsf-red:#d2596d;--lsf-ring:#6ea4ea;--lsf-peach:#33251c;--lsf-blue:#17263a}}
+.lsf-live{display:grid;gap:12px;min-width:0}
+.lsf-t{margin:0;font-size:1rem;text-align:center}
+.lsf-panel{background:var(--lsf-peach);border-radius:14px;padding:14px;display:grid;gap:12px;min-width:0}
+.lsf-row{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(170px,1.3fr) minmax(120px,.8fr) minmax(150px,1.3fr);gap:10px 12px;align-items:start}
+.lsf-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.95rem}
+.lsf-f>span:first-child{font-size:.78rem;color:var(--muted)}
+.lsf-f>b{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.lsf-stage>b{color:var(--lsf-red);font-size:1.05rem}
+.lsf-f input,.lsf-f select{width:100%;min-height:44px;background:var(--surface)}
+.lsf-sel{position:relative;display:block}
+.lsf-i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lsf-sel>.lsf-i{position:absolute;inset-inline-start:12px;top:13px;color:var(--muted);pointer-events:none;z-index:1}
+.lsf .lsf-sel select{padding-inline-start:38px}
+.lsf-tags{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.lsf-tag{display:inline-flex;align-items:center;gap:2px;background:var(--lsf-blue);color:var(--ink);border-radius:8px;padding-inline-start:9px;font-weight:700;font-size:.88rem;line-height:30px}
+.lsf-tag button{border:0;background:none;color:var(--muted);font:inherit;font-size:1.05rem;line-height:1;width:26px;height:30px;padding:0;cursor:pointer}
+.lsf-tag button:hover{color:var(--bad)}
+.lsf-plus{border:1px dashed var(--line2);background:none;color:var(--ink);border-radius:8px;width:32px;height:30px;font:inherit;font-weight:700;cursor:pointer;padding:0}
+.lsf-none{color:var(--muted);font-size:.84rem}
+.lsf-menu{position:absolute;z-index:5;top:calc(100% + 4px);inset-inline:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(10,18,24,.18)}
+.lsf-menu button{min-width:40px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.lsf-btns,.lsf-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lsf .lsf-b{border-color:transparent;color:#fff;gap:6px;white-space:nowrap}
+.lsf .lsf-b:hover:not(:disabled){filter:brightness(1.08)}
+.lsf .lsf-green,.lsf .lsf-green:hover{background:#1c7a43}
+.lsf .lsf-blue,.lsf .lsf-blue:hover{background:#2464b0}
+.lsf .lsf-dark,.lsf .lsf-dark:hover{background:#2b3440;border-color:#4b5866}
+.lsf .lsf-teal,.lsf .lsf-teal:hover{background:#0b7580}
+.lsf .lsf-red,.lsf .lsf-red:hover{background:#b93329}
+.lsf .lsf-pink,.lsf .lsf-pink:hover{background:#bf3a80}
+.lsf .lsf-pale,.lsf .lsf-pale:hover{background:#cfe2f8;color:#17406f}
+.lsf .lsf-line,.lsf .lsf-line:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}
+.lsf .lsf-b:disabled{opacity:.42}
+.lsf-hint{margin:0;text-align:center;font-size:.86rem;color:var(--ink)}
+.lsf-path{min-width:0}
+.lsf-part{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:.88rem;margin:0 2px 2px}
+.lsf-part span{color:var(--muted)}
+.lsf-steps{overflow-x:auto;overscroll-behavior-x:contain;padding:6px 2px 8px}
+.lsf-steps ol{display:flex;list-style:none;margin:0;padding:0;width:100%}
+.lsf-steps li{position:relative;flex:1 0 88px;min-width:0;max-width:170px;display:flex;justify-content:center}
+.lsf-steps li:first-child{margin-inline-start:auto}.lsf-steps li:last-child{margin-inline-end:auto}
+.lsf-steps li+li::before{content:"";position:absolute;top:23px;height:3px;width:100%;inset-inline-start:-50%;background:var(--line2)}
+.lsf-steps li.lsf-done+li.lsf-done::before,.lsf-steps li.lsf-done+li.lsf-cur::before{background:var(--lsf-red)}
+.lsf-s{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:4px 4px 6px;border:0;background:none;color:var(--muted);font:inherit;font-size:.82rem;line-height:1.45;text-align:center;border-radius:10px}
+button.lsf-s{cursor:pointer}
+.lsf-s i{box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.95rem;background:var(--surface);color:var(--muted);border:2px solid var(--line2)}
+.lsf-s span{overflow-wrap:anywhere}.lsf-s small{font-size:.72rem;color:var(--muted)}
+.lsf-cur .lsf-s i{border:3px solid var(--lsf-red);color:var(--lsf-red)}.lsf-cur .lsf-s span{color:var(--ink);font-weight:700}
+.lsf-done .lsf-s i{background:var(--lsf-red);border-color:var(--lsf-red);color:#fff}.lsf-done .lsf-s span{color:var(--lsf-red);font-weight:700}
+.lsf-par .lsf-s i{box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--lsf-ring)}
+.lsf-on .lsf-s{background:var(--lsf-peach)}
+.lsf-s:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lsf-pills{background:var(--lsf-blue);border-radius:14px;padding:10px;position:relative;margin-top:9px}
+.lsf-pills:not(.lsf-pills2)::before{content:"";position:absolute;top:-11px;inset-inline:0;height:1px;background:var(--line)}
+.lsf-pills2{margin-top:0}.lsf-pills2:empty{display:none}
+.lsf .lsf-p{border-radius:999px;font-size:.86rem;padding:8px 16px}
+.lsf-more{border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
+.lsf-more>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:11px 0}
+.lsf-more[open]{padding-bottom:12px}
+@media (max-width:760px){.lsf-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lsf-emp,.lsf-teeth{grid-column:1/-1;order:1}.lsf-row:not(:has(.lsf-emp)) .lsf-day{grid-column:1/-1}}
+@media (max-width:560px){.lsf-panel{padding:12px 10px}.lsf-btns .lsf-b,.lsf-pills .lsf-b{flex:1 1 calc(50% - 8px);min-width:0;padding-inline:8px;white-space:normal;line-height:1.35}}
 /* ---------- m41 (2026-11-17): save / close buttons always within reach — a dock at the bottom of long pages, sticky button row in long windows ---------- */
 #m41Dock{position:fixed;inset-inline:0;bottom:0;z-index:8;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 #m41Dock[hidden]{display:none}
@@ -9946,22 +10011,22 @@ function askLabDialog(title,fields,okL){try{if(editedLabAccount&&Array.isArray(f
 async function openLabOrderSheet(lid){markLabOrderSeen(lid);labWorkflow.ord={id:lid};const s=createSheet('l2Sheet','<div id="l2In"><div class="empty">در حال بارگذاری…</div></div><div class="btns"><button class="btn ghost" type="button" id="l2Close">بستن</button></div>');s.classList.add('l2sheet');s.hidden=false;
   $('l2Close').onclick=()=>{s.hidden=true;labWorkflow.ord=null};await loadLabOrder(lid)}
 async function loadLabOrder(lid,quiet){try{const [j]=await Promise.all([api('labOrder',{lid}),loadLabDefinitions().catch(()=>null)]);if(!labWorkflow.ord||labWorkflow.ord.id!==lid)return;if(j.me)labWorkflow.me=j.me;j.id=lid;labWorkflow.ord=j;renderLabOrder()}catch(e){if(!quiet)$('l2In').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* the order sheet: the order itself, then its added parts (each with its own try/catch), then the notes, stage notes, referral, file boxes and bases / pontics below */
+/* the order sheet: the name, the stages (lab-stage-flow.js) with their closed table, the order itself, then its added parts (each with its own try/catch), then the notes, stage notes, referral, file boxes and bases / pontics below */
 function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=labWorkflow.me||{},lab=currentRole==='lab',steps=J.steps||[],rec=lab&&(me.recep||me.sup);
   const info=[['پزشک',d.doc||o.doc],['نوع کار',d.wt],['پروسه',d.procName],['طراح',d.designer&&d.designer.name],['جعبه',d.box&&toPersianDigits(d.box)],['تحویل',formatJalaliDay(o.due)],['ثبت',formatJalaliDate(o.created)],['رنگ',d.shade],['اولویت',d.prio==='urgent'?'فوری':'']].filter(r=>r[1]);
   const xo=Object.assign({},o,{steps});
-  let h=`<div class="row1"><h3 style="margin:0">${esc(o.name)} <span class="meta tnum">#${formatLabOrderNumber(o.no)}</span></h3>${o.st==='making'&&areAllLabStepsFinished(xo)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LAB_STATUS_CLASSES[o.st]||''}">${esc(LAB_STATUS_LABELS[o.st]||o.st)}</span>`}</div>
-    <div class="l2info">${info.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-    <div class="meta">دندان‌ها (FDI): <b class="tnum">${esc(formatFdiTeeth(d.teeth)||'—')}</b>${d.teeth&&d.teeth.length?' · '+esc(toothTxt(d.teeth)):''}</div>
-    <div class="labcard"><div class="spec">${buildLabOrderSpecsHtml(d)}</div></div>${d.note?`<div class="meta">${esc(d.note)}</div>`:''}${d.redoNote?`<div class="meta late">آخرین اصلاح: ${esc(d.redoNote)}</div>`:''}
-    <div class="acts" style="margin:8px 0">${lab&&LAB_ORDER_SEGMENT_FILTERS.new(xo)&&(rec||!!me.nw)?`<button class="btn sm main" type="button" data-l2start="${esc(o.id)}">${o.st==='redo'&&steps.length?'شروع اصلاح':'دریافت و شروع کار'}</button>`:''}${lab&&LAB_ORDER_SEGMENT_FILTERS.send(xo)&&rec?`<button class="btn sm main" type="button" data-l2send="${esc(o.id)}">ارسال به کلینیک</button>`:''}<button class="btn sm ghost" type="button" data-l2prt="${esc(o.id)}">چاپ برگه‌ی سفارش</button><button class="btn sm ghost" type="button" data-l2lbl="${esc(o.id)}">چاپ برچسب</button></div>`;
-  h+=`<h3 class="pf-h">مراحل ساخت</h3>`+(steps.length?`<div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&isLabStepAvailable(steps,s)&&o.st==='making',mine=lab&&isLabStepMine(s),f=findLabDepartment(s.dept).flags||{},late=o.st==='making'&&isLabStepLate(xo,s);const B=[];
+  const open=!!document.querySelector(`#l2In .lsf-more[open][data-lid="${CSS.escape(o.id)}"]`);let h=`<div class="row1"><h3 style="margin:0">${esc(o.name)} <span class="meta tnum">#${formatLabOrderNumber(o.no)}</span></h3>${o.st==='making'&&areAllLabStepsFinished(xo)?'<span class="pill done">آماده‌ی ارسال</span>':`<span class="pill ${LAB_STATUS_CLASSES[o.st]||''}">${esc(LAB_STATUS_LABELS[o.st]||o.st)}</span>`}</div>`;
+  h+=steps.length?`<section class="lsf"><div class="lsf-live">${buildLabStageFlowHtml(J)}</div><details class="lsf-more" data-lid="${esc(o.id)}"${open?' open':''}><summary>جدول مراحل: چه کسی، کی، یادداشت و وضعیت</summary><div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&isLabStepAvailable(steps,s)&&o.st==='making',mine=lab&&isLabStepMine(s),f=findLabDepartment(s.dept).flags||{},late=o.st==='making'&&isLabStepLate(xo,s);const B=[];
       if(mine&&av)B.push(`<button class="btn sm main" type="button" data-l2step="accept" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">${f.single?'پذیرش و تکمیل':'پذیرش'}</button>${f.single?'':`<button class="btn sm" type="button" data-l2step="quick" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">انجام شد</button>`}`);
       if(mine&&s.st==='acc'&&(s.acc_by===me.id||me.sup))B.push(`<button class="btn sm main" type="button" data-l2step="done" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">تکمیل</button>`);
       if(lab&&(mine||me.sup))B.push(`<button class="btn sm ghost" type="button" data-l2step="note" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">یادداشت</button>`);
       if(lab&&me.sup&&o.st==='making'){if(!isLabStepFinished(s))B.push(`<button class="btn sm ghost" type="button" data-l2step="assign" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">ارجاع</button>`,`<button class="btn sm ghost" type="button" data-l2step="skip" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">رد شدن</button>`);if(s.st!=='pend')B.push(`<button class="btn sm ghost danger" type="button" data-l2step="reopen" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">برگشت به این مرحله</button>`)}
-      return `<tr class="${av?'l2av':''}${late?' l2late':''}"><td class="tnum">${formatNumber(s.idx+1)}${s.grp?'<small> ∥</small>':''}</td><td><b>${esc(s.dname)}</b>${f.upload?' <small class="meta">(فایل)</small>':''}${s.note?`<div class="meta">${esc(s.note)}</div>`:''}</td><td><span class="pill ${LAB_STEP_STATUS_CLASSES[s.st]}">${av?'نوبت این مرحله':LAB_STEP_STATUS_LABELS[s.st]}</span>${late?' <b class="late">دیر</b>':''}</td>
-        <td class="meta">${esc(s.done_name||s.acc_name||'')}${s.asg_name?`<div>ارجاع: ${esc(s.asg_name)}</div>`:''}</td><td class="meta">${s.done_at?esc(formatJalaliDateTime(s.done_at)):s.acc_at?'از '+esc(formatJalaliDateTime(s.acc_at)):''}</td><td><div class="acts">${B.join('')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${lab?'هنوز کار شروع نشده؛ «دریافت و شروع کار» را بزنید تا مراحل از پروسه‌ی نوع کار ساخته شود.':'لابراتوار هنوز کار را شروع نکرده است.'}</div>`);
+      return `<tr class="${av?'l2av':''}${late?' l2late':''}"><td class="tnum">${formatNumber(listLabPartSteps(steps,s).indexOf(s)+1)}${steps.some(t=>t!==s&&(t.part||'')===(s.part||'')&&areLabStepsParallel(t,s))?'<small> ∥</small>':''}</td><td><b>${esc(s.dname)}</b>${f.upload?' <small class="meta">(فایل)</small>':''}${s.note?`<div class="meta">${esc(s.note)}</div>`:''}</td><td><span class="pill ${LAB_STEP_STATUS_CLASSES[s.st]}">${av?'نوبت این مرحله':LAB_STEP_STATUS_LABELS[s.st]}</span>${late?' <b class="late">دیر</b>':''}</td>
+        <td class="meta">${esc(s.done_name||s.acc_name||'')}${s.asg_name?`<div>ارجاع: ${esc(s.asg_name)}</div>`:''}</td><td class="meta">${s.done_at?esc(formatJalaliDateTime(s.done_at)):s.acc_at?'از '+esc(formatJalaliDateTime(s.acc_at)):''}</td><td><div class="acts">${B.join('')}</div></td></tr>`}).join('')}</tbody></table></div></details></section>`:`<div class="empty">${lab?'هنوز کار شروع نشده؛ «دریافت و شروع کار» را بزنید تا مراحل از پروسه‌ی نوع کار ساخته شود.':'لابراتوار هنوز کار را شروع نکرده است.'}</div>`;
+  h+=`<div class="l2info">${info.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="meta">دندان‌ها (FDI): <b class="tnum">${esc(formatFdiTeeth(d.teeth)||'—')}</b>${d.teeth&&d.teeth.length?' · '+esc(toothTxt(d.teeth)):''}</div>
+    <div class="labcard"><div class="spec">${buildLabOrderSpecsHtml(d)}</div></div>${d.note?`<div class="meta">${esc(d.note)}</div>`:''}${d.redoNote?`<div class="meta late">آخرین اصلاح: ${esc(d.redoNote)}</div>`:''}
+    <div class="acts l2acts" style="margin:8px 0">${lab&&LAB_ORDER_SEGMENT_FILTERS.new(xo)&&(rec||!!me.nw)?`<button class="btn sm main" type="button" data-l2start="${esc(o.id)}">${o.st==='redo'&&steps.length?'شروع اصلاح':'دریافت و شروع کار'}</button>`:''}${lab&&LAB_ORDER_SEGMENT_FILTERS.send(xo)&&rec?`<button class="btn sm main" type="button" data-l2send="${esc(o.id)}">ارسال به کلینیک</button>`:''}<button class="btn sm ghost" type="button" data-l2prt="${esc(o.id)}">چاپ برگه‌ی سفارش</button><button class="btn sm ghost" type="button" data-l2lbl="${esc(o.id)}">چاپ برچسب</button></div>`;
   const F=J.files||[],canUp=currentRole!=='manager'&&!['done','cancel'].includes(o.st);
   h+=`<h3 class="pf-h">فایل‌ها (اسکن، طرح، عکس)</h3>${F.length?`<div class="list">${F.map(f=>{const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||'',m3=/^(stl|ply)$/i.test(ext),img=/^(jpg|jpeg|png|webp)$/i.test(ext);
       return `<div class="item l2f"><div class="row1"><div><b dir="ltr">${esc(f.name)}</b><div class="meta">${esc(LAB_FILE_KIND_LABELS[f.kind]||'')} · ${formatFileSize(f.size)} · ${esc(f.by||'')} · ${esc(formatJalaliDateTime(f.at))}${f.done?'':' · <b class="late">ناقص</b>'}</div></div>
@@ -9969,7 +10034,7 @@ function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=
     ${canUp?`<div class="l2up"><select id="l2fk">${Object.entries(LAB_FILE_KIND_LABELS).map(([k,l])=>`<option value="${k}"${(lab?'design':'scan')===k?' selected':''}>${l}</option>`).join('')}</select><label class="btn sm">افزودن فایل<input type="file" id="l2file" multiple hidden accept=".webm,.ogg,.m4a,.mp3,.wav,.aac,.stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov,.html,.htm,.txt"></label><span class="meta" id="l2upM"></span></div>`:''}`;
   const R=J.rets||[];if(R.length)h+=`<h3 class="pf-h">برگشت‌ها و اصلاح‌ها</h3><ul class="llog">${R.map(r=>`<li><b>${esc(LAB_RETURN_KIND_LABELS[r.kind]||r.kind)}</b>${r.dname?' · مرحله‌ی '+esc(r.dname):''}${r.designer?' · طراح: '+esc(r.designer):''}${r.suser?' · کارمند مرحله: '+esc(r.suser):''}${r.reason?' — '+esc(r.reason):''}<small>${esc(formatJalaliDateTime(r.at))}${r.by?' · '+esc(r.by):''}</small></li>`).join('')}</ul>`;
   h+=`<h3 class="pf-h">پیام‌ها و سابقه</h3>${buildLabOrderLogHtml((o.log||[]).slice().reverse().slice(0,40).reverse())||'<div class="empty">—</div>'}`;
-  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>uploadLabOrderFiles(o.id,[...fi.files])
+  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>uploadLabOrderFiles(o.id,[...fi.files]);centerLabStagePath()
   /* stage and clinic above the info */
   try{const box=$('l2In'),o=labWorkflow.ord.order,d=o.data||{};const p=box&&box.querySelector('.l2info');
   if(p&&!box.querySelector('.l4st'))p.insertAdjacentHTML('beforebegin',`<div class="meta l4st">مرحله: <b>${esc(getLabStageLabel(getLabOrderStage(o)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div>`)}catch(e){}
@@ -9983,17 +10048,17 @@ function renderLabOrderBase(){const J=labWorkflow.ord,o=J.order,d=o.data||{},me=
   if((d.notes||[]).length)h+=`<div class="l6blk"><b>یادداشت‌ها</b><ul class="llog">${d.notes.slice().reverse().map(n=>`<li>${escapeTextOrEmpty(n.t)}<small>${escapeTextOrEmpty(formatJalaliDateTime(n.at))} · ${escapeTextOrEmpty(n.by)}</small></li>`).join('')}</ul></div>`;
   if(P.length)h+=`<div class="l6blk"><b>بخش‌های سفارش</b><div class="l5tw"><table class="tbl l5t"><thead><tr><th>بخش</th><th>دندان</th><th>نوع کار</th><th>پروسه</th><th>مرحله‌ی فعلی</th><th></th></tr></thead><tbody>${P.map(p=>{const ss=steps.filter(s=>s.part===p.p),c=ss.find(s=>s.st==='acc')||ss.find(s=>s.st==='pend'&&isLabStepAvailable(steps,s));
       return `<tr><td><b>${escapeTextOrEmpty(p.label)}</b></td><td>${buildToothCrossHtml(p.teeth)}</td><td>${escapeTextOrEmpty(p.wt)}</td><td>${escapeTextOrEmpty(p.procName||'')}</td><td>${c?escapeTextOrEmpty(c.dname)+' <span class="meta">('+escapeTextOrEmpty(LAB_STEP_STATUS_LABELS[c.st])+')</span>':(ss.length&&ss.every(isLabStepFinished)?'<span class="pill done">تمام</span>':'—')}</td><td>${lab&&o.st==='making'?`<button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${escapeTextOrEmpty(o.id)}" data-part="${escapeTextOrEmpty(p.p)}">تغییر پروسه از این مرحله</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
-  else if(lab&&o.st==='making'&&steps.length&&(me=>me.sup||me.recep)(labWorkflow.me||{}))h+=`<div class="acts"><button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${escapeTextOrEmpty(o.id)}">تغییر پروسه از این مرحله</button>${sup?`<button type="button" class="btn sm ghost" data-l6a="finish" data-lid="${escapeTextOrEmpty(o.id)}">تکمیل همه مراحل</button>`:''}<button type="button" class="btn sm ghost" data-l6a="test" data-lid="${escapeTextOrEmpty(o.id)}">موارد کنترل مشتری (تست)</button><button type="button" class="btn sm ghost" data-l6a="note" data-lid="${escapeTextOrEmpty(o.id)}">یادداشت</button></div>`;
-  if(h){const hd=[...box.querySelectorAll('h3.pf-h')].find(x=>x.textContent==='مراحل ساخت');if(hd)hd.insertAdjacentHTML('beforebegin',`<div class="l6det">${h}</div>`);else box.insertAdjacentHTML('beforeend',`<div class="l6det">${h}</div>`)}}}catch(e){}
+  else if(lab&&o.st==='making'&&steps.length&&(me=>me.sup||me.recep)(labWorkflow.me||{}))h+=`<div class="acts"><button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${escapeTextOrEmpty(o.id)}">تغییر پروسه از این مرحله</button><button type="button" class="btn sm ghost" data-l6a="note" data-lid="${escapeTextOrEmpty(o.id)}">یادداشت سفارش</button></div>`;
+  if(h){const hd=box.querySelector('.l2acts');if(hd)hd.insertAdjacentHTML('afterend',`<div class="l6det">${h}</div>`);else box.insertAdjacentHTML('beforeend',`<div class="l6det">${h}</div>`)}}}catch(e){}
   /* trim the sheet */
   try{hideLabEditButtons($('l2In'))}catch(e){}
   /* implant and implant crown in the info, step buttons */
   try{const d=((labWorkflow.ord||{}).order||{}).data||{},el=$('l2In');if(el&&(d.implant||(d.ctype||[]).length)){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>ایمپلنت</small><b>${esc(d.implant||'—')}</b></div><div><small>روکش ایمپلنت</small><b dir="auto">${esc([(d.ctype||[]).join('، '),(d.cmat||[]).join('، ')].filter(Boolean).join(' · ')||'—')}</b></div>`)}
   addLabStepButtons()}catch(e){}}
 function renderLabOrderWithArchiveMessages() { const r = renderLabOrderBase.apply(this, arguments); try { const J = labWorkflow.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = buildPaperFileNotesBoxHtml(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } return r }
-function renderLabOrderWithPlanLink(){const r=renderLabOrderWithArchiveMessages.apply(this,arguments);try{const o=labWorkflow&&labWorkflow.ord&&labWorkflow.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',stageNotesPanelHtml(o.plan,'lab',{name:o.name||'',lab:currentRole==='lab'}));fillStageNotesPanel(box.querySelector('.pk3n'))}}catch(e){}return r}
+function renderLabOrderWithPlanLink(){const r=renderLabOrderWithArchiveMessages.apply(this,arguments);try{const o=labWorkflow&&labWorkflow.ord&&labWorkflow.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.lsf')||box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',stageNotesPanelHtml(o.plan,'lab',{name:o.name||'',lab:currentRole==='lab'}));fillStageNotesPanel(box.querySelector('.pk3n'))}}catch(e){}return r}
 function renderLabOrderLabControls() { const r = renderLabOrderWithPlanLink.apply(this, arguments);
-  try { const J = labWorkflow.ord, box = $('l2In'); if (!J || !box || currentRole !== 'lab') return r; const o = J.order, d = o.data || {}, me = labWorkflow.me || {}, rec = isLabReceptionOrSupervisor(), sup = isLabSupervisor(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
+  try { const J = labWorkflow.ord, box = $('l2In'); if (!J || !box || currentRole !== 'lab') return r; const o = J.order, me = labWorkflow.me || {}, rec = isLabReceptionOrSupervisor(), sup = isLabSupervisor(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
     const tb = box.querySelector('table.l2st'); if (!tb) return r; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return r;
     S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && isLabStepAvailable(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = isFinalShippingStep(s);
       const mP = me.id && av && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
@@ -10010,13 +10075,112 @@ function renderLabOrderLabControls() { const r = renderLabOrderWithPlanLink.appl
       const keep = [...acts.querySelectorAll('[data-l8dc]')].map(x => x.outerHTML).join('');
       acts.innerHTML = B.join('') + keep;
       const pill = tr.querySelector('td:nth-child(3) .pill'); if (pill && s.st === 'pend') { if (fin) pill.textContent = 'با پذیرش'; else if (av && !s.asg) { pill.textContent = 'منتظر ارجاع'; pill.className = 'pill wait' } else if (av) pill.textContent = 'ارجاع به ' + (s.asg_name || '') } });
-    if (d.back && !box.querySelector('.m36bk')) { const h3 = [...box.querySelectorAll('h3')].find(h => /مراحل ساخت/.test(h.textContent)); if (h3) h3.insertAdjacentHTML('afterend', `<div class="m36bk"><b>برگشت از ${esc(d.back.from || '')} (${esc(d.back.dname || '')}):</b> ${esc(d.back.text || '')}</div>`) }
   } catch (e) { console.error('m36 sheet', e) } return r }
 function renderLabOrderUploadBoxes() { const r = renderLabOrderLabControls.apply(this, arguments); try { const J = labWorkflow.ord, o = J && J.order, up = document.querySelector('#l2In .l2up'); if (!o || !up) return r;
     resetLabFileBoxes('l2f:'); up.outerHTML = `<div class="l15boxes" data-l15auto="${esc(o.id)}">${LAB_FILE_BOX_KINDS.map(([k, l]) => buildLabFileBoxHtml('l2f:' + k, k, l, countLabFilesOfKind(J.files, k))).join('')}</div><span class="meta" id="l2upM"></span>`;
     document.querySelectorAll('#l2In [data-l15drop]').forEach(b => { b.dataset.have = countLabFilesOfKind(J.files, b.dataset.kind) }) } catch (e) { console.error('lab15 boxes', e) } return r }
 function renderLabOrder() { const r = renderLabOrderUploadBoxes.apply(this, arguments); try { const J = labWorkflow.ord, o = J && J.order, d = (o && o.data) || {}; if (!o || !canEditLabPontics() || d.del || ['cancel'].includes(o.st) || !(d.teeth || []).length) return r;
-    const box = document.querySelector('#l2In .acts'); if (box && !box.querySelector('[data-l15pon]')) box.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm ghost" data-l15pon="${esc(o.id)}">پایه و پونتیک</button>`) } catch (e) { } return r }
+    const box = document.querySelector('#l2In .l2acts'); if (box && !box.querySelector('[data-l15pon]')) box.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm ghost" data-l15pon="${esc(o.id)}">پایه و پونتیک</button>`) } catch (e) { } return r }
+/* ---------- owner, 2026-12-27: the order page like the lab's other site: the work panel of the chosen stage, the path of stages as numbered circles
+   (one per part), and the buttons that change the path. The work itself is done by the operations that were here before (referral, start, finish with
+   file and next person, note, back to reception, go to a stage, test). ---------- */
+/* the stage tapped on the path (sid '' = the current one), the day and the teeth chosen for its finish */
+const labStageChoice={lid:'',sid:'',fin:false,day:'',teethOf:'',teeth:[]};
+const LAB_STAGE_ICONS={
+  person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5',add:'M12 5v14M5 12h14',go:'M19 12H5M11 6l-6 6 6 6',
+  del:'M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5',par:'M9 5v14M15 5v14',test:'M4 12l16-7-6 15-3-6-7-2'};
+const buildLabStageIcon=k=>`<svg class="lsf-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${LAB_STAGE_ICONS[k]}"/></svg>`;
+const sortLabSteps=S=>(S||[]).slice().sort((a,b)=>a.idx-b.idx);
+const areLabStepsParallel=(a,b)=>!!a&&!!b&&a.grp>0&&a.grp===b.grp;
+const listLabPartSteps=(S,s)=>S.filter(t=>(t.part||'')===(s.part||''));
+/* who looks at the page: rec = reception or supervisor (all buttons), sup = supervisor, work = the order is in the making and the viewer is the lab */
+function getLabStageViewer(J){const o=J.order,me=labWorkflow.me||{},lab=currentRole==='lab',sup=lab&&isLabSupervisor();return {me,lab,sup,rec:lab&&(sup||!!me.recep),work:lab&&o.st==='making'&&!(o.data||{}).del}}
+const isLabStepOfViewer=(s,me)=>!!me.id&&(s.asg===me.id||s.acc_by===me.id);
+/* the stage the panel is about: the tapped one, otherwise the current one (for a plain employee first his own); a tapped stage that was finished or reopened since then is let go */
+function chooseLabStage(J){const S=sortLabSteps(J.steps),V=getLabStageViewer(J),c=labStageChoice;if(c.lid!==J.order.id)Object.assign(c,{lid:J.order.id,sid:'',fin:false,day:'',teethOf:'',teeth:[]});
+  const t=c.sid&&S.find(s=>s.id===c.sid);if(t&&isLabStepFinished(t)===c.fin)return t;c.sid='';
+  const W=S.filter(s=>!isFinalShippingStep(s)),cur=W.filter(s=>s.st==='acc').concat(W.filter(s=>s.st==='pend'&&isLabStepAvailable(S,s)));
+  return (!V.rec&&(cur.find(s=>isLabStepOfViewer(s,V.me))||W.find(s=>!isLabStepFinished(s)&&isLabStepOfViewer(s,V.me))))||cur[0]||W.find(s=>!isLabStepFinished(s))||W[W.length-1]||S[S.length-1]}
+const listLabStageTeeth=(o,s)=>{const p=findLabStepPart(o,s);return ((p?p.teeth:(o.data||{}).teeth)||[]).slice().sort((a,b)=>convertQuadrantToothToFdi(a).localeCompare(convertQuadrantToothToFdi(b)))};
+
+/* ---- the panel ---- */
+function buildLabStagePanelHtml(J,s){const V=getLabStageViewer(J);if(!V.work||!s)return '';const o=J.order,S=sortLabSteps(J.steps),a=`data-lid="${esc(o.id)}" data-sid="${esc(s.id)}"`;
+  const fin=isFinalShippingStep(s),done=isLabStepFinished(s),mine=isLabStepOfViewer(s,V.me),av=s.st==='pend'&&isLabStepAvailable(S,s),part=findLabStepPart(o,s);
+  const head='<h3 class="lsf-t">جهت تکمیل این مرحله از این بخش اقدام کنید</h3>',box=(row,btns,hint)=>`${head}<div class="lsf-panel"><div class="lsf-row">${row}</div>${btns?`<div class="lsf-btns">${btns}</div>`:''}${hint?`<p class="lsf-hint">${hint}</p>`:''}</div>`;
+  const cell=(l,v,c)=>`<div class="lsf-f${c?' '+c:''}"><span>${l}</span><b>${esc(v)}</b></div>`,stage=cell('مرحله'+(part?' · '+esc(part.label):''),s.dname,'lsf-stage');
+  if(!V.rec&&!mine)return `${head}<div class="lsf-panel"><p class="lsf-hint">مرحله‌ی «${esc(s.dname)}» به شما ارجاع نشده است.</p></div>`;
+  const btn=(cls,attr,l,on)=>`<button class="btn lsf-b ${cls}" type="button" ${attr}${on?'':' disabled'}>${l}</button>`;
+  const finishAll=V.sup?btn('lsf-pale',`data-l6a="finish" data-lid="${esc(o.id)}"`,'تکمیل همه مراحل',!areAllLabStepsFinished({steps:S})):'',note=V.sup||isLabStepMine(s)?btn('lsf-blue',`data-l2step="note" ${a}`,'ثبت یادداشت',true):'';
+  if(done||fin)return box(stage+(done?cell('انجام‌دهنده',s.st==='skip'?'رد شده'+(s.done_name?' · '+s.done_name:''):s.done_name||'—')+cell('تاریخ',formatJalaliDateTime(s.done_at)||'—'):''),finishAll+(fin?'':note),areAllLabStepsFinished({steps:S})?'همه‌ی مراحل انجام شده؛ سفارش آماده‌ی ارسال است.':fin?'این مرحله بعد از پایان ساخت خودکار انجام می‌شود.':'این مرحله انجام شده است.'+(V.rec?' برای باز کردن دوباره «رفتن به مرحله» را بزنید.':''));
+  /* the employee: reception and the supervisor refer by choosing, a plain employee sees his own name */
+  const who=s.asg||s.acc_by||'',whoN=s.asg?s.asg_name:s.acc_name,L=listLabStaffOptions(labWorkflow.defs||{},s.dept).opts;if(who&&!L.some(([v])=>v===who))L.unshift([who,whoN||'—']);
+  const emp=V.rec?`<label class="lsf-f lsf-emp"><span>کارمند</span><span class="lsf-sel">${buildLabStageIcon('person')}<select id="labStageEmployee" aria-label="انتخاب کارمند" ${a}><option value="">انتخاب کارمند</option>${L.map(([v,l])=>`<option value="${esc(v)}"${v===who?' selected':''}>${esc(l)}</option>`).join('')}</select></span></label>`:cell('کارمند',whoN||V.me.name||'—');
+  const T=listLabStageTeeth(o,s),dc=Number(s.dc)||0,key=s.id+':'+dc+':'+T.join();if(labStageChoice.teethOf!==key){labStageChoice.teethOf=key;labStageChoice.teeth=T.slice(Math.min(dc,Math.max(0,T.length-1)));labStageChoice.day=''}
+  const day=`<label class="lsf-f lsf-day"><span>تاریخ</span><input id="labStageDay" data-jd="1" inputmode="numeric" autocomplete="off" value="${esc(labStageChoice.day||formatJalaliDay(getTehranDayIso()))}"></label>`;
+  const teeth=T.length?`<div class="lsf-f lsf-teeth"><span>دندان‌ها</span><div class="lsf-tags" id="labStageTeeth">${buildLabStageTeethHtml(T)}</div></div>`:'';
+  /* start: for oneself, or by the supervisor for the chosen employee; finish: the one who started it, or the supervisor */
+  const self=mine||(!who&&V.me.id&&V.me.id!=='shared'),accFor=!self&&V.sup&&!!s.asg,canAcc=av&&(self||accFor),canDone=s.st==='acc'&&(s.acc_by===V.me.id||V.sup);
+  const hint=s.st==='acc'?`در دست <b>${esc(s.acc_name||'')}</b> از ${esc(formatJalaliDateTime(s.acc_at))}${dc?' · انجام‌شده: '+formatNumber(dc)+' از '+formatNumber(Math.max(1,T.length))+' دندان':''}`:!av?(whoN?'ارجاع به <b>'+esc(whoN)+'</b>؛ ':'')+'هنوز نوبت این مرحله نرسیده است.':!who?'هنوز به کسی ارجاع نشده؛ کارمند را انتخاب کنید.':self?'نوبت این مرحله است؛ برای شروع «پذیرش» را بزنید.':'منتظر پذیرش <b>'+esc(whoN||'')+'</b>';
+  return box(stage+emp+day+teeth,btn('lsf-green',`data-m36="done" data-lsf-picks="1" ${a}`,'تکمیل',canDone)+finishAll+note+(s.st==='acc'?'':btn('lsf-dark',`data-m36="${accFor?'accfor':'acc'}" ${a}`,'پذیرش',canAcc))+(mine&&(av||s.st==='acc')?btn('lsf-line',`data-m36="back" ${a}`,'برگشت به پذیرش',true):''),hint+(isLabStepLate(Object.assign({},o,{steps:S}),s)?' · <b class="late">دیر</b>':''))}
+/* the chosen teeth as tags; the others in a small list behind «+» */
+function buildLabStageTeethHtml(T,open){const on=T.filter(k=>labStageChoice.teeth.includes(k)),off=T.filter(k=>!on.includes(k)),n=k=>formatNumber(convertQuadrantToothToFdi(k));
+  return `${on.map(k=>`<span class="lsf-tag tnum">${n(k)}<button type="button" data-lsf="tooth" data-k="${esc(k)}" aria-label="برداشتن دندان ${n(k)}">×</button></span>`).join('')||'<span class="lsf-none">دندانی انتخاب نشده</span>'}${off.length?`<button type="button" class="lsf-plus" data-lsf="teeth" aria-expanded="${!!open}" aria-label="افزودن دندان">+</button><div class="lsf-menu"${open?'':' hidden'}>${off.map(k=>`<button type="button" class="tnum" data-lsf="tooth" data-k="${esc(k)}">${n(k)}</button>`).join('')}</div>`:''}`}
+/* what was chosen in the panel, for the finish window; null after a message */
+function readLabStagePicks(){const T=$('labStageTeeth'),i=$('labStageDay'),n=T?labStageChoice.teeth.length:1,td=getTehranDayIso(),day=i&&i.value.trim()?parseJalaliDate(i.value):td,s=labWorkflow.ord&&(labWorkflow.ord.steps||[]).find(x=>x.id===(i&&i.closest('.lsf-panel').querySelector('[data-m36="done"]').dataset.sid));
+  if(!n){alertMsg('دست‌کم یک دندان را انتخاب کنید.');return null}if(!day){alertMsg('تاریخ را درست بنویسید؛ مثل '+formatJalaliDay(td)+'.');return null}if(day>td){alertMsg('تاریخ تکمیل نمی‌تواند بعد از امروز باشد.');return null}
+  if(s&&s.acc_at&&day<getTehranDayIso(new Date(s.acc_at))){alertMsg('تاریخ تکمیل نمی‌تواند پیش از پذیرش این مرحله ('+formatJalaliDay(getTehranDayIso(new Date(s.acc_at)))+') باشد.');return null}
+  return {n,day:day===td?'':day}}
+
+/* ---- the path ---- */
+function buildLabStagePathHtml(J,s){const S=sortLabSteps(J.steps),V=getLabStageViewer(J),parts=[...new Set(S.map(x=>x.part||''))],P=(J.order.data||{}).parts||[];
+  return `<h3 class="lsf-t">مراحل سفارش طبق پروسه کاری</h3>${parts.map(pt=>{const L=S.filter(x=>(x.part||'')===pt),p=P.find(q=>q.p===pt);
+    return `<div class="lsf-path">${p?`<div class="lsf-part"><b>${esc(p.label)}</b>${(p.teeth||[]).length?`<span class="tnum">${esc(formatFdiTeeth(p.teeth))}</span>`:''}</div>`:''}<div class="lsf-steps" data-part="${esc(pt)}"><ol>${L.map((x,i)=>{const fin=isLabStepFinished(x),cur=!fin&&(x.st==='acc'||(J.order.st==='making'&&isLabStepAvailable(S,x))),par=areLabStepsParallel(L[i-1],x)||areLabStepsParallel(L[i+1],x),T=V.work?'button':'span';
+      const st=x.st==='skip'?'رد شد':fin?'انجام شد':x.st==='acc'?'در دست':cur?'نوبت این مرحله':'در نوبت';
+      return `<li class="${[fin?'lsf-done':'',cur?'lsf-cur':'',par?'lsf-par':'',V.work&&s&&s.id===x.id?'lsf-on':''].filter(Boolean).join(' ')}"><${T} class="lsf-s"${V.work?` type="button" data-lsf="pick" data-sid="${esc(x.id)}" aria-pressed="${!!(s&&s.id===x.id)}"`:''} title="${esc(x.dname+' · '+st+(par?' · موازی':''))}"><i class="tnum">${formatNumber(i+1)}</i><span>${esc(x.dname)}</span>${x.st==='skip'?'<small>رد شد</small>':''}</${T}></li>`}).join('')}</ol></div></div>`}).join('')}`}
+
+/* ---- the buttons that change the path (reception and the supervisor) ---- */
+function buildLabStagePillsHtml(J,s){const V=getLabStageViewer(J);if(!V.work||!V.rec||!s)return '';const o=J.order,S=sortLabSteps(J.steps),P=listLabPartSteps(S,s),p=P[P.indexOf(s)-1],lid=`data-lid="${esc(o.id)}"`,a=lid+` data-sid="${esc(s.id)}"`,fin=isFinalShippingStep(s);
+  const wait=s.st==='pend'&&!Number(s.dc)&&!fin,isPar=areLabStepsParallel(p,s),pill=(cls,icon,attr,l,on,why)=>`<button class="btn lsf-b lsf-p ${cls}" type="button" ${attr}${on?'':` disabled title="${esc(why)}"`}>${buildLabStageIcon(icon)}${l}</button>`;
+  return `<div class="lsf-pills">${pill('lsf-green','add',`data-lsf="add" ${a}`,'اضافه کردن مرحله',true)}${pill('lsf-teal','go',`data-lb1="${esc(o.id)}" data-sid="${esc(s.id)}"`,'رفتن به مرحله',canReturnLabStage(Object.assign({},o,{steps:S})),'مرحله‌ی دیگری برای رفتن نیست')}${pill('lsf-red','del',`data-lsf="del" ${a}`,'حذف کردن مرحله',wait&&P.some(x=>x!==s&&!isLabStepFinished(x)&&!isFinalShippingStep(x)),'فقط مرحله‌ی شروع‌نشده، و نه تنها مرحله‌ی باقی‌مانده')}${pill('lsf-blue','par',`data-lsf="par" data-on="${isPar?0:1}" ${a}`,isPar?'لغو موازی بودن مرحله':'موازی کردن مرحله',wait&&!!p&&(isPar||!isLabStepFinished(p)),'فقط مرحله‌ی شروع‌نشده‌ای که مرحله‌ی قبلش تمام نشده')}${pill('lsf-pink','test',`data-l6a="test" ${lid}`,'ارسال برای تست',true)}</div><div class="lsf-pills lsf-pills2"></div>`}
+
+/* the whole section; the table of the steps comes from renderLabOrderBase and stays closed below it */
+function buildLabStageFlowHtml(J){const s=chooseLabStage(J),d=J.order.data||{},V=getLabStageViewer(J),panel=buildLabStagePanelHtml(J,s),pills=buildLabStagePillsHtml(J,s);
+  return `${V.lab&&d.back?`<div class="m36bk"><b>برگشت از ${esc(d.back.from||'')} (${esc(d.back.dname||'')}):</b> ${esc(d.back.text||'')}</div>`:''}${panel}${buildLabStagePathHtml(J,s)}${pills}`}
+/* the chosen (or current) circle is brought into view inside its own row; the page itself does not move */
+function centerLabStagePath(){document.querySelectorAll('#l2In .lsf-steps').forEach(b=>{const e=b.querySelector('.lsf-on')||b.querySelector('.lsf-cur');if(!e)return;const r=e.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollLeft+=((r.left+r.right)-(q.left+q.right))/2/(window.ZM?ZM():1)})}
+function redrawLabStageFlow(){const b=document.querySelector('#l2In .lsf-live'),J=labWorkflow.ord;if(!b||!J||!J.order)return;const at=[...b.querySelectorAll('.lsf-steps')].map(x=>x.scrollLeft);b.innerHTML=buildLabStageFlowHtml(J);b.querySelectorAll('.lsf-steps').forEach((x,i)=>{x.scrollLeft=at[i]||0})}
+
+/* ---- actions ---- */
+/* choosing an employee refers the stage to him; a stage in hand is asked first, because its start is taken back */
+async function referLabStageFromPanel(sel){const J=labWorkflow.ord,s=J&&(J.steps||[]).find(x=>x.id===sel.dataset.sid);if(!s)return;const uid=sel.value,nm=((sel.selectedOptions[0]||{}).textContent||'').split(' · ')[0];
+  if(uid===(s.asg||''))return;
+  if(s.st==='acc'&&uid!==s.acc_by&&!await confirmDialog('«'+s.dname+'» در دست '+(s.acc_name||'')+' است. پذیرش او برداشته شود و مرحله '+(uid?'به '+nm+' ارجاع شود؟':'بدون ارجاع بماند؟'),uid?'ارجاع':'برداشتن ارجاع',false)){redrawLabStageFlow();return}
+  sel.disabled=true;try{await api('labStep',{lid:sel.dataset.lid,sid:s.id,op:'assign',uid});showDoneAndRefreshLab(uid?'به '+nm+' ارجاع شد.':'ارجاع برداشته شد.')}catch(e){alertMsg(e.message);redrawLabStageFlow()}}
+/* where a stage may be added: before the first open stage of a part, or after a stage with nothing finished behind it; parallel stages count as one place */
+function listLabStagePlaces(P){const W=P.filter(s=>!isFinalShippingStep(s)),R=[];W.forEach(s=>{const r=R[R.length-1];if(r&&areLabStepsParallel(r[r.length-1],s))r.push(s);else R.push([s])});
+  const n=s=>formatNumber(P.indexOf(s)+1)+'. '+s.dname,nm=r=>r.map(n).join(' و '),out=[];const f=W.find(s=>!isLabStepFinished(s));if(f)out.push({v:'before:'+f.id,l:'پیش از '+n(f),sids:[]});
+  R.forEach((r,i)=>{const open=r.find(s=>!isLabStepFinished(s)),nx=R[i+1];if(open||!nx||!isLabStepFinished(nx[0]))out.push({v:'after:'+(open||r[r.length-1]).id,l:'بعد از '+nm(r),sids:r.map(s=>s.id)})});return out}
+async function openLabStageAdd(lid,sid){const J=labWorkflow.ord;if(!J||!J.order||J.order.id!==lid)return;let D;try{D=await loadLabDefinitions()}catch(e){alertMsg(e.message);return}
+  const o=J.order,S=sortLabSteps(J.steps),parts=[...new Set(S.map(s=>s.part||''))],lbl=pt=>(((o.data||{}).parts||[]).find(q=>q.p===pt)||{}).label||'بخش';let sel='';
+  const opts=parts.map(pt=>{const L=listLabStagePlaces(S.filter(s=>(s.part||'')===pt)),m=L.find(x=>x.sids.includes(sid));if(m)sel=m.v;const h=L.map(x=>`<option value="${esc(x.v)}"${m===x?' selected':''}>${esc(x.l)}</option>`).join('');return parts.length>1?`<optgroup label="${esc(lbl(pt))}">${h}</optgroup>`:h}).join('');
+  const sh=createSheet('labStageAddSh',`<h3>اضافه کردن مرحله — #${formatLabOrderNumber(o.no)} ${esc(o.name)}</h3><div class="fields"><label class="f full">۱. مرحله‌ی تازه (دپارتمان)<select id="labStageAddDept" data-ss="1"><option value="">— انتخاب کنید —</option>${D.depts.filter(d=>d.active&&!isFinalShippingStep({dname:d.name})).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></label>
+    <label class="f full">۲. کجا اضافه شود؟<select id="labStageAddAt">${sel?'':'<option value="">— انتخاب کنید —</option>'}${opts}</select></label><label class="f full">۳. توضیح (اختیاری)<input id="labStageAddNote"></label></div>
+    <div class="msg" id="labStageAddM" role="alert"></div><div class="btns"><button class="btn" type="button" id="labStageAddOk">اضافه کردن</button><button class="btn ghost" type="button" id="labStageAddNo">انصراف</button></div>`);
+  sh.style.zIndex=66;sh.hidden=false;$('labStageAddNo').onclick=()=>sh.hidden=true;
+  $('labStageAddOk').onclick=async()=>{const b=$('labStageAddOk'),m=$('labStageAddM'),dept=$('labStageAddDept').value,[at,to]=$('labStageAddAt').value.split(':'),say=t=>{m.className='msg err';m.textContent=t};if(!dept)return say('دپارتمان مرحله‌ی تازه را انتخاب کنید.');if(!to)return say('جای مرحله را انتخاب کنید.');
+    b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';try{const j=await sendLabOnce({op:'stageAdd',lid,sid:to,at,dept,note:$('labStageAddNote').value.trim()});sh.hidden=true;Object.assign(labStageChoice,{lid,sid:j.sid||'',fin:false});showDoneAndRefreshLab('مرحله اضافه شد.')}catch(e){say(e.message)}finally{b.disabled=false}}}
+async function deleteLabStage(lid,sid){const {s}=findLabOrderStep(lid,sid);if(!s||!await confirmDialog('مرحله‌ی «'+s.dname+'» از مسیر این سفارش حذف شود؟'+(s.asg_name?' ارجاع '+s.asg_name+' هم برداشته می‌شود.':''),'حذف مرحله',true))return;
+  await api('lab5',{op:'stageDel',lid,sid});labStageChoice.sid='';forgetLabSends();showDoneAndRefreshLab('مرحله حذف شد.')}
+async function setLabStageParallel(lid,sid,on){const J=labWorkflow.ord,S=sortLabSteps(J&&J.steps),s=S.find(x=>x.id===sid);if(!s)return;const P=listLabPartSteps(S,s),p=P[P.indexOf(s)-1];if(!p)return;
+  if(!await confirmDialog(on?'«'+s.dname+'» هم‌زمان با «'+p.dname+'» انجام شود؟':'«'+s.dname+'» دیگر موازی نباشد و بعد از «'+p.dname+'» انجام شود؟',on?'موازی کردن':'لغو موازی',false))return;
+  await api('lab5',{op:'stagePar',lid,sid,on:on?1:0});showDoneAndRefreshLab(on?'مرحله موازی شد.':'مرحله دیگر موازی نیست.')}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lsf]');if(!t||t.disabled){document.querySelectorAll('#l2In .lsf-menu:not([hidden])').forEach(m=>{if(!m.contains(e.target)){m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')}});return}
+  const J=labWorkflow.ord,op=t.dataset.lsf;if(!J||!J.order)return;
+  if(op==='pick'){const s=(J.steps||[]).find(x=>x.id===t.dataset.sid);if(!s)return;Object.assign(labStageChoice,{sid:s.id,fin:isLabStepFinished(s)});redrawLabStageFlow();const c=document.querySelector(`#l2In .lsf-s[data-sid="${CSS.escape(s.id)}"]`);if(c)c.focus({preventScroll:true});return}
+  if(op==='teeth'){const m=t.nextElementSibling;m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden));return}
+  if(op==='tooth'){const k=t.dataset.k,c=labStageChoice,add=!c.teeth.includes(k),b=$('labStageTeeth'),s=chooseLabStage(J);c.teeth=add?c.teeth.concat([k]):c.teeth.filter(x=>x!==k);b.innerHTML=buildLabStageTeethHtml(listLabStageTeeth(J.order,s),add);return}
+  try{if(op==='add')await openLabStageAdd(t.dataset.lid,t.dataset.sid);else if(op==='del')await deleteLabStage(t.dataset.lid,t.dataset.sid);else if(op==='par')await setLabStageParallel(t.dataset.lid,t.dataset.sid,t.dataset.on==='1')}catch(x){alertMsg(x.message)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='labStageEmployee')referLabStageFromPanel(t);else if(t.id==='labStageDay')labStageChoice.day=t.value});
 /* uploads the files of an order and reports every one that failed */
 async function uploadLabOrderFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
   for (const f of files) { try { await uploadLabOrderFile(lid, f, k, p => { if (M) M.textContent = f.name + ' — ' + formatNumber(Math.round(p * 100)) + '٪' }); ok++ } catch (e) { bad.push(f.name + ': ' + e.message) } }
@@ -13166,7 +13330,7 @@ CONFIRM_RULES.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صن�
   const n=parseWholeNumber($('ac_cnt').value),k=typeof calcCashBoxOpening==='function'?calcCashBoxOpening():null,sh=k&&k.typed?k.x-n:0;
   t._ux8block=0;t._ux8m='صندوق روز '+formatJalaliDay(d)+' بسته شود؟ نقد شمرده‌شده: '+formatToman(n)+'.'+(k&&k.typed?' موجودی اول روز: '+formatToman(k.o)+'؛ نقد مورد انتظار: '+formatToman(k.x)+'.'+(sh>0?' با این موجودی اول روز صندوق '+formatToman(sh)+' کسری نشان می‌دهد؛ اگر موجودی اول روز را درست نشمرده‌اید، «نه، برگرد» را بزنید.':''):'')+' بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
 /* ===== «نظارت»: who did what in the lab, when ===== */
-const LAB_EVENT_LABELS={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
+const LAB_EVENT_LABELS={reg:'ثبت سفارش',start:'دریافت / شروع کار',accept:'پذیرش مرحله',done:'تکمیل مرحله',perf:'ثبت عملکرد',alldone:'همه‌ی مراحل انجام شد',finishAll:'تکمیل همه‌ی مراحل',reopen:'برگشت به مرحله',renew:'تجدید کار',clientRedo:'برگشت از کلینیک',skip:'رد شدن از مرحله',assign:'ارجاع به کارمند',reproc:'تغییر پروسه',dept:'تغییر دپارتمان',stageAdd:'اضافه کردن مرحله',stageDel:'حذف مرحله',stagePar:'موازی کردن مرحله',box:'تغییر جعبه',edit:'ویرایش سفارش',fileUp:'بارگذاری فایل',fileDel:'حذف فایل',send:'ارسال به کلینیک',deliv:'تحویل در کلینیک',cancel:'لغو از کلینیک',reopenClin:'بازگشایی از کلینیک',del:'حذف سفارش',undel:'برگرداندن سفارش',note:'یادداشت',test:'تست مشتری'};
 async function renderLabEventMonitor(L,force){if(!force&&L.querySelector('#l8eOut'))return;const F=labViewState.evF;if(!F.from)F.from=addDays(getTehranDayIso(),-6);
   L.innerHTML=`<section class="card l8ev"><div class="l8evf"><label class="f">از تاریخ<input id="l8eFrom" inputmode="numeric" value="${esc(formatJalaliDay(F.from))}"></label><label class="f">تا تاریخ<input id="l8eTo" inputmode="numeric" placeholder="امروز" value="${esc(F.to?formatJalaliDay(F.to):'')}"></label>
     <label class="f">شخص<select id="l8ePer"><option value="">همه</option></select></label><label class="f">کار<select id="l8eAct"><option value="">همه</option>${Object.entries(LAB_EVENT_LABELS).map(([k,l])=>`<option value="${k}"${F.act===k?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -15573,7 +15737,9 @@ function buildReferralWorkbenchHtml() { const R = collectReferralBenchRows(), me
 function markLabWorkbenchOpen() { try { const on = currentRole === 'lab' && labOrSessionState.sec === 'bench'; if (on) labTablesState.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { } }
 
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { referralBenchState.q = t.value; clearTimeout(referralBenchState.qt); referralBenchState.qt = setTimeout(() => { try { if (labOrSessionState.sec === 'bench') renderLab() } catch (x) { } }, 300) } });});
-async function runLabStepAction(b){const lid=b.dataset.lid,sid=b.dataset.sid,op=b.dataset.l2step;const x=labBoard.items.find(i=>i.id===lid)||(labWorkflow.ord&&labWorkflow.ord.order&&Object.assign({},labWorkflow.ord.order,{steps:labWorkflow.ord.steps}));const s=x&&(x.steps||[]).find(v=>v.id===sid);if(!s)return;
+async function runLabStepAction(b){const lid=b.dataset.lid,sid=b.dataset.sid,op=b.dataset.l2step;const has=v=>v&&(v.steps||[]).some(t=>t.id===sid)?v:null;
+  /* the open order first: only it has the note already written */
+  const x=has(labWorkflow.ord&&labWorkflow.ord.order&&labWorkflow.ord.order.id===lid?Object.assign({},labWorkflow.ord.order,{steps:labWorkflow.ord.steps}):null)||has(labBoard.items.find(i=>i.id===lid)),s=x&&x.steps.find(v=>v.id===sid);if(!s)return;
   const p={lid,sid,op};
   if(op==='done'){const r=await askLabDialog('تکمیل «'+s.dname+'» — #'+formatLabOrderNumber(x.no),[{k:'text',l:'یادداشت (اختیاری)',type:'textarea',full:1}],'تکمیل');if(!r)return;p.text=r.text}
   if(op==='note'){const r=await askLabDialog('یادداشت مرحله‌ی «'+s.dname+'»',[{k:'text',l:'یادداشت',type:'textarea',full:1,req:1,v:s.note||''}]);if(!r)return;p.text=r.text}
@@ -15598,26 +15764,28 @@ async function returnLabStepToReception(lid, sid) { const { x, s } = findLabOrde
   const r = await askLabDialog(`برگشت «${s.dname}» به پذیرش — #${formatLabOrderNumber(x.no)}`, [{ type: 'html', html: '<p class="note full">کار از «کارهای من» شما برداشته می‌شود و با همین دلیل به میز کار پذیرش برمی‌گردد تا دوباره ارجاع شود.</p>' }, { k: 'text', l: 'دلیل برگشت', type: 'textarea', full: 1, req: 1 }], 'برگشت به پذیرش'); if (!r) return;
   if (!String(r.text || '').trim()) { alertMsg('دلیل برگشت را بنویسید.'); return }
   await api('labStep', { lid, sid, op: 'back', text: r.text }); showDoneAndRefreshLab('کار به پذیرش برگشت.') }
-async function finishLabStep(lid, sid) { const { x, S, s } = findLabOrderStep(lid, sid); if (!s) return; let D; try { D = await loadLabDefinitions() } catch (e) { D = { staff: [] } }
-  const dp0 = findLabDepartment(s.dept) || {}, f = dp0.flags || {}, fk = getDepartmentFileKind(dp0) || 'other', p = findLabStepPart(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
+/* picks (order page): how many teeth and which day; fewer teeth than what is left records the progress and the stage stays in hand */
+async function finishLabStep(lid, sid, picks) { const { x, S, s } = findLabOrderStep(lid, sid); if (!s) return; let D; try { D = await loadLabDefinitions() } catch (e) { D = { staff: [] } }
+  const dp0 = findLabDepartment(s.dept) || {}, f = dp0.flags || {}, fk = getDepartmentFileKind(dp0) || 'other', p = findLabStepPart(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0, n = Math.min(picks ? picks.n : tot, Math.max(1, tot - dc)), partly = dc + n < tot;
   const nx = S.find(t => t.idx > s.idx && (t.part || '') === (s.part || '') && t.st === 'pend' && !isFinalShippingStep(t) && !(t.grp && t.grp === s.grp));
   let nxH = '<p class="note">این آخرین مرحله‌ی ساخت است؛ سفارش به «آماده‌ی خروج» پذیرش می‌رود.</p>';
-  if (nx && nx.asg) nxH = `<p class="note">مرحله‌ی بعد «${esc(nx.dname)}» از قبل به <b>${esc(nx.asg_name || '')}</b> ارجاع شده است.</p>`;
+  if (partly) nxH = `<p class="note">با این ثبت ${formatNumber(dc + n)} از ${formatNumber(tot)} دندان انجام می‌شود؛ مرحله هنوز تمام نیست و باز می‌ماند.${picks.day ? ' تاریخِ انتخاب‌شده با پایان مرحله ثبت می‌شود.' : ''}</p>`;
+  else if (nx && nx.asg) nxH = `<p class="note">مرحله‌ی بعد «${esc(nx.dname)}» از قبل به <b>${esc(nx.asg_name || '')}</b> ارجاع شده است.</p>`;
   else if (nx) { const o = listLabStaffOptions(D, nx.dept); nxH = `<label class="f full">مرحله‌ی بعد «${esc(nx.dname)}» پیش چه کسی برود؟<select id="m36nx">${o.A.length === 1 ? '' : '<option value="">پذیرش تعیین کند</option>'}${o.opts.map(([v, l]) => `<option value="${esc(v)}"${o.A.length === 1 && o.A[0].id === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}${o.A.length === 1 ? '<option value="">پذیرش تعیین کند</option>' : ''}</select><small class="note">اگر دپارتمان بعدی فقط یک نفر دارد، خودکار انتخاب می‌شود.</small></label>` }
-  const sh = createSheet('m36DoneSh', `<h3>پایان «${esc(s.dname)}» — #${formatLabOrderNumber(x.no)} ${esc(x.name)}</h3><div class="fields">
-    <div class="f full">۱. فایل این مرحله ${f.upload ? '' : '(اختیاری)'}${(resetLabFileBoxes('m36f'), buildLabFileBoxHtml('m36f', fk, 'فایل «' + (LAB_FILE_BOX_LABELS[fk] || 'این بخش') + '»', 0, !!f.upload && !(labWorkflow.me || {}).sup))}</div>
+  const sh = createSheet('m36DoneSh', `<h3>${partly ? 'ثبت بخشی از' : 'پایان'} «${esc(s.dname)}» — #${formatLabOrderNumber(x.no)} ${esc(x.name)}</h3><div class="fields">
+    <div class="f full">۱. فایل این مرحله ${f.upload && !partly ? '' : '(اختیاری)'}${(resetLabFileBoxes('m36f'), buildLabFileBoxHtml('m36f', fk, 'فایل «' + (LAB_FILE_BOX_LABELS[fk] || 'این بخش') + '»', 0, !!f.upload && !partly && !(labWorkflow.me || {}).sup))}</div>
     <div class="full">۲. ${nxH}</div><label class="f full">۳. یادداشت برای نفر بعد (اختیاری)<input id="m36note"></label></div>
-    <div class="msg" id="m36DoneM"></div><div class="btns"><button class="btn m36b-ok" type="button" id="m36DoneOk">ثبت پایان و ارسال</button><button class="btn ghost" type="button" id="m36DoneNo">انصراف</button></div>`);
+    <div class="msg" id="m36DoneM"></div><div class="btns"><button class="btn m36b-ok" type="button" id="m36DoneOk">${partly ? 'ثبت' : 'ثبت پایان و ارسال'}</button><button class="btn ghost" type="button" id="m36DoneNo">انصراف</button></div>`);
   sh.style.zIndex = 66; sh.hidden = false; $('m36DoneNo').onclick = () => sh.hidden = true;
   $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = null; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { await uploadAllLabBoxFiles(sh, lid, (n, q) => { m.textContent = 'بارگذاری «' + n + '» — ' + formatNumber(Math.round(q * 100)) + '٪' });
-      const j = await sendLabOnce({ op: 'perf', lid, sid, n: Math.max(1, tot - dc), day: '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
-      sh.hidden = true; showDoneAndRefreshLab(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
+      const j = await sendLabOnce({ op: 'perf', lid, sid, n, day: (picks && picks.day) || '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
+      sh.hidden = true; showDoneAndRefreshLab(j.dc < j.tot ? 'ثبت شد: ' + formatNumber(j.dc) + ' از ' + formatNumber(j.tot) + ' دندان.' : j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;
   if (t.dataset.m36tile) { referralBenchState.tile = t.dataset.m36tile; referralBenchState.q = ''; renderLab(); return }
   const lid = t.dataset.lid, sid = t.dataset.sid, op = t.dataset.m36; if (t.disabled) return;
-  try { if (op === 'ref') await referLabStep(lid, sid); else if (op === 'back') await returnLabStepToReception(lid, sid); else if (op === 'done') await finishLabStep(lid, sid);
+  try { if (op === 'ref') await referLabStep(lid, sid); else if (op === 'back') await returnLabStepToReception(lid, sid); else if (op === 'done') { const picks = t.dataset.lsfPicks ? readLabStagePicks() : undefined; if (picks === null) return; await finishLabStep(lid, sid, picks) }
     else if (op === 'acc') { t.disabled = true; await api('labStep', { lid, sid, op: 'accept' }); showDoneAndRefreshLab('کار شروع شد.') }
     else if (op === 'accfor') { const { s } = findLabOrderStep(lid, sid); if (!s) return; t.disabled = true; await api('lab5', { op: 'acceptFor', lid, sid, uid: s.asg }); showDoneAndRefreshLab('به نام ' + (s.asg_name || '') + ' شروع شد.') } }
   catch (x) { t.disabled = false; alertMsg(x.message) } });});
@@ -15809,7 +15977,8 @@ const listCurrentLabSteps = (S, pt) => S.filter(s => (s.part || '') === pt && !i
 function canReturnLabStage(x) { if (!x || x.st !== 'making' || (x.data || {}).del || !isLabReceptionOrSupervisor()) return false; const S = x.steps || [];
   return S.some(s => !isFinalShippingStep(s) && !listCurrentLabSteps(S, s.part || '').includes(s)) }
 function getLabStageMoveDirection(S, s) { if (s.st === 'done' || s.st === 'skip') return 'back'; const c = listCurrentLabSteps(S, s.part || ''); return !c.length || s.idx < Math.min(...c.map(t => t.idx)) ? 'back' : 'fwd' }
-async function openLabReturnToStage(lid) { const { x } = findLabOrderStep(lid, ''); if (!x) return; const d = x.data || {}, S = (x.steps || []).slice().sort((a, b) => a.idx - b.idx);
+/* sid = the stage chosen before opening the window, when the work can go there */
+async function openLabReturnToStage(lid, sid) { const { x } = findLabOrderStep(lid, ''); if (!x) return; const d = x.data || {}, S = (x.steps || []).slice().sort((a, b) => a.idx - b.idx);
   let D; try { D = await loadLabDefinitions() } catch (e) { D = { staff: [] } }
   if (!(D.staff || []).some(u => u.active)) { alertMsg('هنوز کارمند فعالی تعریف نشده. اول در «کارمندان» حساب بسازید.'); return }
   const parts = [...new Set(S.map(s => s.part || ''))], pl = pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return q ? q.label + (q.wt ? ' · ' + q.wt : '') : '' };
@@ -15833,13 +16002,14 @@ async function openLabReturnToStage(lid) { const { x } = findLabOrderStep(lid, '
     fx.className = 'full lb1fx lb1fx-' + dir; fx.innerHTML = dir === 'back' ? `<b>برگشت:</b> ${escapeTextOrEmpty(nm(L))} دوباره در نوبت می‌شوند. کارهای انجام‌شده در سابقه‌ی سفارش می‌ماند و این برگشت در گزارش برگشتی‌ها ثبت می‌شود.` : `<b>پرش به جلو:</b> ${L.length ? escapeTextOrEmpty(nm(L)) + ' «رد شد» می‌شوند.' : 'مرحله‌ای رد نمی‌شود.'}`; fx.hidden = false;
     const o = listLabStaffOptions(D, s.dept), def = [s.done_by, s.asg, s.acc_by].find(v => v && o.opts.some(p => p[0] === v)) || (o.A.length === 1 ? o.A[0].id : '');
     us.innerHTML = '<option value="">— انتخاب کنید —</option>' + o.opts.map(([v, l]) => `<option value="${escapeTextOrEmpty(v)}"${v === def ? ' selected' : ''}>${escapeTextOrEmpty(l)}</option>`).join(''); us.disabled = false };
+  if (sid && [...$('lb1st').options].some(o => o.value === sid)) { $('lb1st').value = sid; $('lb1st').onchange() }
   $('lb1Ok').onclick = async () => { const b = $('lb1Ok'), m = $('lb1M'), sid = $('lb1st').value, uid = $('lb1u').value;
     if (!sid) { m.className = 'msg err'; m.textContent = 'مرحله را انتخاب کنید.'; return } if (!uid) { m.className = 'msg err'; m.textContent = 'کارمند را انتخاب کنید.'; return }
     b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { const j = await api('labStep', { lid, sid, op: 'goto', uid, text: $('lb1tx').value.trim() }); sh.hidden = true; const s = S.find(t => t.id === sid) || {};
       showDoneAndRefreshLab('کار به مرحله‌ی «' + (s.dname || '') + '» ' + (j.dir === 'fwd' ? 'رفت' : 'برگشت') + ' و به ' + (($('lb1u').selectedOptions[0] || {}).textContent || '').split(' · ')[0] + ' ارجاع شد.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lb1]'); if (!t) return; openLabReturnToStage(t.dataset.lb1).catch(x => alertMsg(x.message)) });});
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lb1]'); if (!t) return; openLabReturnToStage(t.dataset.lb1, t.dataset.sid).catch(x => alertMsg(x.message)) });});
 /* ---------- owner, 2026-11-17: (1) the save / close buttons of a long page are repeated in a dock at the bottom of the screen while the real ones
    are out of sight (the dock only presses the real button); in long windows the button row stays at the bottom; (2) paper files: the balance shown while
    typing is the one the server will store, and a line under «مانده‌ی بدهی طبق پرونده» says what the field means. ---------- */
