@@ -11,7 +11,7 @@ function healingDepositBases() { if (!surgeryDay) return []; const io = isImplan
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a paper file of a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
-/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (on from the start), «هزینه» or «امانی», and the number —
+/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (off from the start: owner, 2026-12-27, isHealingOnToday), «هزینه» or «امانی», and the number —
    the session's implant units, cover or healing alike (ses.hlr 1, ses.hl; 0 = the tick is off; ses.hlm 'c' / 'd'). The assistant may type another number. What the
    assistant chose: surgeryDay.hlOn, hlM, hlT (healing) and ucT (uncovery); null = automatic. The uncovery number (ses.ucn: the bases with a cover) changes the
    patient's cost only: the visits and the doctor's share follow the bases really uncovered. */
@@ -20,7 +20,10 @@ const isHealingByBase = () => { const o = (getCorrectedSession() || {}).old; ret
 const isHealingCountedToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && !isHealingByBase());
 /* a session recorded without healing is not charged by its correction, until the tick is put on by hand */
 function wasRecordedWithoutHealing() { const o = (getCorrectedSession() || {}).old; return !!o && !(Number(o.hlr) && parseNumber(o.hl) > 0) && planImplantCount(restorePlanSections(o.s || {})) > 0 }
-const isHealingOnToday = () => surgeryDay.hlOn == null ? !wasRecordedWithoutHealing() : surgeryDay.hlOn;
+/* owner, 2026-12-27: the tick starts off and the staff put it on when healing is charged. A corrected session opens as it was recorded. A plan agreed with healing in
+   its total starts on: the patient agreed to that amount, and only the difference to it is charged (planHealingInTotal), so it is neither lost nor taken twice. */
+function healingTickAtStart() { const o = (getCorrectedSession() || {}).old; return o && planImplantCount(restorePlanSections(o.s || {})) > 0 ? !wasRecordedWithoutHealing() : isPlanHealingCharged(surgeryDay.rec) }
+const isHealingOnToday = () => surgeryDay.hlOn == null ? healingTickAtStart() : surgeryDay.hlOn;
 /* the type: as chosen, else the corrected session's, the patient's last session's, else that of the plan or the kind of patient (defaultHealingMode) */
 function healingModeToday() { const o = (getCorrectedSession() || {}).old || {}, S = surgeryDay.rec.s, last = (surgeryDay.prev || []).filter(x => x && x.hlm && parseNumber(x.hl) > 0).pop(), own = Number(o.hlr) ? planHealingMode(S) || 'd' : '';
   return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
@@ -54,7 +57,7 @@ const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), 
 /* the head of the healing box: the tick, then cost or deposit */
 const buildHealingTickHtml = C => `<div class="sghlt"><label><input type="checkbox" data-sghl="on"${C.heal ? ' checked' : ''}> <b>هزینه هیلینگ</b></label>${C.heal ? `<span class="sghlk" role="radiogroup" aria-label="نوع هیلینگ">${[['c', 'هزینه'], ['d', 'امانی']].map(([v, l]) => `<label><input type="radio" name="sgHlKind" data-sghl="${v}"${healingModeToday() === v ? ' checked' : ''}> ${l}</label>`).join('')}</span>` : ''}</div>`
   + (C.heal ? (healingModeToday() === 'd' ? '<p class="note">امانی: با برگرداندن هیلینگ پس داده می‌شود.</p>' : '')
-    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود.'}</p>`);
+    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود؛ اگر لازم است تیک را بزنید.'}</p>`);
 function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), byBase = !!surgeryDay && !isHealingCountedToday() && healingDepositBases().length > 0; /* healing base by base: its line is #sgHlW (paintSurgeryHealingSummary) */
   const L = { uc: C.unc ? { row: ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] } : null, hl: C.box ? { head: buildHealingTickHtml(C), row: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null } : byBase ? {} : null };
   Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'), A = document.activeElement; box.hidden = r === null;

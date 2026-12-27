@@ -1,0 +1,24 @@
+/* ---------- «اصلاح» of a joint payment (owner, 2026-12-27) ----------
+   One cheque or payment of two files is one paper: its share in either file opens the whole payment in the correction sheet (finance/payment-corrections.js), read
+   again from the server. The cheque fields, method, day and note belong to both files; the whole amount and the share of each file can be changed, and the
+   shares must add up to the whole. A typed share leaves the rest of the whole amount to the other file. The server writes both files or nothing. */
+async function openJointPaymentCorrection(p, plan) {
+  try { const [r] = await Promise.all([api('payEdit', { op: 'joint', pid: p.id }), ensurePos().catch(() => { })]);
+    paymentCorrection = Object.assign(buildPaymentCorrection(Object.assign({}, r.pay, { note: '' }), plan), { pid: p.id, note: r.pay.note || '', joint: { v: r.v, shares: r.shares.map(x => Object.assign({ to: x.amount }, x)) } });
+    renderPaymentCorrectionSheet() }
+  catch (err) { alertMsg(err.message) } }
+const describeJointFile = x => `${x.name || 'بیمار'}${x.file ? ` (پرونده ${toPersianDigits(x.file)})` : ''}`;
+function buildJointSharesHtml(X) { const S = X.joint.shares;
+  return `<div class="pcxbox pcxsh"><b>سهم هر پرونده از کل مبلغ</b><div class="fields">${S.map((x, i) => `<label class="f">سهم ${esc(describeJointFile(x))}<input id="pcx_share${i}" data-pcxshare="${i}" class="price" inputmode="numeric" value="${esc(fmtInput(String(x.to)) || '0')}"></label>`).join('')}</div>
+    <p class="note" id="pcxSum" role="status"></p>${S.filter(x => x.moved < 0).map(x => `<p class="note">${formatToman(-x.moved)} از سهم «${esc(x.name || '')}» بعداً با «تقسیم دوباره» به پرونده‌ی دیگر رفته و همان‌جا می‌ماند؛ سهم‌ها را پیش از آن جابه‌جایی بنویسید.</p>`).join('')}
+    <p class="note">نوع، مشخصات چک، تاریخ و توضیح در هر دو پرونده با هم عوض می‌شوند. سهم صفر یعنی این پرداخت در آن پرونده باطل می‌شود.</p></div>` }
+const sumJointShares = X => X.joint.shares.reduce((s, x) => s + x.to, 0);
+function getJointSharesError(X) { const total = parseAmountText(X.amount), sum = sumJointShares(X); return sum === total ? '' : `جمع سهم‌ها ${formatToman(sum)} است و با کل مبلغ (${formatToman(total)}) یکی نیست؛ سهم‌ها را درست کنید.` }
+function updateJointSharesSum() { const X = paymentCorrection, e = $('pcxSum'), t = $('pcx_amount'); if (!X || !X.joint || !e || !t) return; const d = parseAmountText(t.value) - sumJointShares(X);
+  e.className = 'note' + (d ? ' pcxoff' : ''); e.textContent = d ? `جمع سهم‌ها ${formatToman(Math.abs(d))} ${d > 0 ? 'کمتر' : 'بیشتر'} از کل مبلغ است.` : 'جمع سهم‌ها با کل مبلغ برابر است.' }
+__onReady(() => {
+  document.addEventListener('input', e => { const X = paymentCorrection, t = e.target; if (!X || !X.joint || !t || !t.closest || !t.closest('#pcxSheet')) return;
+    if (t.dataset.pcxshare !== undefined) { const S = X.joint.shares, i = Number(t.dataset.pcxshare); S[i].to = parseAmountText(t.value);
+      if (S.length === 2) { const o = 1 - i, rest = parseAmountText($('pcx_amount').value) - S[i].to; if (rest >= 0) { S[o].to = rest; $('pcx_share' + o).value = fmtInput(String(rest)) || '0' } } }
+    updateJointSharesSum() });
+});

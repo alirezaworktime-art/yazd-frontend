@@ -45,4 +45,4 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.d
   if(t.id==='rc_acc'){financeState.rec.acc=t.value;renderFinancePanel();return}if(t.id==='rc_stm'){financeState.rec.stm=parseMoneyText(t.value);renderFinancePanel();return}
   if(t.dataset&&t.dataset.frec){try{await api('finRec',{lid:t.dataset.frec,on:t.checked})}catch(err){showFinanceMessage(err.message,1)}return}
   if(t.dataset&&t.dataset.vl){readVoucherForm();t.closest('section').innerHTML='<h3>سند دستی</h3>'+buildManualVoucherFormHtml();return}
-  if(t.dataset&&t.dataset.pr){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});
+  if(t.dataset&&t.dataset.pr&&t.dataset.i!==undefined/* not a price box of the plan form */){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});

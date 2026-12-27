@@ -448,7 +448,7 @@ h2 .sgas{font-size:.78rem;font-weight:600;padding:3px 6px;border-radius:8px;bord
 .outs{display:grid;gap:8px}.outb{font:inherit;text-align:right;border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
 .outb b{font-size:.98rem}.outb small{color:var(--muted);font-size:.78rem}.outb:hover{border-color:var(--accent)}.outb.bad b{color:var(--bad)}
 .xnob{background:var(--warn);color:#fff;font-weight:800;font-size:.8rem;border-radius:8px;padding:3px 10px;margin:-2px 0 6px;width:max-content}
-.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}
+.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}.sgdoc.clinic{white-space:normal;text-align:end;line-height:1.5}/* a clinic name may be long: it wraps on a phone */
 .sgasw{display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}.sgasw .sgas{margin:0}
 .sgadd{font:inherit;font-weight:800;width:28px;height:28px;border-radius:8px;border:1px dashed var(--accent);background:transparent;color:var(--accent);cursor:pointer;padding:0}
 .chart{container-type:inline-size}.chart-in{--fx:110px;--tm:34px}.chart-in.hascnt{--fx:154px;--tm:31px}
@@ -493,8 +493,8 @@ body[data-role="doctor"] #viewForm .dr label.f:has(> input.price){display:flex!i
 .tq[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.qcnt .f{width:84px;align-items:center}.qcnt .pick{min-height:36px}
 .ctx{margin:0;font-size:.86rem;font-weight:700;color:var(--accent)}
 .chart .t{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price){display:flex!important}
-body[data-role="doctor"] #viewForm [data-sec="surg"] .calc{display:block!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price),body[data-role="doctor"] #viewForm [data-sec="exi"] label.f:has(> input.price){display:flex!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] .calc,body[data-role="doctor"] #viewForm [data-sec="exi"] .calc{display:block!important}
 
 .tl-w{margin:4px 0 0;padding-inline-start:18px;font-size:.84rem;color:var(--muted);line-height:1.7}.tl-w li{margin:0 0 2px}
 /* ---- treatment flow: calendar, prosthesis, lab, payments, dashboard ---- */
@@ -1680,10 +1680,12 @@ th .l8ssb{min-height:34px;padding:7px 10px;background:var(--surface);font-size:.
 /* id1: cheque numbers, «موبایل ندارد» */
 input.id1no{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;width:150px;max-width:100%;background:var(--surface);color:var(--ink);direction:ltr}
 .cqt td input.id1no{width:130px}
+.ictab .icchq{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}.ictab .icchq select{width:auto;min-width:110px}
+#cqSheet td.cqct select{width:auto;min-width:96px}
 /* cheque plan of the file on a phone: each cheque in a block, so its number, state and print button stay in view */
 @media (max-width:600px){#cqSheet table.cqt,#cqSheet table.cqt tbody{display:block}#cqSheet table.cqt thead{display:none}
   #cqSheet table.cqt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}#cqSheet table.cqt td{border:0;padding:0}
-  #cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
+  #cqSheet table.cqt td.cqct::before{content:"نوع چک: ";color:var(--muted)}#cqSheet table.cqt td.cqno::before{content:"شماره چک: ";color:var(--muted)}#cqSheet table.cqt td:last-child{margin-inline-start:auto}}
 .id1st{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
 label.chk.id1np{margin-top:-4px}
 
@@ -2321,8 +2323,8 @@ tr.m5pick.m49on td{background:var(--accent-soft,#e0f2f1);font-weight:700}
 /* ---------- m50a ---------- */
 #m50GenL .m50gen{border-inline-start:4px solid #7c3aed}
 .sdr.m50owe .tx b{color:var(--bad,#b91c1c)}
-.m50cq{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;margin:6px 0}
-.m50cq .btn{min-height:42px}
+.m50cq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin:6px 0}
+.m50cq .btn{min-height:42px;justify-self:start}
 /* ---------- m50b ---------- */
 .m50pm{margin:8px 0 10px;padding:10px 12px;border:1.5px solid #b45309;border-radius:12px;background:#fffbeb}
 .m50pm>span{display:block;font-weight:800;margin-bottom:6px;color:#451a03} /* fa1 M: readable on the light box in the dark theme too */
@@ -2646,9 +2648,10 @@ body.rsqon .rsearch .qres{position:static;box-shadow:none;margin-top:6px}
 #pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
 #pcSheet #pcList table.cqt td input.id1no{width:110px}
 #pcSheet #pcList select.chqpart{width:auto;min-width:78px;max-width:100%;padding-inline:8px}
-#pcSheet #pcList table.cqt td input.price{width:115px}
+#pcSheet #pcList table.cqt td input.price{width:160px} /* 12 digits with their separators, never cut */
+@media (min-width:760px){#pcSheet>.in{max-width:780px}}
 #pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
-#pcSheet .rcmcts{min-width:0;width:88px}
+#pcSheet .rcmcts{min-width:0;width:104px}
 .rcmcq .grp{font-size:15px}
 @media (max-width:640px){
   #pcSheet #pcList table.cqt,#pcSheet #pcList table.cqt tbody{display:block;width:100%}
@@ -2687,6 +2690,10 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .prow.void .amt{text-decoration:line-through;opacity:.7}
 #pcxSheet .seg,#pmvSheet .seg{margin:8px 0}
 #pcxSheet .f.full,#pmvSheet .f.full{flex-basis:100%}
+.pcxsh .fields{align-items:end}
+.pcxsh .note{margin:4px 0;line-height:1.8}
+.pcxsh .f{overflow-wrap:anywhere}
+#pcxSum.pcxoff{color:var(--warn);font-weight:600}
 .pcxt th,.pcxt td:nth-child(-n+3){white-space:nowrap}
 @media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}
 /* the account row of the discharge card is one button over the whole row; the settlement button stays above it */
@@ -3552,11 +3559,21 @@ function setAoxLong(S,long){const s=S.aox;if(long){if(!s.isel['t:long'])AOX_WAS_
   if(!surgeryDay&&s.isel['t:long']&&!AOX_WAS_CLASSIC.has(s))setAoxProsPrice(S);delete s.isel['t:long']}
 /* the tariff a new plan / the settings page shows: crown × 1.7; without a crown tariff the old All on X tariff */
 const getAllOnXProsthesisTariff=P=>calcAllOnXProsthesisPrice((P.crw||{}).price)||parseNumber((P.aox||{}).price)||parseNumber(PLAN_SECTION_BY_ID.aox.def);
-function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.pk||x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:buildBrandAmounts(k=>fmtInput(bp[k]||(x.id==='imp'&&k==='rt'?'21000000':''))),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   s.aox.price=fmtInput(getAllOnXProsthesisTariff(P));
   return s}
+/* ---------- EXT IMPLANT: the price per tooth of a plan (owner, 2026-12-27) ----------
+   The doctor sees it in the plan's card and may change it; the plan keeps its own price from there to the consultant, PDF, surgery day, invoice and the re-implant half.
+   A plan starts with the settings tariff «EXT IMPLANT · هر دندان», else PLAN_SECTION_BY_ID.exi.def. An emptied box means the starting price, never zero.
+   exi.ip.start '1' = the card was filled by this rule; without it a stored card still holds a tariff from before it. */
+const getExtImplantStartPrice=()=>defaultPlanSections().exi.price;
+function markExtImplantStartPrice(S){S.exi.ip.start='1'}
+function keepExtImplantStartMark(S,d){S.exi.ip.start=((((d||{}).exi||{}).ip)||{}).start?'1':''}
+function setExtImplantPrice(S,v){S.exi.price=parseNumber(v)?fmtInput(v):getExtImplantStartPrice()}
+/* an open plan: a card without a price, or not used yet and filled before this rule, takes the starting price; a used one keeps its price */
+function fillExtImplantStartPrice(S){const s=S&&S.exi;if(!s||!s.ip)return;if(!parseNumber(s.price)||(!s.ip.start&&!getSectionQuantity(s,PLAN_SECTION_BY_ID.exi)))s.price=getExtImplantStartPrice();s.ip.start='1'}
 const DEFAULT_SET={recipient:'',clinic:'کلینیک دندانپزشکی شهید رهنمون',doctor:'دکتر سید مجتبی علویکیا · جراح فک و صورت',phone:'۰۹۱۲۰۰۰۰۰۰۱ (منتظری)',prices:{}};
 let settings={...DEFAULT_SET};
 /* a new form: the tariffs of the settings and the marks of the pricing rules that only new and open plans follow */
@@ -3564,6 +3581,7 @@ function blankSections(){const S=defaultPlanSections();
   markSpecialBrandPricing(S);
   mark_temporaryProsthesisPricing(S);
   fillSpecialImplantTariffs(S);
+  markExtImplantStartPrice(S);
   return S}
 function blankForm(){return {id:null,med:blankMed(),h:{date:toJalaliDate(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
 let planForm=null;   // the open plan form; filled at the start of core/start-app.js, when every section function exists
@@ -3589,7 +3607,7 @@ const buildBrandAmounts=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const PLAN_SECTIONS=[
  {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
- {id:'exi',t:'EXT IMPLANT (کشیدن و کاشت فوری)',kind:'teeth',n:8,price:'unit',ul:'هر دندان'},/* owner 2026-12-20: extraction with an immediate implant; the implant of the tooth is priced in its own row */
+ {id:'exi',t:'EXT IMPLANT',kind:'teeth',n:8,price:'unit',ul:'هر دندان',def:'2000000',pk:'exi_start'},/* extraction with an immediate implant; the implant of the tooth is priced in its own row. def = the price per tooth a plan starts with (owner, 2026-12-27: 2,000,000), pk = the settings tariff that changes it (a key of its own: the amount kept under «exi» is from before that decision and is not read); the doctor may change it in each plan (plan/ext-implant-price.js) */
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
  {id:'pon',t:'پایه پونتیک',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14},
  {id:'gbr',t:'جراحی GBR',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14,both:true},
@@ -3638,7 +3656,8 @@ function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if 
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
   return n ? { n, n0, p, amt: n * p, on: planHealingMark(S), mode } : null }
 /* the healing amount inside the plan's surgery part (totals): only a ticked plan */
-function planHealingInTotal(r) { const h = calcPlanHealing(r); return h && h.on === '1' ? h.amt : 0 }
+const isPlanHealingCharged = r => { const h = calcPlanHealing(r); return !!h && h.on === '1' };
+function planHealingInTotal(r) { return isPlanHealingCharged(r) ? calcPlanHealing(r).amt : 0 }
 /* ---------- calc ---------- */
 const isTooth=k=>/^[UL][RL]\d$/.test(k);
 const teethSel=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)&&(!j||k[0]===j)).length;
@@ -3960,7 +3979,7 @@ function sectionPriceInputsHTML(x){const s=getActiveSections()[x.id];if(surgeryD
   if(x.price==='implantBrand')return '<p class="note">هزینه: تعداد پایه‌ی انتخاب‌شده × تعرفه‌ی پایه ایمپلنت هر برند (از بخش «پایه ایمپلنت»).</p>'+
     (x.prosJaw?`<label class="f">پروتز هر فک (به پارت پروتز اضافه می‌شود)<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="pcalc_${x.id}"></div>`:'');
   if(!x.price||x.price==='items')return '';
-  return `<label class="f">${x.price==='unit'?'قیمت '+(x.ul||'هر واحد'):'قیمت'}<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label>`}
+  return `<label class="f">${x.price==='unit'?'قیمت '+(x.ul||'هر واحد'):'قیمت'}${x.id==='exi'?' (تومان)':''}<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label>`}
 /* the card of one treatment section, on the plan form and on the surgery day */
 function sectionHTML(x){
   keepToothDoctorsBeforeRedraw(x);
@@ -3980,6 +3999,14 @@ const isNonClinical=n=>{const k=normalizePersonName(n);return !!k&&(settings.non
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(listAssistantDoctors(),keep);
 const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
+/* owner, 2026-12-27: the work the invoice books to the clinic alone names the clinic, not the surgeon, on the surgery sheet, in its review, the file and the PDF. The server
+   decides it (finance/clinic-income-shares.js): pontic, of the sessions recorded with ci and cio; an earlier session keeps its surgeon. Uncovery and healing name no doctor. */
+const CLINIC_ONLY_SECTIONS=['pon'],clinicDisplayName=()=>String(settings.clinic||'').trim()||DEFAULT_SET.clinic;
+const isClinicOnlySection=(id,ses)=>CLINIC_ONLY_SECTIONS.includes(id)&&Number((ses||{}).ci)===1&&Number((ses||{}).cio)===1;
+/* who did a section of a recorded session, for the sections without a doctor of their own */
+const sectionSurgeonOrClinic=(id,ses)=>isClinicOnlySection(id,ses)?clinicDisplayName():ses.by||getDefaultSurgeon();
+/* the marks the server gives the session on the sheet: a new one both, a corrected one those it was recorded with */
+function sheetSessionMarks(){const o=(getCorrectedSession()||{}).old;return surgeryDay&&surgeryDay.arc?{}:o?{ci:o.ci,cio:o.cio}:{ci:1,cio:1}}
 /* the doctor menu of a section: a paper file gets its date / performer head; the surgery day has no per-section menu here */
 /* owner, 2026-12-12: no «پزشک دستیار امروز» on the surgery day; paper files (surgeryDay.arc) keep their own head.
    owner, 2026-12-21: every treatment card (not implants / All on X / overdenture / subperiosteal) has its «پزشک انجام‌دهنده» menu: on a card
@@ -3987,7 +4014,7 @@ const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
    it is the doctor of that service. GBR on the surgery day splits its counts per doctor inside the card (surgery-day-gbr-totals.js), so no menu there. */
 function renderSurgerySectionAssistantSelect(x){if(x.id==='gbr'&&!surgeryDay.arc)return '';const v=(surgeryDay.sa||{})[x.id]||'',sur=getSurgerySheetSurgeon(),cur=v||sur;
   return `<span class="sgasw cl15as" style="--c:${getDoctorColor(cur)}"><label class="sgdl"><small>پزشک انجام‌دهنده</small><select class="sgas" data-sgasst="${x.id}" title="پزشک را انتخاب کنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار همین کارت بزنید (بقیه با جراح)"><option value="">${esc(sur)} (جراح)</option>${SURG_ASSTS(v).filter(n=>n!==sur).map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label></span>`}
-function asstSel(x){if (x && canAssignSectionDoctor(x.id)) return renderSurgerySectionAssistantSelect(x);if(surgeryDay&&surgeryDay.arc)return buildPaperSectionHeadHtml(x);if(!surgeryDay)return '';if(SURGEON_ONLY_SECTIONS.includes(x.id))return `<span class="sgdoc">جراح: ${esc(surgeryDay.arc?($('sg_by').value.trim()||'—'):getDefaultSurgeon())}</span>`;if(!surgeryDay.asst)return renderSurgerySectionAssistantSelect(x);const v=surgeryDay.sa[x.id]||surgeryDay.asst,v2=surgeryDay.sa2[x.id];
+function asstSel(x){if (x && canAssignSectionDoctor(x.id)) return renderSurgerySectionAssistantSelect(x);if(surgeryDay&&surgeryDay.arc)return buildPaperSectionHeadHtml(x);if(!surgeryDay)return '';if(isClinicOnlySection(x.id,sheetSessionMarks()))return `<span class="sgdoc clinic">${esc(clinicDisplayName())}</span>`;if(SURGEON_ONLY_SECTIONS.includes(x.id))return `<span class="sgdoc">جراح: ${esc(surgeryDay.arc?($('sg_by').value.trim()||'—'):getDefaultSurgeon())}</span>`;if(!surgeryDay.asst)return renderSurgerySectionAssistantSelect(x);const v=surgeryDay.sa[x.id]||surgeryDay.asst,v2=surgeryDay.sa2[x.id];
   const opts=(cur,lbl)=>SURG_ASSTS(cur).map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${lbl}${esc(n)}</option>`).join('');
   return `<span class="sgasw"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش">${opts(v,'دستیار: ')}</select>${v2!==undefined?`<select class="sgas" data-sgasst2="${x.id}" title="دستیار دوم"><option value="">✕ حذف دستیار دوم</option>${opts(v2,'دستیار ۲: ')}</select>`:`<button type="button" class="sgadd" data-sga2="${x.id}" title="افزودن دستیار دوم">+</button>`}</span>`}
 function renderAsst(){try{const g=$('sgAsst').closest('.grp');if(g)g.hidden=!(surgeryDay&&surgeryDay.arc)}catch(e){}/* only paper files keep «پزشک دستیار امروز» */$('sgAsst').innerHTML=SURG_ASSTS(surgeryDay&&surgeryDay.asst).map(n=>`<button type="button" class="chip" data-sgas="${esc(n)}" aria-pressed="${surgeryDay&&surgeryDay.asst===n}">${esc(n)}</button>`).join('')}
@@ -4126,6 +4153,7 @@ function restorePlanSections(d){const S=storedSelections(d);
   keepOldTemporaryProsthesisPrice(S,d);
   restoreSpecialImplantTariffs(S,d);
   restoreGbrTotals(S,d);
+  keepExtImplantStartMark(S,d);
   return S}
 
 /* the plan as stored: price quote, the version (_v), the surgery difference (sgDiff) and the archived plans «طرح‌های دیگر» (alts) */
@@ -4461,7 +4489,6 @@ function apiSteps() { return [
   { around: saveMarketerListWithSettings },
   addLabOrderTeethGroups,
   { around: refreshNoteCountAfterNoteSave },
-  addChequeTypeToPayment,
   { around: saveSmsNumberWithSettings },
   { around: askFollowUpResultAndSyncFile },
   { around: openSettlementWhenBrandMissing },
@@ -4824,13 +4851,13 @@ async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,
 const unitLbl=x=>x.ul?' · '+x.ul:(x.price==='unit'||x.price==='brandUnit'?' · هر واحد':'');
 /* the tariffs of the settings page (each added part has its own try) */
 function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<input class="price" inputmode="numeric" data-tp="${k}" ${b?`data-tb="${b}"`:''} value="${esc(fmtInput(v))}">`;
-  $('set_prices').innerHTML=PLAN_SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.id]||{},bp=t.bp||{};
+  $('set_prices').innerHTML=PLAN_SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.pk||x.id]||{},bp=t.bp||{};
     if(x.price==='aox'){const ib=((P.imp||{}).bp||{}).it;return `<div class="grp"><span>All on X کلاسیک · پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)</span><input class="price" id="set_aox_pros" readonly value="${esc(fmtInput(getAllOnXProsthesisTariff(P)))}"></div>`+x.xp.map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def||ib)}</div>`).join('')}
     if(x.prosJaw)return `<div class="grp"><span>${x.t} · پروتز هر فک</span>${inp(x.id,t.price||x.def)}</div>`;
     if(x.price==='items')return (x.base?`<div class="grp"><span>${x.t} · قیمت جراحی هر واحد</span>${inp(x.id,t.price||x.def)}</div>`:'')+x.items.map(it=>`<div class="grp"><span>${x.t===it.l?'':x.t+' · '}${it.l} · ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def)}</div>`).join('');
     const extra=(x.items||[]).map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price)}</div>`).join('');
     if(x.items)return `<div class="grp"><span>${x.t}${unitLbl(x)}</span>${inp(x.id,t.price)}</div>`+extra;
-    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.id,t.price);
+    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
     return `<div class="grp"><span>${x.t}${unitLbl(x)}${x.pros?' (پروتز)':''}</span>${inner}</div>`}).join('')+'<p class="note">اوردنچر از تعرفه‌ی «پایه ایمپلنت» هر برند حساب می‌شود.</p>';
   /* no anaesthesia tariff box here */
   try { const i = document.querySelector('#set_prices [data-tp="anes"]'); const g = i && i.closest('.grp'); if (g) g.remove() } catch (e) { }
@@ -5313,15 +5340,16 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if(i.dataset.tx){getActiveSections()[i.dataset.tx].text=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.dataset.ip&&isMil(i)){getActiveSections()[i.dataset.ip].ip[i.dataset.ik]=parseMillionShorthand(i.value);markPlanChanged();recalcPlanForm();return}
   if(i.dataset.ip){i.value=fmtInput(i.value);getActiveSections()[i.dataset.ip].ip[i.dataset.ik]=i.value;markPlanChanged();recalcPlanForm();return}
+  if(i.dataset.pr==='exi'){if(!isMil(i))i.value=fmtInput(i.value);setExtImplantPrice(getActiveSections(),isMil(i)?parseMillionShorthand(i.value):i.value);markPlanChanged();recalcPlanForm();return}
   if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!surgeryDay)setPlanCrownPrice(getActiveSections(),i.value);else getActiveSections()[i.dataset.pr].price=i.value}else getActiveSections()[i.dataset.bp].bp[i.dataset.b]=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);planForm.pay.cash=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cs'||i.id==='p_cp'){planForm.pay.cash='';const c=$('p_cash');if(c){c.value='';markInvalidAmountInput(c,false)}}
   if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
-const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));
+const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"],[data-sec="exi"]'));
 function parseMillionShorthand(v){const t=toEnglishDigits(v).replace(/[,٬\s]/g,'').replace(/[\/٫]/g,'.');const f=parseFloat(t);if(!isFinite(f)||f<=0)return '';return fmtInput(String(Math.round(f<1000?f*ONE_MILLION:f)))}
 document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i)&&parseNumber(i.value)){const n=parseNumber(i.value);if(n%1e5===0&&n>=ONE_MILLION)i.value=String(n/ONE_MILLION)}});
-document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i))i.value=parseMillionShorthand(i.value)});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i))i.value=parseMillionShorthand(i.value);else if(i.dataset&&i.dataset.pr==='exi'&&!surgeryDay)i.value=getActiveSections().exi.price/* emptied: the starting price */});
 document.addEventListener('input',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-aoxn')){getActiveSections().aox.ip.ln=i.value;markPlanChanged();e.stopPropagation()}},true);
 /* redraw one section card */
 function rerenderPlanSection(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(PLAN_SECTION_BY_ID[id]);recalcPlanForm();
@@ -5710,7 +5738,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
-    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
+    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${isClinicOnlySection(x.id,sheetSessionMarks())?` <i>(${esc(clinicDisplayName())})</i>`:SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${formatNumber(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${esc(describeImplant(surgeryDay.imp[k]))}${plannedSpecialTag(k,id,surgeryDay.imp[k])}</li>`).join('')}</ul>`:'')+
     closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
@@ -5727,12 +5755,12 @@ function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryPro
 async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.id,keys=listSurgeryDraftKeys(id),nm=surgeryDay&&surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name||'';
   await sendSurgerySession(t);
   closeSheetOfUnsentSession(S,id,nm,keys)}
-async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
+async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id,marks=sheetSessionMarks();
   const am=surgerySaveAmounts(surgeryDay.rec,all),{actual,planned}=am;
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:2/* the typed uncovery and healing counts are in the amount; 2: and the free uncovery of a re-implanted base */,exact:countedExact(S.rec)/* by which rule of the cash discount */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
-    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
+    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all.map(x=>x===ses?Object.assign({},x,marks):x)/* as the server recorded it: the report made here names the clinic too */,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     if(here)showView('queue');else try{renderPatientTabsBar()}catch(e){}pollQueue(true);if(fin&&here){openDone(rec,sg,false);finishedSurgery.pid=S.id}
     if(r&&r.warn)askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})/* a closed period, or an invoice made by hand: the server did not change the books */}
@@ -5768,7 +5796,7 @@ const buildImplantRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];retu
 /* the surgery report, with the other treatments of every session */
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(buildPdfTitleBlock(`جلسه‌ی ${formatNumber(ss.n||0)} جراحی — ${ss.jalali||formatJalaliDate(ss.at||ss.savedAt)||''}`));
-    const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
+    const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?sectionSurgeonOrClinic(x.id,ss):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
     listSessionCountWorks(recordedSessionCounts(ss)).forEach(w=>ll.push([...w,'—'])); /* uncovery and healing: a row each (owner, 2026-12-25) */
     blocks.push(textBlock('کارهای انجام‌شده',[]));blocks.push(buildPdfTable(ll.length?ll:[['—','—','—']],[['کار',0.3],['شرح',0.4],['پزشک انجام‌دهنده',0.3]]));
     const rows=buildImplantRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(buildPdfTable(rows))}
@@ -5970,7 +5998,7 @@ function openFile(id,name,tab,lab){prosthesisCardOrderPlanId='';stageNotesState.
   return opened}
 /* opening on «pay» opens the payments; no prosthesis session stays open; a half-written lab order of this file comes back */
 async function loadPatientFile(id,name,tab,lab){if(tab==='pay'&&id)expandedSectionState.pay[id]=Object.assign({},expandedSectionState.pay[id],{open:true});labOrSessionState=null;
-  historyFilter='all';if(['consultant','staff','manager','accountant'].includes(currentRole))ensurePos();labOrderDraft=null;paymentFormState={kind:'cash',part:'s'};installmentCalculator=createInstallmentForm('s');const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';const rx=$('m35Rx');if(rx)rx.remove();sh.hidden=false;
+  historyFilter='all';if(['consultant','staff','manager','accountant'].includes(currentRole))ensurePos();labOrderDraft=null;paymentFormState=createPaymentForm();installmentCalculator=createInstallmentForm('s');const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';const rx=$('m35Rx');if(rx)rx.remove();sh.hidden=false;
   try{const j=await api('get',{id},{timeout:12000});currentPatientFile={id,j,tab:tab||'tl'};loadPatientHistory();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')initLabOrderForm(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
   const d=windowDrafts.lo.get(id);
   if(d&&currentPatientFile&&currentPatientFile.id===id&&!labOrderDraft&&Date.now()-d.at<3*3600e3){windowDrafts.lo.delete(id);labOrderDraft=d.LO;if(typeof labOrderDraftFiles!=='undefined')labOrderDraftFiles=d.LOF;currentPatientFile.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}}
@@ -6038,7 +6066,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
 function receptionNoteHtml(j){const t=String(((j&&j.data)||{}).note||'').trim();return t?`<div class="rcnote"><b>توضیحات پذیرش</b><p>${esc(t)}</p></div>`:''}
 /* the works of one surgery session, one line each — the same works, descriptions and doctors as the surgery report  */
 function listSurgerySessionTimelineLines(ss){const S=restorePlanSections(ss.s||{}),L=[],im=ss.imp||{},ik=Object.keys(im).sort();
-  PLAN_SECTIONS.filter(x=>isSectionUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S}),x))||(SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SURGEON_ONLY_SECTIONS.includes(x.id)?' و '+ss.sa2[x.id]:'');
+  PLAN_SECTIONS.filter(x=>isSectionUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S}),x))||(SURGEON_ONLY_SECTIONS.includes(x.id)?sectionSurgeonOrClinic(x.id,ss):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SURGEON_ONLY_SECTIONS.includes(x.id)?' و '+ss.sa2[x.id]:'');
     if(x.id==='imp'&&ik.length){ik.forEach(k=>L.push(x.t+' — '+toothTxt([k])+' · '+describeImplantDetails(im[k])+(who?' · '+who:'')));const rest=Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)&&!im[k]);if(rest.length)L.push(x.t+' — '+toothTxt(rest)+(who?' · '+who:''));return}
     L.push(x.t+' — '+(describePlanSection(S,x)||'—')+(who?' · '+who:''))});
   if(!PLAN_SECTIONS.some(x=>x.id==='imp'&&isSectionUsed({s:S,brand:'ko',pay:{}},x)))ik.forEach(k=>L.push('ایمپلنت — '+toothTxt([k])+' · '+describeImplantDetails(im[k])));
@@ -6159,19 +6187,20 @@ function buildInstallmentCalculatorHtml(rest){if(!installmentCalculator.total&&r
     <div id="icPrev">${buildInstallmentPreviewHtml(P)}</div>
     <p class="note">پیش‌پرداخت را جداگانه با «ثبت پرداخت تازه» ثبت کنید. شماره‌ی هر چک را بعداً می‌توانید در توضیح بنویسید.</p>
     <div class="msg" id="icMsg"></div><div class="btns"><button class="btn" type="button" id="icGo"${P.rows.length?'':' disabled'}>ثبت ${formatNumber(P.rows.length||0)} چک</button></div></details>`}
-/* the preview rows of the instalments, with a cheque-number input beside each row number */
+/* the preview rows of the instalments: due day and amount, the cheque number and kind under them */
 function buildInstallmentPreviewHtml(P){if(!P.rows.length)return `<div class="empty">${P.rest<=0&&parseNumber(installmentCalculator.total)?'پیش‌پرداخت از مبلغ کل بیشتر است.':'مبلغ و تاریخ را وارد کنید.'}</div>`;
-  const h=`<div class="ictab">${P.rows.map((r,i)=>`<div><span>${formatNumber(i+1)}</span><span>${esc(getWeekdayName(r.due))} ${esc(formatJalaliDay(r.due))}</span><b>${formatNumber(r.amount)}</b></div>`).join('')}<div class="tot"><span></span><span>جمع ${formatNumber(P.rows.length)} چک</span><b>${formatNumber(P.rest)}</b></div></div>`;
-  installmentCalculator.nos = installmentCalculator.nos || {}; return h.replace(/<div><span>([۰-۹]+)<\/span>/g, (m0, n) => { const i = Number(toEnglishDigits(n)) - 1; return `<div><span>${n} <input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(installmentCalculator.nos[i] || '')}" aria-label="شماره چک ${n}"></span>` })}
+  const nos=installmentCalculator.nos=installmentCalculator.nos||{},cts=installmentCalculator.cts=installmentCalculator.cts||{};
+  return `<div class="ictab">${P.rows.map((r,i)=>{const n=formatNumber(i+1);return `<div><span>${n}</span><span>${esc(getWeekdayName(r.due))} ${esc(formatJalaliDay(r.due))}</span><b>${formatNumber(r.amount)}</b><span class="icchq"><input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(nos[i]||'')}" aria-label="شماره چک ${n}"><select data-icct="${i}" aria-label="نوع چک ${n}">${chequeTypeOptionsHtml(cts[i]||DEFAULT_CHEQUE_TYPE)}</select></span></div>`}).join('')}<div class="tot"><span></span><span>جمع ${formatNumber(P.rows.length)} چک</span><b>${formatNumber(P.rest)}</b></div></div>`}
 function readInstallmentForm(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','ic_first'],['bank','ic_bank']].forEach(([k,id])=>{const e=$(id);if(e)installmentCalculator[k]=e.value})}
 function refreshInstallmentPreview(){readInstallmentForm();const P=calcInstallments();$('icPrev').innerHTML=buildInstallmentPreviewHtml(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${formatNumber(P.rows.length||0)} چک`}
 /* every cheque needs a number and the bank is required; a cheque counts as recorded only when the server wrote it */
 async function registerInstallmentCheques(t) { readInstallmentForm(); const P = calcInstallments(), m = $('icMsg'); if (!P.rows.length) return; const miss = P.rows.map((r, i) => (installmentCalculator.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(formatNumber).join('، ') + ' را بنویسید.'; return } if (!String(installmentCalculator.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return }
-  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, installmentCalculator.nos), { id } = currentPatientFile, { part, bank } = installmentCalculator /* another file may be opened while the cheques are sent */, N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(formatNumber).join('، ')} از قبل در پرونده بود` : '';
-  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${formatNumber(i + 1)} از ${formatNumber(N)}…`; const q = await api('payAdd', { id, pay: { kind: 'chq', part, amount: r.amount, due: r.due, no: nos[i] || '', bank: bank || '', note: `قسط ${formatNumber(i + 1)} از ${formatNumber(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
+  t.disabled = true; let ok = 0, i = 0; const nos = Object.assign({}, installmentCalculator.nos), cts = Object.assign({}, installmentCalculator.cts), { id } = currentPatientFile, { part, bank } = installmentCalculator /* another file may be opened while the cheques are sent */, N = P.rows.length, old = [], was = () => old.length ? `چک ${old.map(formatNumber).join('، ')} از قبل در پرونده بود` : '';
+  try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${formatNumber(i + 1)} از ${formatNumber(N)}…`; const q = await api('payAdd', { id, pay: { kind: 'chq', part, amount: r.amount, due: r.due, no: nos[i] || '', bank: bank || '', ctype: cts[i] || DEFAULT_CHEQUE_TYPE, note: `قسط ${formatNumber(i + 1)} از ${formatNumber(N)}` }, sendId: uuid() }); if (q && q.dup) old.push(i + 1); else ok++; i++ }
     toast(old.length ? (ok ? `${formatNumber(ok)} چک ثبت شد؛ ` : 'چک تازه‌ای ثبت نشد؛ ') + was() + '.' : `${formatNumber(ok)} چک ثبت شد.`, !!old.length); if (currentPatientFile && currentPatientFile.id === id) installmentCalculator = createInstallmentForm(part); refreshFile(); pollQueue(true) }
   catch (e) { m.className = 'msg err'; m.textContent = (ok ? `${formatNumber(ok)} چک ثبت شد؛ ` : '') + (old.length ? was() + '؛ ' : '') + `چک ${formatNumber(i + 1)}${i + 1 < N ? ' تا ' + formatNumber(N) : ''} ثبت نشد: ` + e.message; t.disabled = false; if (ok) refreshFile() } }
 document.addEventListener('input',e=>{const i=e.target;if(!i.id||!i.id.startsWith('ic_'))return;if(i.id==='ic_total'||i.id==='ic_pre')i.value=fmtInput(i.value);refreshInstallmentPreview()});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.icct!==undefined){installmentCalculator.cts=installmentCalculator.cts||{};installmentCalculator.cts[t.dataset.icct]=t.value}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('instc'))installmentCalculator.open=e.target.open},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.dataset.icg){installmentCalculator.gap=+t.dataset.icg;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));refreshInstallmentPreview();return}
   if(t.dataset.icp!==undefined){installmentCalculator.part=t.dataset.icp;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}if(t.id==='icGo'){registerInstallmentCheques(t)}});
@@ -6227,6 +6256,7 @@ function listSuggestedPayments(r){try{if(isPartialCashOption(r)){const T=calcPla
   const out=[];try{const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),S=T.surg[b],P=T.pros;
   if(S){const n=r.pay.opt==='1'?parseNumber(r.pay.n1)||1:1,x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.push(['cash','s',discOn(r)?S-planCashDisc(r,S):x.c,discOn(r)?'نقد جراحی با تخفیف':'پیش‌پرداخت نقد جراحی']);if(x.rest)out.push(['chq','s',x.per,n>1?'هر چک جراحی':'چک جراحی'])}
   if(P){const n=getProsthesisChequeCount(r)||1,x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);out.push(['cash','p',x.c,'پیش‌پرداخت نقد پروتز']);if(x.rest)out.push(['chq','p',x.per,n>1?'هر چک پروتز':'چک پروتز'])}}catch(e){}return out.filter(s=>s[2]>0)}
+const createPaymentForm=()=>({kind:'cash',part:'s',ctype:DEFAULT_CHEQUE_TYPE});
 let paymentFormState={kind:'cash',part:'s'};
 /* one payment with its status and buttons (ed: this role may change payments) */
 function buildPaymentRowHtml(p,ed,td){const s=p.kind==='tr'?['',getTransferStatusLabel(p)]:PAYMENT_STATUS_PILLS[p.st]||['',p.st],late=p.kind==='chq'&&p.st==='wait'&&p.due&&p.due<td;
@@ -6263,8 +6293,8 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
   /* the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(formatJalaliDay(getTehranDayIso()))}" value="${esc(paymentDayText||formatJalaliDay(getTehranDayIso()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
   try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
-  /* the consultant / manager can allow a referral without settlement */
-  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && (two ? X.sRest : N.rest) > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
+  /* a patient who has paid nothing for the surgery: the consultant / manager can allow the referral (any payment makes it free: server, hasPaidForSurgery) */
+  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && (two ? X.sRest : N.rest) > 0 && !(j.bal || {}).surgPaid) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون هیچ پرداخت…</button></div>` } catch (e) { }
   /* «مغایرت» banner */
   try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id], chequeMismatchParts[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   /* the cheque marks and the alarm banner are filled in once the tab is on the page */
@@ -7124,33 +7154,33 @@ function buildChequePlan(){const j=currentPatientFile.j||{},r=fromDoc(currentPat
   if(P){const n=getProsthesisChequeCount(r);if(n){const x=splitPay(P,getProsthesisCashFractionOrAmount(r),n,r);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
   try{if(r&&isPartialCashOption(r))return {r,out:[]}}catch(e){}return {r,out}}
 function openChqPlan(){if(!currentPatientFile||!currentPatientFile.j)return;const {r,out}=buildChequePlan(),rec=(currentPatientFile.j.pays||[]).filter(p=>p.kind==='chq'&&p.st!=='del').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
-  const has=pt=>rec.some(p=>p.part===pt&&!/تسویه/.test(p.note||''));chequePlanState={name:(r.h||{}).name||'',rec,gen:{s:has('s')?[]:out.filter(x=>x.part==='s'),p:has('p')?[]:out.filter(x=>x.part==='p')},first:{s:'',p:''},nos:{},ctype:'',payee:''};
-  const reg=currentRole==='consultant'&&chequePlanState.gen.s.length+chequePlanState.gen.p.length>0,bk=chequePrintSettings.get('bank','');
-  createSheet('cqSheet',`<h3>چک‌های ${esc(chequePlanState.name)}</h3><p class="note">مبلغ‌ها از شرایط پرداخت طرح و چک‌های ثبت‌شده در پرونده می‌آید. برای چک‌هایی که هنوز ثبت نشده‌اند فقط تاریخ چک اول را بنویسید؛ بقیه ماهانه حساب می‌شود.${currentRole==='consultant'?' برای ثبت در پرونده شماره‌ی هر چک، بانک، نوع چک و «در وجه» هم لازم است.':''} «در وجه»، کد ملی و جابه‌جایی چاپ از تنظیمات «چاپ چک» همین دستگاه خوانده می‌شود.</p><div id="cqBody"></div>${reg?`<div class="fields"><label class="f">بانک چک *<select id="cqBank"><option value="">— انتخاب کنید —</option>${BANK_NAMES.map(b=>`<option${b===bk?' selected':''}>${b}</option>`).join('')}</select></label></div>${buildChequeTypeAndPayeeHtml('cq',chequePlanState)}<label class="f" id="cqPeW" hidden>نام گیرنده‌ی چک *<input id="cqPeO" maxlength="60"></label>`:''}<div class="msg" id="cqMsg"></div>
+  const has=pt=>rec.some(p=>p.part===pt&&!/تسویه/.test(p.note||''));chequePlanState={name:(r.h||{}).name||'',rec,gen:{s:has('s')?[]:out.filter(x=>x.part==='s'),p:has('p')?[]:out.filter(x=>x.part==='p')},first:{s:'',p:''},nos:{},cts:{},payee:''};
+  const reg=currentRole==='consultant'&&chequePlanState.gen.s.length+chequePlanState.gen.p.length>0;
+  createSheet('cqSheet',`<h3>چک‌های ${esc(chequePlanState.name)}</h3><p class="note">مبلغ‌ها از شرایط پرداخت طرح و چک‌های ثبت‌شده در پرونده می‌آید. برای چک‌هایی که هنوز ثبت نشده‌اند فقط تاریخ چک اول را بنویسید؛ بقیه ماهانه حساب می‌شود.${currentRole==='consultant'?' برای ثبت در پرونده شماره‌ی هر چک، بانک و «در وجه» هم لازم است و نوع هر چک در ردیف خودش است.':''} «در وجه»، کد ملی و جابه‌جایی چاپ از تنظیمات «چاپ چک» همین دستگاه خوانده می‌شود.</p><div id="cqBody"></div>${reg?`<div class="fields"><label class="f">بانک چک *${buildBankSelectHtml('id="cqBank"',getRememberedBank())}</label></div>${buildChequePayeeHtml('cq',chequePlanState)}<label class="f" id="cqPeW" hidden>نام گیرنده‌ی چک *<input id="cqPeO" maxlength="60"></label>`:''}<div class="msg" id="cqMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="cqAll" style="flex:1">🖨 چاپ همه</button>${reg?'<button class="btn ghost" type="button" id="cqReg">ثبت چک‌های تازه در پرونده</button>':''}<button class="btn ghost" type="button" id="cqClose">بستن</button></div>`);
   renderChequePlan();$('cqSheet').hidden=false}
-function listChequePlanRows(){const R=chequePlanState.rec.map(p=>({amount:Number(p.amount)||0,due:p.due,part:p.part,rec:1,no:p.no}));['s','p'].forEach(pt=>{const iso=parseJalaliDate(chequePlanState.first[pt]||'');chequePlanState.gen[pt].forEach((x,i)=>R.push({amount:x.amount,due:iso?addJalaliMonths(iso,i):'',part:pt,rec:0,i}))});return R}
-function renderChequePlan(){const R=listChequePlanRows(),reg=!!$('cqReg'),PN={s:'جراحی',p:'پروتز','':''},row=(x,ix)=>`<tr><td>${formatNumber(ix+1)}</td><td>${PN[x.part]||''}</td><td><b>${formatNumber(x.amount)}</b></td><td>${x.due?esc(formatJalaliDay(x.due)):'—'}</td>${reg?`<td class="cqno">${x.rec?esc(toPersianDigits(String(x.no||''))):`<input class="id1no" data-cqno="${x.part+x.i}" inputmode="numeric" value="${esc(chequePlanState.nos[x.part+x.i]||'')}" aria-label="شماره چک ${formatNumber(ix+1)}">`}</td>`:''}<td>${x.rec?'ثبت‌شده':'تازه'}</td><td><button class="btn sm ghost" type="button" data-cqp="${ix}"${x.due?'':' disabled'}>🖨</button></td></tr>`;
+function listChequePlanRows(){const R=chequePlanState.rec.map(p=>({amount:Number(p.amount)||0,due:p.due,part:p.part,rec:1,no:p.no,ctype:p.ctype}));['s','p'].forEach(pt=>{const iso=parseJalaliDate(chequePlanState.first[pt]||'');chequePlanState.gen[pt].forEach((x,i)=>R.push({amount:x.amount,due:iso?addJalaliMonths(iso,i):'',part:pt,rec:0,i,ctype:chequePlanState.cts[pt+i]||DEFAULT_CHEQUE_TYPE}))});return R}
+function renderChequePlan(){const R=listChequePlanRows(),reg=!!$('cqReg'),PN={s:'جراحی',p:'پروتز','':''},row=(x,ix)=>`<tr><td>${formatNumber(ix+1)}</td><td>${PN[x.part]||''}</td><td><b>${formatNumber(x.amount)}</b></td><td>${x.due?esc(formatJalaliDay(x.due)):'—'}</td>${reg?`<td class="cqno">${x.rec?esc(toPersianDigits(String(x.no||''))):`<input class="id1no" data-cqno="${x.part+x.i}" inputmode="numeric" value="${esc(chequePlanState.nos[x.part+x.i]||'')}" aria-label="شماره چک ${formatNumber(ix+1)}">`}</td><td class="cqct">${x.rec?CHEQUE_TYPE_LABELS[x.ctype]||'—':`<select data-cqkt="${x.part+x.i}" aria-label="نوع چک ${formatNumber(ix+1)}">${chequeTypeOptionsHtml(x.ctype)}</select>`}</td>`:''}<td>${x.rec?'ثبت‌شده':'تازه'}</td><td><button class="btn sm ghost" type="button" data-cqp="${ix}"${x.due?'':' disabled'}>🖨</button></td></tr>`;
   let h='';['s','p'].forEach(pt=>{if(chequePlanState.gen[pt].length)h+=`<label class="f">سررسید چک اول ${PN[pt]} (${formatNumber(chequePlanState.gen[pt].length)} چک تازه)<input data-cqf="${pt}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(chequePlanState.first[pt])}"></label>`});
-  h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th>${reg?'<th>شماره چک *</th>':''}<th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${formatNumber(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${formatNumber(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
+  h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th>${reg?'<th>شماره چک *</th><th>نوع چک *</th>':''}<th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${formatNumber(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${formatNumber(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
   $('cqBody').innerHTML=h;const fi=document.activeElement;}
 function printPlanCheques(list){const m=$('cqMsg');if(!chequePrintSettings.get('to',settings.clinic||'')){m.className='msg err';m.textContent='یک بار از «چاپ چک» عادی «در وجه» را تنظیم کنید.';return}
   if(!list.length||list.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را برای چک‌های تازه بنویسید.';return}
   printHTML(buildChequeSheetDocument(list,chequePlanState.name?'طرح درمان '+chequePlanState.name:''));m.className='msg ok';m.textContent=`${formatNumber(list.length)} چک به پرینتر فرستاده شد.`}
 async function registerPlanCheques(t){const m=$('cqMsg'),N=listChequePlanRows().filter(x=>!x.rec);if(!N.length){m.className='msg err';m.textContent='چک تازه‌ای برای ثبت نیست.';return}if(N.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را بنویسید.';return}
   const bad=x=>{m.className='msg err';m.textContent=x},miss=N.map((x,i)=>chequePlanState.nos[x.part+x.i]?'':formatNumber(chequePlanState.rec.length+i+1)).filter(Boolean),bank=$('cqBank').value,payee=chequePlanState.payee==='*'?$('cqPeO').value.trim():chequePlanState.payee;
-  if(miss.length)return bad('شماره‌ی چک '+miss.join('، ')+' را بنویسید.');if(!bank)return bad('بانک چک را انتخاب کنید.');if(!chequePlanState.ctype)return bad('نوع چک (صیادی / دیجیتال) را انتخاب کنید.');if(!payee)return bad('«در وجه» چک‌ها را انتخاب کنید.');
-  const {id}=currentPatientFile,nos=chequePlanState.nos,ctype=chequePlanState.ctype;/* another file may be opened while the cheques are sent */
-  t.disabled=true;try{let dn=0;for(const x of N){const q=await api('payAdd',{id,pid:'cq-'+id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,no:nos[x.part+x.i],bank,ctype,payee,by:ROLE_LBL[currentRole],note:'از شرایط پرداخت طرح'}});if(q&&q.dup)dn++}
+  if(miss.length)return bad('شماره‌ی چک '+miss.join('، ')+' را بنویسید.');if(!bank)return bad('بانک چک را انتخاب کنید یا نامش را بنویسید.');if(!payee)return bad('«در وجه» چک‌ها را انتخاب کنید.');
+  const {id}=currentPatientFile,nos=chequePlanState.nos;/* another file may be opened while the cheques are sent */
+  t.disabled=true;try{let dn=0;for(const x of N){const q=await api('payAdd',{id,pid:'cq-'+id.slice(0,36)+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,no:nos[x.part+x.i],bank,ctype:x.ctype,payee,by:ROLE_LBL[currentRole],note:'از شرایط پرداخت طرح'}});if(q&&q.dup)dn++}
     m.className=dn?'msg warn':'msg ok';m.textContent=(N.length>dn?`${formatNumber(N.length-dn)} چک در پرونده ثبت شد.`:'')+(dn?`${N.length>dn?' ':''}${formatNumber(dn)} چک قبلاً ثبت شده بود و تکرار نشد.`:'');if(dn)toast(m.textContent);refreshFile();setTimeout(()=>{if(currentPatientFile&&currentPatientFile.id===id&&currentPatientFile.j&&!$('cqSheet').hidden)openChqPlan()},900)}catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.chqplan){openChqPlan();return}if(!chequePlanState)return;
-  if(t.dataset.cqct!==undefined){chequePlanState.ctype=pickChoiceChip(t,'cqct');return}
   if(t.dataset.cqpe!==undefined){chequePlanState.payee=pickChoiceChip(t,'cqpe');$('cqPeW').hidden=chequePlanState.payee!=='*';return}
   if(t.id==='cqClose'){$('cqSheet').hidden=true;return}
   if(t.id==='cqAll'){printPlanCheques(listChequePlanRows());return}
   if(t.dataset.cqp!==undefined){const x=listChequePlanRows()[+t.dataset.cqp];if(x)printPlanCheques([x]);return}
   if(t.id==='cqReg'){registerPlanCheques(t);return}});
+document.addEventListener('change',e=>{const t=e.target;if(chequePlanState&&t&&t.dataset&&t.dataset.cqkt)chequePlanState.cts[t.dataset.cqkt]=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(!chequePlanState||!t||!t.dataset)return;if(t.dataset.cqno){chequePlanState.nos[t.dataset.cqno]=toEnglishDigits(t.value).trim();return}if(!t.dataset.cqf)return;chequePlanState.first[t.dataset.cqf]=t.value;const pos=t.selectionStart,k=t.dataset.cqf;renderChequePlan();const n=document.querySelector(`[data-cqf="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 /* ---------- patient images / radiographs ---------- */
 const IMAGE_KINDS=[['opg','OPG (پانورکس)'],['cbct','CBCT'],['pre','گرافی / عکس قبل از جراحی'],['intra','عکس داخل دهان'],['post','گرافی / عکس بعد از جراحی'],['doc','مدارک و فرم‌ها'],['other','سایر']],IMAGE_KIND_LABELS=Object.fromEntries(IMAGE_KINDS);
@@ -7904,7 +7934,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.d
   if(t.id==='rc_acc'){financeState.rec.acc=t.value;renderFinancePanel();return}if(t.id==='rc_stm'){financeState.rec.stm=parseMoneyText(t.value);renderFinancePanel();return}
   if(t.dataset&&t.dataset.frec){try{await api('finRec',{lid:t.dataset.frec,on:t.checked})}catch(err){showFinanceMessage(err.message,1)}return}
   if(t.dataset&&t.dataset.vl){readVoucherForm();t.closest('section').innerHTML='<h3>سند دستی</h3>'+buildManualVoucherFormHtml();return}
-  if(t.dataset&&t.dataset.pr){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});
+  if(t.dataset&&t.dataset.pr&&t.dataset.i!==undefined/* not a price box of the plan form */){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});
 /* financial statements */
 FINANCE_SECTION_RENDERERS.fs=async B=>{const p=financeState.per.fs||(financeState.per.fs=getFinancePeriodRange('y'));const j=await api('finStatements',p),N={};j.accs.forEach(a=>N[a.code]=a);
   const g=(rows,pre,sign)=>rows.filter(r=>r.acc.startsWith(pre)).map(r=>({code:r.acc,name:(N[r.acc]||{}).name||r.acc,v:sign*((r.dr||0)-(r.cr||0))})).filter(x=>x.v);
@@ -8405,19 +8435,19 @@ function openPostConfirm(snap){
   rememberAgreedPercentAmounts(snap)}
 /* the recorded deposit of the file as it was read for the sheet: «فقط بیعانه» sends it, the server refuses a second «بیعانه» when it has changed since */
 const getRecordedDeposit=id=>((fetchedPlansById[id]||{}).deposit||{}).recorded;
-function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap),Q=c.S>0?c.chq.filter(x=>x.part!=='p'):c.chq,cash=c.S>0?c.cashS:c.cash;/* the surgery part only (owner, 2026-12-27) */paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:Q,all:c.chq/* the plan's cheques of both parts, for the time the prosthesis part is due */,first:(snap.pay||{}).chq1||'',bank:chequePrintSettings.get('bank',''),rcash:cash,printed:false,k:Date.now().toString(36),depositSeen:getRecordedDeposit(snap.id)};
+function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAndCheques(snap),Q=c.S>0?c.chq.filter(x=>x.part!=='p'):c.chq,cash=c.S>0?c.cashS:c.cash;/* the surgery part only (owner, 2026-12-27) */paymentSheet={id:snap.id,name:(snap.h||{}).name||'',cash:c.cash,cashS:c.cashS,cashP:c.cashP,chq:Q,all:c.chq/* the plan's cheques of both parts, for the time the prosthesis part is due */,first:(snap.pay||{}).chq1||'',bank:getRememberedBank()||BANK_NAMES[0],rcash:cash,printed:false,k:Date.now().toString(36),depositSeen:getRecordedDeposit(snap.id)};
   const s=createSheet('pcSheet',`<h3>دریافت نقد و چک‌ها · ${esc(paymentSheet.name)}</h3><p class="note">${c.disc?`۱۰۰٪ نقد با ${formatNumber(discPct(snap))}٪ تخفیف (${formatNumber(c.disc)} تومان). `:''}نقد مورد انتظار${c.S>0?' پارت جراحی':''}: <b>${formatNumber(cash)}</b> تومان${Q.length?` · ${formatNumber(Q.length)} چک ماهانه به مبلغ ${formatNumber(Q.reduce((a,x)=>a+x.amount,0))} تومان`:''}</p>
-    <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="pc_cash" inputmode="numeric" value="${formatNumber(cash)}" class="price"></label>${c.chq.length?`<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first)}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b=>`<option${b===paymentSheet.bank?' selected':''}>${b}</option>`).join('')}</select></label>`:''}</div>
+    <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="pc_cash" inputmode="numeric" value="${formatNumber(cash)}" class="price"></label>${c.chq.length?`<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first)}"></label><label class="f">بانک${buildBankSelectHtml('id="pc_bank"',paymentSheet.bank)}</label>`:''}</div>
     <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="pcPos">${buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})}</div></div>
     <div id="pcList"></div><div id="pcPros" class="pcpros" hidden></div><div class="msg" id="pcMsg"></div>
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="pcSave">ثبت دریافت‌ها در پرونده</button>${c.chq.length?'<button class="btn ghost" type="button" id="pcPrint">🖨 چاپ چک‌ها</button>':''}<button class="btn ghost" type="button" id="pcClose">بعداً</button></div>`);
   renderPaymentSheet();s.hidden=false;loadRegisteredPaymentsIntoSheet();ensurePos().then(()=>{if(paymentSheet&&$('pcPos'))$('pcPos').innerHTML=buildCardReaderChipsHtml('pcpos',paymentSheet.via,{cash:1})})}
 /* a plan version kept aside (the file was changed meanwhile) is settled first: the sheet does not open */
 function hasStashedPlanDraft(snap){try{return !!(snap&&snap.id&&getStashedPlanDraft(snap.id))}catch(e){return false}}
-/* the account of a card transfer, the cheque kind and payee; the consultant takes only a deposit */
-function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.ctype='';paymentSheet.payee='';
+/* the account of a card transfer, the payee of the cheques; the consultant takes only a deposit */
+function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.payee='';
   const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',buildTransferAccountHtml('pcacct',paymentSheet.via==='xfer',''));
-  const pl=$('pcList');if(pl&&paymentSheet.chq&&paymentSheet.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${buildChequeTypeAndPayeeHtml('pc',paymentSheet)}</div>`);
+  const pl=$('pcList');if(pl&&paymentSheet.chq&&paymentSheet.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${buildChequePayeeHtml('pc',paymentSheet)}</div>`);
   if(currentRole==='consultant'){setDepositOnlyMode(true);const c=$('fin1PcChq');if(c)c.hidden=true;
     const m=$('pcMsg');if(m){m.className='msg';m.textContent='مبلغ بیعانه و روش دریافت را مشخص کنید، بعد «ثبت بیعانه» را بزنید. بقیه‌ی پول را پذیرش دریافت می‌کند.'}}}}catch(e){}}
 /* reception: the title «تعیین تکلیف مالی»; the others start from what the consultant wrote in the payment terms */
@@ -8452,8 +8482,8 @@ function renderSheetCheques() { const R = listSheetCheques(), PN = { s: 'جرا�
       if (td[2]) td[2].innerHTML = `<input class="price m12a" data-m12a="${i}" inputmode="numeric" value="${formatNumber(x.amount)}" aria-label="مبلغ چک ${formatNumber(i + 1)}">`;
       if (td[3]) td[3].innerHTML = `<input class="m12d" data-m12d="${i}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${x.due ? esc(formatJalaliDay(x.due)) : esc(st.L[i].dt || '')}" aria-label="سررسید چک ${formatNumber(i + 1)}">`;
       tr.insertAdjacentHTML('beforeend', `<td><button type="button" class="btn sm ghost m12x" data-m12x="${i}" title="حذف این چک">✕</button></td>`) }) }
-  if (st.L.length) { try { if (!$('pc_first')) { const f = $('pcSheet').querySelector('.fields'); if (f) f.insertAdjacentHTML('beforeend', `<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first || '')}"></label><label class="f">بانک<select id="pc_bank">${BANK_NAMES.map(b => `<option${b === paymentSheet.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`) }
-    if (!$('fin1PcChq') && currentRole !== 'consultant') box.insertAdjacentHTML('beforebegin', `<div id="fin1PcChq">${buildChequeTypeAndPayeeHtml('pc', paymentSheet)}</div>`) } catch (e) { } }
+  if (st.L.length) { try { if (!$('pc_first')) { const f = $('pcSheet').querySelector('.fields'); if (f) f.insertAdjacentHTML('beforeend', `<label class="f">تاریخ اولین چک<input id="pc_first" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(paymentSheet.first || '')}"></label><label class="f">بانک${buildBankSelectHtml('id="pc_bank"', paymentSheet.bank)}</label>`) }
+    if (!$('fin1PcChq') && currentRole !== 'consultant') box.insertAdjacentHTML('beforebegin', `<div id="fin1PcChq">${buildChequePayeeHtml('pc', paymentSheet)}</div>`) } catch (e) { } }
   const parts = [...new Set(st.L.map(x => x.part))]; ['s', 'p'].forEach(k => { if ((paymentSheet.part === 'b' || paymentSheet.part === k) && !parts.includes(k) && bouncedChequeOwed(k)) parts.push(k) }) /* a bounced cheque is replaced on its own part */; if (!parts.length) parts.push(paymentSheet.part === 'p' ? 'p' : 's'); if (paymentSheet.prosOpen && !parts.includes('p')) parts.push('p'); if (paymentSheet.prosOpen && !parts.includes('s')) parts.unshift('s');
   box.insertAdjacentHTML('beforeend', `<div class="btns m12add">${parts.map(p => `<button type="button" class="btn sm ghost" data-m12add="${p}">+ افزودن چک${parts.length > 1 ? ' ' + PN[p] : ''}</button>`).join('')}</div><div id="m12Sum" class="m12sum"></div>`); renderChequeAmountsSum() } catch (e) { console.error('m12', e) } }
 document.addEventListener('input',e=>{const t=e.target;if(!paymentSheet||!t)return;if(t.id==='pc_first'){paymentSheet.first=t.value;const pos=t.selectionStart;renderPaymentSheet();try{t.setSelectionRange(pos,pos)}catch(x){}}else if(t.id==='pc_cash')paymentSheet.rcash=parseNumber(t.value);else if(t.id==='pc_bank'){paymentSheet.bank=t.value;chequePrintSettings.set('bank',t.value)}});
@@ -8463,7 +8493,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='pcPrint'){const R=listSheetCheques(),m=$('pcMsg');if(R.some(x=>!x.due)){m.className='msg err';m.textContent='تاریخ اولین چک را بنویسید.';return}if(!chequePrintSettings.get('to',settings.clinic||'')){m.className='msg err';m.textContent='یک بار از «چاپ چک» در پرونده‌ی بیمار «در وجه» را تنظیم کنید.';return}printHTML(buildChequeSheetDocument(R,'طرح درمان '+paymentSheet.name));m.className='msg ok';m.textContent=`${formatNumber(R.length)} چک به پرینتر فرستاده شد.`;paymentSheet.printed=true;return}
   if(t.id==='pcSave'){const m=$('pcMsg');if(!paymentSheet.ready){m.className='msg err';m.textContent='حساب این پرونده هنوز خوانده نشده و چیزی ثبت نشد. مبلغ‌ها دوباره خوانده می‌شود؛ بعد از دیدن آن‌ها «ثبت» را بزنید.';if(paymentSheet.unread){paymentSheet.unread=0;['pl11Pt','pl11Note'].forEach(i=>{const x=$(i);if(x)x.remove()});loadRegisteredPaymentsIntoSheet()}return}const R=listSheetCheques();{const x=prosthesisAdvanceError();if(x){m.className='msg err';m.textContent=x;return}}const pros=sheetProsthesisAdvance();if(paymentSheet.rcash+pros>0&&!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید مبلغ نقد با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}if(R.length&&R.some(x=>!x.due)){m.className='msg err';m.textContent='تاریخ اولین چک را بنویسید.';return}
     const over=calcSheetSurplus();t.disabled=true;try{let n=0,dn=0;if(paymentSheet.rcash+pros>0){const C=splitSheetCash(),aS=C.s,aP=C.p+pros;if(aS>0){const q=await api('payAdd',{id:paymentSheet.id,pid:'pc-'+paymentSheet.id.slice(0,36)+(paymentSheet.again?'-'+paymentSheet.k:'')+'-cash-s',pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':'',part:'s',amount:aS,by:ROLE_LBL[currentRole],note:'نقد روز ثبت نهایی'}});q&&q.dup?dn++:n++}if(aP>0){const q=await api('payAdd',{id:paymentSheet.id,pid:'pc-'+paymentSheet.id.slice(0,36)+(paymentSheet.again?'-'+paymentSheet.k:'')+'-cash-p',pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':'',part:'p',amount:aP,by:ROLE_LBL[currentRole],note:pros?'علی‌الحساب پارت پروتز':'نقد روز ثبت نهایی (پروتز)'}});q&&q.dup?dn++:n++}}
-      for(const x of R){const q=await api('payAdd',{id:paymentSheet.id,pid:'cq-'+paymentSheet.id.slice(0,36)+(paymentSheet.hasChq?'-'+paymentSheet.k:'')/* cheques registered before keep their ids; this sheet's are new ones */+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,bank:paymentSheet.bank||'',ctype:paymentSheet.ctype||'',payee:paymentSheet.payee||'',by:ROLE_LBL[currentRole],note:x.add&&paymentSheet.after?'چک تازه'/* not a cheque of the plan: the server decides what it pays */:'از شرایط پرداخت طرح'}});q&&q.dup?dn++:n++}
+      for(const x of R){const q=await api('payAdd',{id:paymentSheet.id,pid:'cq-'+paymentSheet.id.slice(0,36)+(paymentSheet.hasChq?'-'+paymentSheet.k:'')/* cheques registered before keep their ids; this sheet's are new ones */+'-'+x.part+x.i,pay:{kind:'chq',part:x.part,amount:x.amount,due:x.due,bank:paymentSheet.bank||'',ctype:getSheetChequeType(x.i),payee:paymentSheet.payee||'',by:ROLE_LBL[currentRole],note:x.add&&paymentSheet.after?'چک تازه'/* not a cheque of the plan: the server decides what it pays */:'از شرایط پرداخت طرح'}});q&&q.dup?dn++:n++}
       m.className=dn?'msg warn':'msg ok';m.textContent=`${formatNumber(n)} دریافت در پرونده ثبت شد.`+(dn?` ${formatNumber(dn)} مورد قبلاً ثبت شده بود و تکرار نشد.`:over?` ${formatNumber(over)} تومان آن بستانکاری بیمار است.`:'');toast(m.textContent);$('pcSave').disabled=true;setTimeout(()=>{if($('pcSheet'))$('pcSheet').hidden=true;paymentSheet=null},900)}/* owner, 2026-12-14: the sheet closes after «ثبت» with cheques too */
     catch(err){m.className='msg err';m.textContent=err.message;t.disabled=false}}});
 /* ---------- queue: «صف من» برای همه، «تابلو» برای مدیر، مربع‌ها به‌صورت نوار شناور ---------- */
@@ -9120,7 +9150,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- hist: recorded patient history tab ---------- */
 const HISTORY_CATEGORY_LABELS={all:'همه',plan:'طرح و پذیرش',fin:'مالی',appt:'نوبت و پیگیری',surg:'جراحی',pros:'پروتز و لابراتوار',file:'فایل و لینک'};
 /* localizeRecordedText: a stored line as the page writes it — dates, times, amounts, counts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
-const localizeRecordedText=t=>String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
+const localizeRecordedText=t=>String(t||'').replace('EXT IMPLANT (کشیدن و کاشت فوری)','EXT IMPLANT')/* its name before 2026-12-27 */.replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
   .replace(/\b\d{1,2}:\d{2}\b/g,m=>toPersianDigits(m))
   .replace(/\d{1,3}(?:,\d{3})+|\d+(?= تومان)/g,m=>formatNumber(Number(m.replace(/,/g,''))))
   .replace(/((?:مبلغ|هزینه|کلینیک|پزشک|طبق پرونده|←) )([1-9]\d{3,}|0)(?![\d\/.,])/g,(m,a,n)=>a+formatNumber(Number(n)))
@@ -11451,7 +11481,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 /* ---- price quote: brand later, validity date, prices refreshed when the patient returns ---- */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-unw]');if(!t)return;setTimeout(()=>{const q=t.dataset.unw===PRICE_QUOTE_REASON;['fx3QW','fx3QB'].forEach(id=>{const el=$(id);if(el)el.hidden=!q});const i=$('fx3_until');if(q&&i&&!i.value)i.value=formatJalaliDay(addDays(getTehranDayIso(),30))},0)});
 async function buildQuotePdf(btn){btn.disabled=true;try{const u=parseJalaliDate(($('fx3_until')||{}).value||'')||addDays(getTehranDayIso(),30),r=Object.assign({},planForm,{quote:{at:getTehranDayIso(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:toJalaliDate(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(planForm.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
-function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
+function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);if(id!=='exi'||!parseNumber(x.price))x.price=b.price;/* the EXT IMPLANT price is the doctor's own for this plan */x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(planForm.s);(planForm.sx||[]).forEach(doS);planForm.quote=Object.assign({},planForm.quote||{},{upd:getTehranDayIso()});planFormDirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
 function showQuoteBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=planForm&&planForm.quote;if(!q||!q.at||planForm.status==='confirmed'||!['consultant','doctor'].includes(currentRole))return;
   const exp=q.until&&q.until<getTehranDayIso(),b=document.createElement('div');b.id='fx3Ban';b.className='qwarn fx3ban'+(exp?' exp':'');
@@ -12282,14 +12312,25 @@ function unpackDashboardStats(j) {
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
   return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [], debt: j.debt, debtN: j.debtN, pros: j.pros } } /* «طلب از بیماران» = the server's debtors list */
 function buildDashboardFromCompactStats(action, payload, opt, next) { const p = next(action, payload, opt); return action === 'stats' ? Promise.resolve(p).then(unpackDashboardStats) : p }
-/* ---------- card-to-card destination account, cheque kind (صیادی / دیجیتال) and payee, consultant takes only the deposit,
+/* ---------- card-to-card destination account, cheque kind (صیادی / دیجیتال / سنتی) and payee, consultant takes only the deposit,
    «مالی بیماران» tile (search a patient → his payments) ---------- */
 const TRANSFER_ACCOUNTS=['K10','K700','K797','نگارین','ربی طب','مائده سادات','حسین علویکیا'];
 const CHEQUE_PAYEES=['مجتبی سادات‌الحسینی','مریم بیرجندی','ربابه کاظمی','سید مجتبی علویکیا','مائده سادات','مبینا سادات','نگارین',['*','سایر']];
-const CHEQUE_TYPE_OPTIONS=[['sayad','صیادی'],['digi','دیجیتال']];
+/* the kinds of a cheque and the one every new cheque starts at (owner, 2026-12-27): each cheque has its own kind, no sheet sets all of them at once */
+const CHEQUE_TYPE_LABELS={sayad:'صیادی',digi:'دیجیتال',sonnati:'سنتی'},DEFAULT_CHEQUE_TYPE='sayad';
+const chequeTypeOptionsHtml=v=>Object.keys(CHEQUE_TYPE_LABELS).map(k=>`<option value="${k}"${v===k?' selected':''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('');
 const buildChoiceChipsHtml=(attr,L,sel)=>`<div class="chips">${L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`}).join('')}</div>`;
 function buildTransferAccountHtml(attr,show,sel){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${buildChoiceChipsHtml(attr,TRANSFER_ACCOUNTS,sel)}</div>`}
-function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',CHEQUE_TYPE_OPTIONS,o.ctype)}</div><div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
+function buildChequePayeeHtml(pre,o){return `<div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
+/* a form of one cheque: its kind and payee */
+function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',Object.entries(CHEQUE_TYPE_LABELS),o.ctype)}</div>${buildChequePayeeHtml(pre,o)}`}
+/* the bank of a cheque: the list, or «سایر» with the name typed by hand (owner, 2026-12-27). The select always holds the final name (the typed one is the value of
+   its «سایر» option), so a form reads and hears only the select. A stored name that is not in the list opens as typed; without a bank the first row asks for it */
+function buildBankSelectHtml(attrs,bank){const own=!!bank&&(bank==='سایر'||!BANK_NAMES.includes(bank));
+  return `<select class="bankpick" ${attrs}>${bank?'':'<option value="">— انتخاب کنید —</option>'}${BANK_NAMES.map(b=>b==='سایر'?`<option value="${own?esc(bank):''}" data-ownbank="1"${own?' selected':''}>سایر</option>`:`<option${b===bank?' selected':''}>${b}</option>`).join('')}</select><input class="bankown" maxlength="60" autocomplete="off" placeholder="نام بانک را بنویسید" aria-label="نام بانک" value="${own?esc(bank):''}"${own?'':' hidden'}>`}
+const getRememberedBank=()=>{const b=chequePrintSettings.get('bank','');return b==='سایر'?'':b};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('bankown'))return;const s=t.previousElementSibling,o=s&&s.querySelector('[data-ownbank]');if(!o)return;o.value=t.value.trim();s.dispatchEvent(new Event('change',{bubbles:true}))});
+window.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('bankpick'))return;const i=s.nextElementSibling,o=s.selectedOptions[0],own=!!(o&&o.dataset.ownbank);if(!i||i.hidden!==own)return;i.hidden=!own;if(own){o.value=i.value.trim();i.focus()}},true);
 function pickChoiceChip(t,attr){t.closest('.chips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===t));return t.dataset[attr]}
 const toggleTransferAccountBox=(attr,on)=>{const w=document.querySelector(`[data-fin1w="${attr}"]`);if(w)w.hidden=!on};
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -12297,21 +12338,20 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(d.pyct!==undefined){paymentFormState.ctype=pickChoiceChip(t,'pyct');return}
   if(d.pype!==undefined){paymentFormState.payee=pickChoiceChip(t,'pype');return}
   if(d.pcacct!==undefined&&paymentSheet){paymentSheet.acct=pickChoiceChip(t,'pcacct');return}
-  if(d.pcct!==undefined&&paymentSheet){paymentSheet.ctype=pickChoiceChip(t,'pcct');return}
   if(d.pcpe!==undefined&&paymentSheet){paymentSheet.payee=pickChoiceChip(t,'pcpe');return}
   if(d.pypos!==undefined)setTimeout(()=>toggleTransferAccountBox('pyacct',paymentFormState.pos==='xfer'),0);
   if(d.pcpos!==undefined)setTimeout(()=>toggleTransferAccountBox('pcacct',paymentSheet&&paymentSheet.via==='xfer'),0);
   /* «مالی بیماران»: a patient picked from the list opens on his payments */
   if(d.file!==undefined&&activeTile==='pay'&&['staff','consultant'].includes(currentRole)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openFile(d.file,d.fname,'pay');return}},true);
 
-/* the deposit / full collection need the account (card-to-card) and the cheque kind and payee */
+/* the deposit / full collection need the account (card-to-card) and the payee of the cheques */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcSave');if(!t||!paymentSheet)return;const m=$('pcMsg'),bad=x=>{e.preventDefault();e.stopImmediatePropagation();m.className='msg err';m.textContent=x};
   const cash=paymentSheet.dep?parseNumber(($('pc_cash')||{}).value):paymentSheet.rcash;
   if(paymentSheet.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!paymentSheet.via)return bad(paymentSheet.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&paymentSheet.via==='xfer'&&!paymentSheet.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
-  /* only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
-  if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((paymentSheet.cts&&paymentSheet.cts[i])||paymentSheet.ctype));if(k>=0)return bad('نوع چک '+formatNumber(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);
+  /* only cheque rows really left need a payee; all cash asks none */
+  if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length&&!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}},true);
 /* surgery-day lists: below the app bar on a phone, below the tiles on a computer; on a computer they end above the save dock */
 /* height of the message bar when it stands over this list */
 function getOverlappingMessageBarHeight(el){const b=$('m38Bar'),n=b&&!b.hidden&&b.querySelector('.m38n');if(!n)return 0;const x=n.getBoundingClientRect(),y=el.getBoundingClientRect();return x.left<y.right&&y.left<x.right?b.getBoundingClientRect().height:0}
@@ -12740,10 +12780,10 @@ function updateChequeDueHint(){const v=$('py_due').value.trim(),iso=parseJalaliD
 async function addPayment(t){const i=$('py_amount');if(i&&isInvalidAmountInput(i)){markInvalidAmountInput(i,true);const m=$('pyMsg');if(m){m.className='msg err';m.textContent=INVALID_AMOUNT_MESSAGE}return}
   readPaymentForm();const m=$('pyMsg'),amount=parseNumber(paymentFormState.amount);if(!amount){m.className='msg err';m.textContent='مبلغ را وارد کنید.';return}
   const due=paymentFormState.kind==='chq'?parseJalaliDate(paymentFormState.due||''):'';if(paymentFormState.kind==='chq'&&!due){m.className='msg err';m.textContent='تاریخ سررسید چک را درست وارد کنید.';return}
-  if(paymentFormState.kind==='card'&&!paymentFormState.pos){m.className='msg err';m.textContent='کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.';return}if(paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'&&!paymentFormState.acct){m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return}if(paymentFormState.kind==='chq'&&(!paymentFormState.ctype||!paymentFormState.payee)){m.className='msg err';m.textContent='نوع چک (صیادی / دیجیتال) و «در وجه» را انتخاب کنید.';return}
+  if(paymentFormState.kind==='card'&&!paymentFormState.pos){m.className='msg err';m.textContent='کارتخوان (یا کارت‌به‌کارت) را انتخاب کنید.';return}if(paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'&&!paymentFormState.acct){m.className='msg err';m.textContent='حساب مقصد کارت‌به‌کارت را انتخاب کنید.';return}if(paymentFormState.kind==='chq'&&!paymentFormState.payee){m.className='msg err';m.textContent='«در وجه» چک را انتخاب کنید.';return}
   t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{await api('payAdd',{id:currentPatientFile.id,depositSeen:((currentPatientFile.j||{}).deposit||{}).recorded,/* the server refuses a second «بیعانه» when the recorded deposit has changed since this file was shown */pay:{kind:paymentFormState.kind,part:paymentFormState.part,amount,due,no:paymentFormState.no||'',bank:paymentFormState.bank||'',note:((paymentFormState.kind==='chq'&&(paymentFormState.repl||'').trim())?'جایگزین چک شماره‌ی '+toPersianDigits((paymentFormState.repl||'').trim())+(paymentFormState.note?' — ':''):'')+(paymentFormState.note||''),pos:paymentFormState.kind==='card'?getCardReaderId(paymentFormState.pos):'',acct:paymentFormState.kind==='card'&&paymentFormState.pos==='xfer'?paymentFormState.acct||'':'',ctype:paymentFormState.kind==='chq'?paymentFormState.ctype||'':'',payee:paymentFormState.kind==='chq'?paymentFormState.payee||'':''},sendId:t.dataset.sid});delete t.dataset.sid;
-    toast(`${PAYMENT_KIND_NAMES[paymentFormState.kind]} ${formatNumber(amount)} تومان ثبت شد.`);paymentFormState={kind:paymentFormState.kind,part:paymentFormState.part,bank:paymentFormState.kind==='chq'?paymentFormState.bank:'',ctype:paymentFormState.kind==='chq'?paymentFormState.ctype:'',payee:paymentFormState.kind==='chq'?paymentFormState.payee:''};refreshFile();pollQueue(true)}
+    toast(`${PAYMENT_KIND_NAMES[paymentFormState.kind]} ${formatNumber(amount)} تومان ثبت شد.`);paymentFormState={kind:paymentFormState.kind,part:paymentFormState.part,bank:paymentFormState.kind==='chq'?paymentFormState.bank:'',ctype:DEFAULT_CHEQUE_TYPE,payee:paymentFormState.kind==='chq'?paymentFormState.payee:''};refreshFile();pollQueue(true)}
   catch(e){if(e&&e.deposit)await refreshFile();/* the payments as they are now; what was typed stays in the form */const n=$('pyMsg')||m;n.className='msg err';n.textContent=e.message;t.disabled=false;if(n!==m)n.scrollIntoView({block:'center'})}}
 
 /* ---- «مالی بیماران» / payments tab: payment date (an earlier date is an earlier payment, not today's cash box) ---- */
@@ -13467,9 +13507,9 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey 
 /* ===== cheques: a number for every cheque ===== */
 /* consultant / reception collection sheet: one number per cheque row */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.pcno !== undefined && paymentSheet) { paymentSheet.nos = paymentSheet.nos || {}; paymentSheet.nos[t.dataset.pcno] = toEnglishDigits(t.value).trim() } }, true);
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet || paymentSheet.dep) return; const R = listSheetCheques(); if (!R.length) return; { const sel = $('pc_bank'); if (sel && sel.value) paymentSheet.bank = sel.value } const miss = R.map((x, i) => (paymentSheet.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet || paymentSheet.dep) return; const R = listSheetCheques(); if (!R.length) return; { const sel = $('pc_bank'); if (sel) paymentSheet.bank = sel.value } const miss = R.map((x, i) => (paymentSheet.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
   if (miss.length) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(formatNumber).join('، ') + ' را بنویسید.'; const i = document.querySelector(`[data-pcno="${miss[0] - 1}"]`); if (i) i.focus(); return }
-  if (!paymentSheet.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید.' } }, true);});
+  if (!paymentSheet.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید یا نامش را بنویسید.' } }, true);});
 function addChequeNumberToPayment(action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && paymentSheet && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (paymentSheet.nos || {})[i] && !payload.pay.no) payload.pay.no = paymentSheet.nos[i] } } catch (e) { } }
 
 /* file › one payment: number and bank before sending */
@@ -13541,8 +13581,8 @@ function enqueueConsultationDeposit(snap) { try { const p = (snap && snap.pay) |
 /* ---------- payment warning with a reason · collection tasks · consultant price quote · photos (camera / gallery / scanner, before–after) ---------- */
 /* ---- payment warning: the server asks for a reason; the call is repeated with it ---- */
 const INCOMPLETE_PAYMENT_STEP_LABELS={surg:'ارجاع به جراحی',dis:'ترخیص',deliv:'تحویل پروتز'};
-function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ پرداخت بیمار کامل نیست</h3>
-  <p><b>${esc(INCOMPLETE_PAYMENT_STEP_LABELS[step]||'')}</b>: ${esc(msg)}${short?` <b>${formatNumber(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`:''}</p>
+function confirmIncompletePayment(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ ${step==='surg'?'بیمار هنوز هیچ پولی نداده است':'پرداخت بیمار کامل نیست'}</h3>
+  <p><b>${esc(INCOMPLETE_PAYMENT_STEP_LABELS[step]||'')}</b>: ${esc(msg)}${short?(step==='surg'?` طبق قرار پیش از جراحی <b>${formatNumber(short)} تومان</b> باید دریافت می‌شد.`:` <b>${formatNumber(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`):''}</p>
   <p class="note">اگر با وجود این ادامه می‌دهید، دلیل را بنویسید. دلیل و نام شما در تاریخچه‌ی پرونده ثبت می‌شود و برای پذیرش کار «وصول مانده» ساخته می‌شود.</p>
   <label class="f">دلیل ادامه (الزامی)<textarea id="fx3AckR" rows="3" maxlength="300" placeholder="مثلاً: بیمار فردا مانده را واریز می‌کند؛ هماهنگ با مدیر"></textarea></label><div class="msg" id="fx3AckM"></div>
   <div class="btns"><button class="btn" type="button" id="fx3AckGo" style="flex:1">ثبت دلیل و ادامه</button><button class="btn ghost" type="button" id="fx3AckNo">انصراف</button></div>`);
@@ -13551,15 +13591,15 @@ function addPaidPartsToConfirm(action,payload){
   if((action==='confirm'||action==='confirmForReferral')&&payload&&payload.record&&payload.record.data){try{const r=fromDoc(payload.record.id||'',payload.record.data),S0=getSurgeryPartTotal(r),P0=getProsthesisPartTotal(r),T=Number(payload.record.total)||planTotal(r)||0;payload.record.data.parts=splitSurgeryProsthesisPaid(r,S0,P0,T);try{const q=calcProposedPlanTotals(r);if(q)payload.record.data.q7t=q;else delete payload.record.data.q7t}catch(e){}}catch(e){}}}
 async function askReasonForIncompletePayment(action,payload,opt,next){
   try{return await next(action,payload,opt)}catch(e){const m=/^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
-    const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
+    const reason=await confirmIncompletePayment(Number(m[1]),m[2],m[3]);if(!reason)throw new Error(m[2]==='surg'?'ارجاع انجام نشد: بیمار هنوز هیچ پولی نداده است.':'انجام نشد: پرداخت بیمار کامل نیست.');
     return await next(action,Object.assign({},payload,{payAck:reason}),opt)}}
 
 async function allowUnpaidStep(t){const id=t.dataset.fx4allow,step=t.dataset.fx4step;const reason=await confirmIncompletePayment(0,step,'پزشک می‌خواهد ادامه دهد.');if(!reason)return;t.disabled=true;
   try{const j=await api('fx4Allow',{id,step,reason});toast('ثبت شد؛ پزشک حالا می‌تواند ادامه دهد'+(j.short?' (برای مانده کار «وصول» ساخته شد).':'.'));pollQueue(true)}catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 
-/* reception sheet title; the consultant / manager can allow a referral without settlement (with a reason) */
+/* reception sheet title; the consultant / manager can allow the referral of a patient who has paid nothing (with a reason) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-pl10allow]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation();
-  const v = await askDialog({ title: 'اجازه‌ی ارجاع بدون تسویه', msg: 'منشی می‌تواند بیمار را با پرداخت ناقص به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
+  const v = await askDialog({ title: 'اجازه‌ی ارجاع بدون هیچ پرداخت', msg: 'این بیمار برای پارت جراحی هنوز هیچ پولی نداده است. با این اجازه منشی می‌تواند او را به جراح ارجاع دهد. دلیل در تاریخچه ثبت می‌شود.', fields: [{ k: 'reason', l: 'دلیل', req: 1, full: 1 }], ok: 'اجازه بده' }); if (!v || !v.reason) return;
   t.disabled = true; try { const r = await api('fx4Allow', { id: t.dataset.pl10allow, step: 'surg', reason: v.reason, sendId: uuid() }); toast('اجازه ثبت شد' + (r && r.short ? ' (' + formatNumber(r.short) + ' تومان مانده)' : '') + '.') } catch (err) { toast(err.message, 1) } finally { t.disabled = false } }, true);});
 </script>
 <script>/* ---------- owner 2026-11-05 — reception «فقط ایمپلنت» / «فقط اوردنچر» beside «فقط پروتز»; «تعیین تکلیف مالی» by part (surgery / prosthesis / both) ---------- */
@@ -13641,8 +13681,8 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 function openBrandSheetWhenBrandMissing(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')) return p;
   return Promise.resolve(p).catch(async e => { if (currentRole === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await next('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => openPatientBrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e }) }
 
-/* ---------- reception — when «ارجاع به جراحی» stops on the payment gate, a sheet offers «با تأیید مدیریت بدون تعیین تکلیف مالی» with a required note, then repeats the referral ---------- */
-function showPaymentGateOverrideSheet(action, payload, msg) { const id = payload.id; const s = createSheet('q9Sh', `<h3>ارجاع به جراحی بدون تعیین تکلیف مالی</h3><p class="note">${esc(msg || '')}</p><p class="note"><b>با تأیید مدیریت این بیمار بدون تعیین تکلیف مالی جراحی خواهد شد.</b> توضیح (چه کسی تأیید کرد، چرا، قرار پرداخت) را بنویسید؛ در تاریخچه و گزارش مدیر ثبت می‌شود و کار «وصول» برای پذیرش می‌ماند.</p><label class="f full">توضیح *<textarea id="q9Note" rows="3" maxlength="300" placeholder="مثلاً با تأیید آقای … ؛ بقیه روز قالب‌گیری"></textarea></label><div class="msg" id="q9Msg"></div><div class="btns"><button class="btn" type="button" id="q9Go">ثبت تأیید مدیریت و ارجاع به جراحی</button><button class="btn ghost" type="button" id="q9X">انصراف</button></div>`); s.hidden = false; setTimeout(() => { try { $('q9Note').focus() } catch (e) { } }, 50);
+/* ---------- reception — when «ارجاع به جراحی» stops because the patient has paid nothing yet, a sheet offers «با تأیید مدیریت بدون پرداخت» with a required note, then repeats the referral ---------- */
+function showPaymentGateOverrideSheet(action, payload, msg) { const id = payload.id; const s = createSheet('q9Sh', `<h3>ارجاع به جراحی بدون هیچ پرداخت</h3><p class="note">${esc(msg || '')}</p><p class="note"><b>با تأیید مدیریت این بیمار بدون هیچ پرداختی جراحی خواهد شد.</b> توضیح (چه کسی تأیید کرد، چرا، قرار پرداخت) را بنویسید؛ در تاریخچه و گزارش مدیر ثبت می‌شود و کار «وصول» برای پذیرش می‌ماند.</p><label class="f full">توضیح *<textarea id="q9Note" rows="3" maxlength="300" placeholder="مثلاً با تأیید آقای … ؛ بقیه روز قالب‌گیری"></textarea></label><div class="msg" id="q9Msg"></div><div class="btns"><button class="btn" type="button" id="q9Go">ثبت تأیید مدیریت و ارجاع به جراحی</button><button class="btn ghost" type="button" id="q9X">انصراف</button></div>`); s.hidden = false; setTimeout(() => { try { $('q9Note').focus() } catch (e) { } }, 50);
   s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'q9X') { s.hidden = true; return } if (b.id !== 'q9Go') return; const m = $('q9Msg'), why = ($('q9Note').value || '').trim(); if (why.length < 3) { m.className = 'msg err'; m.textContent = 'توضیح را بنویسید.'; return } b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { await api('q9Allow', { id, reason: why, sendId: uuid() }); const r = await api(action, Object.assign({}, payload, { payAck: 'با تأیید مدیریت — ' + why })); s.hidden = true; toast('ثبت شد؛ بیمار به جراحی ارجاع شد.'); try { pollQueue(true) } catch (e) { } try { if (typeof openPostConfirm === 'function' && r && r.ok && action === 'toSurgery' && typeof fetchedPlansById !== 'undefined') { } } catch (e) { } } catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } } }
 function offerPaymentGateOverride(action, payload, opt, next) { const p = next(action, payload, opt); if (!(action === 'toSurgery' || action === 'sendDoc')) return p;
@@ -14278,7 +14318,7 @@ const getTariffOrDefault = (k, d) => { try { return parseNumber(((settings.price
 const isPlanOpenForEdit = r => !!r && !['confirmed', 'modified'].includes(r.status);
 function preparePlanFormDefaults(r) { if (!isPlanOpenForEdit(r)) return; r.pay = r.pay || {};
   if (r.pay.unc === undefined || r.pay.unc === '') r.pay.unc = getTariffOrDefault('arc_unc', DEFAULT_UNCOVER_TARIFF);
-  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)) });
+  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)); fillExtImplantStartPrice(S) });
   if (currentRole === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
 /* uncover in the surgery part of every implant row */
 const calcUncoverCharge = (r, x) => { try { if (!r || !r.pay || !UNCOVER_CHARGED_SECTIONS.includes(x.id)) return 0; const u = parseNumber(r.pay.unc); if (!u) return 0; const s = r.s && r.s[x.id]; return s ? getSectionQuantity(s, x) * u : 0 } catch (e) { return 0 } };
@@ -15674,11 +15714,11 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
-/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
+/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healings it recorded stay, else the healing of
+   its implants is charged only when the plan was agreed with it, as a new session starts (surgery/surgery-healing-deposit.js, healingTickAtStart); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||(isPlanHealingCharged(rec)?planImplantCount(restorePlanSections(r.s||{})):0);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
@@ -16388,7 +16428,7 @@ function addBtns(){if(currentRole!=='staff'||typeof receptionTasks==='undefined'
   document.querySelectorAll('button[data-booklost]').forEach(b=>{const k=receptionTasks.find(x=>x.id===b.dataset.tid);if(k&&k.kind==='book'&&!k.done&&k.plan)put(b,k.plan,k.name)})}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button[data-m46]');if(!t||t.dataset.m46ok||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
-  askDialog({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا پرداخت پارت جراحی کامل نیست، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
+  askDialog({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا بیمار هنوز هیچ پولی نداده، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
 /* a patient whose brand the consultant left to reception: the refusal opens «تعیین تکلیف مالی», where the brand is asked */
 function openSettlementWhenBrandMissing(action,payload,opt,next){const p=next(action,payload,opt);if(action!=='toSurgery'||currentRole!=='staff'||!payload||!payload.id)return p;
   return Promise.resolve(p).catch(e=>{try{if(/برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e&&e.message)||''))setTimeout(()=>{try{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.p4rest=payload.id;document.body.appendChild(b);b.click();b.remove()}catch(x){}},400)}catch(x){}throw e})}
@@ -16644,28 +16684,27 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'm50RdC' || !planForm || !planForm.h || !canEditGeneralAnesthesia()) return; if (t.checked) planForm.h.rdoc = 1; else { delete planForm.h.rdoc; delete planForm.h.rdocN } markPlanChanged(); mountGeneralAnesthesiaCard(); if (t.checked) setTimeout(() => { try { $('m50RdN').focus() } catch (x) { } }, 30) });
 document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'm50RdN' || !planForm || !planForm.h || !canEditGeneralAnesthesia()) return; planForm.h.rdocN = t.value.slice(0, 80); markPlanChanged(); const s = document.querySelector('#m50RdB .m50rn'); if (s) s.textContent = planForm.h.rdocN });});
 let surgeryDifferenceSettlement = null;
-function renderSettlementChequeRow(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${formatNumber(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><label class="f">نوع چک *<select data-m50ck="${i}"><option value=""${(c.ct || surgeryDifferenceSettlement.ctype) ? '' : ' selected'}>انتخاب</option><option value="sayad"${(c.ct || surgeryDifferenceSettlement.ctype) === 'sayad' ? ' selected' : ''}>صیادی</option><option value="digi"${(c.ct || surgeryDifferenceSettlement.ctype) === 'digi' ? ' selected' : ''}>دیجیتال</option></select></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${formatNumber(i + 1)}">×</button></div>` }
+function renderSettlementChequeRow(c, i) { return `<div class="m50cq" data-m50i="${i}"><label class="f">مبلغ چک ${formatNumber(i + 1)} (تومان)<input class="price" inputmode="numeric" data-m50ca="${i}" value="${c.amount ? fmtInput(String(c.amount)) : ''}"></label><label class="f">سررسید<input inputmode="numeric" data-m50cd="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(c.due || '')}"></label><label class="f">شماره چک *<input inputmode="numeric" data-m50cn="${i}" value="${esc(c.no || '')}"></label><label class="f">نوع چک *<select data-m50ck="${i}">${chequeTypeOptionsHtml(c.ct)}</select></label><button type="button" class="btn sm ghost danger" data-m50cx="${i}" aria-label="حذف چک ${formatNumber(i + 1)}">×</button></div>` }
 function drawSettlementCheques() { const w = $('m50Chq'); if (!w || !surgeryDifferenceSettlement) return; w.innerHTML = surgeryDifferenceSettlement.chq.map(renderSettlementChequeRow).join(''); const x = $('m50ChqX'); if (x) x.hidden = !surgeryDifferenceSettlement.chq.length; updateSettlementSum() }
 function updateSettlementSum() { const s = $('m50Sum'); if (!s || !surgeryDifferenceSettlement) return; const a = parseNumber(($('m50Cash') || {}).value), b = surgeryDifferenceSettlement.chq.reduce((t, c) => t + (Number(c.amount) || 0), 0), tot = a + b, rest = surgeryDifferenceSettlement.d - tot;
   s.className = tot > surgeryDifferenceSettlement.d ? 'msg err' : 'note'; s.textContent = `نقد ${formatNumber(a)} + چک ${formatNumber(b)} = ${formatNumber(tot)} تومان از ${formatNumber(surgeryDifferenceSettlement.d)} تومان اختلاف` + (tot > surgeryDifferenceSettlement.d ? ' — از اختلاف بیشتر است.' : rest > 0 ? ` · ${formatNumber(rest)} تومان به مانده‌ی پرونده اضافه می‌شود.` : ' · کامل.');
   const b2 = $('sdSettle'); if (b2) b2.textContent = tot > 0 ? 'ثبت تسویه و دریافت' : 'ثبت تسویه بدون دریافت (به مانده اضافه شود)' }
-function mountSettlementPaymentForm() { const f = $('stForm'); if (!f || !settlementState || !(settlementState.d > 0)) return; try { ensurePos() } catch (e) { } surgeryDifferenceSettlement = { d: settlementState.d, via: '', acct: '', ctype: '', payee: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', chq: [] };
+function mountSettlementPaymentForm() { const f = $('stForm'); if (!f || !settlementState || !(settlementState.d > 0)) return; try { ensurePos() } catch (e) { } surgeryDifferenceSettlement = { d: settlementState.d, via: '', acct: '', payee: '', bank: getRememberedBank() || BANK_NAMES[0], chq: [] };
   f.outerHTML = `<div class="payform" id="m50F"><b>دریافت اختلاف حساب: ${formatNumber(surgeryDifferenceSettlement.d)} تومان</b><p class="note">مثل «تعیین تکلیف مالی»: نقد و چک را با هم می‌شود ثبت کرد. هرچه امروز دریافت نشود به مانده‌ی پرونده اضافه می‌شود.</p>
     <div class="fields"><label class="f">نقد دریافتی امروز (تومان)<input id="m50Cash" class="price" inputmode="numeric" value="${fmtInput(String(surgeryDifferenceSettlement.d))}"></label></div>
     <div class="f" style="margin-top:8px"><span>مبلغ نقد با کدام کارتخوان دریافت شد؟</span><div id="m50Pos">${buildCardReaderChipsHtml('m50pos', '', { cash: 1 })}</div></div>${buildTransferAccountHtml('m50acct', false, '')}
     <div class="grp" style="margin-top:10px"><span>چک‌ها</span></div><div id="m50Chq"></div><div class="btns"><button type="button" class="btn sm ghost" id="m50AddC">+ چک</button></div>
-    <div id="m50ChqX" hidden><div class="fields"><label class="f">بانک *<select id="m50Bank">${BANK_NAMES.map(b => `<option${b === surgeryDifferenceSettlement.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label></div>${buildChequeTypeAndPayeeHtml('m50', surgeryDifferenceSettlement)}<label class="f" id="m50PeW" hidden>نام گیرنده‌ی چک *<input id="m50PeO" maxlength="60"></label></div>
+    <div id="m50ChqX" hidden><div class="fields"><label class="f">بانک *${buildBankSelectHtml('id="m50Bank"', surgeryDifferenceSettlement.bank)}</label></div>${buildChequePayeeHtml('m50', surgeryDifferenceSettlement)}<label class="f" id="m50PeW" hidden>نام گیرنده‌ی چک *<input id="m50PeO" maxlength="60"></label></div>
     <p class="note" id="m50Sum"></p></div>`;
-  if (!surgeryDifferenceSettlement.bank) surgeryDifferenceSettlement.bank = ($('m50Bank') || {}).value || ''; drawSettlementCheques(); try { showMoneyWordsHint($('m50Cash')) } catch (e) { }
+  drawSettlementCheques(); try { showMoneyWordsHint($('m50Cash')) } catch (e) { }
   ensurePos().then(() => { if (surgeryDifferenceSettlement && $('m50Pos')) $('m50Pos').innerHTML = buildCardReaderChipsHtml('m50pos', surgeryDifferenceSettlement.via, { cash: 1 }) }).catch(() => { }) }
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !surgeryDifferenceSettlement || !$('m50F')) return; const d = t.dataset;
   if (d.m50pos !== undefined) { surgeryDifferenceSettlement.via = pickCardReader(t, 'm50pos'); toggleTransferAccountBox('m50acct', surgeryDifferenceSettlement.via === 'xfer'); return }
   if (d.m50acct !== undefined) { surgeryDifferenceSettlement.acct = pickChoiceChip(t, 'm50acct'); return }
-  if (d.m50ct !== undefined) { surgeryDifferenceSettlement.ctype = pickChoiceChip(t, 'm50ct'); surgeryDifferenceSettlement.chq.forEach(c => { c.ct = surgeryDifferenceSettlement.ctype }); document.querySelectorAll('[data-m50ck]').forEach(x => { x.value = surgeryDifferenceSettlement.ctype }); return } /* the chips set every cheque; each cheque can still be changed in its row */
   if (d.m50pe !== undefined) { surgeryDifferenceSettlement.payee = pickChoiceChip(t, 'm50pe'); const w = $('m50PeW'); if (w) w.hidden = surgeryDifferenceSettlement.payee !== '*'; return }
   if (t.id === 'm50AddC') { e.preventDefault(); const cash = parseNumber(($('m50Cash') || {}).value), used = surgeryDifferenceSettlement.chq.reduce((a, c) => a + (Number(c.amount) || 0), 0); let amt = Math.max(0, surgeryDifferenceSettlement.d - cash - used);
     if (!amt && !surgeryDifferenceSettlement.chq.length && cash >= surgeryDifferenceSettlement.d) { amt = surgeryDifferenceSettlement.d; const ci = $('m50Cash'); if (ci) { ci.value = '0'; try { showMoneyWordsHint(ci) } catch (x) { } } }
-    const last = surgeryDifferenceSettlement.chq[surgeryDifferenceSettlement.chq.length - 1], iso = last && parseJalaliDate(last.due || ''); surgeryDifferenceSettlement.chq.push({ amount: amt, due: iso ? formatJalaliDay(addJalaliMonths(iso, 1)) : '', no: '' }); drawSettlementCheques(); return }
+    const last = surgeryDifferenceSettlement.chq[surgeryDifferenceSettlement.chq.length - 1], iso = last && parseJalaliDate(last.due || ''); surgeryDifferenceSettlement.chq.push({ amount: amt, due: iso ? formatJalaliDay(addJalaliMonths(iso, 1)) : '', no: '', ct: DEFAULT_CHEQUE_TYPE }); drawSettlementCheques(); return }
   if (d.m50cx !== undefined) { e.preventDefault(); surgeryDifferenceSettlement.chq.splice(+d.m50cx, 1); drawSettlementCheques(); return } }, true);
 document.addEventListener('input', e => { const t = e.target; if (!t || !surgeryDifferenceSettlement || !$('m50F')) return; const d = t.dataset || {};
   if (d.m50ca !== undefined) { const c = surgeryDifferenceSettlement.chq[+d.m50ca]; if (c) c.amount = parseNumber(t.value); updateSettlementSum(); return }
@@ -16678,9 +16717,9 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   const cash = parseNumber(($('m50Cash') || {}).value), pays = [], NT = 'تسویه‌ی اختلاف جراحی';
   if (cash > 0) { if (!surgeryDifferenceSettlement.via) return bad('مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (surgeryDifferenceSettlement.via === 'xfer' && !surgeryDifferenceSettlement.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
     pays.push({ kind: getPaymentKindOfReader(surgeryDifferenceSettlement.via), amount: cash, pos: getCardReaderId(surgeryDifferenceSettlement.via), acct: surgeryDifferenceSettlement.via === 'xfer' ? surgeryDifferenceSettlement.acct : '', note: NT }) }
-  if (surgeryDifferenceSettlement.chq.length) { const pe = surgeryDifferenceSettlement.payee === '*' ? (($('m50PeO') || {}).value || '').trim() : surgeryDifferenceSettlement.payee; const nk = surgeryDifferenceSettlement.chq.findIndex(c => !(c.ct || surgeryDifferenceSettlement.ctype)); if (nk >= 0) return bad('نوع چک ' + formatNumber(nk + 1) + ' (صیادی / دیجیتال) را انتخاب کنید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.'); if (!surgeryDifferenceSettlement.bank) return bad('بانک چک را انتخاب کنید.');
+  if (surgeryDifferenceSettlement.chq.length) { const pe = surgeryDifferenceSettlement.payee === '*' ? (($('m50PeO') || {}).value || '').trim() : surgeryDifferenceSettlement.payee; if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.'); if (!surgeryDifferenceSettlement.bank) return bad('بانک چک را انتخاب کنید یا نامش را بنویسید.');
     for (let i = 0; i < surgeryDifferenceSettlement.chq.length; i++) { const c = surgeryDifferenceSettlement.chq[i], due = parseJalaliDate(c.due || ''); if (!(Number(c.amount) > 0)) return bad('مبلغ چک ' + formatNumber(i + 1) + ' را بنویسید.'); if (!due) return bad('سررسید چک ' + formatNumber(i + 1) + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(c.no || '').trim()) return bad('شماره‌ی چک ' + formatNumber(i + 1) + ' را بنویسید.');
-      pays.push({ kind: 'chq', amount: Number(c.amount), due, no: toEnglishDigits(String(c.no)).trim(), bank: surgeryDifferenceSettlement.bank, ctype: c.ct || surgeryDifferenceSettlement.ctype, payee: pe, note: NT }) } }
+      pays.push({ kind: 'chq', amount: Number(c.amount), due, no: toEnglishDigits(String(c.no)).trim(), bank: surgeryDifferenceSettlement.bank, ctype: c.ct, payee: pe, note: NT }) } }
   if (pays.reduce((a, p) => a + p.amount, 0) > surgeryDifferenceSettlement.d) return bad('جمع مبلغ‌ها از اختلاف بیشتر است.');
   t.disabled = true; try { await api('settleDone', { id: finishedSurgery.rec.id, refund: null, note: ($('sd_note') || {}).value ? $('sd_note').value.trim() : '', pays, by: (($('rc_asst') || {}).value || ROLE_LBL[currentRole]) });
     $('sgDone').hidden = true; surgeryDifferenceSettlement = null; toast('تسویه ثبت شد' + (pays.length ? ' و پرداخت در پرونده نشست.' : '؛ مبلغ به مانده‌ی پرونده اضافه شد.')); if (currentPatientFile && !$('pfSheet').hidden) refreshFile(); pollQueue(true); if (!$('viewList').hidden) loadList() }
@@ -17255,12 +17294,11 @@ __onReady(()=>{{let q=0;const run=()=>{q=0;try{addPlanPreviewButtons()}catch(e){
    7 card readers right under «نقد دریافتی امروز»; «تاریخ اولین چک» and «بانک چک» beside the cheques
    8 re-implant tariff per tooth (default free) changed by reception on the surgery day (rcmRedo)
    9 «تسویه‌ی اختلاف هزینه» is not on the discharge card but inside «تعیین تکلیف مالی» with what it is for
-  10 صیادی / دیجیتال per cheque ---------- */
+  10 the kind of every cheque in its row ---------- */
 const patientBalanceState = { j: null, id: '', bal: {}, seq: 0 };
 const parseAmountText = v => Math.max(0, Math.round(Number(toEnglishDigits(String(v == null ? '' : v)).replace(/[^\d]/g, '')) || 0));
 const getTehranDay = iso => { const t = Date.parse(iso || ''); return isFinite(t) ? getTehranDayIso(new Date(t)) : '' };
 const getCurrentUserLabel = () => { try { return (typeof currentUserName !== 'undefined' && currentUserName) || ROLE_LBL[currentRole] || '' } catch (e) { return '' } };
-const CHEQUE_TYPE_LABELS = { sayad: 'صیادی', digi: 'دیجیتال' };
 const PAYMENT_STATUS_LABELS = { ok: 'وصول‌شده', wait: 'در انتظار', bounce: 'برگشتی', del: 'حذف‌شده' };
 /* ---- the sheet: 5, 7, 10 layout ---- */
 function arrangePaymentSheet() { const s = $('pcSheet'); if (!s || s.hidden || !paymentSheet) return; const cash = $('pc_cash'); if (!cash) return; const fl = cash.closest('.fields'); if (!fl) return;
@@ -17272,22 +17310,19 @@ function arrangePaymentSheet() { const s = $('pcSheet'); if (!s || s.hidden || !
   const f2 = cq.querySelector('.rcmcqf'); ['pc_first', 'pc_bank'].forEach(id => { const e = $(id), l = e && e.closest('label'); if (l) { if (l.parentNode !== f2) f2.appendChild(l); l.hidden = !has } });
   const bl = $('pc_bank') && $('pc_bank').closest('label'); if (bl && !/بانک چک/.test(bl.firstChild && bl.firstChild.textContent || '')) { if (bl.firstChild && bl.firstChild.nodeType === 3) bl.firstChild.textContent = 'بانک چک' }
   cq.hidden = !has; if (fc && currentRole !== 'consultant') fc.hidden = !has;
-  if (fc) { const ks = fc.querySelector('[data-pcct]'), sp = ks && ks.closest('.fin1w') && ks.closest('.fin1w').querySelector('span'); if (sp) sp.textContent = 'نوع همه‌ی چک‌ها (هر چک را در جدول هم می‌شود جدا انتخاب کرد)' }
-  /* 10: صیادی / دیجیتال per cheque */
+  /* 10: the kind of every cheque */
   const tb = list.querySelector('table.cqt'); if (tb) { paymentSheet.cts = paymentSheet.cts || {}; const hr = tb.querySelector('thead tr'); if (hr && !hr.querySelector('.rcmct')) { const th = document.createElement('th'); th.className = 'rcmct'; th.textContent = 'نوع چک *'; const ref = hr.children[4]; ref ? ref.after(th) : hr.appendChild(th) }
-    tb.querySelectorAll('tbody tr').forEach((tr, i) => { if (tr.querySelector('[data-rcmct]')) { const sel = tr.querySelector('[data-rcmct]'); const v = paymentSheet.cts[i] || paymentSheet.ctype || ''; if (sel.value !== v) sel.value = v; return }
-      const td = document.createElement('td'); td.className = 'rcmctd'; const v = paymentSheet.cts[i] || paymentSheet.ctype || ''; td.innerHTML = `<select class="rcmcts" data-rcmct="${i}" aria-label="نوع چک ${formatNumber(i + 1)}"><option value=""${v ? '' : ' selected'}>انتخاب</option>${Object.keys(CHEQUE_TYPE_LABELS).map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('')}</select>`;
+    tb.querySelectorAll('tbody tr').forEach((tr, i) => { if (tr.querySelector('[data-rcmct]')) { const sel = tr.querySelector('[data-rcmct]'); const v = getSheetChequeType(i); if (sel.value !== v) sel.value = v; return }
+      const td = document.createElement('td'); td.className = 'rcmctd'; td.innerHTML = `<select class="rcmcts" data-rcmct="${i}" aria-label="نوع چک ${formatNumber(i + 1)}">${chequeTypeOptionsHtml(getSheetChequeType(i))}</select>`;
       const ref = tr.children[4]; ref ? ref.after(td) : tr.appendChild(td) }) }
   showSheetSurplus() }
-const getSheetChequeType = i => (paymentSheet && paymentSheet.cts && paymentSheet.cts[i]) || (paymentSheet && paymentSheet.ctype) || '';
+const getSheetChequeType = i => (paymentSheet && paymentSheet.cts && paymentSheet.cts[i]) || DEFAULT_CHEQUE_TYPE;
 
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !paymentSheet || !t.dataset || t.dataset.rcmct === undefined) return; paymentSheet.cts = paymentSheet.cts || {}; paymentSheet.cts[+t.dataset.rcmct] = t.value });
-/* the kind chips set every cheque; a cheque removed / added keeps the others' kinds */
+/* a cheque removed / added keeps the others' kinds */
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !paymentSheet) return;
-  if (t.dataset.pcct !== undefined) { paymentSheet.cts = {}; setTimeout(() => { try { arrangePaymentSheet() } catch (x) { } }, 0) }
   if (t.dataset.m12x !== undefined) { const k = +t.dataset.m12x, o = paymentSheet.cts || {}, n = {}; Object.keys(o).forEach(i => { const j = +i; if (j < k) n[j] = o[i]; else if (j > k) n[j - 1] = o[i] }); paymentSheet.cts = n }
   if (t.dataset.pcpos !== undefined || t.dataset.m12add !== undefined) setTimeout(() => { try { arrangePaymentSheet() } catch (x) { } }, 0) }, true);});
-function addChequeTypeToPayment(action, payload) { try { if (action === 'payAdd' && paymentSheet && payload && payload.id === paymentSheet.id && payload.pay && payload.pay.kind === 'chq' && /^cq-/.test(payload.pid || '')) { const i = Number(String(payload.pid).replace(/^.*-[sp](\d+)$/, '$1')); if (Number.isFinite(i)) { const v = getSheetChequeType(i); if (v) payload.pay.ctype = v } } } catch (e) { } }
 
 /* ---- the sheet: 6, 4, 9, 8 and the joint button (reception) ---- */
 
@@ -17412,7 +17447,7 @@ function calcReimplantTariffDelta(n, k, rp) { try { const j = patientBalanceStat
 /* ---- joint settlement with another file ---- */
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
-function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], pros: [0, 0], via: '', acct: '', payee: '', ctype: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
+function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], pros: [0, 0], via: '', acct: '', payee: '', bank: getRememberedBank(), jid: uuid().replace(/-/g, '').slice(0, 20) };
   const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را پیدا و انتخاب کنید.</p>
     <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
@@ -17449,7 +17484,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (d.rjacct !== undefined) { jointPayment.acct = pickChoiceChip(t, 'rjacct'); return }
   if (d.rjpe !== undefined) { jointPayment.payee = pickChoiceChip(t, 'rjpe'); const w = $('rjPeW'); if (w) w.hidden = jointPayment.payee !== '*'; return }
   if (t.id === 'rjProsOn') { jointPayment.prosOpen = !jointPayment.prosOpen; if (!jointPayment.prosOpen) jointPayment.pros = [0, 0]; renderJointPaymentSheet(); return }
-  if (d.rjadd !== undefined) { const last = jointPayment.rows.filter(r => r.kind === 'chq').pop(), iso = last && parseJalaliDate(last.due || ''); jointPayment.rows.push({ kind: 'chq', amount: 0, sa: 0, due: iso ? formatJalaliDay(addJalaliMonths(iso, 1)) : '', no: '', bank: (last && last.bank) || jointPayment.bank || BANK_NAMES[0], ctype: (last && last.ctype) || '' }); renderJointPaymentSheet(); return }
+  if (d.rjadd !== undefined) { const last = jointPayment.rows.filter(r => r.kind === 'chq').pop(), iso = last && parseJalaliDate(last.due || ''); jointPayment.rows.push({ kind: 'chq', amount: 0, sa: 0, due: iso ? formatJalaliDay(addJalaliMonths(iso, 1)) : '', no: '', bank: (last && last.bank) || jointPayment.bank || BANK_NAMES[0], ctype: DEFAULT_CHEQUE_TYPE }); renderJointPaymentSheet(); return }
   if (d.rjx !== undefined) { jointPayment.rows.splice(+d.rjx, 1); splitJointPaymentShares(); renderJointPaymentSheet(); return }
   if (t.id === 'rjSave') { await saveJointPayment(t); return } });});
 async function loadJointPaymentBalances() { const m = $('rjMsg'), second = jointPayment.b, late = () => !jointPayment || jointPayment.b !== second; /* another file was chosen or typed meanwhile */ try { const r = await api('rcmJoint', { op: 'bal', ids: [jointPayment.a.id, second.id] }); if (late()) return; jointPayment.files = r.files; if (r.files.some(f => f.split && f.split.due && f.split.pRest > 0)) jointPayment.prosOpen = true; if (!jointPayment.rows.length) jointPayment.rows.push({ kind: 'cash', amount: 0, sa: 0 }); renderJointPaymentSheet(); m.className = 'msg'; m.textContent = '' } catch (err) { if (late()) return; m.className = 'msg err'; m.textContent = err.message } }
@@ -17471,8 +17506,8 @@ function buildJointPaymentRowHtml(r, i) { const F = jointPayment.files || [], nA
     <label class="f">مبلغ چک (تومان)<input class="price" inputmode="numeric" data-rjam="${i}" value="${r.amount ? fmtInput(String(r.amount)) : ''}"></label>
     <label class="f">سررسید<input inputmode="numeric" data-rjdue="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(r.due || '')}"></label>
     <label class="f">شماره چک *<input inputmode="numeric" data-rjno="${i}" value="${esc(r.no || '')}"></label>
-    <label class="f">بانک چک *<select data-rjbk="${i}">${BANK_NAMES.map(b => `<option${b === r.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
-    <label class="f">نوع چک *<select data-rjct="${i}"><option value=""${r.ctype ? '' : ' selected'}>انتخاب</option>${Object.keys(CHEQUE_TYPE_LABELS).map(k => `<option value="${k}"${r.ctype === k ? ' selected' : ''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('')}</select></label></div>${share}</div>` }
+    <label class="f">بانک چک *${buildBankSelectHtml(`data-rjbk="${i}"`, r.bank)}</label>
+    <label class="f">نوع چک *<select data-rjct="${i}">${chequeTypeOptionsHtml(r.ctype)}</select></label></div>${share}</div>` }
 function renderJointPaymentSheet() { const b = $('rjBody'); if (!b || !jointPayment || !jointPayment.files) return; splitJointPaymentShares(); const hasC = jointPayment.rows.some(r => r.kind === 'chq');
   b.innerHTML = buildJointPaymentSummaryHtml() + `<p class="note">پرداخت اول مانده‌ی پارت جراحی «${esc((jointPayment.files[0] || {}).name || jointPayment.a.name)}» (${formatNumber(Math.max(0, Number((jointPayment.files[0] || {}).sOwe) || 0))} تومان) را پر می‌کند و بقیه خودکار به پارت جراحی «${esc((jointPayment.files[1] || {}).name || (jointPayment.b || {}).name || '')}» می‌رود؛ اضافه بر آن در پرونده‌ی دوم می‌ماند.</p>`
     + jointPayment.rows.map(buildJointPaymentRowHtml).join('') + `<div class="btns"><button type="button" class="btn sm ghost" data-rjadd="1">+ افزودن چک</button></div>`
@@ -17486,7 +17521,7 @@ async function saveJointPayment(btn) { const m = $('rjMsg'), bad = x => { m.clas
   for (let i = 0; i < jointPayment.rows.length; i++) { const r = jointPayment.rows[i], n = formatNumber(i + 1); if (!r.amount) { if (r.kind === 'cash') continue; return bad('مبلغ چک ردیف ' + n + ' را بنویسید.') }
     if (r.kind === 'cash') { if (!jointPayment.via) return bad('مشخص کنید نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (jointPayment.via === 'xfer' && !jointPayment.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
       rows.push({ kind: getPaymentKindOfReader(jointPayment.via), pos: getCardReaderId(jointPayment.via), acct: jointPayment.via === 'xfer' ? jointPayment.acct : '', amount: r.amount, sh: [r.sa, r.amount - r.sa] }); continue }
-    const due = parseJalaliDate(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید.'); if (!r.ctype) return bad('نوع چک ردیف ' + n + ' (صیادی / دیجیتال) را انتخاب کنید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');
+    const due = parseJalaliDate(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید یا نامش را بنویسید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');
     rows.push({ kind: 'chq', amount: r.amount, due, no: toEnglishDigits(String(r.no)).trim(), bank: r.bank, ctype: r.ctype, payee: pe, sh: [r.sa, r.amount - r.sa] }) }
   const pros = jointPayment.pros.map((amount, f) => ({ f, amount })).filter(x => x.amount > 0); for (const x of pros) { const f = jointPayment.files[x.f], r = Math.max(0, f.split.pRest); if (x.amount > r) return bad(`مبلغ پروتز «${f.name}» بیشتر از مانده‌ی پارت پروتز (${formatNumber(r)} تومان) است.`) }
   if (pros.length) { if (!jointPayment.via) return bad('مشخص کنید نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (jointPayment.via === 'xfer' && !jointPayment.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.'); pros.forEach(x => Object.assign(x, { kind: getPaymentKindOfReader(jointPayment.via), pos: getCardReaderId(jointPayment.via), acct: jointPayment.via === 'xfer' ? jointPayment.acct : '' })) }
@@ -17498,19 +17533,20 @@ async function saveJointPayment(btn) { const m = $('rjMsg'), bad = x => { m.clas
 </script>
 <script>/* ---------- payment corrections (owner, 2026-12-20), patient file «پرداخت‌ها»
    1 «اصلاح» beside every payment (reception, accountant, manager): amount, day, cash / card reader / card-to-card / cheque, part, note + a reason (payEdit);
+     a share of a joint payment opens the whole payment of both files (finance/joint-payment-correction.js);
      «باطل» asks its reason; the history of every correction and void is listed under the payments; voided payments stay visible
    2 «انتقال بستانکاری» (creditMove): part of this file's credit to another file (two linked rows, not new money), listed with «برگرداندن»
    3 joint payments of this file (rcmJoint): the share of each file and the re-split question when the first file's surgery cost changed ---------- */
 const PCX_ROLES = ['staff', 'accountant', 'manager'];
 const canCorrectPayments = () => PCX_ROLES.includes(currentRole);
 const CORRECTION_KIND_LABELS = { cash: 'نقد', card: 'کارت / واریز', chq: 'چک' };
-const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |چک صیادی$|چک دیجیتال$|در وجه )/.test(x)).join(' · ');
+const extractTypedPaymentNote = n => String(n || '').split(' · ').filter(x => !/^(کارت‌به‌کارت به حساب |در وجه )/.test(x) && !Object.values(CHEQUE_TYPE_LABELS).some(l => x === 'چک ' + l)).join(' · ');
 const getPaymentKindLabel = p => p.kind === 'tr' ? (Number(p.amount) < 0 ? 'انتقال به پرونده‌ی دیگر' : 'انتقال از پرونده‌ی دیگر') : (PAYMENT_KIND_NAMES[p.kind] || p.kind);
 /* a transfer that is a part of a cheque has the state of that cheque */
 const getTransferStatusLabel = p => p.st === 'wait' ? 'انتقال (چک در جریان)' : p.st === 'bounce' ? 'انتقال (چک برگشتی)' : 'انتقال';
 const formatUnsignedAmount = v => formatNumber(Math.abs(Number(v) || 0)); /* the direction of a transfer is in its label */
 /* the buttons of one payment row */
-function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind) || p.grp || /^jt-/.test(String(p.id))) return '';
+function buildCorrectPaymentButtonHtml(p) { if (!canCorrectPayments() || p.st === 'del' || !['cash', 'card', 'chq'].includes(p.kind)) return '';
   return `<button class="btn sm ghost" type="button" data-pcxed="${esc(p.id)}">اصلاح</button>` }
 function buildCorrectedMarkHtml(p) { return Number(p.ed) > 0 ? ' · <span class="pcxmk">اصلاح‌شده</span>' : '' }
 /* the section under the payments: joint payments, credit transfer, corrections history, voided payments */
@@ -17543,29 +17579,31 @@ function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } cat
 let paymentCorrection = null;
 /* the file whose payments are on the page: the receipts of the surgery (discharge list) when that sheet is open, else the patient file */
 const getPaymentsFile = () => getOpenSurgeryReceipts() || currentPatientFile;
-function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file && file.j && file.j.pays) || []).find(x => x.id === pid); if (!p) return;
-  paymentCorrection = { pid, plan: file.id, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p };
+function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file && file.j && file.j.pays) || []).find(x => x.id === pid); if (!p) return; if (isJointShare(p)) return openJointPaymentCorrection(p, file.id);
+  paymentCorrection = buildPaymentCorrection(p, file.id);
   ensurePos().then(() => renderPaymentCorrectionSheet()).catch(() => renderPaymentCorrectionSheet()) }
+function buildPaymentCorrection(p, plan) { return { pid: p.id, plan, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p } }
 function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = e.value }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
 function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was;
-  const s = createSheet('pcxSheet', `<h3>اصلاح پرداخت</h3><p class="note">پرداخت فعلی: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
+  const s = createSheet('pcxSheet', `<h3>${X.joint ? 'اصلاح پرداخت مشترک دو پرونده' : 'اصلاح پرداخت'}</h3><p class="note">پرداخت فعلی${X.joint ? ' (کل)' : ''}: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
     <div class="seg" role="group" aria-label="نوع پرداخت">${Object.keys(CORRECTION_KIND_LABELS).map(k => `<button type="button" data-pcxk="${k}" aria-pressed="${X.kind === k}">${CORRECTION_KIND_LABELS[k]}</button>`).join('')}</div>
     ${X.kind === 'card' ? `<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('pcxpos', X.via, {})}</div>` + buildTransferAccountHtml('pcxacct', X.via === 'xfer', X.acct) : ''}
-    <div class="seg" role="group" aria-label="بابت">${[['s', 'پارت جراحی'], ['p', 'پارت پروتز'], ['', 'سایر']].map(([v, l]) => `<button type="button" data-pcxp="${v}" aria-pressed="${X.part === v}">${l}</button>`).join('')}</div>
-    <div class="fields"><label class="f">مبلغ (تومان)<input id="pcx_amount" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>
-    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک<select id="pcx_bank">${(BANK_NAMES.includes(X.bank) || !X.bank ? BANK_NAMES : [X.bank].concat(BANK_NAMES)).map(b => `<option${b === X.bank ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
+    ${X.joint ? '' : `<div class="seg" role="group" aria-label="بابت">${[['s', 'پارت جراحی'], ['p', 'پارت پروتز'], ['', 'سایر']].map(([v, l]) => `<button type="button" data-pcxp="${v}" aria-pressed="${X.part === v}">${l}</button>`).join('')}</div>`}
+    <div class="fields"><label class="f">${X.joint ? 'کل مبلغ (تومان)' : 'مبلغ (تومان)'}<input id="pcx_amount" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>${X.joint ? buildJointSharesHtml(X) : ''}
+    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک${buildBankSelectHtml('id="pcx_bank"', X.bank)}</label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
     <div class="fields"><label class="f full">توضیح<input id="pcx_note" value="${esc(X.note)}"></label><label class="f full">دلیل اصلاح *<input id="pcx_reason" value="${esc(X.reason)}" placeholder="مثلاً مبلغ اشتباه تایپ شده بود"></label></div>
     <div class="msg" id="pcxMsg"></div><div class="btns"><button class="btn" type="button" id="pcxSave">ثبت اصلاح</button><button class="btn ghost" type="button" id="pcxClose">بستن</button></div>`);
-  s.hidden = false }
+  s.hidden = false; if (X.joint) updateJointSharesSum() }
 async function savePaymentCorrection(btn) { readPaymentCorrectionForm(); const X = paymentCorrection, m = $('pcxMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
   if (String(X.reason || '').trim().length < 3) return bad('دلیل اصلاح را بنویسید.');
   const day = parseJalaliDate(X.day || ''); if (!day) return bad('تاریخ پرداخت را درست بنویسید (مثلاً ' + formatJalaliDay(getTehranDayIso()) + ').');
   const pay = { kind: X.kind, part: X.part, amount: parseAmountText(X.amount), note: String(X.note || '').trim() };
   if (!pay.amount) return bad('مبلغ را بنویسید.');
+  if (X.joint) { const e = getJointSharesError(X); if (e) return bad(e) }
   if (X.kind === 'card') { if (!X.via || X.via === 'cash') return bad('کارتخوان یا کارت‌به‌کارت را انتخاب کنید.'); if (X.via === 'xfer') { if (!X.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.'); pay.acct = X.acct; pay.pos = '' } else pay.pos = X.via }
-  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return bad('سررسید چک را درست بنویسید.'); pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
+  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return bad('سررسید چک را درست بنویسید.'); pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; if (!pay.bank && (X.was.kind !== 'chq' || X.was.bank)) return bad('بانک چک را انتخاب کنید یا نامش را بنویسید.'); pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
   btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-  try { const r = await api('payEdit', { pid: X.pid, day, pay, reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; paymentCorrection = null; refreshAfterPaymentChange(id) }
+  try { const r = await api('payEdit', { pid: X.pid, day, pay, ...(X.joint ? { joint: { v: X.joint.v, shares: X.joint.shares.map(x => ({ plan: x.plan, amount: x.to })) } } : {}), reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; if (X.joint) X.joint.shares.forEach(x => { try { delete fetchedPlansById[x.plan] } catch (e) { } }); paymentCorrection = null; refreshAfterPaymentChange(id) }
   catch (err) { bad(err.message); btn.disabled = false } }
 __onReady(() => {
   document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -17573,7 +17611,7 @@ __onReady(() => {
     if (paymentCorrection && t.closest('#pcxSheet')) {
       if (t.id === 'pcxClose') { $('pcxSheet').hidden = true; paymentCorrection = null; return }
       if (t.id === 'pcxSave') { await savePaymentCorrection(t); return }
-      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; renderPaymentCorrectionSheet(); return }
+      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; if (d.pcxk === 'chq' && paymentCorrection.was.kind !== 'chq' && !paymentCorrection.ctype) paymentCorrection.ctype = DEFAULT_CHEQUE_TYPE; renderPaymentCorrectionSheet(); return }
       if (d.pcxp !== undefined) { readPaymentCorrectionForm(); paymentCorrection.part = d.pcxp; t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); return }
       if (d.pcxpos !== undefined) { paymentCorrection.via = pickCardReader(t, 'pcxpos'); const w = document.querySelector('[data-fin1w="pcxacct"]'); if (w) w.hidden = paymentCorrection.via !== 'xfer'; return }
       if (d.pcxacct !== undefined) { paymentCorrection.acct = pickChoiceChip(t, 'pcxacct'); return }
@@ -17590,6 +17628,30 @@ __onReady(() => {
       try { const r = await api('rcmJoint', { op: 'resplit', jid, move: Number(d.jsm), yes: d.jsy ? 1 : 0, by: getCurrentUserLabel(), sendId: uuid() }); toast(d.jsy ? 'پرداخت مشترک دوباره تقسیم شد' + (r.moved ? ': ' + formatNumber(Math.abs(r.moved)) + ' تومان جابه‌جا شد.' : '.') : 'تقسیم پرداخت مشترک همان ماند.'); refreshAfterPaymentChange((getPaymentsFile() || {}).id || (paymentSheet && paymentSheet.id)) }
       catch (err) { if (m) { m.className = 'msg err'; m.textContent = err.message } t.disabled = false } return } });
   document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'pmvQ' && creditTransfer) { clearTimeout(creditTransferSearchTimer); creditTransferSearchTimer = setTimeout(() => findCreditTransferFile(t.value), 250) } });
+});
+/* ---------- «اصلاح» of a joint payment (owner, 2026-12-27) ----------
+   One cheque or payment of two files is one paper: its share in either file opens the whole payment in the correction sheet (finance/payment-corrections.js), read
+   again from the server. The cheque fields, method, day and note belong to both files; the whole amount and the share of each file can be changed, and the
+   shares must add up to the whole. A typed share leaves the rest of the whole amount to the other file. The server writes both files or nothing. */
+async function openJointPaymentCorrection(p, plan) {
+  try { const [r] = await Promise.all([api('payEdit', { op: 'joint', pid: p.id }), ensurePos().catch(() => { })]);
+    paymentCorrection = Object.assign(buildPaymentCorrection(Object.assign({}, r.pay, { note: '' }), plan), { pid: p.id, note: r.pay.note || '', joint: { v: r.v, shares: r.shares.map(x => Object.assign({ to: x.amount }, x)) } });
+    renderPaymentCorrectionSheet() }
+  catch (err) { alertMsg(err.message) } }
+const describeJointFile = x => `${x.name || 'بیمار'}${x.file ? ` (پرونده ${toPersianDigits(x.file)})` : ''}`;
+function buildJointSharesHtml(X) { const S = X.joint.shares;
+  return `<div class="pcxbox pcxsh"><b>سهم هر پرونده از کل مبلغ</b><div class="fields">${S.map((x, i) => `<label class="f">سهم ${esc(describeJointFile(x))}<input id="pcx_share${i}" data-pcxshare="${i}" class="price" inputmode="numeric" value="${esc(fmtInput(String(x.to)) || '0')}"></label>`).join('')}</div>
+    <p class="note" id="pcxSum" role="status"></p>${S.filter(x => x.moved < 0).map(x => `<p class="note">${formatToman(-x.moved)} از سهم «${esc(x.name || '')}» بعداً با «تقسیم دوباره» به پرونده‌ی دیگر رفته و همان‌جا می‌ماند؛ سهم‌ها را پیش از آن جابه‌جایی بنویسید.</p>`).join('')}
+    <p class="note">نوع، مشخصات چک، تاریخ و توضیح در هر دو پرونده با هم عوض می‌شوند. سهم صفر یعنی این پرداخت در آن پرونده باطل می‌شود.</p></div>` }
+const sumJointShares = X => X.joint.shares.reduce((s, x) => s + x.to, 0);
+function getJointSharesError(X) { const total = parseAmountText(X.amount), sum = sumJointShares(X); return sum === total ? '' : `جمع سهم‌ها ${formatToman(sum)} است و با کل مبلغ (${formatToman(total)}) یکی نیست؛ سهم‌ها را درست کنید.` }
+function updateJointSharesSum() { const X = paymentCorrection, e = $('pcxSum'), t = $('pcx_amount'); if (!X || !X.joint || !e || !t) return; const d = parseAmountText(t.value) - sumJointShares(X);
+  e.className = 'note' + (d ? ' pcxoff' : ''); e.textContent = d ? `جمع سهم‌ها ${formatToman(Math.abs(d))} ${d > 0 ? 'کمتر' : 'بیشتر'} از کل مبلغ است.` : 'جمع سهم‌ها با کل مبلغ برابر است.' }
+__onReady(() => {
+  document.addEventListener('input', e => { const X = paymentCorrection, t = e.target; if (!X || !X.joint || !t || !t.closest || !t.closest('#pcxSheet')) return;
+    if (t.dataset.pcxshare !== undefined) { const S = X.joint.shares, i = Number(t.dataset.pcxshare); S[i].to = parseAmountText(t.value);
+      if (S.length === 2) { const o = 1 - i, rest = parseAmountText($('pcx_amount').value) - S[i].to; if (rest >= 0) { S[o].to = rest; $('pcx_share' + o).value = fmtInput(String(rest)) || '0' } } }
+    updateJointSharesSum() });
 });
 /* ---------- the receipts of the surgery, from the account row of the discharge card (owner, 2026-12-26) ----------
    What the surgery part costs, what was received for it, and every receipt of the file: how (cash, card reader, card-to-card, cheque …), when, who took it, for what.
@@ -18265,7 +18327,7 @@ function healingDepositBases() { if (!surgeryDay) return []; const io = isImplan
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a paper file of a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
-/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (on from the start), «هزینه» or «امانی», and the number —
+/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (off from the start: owner, 2026-12-27, isHealingOnToday), «هزینه» or «امانی», and the number —
    the session's implant units, cover or healing alike (ses.hlr 1, ses.hl; 0 = the tick is off; ses.hlm 'c' / 'd'). The assistant may type another number. What the
    assistant chose: surgeryDay.hlOn, hlM, hlT (healing) and ucT (uncovery); null = automatic. The uncovery number (ses.ucn: the bases with a cover) changes the
    patient's cost only: the visits and the doctor's share follow the bases really uncovered. */
@@ -18274,7 +18336,10 @@ const isHealingByBase = () => { const o = (getCorrectedSession() || {}).old; ret
 const isHealingCountedToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && !isHealingByBase());
 /* a session recorded without healing is not charged by its correction, until the tick is put on by hand */
 function wasRecordedWithoutHealing() { const o = (getCorrectedSession() || {}).old; return !!o && !(Number(o.hlr) && parseNumber(o.hl) > 0) && planImplantCount(restorePlanSections(o.s || {})) > 0 }
-const isHealingOnToday = () => surgeryDay.hlOn == null ? !wasRecordedWithoutHealing() : surgeryDay.hlOn;
+/* owner, 2026-12-27: the tick starts off and the staff put it on when healing is charged. A corrected session opens as it was recorded. A plan agreed with healing in
+   its total starts on: the patient agreed to that amount, and only the difference to it is charged (planHealingInTotal), so it is neither lost nor taken twice. */
+function healingTickAtStart() { const o = (getCorrectedSession() || {}).old; return o && planImplantCount(restorePlanSections(o.s || {})) > 0 ? !wasRecordedWithoutHealing() : isPlanHealingCharged(surgeryDay.rec) }
+const isHealingOnToday = () => surgeryDay.hlOn == null ? healingTickAtStart() : surgeryDay.hlOn;
 /* the type: as chosen, else the corrected session's, the patient's last session's, else that of the plan or the kind of patient (defaultHealingMode) */
 function healingModeToday() { const o = (getCorrectedSession() || {}).old || {}, S = surgeryDay.rec.s, last = (surgeryDay.prev || []).filter(x => x && x.hlm && parseNumber(x.hl) > 0).pop(), own = Number(o.hlr) ? planHealingMode(S) || 'd' : '';
   return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
@@ -18308,7 +18373,7 @@ const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), 
 /* the head of the healing box: the tick, then cost or deposit */
 const buildHealingTickHtml = C => `<div class="sghlt"><label><input type="checkbox" data-sghl="on"${C.heal ? ' checked' : ''}> <b>هزینه هیلینگ</b></label>${C.heal ? `<span class="sghlk" role="radiogroup" aria-label="نوع هیلینگ">${[['c', 'هزینه'], ['d', 'امانی']].map(([v, l]) => `<label><input type="radio" name="sgHlKind" data-sghl="${v}"${healingModeToday() === v ? ' checked' : ''}> ${l}</label>`).join('')}</span>` : ''}</div>`
   + (C.heal ? (healingModeToday() === 'd' ? '<p class="note">امانی: با برگرداندن هیلینگ پس داده می‌شود.</p>' : '')
-    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود.'}</p>`);
+    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود؛ اگر لازم است تیک را بزنید.'}</p>`);
 function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), byBase = !!surgeryDay && !isHealingCountedToday() && healingDepositBases().length > 0; /* healing base by base: its line is #sgHlW (paintSurgeryHealingSummary) */
   const L = { uc: C.unc ? { row: ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] } : null, hl: C.box ? { head: buildHealingTickHtml(C), row: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null } : byBase ? {} : null };
   Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'), A = document.activeElement; box.hidden = r === null;
