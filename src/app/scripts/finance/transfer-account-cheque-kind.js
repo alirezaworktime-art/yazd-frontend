@@ -10,6 +10,13 @@ function buildTransferAccountHtml(attr,show,sel){return `<div class="f fin1w" da
 function buildChequePayeeHtml(pre,o){return `<div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
 /* a form of one cheque: its kind and payee */
 function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',Object.entries(CHEQUE_TYPE_LABELS),o.ctype)}</div>${buildChequePayeeHtml(pre,o)}`}
+/* the bank of a cheque: the list, or «سایر» with the name typed by hand (owner, 2026-12-27). The select always holds the final name (the typed one is the value of
+   its «سایر» option), so a form reads and hears only the select. A stored name that is not in the list opens as typed; without a bank the first row asks for it */
+function buildBankSelectHtml(attrs,bank){const own=!!bank&&(bank==='سایر'||!BANK_NAMES.includes(bank));
+  return `<select class="bankpick" ${attrs}>${bank?'':'<option value="">— انتخاب کنید —</option>'}${BANK_NAMES.map(b=>b==='سایر'?`<option value="${own?esc(bank):''}" data-ownbank="1"${own?' selected':''}>سایر</option>`:`<option${b===bank?' selected':''}>${b}</option>`).join('')}</select><input class="bankown" maxlength="60" autocomplete="off" placeholder="نام بانک را بنویسید" aria-label="نام بانک" value="${own?esc(bank):''}"${own?'':' hidden'}>`}
+const getRememberedBank=()=>{const b=chequePrintSettings.get('bank','');return b==='سایر'?'':b};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('bankown'))return;const s=t.previousElementSibling,o=s&&s.querySelector('[data-ownbank]');if(!o)return;o.value=t.value.trim();s.dispatchEvent(new Event('change',{bubbles:true}))});
+window.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('bankpick'))return;const i=s.nextElementSibling,o=s.selectedOptions[0],own=!!(o&&o.dataset.ownbank);if(!i||i.hidden!==own)return;i.hidden=!own;if(own){o.value=i.value.trim();i.focus()}},true);
 function pickChoiceChip(t,attr){t.closest('.chips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===t));return t.dataset[attr]}
 const toggleTransferAccountBox=(attr,on)=>{const w=document.querySelector(`[data-fin1w="${attr}"]`);if(w)w.hidden=!on};
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;

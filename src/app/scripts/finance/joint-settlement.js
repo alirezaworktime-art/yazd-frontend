@@ -1,7 +1,7 @@
 /* ---- joint settlement with another file ---- */
 let jointPayment = null;
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#rcmJoin'); if (!t || !patientBalanceState.j) return; e.preventDefault(); openJointPaymentSheet(patientBalanceState.j) });});
-function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', bank: (typeof chequePrintSettings !== 'undefined' && chequePrintSettings.get('bank', '')) || '', jid: uuid().replace(/-/g, '').slice(0, 20) };
+function openJointPaymentSheet(j) { jointPayment = { a: { id: j.id, name: ((j.data || {}).h || {}).name || '' }, b: null, files: null, rows: [], via: '', acct: '', payee: '', bank: getRememberedBank(), jid: uuid().replace(/-/g, '').slice(0, 20) };
   const s = createSheet('rcmJSheet', `<h3>پرداخت مشترک دو پرونده</h3><p class="note">پرونده‌ی اول: <b>${esc(jointPayment.a.name)}</b>. پرونده‌ی دوم را پیدا و انتخاب کنید.</p>
     <div class="fields"><label class="f full">جستجوی پرونده‌ی دوم<input id="rjQ" placeholder="${esc(getPatientSearchHint())}" autocomplete="off"></label></div><div class="list rjfound" id="rjFound"></div>
     <div id="rjBody"></div><div class="msg" id="rjMsg"></div>
@@ -55,7 +55,7 @@ function buildJointPaymentRowHtml(r, i) { const F = jointPayment.files || [], nA
     <label class="f">مبلغ چک (تومان)<input class="price" inputmode="numeric" data-rjam="${i}" value="${r.amount ? fmtInput(String(r.amount)) : ''}"></label>
     <label class="f">سررسید<input inputmode="numeric" data-rjdue="${i}" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(r.due || '')}"></label>
     <label class="f">شماره چک *<input inputmode="numeric" data-rjno="${i}" value="${esc(r.no || '')}"></label>
-    <label class="f">بانک چک *<select data-rjbk="${i}">${BANK_NAMES.map(b => `<option${b === r.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
+    <label class="f">بانک چک *${buildBankSelectHtml(`data-rjbk="${i}"`, r.bank)}</label>
     <label class="f">نوع چک *<select data-rjct="${i}">${chequeTypeOptionsHtml(r.ctype)}</select></label></div>${share}</div>` }
 function renderJointPaymentSheet() { const b = $('rjBody'); if (!b || !jointPayment || !jointPayment.files) return; splitJointPaymentShares(); const hasC = jointPayment.rows.some(r => r.kind === 'chq');
   b.innerHTML = buildJointPaymentSummaryHtml() + `<p class="note">پرداخت اول مانده‌ی پارت جراحی «${esc((jointPayment.files[0] || {}).name || jointPayment.a.name)}» (${formatNumber(Math.max(0, Number((jointPayment.files[0] || {}).sOwe) || 0))} تومان) را پر می‌کند و بقیه خودکار به پارت جراحی «${esc((jointPayment.files[1] || {}).name || (jointPayment.b || {}).name || '')}» می‌رود؛ اضافه بر آن بستانکاری پرونده‌ی دوم می‌شود. پارت پروتز در این تقسیم نیست (روز خودش با قیمت همان روز گرفته می‌شود).</p>`
@@ -70,7 +70,7 @@ async function saveJointPayment(btn) { const m = $('rjMsg'), bad = x => { m.clas
   for (let i = 0; i < jointPayment.rows.length; i++) { const r = jointPayment.rows[i], n = formatNumber(i + 1); if (!r.amount) { if (r.kind === 'cash') continue; return bad('مبلغ چک ردیف ' + n + ' را بنویسید.') }
     if (r.kind === 'cash') { if (!jointPayment.via) return bad('مشخص کنید نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.'); if (jointPayment.via === 'xfer' && !jointPayment.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
       rows.push({ kind: getPaymentKindOfReader(jointPayment.via), pos: getCardReaderId(jointPayment.via), acct: jointPayment.via === 'xfer' ? jointPayment.acct : '', amount: r.amount, sh: [r.sa, r.amount - r.sa] }); continue }
-    const due = parseJalaliDate(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');
+    const due = parseJalaliDate(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید یا نامش را بنویسید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');
     rows.push({ kind: 'chq', amount: r.amount, due, no: toEnglishDigits(String(r.no)).trim(), bank: r.bank, ctype: r.ctype, payee: pe, sh: [r.sa, r.amount - r.sa] }) }
   if (!rows.length) return bad('هیچ مبلغی برای ثبت نیست.');
   btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';

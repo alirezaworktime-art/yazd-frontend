@@ -1,9 +1,9 @@
 /* ===== cheques: a number for every cheque ===== */
 /* consultant / reception collection sheet: one number per cheque row */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.pcno !== undefined && paymentSheet) { paymentSheet.nos = paymentSheet.nos || {}; paymentSheet.nos[t.dataset.pcno] = toEnglishDigits(t.value).trim() } }, true);
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet || paymentSheet.dep) return; const R = listSheetCheques(); if (!R.length) return; { const sel = $('pc_bank'); if (sel && sel.value) paymentSheet.bank = sel.value } const miss = R.map((x, i) => (paymentSheet.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !paymentSheet || paymentSheet.dep) return; const R = listSheetCheques(); if (!R.length) return; { const sel = $('pc_bank'); if (sel) paymentSheet.bank = sel.value } const miss = R.map((x, i) => (paymentSheet.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
   if (miss.length) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(formatNumber).join('، ') + ' را بنویسید.'; const i = document.querySelector(`[data-pcno="${miss[0] - 1}"]`); if (i) i.focus(); return }
-  if (!paymentSheet.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید.' } }, true);});
+  if (!paymentSheet.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید یا نامش را بنویسید.' } }, true);});
 function addChequeNumberToPayment(action, payload) { try { if (action === 'payAdd' && payload && payload.pay && payload.pay.kind === 'chq' && paymentSheet && /^cq-/.test(String(payload.pid || ''))) { const i = (String(payload.pid).match(/[sp](\d+)$/) || [])[1]; if (i !== undefined && (paymentSheet.nos || {})[i] && !payload.pay.no) payload.pay.no = paymentSheet.nos[i] } } catch (e) { } }
 
 /* file › one payment: number and bank before sending */
