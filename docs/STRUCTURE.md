@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (595 files, 3237.8 KB)
+## index.html ← `src/app/` (595 files, 3239.6 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,9 +11,9 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.7 KB |
 | `app/scripts/archive/` | 37 | 245.9 KB |
-| `app/scripts/consultant/` | 25 | 162.5 KB |
+| `app/scripts/consultant/` | 25 | 163.5 KB |
 | `app/scripts/core/` | 40 | 216.7 KB |
-| `app/scripts/finance/` | 67 | 506.7 KB |
+| `app/scripts/finance/` | 67 | 507.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 160.5 KB |
@@ -258,7 +258,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 215 | `app/scripts/inventory/inventory-page.js` | 22.1 KB |
 | 216 | `app/scripts/ui/color-theme.js` | 0.8 KB |
 | 217 | `app/scripts/reception/patient-message-texts.js` | 3.5 KB |
-| 218 | `app/scripts/core/patient-file-sheet.js` | 11.1 KB |
+| 218 | `app/scripts/core/patient-file-sheet.js` | 11.2 KB |
 | 219 | `app/scripts/pdf/surgery-session-lines.js` | 1.9 KB |
 | 220 | `app/scripts/reception/kpi-overview-strip.js` | 3.3 KB |
 | 221 | `app/scripts/ui/page-click-and-key-events.js` | 1.3 KB |
@@ -320,7 +320,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 277 | `app/scripts/ui/home-tile-definitions.js` | 11.1 KB |
 | 278 | `app/scripts/reception/surgery-discharge-list.js` | 5.4 KB |
 | 279 | `app/scripts/surgery/surgery-today-appointments.js` | 6.2 KB |
-| 280 | `app/scripts/finance/money-collection-sheet.js` | 15.8 KB |
+| 280 | `app/scripts/finance/money-collection-sheet.js` | 15.9 KB |
 | 281 | `app/scripts/ui/my-work-queue.js` | 17.7 KB |
 | 282 | `app/scripts/finance/cash-discount-rules.js` | 6.7 KB |
 | 283 | `app/scripts/pdf/full-patient-file-pdf.js` | 5.4 KB |
@@ -479,7 +479,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 436 | `app/scripts/plan/section-price-lines.js` | 4.6 KB |
 | 437 | `app/scripts/consultant/consultant-form-keys.js` | 1.1 KB |
 | 438 | `app/scripts/finance/cheque-number-fields.js` | 2.9 KB |
-| 439 | `app/scripts/consultant/plan-brand-later.js` | 3.6 KB |
+| 439 | `app/scripts/consultant/plan-brand-later.js` | 4.6 KB |
 | 440 | `app/scripts/consultant/plan-payment-options.js` | 8.5 KB |
 | 441 | `app/scripts/finance/incomplete-payment-warning.js` | 4.6 KB |
 | 442 | `app/scripts/reception/treatment-scope-buttons.js` | 3.9 KB |
@@ -600,7 +600,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 557 | `app/scripts/finance/settlement-sheet-sections.js` | 22.7 KB |
 | 558 | `app/scripts/finance/patient-balance-badges.js` | 5.6 KB |
 | 559 | `app/scripts/finance/settlement-reimplant-tariff.js` | 4.6 KB |
-| 560 | `app/scripts/finance/joint-settlement.js` | 17.9 KB |
+| 560 | `app/scripts/finance/joint-settlement.js` | 18.0 KB |
 | 561 | `app/scripts/finance/payment-corrections.js` | 17.9 KB |
 | 562 | `app/scripts/finance/joint-payment-correction.js` | 3.4 KB |
 | 563 | `app/scripts/finance/surgery-receipts-sheet.js` | 11.2 KB |
@@ -616,7 +616,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 573 | `app/scripts/plan/implant-only-healing.js` | 6.4 KB |
 | 574 | `app/scripts/surgery/surgery-brand.js` | 5.0 KB |
 | 575 | `app/scripts/core/enter-moves-next-field.js` | 2.5 KB |
-| 576 | `app/scripts/finance/cheque-alarm.js` | 5.2 KB |
+| 576 | `app/scripts/finance/cheque-alarm.js` | 5.8 KB |
 | 577 | `app/scripts/manager/booking-reports.js` | 5.9 KB |
 | 578 | `app/scripts/lab/file-boxes.js` | 7.2 KB |
 | 579 | `app/scripts/lab/lab-new-order-clinic-doctor.js` | 3.0 KB |

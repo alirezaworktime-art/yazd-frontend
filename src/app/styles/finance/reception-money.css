@@ -87,4 +87,4 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 /* «علی‌الحساب پارت پروتز»: the option and its line, and the prosthesis part as a block of its own */
 .prosopt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0}.prosopt .note{margin:0;min-width:0;overflow-wrap:anywhere}
 .prosbox{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;margin:8px 0;min-width:0}
-[data-prosmoney][aria-expanded=true],#q7Pros[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+[data-prosmoney][aria-expanded=true],#q7Pros[aria-expanded=true],#pl10Pros[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}

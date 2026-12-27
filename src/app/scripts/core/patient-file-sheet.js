@@ -47,7 +47,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(toPersianDigits(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(toPersianDigits(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(toPersianDigits(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}
-    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j):''}${typeof patientFileSettleButtonHtml==='function'?patientFileSettleButtonHtml(id,j):''}</div></div>${receptionNoteHtml(j)}`;
+    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j,currentPatientFile&&currentPatientFile.tab==='pay'):''}${typeof patientFileSettleButtonHtml==='function'?patientFileSettleButtonHtml(id,j):''}</div></div>${receptionNoteHtml(j)}`;
   const ms=summarizeMedicalHistory(r.med);
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
   if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?agreedPlanAmountText(j):'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});

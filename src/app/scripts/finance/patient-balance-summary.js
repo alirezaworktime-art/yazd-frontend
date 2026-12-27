@@ -15,7 +15,7 @@ function patientBalanceSummaryHtml(j, apart) { try { if (!j || !j.owe || !['staf
   else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
   /* the later amounts take the full width of the header grid (a pair of cells, so the label / value colours of the rows after it stay in step) */
   const lt = v && L.length && !(cr >= 1000) ? `<span class="owel owefull">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span><span class="owefull0"></span>` : '';
-  const p = closed ? prosthesisMoneyNote(j) : own && !apart ? `پارت پروتز: ${prosthesisMoneyText(b.split)}` : '';
+  const p = apart ? '' : closed ? prosthesisMoneyNote(j) : own ? `پارت پروتز: ${prosthesisMoneyText(b.split)}` : '';
   return v ? `<span>حساب</span><span class="oweb">${v}</span>${lt}${p ? `<span class="owel owefull prosline">${p}</span><span class="owefull0"></span>` : ''}` : '' } catch (e) { return '' } }
 /* the settlement sheet always at hand in the patient file header (reception) */
 function patientFileSettleButtonHtml(id, j) { return id && currentRole === 'staff' ? `<span>مالی</span><span><button class="btn sm pfsettle" type="button" data-p4rest="${esc(id)}">تعیین تکلیف مالی</button></span>${j && currentPatientFile && currentPatientFile.tab !== 'pay' && ['open', 'closed'].includes(getProsthesisMoneyState(j)) ? `<span class="owefull">${buildProsthesisMoneyButtonHtml(`data-prosmoney="${esc(id)}"`, !isProsthesisMoneyHidden(j))}</span><span class="owefull0"></span>` : ''}` : '' }
