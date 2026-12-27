@@ -1,14 +1,13 @@
 /* ---------- «فقط بیعانه» in the consultant's collection sheet; the rest is collected later by the consultant from the patient file, as before ---------- */
 /* the cheque kind / payee box follows the mode */
-function setDepositOnlyMode(dep){if(paymentSheet){paymentSheet.dep=!!dep;document.querySelectorAll('#p4Mode .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p4mode==='dep'?paymentSheet.dep:!paymentSheet.dep)));
+function setDepositOnlyMode(dep){if(paymentSheet){paymentSheet.dep=!!dep;
   const ci=$('pc_cash'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent=paymentSheet.dep?'مبلغ بیعانه (تومان)':'نقد دریافتی امروز (تومان)';
   if(paymentSheet.dep){paymentSheet.p4keep=paymentSheet.rcash;paymentSheet.rcash=0;if(ci){ci.value='';ci.placeholder='مبلغ بیعانه';setTimeout(()=>{try{ci.focus()}catch(e){}},50)}}else if(paymentSheet.p4keep!==undefined){paymentSheet.rcash=paymentSheet.p4keep;if(ci)ci.value=paymentSheet.rcash?formatNumber(paymentSheet.rcash):'۰'}
-  ['pc_first','pc_bank'].forEach(id=>{const x=$(id),l=x&&x.closest('label');if(l)l.hidden=paymentSheet.dep});['pcList','pcPrint','pcPrev'].forEach(id=>{const x=$(id);if(x)x.hidden=paymentSheet.dep});
+  ['pc_first','pc_bank'].forEach(id=>{const x=$(id),l=x&&x.closest('label');if(l)l.hidden=paymentSheet.dep});['pcList','pcPrint','pcPrev','pcPros'].forEach(id=>{const x=$(id);if(x)x.hidden=paymentSheet.dep});
   const sv=$('pcSave');if(sv)sv.textContent=paymentSheet.dep?'ثبت بیعانه':'ثبت دریافت‌ها در پرونده';const m=$('pcMsg');if(m){m.className='msg';m.textContent=paymentSheet.dep?'بیعانه به حساب پارت جراحی ثبت می‌شود؛ مانده‌ی نقد و چک‌ها را بعداً از «پرداخت‌ها»ی پرونده‌ی بیمار بگیرید.':''}}
   const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(paymentSheet&&paymentSheet.chq&&paymentSheet.chq.length);showSheetSurplus()}
 
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.dataset.p4mode&&paymentSheet){e.stopImmediatePropagation();setDepositOnlyMode(t.dataset.p4mode==='dep');return}
   if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&paymentSheet&&paymentSheet.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=parseNumber(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}

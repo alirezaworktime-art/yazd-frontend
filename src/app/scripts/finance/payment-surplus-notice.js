@@ -8,8 +8,8 @@ const calcWaitingSurplus=(x,received,bal)=>x&&bal?Math.max(0,Math.min(x,x-Math.m
 /* the sheet «تعیین تکلیف مالی»: the cash and the cheques of the sheet together */
 const getSheetBalance=()=>((patientBalanceState.id===paymentSheet.id&&patientBalanceState.j?patientBalanceState.j:paymentSheet._j)||{}).bal;
 function calcSheetSurplus(){if(!paymentSheet)return 0;const c=$('pc_cash');let q=0;if(!paymentSheet.dep)try{q=listSheetCheques().reduce((a,x)=>a+(Number(x.amount)||0),0)}catch(e){}
-  return calcPaymentSurplus((c?parseNumber(c.value):0)+q,getSheetBalance())}
-function showSheetSurplus(){const c=$('pc_cash'),f=c&&c.closest('.fields');if(!f||!paymentSheet)return;let b=$('pcOver');if(!b){b=document.createElement('div');b.id='pcOver';b.style.gridColumn='1/-1';b.setAttribute('aria-live','polite');f.append(b)}const x=calcSheetSurplus(),h=buildSurplusNoticeHtml(x,calcWaitingSurplus(x,c?parseNumber(c.value):0,getSheetBalance()));renderChequeAmountsSum();if(b.innerHTML!==h)b.innerHTML=h}
+  return calcPaymentSurplus((c?parseNumber(c.value):0)+q+sheetProsthesisAdvance(),getSheetBalance())}
+function showSheetSurplus(){const c=$('pc_cash'),f=c&&c.closest('.fields');if(!f||!paymentSheet)return;let b=$('pcOver');if(!b){b=document.createElement('div');b.id='pcOver';b.style.gridColumn='1/-1';b.setAttribute('aria-live','polite');f.append(b)}const x=calcSheetSurplus(),h=buildSurplusNoticeHtml(x,calcWaitingSurplus(x,(c?parseNumber(c.value):0)+sheetProsthesisAdvance(),getSheetBalance()));renderChequeAmountsSum();if(b.innerHTML!==h)b.innerHTML=h}
 /* the payment form of the patient file */
 function showPaymentFormSurplus(){const m=$('pyMsg'),i=$('py_amount');if(!m||!i||!currentPatientFile)return;let b=$('pyOver');if(!b){b=document.createElement('div');b.id='pyOver';b.setAttribute('aria-live','polite');m.before(b)}const v=parseNumber(i.value),bal=(currentPatientFile.j||{}).bal,x=calcPaymentSurplus(v,bal);b.innerHTML=buildSurplusNoticeHtml(x,calcWaitingSurplus(x,paymentFormState.kind==='chq'?0:v,bal))}
 __onReady(()=>{const later=f=>setTimeout(()=>{try{f()}catch(e){console.error('surplus notice',e)}},0);

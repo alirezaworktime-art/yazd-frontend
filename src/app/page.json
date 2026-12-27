@@ -491,6 +491,9 @@
    "file": "app/scripts/plan/all-on-x-prosthesis-price.js"
   },
   {
+   "file": "app/scripts/plan/ext-implant-price.js"
+  },
+  {
    "file": "app/scripts/plan/plan-form-state.js"
   },
   {
@@ -1811,7 +1814,13 @@
    "file": "app/scripts/finance/payment-corrections.js"
   },
   {
+   "file": "app/scripts/finance/joint-payment-correction.js"
+  },
+  {
    "file": "app/scripts/finance/surgery-receipts-sheet.js"
+  },
+  {
+   "file": "app/scripts/finance/settlement-part-account.js"
   },
   {
    "file": "app/scripts/finance/credit-transfer-sheet.js"

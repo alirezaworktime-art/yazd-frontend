@@ -1,6 +1,7 @@
 function apptMsg(a){const c=settings.clinic||'کلینیک';return `${a.name?a.name+' عزیز':'بیمار عزیز'}، سلام. یادآوری نوبت ${APPOINTMENT_KIND_LABELS[a.kind]||'ویزیت'} شما در ${c}: ${getWeekdayName(a.day)} ${formatJalaliDay(a.day)}${a.time?' ساعت '+toPersianDigits(a.time):''}.${settings.phone?' هماهنگی: '+settings.phone:''}`}
-/* the appointment card: with option 3 the impression card shows the remaining 30 %; try-in / abutment / delivery cards show what the prosthesis still owes */
-function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a.st||'set',can=canAppt(),settleMain=a.owe>0&&currentRole==='staff'&&!!a.plan&&st==='set'&&(SURGERY_APPOINTMENT_KINDS.includes(a.kind)||a.kind==='impr'); /* the card has «تعیین تکلیف مالی» as its main button: not a second time in the menu */
+/* the appointment card: with option 3 the impression card shows the prosthesis part; try-in / abutment / delivery cards show what the prosthesis still owes; what is left of the surgery part is its own figure */
+const settleAmountsText=a=>[a.owe>0?`پارت جراحی ${formatNumber(a.owe)}`:'',a.oweP>0?`پارت پروتز ${formatNumber(a.oweP)}`:''].filter(Boolean).join(' · ')+' مانده';
+function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a.st||'set',can=canAppt(),settleMain=(a.owe>0||a.oweP>0)&&currentRole==='staff'&&!!a.plan&&st==='set'; /* the card has «تعیین تکلیف مالی» as its main button: not a second time in the menu */
   const stp=st==='done'?'<span class="pill done">انجام شد</span>':st==='cancel'?'<span class="pill">لغو شد</span>':st==='noshow'?'<span class="pill settle">نیامد</span>':a.sms?'<span class="pill done">یادآوری رفت</span>':'';
   const sms=a.phone&&buildSmsLink(a.phone,apptMsg(a));
   let h=`<div class="item appt st-${st} kg-${getAppointmentKindGroup(a.kind)}">${a.note==='جراحی خارج نوبت'?'<div class="xnob">جراحی خارج نوبت</div>':''}<div class="row1"><div><span class="tm">${a.time?toPersianDigits(a.time):'بدون ساعت'}</span> <span class="nm">${esc(a.name)}</span>
@@ -11,13 +12,11 @@ function apptCard(a,o={}){const n=countDaysBetween(a.day,getTehranDayIso()),st=a
       ${moreMenu((st==='set'&&can&&n<=0?`<button class="btn sm ghost" data-ast="noshow" data-aid="${esc(a.id)}" type="button">نیامد</button>`:'')
       +(st==='set'&&can?`<button class="btn sm ghost" data-aedit="${esc(a.id)}" type="button">جابه‌جایی / ویرایش</button><button class="btn sm ghost danger" data-ast="cancel" data-aid="${esc(a.id)}" type="button">لغو نوبت</button>`:'')
       +(st!=='set'&&can?`<button class="btn sm ghost" data-ast="set" data-aid="${esc(a.id)}" type="button">برگرداندن</button>`:'')
-      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+(st==='set'&&!settleMain?settleMenuItem(a.plan):''))}</div></div>`;
+      +(a.plan&&!o.nofile?`<button class="btn sm ghost" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" type="button">پرونده</button>`:'')+((st==='set'||st==='done')&&!settleMain?settleMenuItem(a.plan):'')/* also while the patient is with the surgeon (the visit is «انجام شد») */)}</div></div>`;
   const mainP4=()=>/class="btn sm main" type="button" data-p4rest/.test(h);
-  /* the remaining 30 % (option 3) shows on the impression appointment card for reception; what is owed of the surgery part (oweS) on the uncovering card too */
-  try { if (a && a.owe > 0 && (a.kind === 'impr' || a.oweS) && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && !mainP4()) h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}">${a.oweS ? 'تعیین تکلیف مالی پارت جراحی' : 'تعیین تکلیف مالی'} (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
-  /* the prosthesis remainder on try-in / resin / abutment / delivery cards (data-m10pp is read by the click listener in prosthesis/prosthesis-session-doctor.js) */
-  try { if (a && a.owe > 0 && a.oweP && currentRole === 'staff' && a.plan && (a.st || 'set') === 'set' && ['tryin', 'rscr', 'rabt', 'deliv'].includes(a.kind) && !mainP4())
-  h = h.replace('<div class="acts">', `<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}" data-m10pp="1">تعیین تکلیف مالی پروتز (${formatNumber(a.owe)} مانده)</button>`) } catch (e) { }
+  /* what is owed for the visit, for reception: the surgery part (owe, also on the uncovering card) and the prosthesis part (oweP: impression with option 3, try-in / resin / abutment / delivery; data-m10pp is read by
+     the click listener in prosthesis/prosthesis-session-doctor.js) */
+  if(settleMain&&!mainP4()){const p=a.oweP>0&&!(a.owe>0);h=h.replace('<div class="acts">',`<div class="acts"><button class="btn sm main" type="button" data-p4rest="${esc(a.plan)}"${p?' data-m10pp="1"':''}>تعیین تکلیف مالی ${a.owe>0&&!(a.oweP>0)?`پارت جراحی (${formatNumber(a.owe)} مانده)`:p?`پروتز (${formatNumber(a.oweP)} مانده)`:`(${settleAmountsText(a)})`}</button>`)}
   return h}
 /* owner, 2026-12-20: «تعیین تکلیف مالی» with the «بیشتر» entries of every reception card (tasks, appointments, «صف من», the queue, discharge,
    settlement) and in the patient file header — all open the same sheet (data-p4rest) */

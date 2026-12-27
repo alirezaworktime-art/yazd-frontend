@@ -8,7 +8,7 @@ const formatTomanAmount = n => formatNumber(n) + ' تومان';
 async function warnBeforeFileClose(id) { const w0 = $('m54ClW'), go = $('m54CloseGo'); let w = null, err = '';
   try { const j = await api('m54Close', { id, op: 'check' }, { timeout: 15000 }); w = j.w || null } catch (e) { err = e.message || '' }
   const s = $('m54ClSh'), W = $('m54ClW'); if (!s || s.hidden || !currentPatientFile || currentPatientFile.id !== id || W !== w0) return;
-  const L = w ? [w.chq ? formatNumber(w.chq) + ' چک در انتظار وصول (' + formatTomanAmount(w.chqS) + ')' : '', w.bnc ? formatNumber(w.bnc) + ' چک برگشتی (' + formatTomanAmount(w.bncS) + ')' : '', w.rfd ? 'استرداد پرداخت‌نشده (' + formatTomanAmount(w.rfdS) + ')' : '', w.debt ? 'بدهی بیمار: ' + formatTomanAmount(w.debt) : ''].filter(Boolean) : [];
+  const L = w ? [w.chq ? formatNumber(w.chq) + ' چک در انتظار وصول (' + formatTomanAmount(w.chqS) + ')' : '', w.bnc ? formatNumber(w.bnc) + ' چک برگشتی (' + formatTomanAmount(w.bncS) + ')' : '', w.rfd ? 'استرداد پرداخت‌نشده (' + formatTomanAmount(w.rfdS) + ')' : '', w.debt ? 'بدهی بیمار: ' + formatTomanAmount(w.debt) : '', w.pros ? 'مانده‌ی پارت پروتز (جدا، هنوز بدهی نیست): ' + formatTomanAmount(w.pros) : ''].filter(Boolean) : [];
   if (!w) { W.className = 'm54w on'; W.textContent = 'حساب بیمار بررسی نشد' + (err ? ' (' + err + ')' : '') + '؛ پیش از بستن، چک‌ها، استرداد و بدهی را در پرونده ببینید.' }
   else if (L.length) { W.className = 'm54w on'; W.innerHTML = '<b>⚠ این بیمار هنوز حساب باز دارد:</b><ul>' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>بستن پرونده این‌ها را پاک نمی‌کند؛ پیگیری‌شان در کارتابل‌ها می‌ماند.' }
   else { W.className = 'm54w ok'; W.textContent = 'چک باز، استرداد یا بدهی ندارد.' }

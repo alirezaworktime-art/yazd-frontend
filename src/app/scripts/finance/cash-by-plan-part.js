@@ -15,7 +15,7 @@ const getProsthesisPartTotal=r=>{try{return calcPlanTotals(r).pros||0}catch(e){r
 /* the cash is taken from the surgery part first; what is left goes to the prosthesis part */
 function cashParts(r){const C=cashTot(r);if(C===null)return null;const S=getSurgeryPartTotal(r),P=getProsthesisPartTotal(r),cS=Math.min(S,C),cP=Math.min(P,Math.max(0,C-cS));return {C,S,P,cS,cP,extra:Math.max(0,C-cS-cP)}}
 const getSurgeryCashFractionOrAmount=r=>{const c=cashParts(r);if(!c)return getSurgeryCashPercent(r)/100;return c.cS<=1?0:c.cS};
-const getProsthesisCashFractionOrAmount=r=>{const c=cashParts(r);if(!c)return getProsthesisCashPercent(r)/100;return c.cP<=1?0:c.cP};
+const getProsthesisCashFractionOrAmount=r0=>{const r=prosthesisTerms(r0),c=cashParts(r);if(!c)return getProsthesisCashPercent(r0)/100;return c.cP<=1?0:c.cP};
 function listChequeDueDates(r,n){const iso=parseJalaliDate(((r&&r.pay)||{}).chq1||'');if(!iso)return [];const out=[];for(let i=0;i<n;i++)out.push(addJalaliMonths(iso,i));return out}
 /* the note under the cash box: 100% cash with discount; option 3 has no note */
 function cashNoteRender(){const el=$('cashNote');try{if(planForm&&planForm.pay&&String(planForm.pay.opt)==='3'){if(el)el.innerHTML='';return}}catch(e){}if(!el)return;const cp=cashParts(planForm),p=planForm.pay||{},L=[];
