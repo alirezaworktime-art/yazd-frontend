@@ -1,6 +1,6 @@
 /* 8: re-implant tariff per tooth */
-function listReimplantedTeeth(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const im = ss.imp || {}, sel = ((ss.s || {}).imp || {}).sel, has = k => Array.isArray(sel) ? sel.includes(k) : !!(sel && sel[k]);
-  Object.keys(im).forEach(k => { const m = im[k]; if (m && m.rs === 'redo' && has(k)) L.push({ n: Number(ss.n), k, rp: parseAmountText(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: getTehranDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
+function listReimplantedTeeth(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const { im, all } = reimplantSessionTeeth(ss);
+  all.forEach(k => { const m = im[k]; L.push({ n: Number(ss.n), k, rp: parseAmountText(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: getTehranDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
 function buildReimplantListHtml(j) { const L = listReimplantedTeeth(j); if (!L.length) return ''; const td = getTehranDayIso();
   return `<div class="rcmredo"><b>کاشت مجدد (فیکسچر جایگزین بعد از فیل — طبق قاعده‌ی کلینیک رایگان)</b>${L.map(x => { const ed = x.day === td;
     return `<div class="rcmrr" data-rcmr="${x.n}|${esc(x.k)}"><span class="rcmrt">دندان <b>${esc(x.k)}</b> · ${x.ri === 2 ? 'کاشت مجدد دوم' : 'کاشت مجدد اول'} · ${esc(x.jal || formatJalaliDay(x.day))}</span>

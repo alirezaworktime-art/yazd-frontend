@@ -72,7 +72,7 @@ function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
   if(c&&!isPlannedSpecialKind(plannedSpecialImplant(editedImplantTooth,editedImplantSection),c.b,c.sys))surgeryDay.lastCat=Number(ci);/* a planned special fixture is not the brand of the next teeth */
-  surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
+  surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;countJawOfReimplants(editedImplantSection,editedImplantTooth[0]);$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* owner, 2026-12-21: one choice per base in the base sheet — «کاور» (cover), «هیلینگ» (heal), «کاستومایز هیلینگ» (chl) or «بدون کاور و
    بدون هیلینگ» (none), default کاور. The healing deposit counts heal / chl (surgery/surgery-healing-deposit.js); only cover
@@ -96,7 +96,7 @@ function closedBasesReviewHtml(K0){const f=K0.filter(k=>isFailedBase(surgeryDay.
 const isFailedBase=m=>!!m&&m.rs==='fail'&&!Number(m.rep);
 function coverFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
   ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&((m.ht&&m.ht!=='cover')||(Number(ss.ucf)&&isFailedBase(m))))n++})});return n}
-function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
+function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;countJawOfReimplants(editedImplantSection,editedImplantTooth[0]);$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* ---------- owner, 2026-11-18: surgery day, implant window — a tooth without a brand opens on the last brand picked in this session
    (after a reload: the brand of the last implant recorded in this session); only then the plan's defaults. All on X stays Italian. ---------- */

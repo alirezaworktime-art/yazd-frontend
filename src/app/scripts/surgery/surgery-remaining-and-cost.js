@@ -81,11 +81,14 @@ function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);re
   if(teeth.length){takeBasesOff(S,teeth);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
+/* a session with a re-implanted All on X or overdenture base: its jaw counted by its teeth */
+const withReimplantedJawsCounted=ss=>ss&&Number(ss.rhb)?Object.assign({},ss,{s:serializePlanSections(countReimplantedJaws(ss,restorePlanSections(ss.s||{})))}):ss;
 /* the sessions as they are charged: the old course of a paper file (ss.arc) has its cost in that file, its implants are not charged again at the tariffs of a new plan; a file on the earlier count: as recorded */
-const chargedSessions=sessions=>sessionsCountDiscountByPart(sessions)?withoutSameDayRepeats((sessions||[]).filter(ss=>!(ss&&ss.arc))):sessions;
+const chargedSessions=sessions=>{const L=(sessions||[]).map(withReimplantedJawsCounted);return sessionsCountDiscountByPart(L)?withoutSameDayRepeats(L.filter(ss=>!(ss&&ss.arc))):L};
 function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCountDiscountByPart(sessions);sessions=chargedSessions(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
-  (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
-    const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
+  (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});const B=withoutReimplantedBases(ss,S);/* a re-implanted All on X or overdenture base: no fixture and no prosthesis, its uncovery stays */lg=longAoxOnce(B,lg);
+    if(B!==S)tot+=(planImplantCount(S)-planImplantCount(B))*parseNumber((rec.pay||{}).unc)+calcKoreanAllOnXDifference(rec,B,ss.imp,b)-calcKoreanAllOnXDifference(rec,S,ss.imp,b);
+    const T=calcPlanTotals({s:B,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* the fixture placed (surgery/surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=parseNumber(S.imp.jc[j])*parseNumber(P.imp.bp[b]));

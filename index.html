@@ -3751,7 +3751,7 @@ const pickHTML=(attrs,max,v,lbl)=>`<span class="pick${parseNumber(v)?' on':''}" 
 const buildNumberOptionsHtml=(max,v,from=1)=>`<option value="">—</option>`+Array.from({length:max-from+1},(_,i)=>i+from).map(n=>`<option value="${n}" ${String(v)===String(n)?'selected':''}>${formatNumber(n)}</option>`).join('');
 const hasJawChip=(s,j)=>Object.keys(s.sel).some(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1'));
 const toothBtn=(sid,key,label)=>markFormerUnit(toothButtonHtml(sid,key,label),sid,key);
-function toothButtonHtml(sid,key,label){const bl=getJawBlockingTreatment(sid,key[0]),nc=surgeryDay&&(sid==='aox'||sid==='ovd')&&!hasJawChip(getActiveSections()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=isJawCountLocked(PLAN_SECTION_BY_ID[sid]||{},key[0]);const pl=surgeryDay&&surgeryDay.plan[sid]&&surgeryDay.plan[sid].sel[key],hi=surgeryDay&&sid==='imp'&&surgeryDay.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!getActiveSections()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
+function toothButtonHtml(sid,key,label){const bl=getJawBlockingTreatment(sid,key[0]),nc=surgeryDay&&(sid==='aox'||sid==='ovd')&&!hasJawChip(getActiveSections()[sid],key[0])&&!jawHasEarlierBases(sid,key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=isJawCountLocked(PLAN_SECTION_BY_ID[sid]||{},key[0]);const pl=surgeryDay&&surgeryDay.plan[sid]&&surgeryDay.plan[sid].sel[key],hi=surgeryDay&&sid==='imp'&&surgeryDay.imp[key];let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!getActiveSections()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
   /* a tooth is either an implant or a pontic */
   try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = getActiveSections(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h}
 function buildJawCountHtml(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(surgeryDay&&!(surgeryDay.arc&&x.id==='gbr'))return '';const s=getActiveSections()[x.id];
@@ -3898,7 +3898,7 @@ function warnRepeatedFormerWork() { const F = formerFileOfPlan, S = F.files.leng
   const t = [rest.length ? 'در پرونده‌ی قبلی مانده و هزینه‌اش آن‌جا حساب شده: ' + rest.join('؛ ') + '.' : '', done.length ? 'در پرونده‌ی قبلی انجام شده: ' + done.join('؛ ') + '.' : ''].filter(Boolean).join(' ');
   document.querySelectorAll('.formerwarn').forEach(b => { b.hidden = !t; b.textContent = t ? '⚠ تکراری با پرونده‌ی قبلی — ' + t : '' }) }
 /* surgery day: where the All on X / overdenture fixtures went */
-function buildFixtureChartHtml(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
+function buildFixtureChartHtml(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.${['U','L'].some(j=>jawHasEarlierBases(x.id,j))?' کاشت مجدد یک پایه: تعداد فک را نزنید، فقط همان دندان را بزنید و دلیل را «کاشت مجدد» بگذارید.':''}</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
 /* surgery day: plan used «total count»; the teeth have to be picked now */
 function needHTML(x){return surgeryDay&&surgeryDay.need&&surgeryDay.need[x.id]?`<p class="need" data-need="${x.id}"></p>`:''}
 /* owner, 2026-12-14: GBR — every tooth counts with its number of GBR units («تعداد GBR استفاده‌شده روی هر دندان»), not as one */
@@ -3907,6 +3907,15 @@ function needUpd(){if(!surgeryDay)return;document.querySelectorAll('[data-need]'
   ['U','L'].forEach(j=>{const want=getRequiredToothCount(id,j);if(!want)return;const got=countPickedUnits(id,s,j);if(got!==want)ok=false;parts.push(`فک ${j==='U'?'بالا':'پایین'}: ${formatNumber(want)} عدد — زده‌شده ${formatNumber(got)}`)});
   const wb=parseNumber(((surgeryDay.need||{})[id]||{}).B);if(wb){const got=countPickedUnits(id,s);if(got!==wb)ok=false;parts.push(`مجموع دو فک: ${formatNumber(wb)} عدد — زده‌شده ${formatNumber(got)}`)}
   el.hidden=!parts.length;el.classList.toggle('ok',ok);el.textContent=parts.length?(x.sgt?'تعداد پایه‌ها ':'در طرح «تعداد کل» آمده؛ شماره‌ی دندان‌ها را بزنید. ')+parts.join(' · '):''})}
+/* a re-implant of some bases of an All on X or overdenture placed in an earlier session: their teeth are picked without the number of the jaw, which is set here to the teeth picked
+   (not one of the numbers on the sheet, or every tooth is a re-implant). listBasesOfPlacedJaw: the teeth of a jaw counted so */
+const jawChipOf=(s,j)=>Object.keys(s.sel).find(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1'));
+const isOfferedJawChip=(id,k)=>PLAN_SECTION_BY_ID[id].groups[Number(k.split(':')[0])].o.includes(k.split(':')[1]);
+const jawHasEarlierBases=(id,j)=>!!surgeryDay&&['aox','ovd'].includes(id)&&(surgeryDay.prev||[]).some(ss=>ss&&ss.s&&isJawUsedBySection(restorePlanSections(ss.s),id,j));
+const listJawTeeth=(id,j)=>Object.keys(surgeryDay.s[id].sel).filter(k=>surgeryDay.s[id].sel[k]&&isTooth(k)&&k[0]===j);
+function listBasesOfPlacedJaw(id,j){if(!['aox','ovd'].includes(id))return [];const c=jawChipOf(surgeryDay.s[id],j);return c&&!isOfferedJawChip(id,c)?listJawTeeth(id,j):[]}
+function countJawOfReimplants(id,j){if(!jawHasEarlierBases(id,j))return;const s=surgeryDay.s[id],c=jawChipOf(s,j),K=listJawTeeth(id,j);
+  if(c&&isOfferedJawChip(id,c)&&!(K.length&&K.every(k=>(surgeryDay.imp[k]||{}).rs==='redo')))return;if(c)delete s.sel[c];if(K.length)s.sel[(j==='U'?'0':'1')+':'+K.length]=true}
 /* how many teeth must be picked on surgery day in jaw j: total count from the plan, or the All on X / overdenture fixture count */
 function getRequiredToothCount(id,j){const x=PLAN_SECTION_BY_ID[id];if(x.sgt){const s=surgeryDay.s[id];return Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+parseNumber(k.split(':')[1]),0)}
   return parseNumber(((surgeryDay.need||{})[id]||{})[j])}
@@ -5463,11 +5472,14 @@ function withoutSameDayRepeats(sessions){const R=listSameDayRepeats(sessions);re
   if(teeth.length){takeBasesOff(S,teeth);
     teeth.forEach(k=>delete imp[k]);if(Number(ss.hlr)){if(Number(ss.hla))out.hl=Math.max(0,parseNumber(ss.hl)-teeth.length)}else if(heals.length){out.hlk=ss.hlk.filter(k=>!heals.includes(k));out.hl=out.hlk.length}}
   out.s=serializePlanSections(S);return Object.assign({},ss,out)})}
+/* a session with a re-implanted All on X or overdenture base: its jaw counted by its teeth */
+const withReimplantedJawsCounted=ss=>ss&&Number(ss.rhb)?Object.assign({},ss,{s:serializePlanSections(countReimplantedJaws(ss,restorePlanSections(ss.s||{})))}):ss;
 /* the sessions as they are charged: the old course of a paper file (ss.arc) has its cost in that file, its implants are not charged again at the tariffs of a new plan; a file on the earlier count: as recorded */
-const chargedSessions=sessions=>sessionsCountDiscountByPart(sessions)?withoutSameDayRepeats((sessions||[]).filter(ss=>!(ss&&ss.arc))):sessions;
+const chargedSessions=sessions=>{const L=(sessions||[]).map(withReimplantedJawsCounted);return sessionsCountDiscountByPart(L)?withoutSameDayRepeats(L.filter(ss=>!(ss&&ss.arc))):L};
 function surgActual(rec,sessions){let t,pr=0,lg=false;const byPart=sessionsCountDiscountByPart(sessions);sessions=chargedSessions(sessions);const crownsOff=()=>{try{pr=Math.max(0,pr-reimplantCrownsOff(rec,sessions))}catch(e){}};/* the prosthesis charged (a re-implanted tooth's crown is not, calcReimplantReduction) */guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
-  (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
-    const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
+  (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});const B=withoutReimplantedBases(ss,S);/* a re-implanted All on X or overdenture base: no fixture and no prosthesis, its uncovery stays */lg=longAoxOnce(B,lg);
+    if(B!==S)tot+=(planImplantCount(S)-planImplantCount(B))*parseNumber((rec.pay||{}).unc)+calcKoreanAllOnXDifference(rec,B,ss.imp,b)-calcKoreanAllOnXDifference(rec,S,ss.imp,b);
+    const T=calcPlanTotals({s:B,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
     Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{imp+=surgeryToothImplantPrice(P.imp,im[k],b,planSpecialImplantType(P.imp,k))});/* the fixture placed (surgery/surgery-brand.js) */
     ['U','L'].forEach(j=>imp+=parseNumber(S.imp.jc[j])*parseNumber(P.imp.bp[b]));
@@ -5703,7 +5715,7 @@ function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
   if(c&&!isPlannedSpecialKind(plannedSpecialImplant(editedImplantTooth,editedImplantSection),c.b,c.sys))surgeryDay.lastCat=Number(ci);/* a planned special fixture is not the brand of the next teeth */
-  surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
+  surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;countJawOfReimplants(editedImplantSection,editedImplantTooth[0]);$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* owner, 2026-12-21: one choice per base in the base sheet — «کاور» (cover), «هیلینگ» (heal), «کاستومایز هیلینگ» (chl) or «بدون کاور و
    بدون هیلینگ» (none), default کاور. The healing deposit counts heal / chl (surgery/surgery-healing-deposit.js); only cover
@@ -5727,7 +5739,7 @@ function closedBasesReviewHtml(K0){const f=K0.filter(k=>isFailedBase(surgeryDay.
 const isFailedBase=m=>!!m&&m.rs==='fail'&&!Number(m.rep);
 function coverFreeBases(ss,S,only){if(!ss||!Number(ss.ucv))return 0;const im=ss.imp||{};let n=0;
   ['imp','aox','ovd'].filter(id=>!only||id===only).forEach(id=>{const x=S&&S[id];if(x&&x.sel)Object.keys(x.sel).filter(k=>x.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k];if(m&&((m.ht&&m.ht!=='cover')||(Number(ss.ucf)&&isFailedBase(m))))n++})});return n}
-function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
+function removeImplantOfTooth(){delete surgeryDay.imp[editedImplantTooth];surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=false;countJawOfReimplants(editedImplantSection,editedImplantTooth[0]);$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
 /* ---------- owner, 2026-11-18: surgery day, implant window — a tooth without a brand opens on the last brand picked in this session
    (after a reload: the brand of the last implant recorded in this session); only then the plan's defaults. All on X stays Italian. ---------- */
@@ -5752,8 +5764,8 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const miss=sel.filter(k=>!(surgeryDay.imp[k]&&surgeryDay.imp[k].b&&surgeryDay.imp[k].d&&surgeryDay.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
   /* tooth counts: plan «total count» and All on X / overdenture fixtures must match the teeth picked */
-  const bad=[];PLAN_SECTIONS.forEach(x=>{const st=surgeryDay.s[x.id];['U','L'].forEach(j=>{const want=getRequiredToothCount(x.id,j),got=countPickedUnits(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
-    if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${formatNumber(want)} پایه، ولی ${formatNumber(got)} دندان زده شده`)})});
+  const bad=[];PLAN_SECTIONS.forEach(x=>{const st=surgeryDay.s[x.id];['U','L'].forEach(j=>{const want=getRequiredToothCount(x.id,j),got=countPickedUnits(x.id,st,j),alone=listBasesOfPlacedJaw(x.id,j).filter(k=>(surgeryDay.imp[k]||{}).rs!=='redo'),jl=j==='U'?'فک بالا':'فک پایین';
+    if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${formatNumber(want)} پایه، ولی ${formatNumber(got)} دندان زده شده`);else if(alone.length)bad.push(`${x.t} ${jl}: برای پایه‌ی جدید (${toothTxt(alone)}) تعداد پایه‌ی این فک را بزنید؛ بدون تعداد فقط «کاشت مجدد» ثبت می‌شود`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
   /* owner, 2026-12-21: more work than the plan is recorded without a question; its cost goes into the surgery difference («تسویه اختلاف») */
   const used=PLAN_SECTIONS.some(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
@@ -5763,7 +5775,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=PLAN_SECTIONS.filter(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SURGEON_ONLY_SECTIONS.includes(x.id))return;if(surgeryDay.sa[x.id]&&surgeryDay.sa[x.id]!==surgeryDay.asst&&(surgeryDay.arc||!listSectionUnits(surgeryDay.s[x.id]).length))sa[x.id]=surgeryDay.sa[x.id];/* a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(surgeryDay.sa2[x.id])sa2[x.id]=surgeryDay.sa2[x.id]});
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
-  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */,...sessionDiscountMark()/* the count its amount is worked out with */};
+  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */,...reimplantedBaseMark(),...sessionDiscountMark()/* the count its amount is worked out with */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
   const left=fin?listPlanSectionLines(dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all))):[];
   pendingSessionReview={ses,fin,all};
@@ -13851,18 +13863,19 @@ document.addEventListener('input', e => { const i = e.target; if (!i || i.id !==
    earlier count (sessionsCountDiscountByPart) keeps the exact half, rounded once over all its units */
 const reimplantHalfOff = sessions => sessionsCountDiscountByPart(sessions) ? p => p - Math.round(p / 2) : p => 0.5 * p;
 function calcReimplantReduction(rec, sessions) { const b = getEffectiveBrand(rec), P = rec.s, off = reimplantHalfOff(sessions); let adj = 0;
-  (sessions || []).forEach(ss => { const { S, im, redo } = reimplantSessionTeeth(ss);
-    redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : parseNumber(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* the same price the tooth was charged */ adj += reimplantCrownPrice(rec, ss);
-      if (S.gbr && S.gbr.sel[k]) adj += off(parseNumber(P.gbr.price)) * Math.max(1, parseNumber((S.gbr.icnt || {})['gn:' + k])); });
-    if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (PLAN_SECTION_BY_ID.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += off(parseNumber(P.vip.ip[it.k])) * (parseNumber((S.vip.icnt || {})[key]) || 1) }) }) }
-    if (redo.length && Number(ss.rh)) adj += reimplantHalfAdj(rec, ss, S, redo, off) });
+  (sessions || []).forEach(ss => { const { S, im, redo, all } = reimplantSessionTeeth(ss);
+    redo.forEach(k => { adj += typeof surgeryToothImplantPrice === 'function' ? surgeryToothImplantPrice(P.imp, im[k], b, planSpecialImplantType(P.imp, k)) : parseNumber(P.imp.bp[im[k].g || b] || P.imp.bp[b]); /* the same price the tooth was charged */ adj += reimplantCrownPrice(rec, ss) });
+    all.forEach(k => { if (S.gbr && S.gbr.sel[k]) adj += off(parseNumber(P.gbr.price)) * Math.max(1, parseNumber((S.gbr.icnt || {})['gn:' + k])); });
+    if (all.length && S.vip && P.vip) { const qs = new Set(all.map(k => k.slice(0, 2))); (PLAN_SECTION_BY_ID.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += off(parseNumber(P.vip.ip[it.k])) * (parseNumber((S.vip.icnt || {})[key]) || 1) }) }) }
+    if (all.length && Number(ss.rh)) adj += reimplantHalfAdj(rec, ss, S, redo, off, all) });
   adj = Math.round(adj);
-  try{(sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=parsePositiveTariff(m.rp)})})}catch(e){}return Math.round(adj) }
+  try{(sessions||[]).forEach(ss=>{const {im,all}=reimplantSessionTeeth(ss);all.forEach(k=>{adj-=parsePositiveTariff(im[k].rp)})})}catch(e){}return Math.round(adj) }
 /* re-implant (owner, 2026-12-20), sessions saved with rh — the rest of the surgery of that tooth at half tariff too, as the invoice books it: its extraction / EXT IMPLANT, the alveoloplasty of its quadrant, the sinus of its side, and in the GBR
    totals shape the units typed as re-implant (gt.r of the GBR, gt.rs of the GBR*), its uncovery unit (free from rh 3 on: freeReimplantUncoveries) and its ticked healing */
 const JAW_QUADRANT_KEYS = { UR: 'q1', UL: 'q2', LR: 'q4', LL: 'q3' }, SINUS_SIDE_LABELS = { UR: 'راست', UL: 'چپ' };
-function reimplantHalfAdj(rec, ss, S, redo, off) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += off(parseNumber(P[id].price)) * n }, Q = [...new Set(redo.map(k => k.slice(0, 2)))];
-  ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, redo.filter(k => x.sel[k]).length) });
+/* all: every re-implanted tooth; redo: those of the implant section, the only ones whose uncovery is at half (rh 2) */
+function reimplantHalfAdj(rec, ss, S, redo, off, all) { const P = rec.s; let a = 0; const half = (id, n) => { if (n > 0 && P[id]) a += off(parseNumber(P[id].price)) * n }, Q = [...new Set(all.map(k => k.slice(0, 2)))];
+  ['ext', 'exi'].forEach(id => { const x = S[id]; if (x && x.sel) half(id, all.filter(k => x.sel[k]).length) });
   if (S.alv && S.alv.sel) half('alv', Q.filter(q => S.alv.sel[JAW_QUADRANT_KEYS[q]]).length);
   if (S.sin && S.sin.isel && P.sin) Q.filter(q => SINUS_SIDE_LABELS[q]).forEach(q => ['o', 'c'].forEach(t => { if (S.sin.isel[t + ':' + SINUS_SIDE_LABELS[q]]) a += off(parseNumber((P.sin.ip || {})[t])) }));
   const g = S.gbr && S.gbr.gt; if (g) half('gbr', Math.min(parseNumber(g.r), parseNumber(g.n)) + Math.min(parseNumber(g.rs), parseNumber(g.s)));
@@ -13890,8 +13903,21 @@ function getReimplantRule() { const e = getCorrectedSession(); return !hasReimpl
 const reimplantCrownPrice = (rec, ss) => rec.s.crw && !(rec.s._io && Number(ss.rh) > 1) ? parseNumber(rec.s.crw.price) : 0;
 /* the prosthesis part calcReimplantReduction takes off the sessions (the re-implanted teeth's crowns), so the cash discount base keeps the surgery part */
 function reimplantCrownsOff(rec, sessions) { let a = 0; (sessions || []).forEach(ss => { if (ss) a += reimplantSessionTeeth(ss).redo.length * reimplantCrownPrice(rec, ss) }); return a }
-/* the session's re-implanted teeth (as calcReimplantReduction counts them) */
-function reimplantSessionTeeth(ss) { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}; return { S, im, redo: Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]) } }
+/* the session's re-implanted teeth (as calcReimplantReduction counts them): redo = of the implant section, all = with the All on X and overdenture bases of a session with their rule (ses.rhb) */
+function reimplantSessionTeeth(ss) { const S = restorePlanSections(ss.s || {}), im = ss.imp || {}, redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]); return { S, im, redo, all: redo.concat(reimplantedJawBases(ss, S).map(b => b.k)) } }
+/* a re-implanted base inside All on X (also «لانگ») or an overdenture: ses.rhb = 1, the mark of a session counted so. Its fixture and prosthesis are free and the surgery of its tooth is at
+   half tariff, as for a re-implanted implant; and in a jaw that has one the bases of the session are the teeth recorded on that jaw, whatever number is ticked for it (the jaw's other bases
+   are of an earlier session). A session with such a base recorded before the mark keeps its amount, also when it is corrected. The server: normalizeReimplantedJaws, withoutReimplantedBases */
+const listReimplantedJawBases = (im, S) => ['aox', 'ovd'].flatMap(id => { const sel = ((S || {})[id] || {}).sel || {}; return Object.keys(sel).filter(k => sel[k] && isTooth(k) && (im || {})[k] && im[k].rs === 'redo').map(k => ({ id, k, jaw: k[0] === 'U' ? '0' : '1' })) });
+const reimplantedJawBases = (ss, S) => ss && Number(ss.rhb) ? listReimplantedJawBases(ss.imp, S) : [];
+function reimplantedBaseMark() { const e = getCorrectedSession(), has = (im, S) => listReimplantedJawBases(im, S).length > 0; return has(surgeryDay.imp, surgeryDay.s) && !(e && !Number(e.old.rhb) && has(e.old.imp, restorePlanSections(e.old.s || {}))) ? { rhb: 1 } : {} }
+/* the sections S of the session ss with the number of such a jaw = its teeth */
+function countReimplantedJaws(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S);
+  L.forEach(({ id, jaw }) => { const sel = {}; Object.keys(R[id].sel).filter(k => R[id].sel[k] && (isTooth(k) || k.split(':')[0] !== jaw)).forEach(k => { sel[k] = true }); sel[jaw + ':' + teethSel({ sel }, jaw === '0' ? 'U' : 'L')] = true; R[id] = Object.assign({}, R[id], { sel }) }); return R }
+/* and without those bases: one off the number of the jaw, a zygoma / nasal / pterygoid one off its kind too (icnt mx:U:). What is left is what the session charges for its fixtures and prosthesis */
+function withoutReimplantedBases(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S); ['imp', 'crw', 'aox', 'ovd'].forEach(id => { R[id] = Object.assign({}, S[id], { sel: Object.assign({}, S[id].sel), icnt: Object.assign({}, S[id].icnt) }) });
+  L.filter(b => b.id === 'aox' && b.jaw === '0').forEach(({ k }) => { const m = ss.imp[k], c = 'mx:U:' + detectSpecialImplantType([m.b, m.sys].filter(Boolean).join(' ')), n = parseNumber(R.aox.icnt[c]); if (n) R.aox.icnt[c] = String(n - 1) });
+  return takeBasesOff(R, L.map(b => b.k)) }
 /* rh 1: the half of a ticked healing on a re-implanted tooth (charged by count, ses.hlr, or saved with rh 2: in healingCountAmount; the healing tariff as surgeryHealingDepositAmount) */
 function reimplantHealingHalf(rec, ss, redo) { if (Number(ss.rh) > 1 || !(Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '')) return 0; return 0.5 * planHealingPrice(rec.s) * redo.filter(k => ss.hlk.includes(k)).length }
 /* the healing deposit of the sessions as charged (surgeryHealingDepositAmount less the half calcReimplantReduction takes off a re-implanted tooth's healing) */
@@ -15827,10 +15853,10 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
 /* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
+   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule), with the bases of All on X and overdenture too (rhb, reimplantedBaseMark) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
-function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{},listReimplantedJawBases(ses.imp,restorePlanSections(ses.s||{})).length?{rhb:1}:{}),S=countReimplantedJaws(r,restorePlanSections(r.s||{}));
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(S);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(S)>0);delete r.hlk}
   return r}
 /* a session of a page from before the discounts were counted by plan part, for a file recorded on that count: it gets the mark of the count, and a healing number
    that was all its implants is the automatic one of now */
@@ -17493,7 +17519,7 @@ const isDepositPayment = p => /^dep-/.test(String(p.id || p.pid || '')) || /بی
 function buildDepositNoticeHtml(j) { const D = (j.pays || []).filter(p => p && p.st !== 'del' && isDepositPayment(p)); if (!D.length) return '';
   return '<div class="rcmdep">' + D.map(p => `این بیمار <b>${formatNumber(Number(p.amount) || 0)}</b> تومان در تاریخ <b>${esc(formatJalaliDay(getTehranDay(p.at)))}</b> به‌عنوان بیعانه پرداخت کرده است (${esc(buildPaymentLabel(p))}${p.st === 'bounce' ? '، برگشتی' : ''}).`).join('<br>') + ' این مبلغ در «دریافتی» حساب شده است.</div>' }
 /* 9: the surgery-cost difference and what it is for */
-function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s, charged = chargedSessions(ses); /* a tooth done twice in one day is charged once, as surgActual */ PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (charged || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); S[x.id].price = sessionSecPrice(P, ss, x.id); S[x.id].bp = { ...P[x.id].bp }; S[x.id].ip = { ...P[x.id].ip }; lg = longAoxOnce(S, lg) /* as surgActual */; const o = calcSectionTotals({ s: S, brand: b, pay: rec.pay }, x); t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - (uncoveryFreeBases(ss, S, x.id) + freeReimplantUncoveries(ss, S, x.id)) * parseNumber((rec.pay || {}).unc) /* uncovery only for cover bases, none for a re-implanted one, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, S, ss.imp, b) /* Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
+function calcSessionCostBySection(rec, ses) { const out = {}; try { const b = getEffectiveBrand(rec), P = rec.s, charged = chargedSessions(ses); /* a tooth done twice in one day is charged once, as surgActual */ PLAN_SECTIONS.forEach(x => { let t = 0, lg = false; (charged || []).forEach(ss => { const S = restorePlanSections(ss.s || {}); if (P._io) S._io = P._io; /* an implants-only plan charges no prosthesis, as surgActual */ PLAN_SECTIONS.forEach(({ id }) => { S[id].price = sessionSecPrice(P, ss, id); S[id].bp = { ...P[id].bp }; S[id].ip = { ...P[id].ip } }); /* the tariffs of the plan in every section: the crown of an implant and the brand of an All on X are of another one */ const B = withoutReimplantedBases(ss, S); lg = longAoxOnce(B, lg) /* as surgActual */; const o = calcSectionTotals({ s: B, brand: b, pay: rec.pay }, x); if (B !== S && ['aox', 'ovd'].includes(x.id)) t += (getSectionQuantity(S[x.id], x) - getSectionQuantity(B[x.id], x)) * parseNumber((rec.pay || {}).unc); /* the uncovery of a re-implanted base */ t += (o.flat || 0) + (o.brand ? (o.brand[b] || 0) : 0) + (o.pros || 0) - (uncoveryFreeBases(ss, S, x.id) + freeReimplantUncoveries(ss, S, x.id)) * parseNumber((rec.pay || {}).unc) /* uncovery only for cover bases, none for a re-implanted one, as surgActual */; if (x.id === 'aox' && typeof calcKoreanAllOnXDifference === 'function') t += calcKoreanAllOnXDifference(rec, B, ss.imp, b) /* Korean fixtures of an All on X with «کره‌ای هم مجاز», as surgActual */ });
     const o0 = calcSectionTotals(rec, x), pl = (o0.flat || 0) + (o0.brand ? (o0.brand[b] || 0) : 0) + (o0.pros || 0); if (Math.round(t) !== Math.round(pl)) out[x.id] = { t: x.t, plan: Math.round(pl), done: Math.round(t) } });
     /* healing: charged by the sessions; a plan agreed with it has it in the total */
     { const pl = Math.round(planHealingInTotal(rec)), done = surgeryHealingCharged(rec, charged), L = (charged || []).filter(x => x && parseNumber(x.hl) > 0).map(x => x.hlm || planHealingMode(P)); if (pl !== done) out.heal = { t: L.includes('c') || (!L.length && planHealingMode(P) === 'c') ? 'هیلینگ' : 'هیلینگ امانی', plan: pl, done } } } catch (e) { } return out }
@@ -17568,8 +17594,8 @@ const on_receptionMoneyRequests = () => { if (balanceBadgeObserver || typeof Mut
 /* ---- 9 + 2. discharge is not held by an open difference (it is in the balance): reception has no separate list for it ---- */
 function hideDifferenceList() { const L = $('setlList'), sec = L && L.closest('.rsec'); if (sec) sec.classList.add('rcmoff') }
 /* 8: re-implant tariff per tooth */
-function listReimplantedTeeth(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const im = ss.imp || {}, sel = ((ss.s || {}).imp || {}).sel, has = k => Array.isArray(sel) ? sel.includes(k) : !!(sel && sel[k]);
-  Object.keys(im).forEach(k => { const m = im[k]; if (m && m.rs === 'redo' && has(k)) L.push({ n: Number(ss.n), k, rp: parseAmountText(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: getTehranDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
+function listReimplantedTeeth(j) { const sg = j.surg, L = []; if (!sg || sg.arc) return L; (sg.sessions || []).forEach(ss => { const { im, all } = reimplantSessionTeeth(ss);
+  all.forEach(k => { const m = im[k]; L.push({ n: Number(ss.n), k, rp: parseAmountText(m.rp), ri: Number(m.ri) === 2 ? 2 : 1, day: getTehranDay(ss.savedAt || ss.at), jal: ss.jalali || '' }) }) }); return L }
 function buildReimplantListHtml(j) { const L = listReimplantedTeeth(j); if (!L.length) return ''; const td = getTehranDayIso();
   return `<div class="rcmredo"><b>کاشت مجدد (فیکسچر جایگزین بعد از فیل — طبق قاعده‌ی کلینیک رایگان)</b>${L.map(x => { const ed = x.day === td;
     return `<div class="rcmrr" data-rcmr="${x.n}|${esc(x.k)}"><span class="rcmrt">دندان <b>${esc(x.k)}</b> · ${x.ri === 2 ? 'کاشت مجدد دوم' : 'کاشت مجدد اول'} · ${esc(x.jal || formatJalaliDay(x.day))}</span>
@@ -18440,13 +18466,13 @@ const healingOfEveryFixture = ses => ses.hla === undefined && Number(ses.gdp) !=
    implant placed, but none for a fixture that failed in the session and was taken out with none placed again (with ucf, as for the uncovery). ha = the healings charged. A tooth recorded in
    an earlier session of the day too (again) is one work, no second uncovery and no second healing: ua and ha are without it. The session stores no uncovery number for the automatic one and hs for
    the healing (ses.hla); what is repeated comes off where the sessions are charged (withoutSameDayRepeats, the server's sessionUncoveryUnits and sessionsWithChargedHealings) */
-function automaticSessionCounts(ses, S, again = []) { const units = planImplantCount(S), failed = !S || !Number(ses.ucf) ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isFailedBase((ses.imp || {})[k])));
+function automaticSessionCounts(ses, S0, again = []) { const S = countReimplantedJaws(ses, S0), units = planImplantCount(S), failed = !S || !Number(ses.ucf) ? [] : ['imp', 'aox', 'ovd'].flatMap(id => Object.keys((S[id] || {}).sel || {}).filter(k => S[id].sel[k] && isTooth(k) && isFailedBase((ses.imp || {})[k])));
   const hs = healingOfEveryFixture(ses) ? units : Math.max(0, units - failed.length), once = again.length ? takeBasesOff(restorePlanSections(serializePlanSections(S)), again) : S; return { units, ua: planImplantCount(once) - coverFreeBases(ses, once), hs, ha: Math.max(0, hs - again.length), again: again.length } }
 /* the implants on the sheet that an earlier session of the same day has already (teeth), and those of them ticked with a healing in both (heals) */
 function repeatsOnSheet() { if (!surgeryDay || surgeryDay.arc) return { teeth: [], heals: [] }; const e = getCorrectedSession(), imp = {}; listSessionFixtures().forEach(({ k }) => { imp[k] = surgeryDay.imp[k] || {} }); return repeatsAfterSessions(surgeryDay.prev, { at: e ? e.old.at : new Date().toISOString(), imp, hlk: closedHealingBases(), s: {}, ...sessionDiscountMark() }) }
 /* the rule of the sheet: a new session's, or that of the recorded session being corrected */
 const healingRuleOfSheet = () => { const e = surgeryDay && getCorrectedSession(); return e && healingOfEveryFixture(e.old) ? {} : { hla: 1 } };
-function surgeryDayCounts() { const { units, ua, hs, ha, again } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, ...healingRuleOfSheet(), imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatsOnSheet().teeth), box = units > 0 && isHealingCountedToday(), heal = box && isHealingOnToday(), unc = units > 0 && uncoveryCountable();
+function surgeryDayCounts() { const { units, ua, hs, ha, again } = automaticSessionCounts({ ucv: 1, ucf: failedBasesTakeNoUncovery() ? 1 : 0, ...healingRuleOfSheet(), ...(surgeryDay ? reimplantedBaseMark() : {}), imp: surgeryDay ? surgeryDay.imp : {} }, surgeryDay && surgeryDay.s, repeatsOnSheet().teeth), box = units > 0 && isHealingCountedToday(), heal = box && isHealingOnToday(), unc = units > 0 && uncoveryCountable();
   return { units, box, heal, unc, again, hs, ha, hn: surgeryDay && surgeryDay.hlT != null ? surgeryDay.hlT : ha, ua, un: surgeryDay && surgeryDay.ucT != null ? surgeryDay.ucT : ua } }
 /* the healing of the session as it is recorded; a session from before this rule, still without healing, keeps its own shape */
 function countedHealingFields(C) { if (!C.box) return {}; const o = (getCorrectedSession() || {}).old, typed = surgeryDay.hlT != null; if (!C.heal && o && !Number(o.hlr) && wasRecordedWithoutHealing()) return o.hl == null || o.hl === '' ? {} : { hl: 0, hlk: [] };
