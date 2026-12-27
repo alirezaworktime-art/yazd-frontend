@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (594 files, 3221.8 KB)
+## index.html ← `src/app/` (594 files, 3222.0 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.8 KB |
 | `app/scripts/consultant/` | 25 | 162.5 KB |
 | `app/scripts/core/` | 40 | 216.1 KB |
-| `app/scripts/finance/` | 66 | 493.7 KB |
+| `app/scripts/finance/` | 66 | 493.9 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 61 | 410.7 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -291,7 +291,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 248 | `app/scripts/surgery/post-op-prescriptions.js` | 8.2 KB |
 | 249 | `app/scripts/reception/win-back-list.js` | 5.9 KB |
 | 250 | `app/scripts/manager/staff-attendance.js` | 8.5 KB |
-| 251 | `app/scripts/finance/daily-cash-and-expenses.js` | 16.6 KB |
+| 251 | `app/scripts/finance/daily-cash-and-expenses.js` | 16.8 KB |
 | 252 | `app/scripts/core/xlsx-file-builder.js` | 6.5 KB |
 | 253 | `app/scripts/finance/finance-panel.js` | 3.3 KB |
 | 254 | `app/scripts/finance/report-table-export.js` | 8.4 KB |
