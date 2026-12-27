@@ -448,7 +448,7 @@ h2 .sgas{font-size:.78rem;font-weight:600;padding:3px 6px;border-radius:8px;bord
 .outs{display:grid;gap:8px}.outb{font:inherit;text-align:right;border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
 .outb b{font-size:.98rem}.outb small{color:var(--muted);font-size:.78rem}.outb:hover{border-color:var(--accent)}.outb.bad b{color:var(--bad)}
 .xnob{background:var(--warn);color:#fff;font-weight:800;font-size:.8rem;border-radius:8px;padding:3px 10px;margin:-2px 0 6px;width:max-content}
-.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}
+.sgdoc{font-size:.78rem;font-weight:700;color:var(--accent);margin-inline-start:auto;white-space:nowrap}.sgdoc.clinic{white-space:normal;text-align:end;line-height:1.5}/* a clinic name may be long: it wraps on a phone */
 .sgasw{display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}.sgasw .sgas{margin:0}
 .sgadd{font:inherit;font-weight:800;width:28px;height:28px;border-radius:8px;border:1px dashed var(--accent);background:transparent;color:var(--accent);cursor:pointer;padding:0}
 .chart{container-type:inline-size}.chart-in{--fx:110px;--tm:34px}.chart-in.hascnt{--fx:154px;--tm:31px}
@@ -493,8 +493,8 @@ body[data-role="doctor"] #viewForm .dr label.f:has(> input.price){display:flex!i
 .tq[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.qcnt .f{width:84px;align-items:center}.qcnt .pick{min-height:36px}
 .ctx{margin:0;font-size:.86rem;font-weight:700;color:var(--accent)}
 .chart .t{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price){display:flex!important}
-body[data-role="doctor"] #viewForm [data-sec="surg"] .calc{display:block!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price),body[data-role="doctor"] #viewForm [data-sec="exi"] label.f:has(> input.price){display:flex!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] .calc,body[data-role="doctor"] #viewForm [data-sec="exi"] .calc{display:block!important}
 
 .tl-w{margin:4px 0 0;padding-inline-start:18px;font-size:.84rem;color:var(--muted);line-height:1.7}.tl-w li{margin:0 0 2px}
 /* ---- treatment flow: calendar, prosthesis, lab, payments, dashboard ---- */
@@ -3549,11 +3549,21 @@ function setAoxLong(S,long){const s=S.aox;if(long){if(!s.isel['t:long'])AOX_WAS_
   if(!surgeryDay&&s.isel['t:long']&&!AOX_WAS_CLASSIC.has(s))setAoxProsPrice(S);delete s.isel['t:long']}
 /* the tariff a new plan / the settings page shows: crown × 1.7; without a crown tariff the old All on X tariff */
 const getAllOnXProsthesisTariff=P=>calcAllOnXProsthesisPrice((P.crw||{}).price)||parseNumber((P.aox||{}).price)||parseNumber(PLAN_SECTION_BY_ID.aox.def);
-function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+function defaultPlanSections(){const s={},P=(settings&&settings.prices)||{};PLAN_SECTIONS.forEach(x=>{const t=P[x.pk||x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:buildBrandAmounts(k=>fmtInput(bp[k]||(x.id==='imp'&&k==='rt'?'21000000':''))),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   s.aox.price=fmtInput(getAllOnXProsthesisTariff(P));
   return s}
+/* ---------- EXT IMPLANT: the price per tooth of a plan (owner, 2026-12-27) ----------
+   The doctor sees it in the plan's card and may change it; the plan keeps its own price from there to the consultant, PDF, surgery day, invoice and the re-implant half.
+   A plan starts with the settings tariff «EXT IMPLANT · هر دندان», else PLAN_SECTION_BY_ID.exi.def. An emptied box means the starting price, never zero.
+   exi.ip.start '1' = the card was filled by this rule; without it a stored card still holds a tariff from before it. */
+const getExtImplantStartPrice=()=>defaultPlanSections().exi.price;
+function markExtImplantStartPrice(S){S.exi.ip.start='1'}
+function keepExtImplantStartMark(S,d){S.exi.ip.start=((((d||{}).exi||{}).ip)||{}).start?'1':''}
+function setExtImplantPrice(S,v){S.exi.price=parseNumber(v)?fmtInput(v):getExtImplantStartPrice()}
+/* an open plan: a card without a price, or not used yet and filled before this rule, takes the starting price; a used one keeps its price */
+function fillExtImplantStartPrice(S){const s=S&&S.exi;if(!s||!s.ip)return;if(!parseNumber(s.price)||(!s.ip.start&&!getSectionQuantity(s,PLAN_SECTION_BY_ID.exi)))s.price=getExtImplantStartPrice();s.ip.start='1'}
 const DEFAULT_SET={recipient:'',clinic:'کلینیک دندانپزشکی شهید رهنمون',doctor:'دکتر سید مجتبی علویکیا · جراح فک و صورت',phone:'۰۹۱۲۰۰۰۰۰۰۱ (منتظری)',prices:{}};
 let settings={...DEFAULT_SET};
 /* a new form: the tariffs of the settings and the marks of the pricing rules that only new and open plans follow */
@@ -3561,6 +3571,7 @@ function blankSections(){const S=defaultPlanSections();
   markSpecialBrandPricing(S);
   mark_temporaryProsthesisPricing(S);
   fillSpecialImplantTariffs(S);
+  markExtImplantStartPrice(S);
   return S}
 function blankForm(){return {id:null,med:blankMed(),h:{date:toJalaliDate(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
 let planForm=null;   // the open plan form; filled at the start of core/start-app.js, when every section function exists
@@ -3586,7 +3597,7 @@ const buildBrandAmounts=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const PLAN_SECTIONS=[
  {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
- {id:'exi',t:'EXT IMPLANT (کشیدن و کاشت فوری)',kind:'teeth',n:8,price:'unit',ul:'هر دندان'},/* owner 2026-12-20: extraction with an immediate implant; the implant of the tooth is priced in its own row */
+ {id:'exi',t:'EXT IMPLANT',kind:'teeth',n:8,price:'unit',ul:'هر دندان',def:'2000000',pk:'exi_start'},/* extraction with an immediate implant; the implant of the tooth is priced in its own row. def = the price per tooth a plan starts with (owner, 2026-12-27: 2,000,000), pk = the settings tariff that changes it (a key of its own: the amount kept under «exi» is from before that decision and is not read); the doctor may change it in each plan (plan/ext-implant-price.js) */
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
  {id:'pon',t:'پایه پونتیک',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14},
  {id:'gbr',t:'جراحی GBR',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14,both:true},
@@ -3635,7 +3646,8 @@ function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if 
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
   return n ? { n, n0, p, amt: n * p, on: planHealingMark(S), mode } : null }
 /* the healing amount inside the plan's surgery part (totals): only a ticked plan */
-function planHealingInTotal(r) { const h = calcPlanHealing(r); return h && h.on === '1' ? h.amt : 0 }
+const isPlanHealingCharged = r => { const h = calcPlanHealing(r); return !!h && h.on === '1' };
+function planHealingInTotal(r) { return isPlanHealingCharged(r) ? calcPlanHealing(r).amt : 0 }
 /* ---------- calc ---------- */
 const isTooth=k=>/^[UL][RL]\d$/.test(k);
 const teethSel=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)&&(!j||k[0]===j)).length;
@@ -3951,7 +3963,7 @@ function sectionPriceInputsHTML(x){const s=getActiveSections()[x.id];if(surgeryD
   if(x.price==='implantBrand')return '<p class="note">هزینه: تعداد پایه‌ی انتخاب‌شده × تعرفه‌ی پایه ایمپلنت هر برند (از بخش «پایه ایمپلنت»).</p>'+
     (x.prosJaw?`<label class="f">پروتز هر فک (به پارت پروتز اضافه می‌شود)<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="pcalc_${x.id}"></div>`:'');
   if(!x.price||x.price==='items')return '';
-  return `<label class="f">${x.price==='unit'?'قیمت '+(x.ul||'هر واحد'):'قیمت'}<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label>`}
+  return `<label class="f">${x.price==='unit'?'قیمت '+(x.ul||'هر واحد'):'قیمت'}${x.id==='exi'?' (تومان)':''}<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label>`}
 /* the card of one treatment section, on the plan form and on the surgery day */
 function sectionHTML(x){
   keepToothDoctorsBeforeRedraw(x);
@@ -3971,6 +3983,14 @@ const isNonClinical=n=>{const k=normalizePersonName(n);return !!k&&(settings.non
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(listAssistantDoctors(),keep);
 const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
+/* owner, 2026-12-27: the work the invoice books to the clinic alone names the clinic, not the surgeon, on the surgery sheet, in its review, the file and the PDF. The server
+   decides it (finance/clinic-income-shares.js): pontic, of the sessions recorded with ci and cio; an earlier session keeps its surgeon. Uncovery and healing name no doctor. */
+const CLINIC_ONLY_SECTIONS=['pon'],clinicDisplayName=()=>String(settings.clinic||'').trim()||DEFAULT_SET.clinic;
+const isClinicOnlySection=(id,ses)=>CLINIC_ONLY_SECTIONS.includes(id)&&Number((ses||{}).ci)===1&&Number((ses||{}).cio)===1;
+/* who did a section of a recorded session, for the sections without a doctor of their own */
+const sectionSurgeonOrClinic=(id,ses)=>isClinicOnlySection(id,ses)?clinicDisplayName():ses.by||getDefaultSurgeon();
+/* the marks the server gives the session on the sheet: a new one both, a corrected one those it was recorded with */
+function sheetSessionMarks(){const o=(getCorrectedSession()||{}).old;return surgeryDay&&surgeryDay.arc?{}:o?{ci:o.ci,cio:o.cio}:{ci:1,cio:1}}
 /* the doctor menu of a section: a paper file gets its date / performer head; the surgery day has no per-section menu here */
 /* owner, 2026-12-12: no «پزشک دستیار امروز» on the surgery day; paper files (surgeryDay.arc) keep their own head.
    owner, 2026-12-21: every treatment card (not implants / All on X / overdenture / subperiosteal) has its «پزشک انجام‌دهنده» menu: on a card
@@ -3978,7 +3998,7 @@ const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
    it is the doctor of that service. GBR on the surgery day splits its counts per doctor inside the card (surgery-day-gbr-totals.js), so no menu there. */
 function renderSurgerySectionAssistantSelect(x){if(x.id==='gbr'&&!surgeryDay.arc)return '';const v=(surgeryDay.sa||{})[x.id]||'',sur=getSurgerySheetSurgeon(),cur=v||sur;
   return `<span class="sgasw cl15as" style="--c:${getDoctorColor(cur)}"><label class="sgdl"><small>پزشک انجام‌دهنده</small><select class="sgas" data-sgasst="${x.id}" title="پزشک را انتخاب کنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار همین کارت بزنید (بقیه با جراح)"><option value="">${esc(sur)} (جراح)</option>${SURG_ASSTS(v).filter(n=>n!==sur).map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label></span>`}
-function asstSel(x){if (x && canAssignSectionDoctor(x.id)) return renderSurgerySectionAssistantSelect(x);if(surgeryDay&&surgeryDay.arc)return buildPaperSectionHeadHtml(x);if(!surgeryDay)return '';if(SURGEON_ONLY_SECTIONS.includes(x.id))return `<span class="sgdoc">جراح: ${esc(surgeryDay.arc?($('sg_by').value.trim()||'—'):getDefaultSurgeon())}</span>`;if(!surgeryDay.asst)return renderSurgerySectionAssistantSelect(x);const v=surgeryDay.sa[x.id]||surgeryDay.asst,v2=surgeryDay.sa2[x.id];
+function asstSel(x){if (x && canAssignSectionDoctor(x.id)) return renderSurgerySectionAssistantSelect(x);if(surgeryDay&&surgeryDay.arc)return buildPaperSectionHeadHtml(x);if(!surgeryDay)return '';if(isClinicOnlySection(x.id,sheetSessionMarks()))return `<span class="sgdoc clinic">${esc(clinicDisplayName())}</span>`;if(SURGEON_ONLY_SECTIONS.includes(x.id))return `<span class="sgdoc">جراح: ${esc(surgeryDay.arc?($('sg_by').value.trim()||'—'):getDefaultSurgeon())}</span>`;if(!surgeryDay.asst)return renderSurgerySectionAssistantSelect(x);const v=surgeryDay.sa[x.id]||surgeryDay.asst,v2=surgeryDay.sa2[x.id];
   const opts=(cur,lbl)=>SURG_ASSTS(cur).map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${lbl}${esc(n)}</option>`).join('');
   return `<span class="sgasw"><select class="sgas" data-sgasst="${x.id}" title="پزشک دستیار این بخش">${opts(v,'دستیار: ')}</select>${v2!==undefined?`<select class="sgas" data-sgasst2="${x.id}" title="دستیار دوم"><option value="">✕ حذف دستیار دوم</option>${opts(v2,'دستیار ۲: ')}</select>`:`<button type="button" class="sgadd" data-sga2="${x.id}" title="افزودن دستیار دوم">+</button>`}</span>`}
 function renderAsst(){try{const g=$('sgAsst').closest('.grp');if(g)g.hidden=!(surgeryDay&&surgeryDay.arc)}catch(e){}/* only paper files keep «پزشک دستیار امروز» */$('sgAsst').innerHTML=SURG_ASSTS(surgeryDay&&surgeryDay.asst).map(n=>`<button type="button" class="chip" data-sgas="${esc(n)}" aria-pressed="${surgeryDay&&surgeryDay.asst===n}">${esc(n)}</button>`).join('')}
@@ -4117,6 +4137,7 @@ function restorePlanSections(d){const S=storedSelections(d);
   keepOldTemporaryProsthesisPrice(S,d);
   restoreSpecialImplantTariffs(S,d);
   restoreGbrTotals(S,d);
+  keepExtImplantStartMark(S,d);
   return S}
 
 /* the plan as stored: price quote, the version (_v), the surgery difference (sgDiff) and the archived plans «طرح‌های دیگر» (alts) */
@@ -4815,13 +4836,13 @@ async function fetchRecord(id){const j=await api('get',{id});const r=fromDoc(id,
 const unitLbl=x=>x.ul?' · '+x.ul:(x.price==='unit'||x.price==='brandUnit'?' · هر واحد':'');
 /* the tariffs of the settings page (each added part has its own try) */
 function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<input class="price" inputmode="numeric" data-tp="${k}" ${b?`data-tb="${b}"`:''} value="${esc(fmtInput(v))}">`;
-  $('set_prices').innerHTML=PLAN_SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.id]||{},bp=t.bp||{};
+  $('set_prices').innerHTML=PLAN_SECTIONS.filter(x=>x.price&&(x.price!=='implantBrand'||x.prosJaw)).map(x=>{const t=P[x.pk||x.id]||{},bp=t.bp||{};
     if(x.price==='aox'){const ib=((P.imp||{}).bp||{}).it;return `<div class="grp"><span>All on X کلاسیک · پروتز هر پایه (خودکار: قیمت روکش × ۱٫۷)</span><input class="price" id="set_aox_pros" readonly value="${esc(fmtInput(getAllOnXProsthesisTariff(P)))}"></div>`+x.xp.map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def||ib)}</div>`).join('')}
     if(x.prosJaw)return `<div class="grp"><span>${x.t} · پروتز هر فک</span>${inp(x.id,t.price||x.def)}</div>`;
     if(x.price==='items')return (x.base?`<div class="grp"><span>${x.t} · قیمت جراحی هر واحد</span>${inp(x.id,t.price||x.def)}</div>`:'')+x.items.map(it=>`<div class="grp"><span>${x.t===it.l?'':x.t+' · '}${it.l} · ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def)}</div>`).join('');
     const extra=(x.items||[]).map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price)}</div>`).join('');
     if(x.items)return `<div class="grp"><span>${x.t}${unitLbl(x)}</span>${inp(x.id,t.price)}</div>`+extra;
-    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.id,t.price);
+    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
     return `<div class="grp"><span>${x.t}${unitLbl(x)}${x.pros?' (پروتز)':''}</span>${inner}</div>`}).join('')+'<p class="note">اوردنچر از تعرفه‌ی «پایه ایمپلنت» هر برند حساب می‌شود.</p>';
   /* no anaesthesia tariff box here */
   try { const i = document.querySelector('#set_prices [data-tp="anes"]'); const g = i && i.closest('.grp'); if (g) g.remove() } catch (e) { }
@@ -5304,15 +5325,16 @@ document.addEventListener('input',e=>{const i=e.target;if(i.dataset.tp){i.value=
   if(i.dataset.tx){getActiveSections()[i.dataset.tx].text=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.dataset.ip&&isMil(i)){getActiveSections()[i.dataset.ip].ip[i.dataset.ik]=parseMillionShorthand(i.value);markPlanChanged();recalcPlanForm();return}
   if(i.dataset.ip){i.value=fmtInput(i.value);getActiveSections()[i.dataset.ip].ip[i.dataset.ik]=i.value;markPlanChanged();recalcPlanForm();return}
+  if(i.dataset.pr==='exi'){if(!isMil(i))i.value=fmtInput(i.value);setExtImplantPrice(getActiveSections(),isMil(i)?parseMillionShorthand(i.value):i.value);markPlanChanged();recalcPlanForm();return}
   if((i.dataset.pr&&i.dataset.i===undefined/* a payroll row (finance) has its own handler */)||i.dataset.bp){i.value=fmtInput(i.value);if(i.dataset.pr){if(i.dataset.pr==='crw'&&!surgeryDay)setPlanCrownPrice(getActiveSections(),i.value);else getActiveSections()[i.dataset.pr].price=i.value}else getActiveSections()[i.dataset.bp].bp[i.dataset.b]=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cash'){i.value=fmtInput(i.value);planForm.pay.cash=i.value;markPlanChanged();recalcPlanForm();return}
   if(i.id==='p_cs'||i.id==='p_cp'){planForm.pay.cash='';const c=$('p_cash');if(c){c.value='';markInvalidAmountInput(c,false)}}
   if(i.id&&i.id.startsWith('p_')){planForm.pay[i.id.slice(2)]=i.value;markPlanChanged();recalcPlanForm()}});
 /* the doctor types prices in millions: «7» or «7.5» means 7,000,000 / 7,500,000 */
-const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"]'));
+const isMil=i=>currentRole==='doctor'&&(i.classList.contains('mil')||!!i.closest('[data-sec="surg"],[data-sec="exi"]'));
 function parseMillionShorthand(v){const t=toEnglishDigits(v).replace(/[,٬\s]/g,'').replace(/[\/٫]/g,'.');const f=parseFloat(t);if(!isFinite(f)||f<=0)return '';return fmtInput(String(Math.round(f<1000?f*ONE_MILLION:f)))}
 document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i)&&parseNumber(i.value)){const n=parseNumber(i.value);if(n%1e5===0&&n>=ONE_MILLION)i.value=String(n/ONE_MILLION)}});
-document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i))i.value=parseMillionShorthand(i.value)});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName==='INPUT'&&i.dataset&&i.dataset.ip&&isMil(i))i.value=parseMillionShorthand(i.value);else if(i.dataset&&i.dataset.pr==='exi'&&!surgeryDay)i.value=getActiveSections().exi.price/* emptied: the starting price */});
 document.addEventListener('input',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-aoxn')){getActiveSections().aox.ip.ln=i.value;markPlanChanged();e.stopPropagation()}},true);
 /* redraw one section card */
 function rerenderPlanSection(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(PLAN_SECTION_BY_ID[id]);recalcPlanForm();
@@ -5701,7 +5723,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
-    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
+    `<h4 style="margin:6px 0 2px">کارهای این جلسه</h4><ul class="rvl">${usedX.map(x=>`<li><b>${esc(x.t)}:</b> ${esc(describePlanSection(surgeryDay.s,x)||'—')}${isClinicOnlySection(x.id,sheetSessionMarks())?` <i>(${esc(clinicDisplayName())})</i>`:SURGEON_ONLY_SECTIONS.includes(x.id)?` <i>(جراح: ${esc(by)})</i>`:` <i>(پزشک: ${esc(surgeryUnitDoctorsText({s:surgeryDay.s,sa,sa2,st:surgeryUnitDoctorState(usedX),asst:surgeryDay.asst,by},x)||[sa[x.id]||surgeryDay.asst,sa2[x.id]].filter(Boolean).join('، '))})</i>`}</li>`).join('')}</ul>`+
     (keys.length?`<h4 style="margin:6px 0 2px">ایمپلنت‌ها (${formatNumber(keys.length)} عدد)</h4><ul class="rvl">${keys.map(({k,id})=>`<li>${esc(toothTxt([k]))}${id!=='imp'?' ('+esc(PLAN_SECTION_BY_ID[id].t)+')':''} — ${esc(describeImplant(surgeryDay.imp[k]))}${plannedSpecialTag(k,id,surgeryDay.imp[k])}</li>`).join('')}</ul>`:'')+
     closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
@@ -5718,12 +5740,12 @@ function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryPro
 async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.id,keys=listSurgeryDraftKeys(id),nm=surgeryDay&&surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name||'';
   await sendSurgerySession(t);
   closeSheetOfUnsentSession(S,id,nm,keys)}
-async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id;
+async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)return;const m=$('srMsg');const {ses,fin,all}=pendingSessionReview,S=surgeryDay,keys=listSurgeryDraftKeys(S.id),fix=correctedSessionPatientId===S.id,marks=sheetSessionMarks();
   const am=surgerySaveAmounts(surgeryDay.rec,all),{actual,planned}=am;
   t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
   try{const r=await api('surgSave',{id:surgeryDay.id,session:ses,finish:fin,...am,pm:1/* priced with the plan's money keys */,cnt:2/* the typed uncovery and healing counts are in the amount; 2: and the free uncovery of a re-implanted base */,exact:countedExact(S.rec)/* by which rule of the cash discount */,brand:surgeryDay.rec.brand,seen:{s:surgerySessionMarks(surgeryDay.prev)}/* the sessions this amount was worked out from: corrected since, it is counted again (surgery-offline-session-queue.js recordSurgerySession) */,sendId:surgeryDay.sid},{timeout:12000,tries:3});
     deleteSurgeryDraft(S.id,keys);if(!fix)try{dropConsultantPatientTab(S.id)}catch(e){}
-    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
+    const here=isSurgerySheetOnScreen(S),rec=S.rec,sg={sessions:all.map(x=>x===ses?Object.assign({},x,marks):x)/* as the server recorded it: the report made here names the clinic too */,finished:fin,actual,planned,diff:actual-planned};if(here){surgeryDay.dirty=false;pendingSessionReview=null;$('sgRev').hidden=true}
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${formatNumber(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     if(here)showView('queue');else try{renderPatientTabsBar()}catch(e){}pollQueue(true);if(fin&&here){openDone(rec,sg,false);finishedSurgery.pid=S.id}
     if(r&&r.warn)askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'})/* a closed period, or an invoice made by hand: the server did not change the books */}
@@ -5759,7 +5781,7 @@ const buildImplantRows=im=>Object.keys(im||{}).sort().map(k=>{const m=im[k];retu
 /* the surgery report, with the other treatments of every session */
 function surgBlocks(sg){const blocks=[];
   (sg.sessions||[]).forEach(ss=>{blocks.push(buildPdfTitleBlock(`جلسه‌ی ${formatNumber(ss.n||0)} جراحی — ${ss.jalali||formatJalaliDate(ss.at||ss.savedAt)||''}`));
-    const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
+    const S0=restorePlanSections(ss.s||{}),ll=PLAN_SECTIONS.filter(x=>isSectionUsed({s:S0,brand:'ko',pay:{}},x)).map(x=>{const who=SURGEON_ONLY_SECTIONS.includes(x.id)?sectionSurgeonOrClinic(x.id,ss):((ss.sa||{})[x.id]||ss.asst||ss.by||'');const w2=(ss.sa2||{})[x.id];return [x.t,describePlanSection(S0,x)||'—',(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S0}),x))||who+(w2?' و '+w2:'')]});
     listSessionCountWorks(recordedSessionCounts(ss)).forEach(w=>ll.push([...w,'—'])); /* uncovery and healing: a row each (owner, 2026-12-25) */
     blocks.push(textBlock('کارهای انجام‌شده',[]));blocks.push(buildPdfTable(ll.length?ll:[['—','—','—']],[['کار',0.3],['شرح',0.4],['پزشک انجام‌دهنده',0.3]]));
     const rows=buildImplantRows(ss.imp);if(rows.length){blocks.push(textBlock('ایمپلنت‌ها',[]));blocks.push(buildPdfTable(rows))}
@@ -6029,7 +6051,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
 function receptionNoteHtml(j){const t=String(((j&&j.data)||{}).note||'').trim();return t?`<div class="rcnote"><b>توضیحات پذیرش</b><p>${esc(t)}</p></div>`:''}
 /* the works of one surgery session, one line each — the same works, descriptions and doctors as the surgery report  */
 function listSurgerySessionTimelineLines(ss){const S=restorePlanSections(ss.s||{}),L=[],im=ss.imp||{},ik=Object.keys(im).sort();
-  PLAN_SECTIONS.filter(x=>isSectionUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S}),x))||(SURGEON_ONLY_SECTIONS.includes(x.id)?(ss.by||getDefaultSurgeon()):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SURGEON_ONLY_SECTIONS.includes(x.id)?' و '+ss.sa2[x.id]:'');
+  PLAN_SECTIONS.filter(x=>isSectionUsed({s:S,brand:'ko',pay:{}},x)).forEach(x=>{const who=(SURGEON_ONLY_SECTIONS.includes(x.id)?'':surgeryUnitDoctorsText(Object.assign({},ss,{s:S}),x))||(SURGEON_ONLY_SECTIONS.includes(x.id)?sectionSurgeonOrClinic(x.id,ss):((ss.sa||{})[x.id]||ss.asst||ss.by||''))+((ss.sa2||{})[x.id]&&!SURGEON_ONLY_SECTIONS.includes(x.id)?' و '+ss.sa2[x.id]:'');
     if(x.id==='imp'&&ik.length){ik.forEach(k=>L.push(x.t+' — '+toothTxt([k])+' · '+describeImplantDetails(im[k])+(who?' · '+who:'')));const rest=Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)&&!im[k]);if(rest.length)L.push(x.t+' — '+toothTxt(rest)+(who?' · '+who:''));return}
     L.push(x.t+' — '+(describePlanSection(S,x)||'—')+(who?' · '+who:''))});
   if(!PLAN_SECTIONS.some(x=>x.id==='imp'&&isSectionUsed({s:S,brand:'ko',pay:{}},x)))ik.forEach(k=>L.push('ایمپلنت — '+toothTxt([k])+' · '+describeImplantDetails(im[k])));
@@ -7891,7 +7913,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id&&!t.d
   if(t.id==='rc_acc'){financeState.rec.acc=t.value;renderFinancePanel();return}if(t.id==='rc_stm'){financeState.rec.stm=parseMoneyText(t.value);renderFinancePanel();return}
   if(t.dataset&&t.dataset.frec){try{await api('finRec',{lid:t.dataset.frec,on:t.checked})}catch(err){showFinanceMessage(err.message,1)}return}
   if(t.dataset&&t.dataset.vl){readVoucherForm();t.closest('section').innerHTML='<h3>سند دستی</h3>'+buildManualVoucherFormHtml();return}
-  if(t.dataset&&t.dataset.pr){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});
+  if(t.dataset&&t.dataset.pr&&t.dataset.i!==undefined/* not a price box of the plan form */){const x=financeState.prows[+t.dataset.i];if(!x)return;x[t.dataset.pr]=t.dataset.pr==='otH'?Number(normalizeDecimalText(t.value))||0:parseMoneyText(t.value)}});
 /* financial statements */
 FINANCE_SECTION_RENDERERS.fs=async B=>{const p=financeState.per.fs||(financeState.per.fs=getFinancePeriodRange('y'));const j=await api('finStatements',p),N={};j.accs.forEach(a=>N[a.code]=a);
   const g=(rows,pre,sign)=>rows.filter(r=>r.acc.startsWith(pre)).map(r=>({code:r.acc,name:(N[r.acc]||{}).name||r.acc,v:sign*((r.dr||0)-(r.cr||0))})).filter(x=>x.v);
@@ -9103,7 +9125,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- hist: recorded patient history tab ---------- */
 const HISTORY_CATEGORY_LABELS={all:'همه',plan:'طرح و پذیرش',fin:'مالی',appt:'نوبت و پیگیری',surg:'جراحی',pros:'پروتز و لابراتوار',file:'فایل و لینک'};
 /* localizeRecordedText: a stored line as the page writes it — dates, times, amounts, counts and tooth codes only (sizes, brands and cheque numbers stay as they are); what is stored does not change */
-const localizeRecordedText=t=>String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
+const localizeRecordedText=t=>String(t||'').replace('EXT IMPLANT (کشیدن و کاشت فوری)','EXT IMPLANT')/* its name before 2026-12-27 */.replace(/\d{4}-\d{2}-\d{2}/g,m=>{try{return formatJalaliDay(m)||m}catch(e){return m}})
   .replace(/\b\d{1,2}:\d{2}\b/g,m=>toPersianDigits(m))
   .replace(/\d{1,3}(?:,\d{3})+|\d+(?= تومان)/g,m=>formatNumber(Number(m.replace(/,/g,''))))
   .replace(/((?:مبلغ|هزینه|کلینیک|پزشک|طبق پرونده|←) )([1-9]\d{3,}|0)(?![\d\/.,])/g,(m,a,n)=>a+formatNumber(Number(n)))
@@ -11435,7 +11457,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 /* ---- price quote: brand later, validity date, prices refreshed when the patient returns ---- */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-unw]');if(!t)return;setTimeout(()=>{const q=t.dataset.unw===PRICE_QUOTE_REASON;['fx3QW','fx3QB'].forEach(id=>{const el=$(id);if(el)el.hidden=!q});const i=$('fx3_until');if(q&&i&&!i.value)i.value=formatJalaliDay(addDays(getTehranDayIso(),30))},0)});
 async function buildQuotePdf(btn){btn.disabled=true;try{const u=parseJalaliDate(($('fx3_until')||{}).value||'')||addDays(getTehranDayIso(),30),r=Object.assign({},planForm,{quote:{at:getTehranDayIso(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:toJalaliDate(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(planForm.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
-function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
+function refreshPlanPrices(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;AOX_BEFORE.delete(x);if(id!=='exi'||!parseNumber(x.price))x.price=b.price;/* the EXT IMPLANT price is the doctor's own for this plan */x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(planForm.s);(planForm.sx||[]).forEach(doS);planForm.quote=Object.assign({},planForm.quote||{},{upd:getTehranDayIso()});planFormDirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
 function showQuoteBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=planForm&&planForm.quote;if(!q||!q.at||planForm.status==='confirmed'||!['consultant','doctor'].includes(currentRole))return;
   const exp=q.until&&q.until<getTehranDayIso(),b=document.createElement('div');b.id='fx3Ban';b.className='qwarn fx3ban'+(exp?' exp':'');
@@ -14262,7 +14284,7 @@ const getTariffOrDefault = (k, d) => { try { return parseNumber(((settings.price
 const isPlanOpenForEdit = r => !!r && !['confirmed', 'modified'].includes(r.status);
 function preparePlanFormDefaults(r) { if (!isPlanOpenForEdit(r)) return; r.pay = r.pay || {};
   if (r.pay.unc === undefined || r.pay.unc === '') r.pay.unc = getTariffOrDefault('arc_unc', DEFAULT_UNCOVER_TARIFF);
-  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)) });
+  [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !parseNumber(o.price)) o.price = fmtInput(getTariffOrDefault('ovd', DEFAULT_OVERDENTURE_TARIFF)); fillExtImplantStartPrice(S) });
   if (currentRole === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
 /* uncover in the surgery part of every implant row */
 const calcUncoverCharge = (r, x) => { try { if (!r || !r.pay || !UNCOVER_CHARGED_SECTIONS.includes(x.id)) return 0; const u = parseNumber(r.pay.unc); if (!u) return 0; const s = r.s && r.s[x.id]; return s ? getSectionQuantity(s, x) * u : 0 } catch (e) { return 0 } };
@@ -15657,11 +15679,11 @@ const convertTimeToTehranDay=t=>new Date((t||Date.now())+3.5*36e5).toISOString()
    with the page's own formula over the sessions as they are now — also a session kept on the device by an older page. Changed again and again: the last time
    without rc, the server adds the change itself, so the session is never left out */
 const EARLIER_SESSION_CHANGED_PATTERN=/^جلسه‌های قبلی این بیمار در این فاصله اصلاح شده است/;
-/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healing of its implants is charged as a new
-   session's is from the start (surgery/surgery-healing-deposit.js); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
+/* a session kept by an older page (no cnt, or its healing left to the plan: no hlr) in the shape this page records: the healings it recorded stay, else the healing of
+   its implants is charged only when the plan was agreed with it, as a new session starts (surgery/surgery-healing-deposit.js, healingTickAtStart); counted with half an uncovery for a re-implant (cnt below 2): the rule of now (rh 3, getReimplantRule) */
 const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSections(ses.s||{}))>0;
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{});
-  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(restorePlanSections(r.s||{}));r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
+  if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||(isPlanHealingCharged(rec)?planImplantCount(restorePlanSections(r.s||{})):0);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(restorePlanSections(r.s||{}))>0);delete r.hlk}
   return r}
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
@@ -18204,7 +18226,7 @@ function healingDepositBases() { if (!surgeryDay) return []; const io = isImplan
 function closedHealingBases() { return healingDepositBases().filter(k => surgeryDay.imp[k] && isHealingCover(surgeryDay.imp[k].ht)) }
 /* a paper file of a plan with «هزینه هیلینگ» not ticked (imp.ip.hlc '0') charges no healing */
 const healingNotCharged = () => !!(surgeryDay && surgeryDay.rec && planHealingMark(surgeryDay.rec.s) === '0');
-/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (on from the start), «هزینه» or «امانی», and the number —
+/* owner, 2026-12-26: the surgery day charges the healing, whatever the plan says: the tick «هزینه هیلینگ» (off from the start: owner, 2026-12-27, isHealingOnToday), «هزینه» or «امانی», and the number —
    the session's implant units, cover or healing alike (ses.hlr 1, ses.hl; 0 = the tick is off; ses.hlm 'c' / 'd'). The assistant may type another number. What the
    assistant chose: surgeryDay.hlOn, hlM, hlT (healing) and ucT (uncovery); null = automatic. The uncovery number (ses.ucn: the bases with a cover) changes the
    patient's cost only: the visits and the doctor's share follow the bases really uncovered. */
@@ -18213,7 +18235,10 @@ const isHealingByBase = () => { const o = (getCorrectedSession() || {}).old; ret
 const isHealingCountedToday = () => !!(surgeryDay && !surgeryDay.arc && surgeryDay.rec && !isHealingByBase());
 /* a session recorded without healing is not charged by its correction, until the tick is put on by hand */
 function wasRecordedWithoutHealing() { const o = (getCorrectedSession() || {}).old; return !!o && !(Number(o.hlr) && parseNumber(o.hl) > 0) && planImplantCount(restorePlanSections(o.s || {})) > 0 }
-const isHealingOnToday = () => surgeryDay.hlOn == null ? !wasRecordedWithoutHealing() : surgeryDay.hlOn;
+/* owner, 2026-12-27: the tick starts off and the staff put it on when healing is charged. A corrected session opens as it was recorded. A plan agreed with healing in
+   its total starts on: the patient agreed to that amount, and only the difference to it is charged (planHealingInTotal), so it is neither lost nor taken twice. */
+function healingTickAtStart() { const o = (getCorrectedSession() || {}).old; return o && planImplantCount(restorePlanSections(o.s || {})) > 0 ? !wasRecordedWithoutHealing() : isPlanHealingCharged(surgeryDay.rec) }
+const isHealingOnToday = () => surgeryDay.hlOn == null ? healingTickAtStart() : surgeryDay.hlOn;
 /* the type: as chosen, else the corrected session's, the patient's last session's, else that of the plan or the kind of patient (defaultHealingMode) */
 function healingModeToday() { const o = (getCorrectedSession() || {}).old || {}, S = surgeryDay.rec.s, last = (surgeryDay.prev || []).filter(x => x && x.hlm && parseNumber(x.hl) > 0).pop(), own = Number(o.hlr) ? planHealingMode(S) || 'd' : '';
   return surgeryDay.hlM || o.hlm || own || (last && last.hlm) || defaultHealingMode(S, isImplantOnlySurgery() || planOverdentureBases(surgeryDay.s) > 0) } /* overdenture bases of the session itself count too */
@@ -18247,7 +18272,7 @@ const buildCountSessionDraft = () => ({ s: serializePlanSections(surgeryDay.s), 
 /* the head of the healing box: the tick, then cost or deposit */
 const buildHealingTickHtml = C => `<div class="sghlt"><label><input type="checkbox" data-sghl="on"${C.heal ? ' checked' : ''}> <b>هزینه هیلینگ</b></label>${C.heal ? `<span class="sghlk" role="radiogroup" aria-label="نوع هیلینگ">${[['c', 'هزینه'], ['d', 'امانی']].map(([v, l]) => `<label><input type="radio" name="sgHlKind" data-sghl="${v}"${healingModeToday() === v ? ' checked' : ''}> ${l}</label>`).join('')}</span>` : ''}</div>`
   + (C.heal ? (healingModeToday() === 'd' ? '<p class="note">امانی: با برگرداندن هیلینگ پس داده می‌شود.</p>' : '')
-    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود.'}</p>`);
+    : `<p class="note">${wasRecordedWithoutHealing() ? 'این جلسه بدون هزینه‌ی هیلینگ ثبت شده است؛ برای حساب کردن آن تیک را بزنید.' : 'برای این جلسه هزینه‌ی هیلینگ حساب نمی‌شود؛ اگر لازم است تیک را بزنید.'}</p>`);
 function paintSurgeryDayCounts() { const w = $('sgCntW'); if (!w) return; const C = surgeryDayCounts(), byBase = !!surgeryDay && !isHealingCountedToday() && healingDepositBases().length > 0; /* healing base by base: its line is #sgHlW (paintSurgeryHealingSummary) */
   const L = { uc: C.unc ? { row: ['تعداد آنکاوری', C.un, C.ua, buildUncoveryCountNote(C)] } : null, hl: C.box ? { head: buildHealingTickHtml(C), row: C.heal ? ['تعداد هیلینگ', C.hn, C.ha, buildHealingCountNote(C)] : null } : byBase ? {} : null };
   Object.entries(L).forEach(([k, r]) => { const box = w.querySelector('[data-cntb="' + k + '"]'), body = box.querySelector('[data-cntbody]'), i = body.querySelector('[data-sgcnt]'), A = document.activeElement; box.hidden = r === null;

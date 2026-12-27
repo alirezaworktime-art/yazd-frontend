@@ -25,7 +25,7 @@ body[data-role="doctor"] #viewForm .dr label.f:has(> input.price){display:flex!i
 .tq[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.qcnt .f{width:84px;align-items:center}.qcnt .pick{min-height:36px}
 .ctx{margin:0;font-size:.86rem;font-weight:700;color:var(--accent)}
 .chart .t{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price){display:flex!important}
-body[data-role="doctor"] #viewForm [data-sec="surg"] .calc{display:block!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] label.f.pz,body[data-role="doctor"] #viewForm [data-sec="surg"] label.f:has(> input.price),body[data-role="doctor"] #viewForm [data-sec="exi"] label.f:has(> input.price){display:flex!important}
+body[data-role="doctor"] #viewForm [data-sec="surg"] .calc,body[data-role="doctor"] #viewForm [data-sec="exi"] .calc{display:block!important}
 
 .tl-w{margin:4px 0 0;padding-inline-start:18px;font-size:.84rem;color:var(--muted);line-height:1.7}.tl-w li{margin:0 0 2px}
