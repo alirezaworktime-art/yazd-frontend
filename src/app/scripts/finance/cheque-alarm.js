@@ -23,9 +23,11 @@ function renderReceptionChequeBadges() { if (currentRole !== 'staff') return; co
 async function loadPatientChequeAlarm() { if (!currentPatientFile || !currentPatientFile.id) return; const id = currentPatientFile.id; let j; try { j = await api('cl15ChqGet', { plan: id }, { prio: 'bg' }) } catch (e) { return } if (!currentPatientFile || currentPatientFile.id !== id) return;
   const on = new Set(j.ids || []); document.querySelectorAll('[data-cl15u]').forEach(b => { const v = on.has(b.dataset.cl15u); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'ثبت شد (برداشتن هشدار)' : 'ثبت‌نشده';
     const row = b.closest('.prow'), pill = row && row.querySelector('.pill'); if (pill) { const o = row.querySelector('.cl15up'); if (v && !o) pill.insertAdjacentHTML('afterend', '<span class="pill bad cl15up">ثبت‌نشده</span>'); if (!v && o) o.remove() } });
-  showChequeAlarmBanner(j.alarm) }
-function showChequeAlarmBanner(x) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
-  body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(buildChequeAlarmText(x))} دارد؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
+  showChequeAlarmBanner(j.alarm, on) }
+/* the banner names how many of them are of the prosthesis part, whose rows reception may have closed (unregistered: the ids of the unregistered cheques) */
+function countProsthesisAlarms(unregistered) { return (((currentPatientFile || {}).j || {}).pays || []).filter(p => p.kind === 'chq' && isProsthesisPay(p) && (p.st === 'bounce' || (p.st === 'wait' && unregistered && unregistered.has(p.id)))).length }
+function showChequeAlarmBanner(x, unregistered) { const body = $('pfBody'); if (!body) return; const old = $('cl15CqB'); if (old) old.remove(); if (!x || !(x.b || x.u)) return;
+  body.insertAdjacentHTML('afterbegin', `<div class="banner cl15cqb" id="cl15CqB">⚠ این بیمار ${esc(buildChequeAlarmText(x))} دارد${(n => n ? n === x.b + x.u ? ' (بابت پروتز)' : ` (${formatNumber(n)} چک بابت پروتز)` : '')(countProsthesisAlarms(unregistered))}؛ تا تسویه یا ثبت آن پیگیری شود.</div>`) }
 function showChequeAlarmOfFile() { if (currentPatientFile && currentPatientFile.id) { const x = chequeAlarms[currentPatientFile.id]; if (x) showChequeAlarmBanner(x); else if (currentRole === 'manager' || currentRole === 'accountant') loadPatientChequeAlarm() } }
 
 __onReady(()=>{document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl15u]'); if (!b) return; e.preventDefault(); const on = b.getAttribute('aria-pressed') !== 'true';

@@ -37,7 +37,7 @@ let chequeMismatchByPlan = {}, chequeMismatchParts = {}; /* parts: file → { s,
 function readChequeDiscrepancies(j) { try { if (j && Array.isArray(j.items)) { chequeMismatchByPlan = j.m12 || {}; chequeMismatchParts = j.m12p || {} } } catch (e) { } }
 
 const mismatchAmountText = v => `${v > 0 ? 'مانده' : 'اضافه'} ${formatNumber(Math.abs(v))}`;
-const buildChequeMismatchPillHtml = (v, x) => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست">⚠ مغایرت ${x ? [x.s ? 'جراحی: ' + mismatchAmountText(x.s) : '', x.p ? 'پروتز: ' + mismatchAmountText(x.p) : ''].filter(Boolean).join(' · ') : mismatchAmountText(v)}</span>`;
+const buildChequeMismatchPillHtml = (v, x) => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ پارت جراحی (از روز قالب‌گیری: با مبلغ طرح) یکی نیست">⚠ مغایرت ${x ? [x.s ? 'جراحی: ' + mismatchAmountText(x.s) : '', x.p ? 'پروتز: ' + mismatchAmountText(x.p) : ''].filter(Boolean).join(' · ') : mismatchAmountText(v)}</span>`;
 let chequeMismatchTimer = 0;
 function decorateChequeAmountItems() { clearTimeout(chequeMismatchTimer); chequeMismatchTimer = setTimeout(() => { try { const K = Object.keys(chequeMismatchByPlan || {}); if (!K.length) return; const S = new Set(K);
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
