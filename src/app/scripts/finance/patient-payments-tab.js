@@ -41,8 +41,8 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
   /* the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(formatJalaliDay(getTehranDayIso()))}" value="${esc(paymentDayText||formatJalaliDay(getTehranDayIso()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
   try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
-  /* the consultant / manager can allow a referral without settlement */
-  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && getPaymentSummary(j).rest > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
+  /* a patient who has paid nothing for the surgery: the consultant / manager can allow the referral (any payment makes it free: server, hasPaidForSurgery) */
+  try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && getPaymentSummary(j).rest > 0 && !(j.bal || {}).surgPaid) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون هیچ پرداخت…</button></div>` } catch (e) { }
   /* «مغایرت» banner */
   try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   /* the cheque marks and the alarm banner are filled in once the tab is on the page */
