@@ -43,7 +43,7 @@ function sendPostConfirmElsewhere(snap) {
   return false }
 /* the first cheque is due a month from today; opened for the prosthesis part, that part is chosen */
 function setDefaultFirstChequeDate() { try { if (paymentSheet && !paymentSheet.first && paymentSheet._o.chq.length) { paymentSheet.first = formatJalaliDay(addJalaliMonths(getTehranDayIso(), 1)); const i = $('pc_first'); if (i) i.value = paymentSheet.first; renderPaymentSheet() }
-  if (paymentSheet && Date.now() - prosthesisPaymentClickedAt < 4000) { prosthesisPaymentClickedAt = 0; setTimeout(() => { const b = document.querySelector('#pcSheet [data-pl11pt="p"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click() }, 60) } } catch (e) { } }
+  if (paymentSheet && Date.now() - prosthesisPaymentClickedAt < 4000) { prosthesisPaymentClickedAt = 0; paymentSheet.wantPros = 1 /* chosen once the file is read (loadRegisteredPaymentsIntoSheet) */ } } catch (e) { } }
 function showCollectionSheetMoneyWords(){try{setTimeout(()=>{showMoneyWordsHint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(showMoneyWordsHint)},60)}catch(e){}}
 /* the consultant's cost requests of this patient, for reception */
 function loadMoneyRequestsForSheet() { try { if (paymentSheet) { paymentSheet.cts = {}; arrangePaymentSheet(); if (currentRole === 'staff' && !paymentSheet.dep) loadPaymentSheetFile(paymentSheet.id) } } catch (e) { console.error('rcm1 open', e) } }
@@ -54,7 +54,7 @@ function rememberAgreedPercentAmounts(snap) { try { if (paymentSheet && snap && 
 function listSheetCheques(){const iso=parseJalaliDate(paymentSheet.first||''),R=paymentSheet.chq.map((x,i)=>Object.assign({},x,{due:iso?addJalaliMonths(iso,i):'',i}));
   try{const st=getChequeEditorState();if(!st)return R;if(!st.L)st.L=R.map(x=>({o:x,part:x.part||'s',amount:Number(x.amount)||0,dt:'',man:false}));const iso0=parseJalaliDate(paymentSheet.first||'');
   return st.L.map((x,i)=>Object.assign({},x.o,{part:x.part,amount:x.amount,add:x.add,due:x.man?(parseJalaliDate(x.dt)||''):(iso0?addJalaliMonths(iso0,i):''),i}))}catch(e){return R}}
-function renderPaymentSheet(){renderSheetCheques();try{arrangePaymentSheet()}catch(e){console.error('rcm1 layout',e)}}
+function renderPaymentSheet(){renderSheetCheques();showMoneyWordsHint($('pc_cash'))/* the amount in words follows the amount left after what the file holds */;try{arrangePaymentSheet()}catch(e){console.error('rcm1 layout',e)}}
 /* the cheques of the sheet: number, editable amount and due date, add / remove, total check */
 function renderSheetCheques() { const R = listSheetCheques(), PN = { s: 'جراحی', p: 'پروتز' }; paymentSheet.nos = paymentSheet.nos || {}; $('pcList').innerHTML = R.length ? `<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th>شماره چک *</th></tr></thead><tbody>${R.map((x, i) => `<tr><td>${formatNumber(i + 1)}</td><td>${PN[x.part]}</td><td><b>${formatNumber(x.amount)}</b></td><td>${x.due ? esc(formatJalaliDay(x.due)) : '—'}</td><td><input class="id1no" data-pcno="${i}" inputmode="numeric" value="${esc(paymentSheet.nos[i] || '')}" aria-label="شماره چک ${formatNumber(i + 1)}"></td></tr>`).join('')}</tbody></table>` : '';
   try { const st = getChequeEditorState(), box = $('pcList'); if (!st || !box) return; const R = listSheetCheques(), tb = box.querySelector('table.cqt'), need = (paymentSheet._o || {}).need || {}, bp = ((paymentSheet._j || {}).bal || {}).part || {}, twoParts = (need.s > 0 || bp.S > 0) && (need.p > 0 || bp.P > 0) && (isSheetProsthesisDue() || paymentSheet.prosOpen);

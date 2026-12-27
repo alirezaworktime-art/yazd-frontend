@@ -8,5 +8,5 @@ function addTreatmentPlanStep(){if(currentPatientFile&&currentPatientFile.j&&(cu
     if(box&&!j.jalali&&!box.querySelector('.m42bp')){const r=fromDoc(currentPatientFile.id,j.data||{}),h=r.h||{};
       if(hasPlan(j)){const price=FIN_patientFileTreatmentCourse()||currentRole==='accountant';const at=planAt(j);
         const st=j.queue==='undecided'?'مشاوره شد؛ بیمار هنوز تصمیم نگرفته':j.queue==='lost'?'بیمار انصراف داد':['consult','consulting'].includes(j.queue)?'در انتظار مشاوره':'هنوز تأیید نهایی نشده';
-        const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(formatJalaliDateTime(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?'جمع '+formatNumber(Number(j.total))+' تومان':'',st].filter(Boolean).join(' · '))}</p></div>`;
+        const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(formatJalaliDateTime(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?agreedPlanAmountText(j):'',st].filter(Boolean).join(' · '))}</p></div>`;
         const first=[...box.querySelectorAll('.tl-i')].find(x=>(x.querySelector('b')||{}).textContent==='پذیرش');if(first)first.after(el);else box.prepend(el)}}}}

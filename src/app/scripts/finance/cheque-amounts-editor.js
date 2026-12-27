@@ -33,15 +33,16 @@ function markDiscrepancyCheque(action, payload) { try { if (action === 'payAdd' 
 
 
 /* every reception card of that patient (tasks, appointments, lists) and the patient file */
-let chequeMismatchByPlan = {};
-function readChequeDiscrepancies(j) { try { if (j && Array.isArray(j.items)) chequeMismatchByPlan = j.m12 || {} } catch (e) { } }
+let chequeMismatchByPlan = {}, chequeMismatchParts = {}; /* parts: file → { s, p }, the same difference by its two parts */
+function readChequeDiscrepancies(j) { try { if (j && Array.isArray(j.items)) { chequeMismatchByPlan = j.m12 || {}; chequeMismatchParts = j.m12p || {} } } catch (e) { } }
 
-const buildChequeMismatchPillHtml = v => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست">⚠ مغایرت ${v > 0 ? 'مانده' : 'اضافه'} ${formatNumber(Math.abs(v))}</span>`;
+const mismatchAmountText = v => `${v > 0 ? 'مانده' : 'اضافه'} ${formatNumber(Math.abs(v))}`;
+const buildChequeMismatchPillHtml = (v, x) => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ پارت جراحی (از روز قالب‌گیری: با مبلغ طرح) یکی نیست">⚠ مغایرت ${x ? [x.s ? 'جراحی: ' + mismatchAmountText(x.s) : '', x.p ? 'پروتز: ' + mismatchAmountText(x.p) : ''].filter(Boolean).join(' · ') : mismatchAmountText(v)}</span>`;
 let chequeMismatchTimer = 0;
 function decorateChequeAmountItems() { clearTimeout(chequeMismatchTimer); chequeMismatchTimer = setTimeout(() => { try { const K = Object.keys(chequeMismatchByPlan || {}); if (!K.length) return; const S = new Set(K);
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
-    if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', buildChequeMismatchPillHtml(chequeMismatchByPlan[id])) }) } catch (e) { } }, 30) }
+    if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', buildChequeMismatchPillHtml(chequeMismatchByPlan[id], chequeMismatchParts[id])) }) } catch (e) { } }, 30) }
 
 /* typing the cash amount updates the sum line at once */
 __onReady(()=>{document.addEventListener('input', e => { if (e.target && e.target.id === 'pc_cash' && paymentSheet && paymentSheet.m12 && paymentSheet.m12.L) setTimeout(() => { try { renderChequeAmountsSum() } catch (x) { } }, 0) });});
