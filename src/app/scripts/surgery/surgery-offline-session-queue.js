@@ -20,6 +20,10 @@ const isHealingUndecided=ses=>!Number(ses.hlr)&&planImplantCount(restorePlanSect
 function olderSessionAsNow(ses,rec){const r=Object.assign({},ses,hasReimplantedBase(ses.imp)?{rh:3}:{},listReimplantedJawBases(ses.imp,restorePlanSections(ses.s||{})).length?{rhb:1}:{}),S=countReimplantedJaws(r,restorePlanSections(r.s||{}));
   if(isHealingUndecided(r)){r.hlr=1;r.hl=parseNumber(r.hl)||planImplantCount(S);r.hlm=defaultHealingMode(rec.s,rec.s._io||planOverdentureBases(S)>0);delete r.hlk}
   return r}
+/* a new session with a re-implanted base of All on X or an overdenture, of a page from before their rule: it gets the mark of the rule (ses.rhb), and a healing number that was all its
+   implants is the automatic one of now. The server refuses it without the mark (sentWithoutReimplantedBaseRule) */
+function sessionWithReimplantedBaseRule(ses){const S=restorePlanSections(ses.s||{});if(ses.arc||Number(ses.rhb)||!Number(ses.rh)||!listReimplantedJawBases(ses.imp,S).length)return ses;const r=Object.assign({},ses,{rhb:1});
+  if(Number(r.hlr)&&!Number(r.hla)&&parseNumber(r.hl)===planImplantCount(S)){r.hla=1;r.hl=automaticSessionCounts(r,S).hs}return r}
 /* a session of a page from before the discounts were counted by plan part, for a file recorded on that count: it gets the mark of the count, and a healing number
    that was all its implants is the automatic one of now */
 function sessionOnCountOfFile(ses,S){if(Number(ses.gdp)===1||!S.some(x=>x&&!x.arc)||!sessionsCountDiscountByPart(S))return ses;const r=Object.assign({},ses,{gdp:1}),A=automaticSessionCounts(r,restorePlanSections(r.s||{}));
@@ -27,7 +31,7 @@ function sessionOnCountOfFile(ses,S){if(Number(ses.gdp)===1||!S.some(x=>x&&!x.ar
 /* send(action,payload,opt): the request without its offline step */
 async function recordSurgerySession(p,opt,send){for(let i=0;i<3;i++){
     try{const r=await send('surgSave',Object.assign({},p,{rc:1}),opt);return i&&r?Object.assign(r,{counted:{actual:p.actual,planned:p.planned}}):r}catch(e){if(!EARLIER_SESSION_CHANGED_PATTERN.test((e&&e.message)||''))throw e}
-    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=sessionOnCountOfFile(Number(p.cnt)>1&&!isHealingUndecided(p.session)?p.session:olderSessionAsNow(p.session,rec),S);
+    const j=await send('get',{id:p.id},opt),S=((j.surg||{}).sessions)||[],rec=fromDoc(p.id,j.data||{}),session=sessionOnCountOfFile(sessionWithReimplantedBaseRule(Number(p.cnt)>1&&!isHealingUndecided(p.session)?p.session:olderSessionAsNow(p.session,rec)),S);
     p=Object.assign({},p,{session},surgerySaveAmounts(rec,S.concat([session])),{pm:1,cnt:2,exact:countedExact(rec),seen:{s:surgerySessionMarks(S),v:rec._v}})}
   return send('surgSave',p,opt)}
 /* the correction of a recorded session (surgFix, surgEdit): the healing price of the file is not the one it was counted with (its first healing, by the surgery

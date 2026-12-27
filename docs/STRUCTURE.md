@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3246.7 KB)
+## index.html ← `src/app/` (591 files, 3250.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 247.2 KB |
 | `app/scripts/consultant/` | 25 | 163.2 KB |
 | `app/scripts/core/` | 40 | 216.3 KB |
-| `app/scripts/finance/` | 64 | 489.7 KB |
+| `app/scripts/finance/` | 64 | 490.4 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
 | `app/scripts/lab/` | 61 | 414.0 KB |
 | `app/scripts/manager/` | 22 | 161.6 KB |
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 32 | 157.9 KB |
 | `app/scripts/prosthesis/` | 16 | 121.8 KB |
 | `app/scripts/reception/` | 27 | 131.4 KB |
-| `app/scripts/surgery/` | 39 | 278.8 KB |
+| `app/scripts/surgery/` | 39 | 281.7 KB |
 | `app/scripts/ui/` | 28 | 158.5 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -247,11 +247,11 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 204 | `app/scripts/plan/total-count-picker.js` | 1.9 KB |
 | 205 | `app/scripts/plan/plan-form-input-events.js` | 5.8 KB |
 | 206 | `app/scripts/plan/treatment-section-texts.js` | 5.8 KB |
-| 207 | `app/scripts/surgery/surgery-remaining-and-cost.js` | 17.9 KB |
+| 207 | `app/scripts/surgery/surgery-remaining-and-cost.js` | 18.5 KB |
 | 208 | `app/scripts/surgery/surgery-day-draft.js` | 8.1 KB |
 | 209 | `app/scripts/surgery/surgery-day-sheet.js` | 10.0 KB |
 | 210 | `app/scripts/surgery/surgery-implant-window.js` | 15.0 KB |
-| 211 | `app/scripts/surgery/surgery-session-save.js` | 12.9 KB |
+| 211 | `app/scripts/surgery/surgery-session-save.js` | 14.1 KB |
 | 212 | `app/scripts/pdf/surgery-report-pdf.js` | 6.2 KB |
 | 213 | `app/scripts/surgery/surgery-day-events.js` | 5.1 KB |
 | 214 | `app/scripts/inventory/inventory-page.js` | 22.5 KB |
@@ -489,7 +489,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 446 | `app/scripts/finance/stop-with-open-balance.js` | 2.9 KB |
 | 447 | `app/scripts/surgery/loan-and-failed-fixture.js` | 3.0 KB |
 | 448 | `app/scripts/archive/paper-file-whole-discount.js` | 2.5 KB |
-| 449 | `app/scripts/finance/reimplant-half-price.js` | 11.5 KB |
+| 449 | `app/scripts/finance/reimplant-half-price.js` | 12.2 KB |
 | 450 | `app/scripts/archive/paper-file-radiographs.js` | 6.7 KB |
 | 451 | `app/scripts/core/patient-radiograph-button.js` | 2.5 KB |
 | 452 | `app/scripts/archive/paper-file-department-notes.js` | 3.8 KB |
@@ -550,7 +550,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 507 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
 | 508 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
 | 509 | `app/scripts/lab/lab-external-order-save.js` | 3.1 KB |
-| 510 | `app/scripts/surgery/surgery-offline-session-queue.js` | 14.3 KB |
+| 510 | `app/scripts/surgery/surgery-offline-session-queue.js` | 15.0 KB |
 | 511 | `app/scripts/lab/lab-side-section-cards.js` | 4.8 KB |
 | 512 | `app/scripts/lab/lab-employee-cartable.js` | 6.9 KB |
 | 513 | `app/scripts/lab/lab-return-to-stage.js` | 6.4 KB |
@@ -623,7 +623,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 580 | `app/scripts/surgery/surgery-duplicate-session.js` | 5.0 KB |
 | 581 | `app/scripts/surgery/surgery-section-doctor-check.js` | 2.5 KB |
 | 582 | `app/scripts/finance/doctor-share-rebuild-button.js` | 2.4 KB |
-| 583 | `app/scripts/surgery/surgery-healing-deposit.js` | 20.9 KB |
+| 583 | `app/scripts/surgery/surgery-healing-deposit.js` | 21.2 KB |
 | 584 | `app/scripts/surgery/session-counts-card.js` | 8.2 KB |
 | 585 | `app/scripts/surgery/closed-healings.js` | 13.1 KB |
 | 586 | `app/scripts/surgery/surgery-day-gbr-totals.js` | 14.6 KB |

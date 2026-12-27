@@ -55,10 +55,13 @@ function reimplantedBaseMark() { const e = getCorrectedSession(), has = (im, S) 
 /* the sections S of the session ss with the number of such a jaw = its teeth */
 function countReimplantedJaws(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S);
   L.forEach(({ id, jaw }) => { const sel = {}; Object.keys(R[id].sel).filter(k => R[id].sel[k] && (isTooth(k) || k.split(':')[0] !== jaw)).forEach(k => { sel[k] = true }); sel[jaw + ':' + teethSel({ sel }, jaw === '0' ? 'U' : 'L')] = true; R[id] = Object.assign({}, R[id], { sel }) }); return R }
+/* the other bases of such a jaw: one that an earlier session (prev: those before ss) placed, on any day, and ss has again as a new one stands there already — the sheet asks for all the bases of the
+   jaw — so it is not charged again: no fixture, prosthesis, uncovery or healing (listRepeatedWorks). A base no earlier session placed is a new one. The server: the same name */
+function listBasesPlacedBefore(prev, ss) { if (!ss || ss.arc || !Number(ss.rhb)) return []; const im = ss.imp || {}, bases = (x, id) => toSelectionKeys((((x || {}).s || {})[id] || {}).sel).filter(isTooth), J = new Set(listReimplantedJawBases(im, restorePlanSections(ss.s || {})).map(b => b.id + b.k[0]));
+  return !J.size ? [] : ['aox', 'ovd'].flatMap(id => bases(ss, id).filter(k => J.has(id + k[0]) && im[k] && !['redo', 'fail'].includes(im[k].rs) && (prev || []).some(x => x && (x.imp || {})[k] && !isFailedBase(x.imp[k]) && bases(x, id).includes(k)))) }
 /* and without those bases: one off the number of the jaw, a zygoma / nasal / pterygoid one off its kind too (icnt mx:U:). What is left is what the session charges for its fixtures and prosthesis */
 function withoutReimplantedBases(ss, S) { const L = reimplantedJawBases(ss, S); if (!L.length) return S; const R = Object.assign({}, S); ['imp', 'crw', 'aox', 'ovd'].forEach(id => { R[id] = Object.assign({}, S[id], { sel: Object.assign({}, S[id].sel), icnt: Object.assign({}, S[id].icnt) }) });
-  L.filter(b => b.id === 'aox' && b.jaw === '0').forEach(({ k }) => { const m = ss.imp[k], c = 'mx:U:' + detectSpecialImplantType([m.b, m.sys].filter(Boolean).join(' ')), n = parseNumber(R.aox.icnt[c]); if (n) R.aox.icnt[c] = String(n - 1) });
-  return takeBasesOff(R, L.map(b => b.k)) }
+  return takeBasesOff(R, L.map(b => b.k), ss.imp) }
 /* rh 1: the half of a ticked healing on a re-implanted tooth (charged by count, ses.hlr, or saved with rh 2: in healingCountAmount; the healing tariff as surgeryHealingDepositAmount) */
 function reimplantHealingHalf(rec, ss, redo) { if (Number(ss.rh) > 1 || !(Array.isArray(ss.hlk) && ss.hl != null && ss.hl !== '')) return 0; return 0.5 * planHealingPrice(rec.s) * redo.filter(k => ss.hlk.includes(k)).length }
 /* the healing deposit of the sessions as charged (surgeryHealingDepositAmount less the half calcReimplantReduction takes off a re-implanted tooth's healing) */

@@ -44,10 +44,11 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
-/* what the session repeats from an earlier session of the same day, told in the review: it is charged once */
-function sameDayRepeatsReviewHtml(all){if(!sessionsCountDiscountByPart(all))return '';const R=listSameDayRepeats(all),{teeth,works:W}=R[R.length-1],tmp=(all[all.length-1].s||{}).tmp||{},kindOnly=!toSelectionKeys(tmp.sel).some(k=>!/^0:/.test(k))&&!parseNumber((tmp.jc||{}).U)&&!parseNumber((tmp.jc||{}).L),
+/* what the session repeats from an earlier session of the same day, told in the review: it is charged once; and the bases placed before, recorded again beside a re-implanted one of their jaw */
+function sameDayRepeatsReviewHtml(all){const R=listRepeatedWorks(all),{teeth:T,placed,works:W}=R[R.length-1],teeth=T.filter(k=>!placed.includes(k)),tmp=(all[all.length-1].s||{}).tmp||{},kindOnly=!toSelectionKeys(tmp.sel).some(k=>!/^0:/.test(k))&&!parseNumber((tmp.jc||{}).U)&&!parseNumber((tmp.jc||{}).L),
   works=W.filter(([id,,k])=>id!=='tmp'||kindOnly||!/^0:/.test(k))/* the kind of a temporary crown is not a work beside its teeth or jaws */,L=(teeth.length?['ایمپلنت '+toothTxt(teeth)]:[]).concat([...new Set(works.map(w=>w[0]))].map(id=>PLAN_SECTION_BY_ID[id].t+(id==='vip'&&W.some(w=>R.some(r=>r.more[w[2]]))?' (با تعداد بیشتر)':'')));
-  return L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:''}
+  return (L.length?`<div class="banner" id="srRep" style="margin-top:6px"><span class="rvbad">در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود: ${esc(L.join('؛ '))}</span></div>`:'')+
+    (placed.length?`<div class="banner" id="srPlaced" style="margin-top:6px"><span class="rvbad">قبلاً کاشته شده و کنار کاشت مجدد همین فک دوباره حساب نمی‌شود: ${esc('ایمپلنت '+toothTxt(placed))}</span></div>`:'')}
 
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);
@@ -71,5 +72,8 @@ async function sendSurgerySession(t){if(!surgeryDay||!pendingSessionReview)retur
 /* ---- the same tooth again ---- */
 function repeatedImplants(){const had={};(surgeryDay.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
   return Object.keys(surgeryDay.imp||{}).filter(k=>isTooth(k)&&had[k]&&(surgeryDay.imp[k]||{}).b&&!['redo','fail'].includes((surgeryDay.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}
+/* what happens to the cost of those implants when they are recorded as new: once with the earlier session of the day, not again beside a re-implanted base of their jaw, else in full (listRepeatedWorks) */
+function repeatedImplantCostText(D){const {teeth,placed=[]}=repeatsOnSheet(),K=D.map(d=>d.k),in_=k=>placed.includes(k)?'placed':teeth.includes(k)?'day':'again',say=(w,t)=>{const L=K.filter(k=>in_(k)===w);return L.length?' '+t(toothTxt(L)):''};
+  return say('again',x=>'در این صورت هزینه‌ی ایمپلنت '+x+' یک بار دیگر کامل برای بیمار حساب می‌شود.')+say('day',x=>'ایمپلنت '+x+' در جلسه‌ی قبلی همین روز هم ثبت شده و یک بار حساب می‌شود.')+say('placed',x=>'ایمپلنت '+x+' کنار کاشت مجدد همین فک دوباره حساب نمی‌شود.')}
 function askAboutRepeatedImplant(t){try{if(surgeryDay&&!surgeryDay.arc){const D=repeatedImplants(),key=D.map(d=>d.k).sort().join();
-    if(D.length&&surgeryDay.m45ack!==key){askDialog({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+formatNumber(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&surgeryDay){surgeryDay.m45ack=key;surgSave(t)}});return true}}}catch(e){console.error('m45a dup',e)}return false}
+    if(D.length&&surgeryDay.m45ack!==key){askDialog({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+formatNumber(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود).'+repeatedImplantCostText(D)+' همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&surgeryDay){surgeryDay.m45ack=key;surgSave(t)}});return true}}}catch(e){console.error('m45a dup',e)}return false}
