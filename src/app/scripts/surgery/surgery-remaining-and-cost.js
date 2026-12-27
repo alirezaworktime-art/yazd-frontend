@@ -44,6 +44,11 @@ function sessionAoxPrice(){const e=getCorrectedSession();if(e&&hasClassicAox(res
    surgery/ext-implant-added-on-surgery-day.js). A correction keeps the recorded price. */
 const addedExtImplantTeeth=ss=>{const a=ss&&ss.exa;return a&&Array.isArray(a.k)&&parseNumber(a.p)?a.k:[]};
 const extImplantToothPrice=(P,ss,k)=>parseNumber(addedExtImplantTeeth(ss).includes(k)?ss.exa.p:P.exi.price);
+/* one tooth, one row: such a tooth recorded again in a later session of the same day is one work (owner, 2026-12-26: «بیمار هم یک بار»). The patient pays it in the first of them, as the invoice of the
+   day bills it (server finance/one-line-per-tooth.js); on another day it is counted. Worked out here each time, the sessions stay as recorded */
+function withoutRepeatedExtImplants(sessions){const had=new Set();return (sessions||[]).map(ss=>{const T=ss&&!ss.arc&&ss.at?addedExtImplantTeeth(ss):[];if(!T.length)return ss;
+  const day=tehranDay(ss.at),again=T.filter(k=>had.has(day+k));T.forEach(k=>had.add(day+k));if(!again.length)return ss;
+  const left=L=>L.filter(k=>!again.includes(k)),x=ss.s.exi;return {...ss,s:{...ss.s,exi:{...x,sel:left(toSelectionKeys(x.sel))}},exa:{...ss.exa,k:left(T)}}})}
 const addedExtImplantCost=(P,ss,S)=>onKeys(S.exi.sel).reduce((t,k)=>t+extImplantToothPrice(P,ss,k)-parseNumber(P.exi.price),0);
 function findAddedExtImplants(P,s,old){const had=addedExtImplantTeeth(old),was=old?onKeys(restorePlanSections(old.s||{}).exi.sel):[],k=onKeys(s.exi.sel).filter(t=>isTooth(t)&&(had.includes(t)||(!parseNumber(P.exi.price)&&!P.exi.sel[t]&&!was.includes(t))));
   return k.length?{p:had.length?parseNumber(old.exa.p):parseNumber(getExtImplantStartPrice()),k}:null}
@@ -51,7 +56,7 @@ function sessionAddedExtImplants(){const e=getCorrectedSession();return surgeryD
 /* All on X «لانگ»: its two prices (ip.lt, ip.lq) are typed for the whole treatment, so the first session that has it carries them and a later one (the
    other jaw) adds nothing. S: the session's sections priced from the plan; seen: an earlier session had it. Returns seen for the next session. */
 function longAoxOnce(S,seen){const s=S.aox;if(!s.isel['t:long']||!chipSel(s))return seen;if(seen)s.ip=Object.assign({},s.ip,{lt:'',lq:''});return true}
-function surgActual(rec,sessions){let t,pr=0,lg=false;guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
+function surgActual(rec,sessions){sessions=withoutRepeatedExtImplants(sessions);let t,pr=0,lg=false;guideDiscountSwitch.off=true;try{let t0;implantOnlyCalcActive = !!(rec && rec.s && rec.s._io);try{const b=getEffectiveBrand(rec),P=rec.s;let tot=0;
   (sessions||[]).forEach(ss=>{const S=restorePlanSections(ss.s||{});PLAN_SECTIONS.forEach(x=>{S[x.id].price=sessionSecPrice(P,ss,x.id);S[x.id].bp={...P[x.id].bp};S[x.id].ip={...P[x.id].ip}});lg=longAoxOnce(S,lg);
     const T=calcPlanTotals({s:S,brand:b,pay:rec.pay});let t=T.surg[b]+T.pros;pr+=T.pros;
     const impRow=calcSectionTotals({s:S,brand:b},PLAN_SECTION_BY_ID.imp).brand[b];let imp=0;const im=ss.imp||{};
