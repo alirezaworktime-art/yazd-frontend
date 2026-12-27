@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3246.9 KB)
+## index.html ← `src/app/` (591 files, 3246.7 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 247.2 KB |
 | `app/scripts/consultant/` | 25 | 163.2 KB |
 | `app/scripts/core/` | 40 | 216.3 KB |
-| `app/scripts/finance/` | 64 | 489.9 KB |
+| `app/scripts/finance/` | 64 | 489.7 KB |
 | `app/scripts/inventory/` | 20 | 151.1 KB |
 | `app/scripts/lab/` | 61 | 414.0 KB |
 | `app/scripts/manager/` | 22 | 161.6 KB |
@@ -417,7 +417,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 374 | `app/scripts/appointments/week-month-tile-calendar.js` | 8.8 KB |
 | 375 | `app/scripts/consultant/price-quote.js` | 2.5 KB |
 | 376 | `app/scripts/core/photo-capture-compare.js` | 2.8 KB |
-| 377 | `app/scripts/finance/patient-refunds.js` | 6.8 KB |
+| 377 | `app/scripts/finance/patient-refunds.js` | 6.6 KB |
 | 378 | `app/scripts/surgery/surgery-not-done.js` | 2.1 KB |
 | 379 | `app/scripts/lab/work-order-tooth-brands.js` | 2.4 KB |
 | 380 | `app/scripts/lab/lab-orders-list.js` | 14.2 KB |
