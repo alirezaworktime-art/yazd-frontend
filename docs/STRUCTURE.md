@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (591 files, 3193.1 KB)
+## index.html ← `src/app/` (591 files, 3195.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -15,7 +15,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/core/` | 40 | 215.9 KB |
 | `app/scripts/finance/` | 64 | 473.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
-| `app/scripts/lab/` | 61 | 410.7 KB |
+| `app/scripts/lab/` | 61 | 412.9 KB |
 | `app/scripts/manager/` | 22 | 160.2 KB |
 | `app/scripts/pdf/` | 15 | 79.3 KB |
 | `app/scripts/plan/` | 32 | 151.2 KB |
@@ -373,7 +373,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 330 | `app/scripts/lab/lab-order-sheet.js` | 18.4 KB |
 | 331 | `app/scripts/lab/lab-order-file-transfer.js` | 4.5 KB |
 | 332 | `app/scripts/lab/lab-click-events.js` | 2.3 KB |
-| 333 | `app/scripts/lab/lab-order-start-restart.js` | 13.3 KB |
+| 333 | `app/scripts/lab/lab-order-start-restart.js` | 12.7 KB |
 | 334 | `app/scripts/lab/lab-order-printing.js` | 9.1 KB |
 | 335 | `app/scripts/lab/lab-definitions-view.js` | 11.3 KB |
 | 336 | `app/scripts/lab/lab-prosthesis-referral-queue.js` | 4.8 KB |
@@ -548,7 +548,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 505 | `app/scripts/manager/doctors-daily-report.js` | 18.6 KB |
 | 506 | `app/scripts/surgery/drug-tracking-code.js` | 2.9 KB |
 | 507 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
-| 508 | `app/scripts/lab/lab-step-actions.js` | 10.0 KB |
+| 508 | `app/scripts/lab/lab-step-actions.js` | 12.2 KB |
 | 509 | `app/scripts/lab/lab-external-order-save.js` | 3.1 KB |
 | 510 | `app/scripts/surgery/surgery-offline-session-queue.js` | 13.4 KB |
 | 511 | `app/scripts/lab/lab-side-section-cards.js` | 4.8 KB |
@@ -616,7 +616,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 573 | `app/scripts/manager/booking-reports.js` | 5.9 KB |
 | 574 | `app/scripts/lab/file-boxes.js` | 7.2 KB |
 | 575 | `app/scripts/lab/lab-new-order-clinic-doctor.js` | 3.0 KB |
-| 576 | `app/scripts/lab/lab-order-split-teeth.js` | 3.7 KB |
+| 576 | `app/scripts/lab/lab-order-split-teeth.js` | 4.2 KB |
 | 577 | `app/scripts/lab/lab-patient-search.js` | 4.2 KB |
 | 578 | `app/scripts/lab/lab-order-bases-pontics.js` | 3.7 KB |
 | 579 | `app/scripts/reception/marketer-referral.js` | 4.6 KB |

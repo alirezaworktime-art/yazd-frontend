@@ -1,5 +1,8 @@
 /* ---------- «جدا کردن دندان‌ها» in the work order — teeth of different departments in groups; lab reception starts each group with its
    own work type and stages, all at the same time (the start sheet opens with these groups). ---------- */
+/* the process of a work type (or the one chosen by hand) and its stages; the stages a work may start at leave out «ارسال کار نهایی», which closes itself */
+function findLabWorkProcess(D, wt, proc) { const w = (D.wts || []).find(v => String(v.id) === String(wt || '')); return (D.procs || []).find(v => String(v.id) === String(proc || (w && w.proc) || '')) || null }
+function listLabProcessStages(D, p) { return p ? (p.steps || []).map((s, i) => { const d = (D.depts || []).find(z => z.id === Number(s.d)); return { i, dept: Number(s.d), name: d ? d.name : '؟' } }) : [] }
 function addLabSplitTeethButton() { const sh = $('l4nSheet'); if (!sh || sh.hidden || sh.querySelector('#l15split')) return; const at = sh.querySelector('.h9charts') || sh.querySelector('.l15nb'); if (!at) return;
   at.insertAdjacentHTML('afterend', '<div class="acts l15sp"><button type="button" class="btn sm ghost" id="l15split">جدا کردن دندان‌ها</button><span class="meta" id="l15splitT"></span></div>'); updateSplitTeethText() }
 function updateSplitTeethText() { const t = $('l15splitT'), S = newLabOrder && newLabOrder.split; if (t) t.textContent = S && S.length > 1 ? S.map(g => g.label + ': ' + formatNumber(g.teeth.length) + ' دندان').join(' · ') : 'همه‌ی دندان‌ها یک کار' }
