@@ -1814,6 +1814,9 @@
    "file": "app/scripts/finance/surgery-receipts-sheet.js"
   },
   {
+   "file": "app/scripts/finance/prosthesis-money-option.js"
+  },
+  {
    "file": "app/scripts/finance/settlement-part-account.js"
   },
   {

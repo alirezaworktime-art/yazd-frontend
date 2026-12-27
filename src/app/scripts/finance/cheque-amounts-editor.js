@@ -36,7 +36,7 @@ function markDiscrepancyCheque(action, payload) { try { if (action === 'payAdd' 
 let chequeMismatchByPlan = {};
 function readChequeDiscrepancies(j) { try { if (j && Array.isArray(j.items)) chequeMismatchByPlan = j.m12 || {} } catch (e) { } }
 
-const buildChequeMismatchPillHtml = v => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست">⚠ مغایرت ${v > 0 ? 'مانده' : 'اضافه'} ${formatNumber(Math.abs(v))}</span>`;
+const buildChequeMismatchPillHtml = v => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ پارت جراحی (از روز قالب‌گیری: با مبلغ طرح) یکی نیست">⚠ مغایرت ${v > 0 ? 'مانده' : 'اضافه'} ${formatNumber(Math.abs(v))}</span>`;
 let chequeMismatchTimer = 0;
 function decorateChequeAmountItems() { clearTimeout(chequeMismatchTimer); chequeMismatchTimer = setTimeout(() => { try { const K = Object.keys(chequeMismatchByPlan || {}); if (!K.length) return; const S = new Set(K);
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';

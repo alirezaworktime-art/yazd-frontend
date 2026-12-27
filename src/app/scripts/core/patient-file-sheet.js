@@ -6,7 +6,7 @@ function openFile(id,name,tab,lab){prosthesisCardOrderPlanId='';stageNotesState.
   if(id)loadPatientExtraDetails(id,true).then(()=>{if(currentPatientFile&&currentPatientFile.id===id)renderFileCloseCard()});
   return opened}
 /* opening on «pay» opens the payments; no prosthesis session stays open; a half-written lab order of this file comes back */
-async function loadPatientFile(id,name,tab,lab){if(tab==='pay'&&id)expandedSectionState.pay[id]=Object.assign({},expandedSectionState.pay[id],{open:true});labOrSessionState=null;
+async function loadPatientFile(id,name,tab,lab){if(tab==='pay'&&id)expandedSectionState.pay[id]=Object.assign({},expandedSectionState.pay[id],{open:true});labOrSessionState=null;openedProsthesisMoney.delete(id);
   historyFilter='all';if(['consultant','staff','manager','accountant'].includes(currentRole))ensurePos();labOrderDraft=null;paymentFormState={kind:'cash',part:'s'};installmentCalculator=createInstallmentForm('s');const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';const rx=$('m35Rx');if(rx)rx.remove();sh.hidden=false;
   try{const j=await api('get',{id},{timeout:12000});currentPatientFile={id,j,tab:tab||'tl'};loadPatientHistory();if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')initLabOrderForm(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
   const d=windowDrafts.lo.get(id);
@@ -47,13 +47,13 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(toPersianDigits(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(toPersianDigits(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(toPersianDigits(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}
-    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j):''}${typeof patientFileSettleButtonHtml==='function'?patientFileSettleButtonHtml(id):''}</div></div>${receptionNoteHtml(j)}`;
+    <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j):''}${typeof patientFileSettleButtonHtml==='function'?patientFileSettleButtonHtml(id,j):''}</div></div>${receptionNoteHtml(j)}`;
   const ms=summarizeMedicalHistory(r.med);
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
-  if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?'جمع '+formatNumber(Number(j.total)||0)+' تومان':'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
+  if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?agreedPlanAmountText(j):'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
   /* owner 2026-12-08: every surgery work of a session on its own line (each implant tooth, each «سایر درمان»), repeats in later sessions as their own entries */
   ses.forEach((ss,i)=>tl.push({ses:i+1,d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
-  if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?'اختلاف هزینه '+(sg.diff>0?'+':'−')+formatNumber(Math.abs(sg.diff)):''});
+  if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?surgeryDifferenceTimelineText(j):''});
   if(j.settle==='pending')tl.push({d:sg.finishedAt,t:'منتظر تسویه‌ی اختلاف',s:'',w:1});if(j.settle==='done')tl.push({d:sg.settledAt,t:'تسویه شد',s:sg.settleNote||''});
   tasks.forEach(t=>{const L=TASK_LABELS[t.kind]||[t.kind,''];tl.push({d:t.due+'T08:00:00Z',j:formatJalaliDate(t.due+'T12:00:00Z'),t:L[0],s:t.done?'انجام شد':(countDaysBetween(t.due,getTehranDayIso())<0?'عقب‌افتاده':'برنامه‌ریزی‌شده'),fut:!t.done,w:!t.done&&countDaysBetween(t.due,getTehranDayIso())<0})});
   if(j.lost&&j.lost.at)tl.push({d:j.lost.at,t:j.lost.o==='other'?'نتیجه‌ی مشاوره: سایر':'بیمار تصمیم نگرفت',s:(j.lost.r||'')+(j.lost.note?' — '+j.lost.note:''),w:1});if(j.lost&&j.lost.closed)tl.push({d:j.lost.closed,t:'انصراف قطعی',s:j.lost.cr||'',w:1});
