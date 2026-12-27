@@ -1083,6 +1083,7 @@ input.vok{border-color:var(--ok)!important;box-shadow:inset -3px 0 0 var(--ok)}i
 .h9photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800}
 .h9box{border:2px solid #1f4d3a;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
 .h9bl{font-weight:800;margin-inline-end:6px}
+.h9work{display:grid;gap:8px}.h9wk{font-weight:800}.h9sec{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}.h9sec+.h9sec{border-top:1px solid var(--line);padding-top:8px}
 .h9ic{align-items:flex-start}.h9col{display:grid;gap:4px;min-width:0}.h9col b{font-size:15px}
 .h9o{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;font:inherit;color:inherit;cursor:pointer;min-height:40px}
 .h9o i{width:22px;height:22px;border:2px solid #a08a3c;border-radius:50%;flex:0 0 auto;display:grid;place-items:center}
@@ -10486,14 +10487,15 @@ function workOrderOptionHtml(g,v){const on=(labOrderDraft.h9[g]||[]).includes(v)
 function workOrderFieldHtml(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||currentRole==='lab')return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(labOrderDraft.h9[k]||'')}"${o||''}></label>`;const v=labOrderDraft.h9[k]||'',L=workOrderFieldOptions(k);if(v&&!L.includes(v))L.unshift(v);
   return `<label class="h9f"><span>${l}</span><select data-h9f="${k}"${k==='shade'?' class="ltr"':''}><option value="">—</option>${L.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
 /* the sheet; «ساخت برای» offers only the purposes of this patient's path */
-function workOrderSheetHtml(j){const purposes=labOrderPurposes(j),H=initWorkOrder(j,purposes);
+function workOrderSheetHtml(j){const purposes=labOrderPurposes(j),H=initWorkOrder(j,purposes),star=isStarredWorkOrder();
   return addTypedNotesAndToothBrands(`<div class="h9sheet"><div class="h9hd"><div class="h9no">شماره: <b>—</b><small>(بعد از ارسال، شماره‌ی لابراتوار)</small></div><div class="h9tt">لابراتوار تخصصی حانی</div></div>
     <div class="h9grid">${workOrderFieldHtml('doc','نام پزشک :',' list="h9Docs"')}${workOrderFieldHtml('brand','برند :')}${workOrderFieldHtml('asst','نام دستیار :',' list="h9Assts"')}${workOrderFieldHtml('name','نام بیمار:')}${workOrderFieldHtml('file','شماره پرونده :')}${workOrderFieldHtml('day','تاریخ :',' inputmode="numeric"')}${workOrderFieldHtml('shade','رنگ کار :',' class="ltr" list="h9Shades"')}${workOrderFieldHtml('age','سن بیمار :',' inputmode="numeric"')}</div>
     <datalist id="h9Docs">${clinicalNames(listClinicDoctors().concat([getDefaultSurgeon()])).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Assts">${SURG_ASSTS().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="h9Shades">${(PROSTHESIS_WORKFLOW.SHADES||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <div class="h9photo"><span>عکس دهانی :</span><button type="button" class="h9o" data-h9p="yes" aria-pressed="${H.photo==='yes'}"><i></i><span>دارد</span></button><button type="button" class="h9o" data-h9p="no" aria-pressed="${H.photo==='no'}"><i></i><span>ندارد</span></button></div>
-    <div class="h9box"><span class="h9bl">روکش دندانی :</span>${WORK_ORDER_OPTIONS.crown.map(v=>workOrderOptionHtml('crown',v)).join('')}</div>
-    <div class="h9box" data-l8g="imp"><span class="h9bl">ایمپلنت : <small class="l8rq">یک گزینه</small></span>${WORK_ORDER_OPTIONS.imp.map(v=>workOrderOptionHtml('imp',v)).join('')}</div>
-    <div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : </span><div class="h9col"><b dir="ltr">Type</b>${WORK_ORDER_OPTIONS.itype.map(v=>workOrderOptionHtml('itype',v)).join('')}</div><div class="h9col"><b dir="ltr">material</b>${WORK_ORDER_OPTIONS.imat.map(v=>workOrderOptionHtml('imat',v)).join('')}</div></div>
+    <div class="h9box h9work" data-l8g="work">${star?`<div class="h9wk">نوع کار${REQUIRED_STAR}<small class="l8rq">یکی از گزینه‌های این کادر الزامی است</small></div>`:''}
+      <div class="h9sec"><span class="h9bl">روکش دندانی :</span>${WORK_ORDER_OPTIONS.crown.map(v=>workOrderOptionHtml('crown',v)).join('')}</div>
+      <div class="h9sec"><span class="h9bl">ایمپلنت : <small class="l8rq">یک گزینه</small></span>${WORK_ORDER_OPTIONS.imp.map(v=>workOrderOptionHtml('imp',v)).join('')}</div></div>
+    <div class="h9box h9ic" data-l8g="ic"><span class="h9bl">روکش ایمپلنت : </span><div class="h9col"><b dir="ltr">Type</b>${WORK_ORDER_OPTIONS.itype.map(v=>workOrderOptionHtml('itype',v)).join('')}</div><div class="h9col"><b dir="ltr">material${star?REQUIRED_STAR:''}</b>${star?'<small class="l8rq">برای کار ایمپلنت الزامی است</small>':''}${WORK_ORDER_OPTIONS.imat.map(v=>workOrderOptionHtml('imat',v)).join('')}</div></div>
     <div class="h9charts">${workOrderToothChartHtml('base',H.base)}${workOrderToothChartHtml('pon',H.pon)}</div>
     <div class="h9notes"><span>توضیحات :</span><button type="button" class="h9draw" id="h9Draw">${H.draw?`<img src="${H.draw}" alt="توضیحات">`:'<em>برای نوشتن با قلم تبلت بزنید</em>'}</button></div>
     ${buildVoiceNotesHtml()}<div class="h9sch"><span>تحویل از لابراتوار:</span><input id="lo_due" inputmode="numeric" value="${esc(formatJalaliDay(labOrderDraft.due))}"><small class="dhint" id="lo_dueH">${esc(buildDayHint(labOrderDraft.due))}</small>
@@ -13052,15 +13054,19 @@ function fillLabOrderAccountSelect() { const r = fillLabOrderAccountSelectBase.a
     s.innerHTML = `<option value="">${N.mode === 'site' ? '— کلینیک خودمان —' : '— انتخاب کلینیک —'}</option>` + cl.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (dr.length ? `<optgroup label="پزشک بدون کلینیک">${dr.map(a => `<option value="${esc(a.id)}"${a.id === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>` : ''); s.value = cur;
     const old = s.onchange; s.onchange = function () { const x = old ? old.apply(this, arguments) : undefined; renderLabClinicDoctorSelect(); return x };
     const h = $('l8acH'); if (h) h.hidden = true; renderLabClinicDoctorSelect() } } catch (e) { console.error('lab15 new order', e) } return r }
-/* ===== work-order sheet: only one «ایمپلنت» option; nothing in it is required ===== */
+/* ===== work-order sheet: only one «ایمپلنت» option ===== */
 
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-h9o]');if(!t||!labOrderDraft||!labOrderDraft.h9)return;if(t.dataset.h9o==='imp'&&!(labOrderDraft.h9.imp||[]).includes(t.dataset.v))labOrderDraft.h9.imp=[];const g=t.closest('[data-l8g]');if(g)g.classList.remove('l8miss')},true);
-function missingLabWorkOrderFields(H){return [];/* nothing is required */const m=[];if(!(H.imp||[]).length)m.push({g:'imp',l:'«ایمپلنت»'});if(!(H.itype||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — Type»'});if(!(H.imat||[]).length)m.push({g:'ic',l:'«روکش ایمپلنت — material»'});return m}
-function buildMissingWorkOrderMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، ')+' را انتخاب کنید (الزامی است).'}
+/* owner, 2026-12-27: the lab's own new work for a patient with a file: one option of «روکش دندانی / ایمپلنت», and for an implant work the material of
+   «روکش ایمپلنت». Another clinic's patient and the doctors' order forms: nothing is required */
+const REQUIRED_STAR='<b class="l8req" title="الزامی">*</b>';
+function isStarredWorkOrder(){return currentRole==='lab'&&!!newLabOrder&&newLabOrder.mode==='site'}
+function missingLabWorkOrderFields(H){if(!isStarredWorkOrder())return [];const m=[],imp=(H.imp||[]).length;if(!imp&&!(H.crown||[]).length)m.push({g:'work',l:'یکی از گزینه‌های «روکش دندانی» یا «ایمپلنت»'});if(imp&&!(H.imat||[]).length)m.push({g:'ic',l:'«مونولیتیک» یا «پرسلن»'});return m}
+function buildMissingWorkOrderMessage(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.l).join('، و ')+' را انتخاب کنید (الزامی است).'}
 function markMissingLabWorkOrderFields(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function checkLabWorkOrderComplete(msgId){try{if(typeof readWorkOrderFields==='function')readWorkOrderFields()}catch(e){}const H=labOrderDraft&&labOrderDraft.h9;if(!H)return true;const m=missingLabWorkOrderFields(H);if(!m.length)return true;markMissingLabWorkOrderFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=buildMissingWorkOrderMessage(m)}else alertMsg(buildMissingWorkOrderMessage(m));return false}
 
-function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&labOrderDraft&&labOrderDraft.h9){const H=labOrderDraft.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
+function addLabOrderImplantChoices(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&labOrderDraft&&labOrderDraft.h9){const H=labOrderDraft.h9;Object.assign(body.order,{crown:(H.crown||[]).slice(0,1),implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
   if(action==='lab4New'&&body&&typeof newLabOrder!=='undefined'&&newLabOrder&&newLabOrder.box&&body.box===undefined)body.box=newLabOrder.box}catch(e){}}
 
 /* 4: a second open lab order for the same step asks first */
