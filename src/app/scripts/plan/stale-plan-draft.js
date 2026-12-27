@@ -2,6 +2,8 @@
 const STALE_FILE_MESSAGE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',STALE_DRAFT_KEY_PREFIX='implantStale:';
 /* a plan sent by an older page (it waited in this device's queue): its total is without the healing by units (server surgery/healing-deposit.js, the same text) — kept aside like a stale one */
 const HEALING_NOT_IN_TOTAL_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در جمع طرح حساب نکرده است؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
+/* a plan sent by a page that still had healing in the plan (healingLeft in the refusal, core/server-request-queue.js) — kept aside too; opened again, it is counted without it */
+const HEALING_LEFT_PLAN_MESSAGE='این صفحه قدیمی است و هزینه‌ی هیلینگ را در طرح آورده است؛ هیلینگ حالا فقط روز جراحی گرفته می‌شود. صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a plan with exact amounts (pay.exact) sent by an older page, which rounds them (server finance/plan-amount-rounding.js, the same text) — kept aside too */
 const ROUNDED_AMOUNTS_MESSAGE='این صفحه قدیمی است و مبلغ‌های این طرح را گرد می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* a final confirmation sent by an older page with a percent it read wrongly («۲/۵» as 25, or above 100; server plans/older-page-plan-entries.js, the same text) — kept aside too */
@@ -9,7 +11,7 @@ const MISREAD_PERCENT_MESSAGE='این صفحه قدیمی است و درصد ا�
 /* a plan sent by an older page with two «موارد خاص» rows on one tooth, which it prices twice (server plans/older-page-plan-entries.js, the same text) — kept aside too */
 const TWO_SPECIAL_ROWS_MESSAGE='این صفحه قدیمی است و دو مورد خاص روی یک دندان را دو بار حساب می‌کند؛ صفحه را تازه کنید و طرح را دوباره باز و ثبت کنید.';
 /* why the server turned a plan of an older page away, as the toast says it */
-const OLDER_PAGE_REFUSALS={[HEALING_NOT_IN_TOTAL_MESSAGE]:'هزینه‌ی هیلینگ در جمع آن نبود.',[ROUNDED_AMOUNTS_MESSAGE]:'مبلغ‌های آن گرد شده بود.',[MISREAD_PERCENT_MESSAGE]:'درصد آن اشتباه خوانده شده بود.',[TWO_SPECIAL_ROWS_MESSAGE]:'دو مورد خاص روی یک دندان دو بار حساب شده بود.'};
+const OLDER_PAGE_REFUSALS={[HEALING_NOT_IN_TOTAL_MESSAGE]:'هزینه‌ی هیلینگ در جمع آن نبود.',[HEALING_LEFT_PLAN_MESSAGE]:'هزینه‌ی هیلینگ در آن بود و هیلینگ حالا فقط روز جراحی گرفته می‌شود.',[ROUNDED_AMOUNTS_MESSAGE]:'مبلغ‌های آن گرد شده بود.',[MISREAD_PERCENT_MESSAGE]:'درصد آن اشتباه خوانده شده بود.',[TWO_SPECIAL_ROWS_MESSAGE]:'دو مورد خاص روی یک دندان دو بار حساب شده بود.'};
 /* the version the form was opened with travels with every save / confirm */
 function stashPlanDraftLocally(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;
   localStorage.setItem(STALE_DRAFT_KEY_PREFIX+rec.id,JSON.stringify({role:currentRole,at:Date.now(),d}));deletePlanDraft(rec.id);

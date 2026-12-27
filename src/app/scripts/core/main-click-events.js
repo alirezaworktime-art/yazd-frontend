@@ -30,7 +30,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='confirmBtn'&&currentRole==='consultant'&&HAS_SERVER&&!planForm._next&&!(planForm.status==='confirmed'||planForm.status==='modified')){toggleUndecidedOutcomes(1);$('outSheet').hidden=false;return}
   if(t.id==='confirmBtn'&&currentRole==='consultant'&&HAS_SERVER&&!planForm._next&&planForm.id&&!t.dataset.picked&&!t.dataset.signed){if(t.dataset.a2q)return;t.dataset.a2q='1';let need=false;try{need=await checkOutcomeStillNeeded(planForm.id)}finally{delete t.dataset.a2q}if(need){toggleUndecidedOutcomes(!need.s);$('outSheet').hidden=false;return}}
   if(t.id==='outClose'){$('outSheet').hidden=true;toggleUndecidedOutcomes(1);return}
-  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'||o==='other'){openUndecided(o==='think'?'':o);return}planForm._next=o;$('confirmBtn').click();return}
+  if(t.dataset.out){const o=t.dataset.out;$('outSheet').hidden=true;if(o==='lost'||o==='think'||o==='other'){openUndecided(o==='think'?'':o);return}planForm._next=o==='refer'?'today':o;planForm._refer=o==='refer';$('confirmBtn').click();return}
   if(t.id==='confirmBtn'&&currentRole!=='doctor'&&planForm.alt&&planForm.alt.mode!=='none'&&!t.dataset.picked&&!t.dataset.signed){confirmFlowState.btn=t;$('pkMsg').textContent='';renderPlanPicker();$('pkSheet').hidden=false;return}
   if(t.id==='confirmBtn'){if(currentRole==='doctor')sendToConsult(t);else if(currentRole==='consultant'&&HAS_SERVER&&!t.dataset.signed)openSign(t);else finalizePlan(t);return}
   if(t.id==='cGo'){confirmPlan();return}

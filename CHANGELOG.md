@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0 — 2026-12-26 — referral after every outcome, healing and re-implant
+
+- Outcome sheet: «ارجاع به جراح» after every outcome; the consent and the signature open there, with the plan, brand, payment or deposit that is still missing.
+- Deposit: the payments tab and «فقط بیعانه» of the collection sheet send the recorded deposit they showed; when somebody recorded one meanwhile, it is told and shown instead of being recorded twice.
+- Surgery form: healing as cost or deposit is chosen there, the treatment plan no longer has it; the healing of a surgery not finished yet has its own row in «تعیین تکلیف مالی».
+- Surgery form and paper file: the uncovery of a re-implanted base is said to be free and charges nothing.
+- Review of the last session: teeth and areas done in a linked former file are not listed as not done; a base that failed there is.
+
+
 ## 2.6.0 — 2026-12-26 — search, surgery form, receipts at discharge
 
 - Search boxes find by file number, name, national id and mobile; reception inside a section sees that section first, then the archive.

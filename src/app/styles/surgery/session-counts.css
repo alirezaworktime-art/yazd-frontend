@@ -14,7 +14,10 @@
 .td1hlc{margin-bottom:10px}
 .tl-w .sescntb{list-style:none;margin:4px 0 6px}
 .sescntb .btn{min-height:40px}
-#cl15Heal .cl15ks{display:inline-flex;gap:14px;vertical-align:middle;margin-inline:10px}
-#cl15Heal .cl15k{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-height:36px;line-height:1.5}
-#cl15Heal .cl15k input{flex:none;width:18px;height:18px;min-height:0;margin:0}
-#cl15Heal .cl15c{white-space:nowrap}
+.sghlt{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.sghlt label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0;min-height:44px;line-height:1.5}
+.sghlt input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}
+.sgcntr .note b{color:var(--ink)}
+.sghlk{display:inline-flex;gap:18px}
+#planHealLine{margin:8px 0;line-height:1.9}
+#planHealLine .planheal-note{display:block;font-size:.85rem;color:var(--muted)}
