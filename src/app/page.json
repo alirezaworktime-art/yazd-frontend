@@ -1811,6 +1811,9 @@
    "file": "app/scripts/finance/payment-corrections.js"
   },
   {
+   "file": "app/scripts/finance/joint-payment-correction.js"
+  },
+  {
    "file": "app/scripts/finance/surgery-receipts-sheet.js"
   },
   {
