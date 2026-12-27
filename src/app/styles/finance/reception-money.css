@@ -12,7 +12,7 @@
 .rcmjb{margin:0}
 /* the account of the parts and the prosthesis money received ahead */
 .pcpros{margin:12px 0 4px}.pcpros .fields{margin-top:6px}#pcSheet .m12sum .srcl{color:var(--ink)}#pcSheet .m12sum .srcl.warn b{color:var(--bad)}#pcSheet .m12sum .srcbox .note{margin:6px 0}.m12mis{margin:6px 0 0;color:var(--warn)}
-.rjpros{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
+.rjprosb{margin-top:12px}.rjpros{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
 .rcmdiff{padding:10px 12px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft)}
 .rcmdiff.c{border-color:var(--ok);background:var(--ok-soft)}
 .rcmdiff p{margin:4px 0}.rcmdiff .btns{margin-top:8px}
