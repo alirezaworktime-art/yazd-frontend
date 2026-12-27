@@ -10,9 +10,11 @@ const showsProsthesisApart = (j, opened) => currentRole === 'staff' && ['open', 
 const isProsthesisPay = p => p.part === 'p' && p.kind !== 'tr';
 /* cheques of the prosthesis part in this state: { n, a } */
 function countProsthesisCheques(j, st) { const L = ((j || {}).pays || []).filter(p => p.kind === 'chq' && isProsthesisPay(p) && p.st === st); return { n: L.length, a: L.reduce((s, p) => s + (Number(p.amount) || 0), 0) } }
+/* money above the surgery part that is held for the prosthesis part; '' = none */
+const prosthesisOverText = x => { const over = Number((x || {}).over) || 0; return over > 0 ? `${formatNumber(over)} تومان بیشتر از پارت جراحی گرفته شده و به حساب پروتز است` : '' };
 /* while it is closed, one line says that money of the prosthesis part is there already, so that nobody takes it twice; '' = there is none */
 function prosthesisMoneyNote(j) { const x = (((j || {}).bal || {}).split) || {}, n = ((j || {}).pays || []).filter(p => isProsthesisPay(p) && p.st !== 'del' && p.st !== 'bounce').length, over = Number(x.over) || 0;
-  return [n ? `${formatNumber(n)} دریافتی برای پروتز ثبت شده است` : (Number(x.pGot) || 0) > over ? 'برای پروتز پول دریافت شده است' : '', over > 0 ? `${formatNumber(over)} تومان بیشتر از پارت جراحی گرفته شده و به حساب پروتز است` : ''].filter(Boolean).join('؛ ') }
+  return [n ? `${formatNumber(n)} دریافتی برای پروتز ثبت شده است` : (Number(x.pGot) || 0) > over ? 'برای پروتز پول دریافت شده است' : '', prosthesisOverText(x)].filter(Boolean).join('؛ ') }
 const buildProsthesisMoneyButtonHtml = (attr, open) => `<button type="button" class="btn sm ghost" ${attr} aria-expanded="${!!open}">علی‌الحساب پارت پروتز</button>`;
 const buildProsthesisNoteHtml = j => { const t = prosthesisMoneyNote(j); return t ? `<p class="note prosnote">${t}.</p>` : '' };
 /* the button of a file (before the impression, for reception), closed with its line */
