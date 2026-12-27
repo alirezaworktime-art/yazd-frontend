@@ -1,11 +1,22 @@
-/* ---------- card-to-card destination account, cheque kind (صیادی / دیجیتال) and payee, consultant takes only the deposit,
+/* ---------- card-to-card destination account, cheque kind (صیادی / دیجیتال / سنتی) and payee, consultant takes only the deposit,
    «مالی بیماران» tile (search a patient → his payments) ---------- */
 const TRANSFER_ACCOUNTS=['K10','K700','K797','نگارین','ربی طب','مائده سادات','حسین علویکیا'];
 const CHEQUE_PAYEES=['مجتبی سادات‌الحسینی','مریم بیرجندی','ربابه کاظمی','سید مجتبی علویکیا','مائده سادات','مبینا سادات','نگارین',['*','سایر']];
-const CHEQUE_TYPE_OPTIONS=[['sayad','صیادی'],['digi','دیجیتال']];
+/* the kinds of a cheque and the one every new cheque starts at (owner, 2026-12-27): each cheque has its own kind, no sheet sets all of them at once */
+const CHEQUE_TYPE_LABELS={sayad:'صیادی',digi:'دیجیتال',sonnati:'سنتی'},DEFAULT_CHEQUE_TYPE='sayad';
+const chequeTypeOptionsHtml=v=>Object.keys(CHEQUE_TYPE_LABELS).map(k=>`<option value="${k}"${v===k?' selected':''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('');
 const buildChoiceChipsHtml=(attr,L,sel)=>`<div class="chips">${L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`}).join('')}</div>`;
 function buildTransferAccountHtml(attr,show,sel){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${buildChoiceChipsHtml(attr,TRANSFER_ACCOUNTS,sel)}</div>`}
-function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',CHEQUE_TYPE_OPTIONS,o.ctype)}</div><div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
+function buildChequePayeeHtml(pre,o){return `<div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
+/* a form of one cheque: its kind and payee */
+function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',Object.entries(CHEQUE_TYPE_LABELS),o.ctype)}</div>${buildChequePayeeHtml(pre,o)}`}
+/* the bank of a cheque: the list, or «سایر» with the name typed by hand (owner, 2026-12-27). The select always holds the final name (the typed one is the value of
+   its «سایر» option), so a form reads and hears only the select. A stored name that is not in the list opens as typed; without a bank the first row asks for it */
+function buildBankSelectHtml(attrs,bank){const own=!!bank&&(bank==='سایر'||!BANK_NAMES.includes(bank));
+  return `<select class="bankpick" ${attrs}>${bank?'':'<option value="">— انتخاب کنید —</option>'}${BANK_NAMES.map(b=>b==='سایر'?`<option value="${own?esc(bank):''}" data-ownbank="1"${own?' selected':''}>سایر</option>`:`<option${b===bank?' selected':''}>${b}</option>`).join('')}</select><input class="bankown" maxlength="60" autocomplete="off" placeholder="نام بانک را بنویسید" aria-label="نام بانک" value="${own?esc(bank):''}"${own?'':' hidden'}>`}
+const getRememberedBank=()=>{const b=chequePrintSettings.get('bank','');return b==='سایر'?'':b};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('bankown'))return;const s=t.previousElementSibling,o=s&&s.querySelector('[data-ownbank]');if(!o)return;o.value=t.value.trim();s.dispatchEvent(new Event('change',{bubbles:true}))});
+window.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('bankpick'))return;const i=s.nextElementSibling,o=s.selectedOptions[0],own=!!(o&&o.dataset.ownbank);if(!i||i.hidden!==own)return;i.hidden=!own;if(own){o.value=i.value.trim();i.focus()}},true);
 function pickChoiceChip(t,attr){t.closest('.chips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===t));return t.dataset[attr]}
 const toggleTransferAccountBox=(attr,on)=>{const w=document.querySelector(`[data-fin1w="${attr}"]`);if(w)w.hidden=!on};
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -13,18 +24,17 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(d.pyct!==undefined){paymentFormState.ctype=pickChoiceChip(t,'pyct');return}
   if(d.pype!==undefined){paymentFormState.payee=pickChoiceChip(t,'pype');return}
   if(d.pcacct!==undefined&&paymentSheet){paymentSheet.acct=pickChoiceChip(t,'pcacct');return}
-  if(d.pcct!==undefined&&paymentSheet){paymentSheet.ctype=pickChoiceChip(t,'pcct');return}
   if(d.pcpe!==undefined&&paymentSheet){paymentSheet.payee=pickChoiceChip(t,'pcpe');return}
   if(d.pypos!==undefined)setTimeout(()=>toggleTransferAccountBox('pyacct',paymentFormState.pos==='xfer'),0);
   if(d.pcpos!==undefined)setTimeout(()=>toggleTransferAccountBox('pcacct',paymentSheet&&paymentSheet.via==='xfer'),0);
   /* «مالی بیماران»: a patient picked from the list opens on his payments */
   if(d.file!==undefined&&activeTile==='pay'&&['staff','consultant'].includes(currentRole)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openFile(d.file,d.fname,'pay');return}},true);
 
-/* the deposit / full collection need the account (card-to-card) and the cheque kind and payee */
+/* the deposit / full collection need the account (card-to-card) and the payee of the cheques */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcSave');if(!t||!paymentSheet)return;const m=$('pcMsg'),bad=x=>{e.preventDefault();e.stopImmediatePropagation();m.className='msg err';m.textContent=x};
   const cash=paymentSheet.dep?parseNumber(($('pc_cash')||{}).value):paymentSheet.rcash;
   if(paymentSheet.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!paymentSheet.via)return bad(paymentSheet.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&paymentSheet.via==='xfer'&&!paymentSheet.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
-  /* only cheque rows really left need a kind (per cheque) and a payee; all cash asks neither */
-  if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length){const k=R.findIndex((x,i)=>!((paymentSheet.cts&&paymentSheet.cts[i])||paymentSheet.ctype));if(k>=0)return bad('نوع چک '+formatNumber(k+1)+' (صیادی / دیجیتال) را انتخاب کنید.');if(!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}}},true);
+  /* only cheque rows really left need a payee; all cash asks none */
+  if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length&&!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}},true);

@@ -8,7 +8,6 @@ function apiSteps() { return [
   { around: saveMarketerListWithSettings },
   addLabOrderTeethGroups,
   { around: refreshNoteCountAfterNoteSave },
-  addChequeTypeToPayment,
   { around: saveSmsNumberWithSettings },
   { around: askFollowUpResultAndSyncFile },
   { around: openSettlementWhenBrandMissing },

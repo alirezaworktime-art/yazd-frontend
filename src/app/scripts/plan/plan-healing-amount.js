@@ -26,4 +26,5 @@ function calcPlanHealing(r) { const S = r && r.s, mode = planHealingMode(S); if 
   const n0 = mode || S._io ? planImplantCount(S) : planOverdentureBases(S), n = String(ip.iohn == null ? '' : ip.iohn).trim() !== '' ? parseNumber(ip.iohn) : n0, p = String(ip.ioh == null ? '' : ip.ioh).trim() !== '' ? parseNumber(ip.ioh) : getHealingTariff();
   return n ? { n, n0, p, amt: n * p, on: planHealingMark(S), mode } : null }
 /* the healing amount inside the plan's surgery part (totals): only a ticked plan */
-function planHealingInTotal(r) { const h = calcPlanHealing(r); return h && h.on === '1' ? h.amt : 0 }
+const isPlanHealingCharged = r => { const h = calcPlanHealing(r); return !!h && h.on === '1' };
+function planHealingInTotal(r) { return isPlanHealingCharged(r) ? calcPlanHealing(r).amt : 0 }

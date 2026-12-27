@@ -57,9 +57,10 @@
 #pcSheet #pcList table.cqt td input{min-width:0;max-width:100%;box-sizing:border-box}
 #pcSheet #pcList table.cqt td input.id1no{width:110px}
 #pcSheet #pcList select.chqpart{width:auto;min-width:78px;max-width:100%;padding-inline:8px}
-#pcSheet #pcList table.cqt td input.price{width:115px}
+#pcSheet #pcList table.cqt td input.price{width:160px} /* 12 digits with their separators, never cut */
+@media (min-width:760px){#pcSheet>.in{max-width:780px}}
 #pcSheet #pcList table.cqt td:nth-child(4) input{width:105px}
-#pcSheet .rcmcts{min-width:0;width:88px}
+#pcSheet .rcmcts{min-width:0;width:104px}
 .rcmcq .grp{font-size:15px}
 @media (max-width:640px){
   #pcSheet #pcList table.cqt,#pcSheet #pcList table.cqt tbody{display:block;width:100%}

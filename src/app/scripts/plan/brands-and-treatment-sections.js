@@ -14,7 +14,7 @@ const buildBrandAmounts=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const PLAN_SECTIONS=[
  {id:'ext',t:'نسج سخت (کشیدن دندان)',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
- {id:'exi',t:'EXT IMPLANT (کشیدن و کاشت فوری)',kind:'teeth',n:8,price:'unit',ul:'هر دندان'},/* owner 2026-12-20: extraction with an immediate implant; the implant of the tooth is priced in its own row */
+ {id:'exi',t:'EXT IMPLANT',kind:'teeth',n:8,price:'unit',ul:'هر دندان',def:'2000000',pk:'exi_start'},/* extraction with an immediate implant; the implant of the tooth is priced in its own row. def = the price per tooth a plan starts with (owner, 2026-12-27: 2,000,000), pk = the settings tariff that changes it (a key of its own: the amount kept under «exi» is from before that decision and is not read); the doctor may change it in each plan (plan/ext-implant-price.js) */
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
  {id:'pon',t:'پایه پونتیک',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14},
  {id:'gbr',t:'جراحی GBR',kind:'teeth',n:7,price:'unit',cnt:'jaws',jmax:14,both:true},
