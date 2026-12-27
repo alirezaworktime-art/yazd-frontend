@@ -626,7 +626,7 @@ tr.l6test td,tr.l6y td{background:#fef9c3}tr.l6o td{background:#ffedd5}tr.l6g td
 .l6tabs{margin-bottom:8px;flex-wrap:wrap}.l6bt{min-width:1200px}.l6bt td{white-space:nowrap}.l6bt td:nth-child(5),.l6bt td:nth-child(14){white-space:normal;min-width:110px}.l6hf th{padding:3px}.l6hf input,.l6hf select{width:100%;min-width:60px;font-size:12px;padding:4px}
 .l6tm{background:#16a34a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 .l6pg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.l6bv{margin-bottom:10px}
-.l6det{display:grid;gap:8px;margin:10px 0}.l6blk{border:1px solid var(--line,#e3e9e7);border-radius:10px;padding:8px 10px}.l6blk>b{display:block;margin-bottom:4px}.l6tw{background:#fef9c3}
+.l6det{display:grid;gap:8px;margin:10px 0}.l6blk{min-width:0;border:1px solid var(--line,#e3e9e7);border-radius:10px;padding:8px 10px}.l6blk>b{display:block;margin-bottom:4px}.l6tw{background:#fef9c3}
 .l6mp{border:1px dashed #93c5fd;border-radius:10px;padding:8px;margin:8px 0}.l6part{border:1px solid var(--line,#e3e9e7);border-radius:10px;padding:8px;margin:6px 0}.l6part .row1{display:flex;gap:6px;align-items:center}.l6pl{flex:1;min-width:0;font-weight:700}
 .l6mt td{white-space:nowrap}.l6mi{width:96px;min-width:0;padding:4px 6px;font:inherit;font-size:13px}.l6mi.w{width:140px}.l6tot{display:flex;flex-wrap:wrap;gap:14px;font-weight:400}
 .l6two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}.l6card{border:1px solid var(--line,#d9e2e0);border-radius:12px;padding:10px;background:var(--surface)}.l6card h4{margin:0 0 6px}
@@ -2199,14 +2199,14 @@ body.m40plain #l5Nav,body.m40plain #l4Fab,body.m40plain #lbSeg,body.m40plain #m3
 .lsf-part{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:.88rem;margin:0 2px 2px}
 .lsf-part span{color:var(--muted)}
 .lsf-steps{overflow-x:auto;overscroll-behavior-x:contain;padding:6px 2px 8px}
-.lsf-steps ol{display:flex;list-style:none;margin:0;padding:0;width:100%}
+.lsf-steps ol{isolation:isolate;display:flex;list-style:none;margin:0;padding:0;width:100%}
 .lsf-steps li{position:relative;flex:1 0 88px;min-width:0;max-width:170px;display:flex;justify-content:center}
 .lsf-steps li:first-child{margin-inline-start:auto}.lsf-steps li:last-child{margin-inline-end:auto}
-.lsf-steps li+li::before{content:"";position:absolute;top:23px;height:3px;width:100%;inset-inline-start:-50%;background:var(--line2)}
+.lsf-steps li+li::before{content:"";position:absolute;top:23px;height:3px;width:100%;inset-inline-start:-50%;background:var(--line2);z-index:1}
 .lsf-steps li.lsf-done+li.lsf-done::before,.lsf-steps li.lsf-done+li.lsf-cur::before{background:var(--lsf-red)}
 .lsf-s{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:4px 4px 6px;border:0;background:none;color:var(--muted);font:inherit;font-size:.82rem;line-height:1.45;text-align:center;border-radius:10px}
 button.lsf-s{cursor:pointer}
-.lsf-s i{box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.95rem;background:var(--surface);color:var(--muted);border:2px solid var(--line2)}
+.lsf-s i{position:relative;z-index:2;box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.95rem;background:var(--surface);color:var(--muted);border:2px solid var(--line2)}
 .lsf-s span{overflow-wrap:anywhere}.lsf-s small{font-size:.72rem;color:var(--muted)}
 .lsf-cur .lsf-s i{border:3px solid var(--lsf-red);color:var(--lsf-red)}.lsf-cur .lsf-s span{color:var(--ink);font-weight:700}
 .lsf-done .lsf-s i{background:var(--lsf-red);border-color:var(--lsf-red);color:#fff}.lsf-done .lsf-s span{color:var(--lsf-red);font-weight:700}
@@ -12098,15 +12098,18 @@ async function askLabOrderCancel(lid,withInv){
     const cur=((labOrSessionState.boot||{}).set||{}).currency||'ریال',fixed=rows.filter(r=>r.fixed).reduce((s,r)=>s+r.total,0);
     if(rows.some(r=>!r.fixed))M.push(`مبلغ از حساب این سفارش یا لیست قیمت آمده است؛ می‌توانید عوضش کنید. طرف حساب: ${j.acctName||'—'}`);
     if(fixed)M.push(`${formatNumber(fixed)} ${cur} از قبل در حساب است و همان می‌ماند.`);if(j.vatPct)M.push(`مالیات ${formatNumber(j.vatPct)}٪ روی مبلغ اضافه می‌شود.`);
-    rows.forEach((r,i)=>{if(!r.fixed)fields.push({k:'a'+i,l:`مبلغ ${r.title} (${cur})`+(r.disc?` — تخفیف ثبت‌شده‌ی ${formatNumber(r.disc)} از آن کم می‌شود`:''),v:r.sum?formatNumber(r.sum):'',type:'num',full:1,req:1})})}
+    rows.forEach((r,i)=>{if(!r.fixed)fields.push({k:'a'+i,l:`مبلغ ${r.title} (${cur})`+(r.dpct?` — تخفیف ${formatNumber(r.dpct)}٪ از آن کم می‌شود`:r.disc?` — تخفیف ثبت‌شده‌ی ${formatNumber(r.disc)} از آن کم می‌شود`:''),v:r.sum?formatNumber(r.sum):'',type:'num',full:1,req:1})})}
   else M.push('هیچ مبلغی در حساب مشتری نمی‌ماند.');
-  /* a request that fails opens the window again with everything that was typed */
+  /* a wrong amount or a request that fails opens the window again with everything that was typed */
+  const digits=v=>/^\d+$/.test(String(v||''))?formatNumber(Number(v)):v,seen={};rows.forEach(x=>{if(!x.fixed)seen[x.key]=x.total});
   for(;;){
     const r=await askDialog({title:withInv?'کنسل سفارش با صدور فاکتور':'کنسل سفارش بدون صدور فاکتور',msg:M.join(' '),fields,ok:'کنسل شود',danger:true});if(!r)return;
+    const again=m=>{M.splice(0,M.length,'ثبت نشد: '+m);fields.forEach(q=>{q.v=q.type==='num'?digits(r[q.k]):r[q.k]})};
+    if(fields.some(q=>q.type==='num'&&!/^\d+$/.test(r[q.k]))){again('مبلغ را فقط با رقم بنویسید (بدون نقطه و منفی).');continue}
     const amounts={};rows.forEach((x,i)=>{if(!x.fixed)amounts[x.key]=r['a'+i]||'0'});
-    try{const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts});forgetLabSends();
+    try{const j=await sendLabOnce({op:'cancelOrder',lid,reason:String(r.reason).trim(),inv:withInv?1:0,amounts,seen});forgetLabSends();
       showDoneAndRefreshLab(j.same?'این سفارش قبلاً کنسل شده بود؛ چیز تازه‌ای ثبت نشد.':withInv?`سفارش کنسل شد؛ ${formatLabMoney(j.total)} در حساب ثبت شد.`:'سفارش کنسل شد؛ مبلغی ثبت نشد.');return}
-    catch(x){M.splice(0,M.length,'ثبت نشد: '+x.message);fields.forEach(q=>{q.v=q.type==='num'?formatNumber(Number(r[q.k])||0):r[q.k]})}}}
+    catch(x){again(x.message)}}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lcancel],[data-luncancel]');if(!t||t.disabled)return;t.disabled=true;
   try{if(t.dataset.luncancel){const r=await askLabDialog('سفارش از همان‌جا که کنسل شد ادامه پیدا کند؟ مبلغ‌ها هم مثل قبل از کنسل می‌شود.',[],'برگردد');if(r){await api('lab5',{op:'uncancel',lid:t.dataset.luncancel});forgetLabSends();showDoneAndRefreshLab('سفارش برگردانده شد.')}}
     else await askLabOrderCancel(t.dataset.lid,t.dataset.lcancel==='1')}
@@ -15983,7 +15986,7 @@ async function finishLabStep(lid, sid, picks) { const { x, S, s } = findLabOrder
   sh.style.zIndex = 66; sh.hidden = false; $('m36DoneNo').onclick = () => sh.hidden = true;
   $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = null; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { await uploadAllLabBoxFiles(sh, lid, (n, q) => { m.textContent = 'بارگذاری «' + n + '» — ' + formatNumber(Math.round(q * 100)) + '٪' });
-      const j = await sendLabOnce({ op: 'perf', lid, sid, n, day: (picks && picks.day) || '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
+      const j = await sendLabOnce({ op: 'perf', lid, sid, n, day: (picks && picks.day) || '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '', nextSid: $('m36nx') && nx ? nx.id : '' });
       sh.hidden = true; showDoneAndRefreshLab(j.dc < j.tot ? 'ثبت شد: ' + formatNumber(j.dc) + ' از ' + formatNumber(j.tot) + ' دندان.' : j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;

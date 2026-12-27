@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (598 files, 3298.1 KB)
+## index.html ← `src/app/` (598 files, 3298.6 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -15,7 +15,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/core/` | 40 | 217.6 KB |
 | `app/scripts/finance/` | 67 | 517.2 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
-| `app/scripts/lab/` | 63 | 446.6 KB |
+| `app/scripts/lab/` | 63 | 447.0 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
 | `app/scripts/pdf/` | 15 | 81.7 KB |
 | `app/scripts/plan/` | 33 | 154.2 KB |
@@ -128,7 +128,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 85 | `app/styles/lab/lab-side-section-tabs.css` | 2.8 KB |
 | 86 | `app/styles/lab/lab-employee-cartable.css` | 0.6 KB |
 | 87 | `app/styles/lab/lab-step-back-forward.css` | 0.4 KB |
-| 88 | `app/styles/lab/lab-stage-flow.css` | 6.3 KB |
+| 88 | `app/styles/lab/lab-stage-flow.css` | 6.4 KB |
 | 89 | `app/styles/core/save-close-dock.css` | 1.5 KB |
 | 90 | `app/styles/manager/staff-role-ticks.css` | 1.0 KB |
 | 91 | `app/styles/core/patient-file-comments.css` | 0.5 KB |
@@ -429,7 +429,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 386 | `app/scripts/ui/ask-dialog.js` | 8.8 KB |
 | 387 | `app/scripts/ui/home-tile-setup.js` | 5.7 KB |
 | 388 | `app/scripts/lab/lab-order-row-menu.js` | 10.2 KB |
-| 389 | `app/scripts/lab/lab-order-cancel.js` | 4.1 KB |
+| 389 | `app/scripts/lab/lab-order-cancel.js` | 4.5 KB |
 | 390 | `app/scripts/lab/lab-accounts-ledger.js` | 9.2 KB |
 | 391 | `app/scripts/lab/lab-subsidiary-ledger.js` | 11.5 KB |
 | 392 | `app/scripts/lab/lab-table-click-events.js` | 1.8 KB |
@@ -552,7 +552,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 509 | `app/scripts/manager/doctors-daily-report.js` | 18.6 KB |
 | 510 | `app/scripts/surgery/drug-tracking-code.js` | 2.9 KB |
 | 511 | `app/scripts/lab/lab-referral-workbench.js` | 13.5 KB |
-| 512 | `app/scripts/lab/lab-step-actions.js` | 13.2 KB |
+| 512 | `app/scripts/lab/lab-step-actions.js` | 13.3 KB |
 | 513 | `app/scripts/lab/lab-external-order-save.js` | 3.1 KB |
 | 514 | `app/scripts/surgery/surgery-offline-session-queue.js` | 13.7 KB |
 | 515 | `app/scripts/lab/lab-side-section-cards.js` | 4.8 KB |
