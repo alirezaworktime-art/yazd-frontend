@@ -39,14 +39,14 @@ function buildPaymentsTabHtml(j,r){const N=getPaymentSummary(j),P=(j.pays||[]).f
       <div id="pyChq" ${paymentFormState.kind==='chq'?'':'hidden'}><div class="fields"><label class="f">تاریخ سررسید (شمسی)<input id="py_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(paymentFormState.due||'')}"><small class="dhint" id="py_dueH"></small></label><label class="f">شماره چک<input id="py_no" inputmode="numeric" value="${esc(paymentFormState.no||'')}"></label><label class="f">بانک<input id="py_bank" value="${esc(paymentFormState.bank||'')}"></label></div><div class="fields"><label class="f">جایگزین چک شماره‌ی … (فقط برای چک برگشتی یا تعویض‌شده)<input id="py_repl" inputmode="numeric" value="${esc(paymentFormState.repl||'')}"></label></div>
         ${buildChequeTypeAndPayeeHtml('py',paymentFormState)}<div class="chips">${[1,2,3,4,5,6].map(n=>`<button type="button" class="chip" data-pydq="${addMonths(td,n)}">${formatNumber(n)} ماه بعد</button>`).join('')}</div></div>
       <div class="msg" id="pyMsg"></div><div class="btns"><button class="btn" type="button" id="pyAdd">ثبت پرداخت</button></div></div>`;
-    h+=buildInstallmentCalculatorHtml(Math.max(0,(two&&!X.due?X.sRest:N.rest)-N.wait))}
+    h+=buildInstallmentCalculatorHtml(Math.max(0,two&&!X.due?X.sRest:N.rest))/* both are already without the cheques in hand */}
   /* the payment date (a past date is an earlier payment, not today's cash) */
   if(h.includes('id="pyMsg"')&&!h.includes('id="py_day"'))h=h.replace('<div class="msg" id="pyMsg"></div>',`<div class="fields"><label class="f">تاریخ پرداخت<input id="py_day" data-jd="1" placeholder="${esc(formatJalaliDay(getTehranDayIso()))}" value="${esc(paymentDayText||formatJalaliDay(getTehranDayIso()))}" autocomplete="off"><small class="dhint">امروز = صندوق امروز. تاریخ گذشته = پرداخت قبلی (در صندوق امروز نمی‌آید).</small></label></div><div class="msg" id="pyMsg"></div>`);
   try{h=wrapPaymentFormHeader(h,j,r)}catch(e){console.error('ux6 pay',e)}
   /* the consultant / manager can allow a referral without settlement */
   try { if ((currentRole === 'consultant' || currentRole === 'manager') && r && (r.status === 'confirmed' || r.status === 'modified') && (two ? X.sRest : N.rest) > 0) h += `<div class="btns pl10al"><button class="btn sm ghost" type="button" data-pl10allow="${esc(j.id || r.id || '')}">اجازه‌ی ارجاع به جراح بدون تسویه…</button></div>` } catch (e) { }
   /* «مغایرت» banner */
-  try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
+  try { const id = (j && j.id) || (r && r.id); if (id && chequeMismatchByPlan[id]) h = `<div class="banner warn m12b">${buildChequeMismatchPillHtml(chequeMismatchByPlan[id], chequeMismatchParts[id])} جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست؛ تا تسویه این پیام می‌ماند.</div>` + h } catch (e) { }
   /* the cheque marks and the alarm banner are filled in once the tab is on the page */
   if(currentRole==='consultant'||currentRole==='accountant'||currentRole==='staff'||currentRole==='manager')setTimeout(()=>loadPatientChequeAlarm(),0);
   return h}
