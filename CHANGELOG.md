@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.11.1 — 2026-12-29 — earlier invoices hold every uncovery
+
+- No change of the page; the server raises earlier invoices to the uncoveries the file charges.
+
 ## 2.11.0 — 2026-12-28 — surgery, stock and accounting agree
 
 - Stock: a surgery session takes only fixtures out of the store; everything else is taken out by the storekeeper («خروج کالا»: several items, an optional patient, a warning above the stock, one «برگشت» for each entry). Sessions recorded before give back once what they took.
