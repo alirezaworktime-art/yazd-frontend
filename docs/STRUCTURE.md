@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (599 files, 3332.0 KB)
+## index.html ← `src/app/` (599 files, 3333.9 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -12,8 +12,8 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/appointments/` | 10 | 53.7 KB |
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 162.6 KB |
-| `app/scripts/core/` | 40 | 217.6 KB |
-| `app/scripts/finance/` | 68 | 546.0 KB |
+| `app/scripts/core/` | 40 | 217.7 KB |
+| `app/scripts/finance/` | 68 | 547.4 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -27,7 +27,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/styles/archive/` | 12 | 22.1 KB |
 | `app/styles/consultant/` | 4 | 13.0 KB |
 | `app/styles/core/` | 14 | 35.0 KB |
-| `app/styles/finance/` | 14 | 28.2 KB |
+| `app/styles/finance/` | 14 | 28.6 KB |
 | `app/styles/inventory/` | 1 | 0.4 KB |
 | `app/styles/lab/` | 17 | 43.6 KB |
 | `app/styles/manager/` | 6 | 14.4 KB |
@@ -61,7 +61,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 18 | `app/styles/manager/dashboard-layout.css` | 2.0 KB |
 | 19 | `app/styles/consultant/patient-summary.css` | 2.0 KB |
 | 20 | `app/styles/manager/patient-images.css` | 2.6 KB |
-| 21 | `app/styles/finance/accounting-panel.css` | 4.6 KB |
+| 21 | `app/styles/finance/accounting-panel.css` | 5.0 KB |
 | 22 | `app/styles/ui/home-tiles.css` | 2.4 KB |
 | 23 | `app/styles/reception/tile-visibility.css` | 2.2 KB |
 | 24 | `app/styles/core/doctor-picker.css` | 2.7 KB |
@@ -229,7 +229,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 186 | `app/scripts/core/server-api-client.js` | 3.1 KB |
 | 187 | `app/scripts/core/api-request-steps.js` | 4.4 KB |
 | 188 | `app/scripts/core/firestore-backend.js` | 13.8 KB |
-| 189 | `app/scripts/core/server-request-queue.js` | 4.2 KB |
+| 189 | `app/scripts/core/server-request-queue.js` | 4.4 KB |
 | 190 | `app/scripts/plan/plan-text-and-link.js` | 3.1 KB |
 | 191 | `app/scripts/ui/messages-and-sheets.js` | 4.2 KB |
 | 192 | `app/scripts/core/background-send-queue.js` | 8.3 KB |
@@ -298,7 +298,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 255 | `app/scripts/finance/report-table-export.js` | 8.4 KB |
 | 256 | `app/scripts/finance/finance-state-helpers.js` | 7.5 KB |
 | 257 | `app/scripts/finance/invoice-list-and-print.js` | 11.4 KB |
-| 258 | `app/scripts/finance/invoice-form.js` | 19.1 KB |
+| 258 | `app/scripts/finance/invoice-form.js` | 20.4 KB |
 | 259 | `app/scripts/finance/invoice-line-works.js` | 13.2 KB |
 | 260 | `app/scripts/finance/receipts-section.js` | 3.2 KB |
 | 261 | `app/scripts/finance/payments-and-money-forms.js` | 7.7 KB |
