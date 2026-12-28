@@ -33,7 +33,7 @@ async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
     $('sgName').textContent=(h.name||'')+' · جلسه‌ی '+formatNumber(n)+' جراحی · '+(ses.jalali||'')+' · اصلاح '+(currentRole==='manager'?'مدیر':'پزشک');const old=$('m43bBan');if(old)old.remove();const d=document.createElement('div');d.id='m43bBan';d.className='banner info';d.setAttribute('role','status');
-    d.textContent='اصلاح جلسه‌ی '+formatNumber(n)+' ('+(ses.jalali||'')+') توسط '+(currentRole==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
+    d.textContent='اصلاح جلسه‌ی '+formatNumber(n)+' ('+(ses.jalali||'')+') توسط '+(currentRole==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار فیکسچر به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
     const v=$('viewSurg');v.insertBefore(d,v.firstChild);const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{surgerySessionCorrection.busy=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();openSessionCorrection(t.dataset.m43bfix)});});

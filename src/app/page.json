@@ -296,6 +296,9 @@
    "file": "app/styles/inventory/second-fixture-row.css"
   },
   {
+   "file": "app/styles/inventory/stock-issue-form.css"
+  },
+  {
    "file": "app/styles/manager/settings-name-select.css"
   },
   {
@@ -960,6 +963,9 @@
   },
   {
    "file": "app/scripts/inventory/purchase-receipt-form.js"
+  },
+  {
+   "file": "app/scripts/inventory/stock-issue-form.js"
   },
   {
    "file": "app/scripts/inventory/stock-count-session.js"

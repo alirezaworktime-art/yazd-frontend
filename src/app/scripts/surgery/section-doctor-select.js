@@ -1,6 +1,6 @@
 const getDefaultSurgeon=()=>settings.surgeon||'دکتر علویکیا',listAssistantDoctors=()=>{const L=(settings.assts&&settings.assts.length?settings.assts:['دکتر صادقی','دکتر اکبرپور','دکتر باصری']);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
 /* names the manager lists under «نه جراحی، نه پروتز» (settings nonClin) are left out of the surgery, GBR and prosthesis doctor lists; a name already saved on a record (keep) stays */
-const isNonClinical=n=>{const k=normalizePersonName(n);return !!k&&(settings.nonClin||[]).some(x=>normalizePersonName(x)===k)};
+const isNonClinical=n=>{const k=personNameKey(n);return !!k&&(settings.nonClin||[]).some(x=>personNameKey(x)===k)};
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(listAssistantDoctors(),keep);
 const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];

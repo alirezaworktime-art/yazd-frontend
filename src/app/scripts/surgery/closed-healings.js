@@ -36,7 +36,7 @@ function showClosedHealingsInFile() { document.querySelectorAll('#pfBody .clhcar
   if (!due.length && !days.length) return;
   tl.insertAdjacentHTML('beforebegin', `<div class="clhcard"><b>هیلینگ‌های بسته‌شده (روز آنکاوری)</b>${days.length ? `<ul>${days.map(d => { const T = K.filter(k => B[k].day === d), by = closedHealingDoctorsText(T, B); return `<li><span>${esc(formatJalaliDay(d))} — ${formatNumber(T.length)} هیلینگ: ${esc(toothTxt(T))}${by ? ' · ' + esc(by) : ''}</span>${can ? `<button type="button" class="btn sm ghost" data-clhday="${esc(d)}">اصلاح</button>` : ''}</li>` }).join('')}</ul>` : '<p class="note">هنوز هیلینگی ثبت نشده است.</p>'}${due.length ? `<p class="note">منتظر هیلینگ: ${esc(toothTxt(due))}</p>` : ''}${can && !days.includes(getTehranDayIso()) ? '<button type="button" class="btn sm ghost" data-clhday="">ثبت هیلینگ بسته‌شده</button>' : ''}</div>`) }
 /* who closed them: with two doctors on a day, each with his own teeth */
-const isSameDoctorName = (a, b) => normalizePersonName(a) === normalizePersonName(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
+const isSameDoctorName = (a, b) => personNameKey(a) === personNameKey(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
 const closedHealingDoctorsText = (T, B) => { const D = distinctDoctorNames(T.map(k => (B[k] || {}).by)); return D.length < 2 ? D.join('') : D.map(d => d + ' (' + toothTxt(T.filter(k => isSameDoctorName((B[k] || {}).by, d))) + ')').join(' · ') };
 let closedHealingsFile = null;
 /* the sheet of a day: today, a day already recorded or the day of a done uncovering visit */

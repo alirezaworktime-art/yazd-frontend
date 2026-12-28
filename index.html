@@ -838,6 +838,8 @@ b.late,.late b{color:var(--bad)}
 .fifrc{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--sunk);overflow-wrap:anywhere}
 .fidelc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}@media(max-width:560px){.fidelc{grid-template-columns:minmax(0,1fr)}}.fidelc.one{grid-template-columns:minmax(0,1fr)}
 .fidelc .btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;height:auto;min-height:64px;white-space:normal;padding:10px 12px}.fidelc .btn small{font-weight:400;font-size:.76rem;opacity:.9}
+/* the question about an unusual doctor share: one box for each row of the invoice */
+.unsh{grid-column:1/-1;display:grid;gap:8px;min-width:0}.unsh>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}.unsh dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:6px 0 0}.unsh dt{color:var(--muted)}.unsh dd{margin:0;font-weight:600;white-space:nowrap}.unsh .note{margin:0}
 /* ui: tiles (همه‌ی نقش‌ها) */
 #nav .tab:not(#themeBtn):not(#tabOut){display:none!important}
 .hts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:10px 0 14px}
@@ -2276,6 +2278,26 @@ body.m41dock{padding-bottom:84px}
 .m44w .m44g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .m44w select,.m44w input{min-height:44px;width:100%}
 .m44w small{color:var(--muted)}
+/* «خروج کالا»: the two buttons of the store page, the form and its lines, «برگشت» in the move list */
+.invacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ixp,.ixres,.ixl{flex:none}
+.ixp{margin-bottom:10px}
+.ixres:not(:empty){margin-top:6px;margin-bottom:10px;max-height:240px;overflow:auto}
+.ixres .note{margin:4px 0}
+.ixres .nt3row{flex:none;min-height:44px}
+.ixc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft)}
+.ixc span{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}.ixc b{overflow-wrap:anywhere}.ixc small{color:var(--muted)}
+.ixl{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.ixl .ixe{padding:18px 12px;border:0}
+.ixr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.ixr:first-child{border-top:0}
+.ixn b{display:block;font-size:.92rem;overflow-wrap:anywhere}.ixn small{color:var(--muted);font-size:.78rem}
+.ixq{display:flex;align-items:center;gap:6px}
+.ixq button{font:inherit;font-weight:800;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+.ixq input{width:64px;height:44px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.ixq .ixx{background:transparent;color:var(--muted);border-color:transparent}
+.ixw{grid-column:1/-1;margin:0;color:var(--warn);font-size:.8rem;font-weight:700}.ixw[hidden]{display:none}
+.mv .ixbk{margin-top:6px}.mv .ixb{color:var(--warn);font-weight:700}
+@media (max-width:520px){.ixr{grid-template-columns:minmax(0,1fr)}.ixq{justify-content:space-between}.ixq input{flex:1}}
 /* ---------- m43f (2026-11-17): settings — choose the new name from the personal accounts ---------- */
 #m14Box #m43fSel{min-height:44px;width:100%}
 #m14Box #m14Name[hidden]{display:none}
@@ -3187,7 +3209,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
 
   <!-- inventory -->
   <section id="viewInv" class="wrap" style="padding:0" hidden>
-    <div class="qhead"><div style="display:flex;align-items:center;gap:12px"><h2>انبار</h2><span class="live" id="iLive">زنده</span></div><button class="btn" id="invAdd" type="button" hidden>+ ورود کالا</button></div>
+    <div class="qhead"><div style="display:flex;align-items:center;gap:12px"><h2>انبار</h2><span class="live" id="iLive">زنده</span></div><div class="invacts"><button class="btn" id="invAdd" type="button" hidden>+ ورود کالا</button><button class="btn ghost" id="invOut" type="button" hidden>− خروج کالا</button></div></div>
     <div class="kpis" id="invKpis"></div>
     <div class="seg" role="group" aria-label="بخش انبار"><button type="button" data-iseg="fix" aria-pressed="true">فیکسچرها</button><button type="button" data-iseg="acc" aria-pressed="false">هیلینگ، کاور و مواد</button><button type="button" data-iseg="chart" aria-pressed="false">نمودار</button><button type="button" data-iseg="log" aria-pressed="false">گردش انبار</button><button type="button" data-iseg="cons" aria-pressed="false">امانی</button><button type="button" data-iseg="ast" aria-pressed="false">اموال</button><button type="button" data-iseg="kit" aria-pressed="false">کیت‌ها</button><button type="button" data-iseg="gen" aria-pressed="false">مصرفی عمومی</button><button type="button" data-iseg="cnt" aria-pressed="false" hidden>انبارگردانی</button><button type="button" data-iseg="po" aria-pressed="false" hidden>سفارش خرید</button><button type="button" data-iseg="rep" aria-pressed="false" hidden>گزارش‌ها</button><button type="button" data-iseg="ifin" aria-pressed="false" hidden>خرید و بها</button><button type="button" data-iseg="icat" aria-pressed="false" hidden>تطبیق با فهرست جراحی</button></div>
     <div class="invtools" id="invTools"><div class="search"><input id="invQ" placeholder="جستجوی برند، سیستم یا نام قلم"></div><button type="button" class="chip" id="invLow" aria-pressed="false">فقط کم یا تمام‌شده</button></div>
@@ -3471,7 +3493,7 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
   <div class="in">
     <h3 id="impTitle">ایمپلنت</h3>
     <label class="f" id="impCatW">برند<select id="imp_cat"></select></label>
-    <div class="fields" id="impManW"><label class="f">برند<input id="imp_b"></label><input id="imp_sys" type="hidden"></div>
+    <div class="fields" id="impManW"><label class="f">برند<input id="imp_b"></label></div>
     <p class="note" id="impPlanned" role="status" hidden></p>
     <div><label class="f">قطر فیکسچر (mm)<select id="imp_dS"></select><div class="rcs" id="imp_dSC"></div><input id="imp_d" inputmode="decimal" class="ltr"></label>
       <label class="f">طول فیکسچر (mm)<select id="imp_lS"></select><div class="rcs" id="imp_lSC"></div><input id="imp_l" inputmode="decimal" class="ltr"></label></div>
@@ -4090,7 +4112,7 @@ function sectionCardHTML(x){const s=getActiveSections()[x.id];
     ${priceHTML(x)}<div class="calc" id="calc_${x.id}"></div></section>`}
 const getDefaultSurgeon=()=>settings.surgeon||'دکتر علویکیا',listAssistantDoctors=()=>{const L=(settings.assts&&settings.assts.length?settings.assts:['دکتر صادقی','دکتر اکبرپور','دکتر باصری']);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
 /* names the manager lists under «نه جراحی، نه پروتز» (settings nonClin) are left out of the surgery, GBR and prosthesis doctor lists; a name already saved on a record (keep) stays */
-const isNonClinical=n=>{const k=normalizePersonName(n);return !!k&&(settings.nonClin||[]).some(x=>normalizePersonName(x)===k)};
+const isNonClinical=n=>{const k=personNameKey(n);return !!k&&(settings.nonClin||[]).some(x=>personNameKey(x)===k)};
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(listAssistantDoctors(),keep);
 const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
@@ -4798,7 +4820,7 @@ async function callServerApi(action,payload={},opt={}){const prio=opt.prio||'use
   catch(e){if(e&&e.message==='aborted')throw new Error('aborted');throw new Error('اتصال به سرور برقرار نشد. اینترنت یا فیلترشکن را چک کنید.')}
   if(!j||typeof j!=='object')throw new Error('پاسخ سرور قابل خواندن نبود. آدرس سرور را چک کنید.');
   if(!j.ok){if(j.error==='auth'){try{const c=readSavedAuthHashes();delete c[currentRole||loginRole];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}signOut();throw new Error('رمز عبور اشتباه است.')}
-    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
+    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.unusualShares)err.unusualShares=j.unusualShares; /* a doctor share far from the share table waits for a «yes» (saveInvoice) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
     throw err}
   return j}
 /* ---------- email text ---------- */
@@ -5738,8 +5760,10 @@ function updateImplantSizeFields(){const ci=$('imp_cat').value,c=listCatalogSyst
 /* the line under the brand of a tooth planned as a special implant; it follows the chosen brand */
 function showPlannedSpecialNote(){const el=$('impPlanned');if(!el)return;const p=plannedSpecialImplant(editedImplantTooth,editedImplantSection),v=$('imp_cat').value,c=listCatalogSystems()[v];el.hidden=!p;
   el.textContent=p?plannedSpecialNote(p,c?c.b:v==='m'?$('imp_b').value.trim():'',c?c.sys:'',v==='m'):''}
+/* the system of a brand typed by hand: only the one stored with this tooth, while the typed brand is still the stored one and the catalog does not have it; a system that is not on the screen is never recorded */
+function getTypedBrandSystem(){const m=surgeryDay&&surgeryDay.imp[editedImplantTooth];return m&&m.sys&&m.b===$('imp_b').value.trim()&&!listCatalogSystems().some(c=>c.b===m.b&&c.sys===m.sys)?m.sys:''}
 /* the stock line, with the loan fixture / early failure controls under it (also when there is nothing to show) */
-function showImplantStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:$('imp_sys').value,d=readImplantSizeValue($('imp_dS'),$('imp_d')),l=readImplantSizeValue($('imp_lS'),$('imp_l'));
+function showImplantStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:getTypedBrandSystem(),d=readImplantSizeValue($('imp_dS'),$('imp_d')),l=readImplantSizeValue($('imp_lS'),$('imp_l'));
   if(!inventoryState.loaded||!b||!d||!l){el.hidden=true}else{const i=inventoryState.items.find(x=>x.kind==='fix'&&buildImplantSystemKey(x.b,x.sys)===buildImplantSystemKey(b,sys)&&normalizeSizeKey(x.d)===normalizeSizeKey(d)&&normalizeSizeKey(x.l)===normalizeSizeKey(l));const q=i?Number(i.qty)||0:0;
   el.hidden=false;el.style.color=q>0?'':'var(--bad)';el.textContent=q>0?`موجودی انبار برای این سایز: ${formatNumber(q)} عدد (با ثبت جلسه یکی کم می‌شود)`:'این سایز در انبار موجود نیست؛ با ثبت جلسه موجودی منفی می‌شود و انباردار باخبر می‌شود.'}}
   try { updateLoanAndFailureFields() } catch (e) { }}
@@ -5766,7 +5790,7 @@ function openImplantWindow(k,sid){editedImplantTooth=k;editedImplantSection=sid|
   $('imp_cat').innerHTML=(cat.length?'<option value="">— انتخاب کنید —</option>'+buildCatalogOptionsHtml():'')+'<option value="m">سایر (نوشتن دستی)</option>';
   if(editedImplantSection==='aox')try{$('imp_cat').querySelectorAll('option').forEach(o=>{const c=cat[Number(o.value)];if(o.value!==''&&o.value!=='m'&&c&&!isBrandAllowedForAllOnX(c.g))o.disabled=true})}catch(e){}
   const ci=cat.findIndex(c=>c.b===m.b&&c.sys===m.sys);$('imp_cat').value=ci>=0?String(ci):(m.b?'m':(cat.length?'':'m'));$('impCatW').hidden=false;
-  $('imp_b').value=m.b||'';$('imp_sys').value=m.sys||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';editedImplantCoverType=m.ht||'cover';selectedImplantReason=IMPLANT_REASON_LABELS[m.rs]?m.rs:'new';updateImplantReasonButtons();
+  $('imp_b').value=m.b||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';editedImplantCoverType=m.ht||'cover';selectedImplantReason=IMPLANT_REASON_LABELS[m.rs]?m.rs:'new';updateImplantReasonButtons();
   document.querySelectorAll('#impSheet [data-ht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ht===editedImplantCoverType));
   updateImplantSizeFields();$('impDel').hidden=!surgeryDay.s[editedImplantSection].sel[k];$('impSheet').hidden=false}
 
@@ -5780,7 +5804,7 @@ function saveImplantWindow(){
   saveReimplantOfImplant();
   saveSecondFixture(k,second)}
 function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];
-  const m={b:c?c.b:ci==='m'?$('imp_b').value.trim():'',sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
+  const m={b:c?c.b:ci==='m'?$('imp_b').value.trim():'',sys:c?c.sys:getTypedBrandSystem(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
@@ -5994,7 +6018,7 @@ function renderInv(){if($('viewInv').hidden&&currentRole!=='inventory'){updateIn
     <button type="button" class="kpi out" data-ikpi="low" aria-pressed="${inventoryState.low}"><b>${formatNumber(out)}</b><span>تمام‌شده</span></button>
     <div class="kpi"><b>${formatNumber(used)}</b><span>مصرف ۳۰ روز اخیر</span></div>${inventoryState.price?`<div class="kpi"><b>${formatNumber(it.reduce((a,i)=>a+(i.avg!=null?Math.round(i.avg*Math.max(0,(Number(i.qty)||0)-(Number(i.cq)||0))):0),0))}</b><span>ارزش انبار (تومان)</span></div>`:''}`;
   document.querySelectorAll('[data-iseg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iseg===inventoryState.seg));$('invLow').setAttribute('aria-pressed',inventoryState.low);
-  $('invTools').hidden=inventoryState.seg==='log'||!!EXTRA_INVENTORY_TABS[inventoryState.seg];$('invAdd').hidden=!canEditInventory()||$('viewInv').hidden;
+  $('invTools').hidden=inventoryState.seg==='log'||!!EXTRA_INVENTORY_TABS[inventoryState.seg];$('invAdd').hidden=$('invOut').hidden=!canEditInventory()||$('viewInv').hidden;
   const q=toEnglishDigits($('invQ').value.trim()).toLowerCase(),match=s=>!q||toEnglishDigits(s).toLowerCase().includes(q);
   const B=$('invBody');
   if(!inventoryState.loaded){B.innerHTML='<div class="empty">در حال بارگذاری انبار…</div>';return}
@@ -6019,9 +6043,9 @@ function renderInv(){if($('viewInv').hidden&&currentRole!=='inventory'){updateIn
     B.innerHTML=html||`<div class="empty">${q||inventoryState.low?'موردی پیدا نشد.':'هنوز قلمی ثبت نشده.'+(canEditInventory()?' با «ورود کالا» هیلینگ، کاور یا مواد مصرفی را اضافه کنید.':'')}</div>`;return}
   const byId=Object.fromEntries(it.map(i=>[i.id,i]));
   B.innerHTML=inventoryState.moves.length?`<section class="sys">${inventoryState.moves.slice(0,200).map(m=>{const i=byId[m.item],d=Number(m.delta)||0;
-    const ic=m.type==='in'?['in','+']:m.type==='adj'?['adj','≈']:m.type==='use'?['use','−']:['out','−'];
-    const what=(STOCK_MOVE_LABELS[m.type]||'خروج')+(inventoryState.price&&m.type==='in'&&m.price!=null?' · '+formatNumber(m.price)+' تومان':'')+(inventoryState.price&&m.sup?' · '+getSupplierName(m.sup):'')+(inventoryState.price&&m.inv?' · فاکتور '+m.inv:'');
-    return `<div class="mv"><span class="ic ${ic[0]}">${ic[1]}</span><div><b>${esc(buildStockItemLabel(i)||'قلم حذف‌شده')}</b><small>${what}${m.refName?'، '+esc(m.refName):''}${m.note?'، '+formatStockNoteHtml(m.note):''}${m.by?'، '+esc(m.by):''}</small><small>${esc(formatStockMoveTime(m.at))}، موجودی بعد: ${formatNumber(Number(m.qty)||0)}</small></div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${formatNumber(Math.abs(d))}</span></div>`}).join('')}</section>`
+    const ic=m.type==='in'?['in','+']:m.type==='adj'?['adj','≈']:m.type==='use'?['use','−']:m.type==='out'&&d>0?['in','+']:['out','−'];
+    const note=m.type==='out'&&d>0?String(m.note||'').replace(/^برگشت خروج کالا(?: — )?/,''):m.note;const what=(m.type==='out'&&d>0?'برگشت خروج':STOCK_MOVE_LABELS[m.type]||'خروج')+(inventoryState.price&&m.type==='in'&&m.price!=null?' · '+formatNumber(m.price)+' تومان':'')+(inventoryState.price&&m.sup?' · '+getSupplierName(m.sup):'')+(inventoryState.price&&m.inv?' · فاکتور '+m.inv:'');
+    return `<div class="mv"><span class="ic ${ic[0]}">${ic[1]}</span><div><b>${esc(buildStockItemLabel(i)||'قلم حذف‌شده')}</b><small>${what}${m.refName?'، '+esc(m.refName):''}${note?'، '+formatStockNoteHtml(note):''}${m.by?'، '+esc(m.by):''}</small><small>${esc(formatStockMoveTime(m.at))}، موجودی بعد: ${formatNumber(Number(m.qty)||0)}</small>${buildIssueBackHtml(m)}</div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${formatNumber(Math.abs(d))}</span></div>`}).join('')}</section>`
     :'<div class="empty">هنوز ورود یا خروجی ثبت نشده.</div>'}
 function formatStockMoveTime(iso){try{const d=new Date(iso);return d.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',day:'numeric'})+' ساعت '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 /* item sheet: one existing item (or an empty fixture size from the catalog) */
@@ -6034,7 +6058,7 @@ function refreshInvSheet(){const c=inventoryState.cur;if(!c)return;const i=c.id?
   document.querySelectorAll('[data-ivt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ivt===inventoryState.mvType));
   $('ivNLbl').textContent=inventoryState.mvType==='adj'?'تعداد شمارش‌شده در قفسه':inventoryState.mvType==='in'?'تعداد ورودی':'تعداد خروجی';renderStockMoveExtraFields(i);
   const U=getUsageCountByItem();const mv=i?inventoryState.moves.filter(m=>m.item===i.id).slice(0,12):[];
-  $('ivHist').innerHTML=(i&&U[i.id]?`<p class="note">مصرف ۳۰ روز اخیر: ${formatNumber(U[i.id])}</p>`:'')+(mv.length?mv.map(m=>{const d=Number(m.delta)||0;return `<div class="mv"><span class="ic ${m.type==='in'?'in':m.type==='adj'?'adj':'use'}">${m.type==='in'?'+':m.type==='adj'?'≈':'−'}</span><div><b>${m.type==='in'?'ورود':m.type==='adj'?'شمارش':m.type==='use'?'مصرف در جراحی':'خروج'}${m.refName?'، '+esc(m.refName):''}</b><small>${esc(formatStockMoveTime(m.at))}${m.note?'، '+formatStockNoteHtml(m.note):''}${m.by?'، '+esc(m.by):''}</small></div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${formatNumber(Math.abs(d))}</span></div>`}).join(''):'<p class="note">هنوز ورود یا خروجی برای این قلم ثبت نشده.</p>')}
+  $('ivHist').innerHTML=(i&&U[i.id]?`<p class="note">مصرف ۳۰ روز اخیر: ${formatNumber(U[i.id])}</p>`:'')+(mv.length?mv.map(m=>{const d=Number(m.delta)||0;return `<div class="mv"><span class="ic ${m.type==='in'||m.type==='out'&&d>0?'in':m.type==='adj'?'adj':'use'}">${m.type==='in'||m.type==='out'&&d>0?'+':m.type==='adj'?'≈':'−'}</span><div><b>${m.type==='in'?'ورود':m.type==='adj'?'شمارش':m.type==='use'?'مصرف در جراحی':m.type==='out'&&d>0?'برگشت خروج':'خروج'}${m.refName?'، '+esc(m.refName):''}</b><small>${esc(formatStockMoveTime(m.at))}${m.note?'، '+formatStockNoteHtml(m.note):''}${m.by?'، '+esc(m.by):''}</small>${buildIssueBackHtml(m)}</div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${formatNumber(Math.abs(d))}</span></div>`}).join(''):'<p class="note">هنوز ورود یا خروجی برای این قلم ثبت نشده.</p>')}
 async function saveStockMove(t){const c=inventoryState.cur;if(!c)return;const m=$('ivMsg');const n=parseInt(toEnglishDigits($('ivN').value),10);
   if(!(n>=0)||(inventoryState.mvType!=='adj'&&!n)){m.className='msg err';m.textContent='تعداد را وارد کنید.';return}
   if(inventoryState.mvType==='ret'&&$('ivSup')&&!$('ivSup').value&&hasOwnAndConsignedUnits(inventoryState.items.find(x=>x.id===c.id))){m.className='msg err';m.textContent='این قلم هم کالای خودمان دارد و هم امانی؛ تأمین‌کننده را انتخاب کنید.';$('ivSup').focus();return}
@@ -7721,6 +7745,10 @@ const leafAccs=f=>(financeState.cat.accs||[]).filter(a=>a.code.length>=4&&a.acti
 const buildAccountOptionsHtml=(f,sel)=>leafAccs(f).map(a=>`<option value="${a.code}"${a.code===sel?' selected':''}>${a.code} — ${esc(a.name)}</option>`).join('');
 const moneyAccs=()=>(financeState.cat.banks||[]).filter(b=>b.active);
 const moneyOpts=sel=>moneyAccs().map(b=>`<option value="${b.acc}"${b.acc===sel?' selected':''}>${esc(b.name)}${b.accno?' · '+esc(b.accno):''}</option>`).join('');
+/* the share of payee p for service s; another spelling of a doctor's name has the share of the person, as the server counts it (feesSame) */
+const getPayeeShareAmount=(s,p)=>{const f=L=>Number(((L||[]).find(z=>z.svc===s&&z.payee===p)||{}).amount)||0;return f(financeState.cat.fees)||f(financeState.cat.feesSame)};
+/* the payees a form offers: active, each person once (one: another spelling of a payee of the list) */
+const isOfferedPayee=p=>!!p.active&&!p.one;
 const getPayeeName=id=>((financeState.cat.payees||[]).find(p=>p.id===id)||{}).name||'';
 const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))return getPayeeName(p.slice(2));if(p.startsWith('s:'))return ((financeState.cat.emps||[]).find(e=>e.id===p.slice(2))||{}).name||p;return p};
 const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',cdd:'تفاوت تخفیف نقدی',wvr:'بخشش در تسویه',payroll:'حقوق'};
@@ -7790,16 +7818,16 @@ async function openInvoiceForm(o={}){await loadFinanceCatalog();const pl=current
     <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fiSave">ثبت صورتحساب</button><button class="btn ghost" type="button" id="fiSugg">پیشنهاد از کارهای این روز</button><button class="btn ghost" type="button" id="fiClose">بستن</button></div>`);s.hidden=false;s.classList.add('wide');renderInvoiceForm();
   if(financeState.inv.plan&&!o.id)suggestInvoiceLines(true);else if(financeState.inv.plan&&!o.xl)suggestInvoiceLines(true,true)}
 /* a line's own service, payee or first doctor that is no longer active stays in that line's list, marked «(غیرفعال)» (a kept recorded line) */
-const listActiveOrSelectedOptions=(L,on,val)=>{const a=L.filter(on);if(val&&!a.some(x=>x.id===val)){const x=L.find(x=>x.id===val);if(x)a.push(Object.assign({},x,{name:x.name+' (غیرفعال)'}))}return a};
+const listActiveOrSelectedOptions=(L,on,val)=>{const a=L.filter(on);if(val&&!a.some(x=>x.id===val)){const x=L.find(x=>x.id===val);if(x)a.push(x.active?x:Object.assign({},x,{name:x.name+' (غیرفعال)'}))}return a};
 /* uncovery, healing and pontic of a surgery day without a share doctor: the clinic's income only, no doctor to choose */
 const isClinicOnlyLine=(l,name)=>!!l&&!!l.ci&&!l.sp&&!l.shOnly&&/^(پوینتیک|آنکاوری|هیلینگ|هیلینگ امانی)( · کاشت مجدد|$)/.test(String(name||''));
 /* a line linked to such a work of the day is the clinic's again, whatever doctor was picked on it (the server saves it so) */
 const keepClinicOnlyWork=l=>{const w=l.wk?findInvoiceWork(l.wk):null;if(w&&w.clinicOnly&&l.svc===w.svc){l.payee=w.payee;l.init=w.init;l.ci=1;delete l.sp}};
-function renderInvoiceForm(){if(financeState.inv&&financeState.inv.xl){renderExcelEntryForm();return}const v=financeState.inv,C=financeState.cat,staff=usesLimitedInvoiceForm(),SVA=x=>x.active,SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic');
-  const fee=(s,p)=>((C.fees||[]).find(f=>f.svc===s&&f.payee===p)||{}).amount||0;
+function renderInvoiceForm(){if(financeState.inv&&financeState.inv.xl){renderExcelEntryForm();return}const v=financeState.inv,C=financeState.cat,staff=usesLimitedInvoiceForm(),SVA=x=>x.active,SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)),PY=C.payees.filter(isOfferedPayee),docs=PY.filter(x=>x.kind!=='clinic');
+  const fee=getPayeeShareAmount;
   const rows=v.lines.map((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},ua=getRecordedUnitAmounts(l,i,Number(s.price)||0,fee),un=isBlankValue(l.price)&&isBlankValue(l.amtFix);let price=l.price!==undefined&&l.price!==''?l.price:ua&&un?ua.p:s.price,amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:ua&&un?ua.a:Math.round((Number(price)||0)*(Number(l.qty)||0)),f=l.fee0?0:ua?ua.f:fee(l.svc,getSharePayeeId(l))*(Number(l.qty)||0);l._amt=amt;l._fee=f;
     return `<tr><td><select data-fil="svc" data-i="${i}"><option value="">— خدمت —</option>${listActiveOrSelectedOptions(C.svc,SVA,l.svc).map(x=>`<option value="${esc(x.id)}"${x.id===l.svc?' selected':''}>${esc(x.name)}</option>`).join('')}</select>${l.why?`<small class="note">${esc(localizeRecordedText(l.why))}</small>`:''}${buildInvoiceWorkSelectHtml(l,i)}</td>
-      <td>${l.sp?`<span class="note">درآمد کلینیک · سهم: ${esc((C.payees.find(p=>p.id===l.sp)||{}).name||'')}</span>`:''}${isClinicOnlyLine(l,s.name)?'<span class="note">درآمد کلینیک</span>':s.rule==='clinic'&&!l.sp?`<span class="note">سهم: کلینیک</span><select data-fil="init" data-i="${i}"><option value="">— پزشک اولیه —</option>${listActiveOrSelectedOptions(C.payees,x=>x.active&&x.kind!=='clinic',l.init).map(p=>`<option value="${esc(p.id)}"${p.id===l.init?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:`<select data-fil="payee" data-i="${i}"><option value="">— پزشک/همکار —</option>${listActiveOrSelectedOptions(C.payees,x=>x.active,l.payee).map(p=>`<option value="${esc(p.id)}"${p.id===l.payee?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`}</td>
+      <td>${l.sp?`<span class="note">درآمد کلینیک · سهم: ${esc((C.payees.find(p=>p.id===l.sp)||{}).name||'')}</span>`:''}${isClinicOnlyLine(l,s.name)?'<span class="note">درآمد کلینیک</span>':s.rule==='clinic'&&!l.sp?`<span class="note">سهم: کلینیک</span><select data-fil="init" data-i="${i}"><option value="">— پزشک اولیه —</option>${listActiveOrSelectedOptions(C.payees,x=>isOfferedPayee(x)&&x.kind!=='clinic',l.init).map(p=>`<option value="${esc(p.id)}"${p.id===l.init?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:`<select data-fil="payee" data-i="${i}"><option value="">— پزشک/همکار —</option>${listActiveOrSelectedOptions(C.payees,isOfferedPayee,l.payee).map(p=>`<option value="${esc(p.id)}"${p.id===l.payee?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`}</td>
       <td><input data-fil="qty" data-i="${i}" inputmode="decimal" value="${esc(toPersianDigits(l.qty||''))}" style="width:60px"></td><td><input class="mny" data-fil="price" data-i="${i}" inputmode="numeric" value="${price?formatNumber(price):''}" style="width:120px"></td><td class="num">${formatAccountingNumber(amt)}</td>${staff?'':`<td class="num">${formatAccountingNumber(f)}</td>`}<td><button type="button" class="btn sm ghost" data-fidel="${i}">✕</button></td></tr>`}).join('');
   const total=v.lines.reduce((a,l)=>a+(l._amt||0),0),fees=v.lines.reduce((a,l)=>a+(l._fee||0),0),net=total-v.discC-v.discD+v.parts,paid=v.pays.reduce((a,p)=>a+(Number(p.amount)||0),0),bal=v.bal||0;
   $('fiB').innerHTML=`<div class="fields"><label class="f">تاریخ<input id="fi_day" inputmode="numeric" value="${esc(formatJalaliDay(v.day))}"></label>
@@ -7827,9 +7855,14 @@ async function suggestInvoiceLines(quiet,only){const v=financeState.inv;if(!v.pl
     else if(j.lines.length&&!v.lines.length){v.lines=j.lines;n=j.lines.length}else if(j.lines.length&&!quiet){j.lines.forEach(l=>{if(!v.lines.some(x=>x.svc===l.svc&&x.payee===l.payee&&(x.why||'')===(l.why||''))){v.lines.push(l);n++}})}
     renderInvoiceForm();showInvoiceMessage(n?formatNumber(n)+' ردیف از کارهای ثبت‌شده‌ی این روز پیشنهاد شد؛ بررسی کنید.':j.lines.length?(quiet?'':'همه‌ی کارهای ثبت‌شده‌ی این روز در صورتحساب‌ها هست.'):quiet?'':'برای این روز کار ثبت‌شده‌ای در جراحی یا پروتز پیدا نشد.')}catch(e){showInvoiceMessage(e.message,1)}}
 function showInvoiceMessage(t,bad){const m=$('fiMsg');if(m){m.className='msg '+(bad?'err':'ok');m.textContent=t}}
+/* the server found a doctor share far from the share table, or above the amount of its row: both figures are shown and the invoice is saved only after a «yes» (owner, 2026-12-28).
+   Reception and the consultant see the services only, without share figures */
+function confirmUnusualShares(L){const m=n=>formatNumber(n)+' تومان',figs=L.some(u=>u.share);
+  return askDialog({title:figs?'سهم پزشک غیرعادی است':'مبلغ خدمت را بررسی کنید',ok:'بله، ثبت شود',cancel:'برگشت و اصلاح',fields:[{type:'html',html:`<div class="unsh">${L.map(u=>`<div><b>${esc(u.name)}</b> · ${esc(u.payee)}${u.share?`<dl><dt>سهم در این صورتحساب</dt><dd>${m(u.share)}</dd>${u.over?`<dt>مبلغ خود ردیف</dt><dd>${m(u.amt)}</dd>`:''}<dt>سهم در جدول</dt><dd>${u.table?m(u.table):'ندارد'}</dd></dl>`:''}</div>`).join('')}${figs?'':'<p class="note">مبلغ این خدمات با تعرفه‌ی کلینیک نمی‌خواند.</p>'}</div>`}]})}
 async function saveInvoice(t){readInvoiceForm();const v=financeState.inv;for(const p of v.pays){if(p.kind==='chq'){p.due=parseJalaliDate(p.dueJ||'');if(!p.due){showInvoiceMessage('سررسید چک را درست بنویسید (مثل ۱۴۰۵/۰۹/۰۱).',1);return}}}
-  t.disabled=true;showInvoiceMessage('در حال ثبت…');try{const j=await api('finInvSave',{inv:{id:v.id,at:v.at,sendId:v.sendId,day:v.day,plan:v.plan,pname:v.pname,nid:v.nid,phone:v.phone,pfile:v.pfile,discC:v.discC,discD:v.discD,parts:v.parts,note:v.note,
+  t.disabled=true;showInvoiceMessage('در حال ثبت…');try{const send=feeOk=>api('finInvSave',{...(feeOk?{feeOk:1}:{}),inv:{id:v.id,at:v.at,sendId:v.sendId,day:v.day,plan:v.plan,pname:v.pname,nid:v.nid,phone:v.phone,pfile:v.pfile,discC:v.discC,discD:v.discD,parts:v.parts,note:v.note,
       lines:v.lines.map(l=>Object.assign({svc:l.svc,payee:l.payee,qty:l.qty,price:l.price,amtFix:l.amtFix,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk||'',wkl:l.wk&&l.wkl||undefined},l.sp?{sp:l.sp}:{},l.ci?{ci:1}:{},l.shOnly?{shOnly:1}:{})) /* a clinic-income line keeps the doctor of its share */,fr:(v.fr||[]).map(z=>({wk:z.wk,qty:z.qty})),pays:v.pays.map(p=>({kind:p.kind,amount:p.amount,due:p.due,no:p.no,bank:p.bank,part:p.part||'s',pos:p.kind==='card'?p.pos||'':''}))}});
+    let j;try{j=await send()}catch(e){if(!e.unusualShares)throw e;showInvoiceMessage('');if(!await confirmUnusualShares(e.unusualShares)){showInvoiceMessage('چیزی ثبت نشد؛ ردیف‌ها را اصلاح کنید.',1);return}showInvoiceMessage('در حال ثبت…');j=await send(true)}
     $('fiSheet').hidden=true;toast('صورتحساب ثبت شد.');if(j.warn)askDialog({title:'حسابداری را بررسی کنید',msg:j.warn,ok:'متوجه شدم',cancel:'بستن'});const L=await api('finInvList',{party:v.plan?'p:'+v.plan:undefined,from:v.day,to:v.day}).catch(()=>null);const iv=L&&L.items.find(x=>x.id===j.id);if(iv)printHTML(buildInvoicePrintHtml(iv));if(!$('viewFin').hidden&&(financeState.sec==='inv'||financeState.sec==='xform'))renderFinancePanel()}
   catch(e){showInvoiceMessage(e.message,1);if(v.id&&financeState.sec==='inv'&&!$('viewFin').hidden)renderFinancePanel()/* the invoice may have been saved by someone else: the list behind the form is read again, so «ویرایش» opens it as it is now */}finally{t.disabled=false}}
 document.addEventListener('change',e=>{const t=e.target;if(!financeState.inv||!t.dataset)return;const i=+t.dataset.i;
@@ -7838,13 +7871,13 @@ document.addEventListener('change',e=>{const t=e.target;if(!financeState.inv||!t
        when its stored price was only the old link's recorded units (the amount equals what those units bill — no typed price, the same rule as a new quantity): that price belonged to the old link and would be sent back as a typed one. A price the accountant TYPED (the line's amount is not
        its units' recorded amount) is kept on the new link and billed as typed (price × quantity) — a typed amount is never dropped silently. So the
        page shows exactly what the server saves */
-    if(l.wk&&l.wk!==t.value){const C=financeState.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=(a,b)=>((C.fees||[]).find(z=>z.svc===a&&z.payee===b)||{}).amount||0,ua=!isBlankValue(l.amtFix)&&!isBlankValue(l.price)?getRecordedUnitAmounts(l,i,Number(s.price)||0,fee):null,
+    if(l.wk&&l.wk!==t.value){const C=financeState.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=getPayeeShareAmount,ua=!isBlankValue(l.amtFix)&&!isBlankValue(l.price)?getRecordedUnitAmounts(l,i,Number(s.price)||0,fee):null,
         /* the old work may be gone from the day (its tooth now another person's): the units this line holds are known from wkHu (finSuggest) */
         hw=ua||isBlankValue(l.amtFix)||isBlankValue(l.price)||!financeState.inv.id||!l.wkl?[]:(financeState.inv.wkHu||[]).filter(u=>u&&u.k===l.wk&&u.h===financeState.inv.id+'#'+l.wkl),
         ra=ua?ua.a:hw.length&&hw.length===Math.round(Number(l.qty)||0)?hw.reduce((a,u)=>a+(Number(u.a)||0),0):null;
       if(ra!==null&&ra===Number(l.amtFix)){l.price=undefined;delete l.amtFix;toast('مبلغ این ردیف از مبلغ ثبت‌شده‌ی کارِ تازه حساب شد؛ اگر مبلغ دیگری می‌خواهید، «قیمت» را دوباره بنویسید.')}/* any other typed line amount (amtFix, «مبلغ») stays on the new link and is billed as typed */}
     if(l.wk!==t.value)delete l.wkl;/* a line relinked to another person's work of its service pays that person when it paid the first work's person (or that work is gone) */if(w&&l.svc&&l.svc===w.svc&&l.wk&&l.wk!==w.wk&&w.payee&&l.payee!==w.payee&&(!w0||l.payee===w0.payee)){l.payee=w.payee;l.init=w.init||w.payee}/* the same for a clinic-income line: its share goes to the doctor of the new work */if(w&&l.ci&&w.ci&&l.svc===w.svc&&l.wk&&l.wk!==w.wk&&(!w0||(l.sp||'')===(w0.sp||''))){l.sp=w.sp;l.shOnly=w.shOnly;l.init=w.init||w.sp||l.init}if(!t.value){delete l.wk;delete l.wkn}else if(w){l.wk=w.wk;l.wkn=w.wkn;l.why=w.why;if(!l.svc){Object.assign(l,{svc:w.svc,payee:w.payee,sp:w.sp,ci:w.ci,shOnly:w.shOnly,init:w.init,fee0:w.fee0,price:w.price,amtFix:w.amtFix,qty:Math.max(1,Math.min(Number(w.qty)||1,countUnbilledWorkUnits(w.wk,i)||1))})}}keepClinicOnlyWork(l);renderInvoiceForm();return}
-  if(t.dataset.fil){readInvoiceForm();const l=financeState.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){if(l.ci&&!l.sp){delete l.ci;delete l.init}l.svc=t.value;l.price=undefined;delete l.amtFix;keepClinicOnlyWork(l)}else if(t.dataset.fil==='qty'){const C=financeState.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=(a,b)=>((C.fees||[]).find(z=>z.svc===a&&z.payee===b)||{}).amount||0,ua=l.wk&&!isBlankValue(l.amtFix)&&!isBlankValue(l.price)?getRecordedUnitAmounts(l,i,Number(s.price)||0,fee):null;
+  if(t.dataset.fil){readInvoiceForm();const l=financeState.inv.lines[i];if(!l)return;if(t.dataset.fil==='svc'){if(l.ci&&!l.sp){delete l.ci;delete l.init}l.svc=t.value;l.price=undefined;delete l.amtFix;keepClinicOnlyWork(l)}else if(t.dataset.fil==='qty'){const C=financeState.cat,s=C.svc.find(x=>x.id===l.svc)||{},fee=getPayeeShareAmount,ua=l.wk&&!isBlankValue(l.amtFix)&&!isBlankValue(l.price)?getRecordedUnitAmounts(l,i,Number(s.price)||0,fee):null;
     if(ua&&ua.a===Number(l.amtFix))l.price=undefined;/* the stored unit price of a line that was exactly its recorded units is no typed price — a new quantity takes its units' recorded amounts (as the server does) */
     l.qty=Number(normalizeDecimalText(t.value))||0;delete l.amtFix}else if(t.dataset.fil==='amt')l.amtFix=parseMoneyText(t.value);else if(t.dataset.fil==='price'){l.price=parseMoneyText(t.value);delete l.amtFix}else l[t.dataset.fil]=t.value;renderInvoiceForm();return}
   if(t.dataset.fip){readInvoiceForm();const p=financeState.inv.pays[i];if(!p)return;const k=t.dataset.fip;if(k==='amount')p.amount=parseMoneyText(t.value);else if(k==='due')p.dueJ=t.value.trim();else p[k]=t.value;if(k==='kind')renderInvoiceForm();else renderInvoiceForm();return}
@@ -7932,7 +7965,7 @@ function moveForm(t){const m=moneyOpts(),A=a=>buildAccountOptionsHtml(a);
     <label class="f">حساب مقابل<select id="mv_acc">${A(a=>/^(4104|3101|1109|2109|1107|2108)/.test(a.code))}${A(a=>!/^(4104|3101|1109|2109|1107|2108)/.test(a.code))}</select></label><label class="f full">شرح<input id="mv_desc" placeholder="مثلاً: آورده‌ی شریک، سود بانکی"></label></div><div class="btns"><button class="btn" type="button" data-mvgo="rcv">ثبت دریافت</button></div>`;
   return ''}
 function buildOutgoingPaymentFormHtml(){const P=financeState.pay,C=financeState.cat,m=moneyOpts();const T=[['doctor','سهم پزشک/همکار','2103'],['vendor','تأمین‌کننده','2101'],['salary','حقوق پرسنل','2104'],['advance','مساعده‌ی پرسنل','1107'],['expense','هزینه',''],['other','حساب دیگر','']];
-  const who=P.t==='doctor'?`<label class="f">پزشک/همکار<select id="py_party">${C.payees.filter(p=>p.kind!=='clinic').map(p=>`<option value="d:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`
+  const who=P.t==='doctor'?`<label class="f">پزشک/همکار<select id="py_party">${C.payees.filter(p=>p.kind!=='clinic'&&!p.one).map(p=>`<option value="d:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`
     :P.t==='salary'||P.t==='advance'?`<label class="f">پرسنل<select id="py_party">${C.emps.map(e=>`<option value="s:${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></label>`
     :P.t==='vendor'?`<label class="f">تأمین‌کننده<input id="py_vendor" list="pyV" placeholder="نام شرکت یا فروشنده"></label><datalist id="pyV">${(financeState.vendors||[]).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`
     :P.t==='expense'?`<label class="f">نوع هزینه<select id="py_acc">${buildAccountOptionsHtml(a=>/^[56]/.test(a.code))}</select></label>`:`<label class="f">حساب<select id="py_acc">${buildAccountOptionsHtml()}</select></label>`;
@@ -7943,6 +7976,8 @@ function buildOutgoingPaymentFormHtml(){const P=financeState.pay,C=financeState.
 function readOutgoingPaymentTarget(){const P=financeState.pay,T={doctor:'2103',vendor:'2101',salary:'2104',advance:'1107'};let acc=T[P.t]||($('py_acc')&&$('py_acc').value),party='',pname='';
   if($('py_party')){party=$('py_party').value;pname=$('py_party').selectedOptions[0].textContent}if(P.t==='vendor'){pname=$('py_vendor').value.trim();party='v:'+normalizePersonName(pname)}return {acc,party,pname}}
 const normalizePersonName=s=>String(s||'').replace(/دکتر|^د\.|د\./g,'').replace(/[\s‌.]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');
+/* is it the same person? («ئ» or «ی», hamza, a half space or two spaces: one name; the server's personNameKey). normalizePersonName stays the key of the vendors' accounts */
+const personNameKey=s=>normalizePersonName(String(s||'').replace(/[\u064b-\u065f\u0670\u0640\u0621\u200b-\u200f\u2060\ufeff\u00a0]/g,'').replace(/[ئىي]/g,'ی').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ةۀ]/g,'ه'));
 FINANCE_SECTION_RENDERERS.pay=async B=>{const p=financeState.per.pay||(financeState.per.pay=getFinancePeriodRange('m'));const [j,v]=await Promise.all([api('finJournal',p),api('finParties',{acc:'2101',all:1})]);financeState.vendors=v.rows.map(r=>r.pname).filter(Boolean);
   const D=j.docs.filter(d=>['pay','mpay','buy','exp','chqo','chqp','chqr'].includes(d.src)||(d.src==='man'&&d.lines.some(l=>/^[56]/.test(l.acc)))).map(d=>({no:d.no,day:d.day,desc:d.desc,src:JOURNAL_SOURCE_LABELS[d.src]||d.src,amount:d.lines.reduce((a,l)=>a+l.dr,0)*(d.src==='chqr'?-1:1)/* a reversed cheque takes its amount out of the sum */,by:d.by}));
   B.innerHTML=`<div class="fcols"><section class="card"><h3>پرداخت</h3>${buildOutgoingPaymentFormHtml()}</section><section class="card"><h3>خرید نسیه از تأمین‌کننده</h3>
@@ -7973,7 +8008,7 @@ FINANCE_SECTION_RENDERERS.bank=async B=>{const tb=await api('finTrial',{}),bal={
       <label class="f">مبلغ${buildMoneyInputHtml('xf_amt')}</label><label class="f">کارمزد بانک${buildMoneyInputHtml('xf_fee')}</label><label class="f">تاریخ<input id="xf_day" inputmode="numeric" value="${esc(formatJalaliDay(getTehranDayIso()))}"></label><label class="f full">شرح<input id="xf_desc"></label></div><div class="btns"><button class="btn" type="button" id="xfGo">ثبت انتقال</button></div></section></div>${rec}`};
 /* doctor shares */
 FINANCE_SECTION_RENDERERS.doc=async B=>{const p=financeState.per.doc||(financeState.per.doc=getFinancePeriodRange('m'));const pa=await api('finParties',{acc:'2103',all:1});const pid=financeState.docp||'';
-  const R=financeState.cat.payees.filter(x=>x.kind!=='clinic').map(x=>{const r=pa.rows.find(y=>y.party==='d:'+x.id)||{dr:0,cr:0,bal:0};return {id:x.id,name:x.name,kind:x.kind==='doctor'?'پزشک':'همکار',cr:r.cr,dr:r.dr,bal:-r.bal,last:r.last}});
+  const R=financeState.cat.payees.filter(x=>x.kind!=='clinic'&&!x.one).map(x=>{const r=pa.rows.find(y=>y.party==='d:'+x.id)||{dr:0,cr:0,bal:0};return {id:x.id,name:x.name,kind:x.kind==='doctor'?'پزشک':'همکار',cr:r.cr,dr:r.dr,bal:-r.bal,last:r.last}});
   let st='';if(pid){const j=await api('finPayee',Object.assign({pid},p));let run=-j.open;const L=ledgerLines(j).map(x=>{run+=x.cr-x.dr;return Object.assign(x,{run})});
     st=`<section class="card"><h3>صورت‌حساب ${esc(j.payee.name)} <small class="note">${esc(describeFinancePeriod('doc'))}</small></h3><div class="btns"><button class="btn sm" type="button" data-fdpay="${esc(pid)}">پرداخت به ${esc(j.payee.name)}</button><button class="btn sm ghost" type="button" data-fx="x:fdS,fdL">⬇ اکسل هر دو جدول</button><button class="btn sm ghost" type="button" data-fx="p:fdS,fdL">🖨 چاپ تسویه‌حساب</button></div>
       ${buildAndStoreFinanceTable('fdS','خدمات انجام‌شده — '+j.payee.name,[{k:'day',l:'تاریخ',t:'d'},{k:'no',l:'صورتحساب',t:'n'},{k:'pname',l:'بیمار'},{k:'svc',l:'خدمت'},{k:'qty',l:'تعداد',t:'n'},{k:'amt',l:'مبلغ بیمار',t:'m'},{k:'fee',l:'سهم',t:'m'},{k:'feeNet',l:'سهم بعد از تخفیف',t:'m'}],j.rows,{sum:['qty','amt','fee','feeNet'],sub:describeFinancePeriod('doc')})}
@@ -9621,7 +9656,7 @@ function buildPurchaseBudgetFormHtml(j){const ms=listMonthsInRange(j.from,j.to);
 const DUPLICATE_INVENTORY_REPORTS = ['users', 'bysup', 'pers', 'kpi'];
 function hideDuplicateInventoryReports(B) { try { if (currentRole === 'manager' || currentRole === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); DUPLICATE_INVENTORY_REPORTS.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} }
 STOCK_REPORT_RENDERERS.bypat=(j,T,lb)=>T('bypatt','جمع به تفکیک بیمار',[buildPatientColumn(),buildCountColumn('lines','ردیف'),buildCountColumn('n','تعداد'),buildMoneyColumn('val','بهای مصرف')],j.byPat.sort((a,b)=>b.val-a.val),{sum:['lines','n','val']})+
-  T('bypat','ریز مصرف در جراحی',[buildDateColumn('day'),buildPatientColumn()].concat(j.rows.length&&j.rows[0].nid!==undefined?[buildTextColumn('nid','کد ملی',r=>toPersianDigits(r.nid||''))]:[]).concat([buildItemColumn(lb),buildTextColumn('note','دندان',r=>formatStockNoteHtml(r.note).replace(/<[^>]*>/g,'')),buildCountColumn('n','تعداد'),buildMoneyColumn('cost','بهای واحد'),buildMoneyColumn('val','بها'),ESTIMATED_COLUMN,buildTextColumn('doc','پزشک')]),j.rows,{sum:['n','val']});
+  T('bypat','ریز مصرف',[buildDateColumn('day'),buildPatientColumn()].concat(j.rows.length&&j.rows[0].nid!==undefined?[buildTextColumn('nid','کد ملی',r=>toPersianDigits(r.nid||''))]:[]).concat([buildItemColumn(lb),buildTextColumn('note','دندان / توضیح',r=>[r.out?'خروج کالا':'',formatStockNoteHtml(r.note).replace(/<[^>]*>/g,'')].filter(Boolean).join(' · ')),buildCountColumn('n','تعداد'),buildMoneyColumn('cost','بهای واحد'),buildMoneyColumn('val','بها'),ESTIMATED_COLUMN,buildTextColumn('doc','پزشک / انباردار')]),j.rows,{sum:['n','val']});
 STOCK_REPORT_RENDERERS.bybrand=(j,T)=>T('bybrand','مصرف به تفکیک '+({b:'برند',sys:'سیستم',size:'سایز'}[j.g]),[buildTextColumn('k',{b:'برند',sys:'سیستم',size:'سایز'}[j.g],r=>r.k||'—'),buildCountColumn('n','تعداد'),buildPercentColumn('shq','سهم تعداد'),buildMoneyColumn('val','ارزش'),buildPercentColumn('shv','سهم ارزش'),buildCountColumn('pn','تعداد دوره‌ی قبل'),buildMoneyColumn('pval','ارزش دوره‌ی قبل'),buildPercentColumn('chg','تغییر ارزش')],j.rows.sort((a,b)=>b.val-a.val||b.n-a.n),{sum:['n','val','pn','pval'],sub:'دوره‌ی قبل: '+formatJalaliDay(j.prev.from)+' تا '+formatJalaliDay(j.prev.to)});
 STOCK_REPORT_RENDERERS.bydoc=(j,T)=>T('bydoct','جمع به تفکیک پزشک',[buildTextColumn('doc','پزشک',r=>r.doc||'—'),buildCountColumn('surg','جراحی'),buildCountColumn('pats','بیمار'),buildCountColumn('fix','فیکسچر'),buildCountColumn('n','کل اقلام'),buildMoneyColumn('val','بها')],j.byDoc.sort((a,b)=>b.val-a.val),{sum:['surg','pats','fix','n','val']})+
   T('bydoc','پزشک و برند',[buildTextColumn('doc','پزشک',r=>r.doc||'—'),buildTextColumn('b','برند / قلم'),buildCountColumn('n','تعداد'),buildMoneyColumn('val','بها')],j.rows.sort((a,b)=>String(a.doc).localeCompare(b.doc,'fa')||b.val-a.val),{sum:['n','val']});
@@ -9768,6 +9803,63 @@ function renderStockMoveExtraFields(i){const x=$('ivX');if(!x)return;const t=inv
   const nl=$('ivNLbl');if(nl&&t==='ret')nl.textContent='تعداد برگشتی';if(nl&&t==='waste')nl.textContent='تعداد ضایعات';const no=$('ivNote');if(no)no.placeholder=t==='waste'?'دلیل ضایعات (الزامی): شکسته، آلوده، تاریخ گذشته…':'توضیح'}
 function readStockMoveExtraFields(){const o={},g=id=>$(id)?$(id).value.trim():'';if(inventoryState.mvType==='in'||inventoryState.mvType==='ret'){o.sup=g('ivSup');o.inv=g('ivInv')}
   if(inventoryState.mvType==='in'){o.price=g('ivPrice')?parseWholeNumber(g('ivPrice')):'';const d=g('ivDay');o.day=d?(parseJalaliDate(d)||'bad'):''}return o}
+/* «خروج کالا» (owner, 2026-12-28): the storekeeper takes everything except fixtures out by hand, several items in one entry, for a patient's file or for the clinic; a wrong entry is taken back once («برگشت») */
+const stockIssue={lines:[],plan:null,q:'',pq:'',pseq:0};
+const findStockItemById=id=>(inventoryState.items||[]).find(i=>i.id===id);
+/* every item but a fixture: what is in the store list, then the cover / healing sizes of the catalog that never came in */
+function listIssueItemChoices(){const O=[],N=[];listReceiptItemChoices().forEach(c=>{const i=c.item?findStockItemById(c.item):null,k=i?i.kind:(c.spec||{}).kind;if(!k||k==='fix')return;(i?O:N).push({l:c.l,item:c.item||'',spec:c.spec||null,unit:(i&&i.unit)||'عدد',key:c.item||c.l})});return O.concat(N)}
+const getIssueStock=l=>{const i=l.item&&findStockItemById(l.item);return i?Number(i.qty)||0:0};
+function openStockIssue(){let by='';try{by=localStorage.getItem('implantInvBy')||''}catch(e){}Object.assign(stockIssue,{lines:[],plan:null,q:'',pq:''});stockReportState.mode='issue';const s=ensureInventorySheet();
+  $('i2In').innerHTML=`<h3>خروج کالا</h3><p class="note">هیلینگ، کاور، پودر استخوان، ممبران، نخ و هر قلم دیگر غیر از فیکسچر. فیکسچر با ثبت جراحی خودش از انبار کم می‌شود.</p>
+   <div class="ixp" id="ixPat"></div>
+   <label class="f">افزودن قلم<input id="ixQ" autocomplete="off" maxlength="80" placeholder="نام قلم، برند یا سایز"></label><div class="nt3res ixres" id="ixRes"></div>
+   <div class="ixl" id="ixLines"></div>
+   <div class="fields"><label class="f">توضیح (اختیاری)<input id="ixNote" maxlength="250"></label><label class="f">ثبت‌کننده<input id="ixBy" maxlength="60" value="${esc(by)}"></label></div>
+   <div class="msg" id="ixMsg"></div>
+   <div class="btns"><button class="btn" type="button" id="ixSave" style="flex:1">ثبت خروج</button><button class="btn ghost" type="button" id="ixClose">بستن</button></div>`;
+  renderIssuePatient();renderIssueLines();s.hidden=false;$('i2In').scrollTop=0}
+function renderIssuePatient(){const b=$('ixPat'),p=stockIssue.plan;if(!b)return;
+  b.innerHTML=p?`<div class="ixc"><span><small>برای بیمار</small><b>${esc(p.name||'—')}</b><small>${p.file?'پرونده '+esc(toPersianDigits(p.file)):'بدون شماره پرونده'}</small></span><button type="button" class="btn sm ghost" id="ixPDel">برداشتن</button></div>`
+    :`<label class="f">بیمار (اختیاری)<input id="ixP" autocomplete="off" maxlength="60" placeholder="شماره پرونده، نام، کد ملی یا موبایل کامل"></label><div class="nt3res ixres" id="ixPRes"></div>`}
+function renderIssueChoices(){const b=$('ixRes');if(!b)return;const q=normalizeSearchText(stockIssue.q).split(' ').filter(Boolean);if(!q.length){b.innerHTML='';return}
+  const L=listIssueItemChoices().filter(c=>{const t=normalizeSearchText(c.l);return q.every(w=>t.includes(w))}),S=L.slice(0,30);
+  b.innerHTML=S.length?S.map(c=>`<button type="button" class="nt3row" data-ixadd="${esc(c.key)}"><b>${esc(c.l)}</b><small>${c.item?'موجودی '+formatNumber(getIssueStock(c)):'در انبار ثبت نشده'}</small></button>`).join('')+(L.length>30?`<p class="note">${formatNumber(L.length-30)} قلم دیگر؛ جستجو را کامل‌تر بنویسید.</p>`:''):'<p class="note">قلمی با این نام پیدا نشد. قلم تازه اول با «ورود کالا» ثبت می‌شود.</p>'}
+const getIssueLineWarning=l=>{const s=getIssueStock(l);return l.n>s?`بیشتر از موجودی (${formatNumber(Math.max(0,s))})؛ با ثبت، موجودی این قلم ${formatNumber(l.n-s)} عدد منفی می‌شود.`:''};
+function renderIssueLines(){const b=$('ixLines');if(!b)return;const L=stockIssue.lines;
+  b.innerHTML=L.length?L.map((l,i)=>`<div class="ixr"><div class="ixn"><b>${esc(l.l)}</b><small>موجودی ${formatNumber(getIssueStock(l))} ${esc(l.unit)}</small></div>
+    <div class="ixq"><button type="button" data-ixs="${i}:-1" aria-label="یکی کمتر">−</button><input data-ixn="${i}" inputmode="numeric" maxlength="6" value="${l.n?toPersianDigits(l.n):''}" aria-label="تعداد"><button type="button" data-ixs="${i}:1" aria-label="یکی بیشتر">+</button><button type="button" class="ixx" data-ixdel="${i}" aria-label="حذف ردیف">✕</button></div>
+    <p class="ixw" data-ixw="${i}"${getIssueLineWarning(l)?'':' hidden'}>${getIssueLineWarning(l)}</p></div>`).join(''):'<div class="empty ixe">هنوز قلمی انتخاب نشده.</div>'}
+function updateIssueLineWarning(i){const w=document.querySelector(`[data-ixw="${i}"]`),l=stockIssue.lines[i];if(!w||!l)return;w.textContent=getIssueLineWarning(l);w.hidden=!w.textContent}
+async function saveStockIssue(t){const m=$('ixMsg'),L=stockIssue.lines,say=x=>{m.className='msg err';m.textContent=x};
+  if(!L.length){say('حداقل یک قلم انتخاب کنید.');return}const z=L.findIndex(l=>!(l.n>0));if(z>=0){say(`ردیف ${formatNumber(z+1)}: تعداد را وارد کنید.`);return}
+  const by=$('ixBy').value.trim();try{if(by)localStorage.setItem('implantInvBy',by)}catch(e){}
+  t.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
+  try{const j=await api('invMove',{type:'out',lines:L.map(l=>Object.assign(l.item?{item:l.item}:{spec:l.spec},{n:l.n})),plan:stockIssue.plan?stockIssue.plan.id:'',note:$('ixNote').value.trim(),by,sendId:uuid()},{timeout:15000,tries:2});
+    toast(`خروج ${formatNumber(j.n)} قلم ثبت شد.`);closeInventorySheet();await pollInv(true)}
+  catch(e){say(e.message)}finally{t.disabled=false}}
+/* the move list: the button of an issue that still stands, or that it was taken back */
+function buildIssueBackHtml(m){if(m.type!=='out'||!m.cid||Number(m.delta)>0)return '';if(inventoryState.moves.some(x=>x.cid===m.cid&&x.type==='out'&&Number(x.delta)>0))return '<small class="ixb">برگشت خورده</small>';
+  return canEditInventory()?`<button type="button" class="btn sm ghost ixbk" data-ixback="${esc(m.cid)}">برگشت</button>`:''}
+async function takeBackStockIssue(cid,t){const L=inventoryState.moves.filter(m=>m.cid===cid&&m.type==='out');if(!L.length)return;
+  const what=L.map(m=>`${formatNumber(Math.abs(Number(m.delta)||0))} عدد ${buildStockItemLabel(findStockItemById(m.item))||'قلم حذف‌شده'}`).join('\n');
+  if(!await confirmDialog(`این خروج کامل به انبار برگردد؟${L[0].refName?'\nبیمار: '+L[0].refName:''}\n${what}`,'برگشت',true,'برگشت خروج کالا'))return;
+  t.disabled=true;try{await api('invMove',{type:'back',cid,by:readStockRecorderName(),sendId:uuid()},{timeout:15000,tries:2});toast('خروج به انبار برگشت.')}catch(e){toast(e.message,1)}finally{t.disabled=false}await pollInv(true)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.id==='invOut'){openStockIssue();return}if(t.dataset.ixback){takeBackStockIssue(t.dataset.ixback,t);return}
+  if(!t.closest('#i2In'))return;if(t.id==='ixClose'){closeInventorySheet();return}if(t.id==='ixSave'){saveStockIssue(t);return}
+  if(t.dataset.ixadd!==undefined){const c=listIssueItemChoices().find(x=>x.key===t.dataset.ixadd);if(!c)return;const h=stockIssue.lines.find(l=>l.key===c.key);if(h)h.n=(h.n||0)+1;else stockIssue.lines.push(Object.assign({n:1},c));stockIssue.q='';$('ixQ').value='';renderIssueChoices();renderIssueLines();$('ixMsg').textContent='';return}
+  if(t.dataset.ixs){const [i,d]=t.dataset.ixs.split(':').map(Number),l=stockIssue.lines[i];if(l){l.n=Math.max(1,(l.n||0)+d);document.querySelector(`[data-ixn="${i}"]`).value=toPersianDigits(l.n);updateIssueLineWarning(i)}return}
+  if(t.dataset.ixdel!==undefined){stockIssue.lines.splice(+t.dataset.ixdel,1);renderIssueLines();return}
+  if(t.dataset.ixp){stockIssue.plan={id:t.dataset.ixp,name:t.dataset.n,file:t.dataset.f};renderIssuePatient();return}
+  if(t.id==='ixPDel'){stockIssue.plan=null;renderIssuePatient();$('ixP').focus()}});
+{let wait=0;document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#i2In'))return;
+  if(t.id==='ixQ'){stockIssue.q=t.value;renderIssueChoices();return}
+  if(t.dataset.ixn!==undefined){const l=stockIssue.lines[+t.dataset.ixn];if(l){l.n=parseInt(toEnglishDigits(t.value).replace(/[^\d]/g,''),10)||0;updateIssueLineWarning(+t.dataset.ixn)}return}
+  if(t.id!=='ixP')return;clearTimeout(wait);const q=toEnglishDigits(t.value).trim(),my=++stockIssue.pseq;
+  wait=setTimeout(async()=>{const box=$('ixPRes');if(!box)return;if(q.length<2){box.innerHTML='';return}box.innerHTML='<p class="note">در حال جستجو…</p>';
+    try{const r=await api('nt3',{op:'find',q});if(my!==stockIssue.pseq||!$('ixPRes'))return;const L=r.items||[];
+      $('ixPRes').innerHTML=L.length?L.map(x=>`<button type="button" class="nt3row" data-ixp="${esc(x.id)}" data-n="${esc(x.name||'')}" data-f="${esc(x.file||'')}"><b>${esc(x.name||'—')}</b><small>${x.file?'پرونده '+esc(toPersianDigits(x.file)):'بدون شماره پرونده'}</small></button>`).join(''):'<p class="note">بیماری با این مشخصات پیدا نشد.</p>'}
+    catch(err){if(my===stockIssue.pseq&&$('ixPRes'))$('ixPRes').innerHTML=`<p class="msg err">${esc(err.message)}</p>`}},300)})}
 /* stock count session */
 function listStockCountRows(){const q=toEnglishDigits(stockReportState.cntQ||'').toLowerCase(),k=stockReportState.cntK;return (inventoryState.items||[]).filter(i=>(!k||(k==='hc'?i.kind==='heal'||i.kind==='cover':i.kind===k))&&(!q||toEnglishDigits(getStockItemLabelOrDeleted(i)).toLowerCase().includes(q))).sort((a,b)=>getStockItemLabelOrDeleted(a).localeCompare(getStockItemLabelOrDeleted(b),'fa'))}
 function renderStockCountView(B){if(!canManageStock()){B.innerHTML='<div class="empty">انبارگردانی فقط با ورود انباردار ممکن است.</div>';return}
@@ -11144,9 +11236,9 @@ FINANCE_SECTION_RENDERERS.xbank=async B=>{const j=await api('finXlSheet',{kind:'
 FINANCE_SECTION_RENDERERS.xinfo=async B=>{const j=await api('finXlSheet',{kind:'info'});const rows=(j.catalog||[]).map(c=>({b:[c.b,c.sys].filter(Boolean).join(' '),g:BRAND_GROUP_NAMES[c.g]||c.g||'',d:(c.d||c.ds||[]).join?(c.d||c.ds||[]).join('، '):String(c.d||''),l:(c.l||c.ls||[]).join?(c.l||c.ls||[]).join('، '):String(c.l||''),n:((c.d||c.ds||[]).length||0)*((c.l||c.ls||[]).length||0)}));
   B.innerHTML=`<p class="note">برند → سایزهای فیکسچر (قطر × طول) از کاتالوگ سایت؛ ویرایش در «تنظیمات ← کاتالوگ».</p><section class="card">${buildAndStoreFinanceTable('xiT','اطلاعات ايمپلنت',[{k:'b',l:'برند فیکسچر'},{k:'g',l:'گروه'},{k:'d',l:'قطرها (mm)'},{k:'l',l:'طول‌ها (mm)'},{k:'n',l:'تعداد سایز',t:'n'}],rows,{})}</section>`};
 /* day works («کار امروز») — reception, consultant, surgeon, accountant */
-async function openTodayWorkSheet(plan,name){await loadFinanceCatalog();const C=financeState.cat,SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active);const j=await api('finXlWork',{plan,op:'list'});
+async function openTodayWorkSheet(plan,name){await loadFinanceCatalog();const C=financeState.cat,SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(isOfferedPayee),own=currentUserName?C.payees.find(p=>p.active&&p.name===currentUserName):null,me=own?own.one||own.id:'';const j=await api('finXlWork',{plan,op:'list'});
   const s=createSheet('xwSheet',`<h3>کار امروز · ${esc(name||'')}</h3><p class="note">خدمتی که در جلسه‌ای ثبت نمی‌شود (معاینه، کشیدن بخیه، خرید ژل، GBR 2، نسج…) را این‌جا بزنید؛ خودکار به فرم ثبت همان روز می‌رود.</p>
-    <div class="fields"><label class="f">خدمت<select id="xw_svc"><option value="">— خدمت —</option>${SV.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label class="f">پزشک<select id="xw_doc"><option value="">— پزشک —</option>${PY.map(p=>`<option value="${esc(p.id)}"${currentUserName&&p.name===currentUserName?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <div class="fields"><label class="f">خدمت<select id="xw_svc"><option value="">— خدمت —</option>${SV.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label class="f">پزشک<select id="xw_doc"><option value="">— پزشک —</option>${PY.map(p=>`<option value="${esc(p.id)}"${p.id===me?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
     <label class="f">تعداد<input id="xw_qty" inputmode="decimal" value="۱" style="width:70px"></label><label class="f">پزشک اولیه (مجدد)<select id="xw_init"><option value="">—</option>${PY.filter(p=>p.kind!=='clinic').map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label class="f">توضیح<input id="xw_note"></label></div>
     <div class="msg" id="xwMsg"></div><div class="btns"><button class="btn" type="button" id="xwAdd" data-plan="${esc(plan)}">افزودن</button><button class="btn ghost" type="button" id="xwClose">بستن</button></div><div id="xwList"></div>`);
   s.hidden=false;renderTodayWorkList(j.works||[])}
@@ -11180,10 +11272,10 @@ async function openExcelEntryForm(plan,day){const j=await api('finXlForm',{id:pl
   await openInvoiceForm(Object.assign({plan:p.id,pname:j.patient.name,nid:j.patient.nid,phone:j.patient.phone,pfile:j.patient.graphy||'',day:j.day,xl:j},W0,iv?{id:iv.id,at:iv.at,no:iv.no,note:iv.note,discC:iv.discC,discD:iv.discD,cd:iv.cd,parts:iv.parts,pfile:iv.pfile,fr:parseJsonOr(iv.fr,[]),wkw:parseJsonOr(iv.wkw,[]),lines:iv.lines.map(l=>({svc:l.svc,payee:l.payee,sp:l.sp,ci:l.ci,shOnly:l.shOnly,qty:l.qty,price:l.price,amtFix:l.amt,init:l.init,fee0:l.fee0,why:l.why,wk:l.wk,wkn:l.wkn,wkl:l.wkl,_rec:1,_rq:l.qty,_ra:l.amt}))}:{lines:(j.sug||[]).map(l=>({svc:l.svc,payee:l.payee,sp:l.sp,ci:l.ci,shOnly:l.shOnly,qty:W0.wkOn?Math.max(0,(Number(l.qty)||0)-hd(l.wk)):l.qty,...(l.lg?{price:l.price}:{}),init:l.init,fee0:l.fee0,...(l.shOnly?{price:0,amtFix:0}:{})/* a share-only line has no amount (as rebuildAutoInvoice) */,why:l.why,wk:W0.wkOn?l.wk:undefined,wkn:W0.wkOn?l.wkn:undefined})).filter(l=>Number(l.qty)>0)}));
   financeState.inv.bal=j.prev;financeState.inv.adj=Number(j.adj)||0;financeState.inv.xlPays=j.pays;renderInvoiceForm()}
 /* Excel layout of the form: fixed service rows (E2:E60), implant table (J3:O200), finance block (C9:C24) */
-function renderExcelEntryForm(){const v=financeState.inv,C=financeState.cat,lite=usesLimitedInvoiceForm(),SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)).map(x=>x.active?x:Object.assign({},x,{name:x.name+' (غیرفعال)'})).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(x=>x.active),docs=PY.filter(x=>x.kind!=='clinic'),X=v.xl||{};
+function renderExcelEntryForm(){const v=financeState.inv,C=financeState.cat,lite=usesLimitedInvoiceForm(),SV=C.svc.filter(x=>x.active||v.lines.some(l=>l.svc===x.id)).map(x=>x.active?x:Object.assign({},x,{name:x.name+' (غیرفعال)'})).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(isOfferedPayee),docs=PY.filter(x=>x.kind!=='clinic'),X=v.xl||{};
   /* a line's own payee / first doctor that is no longer active stays in that line's list, marked «(غیرفعال)»; an inactive service shows only its own lines */
-  const PYl=val=>listActiveOrSelectedOptions(C.payees,x=>x.active,val),DCl=val=>listActiveOrSelectedOptions(C.payees,x=>x.active&&x.kind!=='clinic',val);
-  const fee=(s,p)=>((C.fees||[]).find(f=>f.svc===s&&f.payee===p)||{}).amount||0;
+  const PYl=val=>listActiveOrSelectedOptions(C.payees,isOfferedPayee,val),DCl=val=>listActiveOrSelectedOptions(C.payees,x=>isOfferedPayee(x)&&x.kind!=='clinic',val);
+  const fee=getPayeeShareAmount;
   v.lines.forEach((l,i)=>{const s=SV.find(x=>x.id===l.svc)||{},price=l.price!==undefined&&l.price!==''?l.price:s.price,q=Number(l.qty)||0,ua=getRecordedUnitAmounts(l,i,Number(s.price)||0,fee),un=isBlankValue(l.price)&&isBlankValue(l.amtFix);l._amt=l.amtFix!==undefined&&l.amtFix!==''&&l.amtFix!==null?Number(l.amtFix)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q);l._fee=l.fee0?0:ua?ua.f:fee(l.svc,getSharePayeeId(l))*q;/* recorded units at their recorded amount and share (getRecordedUnitAmounts) */
     /* reception / consultant do not type the amount of a recorded line or of a service with a tariff — it is shown as the server records it */
     l._lk=lite&&(!!l._rec||Number(s.price)>0);if(l._lk)l._amt=l._rec?(q===Number(l._rq)?Number(l._ra)||0:ua&&un?ua.a:Math.round((Number(price)||0)*q)):ua?ua.a:Math.round((Number(s.price)||0)*q)});
@@ -13622,6 +13714,8 @@ async function confirmUnusualInputs(action,payload,opt,next){payload=payload||{}
   if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&currentPatientFile&&payload.id===currentPatientFile.id)payload.pid=('ic-'+hashText([payload.id,payload.pay.due,payload.pay.amount,payload.pay.part||'',toEnglishDigits(String(payload.pay.no||'')).trim()].join('|'))+'-'+payload.id).slice(0,60); /* number and part are in the id: two cheques with the same date and amount are two rows, a resend of one cheque is still one */
   if(action==='apptSave'&&payload.appt&&!payload.aid&&!payload._ux8){const d=payload.appt.day;if(d&&d<getTehranDayIso()){const ok=await askDialog({title:'تاریخ گذشته',msg:'تاریخ این نوبت ('+formatJalaliDay(d)+') گذشته است. نوبت با همین تاریخ ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw createInputError('ثبت نشد؛ تاریخ را اصلاح کنید.')}}
   if((action==='labNew'||action==='lab4New')&&payload.order&&!payload._ux8){const d=payload.order.due;if(d&&d<getTehranDayIso()){const ok=await askDialog({title:'تاریخ تحویل گذشته',msg:'تاریخ تحویل لابراتوار ('+formatJalaliDay(d)+') گذشته است. همین ثبت شود؟',ok:'بله',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw createInputError('ثبت نشد؛ تاریخ تحویل را اصلاح کنید.')}}
+  /* «برگشت» of a store entry: the entry was seen in the list, so the same one typed again is a new one, also when the answer of «برگشت» itself is lost */
+  if(action==='invMove'&&payload.type==='back')Object.keys(inputGuardState.sid).filter(k=>k.startsWith('invMove|')&&!k.startsWith('invMove|{"type":"back"')).forEach(k=>{delete inputGuardState.sid[k]});
   let fp='';if(['finMove','expAdd','invMove','finChqo','finXlWork','fx4Refund','inv3'].includes(action)&&payload.sendId){fp=buildRequestFingerprint(action,payload);const old=inputGuardState.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else inputGuardState.sid[fp]={id:payload.sendId,t:Date.now()}}
   const r=await next(action,payload,opt);if(fp)delete inputGuardState.sid[fp];else if((action==='finXlWork'&&payload.op==='del')||(action==='finChqo'&&/^(void|bounce)$/.test(payload.op))||action==='fx4RefundCancel')inputGuardState.sid={};/* the record was seen and taken back: the same form typed again is a new one */if(!READ_ACTION_PATTERN.test(action)&&WRITE_ACTION_PATTERN.test(action))inputGuardState.dirty=false;return r}
 
@@ -15373,7 +15467,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (t.dataset.m14who !== undefined) { selectedPayeeId = selectedPayeeId === t.dataset.m14who ? '' : t.dataset.m14who; renderPayeeSettings(); return }
   if (t.id === 'm14Add') { const n = $('m14Name').value.trim(), k = $('m14Kind').value, K = STAFF_KIND_OPTIONS[k]; if (!n) { showPayeeSettingsMessage('نام را بنویسید.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'payee', x: { name: n, kind: K[3], ord: 200 } });
-      if (K[1]) { const ta = $(K[1]), L = (ta ? ta.value : '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.some(x => normalizePersonName(x) === normalizePersonName(n))) L.push(n); if (ta) ta.value = L.join('\n'); await api('settings', { settings: { [K[2]]: L } }); settings[K[2]] = L }
+      if (K[1]) { const ta = $(K[1]), L = (ta ? ta.value : '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.some(x => personNameKey(x) === personNameKey(n))) L.push(n); if (ta) ta.value = L.join('\n'); await api('settings', { settings: { [K[2]]: L } }); settings[K[2]] = L }
       payeeSettings = await api('m14Cat', {}); renderPayeeSettings(); showPayeeSettingsMessage(`«${n}» اضافه شد${K[1] ? ' (در فهرست تنظیمات و حسابداری)' : ' (در حسابداری)'}.`, 'ok') } catch (er) { showPayeeSettingsMessage(er.message, 'err') } finally { t.disabled = false } return }
   if (t.id === 'm14SvcAdd') { const n = $('m14SvcN').value.trim(); if (!n) { showPayeeSettingsMessage('نام خدمت را بنویسید.', 'err'); return } if ((payeeSettings.svc || []).some(s => normalizePersonName(s.name) === normalizePersonName(n))) { showPayeeSettingsMessage('این خدمت در جدول هست.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'svc', x: { name: n, cat: $('m14SvcC').value, price: parseNumber($('m14SvcP').value), rule: 'doctor', ord: 900, active: true } }); payeeSettings = await api('m14Cat', {}); renderPayeeSettings(); showPayeeSettingsMessage(`خدمت «${n}» اضافه شد.`, 'ok') } catch (er) { showPayeeSettingsMessage(er.message, 'err') } finally { t.disabled = false } return }
@@ -16443,7 +16537,7 @@ function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSav
 
 function box_surgeryDaySessionList(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function renderSameDaySessions(){const b=box_surgeryDaySessionList();if(!b)return;const on=currentRole==='surgery'&&sameDaySessions.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
-  b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
+  b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار فیکسچر و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
     sameDaySessions.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${formatNumber(i.n)} · ${esc(formatJalaliDateTime(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+formatNumber(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 /* sameDaySessions.t = when the list was last asked for (0 after a session is recorded or edited here; login asks from two places within a moment: once is enough;
    after a failed read only a forced one asks again at once, not every poll) */
@@ -16466,7 +16560,7 @@ async function editSameDaySession(id,n){if(sameDaySessions.busy)return;sameDaySe
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
   try{$('sgName').textContent=$('sgName').textContent+' · ویرایش';const old=$('m42dBan');if(old)old.remove();const d=document.createElement('div');d.id='m42dBan';d.className='banner info';d.setAttribute('role','status');
-    d.textContent='در حال ویرایش جلسه‌ی '+formatNumber(n)+' که امروز ثبت شده است. هر چه لازم است کم و زیاد کنید و «ثبت جلسه» را بزنید؛ ثبت قبلی جایگزین می‌شود و انبار و مبلغ دوباره حساب می‌شود. اگر بدون ثبت بیرون بروید، جلسه‌ی قبلی سر جایش می‌ماند.';
+    d.textContent='در حال ویرایش جلسه‌ی '+formatNumber(n)+' که امروز ثبت شده است. هر چه لازم است کم و زیاد کنید و «ثبت جلسه» را بزنید؛ ثبت قبلی جایگزین می‌شود و انبار فیکسچر و مبلغ دوباره حساب می‌شود. اگر بدون ثبت بیرون بروید، جلسه‌ی قبلی سر جایش می‌ماند.';
     const v=$('viewSurg');v.insertBefore(d,v.firstChild)}catch(e){}
   try{const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{sameDaySessions.busy=false}}
@@ -16537,7 +16631,7 @@ async function openSessionCorrection(id){if(surgerySessionCorrection.busy)return
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{const f=$('sg_fin');f.checked=false;f.disabled=true;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=true});
     $('sgName').textContent=(h.name||'')+' · جلسه‌ی '+formatNumber(n)+' جراحی · '+(ses.jalali||'')+' · اصلاح '+(currentRole==='manager'?'مدیر':'پزشک');const old=$('m43bBan');if(old)old.remove();const d=document.createElement('div');d.id='m43bBan';d.className='banner info';d.setAttribute('role','status');
-    d.textContent='اصلاح جلسه‌ی '+formatNumber(n)+' ('+(ses.jalali||'')+') توسط '+(currentRole==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
+    d.textContent='اصلاح جلسه‌ی '+formatNumber(n)+' ('+(ses.jalali||'')+') توسط '+(currentRole==='manager'?'مدیر':'پزشک')+'. ایمپلنت‌ها، فیکسچرها، مواد و پزشک‌ها را درست کنید و «ثبت جلسه» را بزنید: انبار فیکسچر به اندازه‌ی تفاوت اصلاح می‌شود و مبلغ جراحی دوباره حساب می‌شود. پیگیری‌ها، نوبت‌ها و «آخرین جلسه» همان می‌مانند.';
     const v=$('viewSurg');v.insertBefore(d,v.firstChild);const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{surgerySessionCorrection.busy=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();openSessionCorrection(t.dataset.m43bfix)});});
@@ -16719,7 +16813,7 @@ function tagSecondFixtures(){try{document.querySelectorAll('#sgImps [data-impedi
    clinic (the people the manager already defined) instead of being typed; «نام دیگر…» still allows typing. The role box follows the account. ---------- */
 
 let accountUsers=null,accountUsersRequested=false;
-const nrm_settingsPersonPicker=s=>{try{return normalizePersonName(s)}catch(e){return String(s||'').trim()}};
+const nrm_settingsPersonPicker=s=>{try{return personNameKey(s)}catch(e){return String(s||'').trim()}};
 const PAYEE_KIND_BY_ROLE={doctor:'doc',surgery:'asst',staff:'recep',consultant:'staff',accountant:'staff',inventory:'staff',lab:'staff',manager:'staff'};
 function accountNameCandidates(){const have=((typeof payeeSettings!=='undefined'&&payeeSettings&&payeeSettings.payees)||[]).map(p=>p.name),L=[];(accountUsers||[]).forEach(u=>{const n=String(u.name||'').trim();if(!n||u.active===0||u.active===false||u.lab)return;if(have.some(x=>nrm_settingsPersonPicker(x)===nrm_settingsPersonPicker(n))||L.some(x=>nrm_settingsPersonPicker(x.n)===nrm_settingsPersonPicker(n)))return;L.push({n,r:u.role})});return L}
 function fit_settingsPersonPicker(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const lab=i.closest('label');if(!lab||lab.querySelector('#m43fSel'))return;const L=accountNameCandidates();
@@ -17200,7 +17294,8 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   const n = calcPlanPartTotals(r2), D = surgeryCashDiscountParts(getPlanView(mode === 'cash' ? r2 : r, 1)) || {};
   const y = await askDialog({ title: mode === 'cash' ? 'پارت جراحی نقدی کامل با تخفیف' : 'برگشت به شرایط طرح مشاور', msg: mode === 'cash' ? `${SURGERY_COST_LABEL} از ${formatNumber(D.gross)} به ${formatNumber(D.net)} تومان می‌شود (${formatNumber(D.pct)}٪ تخفیف پرداخت نقدی: ${formatNumber(D.disc)} تومان) و چکی برای آن در کار نیست؛ بیمار باید پارت جراحی را نقد بدهد.` : `تخفیف نقدی برداشته می‌شود و ${SURGERY_COST_LABEL} از ${formatNumber(D.net)} به ${formatNumber(D.gross)} تومان برمی‌گردد؛ نقد و چک‌ها طبق شرایط مشاور.`, ok: 'ثبت', no: 'انصراف' });
   if (!y) return; t.disabled = true;
-  try { await api('m50PayMode', { id, mode, total: n.total, parts: { S: n.S, P: n.P }, by: (($('rc_asst') || {}).value || ROLE_LBL[currentRole]) }); toast(mode === 'cash' ? 'پارت جراحی: نقدی کامل با تخفیف.' : 'پارت جراحی: طبق طرح مشاور.');
+  try { let more = {}; if (mode === 'plan') { const f = fetchedPlansById[id] || await api('get', { id }), L = ((f.surg && f.surg.sessions) || []).filter(Boolean); more = { seen: L.length, surgOff: discountInRecordedSurgery(r, L) } } /* after the surgery the discount goes out of its cost, the invoices and the ledger too */
+    const o = await api('m50PayMode', { id, mode, total: n.total, parts: { S: n.S, P: n.P }, by: (($('rc_asst') || {}).value || ROLE_LBL[currentRole]), ...more }); toast(mode === 'cash' ? 'پارت جراحی: نقدی کامل با تخفیف.' : 'پارت جراحی: طبق طرح مشاور.'); if (o.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: o.warn, ok: 'متوجه شدم', cancel: 'بستن' });
     try { delete fetchedPlansById[id] } catch (x) { } const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})); if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); pollQueue(true) }
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
 </script>
@@ -18823,7 +18918,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   const day = x => { try { return x.jalali || formatJalaliDateTime(x.at) } catch (er) { return '' } };
   const why = await promptDialog(`دلیل حذف جلسه‌ی ${formatNumber(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
-  if (!(await confirmDialog(`جلسه‌ی ${formatNumber(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
+  if (!(await confirmDialog(`جلسه‌ی ${formatNumber(n)} جراحی حذف شود؟ فیکسچرهای آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
   t.disabled = true; try { const r = await api('surgDrop', { id, n, ...amountWithoutLastSession(id, currentPatientFile.j), why: String(why).trim(), by: (typeof currentUserName !== 'undefined' && currentUserName) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + formatNumber(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});
 /* a doctor picked in a card's «پزشک انجام‌دهنده» but with no tooth / area of theirs marked: that work is booked to the surgeon in
@@ -19016,7 +19111,7 @@ function showClosedHealingsInFile() { document.querySelectorAll('#pfBody .clhcar
   if (!due.length && !days.length) return;
   tl.insertAdjacentHTML('beforebegin', `<div class="clhcard"><b>هیلینگ‌های بسته‌شده (روز آنکاوری)</b>${days.length ? `<ul>${days.map(d => { const T = K.filter(k => B[k].day === d), by = closedHealingDoctorsText(T, B); return `<li><span>${esc(formatJalaliDay(d))} — ${formatNumber(T.length)} هیلینگ: ${esc(toothTxt(T))}${by ? ' · ' + esc(by) : ''}</span>${can ? `<button type="button" class="btn sm ghost" data-clhday="${esc(d)}">اصلاح</button>` : ''}</li>` }).join('')}</ul>` : '<p class="note">هنوز هیلینگی ثبت نشده است.</p>'}${due.length ? `<p class="note">منتظر هیلینگ: ${esc(toothTxt(due))}</p>` : ''}${can && !days.includes(getTehranDayIso()) ? '<button type="button" class="btn sm ghost" data-clhday="">ثبت هیلینگ بسته‌شده</button>' : ''}</div>`) }
 /* who closed them: with two doctors on a day, each with his own teeth */
-const isSameDoctorName = (a, b) => normalizePersonName(a) === normalizePersonName(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
+const isSameDoctorName = (a, b) => personNameKey(a) === personNameKey(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
 const closedHealingDoctorsText = (T, B) => { const D = distinctDoctorNames(T.map(k => (B[k] || {}).by)); return D.length < 2 ? D.join('') : D.map(d => d + ' (' + toothTxt(T.filter(k => isSameDoctorName((B[k] || {}).by, d))) + ')').join(' · ') };
 let closedHealingsFile = null;
 /* the sheet of a day: today, a day already recorded or the day of a done uncovering visit */

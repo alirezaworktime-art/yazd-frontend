@@ -28,6 +28,6 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   const day = x => { try { return x.jalali || formatJalaliDateTime(x.at) } catch (er) { return '' } };
   const why = await promptDialog(`دلیل حذف جلسه‌ی ${formatNumber(n)} (آخرین جلسه، ${day(L)}؛ جلسه‌ی قبل: ${day(P)}):`, '', 'text', 'ادامه', 'حذف جلسه‌ی تکراری'); if (why === null) return;
   if (!String(why).trim()) { alertMsg('دلیل حذف را بنویسید.'); return }
-  if (!(await confirmDialog(`جلسه‌ی ${formatNumber(n)} جراحی حذف شود؟ فیکسچرها و مواد آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
+  if (!(await confirmDialog(`جلسه‌ی ${formatNumber(n)} جراحی حذف شود؟ فیکسچرهای آن به انبار برمی‌گردد و پیگیری‌ها و مبلغ جراحی مثل قبل از این جلسه می‌شود. پرداخت‌ها دست نمی‌خورد.`, 'حذف جلسه', true))) return;
   t.disabled = true; try { const r = await api('surgDrop', { id, n, ...amountWithoutLastSession(id, currentPatientFile.j), why: String(why).trim(), by: (typeof currentUserName !== 'undefined' && currentUserName) || 'مدیر', sendId: uuid() }); toast('جلسه‌ی ' + formatNumber(n) + ' جراحی حذف شد.'); try { await openFile(id) } catch (er) { } if (r.warn) askDialog({title:'حسابداری را بررسی کنید',msg:r.warn,ok:'متوجه شدم',cancel:'بستن'}) }
   catch (er) { alertMsg('حذف نشد: ' + er.message) } finally { t.disabled = false } });});

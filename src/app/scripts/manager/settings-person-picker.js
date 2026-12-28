@@ -2,7 +2,7 @@
    clinic (the people the manager already defined) instead of being typed; «نام دیگر…» still allows typing. The role box follows the account. ---------- */
 
 let accountUsers=null,accountUsersRequested=false;
-const nrm_settingsPersonPicker=s=>{try{return normalizePersonName(s)}catch(e){return String(s||'').trim()}};
+const nrm_settingsPersonPicker=s=>{try{return personNameKey(s)}catch(e){return String(s||'').trim()}};
 const PAYEE_KIND_BY_ROLE={doctor:'doc',surgery:'asst',staff:'recep',consultant:'staff',accountant:'staff',inventory:'staff',lab:'staff',manager:'staff'};
 function accountNameCandidates(){const have=((typeof payeeSettings!=='undefined'&&payeeSettings&&payeeSettings.payees)||[]).map(p=>p.name),L=[];(accountUsers||[]).forEach(u=>{const n=String(u.name||'').trim();if(!n||u.active===0||u.active===false||u.lab)return;if(have.some(x=>nrm_settingsPersonPicker(x)===nrm_settingsPersonPicker(n))||L.some(x=>nrm_settingsPersonPicker(x.n)===nrm_settingsPersonPicker(n)))return;L.push({n,r:u.role})});return L}
 function fit_settingsPersonPicker(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const lab=i.closest('label');if(!lab||lab.querySelector('#m43fSel'))return;const L=accountNameCandidates();

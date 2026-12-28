@@ -25,8 +25,10 @@ function updateImplantSizeFields(){const ci=$('imp_cat').value,c=listCatalogSyst
 /* the line under the brand of a tooth planned as a special implant; it follows the chosen brand */
 function showPlannedSpecialNote(){const el=$('impPlanned');if(!el)return;const p=plannedSpecialImplant(editedImplantTooth,editedImplantSection),v=$('imp_cat').value,c=listCatalogSystems()[v];el.hidden=!p;
   el.textContent=p?plannedSpecialNote(p,c?c.b:v==='m'?$('imp_b').value.trim():'',c?c.sys:'',v==='m'):''}
+/* the system of a brand typed by hand: only the one stored with this tooth, while the typed brand is still the stored one and the catalog does not have it; a system that is not on the screen is never recorded */
+function getTypedBrandSystem(){const m=surgeryDay&&surgeryDay.imp[editedImplantTooth];return m&&m.sys&&m.b===$('imp_b').value.trim()&&!listCatalogSystems().some(c=>c.b===m.b&&c.sys===m.sys)?m.sys:''}
 /* the stock line, with the loan fixture / early failure controls under it (also when there is nothing to show) */
-function showImplantStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:$('imp_sys').value,d=readImplantSizeValue($('imp_dS'),$('imp_d')),l=readImplantSizeValue($('imp_lS'),$('imp_l'));
+function showImplantStock(){const el=$('impStock');if(el){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:getTypedBrandSystem(),d=readImplantSizeValue($('imp_dS'),$('imp_d')),l=readImplantSizeValue($('imp_lS'),$('imp_l'));
   if(!inventoryState.loaded||!b||!d||!l){el.hidden=true}else{const i=inventoryState.items.find(x=>x.kind==='fix'&&buildImplantSystemKey(x.b,x.sys)===buildImplantSystemKey(b,sys)&&normalizeSizeKey(x.d)===normalizeSizeKey(d)&&normalizeSizeKey(x.l)===normalizeSizeKey(l));const q=i?Number(i.qty)||0:0;
   el.hidden=false;el.style.color=q>0?'':'var(--bad)';el.textContent=q>0?`موجودی انبار برای این سایز: ${formatNumber(q)} عدد (با ثبت جلسه یکی کم می‌شود)`:'این سایز در انبار موجود نیست؛ با ثبت جلسه موجودی منفی می‌شود و انباردار باخبر می‌شود.'}}
   try { updateLoanAndFailureFields() } catch (e) { }}
@@ -53,7 +55,7 @@ function openImplantWindow(k,sid){editedImplantTooth=k;editedImplantSection=sid|
   $('imp_cat').innerHTML=(cat.length?'<option value="">— انتخاب کنید —</option>'+buildCatalogOptionsHtml():'')+'<option value="m">سایر (نوشتن دستی)</option>';
   if(editedImplantSection==='aox')try{$('imp_cat').querySelectorAll('option').forEach(o=>{const c=cat[Number(o.value)];if(o.value!==''&&o.value!=='m'&&c&&!isBrandAllowedForAllOnX(c.g))o.disabled=true})}catch(e){}
   const ci=cat.findIndex(c=>c.b===m.b&&c.sys===m.sys);$('imp_cat').value=ci>=0?String(ci):(m.b?'m':(cat.length?'':'m'));$('impCatW').hidden=false;
-  $('imp_b').value=m.b||'';$('imp_sys').value=m.sys||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';editedImplantCoverType=m.ht||'cover';selectedImplantReason=IMPLANT_REASON_LABELS[m.rs]?m.rs:'new';updateImplantReasonButtons();
+  $('imp_b').value=m.b||'';$('imp_d').value=m.d||'';$('imp_l').value=m.l||'';$('imp_hs').value=m.hs||'';editedImplantCoverType=m.ht||'cover';selectedImplantReason=IMPLANT_REASON_LABELS[m.rs]?m.rs:'new';updateImplantReasonButtons();
   document.querySelectorAll('#impSheet [data-ht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ht===editedImplantCoverType));
   updateImplantSizeFields();$('impDel').hidden=!surgeryDay.s[editedImplantSection].sel[k];$('impSheet').hidden=false}
 
@@ -67,7 +69,7 @@ function saveImplantWindow(){
   saveReimplantOfImplant();
   saveSecondFixture(k,second)}
 function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()[ci];
-  const m={b:c?c.b:ci==='m'?$('imp_b').value.trim():'',sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
+  const m={b:c?c.b:ci==='m'?$('imp_b').value.trim():'',sys:c?c.sys:getTypedBrandSystem(),g:c?c.g:'',d:readImplantSizeValue($('imp_dS'),$('imp_d')),l:readImplantSizeValue($('imp_lS'),$('imp_l')),ht:editedImplantCoverType,hs:'',rs:selectedImplantReason||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}

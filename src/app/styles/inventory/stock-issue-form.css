@@ -1,0 +1,20 @@
+/* «خروج کالا»: the two buttons of the store page, the form and its lines, «برگشت» in the move list */
+.invacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ixp,.ixres,.ixl{flex:none}
+.ixp{margin-bottom:10px}
+.ixres:not(:empty){margin-top:6px;margin-bottom:10px;max-height:240px;overflow:auto}
+.ixres .note{margin:4px 0}
+.ixres .nt3row{flex:none;min-height:44px}
+.ixc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft)}
+.ixc span{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}.ixc b{overflow-wrap:anywhere}.ixc small{color:var(--muted)}
+.ixl{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.ixl .ixe{padding:18px 12px;border:0}
+.ixr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.ixr:first-child{border-top:0}
+.ixn b{display:block;font-size:.92rem;overflow-wrap:anywhere}.ixn small{color:var(--muted);font-size:.78rem}
+.ixq{display:flex;align-items:center;gap:6px}
+.ixq button{font:inherit;font-weight:800;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+.ixq input{width:64px;height:44px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.ixq .ixx{background:transparent;color:var(--muted);border-color:transparent}
+.ixw{grid-column:1/-1;margin:0;color:var(--warn);font-size:.8rem;font-weight:700}.ixw[hidden]{display:none}
+.mv .ixbk{margin-top:6px}.mv .ixb{color:var(--warn);font-weight:700}
+@media (max-width:520px){.ixr{grid-template-columns:minmax(0,1fr)}.ixq{justify-content:space-between}.ixq input{flex:1}}
