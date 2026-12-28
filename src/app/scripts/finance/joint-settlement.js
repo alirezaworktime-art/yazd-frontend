@@ -11,7 +11,7 @@ let jointPaymentSearchTimer = 0;
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !jointPayment) return;
   if (t.id === 'rjQ') { clearTimeout(jointPaymentSearchTimer); jointPaymentSearchTimer = setTimeout(() => findJointPaymentFile(t.value), 250); return }
   const d = t.dataset || {};
-  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = parseAmountText(t.value); splitJointPaymentShares(); updateJointPaymentShares() } return }
+  if (d.rjam !== undefined) { const r = jointPayment.rows[+d.rjam]; if (r) { r.amount = parseAmountText(t.value); r.bad = isInvalidAmountText(t.value); splitJointPaymentShares(); updateJointPaymentShares() } return }
   if (d.rjdue !== undefined) { const r = jointPayment.rows[+d.rjdue]; if (r) r.due = t.value; return }
   if (d.rjpros !== undefined) { jointPayment.pros[+d.rjpros] = parseAmountText(t.value); updateJointPaymentShares(); return }
   if (d.rjno !== undefined) { const r = jointPayment.rows[+d.rjno]; if (r) r.no = t.value; return }
@@ -76,7 +76,7 @@ function updateJointPaymentShares() { if (!jointPayment) return; jointPayment.ro
 async function saveJointPayment(btn) { const m = $('rjMsg'), bad = x => { m.className = 'msg err'; m.textContent = x; try { m.scrollIntoView({ block: 'center' }) } catch (z) { } };
   if (!jointPayment || !jointPayment.b || !jointPayment.files) return bad('پرونده‌ی دوم را انتخاب کنید.');
   const rows = [], pe = jointPayment.payee === '*' ? String(jointPayment.peo || '').trim() : jointPayment.payee;
-  for (let i = 0; i < jointPayment.rows.length; i++) { const r = jointPayment.rows[i], n = formatNumber(i + 1); if (!r.amount) { if (r.kind === 'cash' && !r.more) continue; return bad(r.kind === 'cash' ? 'مبلغ پرداخت ' + n + ' را بنویسید (یا آن را حذف کنید).' : 'مبلغ چک ردیف ' + n + ' را بنویسید.') }
+  for (let i = 0; i < jointPayment.rows.length; i++) { const r = jointPayment.rows[i], n = formatNumber(i + 1); if (r.bad) return bad('ردیف ' + n + ': ' + INVALID_AMOUNT_MESSAGE); if (!r.amount) { if (r.kind === 'cash' && !r.more) continue; return bad(r.kind === 'cash' ? 'مبلغ پرداخت ' + n + ' را بنویسید (یا آن را حذف کنید).' : 'مبلغ چک ردیف ' + n + ' را بنویسید.') }
     if (r.kind === 'cash') { const w = jointCashMethod(r), nm = r.more ? 'پرداخت ' + n : 'نقد'; if (!w.via) return bad(`مشخص کنید ${nm} با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.`); if (w.via === 'xfer' && !w.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
       rows.push({ ...getReceiptMethod(w), amount: r.amount, sh: [r.sa, r.amount - r.sa] }); continue }
     const due = parseJalaliDate(r.due || ''); if (!due) return bad('سررسید چک ردیف ' + n + ' را درست بنویسید (مثلاً ۱۴۰۵/۰۹/۰۱).'); if (!String(r.no || '').trim()) return bad('شماره‌ی چک ردیف ' + n + ' را بنویسید.'); if (!r.bank) return bad('بانک چک ردیف ' + n + ' را انتخاب کنید یا نامش را بنویسید.'); if (!pe) return bad('«در وجه» چک‌ها را انتخاب کنید.');

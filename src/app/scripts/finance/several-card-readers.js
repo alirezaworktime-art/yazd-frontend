@@ -8,7 +8,7 @@ const extraCashTotal = form => ((form && form.more) || []).reduce((s, x) => s + 
 const listCashReceipts = (form, first) => [{ n: 0, amount: Number(first) || 0, via: form.via, acct: form.acct }, ...(form.more || [])];
 const getReceiptMethod = x => ({ kind: getPaymentKindOfReader(x.via), pos: getCardReaderId(x.via), acct: x.via === 'xfer' ? x.acct || '' : '' });
 /* the first thing missing among the added amounts, or '' */
-function extraCashError(form) { const L = (form && form.more) || []; for (let i = 0; i < L.length; i++) { const x = L[i], nm = 'پرداخت ' + formatNumber(i + 2); if (!(x.amount > 0)) return `مبلغ ${nm} را بنویسید (یا آن را حذف کنید).`; if (!x.via) return `مشخص کنید ${nm} با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.`; if (x.via === 'xfer' && !x.acct) return `حساب مقصد کارت‌به‌کارت ${nm} را انتخاب کنید.` } return '' }
+function extraCashError(form) { const L = (form && form.more) || []; for (let i = 0; i < L.length; i++) { const x = L[i], nm = 'پرداخت ' + formatNumber(i + 2); if (x.bad) return nm + ': ' + INVALID_AMOUNT_MESSAGE; if (!(x.amount > 0)) return `مبلغ ${nm} را بنویسید (یا آن را حذف کنید).`; if (!x.via) return `مشخص کنید ${nm} با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.`; if (x.via === 'xfer' && !x.acct) return `حساب مقصد کارت‌به‌کارت ${nm} را انتخاب کنید.` } return '' }
 /* a row that was sent to the server once (x.sent) may be in the file already, also when no answer came: it keeps its id, amount and reader until the form is opened again, so that it is never recorded twice */
 const hasSentExtraCash = form => ((form && form.more) || []).some(x => x.sent);
 const SENT_CASH_NOTE = 'این مبلغ یک بار فرستاده شده است و دو بار ثبت نمی‌شود. برای تغییر آن، برگه را ببندید و دوباره باز کنید.';
@@ -27,5 +27,5 @@ __onReady(() => {
     if (d.xcdel !== undefined) { form.more = form.more.filter(y => y !== x); drawExtraCash(pre); changed(pre) }
     else if (d.xcpos !== undefined) { x.via = pickCardReader(t, 'xcpos'); row.querySelector('[data-fin1w]').hidden = x.via !== 'xfer' }
     else x.acct = pickChoiceChip(t, 'xcacct') });
-  document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset) return; if (t.id === 'pc_cash' || t.id === 'm50Cash') { setTimeout(() => showExtraCashSum(t.id === 'pc_cash' ? 'pc' : 'm50'), 0); return } if (t.dataset.xcam === undefined) return; const h = find(t); if (h && h.x) { h.x.amount = parseNumber(t.value); changed(h.pre) } });
+  document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset) return; if (t.id === 'pc_cash' || t.id === 'm50Cash') { setTimeout(() => showExtraCashSum(t.id === 'pc_cash' ? 'pc' : 'm50'), 0); return } if (t.dataset.xcam === undefined) return; const h = find(t); if (h && h.x) { h.x.amount = parseNumber(t.value); h.x.bad = isInvalidAmountText(t.value) /* the row may be drawn again from the number alone */; changed(h.pre) } });
 });
