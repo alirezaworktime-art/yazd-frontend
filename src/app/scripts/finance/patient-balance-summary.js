@@ -14,7 +14,7 @@ function patientBalanceSummaryHtml(j, apart) { try { if (!j || !j.owe || !['staf
     v = two ? (x.sRest >= 1000 || !(closed || own) ? n('مانده‌ی پارت جراحی', Math.max(0, x.sRest)) : '<span class="td2ow ok">پارت جراحی تسویه</span>') + (x.pRest >= 1000 && !closed && !own ? `<small class="note">پارت پروتز، جدا: ${formatNumber(x.pRest)} تومان</small>` : '') : n('مانده‌ی طرح', b.rest) }
   else if (Number(b.total) > 0) v = '<span class="td2ow ok">تسویه</span>';
   /* the later amounts take the full width of the header grid (a pair of cells, so the label / value colours of the rows after it stay in step) */
-  const lt = v && L.length && !(cr >= 1000) ? `<span class="owel owefull">${L.map(x => `<span class="owel1">${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('')}</span><span class="owefull0"></span>` : '';
+  const lt = v && L.length && !(cr >= 1000) ? `<span class="owel owefull">${L.map(laterOwedHtml).join('')}</span><span class="owefull0"></span>` : '';
   const named = !(cr >= 1000) && Number(w.d) >= 1000 && why.some(x => x.k === 'prosNow'); /* the debt above names the rest of the prosthesis part already: its amount is told once */
   const p = apart ? '' : closed ? prosthesisMoneyNote(j) : own ? `پارت پروتز: ${prosthesisMoneyText(b.split, named)}` : '';
   return v ? `<span>حساب</span><span class="oweb">${v}</span>${lt}${p ? `<span class="owel owefull prosline">${p}</span><span class="owefull0"></span>` : ''}` : '' } catch (e) { return '' } }

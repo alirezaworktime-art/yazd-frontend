@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.3 — 2026-12-28 — several card readers in one receipt, texts that follow the money really received
+
+- «+ کارتخوان دیگر» in the settlement sheet, its deposit, the joint payment of two files and the surgery difference: every amount has its own card reader (or cash, card-to-card) and is recorded as a payment of its own.
+- The rest of the surgery part is said by its amount with what was received (cash, cheques), never as the plan's percent; the note of the settlement sheet follows what is typed. No amount or calculation changed.
+
 ## 2.10.2 — 2026-12-28 — without the consultant's cash discount at reception
 
 - «تعیین تکلیف مالی»: «بدون تخفیف نقدی» for a plan with the consultant's own cash discount, with the cash and the number of cheques typed at reception.

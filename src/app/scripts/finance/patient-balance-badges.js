@@ -1,9 +1,13 @@
+/* an amount that waits (server owe.later / oweL). The rest of the surgery part comes with what was really received, so that nobody reads the plan's percent as money to take today (owner, 2026-12-28) */
+const receivedText = g => [g.c > 0 ? 'نقد و کارت ' + formatNumber(g.c) : '', g.n > 0 ? `${formatNumber(g.n)} چک ${formatNumber(g.q)}` : ''].filter(Boolean).join(' و ');
+const laterOwedNote = x => x.k === 'o3' ? '(امروز گرفته نمی‌شود)' : '(بدهی امروز نیست)';
+const laterOwedHtml = x => `<span class="owel1">${x.got ? `دریافت‌شده: ${receivedText(x.got)} تومان. ` : ''}${esc(x.t)}: <b class="td2n">${formatNumber(x.a)} تومان</b> <small>${laterOwedNote(x)}</small></span>`;
 /* owed now with what it is for (the session(s) done while the surgery goes on), what waits (not today), or a credit */
 const hasDischargeBalanceRow = x => x.owe > 0 || x.oweP > 0 || x.cred > 0 || !!(x.oweL || []).length; /* this row has its own «تعیین تکلیف مالی»; the buttons of the card then do not repeat it */
 /* the account row of a discharge card: settled or not, one button over the whole row opens the receipts of the surgery (finance/surgery-receipts-sheet.js, owner, 2026-12-26) */
 function buildDischargeAccountRowHtml(x) {
   /* from the day of the impression on the prosthesis part is owed too: a line of its own (oweP), never inside the amount of the surgery */
-  const own = hasDischargeBalanceRow(x), owes = x.owe > 0, LP = x.oweP > 0 ? `<span class="owel1">مانده‌ی پارت پروتز برای امروز: <b class="td2n">${formatNumber(x.oweP)} تومان</b></span>` : '', L = LP + (x.oweL || []).map(l => `<span class="owel1">${esc(l.t)}: <b class="td2n">${formatNumber(l.a)} تومان</b> <small>(بدهی امروز نیست)</small></span>`).join('');
+  const own = hasDischargeBalanceRow(x), owes = x.owe > 0, LP = x.oweP > 0 ? `<span class="owel1">مانده‌ی پارت پروتز برای امروز: <b class="td2n">${formatNumber(x.oweP)} تومان</b></span>` : '', L = LP + (x.oweL || []).map(laterOwedHtml).join('');
   const tx = owes ? `<b>حساب جراحی تسویه نیست</b><span class="sdowe">مانده‌ی حساب بیمار برای امروز: <b class="td2n">${formatNumber(x.owe)} تومان</b>${x.oweW ? ` <span class="owew">(بابت ${esc(x.oweW)})</span>` : ''}</span>`
     : x.cred > 0 ? `حساب جراحی تسویه است<span class="sdowe">بیمار بستانکار است: <b class="td2n">${formatNumber(x.cred)} تومان</b></span>` : LP ? 'حساب جراحی امروز بدهی ندارد' : L || x.settle === 'pending' ? 'امروز بدهی ندارد' : 'حساب جراحی تسویه است';
   return `<div class="sdr sdacc${owes || LP ? ' m50owe' : ' ok'}"><span class="ck">${owes || LP ? '' : '✓'}</span><div class="tx"><button class="sdaccb" type="button" data-sdacc="${esc(x.id)}" data-sdn="${esc(x.name)}" aria-haspopup="dialog"><span>${tx}</span>${L ? `<span class="owel">${L}</span>` : ''}<small>دیدن و اصلاح دریافتی‌ها: نقد، کارت و چک</small></button></div>${own ? `<button class="btn sm${owes || LP ? ' main' : ' ghost'}" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button>` : ''}</div>` }

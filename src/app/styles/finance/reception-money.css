@@ -43,6 +43,11 @@
 .rcmcq .grp{font-weight:700;margin-bottom:4px}
 .rcmcts{min-width:0}
 #rcmJSheet .rjrow{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
+#pcMore .cashrow,#m50More .cashrow{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}
+#pcMore .cashrow>.f,#m50More .cashrow>.f{margin-top:8px}
+#pcMore>.btns,#m50More>.btns,#rcmJSheet .rjrow+.btns{margin:8px 0}
+.cashsent{opacity:.65}
+.cashrowh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 #rcmJSheet .rjh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 #rcmJSheet .rjsh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#ddd)}
 #rcmJSheet .rjsh .f{flex:1 1 160px;margin:0}

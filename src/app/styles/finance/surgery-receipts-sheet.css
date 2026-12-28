@@ -5,7 +5,7 @@
 .sdaccb::after{content:"";position:absolute;inset:0;border-radius:10px}
 .sdaccb:focus-visible{outline:none}.sdaccb:focus-visible::after{outline:2px solid var(--lapis);outline-offset:2px}
 .sdr.sdacc:hover{border-color:var(--lapis)}
-.sdr.sdacc .sdaccb small:last-child{color:var(--lapis);text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.sdr.sdacc .sdaccb small:last-child:not(.owel1 small){color:var(--lapis);text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 .sdr.sdacc .sdowe{display:block}
 .sdr.sdacc>.btn{position:relative;z-index:1}
 /* the sheet of the receipts */
