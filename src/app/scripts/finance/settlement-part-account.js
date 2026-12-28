@@ -11,8 +11,11 @@ const sheetProsthesisAdvance = () => paymentSheet && paymentSheet.prosOpen && !p
 /* the account of one part: cost - received before - today - cheques = left */
 function countSheetPartAccount(k) { const x = getSheetSplit(); if (!x) return null; const s = k !== 'p', c = splitSheetCash(), cost = s ? x.S : x.P, got = s ? x.sGot : x.pGot, today = s ? c.s : c.p + sheetProsthesisAdvance(), chq = sheetChequeSum(s ? 's' : 'p'); return { cost, got, today, chq, left: cost - got - today - chq } }
 const listSheetAccountParts = () => { const x = getSheetSplit(), P = listSheetParts(); if (x && !(x.P > 0)) return ['s']; if (!isSheetProsthesisDue() && !P.includes('s')) P.unshift('s'); /* the prosthesis account is in the box of its own option */ return isProsthesisAdvanceOpen() ? P.filter(k => k !== 'p') : P };
+/* false = the plan of the open sheet has no agreed cost yet (hasAgreedCost): only what is received is told */
+const isSheetCostAgreed = () => { const j = paymentSheet && (patientBalanceState.id === paymentSheet.id ? patientBalanceState.j : paymentSheet._j); return !j || hasAgreedCost(j) };
 function buildSheetAccountHtml(k) { const A = countSheetPartAccount(k), x = getSheetSplit(), nm = SHEET_PART_NAMES[k], wait = Number((getSheetBalance() || {}).wait) > 0; if (!A) return '';
   const L = [buildAmountLineHtml('هزینه‌ی پارت ' + nm, A.cost), buildAmountLineHtml('دریافتی قبلی' + (wait ? ' (با چک‌های ثبت‌شده)' : ''), -A.got), buildAmountLineHtml('دریافتی امروز', -A.today), buildAmountLineHtml('چک‌های این برگه', -A.chq)];
+  if (!isSheetCostAgreed()) return `<div class="srcbox" data-account="${k}">${buildAmountLineHtml('دریافتی قبلی' + (wait ? ' (با چک‌های ثبت‌شده)' : ''), A.got)}${buildAmountLineHtml('دریافتی امروز', A.today)}${buildAmountLineHtml('چک‌های این برگه', A.chq)}</div>`;
   L.push(A.left > 0 ? buildAmountLineHtml('مانده‌ی پارت ' + nm, A.left, 'sum warn') : A.left < 0 ? buildAmountLineHtml('بیشتر از هزینه‌ی پارت ' + nm, -A.left, 'sum warn') : `<div class="srcl sum ok"><span>پارت ${nm}</span><b>تسویه می‌شود</b></div>`);
   if (A.left < 0 && k === 's' && x.P > 0 && !x.due) L.push('<p class="note">اگر این مبلغ بابت پروتز است، آن را در «علی‌الحساب پارت پروتز» بنویسید.</p>');
   return `<div class="srcbox" data-account="${k}">${L.join('')}</div>` }

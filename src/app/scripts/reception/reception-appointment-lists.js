@@ -11,10 +11,16 @@ function tidySecs(){if(currentRole==='staff')document.querySelectorAll('#viewRec
     let em=pn.querySelector('.rpEmpty');if(!em){em=document.createElement('div');em.className='empty rpEmpty';em.textContent='در این بخش فعلاً کاری نیست.';pn.appendChild(em)}em.hidden=!!vis||pn.dataset.rpane==='ex'||pn.id==='rAll'});
   try{tileEmpty()}catch(e){}}
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rsec>.rsh[data-sec]');if(!h||e.target.closest('button,a'))return;const k=h.dataset.sec;collapsedSections[k]=!collapsedSections[k];if(!collapsedSections[k])delete collapsedSections[k];try{localStorage.setItem('implantSecC',JSON.stringify(collapsedSections))}catch(x){}h.parentNode.classList.toggle('col',!!collapsedSections[k])});
+/* referred to the surgeon and no session recorded yet: the booking task and the appointment are closed by then, so this card keeps the patient, with «تعیین تکلیف مالی», at reception (owner, 2026-12-28) */
+const listPatientsWithSurgeon=()=>queueItems.filter(x=>x.queue==='surgery');
+const withSurgeonText=x=>`نزد جراح${x.surgAt?' از ساعت '+esc(formatClockTime(x.surgAt)):''}${x.surgN?' · '+formatNumber(x.surgN)+' جلسه ثبت شده':''}`;
+function renderPatientsWithSurgeon(){const L=$('raWs');if(!L)return;const W=listPatientsWithSurgeon();L.dataset.n=W.length;
+  L.innerHTML=W.map(x=>`<div class="item kg-sg"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${withSurgeonText(x)}${x.phone?' · '+esc(toPersianDigits(x.phone)):''}</div></div>${buildQueuePillHtml(x)}</div><div class="acts">${x.phone?buildCallButtonHtml(x.phone):''}${fileBtn(x.id,x.name)}${settleMenuItem(x.id)}</div></div>`).join('')}
 /* the booked appointments; their tile is refreshed too */
 function renderRecepAppts(){if(currentRole==='staff'&&$('raSg')){const day=convertDayChoiceToDate(receptionDayChoice),dl=receptionDayChoice==='t'?'امروز':'فردا',A=queueAppointments.filter(a=>a.st==='set'&&a.day===day).sort(compareAppointmentTimes);
   document.querySelectorAll('[data-rad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rad===receptionDayChoice));
   renderFilteredAppointments(A.filter(a=>SURGERY_APPOINTMENT_KINDS.includes(a.kind)),SURGERY_APPOINTMENT_KINDS,receptionKindFilters.sg,'raSgF','raSg',dl+' نوبت جراحی ثبت نشده.');
+  renderPatientsWithSurgeon();
   if($('raCk'))renderFilteredAppointments(A.filter(a=>CHECKUP_APPOINTMENT_KINDS.includes(a.kind)),CHECKUP_APPOINTMENT_KINDS,receptionKindFilters.ck||'all','raCkF','raCk',dl+' نوبت چکاپ یا بخیه ثبت نشده.');
   if($('raUnc')){const U=A.filter(a=>a.kind==='uncover');$('raUnc').dataset.n=U.length;$('raUnc').innerHTML=U.length?U.map(a=>apptCard(Object.assign({},a))).join(''):`<div class="empty">${dl} نوبت انکاوری ثبت نشده.</div>`}
   renderFilteredAppointments(A.filter(a=>APPOINTMENT_KIND_GROUPS.pr.includes(a.kind)),APPOINTMENT_KIND_GROUPS.pr,receptionKindFilters.pr,'raPrF','raPr',dl+' نوبت پروتز ثبت نشده.');

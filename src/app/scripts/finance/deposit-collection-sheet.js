@@ -7,8 +7,10 @@ function setDepositOnlyMode(dep){if(paymentSheet){paymentSheet.dep=!!dep;
   const sv=$('pcSave');if(sv)sv.textContent=paymentSheet.dep?'ثبت بیعانه':'ثبت دریافت‌ها در پرونده';const m=$('pcMsg');if(m){m.className='msg';m.textContent=paymentSheet.dep?'بیعانه به حساب پارت جراحی ثبت می‌شود؛ مانده‌ی نقد و چک‌ها را بعداً از «پرداخت‌ها»ی پرونده‌ی بیمار بگیرید.':''}}
   const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(paymentSheet&&paymentSheet.chq&&paymentSheet.chq.length);showSheetSurplus()}
 
+/* before the consultant's final confirmation nothing is agreed yet: the settlement sheet takes money, but proposes no amount, cheque or discount from the unfinished plan (owner, 2026-12-28: the button is on every card) */
+const hasAgreedCost=j=>['confirmed','modified'].includes(j.status)||!!((j.surg||{}).sessions||[]).length;
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
+  if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,hasAgreedCost(j)?j.data||{}:{h:(j.data||{}).h}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&paymentSheet&&paymentSheet.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=parseNumber(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!paymentSheet.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}
     t.disabled=true;try{const q=await api('payAdd',{id:paymentSheet.id,depositSeen:paymentSheet.depositSeen,pid:'dep-'+paymentSheet.id.slice(0,36)+'-'+paymentSheet.k,pay:{kind:getPaymentKindOfReader(paymentSheet.via),pos:getCardReaderId(paymentSheet.via),part:'s',amount:a,by:ROLE_LBL[currentRole],note:'بیعانه',acct:paymentSheet.via==='xfer'?paymentSheet.acct||'':''}});
