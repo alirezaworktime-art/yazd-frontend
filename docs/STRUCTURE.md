@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (601 files, 3342.7 KB)
+## index.html ← `src/app/` (601 files, 3343.0 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 33 | 155.5 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.2 KB |
-| `app/scripts/surgery/` | 39 | 269.8 KB |
+| `app/scripts/surgery/` | 39 | 270.1 KB |
 | `app/scripts/ui/` | 28 | 158.4 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
@@ -196,7 +196,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 153 | `app/markup/big-number-picker.html` | 0.4 KB |
 | 154 | `app/markup/final-submit-confirm-sheet.html` | 1.1 KB |
 | 155 | `app/markup/implant-details-placeholder.html` | 0.0 KB |
-| 156 | `app/markup/accepted-plan-picker-sheet.html` | 3.8 KB |
+| 156 | `app/markup/accepted-plan-picker-sheet.html` | 3.7 KB |
 | 157 | `app/markup/surgery-completion-sheet.html` | 0.9 KB |
 | 158 | `app/markup/settings-sheet.html` | 5.3 KB |
 | 159 | `app/scripts/core/number-and-text-format.js` | 1.1 KB |
@@ -253,7 +253,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 210 | `app/scripts/surgery/surgery-remaining-and-cost.js` | 11.9 KB |
 | 211 | `app/scripts/surgery/surgery-day-draft.js` | 8.2 KB |
 | 212 | `app/scripts/surgery/surgery-day-sheet.js` | 10.7 KB |
-| 213 | `app/scripts/surgery/surgery-implant-window.js` | 14.9 KB |
+| 213 | `app/scripts/surgery/surgery-implant-window.js` | 15.3 KB |
 | 214 | `app/scripts/surgery/surgery-session-save.js` | 12.7 KB |
 | 215 | `app/scripts/pdf/surgery-report-pdf.js` | 6.2 KB |
 | 216 | `app/scripts/surgery/surgery-day-events.js` | 5.1 KB |
