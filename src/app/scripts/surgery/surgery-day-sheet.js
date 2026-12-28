@@ -1,9 +1,13 @@
+/* owner, 2026-12-28: the works of the plan stand on the right side of the surgery day, but nothing is marked: the assistants mark what was done. What stays from the plan is not work of the day:
+   the prices, the type agreed for All on X («لانگ», «کره‌ای هم مجاز», its zygoma / trigoid / nasal bases; they count only in a jaw that is marked) and the consent forms, which have no card here */
+function clearSessionWorks(S){PLAN_SECTIONS.forEach(x=>{const s=S[x.id];if(x.id==='cons')return;const aox=x.id==='aox';s.sel={};s.jc={U:'',L:''};s.cnt='';s.text='';
+  ['isel','icnt'].forEach(f=>{s[f]=aox?Object.fromEntries(Object.entries(s[f]||{}).filter(([k])=>/^(t|ko|mx):/.test(k))):{}})});return S}
+/* a new session: s = nothing marked yet, need = the plan's «تعداد کل» still left, whose teeth are picked today */
 function sessionStart(planS,sessions){const R=getRemainingPlanSections(planS,sessions),need={};
   PLAN_SECTIONS.forEach(x=>{if(!x.cnt)return;const r=R[x.id];['U','L'].forEach(j=>{const n=parseNumber(r.jc[j]);if(n){(need[x.id]=need[x.id]||{})[j]=n}});if(x.both&&parseNumber(r.cnt))(need[x.id]=need[x.id]||{}).B=parseNumber(r.cnt);r.jc={U:'',L:''};r.cnt=''});
-  /* GBR of the day is one total for the whole session, not per jaw */
-  try{const r=R.gbr,nd=need.gbr||{};if(r&&!getGbrTotals(r)){applyGbrTotals(r,convertOldGbrTotals(r,null,parseNumber(nd.U)+parseNumber(nd.L)+parseNumber(nd.B),''));delete need.gbr}}catch(e){}
+  delete need.gbr;/* GBR of the day is one total for the whole session, not per tooth */
   if(R.imp)R.imp.sp=[];/* the special implants stay in the plan; a new session records what was placed (surgeryDay.imp) */
-  return {R,need}}
+  return {R:clearSessionWorks(R),need}}
 /* the patient's file of the open surgery sheet, read once per opening (photo, OPG / CBCT button, image strip); x.file = the answer the caller has just read */
 function surgeryFile(id){if(!surgeryDay||surgeryDay.id!==id)return Promise.reject(new Error('closed'));const S=surgeryDay;return S.file||(S.file=api('get',{id},{prio:'bg'}).catch(e=>{S.file=null;throw e}))}
 /* opens the surgery day of a patient: the sheet, then what each part adds. A patient whose last session still waits on this device for the internet

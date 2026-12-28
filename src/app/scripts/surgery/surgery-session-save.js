@@ -8,6 +8,10 @@ function surgSave(t){
     if(otherServicesHaveNames()){reviewSurgerySession();addOtherServicesToReview()}
     addSutureToReview()}
   addOtherServiceDetailsToReview()}
+/* the surgical works of the plan that no session has, this one included (all): said before every save, it does not stop the save (owner, 2026-12-28) */
+function listUnmarkedPlanWorks(all){const L=dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all.concat((getCorrectedSession()||{}).after||[]))),S=SURG_SECS().filter(x=>!x.pros&&isSectionUsed({s:L,brand:'ko',pay:{}},x));return S.map(x=>({t:x.t,d:describePlanSection(L,x)||'—'}))}
+/* the sections as they are recorded: the plan's type of an All on X that was not done today is not part of the session */
+function sessionSectionsToRecord(){const s=serializePlanSections(surgeryDay.s);if(!surgeryDay.arc&&!chipSel(surgeryDay.s.aox)){s.aox.isel=[];s.aox.icnt={}}return s}
 function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.className='msg err';
   const by=$('sg_by').value.trim();if(!by){m.textContent='نام جراح را بنویسید.';$('sg_by').focus();return}
   const needA=PLAN_SECTIONS.some(x=>!SURGEON_ONLY_SECTIONS.includes(x.id)&&isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
@@ -22,16 +26,16 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
     if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${formatNumber(want)} پایه، ولی ${formatNumber(got)} دندان زده شده`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
   /* owner, 2026-12-21: more work than the plan is recorded without a question; its cost goes into the surgery difference («تسویه اختلاف») */
-  const used=PLAN_SECTIONS.some(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
+  const used=SURG_SECS().some(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x));
   if(!used&&!(typeof hasNamedOtherService==='function'&&hasNamedOtherService())){m.textContent='هیچ کاری برای این جلسه علامت نخورده. از فهرست‌های کناری درمان انجام‌شده را باز کنید و علامت بزنید.';return}
   m.textContent='';
   const imp={};sel.forEach(k=>imp[k]=surgeryDay.imp[k]);
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
   const usedX=PLAN_SECTIONS.filter(x=>isSectionUsed({s:surgeryDay.s,brand:'ko',pay:{}},x)),sa={},sa2={};usedX.forEach(x=>{if(SURGEON_ONLY_SECTIONS.includes(x.id))return;if(surgeryDay.sa[x.id]&&surgeryDay.sa[x.id]!==surgeryDay.asst&&(surgeryDay.arc||!listSectionUnits(surgeryDay.s[x.id]).length))sa[x.id]=surgeryDay.sa[x.id];/* a card with a chart keeps its doctors per tooth / area (st); sa = the doctor of a service without one */if(surgeryDay.sa2[x.id])sa2[x.id]=surgeryDay.sa2[x.id]});
   const unc=$('sg_unc').checked?surgeryDay.unc:0;
-  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:serializePlanSections(surgeryDay.s),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(a=>a?{exa:a}:{})(sessionAddedExtImplants()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */};
+  const ses={fu,n:surgeryDay.prev.length+1,at:new Date().toISOString(),jalali:toJalaliDate(new Date()).slash,by,asst:needA&&surgeryDay.asst?surgeryDay.asst:'',sa,sa2,st:surgeryUnitDoctorState(usedX),unc,tmp:($('sg_tmp')&&$('sg_tmp').checked)?1:0,...surgeryHealingSessionFields(),...(surgeryDay.ucv===0?{}:{ucv:1,...(failedBasesTakeNoUncovery()?{ucf:1}:{})})/* a new session counts uncovery by cover; an edited older session keeps its old rule (draft ucv 0) */,note:'',s:sessionSectionsToRecord(),imp,...(p=>p?{axp:p}:{})(sessionAoxPrice()),...(a=>a?{exa:a}:{})(sessionAddedExtImplants()),...(r=>r?{rh:r}:{})(getReimplantRule())/* re-implant: the surgery of that tooth at half tariff, its uncovery free */};
   const fin=$('sg_fin').checked,all=surgeryDay.prev.concat([ses]);
-  const left=fin?listPlanSectionLines(dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all))):[];
+  const left=listUnmarkedPlanWorks(all);
   pendingSessionReview={ses,fin,all};
   const FUN={numb:'فردا: چک بی‌حسی',week:'یک هفته بعد: چکاپ',suture:'دو هفته بعد: کشیدن بخیه'};
   $('srBody').innerHTML=`<p class="note"><b>${esc(surgeryDay.rec.h.name||'')}</b> · جلسه‌ی ${formatNumber(ses.n)} · ${esc(ses.jalali)} · جراح: ${esc(by)}${needA&&surgeryDay.asst?' · دستیار: '+esc(surgeryDay.asst):''}</p>`+surgeryAssistantWarningHtml(Object.assign({},ses,{sa:Object.assign({},surgeryDay.sa,sa)}))/* a doctor picked in a card with none of his teeth / areas marked */+
@@ -40,7 +44,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
     closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>surgeryDay.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
-    (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):'');
+    (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این کارهای طرح هنوز علامت نخورده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر امروز انجام شده‌اند، برگردید و علامت بزنید؛ وگرنه برای جلسه‌ی بعد می‌ماند.</div>`:'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
