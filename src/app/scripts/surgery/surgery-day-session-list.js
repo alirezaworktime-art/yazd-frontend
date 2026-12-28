@@ -7,7 +7,7 @@ function sendSurgeryDaySessionEdit(action,payload,opt,next){if(action==='surgSav
 
 function box_surgeryDaySessionList(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function renderSameDaySessions(){const b=box_surgeryDaySessionList();if(!b)return;const on=currentRole==='surgery'&&sameDaySessions.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
-  b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
+  b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، همان جلسه را ویرایش کنید؛ انبار فیکسچر و مبلغ خودکار اصلاح می‌شود. جلسه‌های روزهای قبل: در پرونده‌ی بیمار «اصلاح جلسه‌ی جراحی».</p>`+
     sameDaySessions.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${formatNumber(i.n)} · ${esc(formatJalaliDateTime(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+formatNumber(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 /* sameDaySessions.t = when the list was last asked for (0 after a session is recorded or edited here; login asks from two places within a moment: once is enough;
    after a failed read only a forced one asks again at once, not every poll) */
@@ -30,7 +30,7 @@ async function editSameDaySession(id,n){if(sameDaySessions.busy)return;sameDaySe
   if(!surgeryDay||surgeryDay.id!==id){clearSurgeryCorrection();return}
   try{$('sg_fin').checked=!!sg.finished||j.queue==='surgdone';if($('sg_tmp'))$('sg_tmp').checked=!!Number(ses.tmp)}catch(e){}
   try{$('sgName').textContent=$('sgName').textContent+' · ویرایش';const old=$('m42dBan');if(old)old.remove();const d=document.createElement('div');d.id='m42dBan';d.className='banner info';d.setAttribute('role','status');
-    d.textContent='در حال ویرایش جلسه‌ی '+formatNumber(n)+' که امروز ثبت شده است. هر چه لازم است کم و زیاد کنید و «ثبت جلسه» را بزنید؛ ثبت قبلی جایگزین می‌شود و انبار و مبلغ دوباره حساب می‌شود. اگر بدون ثبت بیرون بروید، جلسه‌ی قبلی سر جایش می‌ماند.';
+    d.textContent='در حال ویرایش جلسه‌ی '+formatNumber(n)+' که امروز ثبت شده است. هر چه لازم است کم و زیاد کنید و «ثبت جلسه» را بزنید؛ ثبت قبلی جایگزین می‌شود و انبار فیکسچر و مبلغ دوباره حساب می‌شود. اگر بدون ثبت بیرون بروید، جلسه‌ی قبلی سر جایش می‌ماند.';
     const v=$('viewSurg');v.insertBefore(d,v.firstChild)}catch(e){}
   try{const t=$('toast');if(t)t.hidden=true}catch(e){}
   }catch(e){toast(e.message,1)}finally{sameDaySessions.busy=false}}

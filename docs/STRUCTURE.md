@@ -21,7 +21,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/plan/` | 33 | 155.5 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.2 KB |
-| `app/scripts/surgery/` | 39 | 269.7 KB |
+| `app/scripts/surgery/` | 39 | 269.8 KB |
 | `app/scripts/ui/` | 28 | 158.4 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
