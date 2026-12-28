@@ -19,6 +19,10 @@ const leafAccs=f=>(financeState.cat.accs||[]).filter(a=>a.code.length>=4&&a.acti
 const buildAccountOptionsHtml=(f,sel)=>leafAccs(f).map(a=>`<option value="${a.code}"${a.code===sel?' selected':''}>${a.code} — ${esc(a.name)}</option>`).join('');
 const moneyAccs=()=>(financeState.cat.banks||[]).filter(b=>b.active);
 const moneyOpts=sel=>moneyAccs().map(b=>`<option value="${b.acc}"${b.acc===sel?' selected':''}>${esc(b.name)}${b.accno?' · '+esc(b.accno):''}</option>`).join('');
+/* the share of payee p for service s; another spelling of a doctor's name has the share of the person, as the server counts it (feesSame) */
+const getPayeeShareAmount=(s,p)=>{const f=L=>Number(((L||[]).find(z=>z.svc===s&&z.payee===p)||{}).amount)||0;return f(financeState.cat.fees)||f(financeState.cat.feesSame)};
+/* the payees a form offers: active, each person once (one: another spelling of a payee of the list) */
+const isOfferedPayee=p=>!!p.active&&!p.one;
 const getPayeeName=id=>((financeState.cat.payees||[]).find(p=>p.id===id)||{}).name||'';
 const partyLbl=(p,n)=>{if(!p)return '';if(n)return n;if(p.startsWith('d:'))return getPayeeName(p.slice(2));if(p.startsWith('s:'))return ((financeState.cat.emps||[]).find(e=>e.id===p.slice(2))||{}).name||p;return p};
 const JOURNAL_SOURCE_LABELS={inv:'صورتحساب',pay:'دریافت از بیمار',mpay:'پرداخت',exp:'هزینه',cash:'بستن صندوق',man:'سند دستی',open:'افتتاحیه',rcv:'دریافت',xfer:'انتقال',buy:'خرید',chqo:'صدور چک',chqp:'پاس چک',chqr:'برگشت چک صادره',pchq:'وصول / برگشت چک بیمار',pchr:'برگشت سند دوره‌ی بسته',hlr:'عودت هیلینگ',cdd:'تفاوت تخفیف نقدی',wvr:'بخشش در تسویه',payroll:'حقوق'};

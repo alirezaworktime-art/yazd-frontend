@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (599 files, 3333.9 KB)
+## index.html ← `src/app/` (599 files, 3334.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 162.6 KB |
 | `app/scripts/core/` | 40 | 217.7 KB |
-| `app/scripts/finance/` | 68 | 547.4 KB |
+| `app/scripts/finance/` | 68 | 547.8 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -296,14 +296,14 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 253 | `app/scripts/core/xlsx-file-builder.js` | 6.5 KB |
 | 254 | `app/scripts/finance/finance-panel.js` | 3.3 KB |
 | 255 | `app/scripts/finance/report-table-export.js` | 8.4 KB |
-| 256 | `app/scripts/finance/finance-state-helpers.js` | 7.5 KB |
+| 256 | `app/scripts/finance/finance-state-helpers.js` | 8.0 KB |
 | 257 | `app/scripts/finance/invoice-list-and-print.js` | 11.4 KB |
-| 258 | `app/scripts/finance/invoice-form.js` | 20.4 KB |
+| 258 | `app/scripts/finance/invoice-form.js` | 20.3 KB |
 | 259 | `app/scripts/finance/invoice-line-works.js` | 13.2 KB |
 | 260 | `app/scripts/finance/receipts-section.js` | 3.2 KB |
 | 261 | `app/scripts/finance/payments-and-money-forms.js` | 7.7 KB |
 | 262 | `app/scripts/finance/banks-and-issued-cheques.js` | 4.3 KB |
-| 263 | `app/scripts/finance/doctor-share-payments.js` | 2.4 KB |
+| 263 | `app/scripts/finance/doctor-share-payments.js` | 2.5 KB |
 | 264 | `app/scripts/finance/payroll-section.js` | 5.1 KB |
 | 265 | `app/scripts/finance/journal-and-ledgers.js` | 9.0 KB |
 | 266 | `app/scripts/finance/finance-click-events.js` | 9.9 KB |
@@ -393,7 +393,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 350 | `app/scripts/lab/new-lab-order-form.js` | 12.7 KB |
 | 351 | `app/scripts/finance/clinic-excel-reports.js` | 2.9 KB |
 | 352 | `app/scripts/finance/excel-ledger-sheets.js` | 7.0 KB |
-| 353 | `app/scripts/finance/today-work-entry.js` | 3.9 KB |
+| 353 | `app/scripts/finance/today-work-entry.js` | 4.0 KB |
 | 354 | `app/scripts/finance/excel-invoice-form.js` | 15.6 KB |
 | 355 | `app/scripts/finance/excel-tariff-tables.js` | 4.1 KB |
 | 356 | `app/scripts/inventory/brand-chart-and-consumables.js` | 4.3 KB |
