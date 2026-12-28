@@ -48,7 +48,7 @@ function showCollectionSheetMoneyWords(){try{setTimeout(()=>{showMoneyWordsHint(
 /* the consultant's cost requests of this patient, for reception */
 function loadMoneyRequestsForSheet() { try { if (paymentSheet) { paymentSheet.cts = {}; arrangePaymentSheet(); if (currentRole === 'staff' && !paymentSheet.dep) loadPaymentSheetFile(paymentSheet.id) } } catch (e) { console.error('rcm1 open', e) } }
 /* payment option 3: the plan's parts and agreed percent, for the unpaid surgery part */
-function rememberAgreedPercentAmounts(snap) { try { if (paymentSheet && snap && isPartialCashOption(snap)) { const c = calcCashAndCheques(snap); paymentSheet._o3 = { S: Number(c.S) || 0, P: Number(c.P) || 0, C: Number(c.cash) || 0, pct: getPartialCashPercent(snap) } } } catch (e) { } }
+function rememberAgreedPercentAmounts(snap) { try { if (paymentSheet && snap && isPartialCashOption(snap)) { const c = calcCashAndCheques(snap); paymentSheet._o3 = { S: Number(c.S) || 0, P: Number(c.P) || 0, C: Number(c.cashS) || 0, ownP: hasOwnProsthesisTerms(snap) /* the prosthesis part has its own cash and cheques */, pct: getPartialCashPercent(snap) } } } catch (e) { } }
 
 /* the cheques of the sheet, with the edited amounts and due dates (paymentSheet.m12) */
 function listSheetCheques(){const iso=parseJalaliDate(paymentSheet.first||''),R=paymentSheet.chq.map((x,i)=>Object.assign({},x,{due:iso?addJalaliMonths(iso,i):'',i}));
