@@ -34,7 +34,7 @@ async function loadRegisteredPaymentsIntoSheet(){
   showSheetReading('')}
 /* reception: until the file has been read the sheet knows neither what was received before nor whether the prosthesis part is due: nothing is typed, printed or recorded from it (st: busy, failed, '' = read) */
 function showSheetReading(st){const box=$('pcRead');if(!box||currentRole==='consultant')return;const on=!!st;
-  ['pcSave','pcPrint','pc_cash'].forEach(k=>{const e=$(k);if(e)e.disabled=on});const l=$('pcList');if(l)l.inert=on;
+  ['pcSave','pcPrint','pc_cash'].forEach(k=>{const e=$(k);if(e)e.disabled=on});['pcList','pcMore'].forEach(k=>{const e=$(k);if(e)e.inert=on});
   box.hidden=!on;box.className=st==='failed'?'banner':'note';
   box.innerHTML=st==='failed'?'پرونده‌ی بیمار خوانده نشد؛ تا خوانده نشود چیزی ثبت نمی‌شود. <button class="btn sm" type="button" id="pcReadAgain">تلاش دوباره</button>':on?'در حال خواندن پرونده‌ی بیمار…':''}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pcReadAgain');if(!t||!paymentSheet)return;loadRegisteredPaymentsIntoSheet();if(currentRole==='staff')loadPaymentSheetFile(paymentSheet.id)});});

@@ -17,7 +17,7 @@ const PAYMENT_STATUS_LABELS = { ok: 'وصول‌شده', wait: 'در انتظا�
 /* ---- the sheet: 5, 7, 10 layout ---- */
 function arrangePaymentSheet() { const s = $('pcSheet'); if (!s || s.hidden || !paymentSheet) return; const cash = $('pc_cash'); if (!cash) return; const fl = cash.closest('.fields'); if (!fl) return;
   const pos = $('pcPos'), pw = pos && pos.closest('.f'); if (pw && fl.nextElementSibling !== pw) fl.after(pw);
-  const ac = s.querySelector('[data-fin1w="pcacct"]'); if (ac && pw && pw.nextElementSibling !== ac) pw.after(ac);
+  const ac = s.querySelector('[data-fin1w="pcacct"]'); if (ac && pw && pw.nextElementSibling !== ac) pw.after(ac); const more = $('pcMore'), above = ac || pw; if (more && above && above.nextElementSibling !== more) above.after(more);
   let R = []; try { R = listSheetCheques() } catch (e) { } const has = R.length > 0 && !paymentSheet.dep, list = $('pcList'); if (!list) return;
   let cq = $('rcmCq'); if (!cq) { cq = document.createElement('div'); cq.id = 'rcmCq'; cq.className = 'rcmcq'; cq.innerHTML = '<div class="grp"><span>چک‌ها</span></div><div class="fields rcmcqf"></div>' }
   const fc = $('fin1PcChq'), at = fc || list; if (cq.nextElementSibling !== at) at.before(cq);

@@ -36,5 +36,6 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   if(paymentSheet.dep&&!cash)return bad('مبلغ بیعانه را بنویسید.');
   if(cash>0&&!paymentSheet.via)return bad(paymentSheet.dep?'مشخص کنید بیعانه با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.':'مشخص کنید مبلغ نقد با کدام کارتخوان، اسکناس یا کارت‌به‌کارت دریافت شد.');
   if(cash>0&&paymentSheet.via==='xfer'&&!paymentSheet.acct)return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.');
+  {const x=extraCashError(paymentSheet);if(x)return bad(x)}
   /* only cheque rows really left need a payee; all cash asks none */
   if(!paymentSheet.dep){let R=[];try{R=listSheetCheques()}catch(x){}if(R.length&&!paymentSheet.payee)return bad('«در وجه» چک‌ها را انتخاب کنید.')}},true);

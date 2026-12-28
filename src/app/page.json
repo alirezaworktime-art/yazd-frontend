@@ -1220,6 +1220,9 @@
    "file": "app/scripts/finance/transfer-account-cheque-kind.js"
   },
   {
+   "file": "app/scripts/finance/several-card-readers.js"
+  },
+  {
    "file": "app/scripts/surgery/surgery-day-pick-bar.js"
   },
   {
