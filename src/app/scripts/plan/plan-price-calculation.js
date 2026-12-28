@@ -66,10 +66,12 @@ const roundCashDiscount=(r,v)=>r&&r.pay&&Number(r.pay.discExact)===1?Math.round(
 /* r: the plan the percent belongs to (its mark decides the rounding of the down payment) */
 function splitPay(T,pct,n,r){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundPlanAmount(r,T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const getSurgeryCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=parseNumber(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
+/* the consultant's terms under «بدون تخفیف نقدی» of reception (pay.noDisc), while that choice is the one in use */
+const termsBeforeNoDiscount=p=>{const n=p&&p.noDisc;return n&&typeof n==='object'&&n.k&&String(p.disc)==='0'&&String(p.cash)===String(n.c)?n.k:null};
 /* owner, 2026-12-27: «نقدی کامل» of reception is of the surgery part only; the prosthesis part keeps the consultant's terms (pay.m50o), also in a file switched while that
    choice still made both parts cash (mode cash, 100% and no cheques). Prosthesis terms written after the switch are the file's own */
-function consultantPayTerms(pay){const p=Object.assign({},pay),k=p.m50o;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});delete p.m50o}return p}
-function prosthesisTerms(r){const p=(r&&r.pay)||{},k=p.m50o;if(!k||typeof k!=='object')return r;const t=v=>String(v===undefined||v===null?'':v).trim(),n=v=>parseNumber(v)||1;
+function consultantPayTerms(pay){const p=Object.assign({},pay),nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(nd)delete p.noDisc;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});delete p.m50o}return p}
+function prosthesisTerms(r){const p=(r&&r.pay)||{},nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(!k||typeof k!=='object')return r;const t=v=>String(v===undefined||v===null?'':v).trim(),n=v=>parseNumber(v)||1;
   return (p.mode==='cash'&&t(p.cp)==='100'&&n(p.n3)===1)||(t(p.cp)===t(k.cp)&&n(p.n3)===n(k.n3))?Object.assign({},r,{pay:consultantPayTerms(p)}):r}
 const getProsthesisChequeCount=r=>parseNumber(prosthesisTerms(r).pay.n3);/* 0 = not said: no cheque is made for it */
 const getProsthesisCashPercent=r0=>{const r=prosthesisTerms(r0);if(r!==r0&&isPartialCashOption(r))return 100;/* option 3: no cheque for the prosthesis part */const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r),P=getProsthesisPartTotal(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=parseNumber(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
