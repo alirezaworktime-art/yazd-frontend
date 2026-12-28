@@ -3,7 +3,7 @@
 const listInitialFailureTeeth=()=>{try{return Object.keys(surgeryDay.s.imp.sel||{}).filter(k=>surgeryDay.s.imp.sel[k]&&isTooth(k)&&(surgeryDay.imp[k]||{}).rs==='fail').sort()}catch(e){return []}};
 const getOtherServicesDraftKey=id=>getSurgeryStorageKey('implantSurgOth:',id);
 function keepSurgeryOtherTreatments(){try{if(!surgeryDay)return;const L=(surgeryDay.oth||[]).filter(o=>String(o.t||'').trim()||String(o.amt||'').trim());if(L.length)localStorage.setItem(getOtherServicesDraftKey(surgeryDay.id),JSON.stringify({d:toJalaliDate(new Date()).slash,oth:L}));else localStorage.removeItem(getOtherServicesDraftKey(surgeryDay.id))}catch(e){}}
-function initialFailureCardHtml(){const F=listInitialFailureTeeth(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return getJawBlockingTreatment('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!surgeryDay.s.imp.sel[k];
+function initialFailureCardHtml(){const F=listInitialFailureTeeth(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return getJawBlockingTreatment('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!(surgeryDay.s.imp.sel[k]||((surgeryDay.plan||{}).imp||{sel:{}}).sel[k]);/* the implants of the plan, marked today or not */
     return `<button type="button" class="t${other?' pl':''}" data-m31t="${k}" aria-pressed="${on}"${blk&&!on?' disabled title="'+esc(blk)+'"':''}>${n}</button>`};
   const half=(q,rev)=>(rev?[7,6,5,4,3,2,1]:[1,2,3,4,5,6,7]).map(n=>tb(q+n,n)).join('');
   return `<section class="card m31c" id="m31Pf" data-kind="surg"><h2><span class="h2t">فیل اولیه</span><span class="sgdoc">ایمپلنتی که همین جلسه فیل شد</span></h2><p class="note">دندان را بزنید؛ پنجره‌ی برند و سایز مثل «پایه ایمپلنت» باز می‌شود و دلیل «فیل اولیه» انتخاب شده است. همان‌جا بگویید فیکسچر دوم کاشته شد یا برداشته شد.</p>
