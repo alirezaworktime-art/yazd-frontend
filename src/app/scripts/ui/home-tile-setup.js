@@ -6,7 +6,7 @@ function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const ap=v.querySelector('[data-rpane="ap"]');sec('surg chk unc pros',ap.querySelector('.qhead'));
   const S=id=>{const L=$(id);return L&&L.closest('.rsec')};
   const tag=(id,tiles)=>{const s=S(id);if(s){s.dataset.tile=tiles;all.appendChild(s)}};
-  tag('raSg','surg');
+  tag('raWs','surg');tag('raSg','surg');
   {const s=document.createElement('div');s.className='rsec';s.dataset.tile='bkd';s.innerHTML='<h3 class="rsh k-ck">نوبت‌های داده‌شده</h3><p class="note">نوبت‌های روزهای آینده به تفکیک روز و نوع کار. در روز نوبت، بیمار را با دکمه‌ی ارجاع به کارتابل پزشک بفرستید.</p><div class="rqf" id="bkdF"></div><div class="list" id="bkdList"><div data-tall hidden></div><div class="empty">در حال بارگذاری…</div></div>';all.appendChild(s)}
   const ck=document.createElement('div');ck.className='rsec';ck.dataset.tile='chk';ck.innerHTML='<h3 class="rsh k-ck">نوبت‌های چکاپ و بخیه</h3><div class="rqf" id="raCkF"></div><div class="list" id="raCk"></div>';all.appendChild(ck);
   const un=document.createElement('div');un.className='rsec';un.dataset.tile='unc';un.innerHTML='<h3 class="rsh k-sg">نوبت‌های انکاوری</h3><div class="list" id="raUnc"></div>';all.appendChild(un);

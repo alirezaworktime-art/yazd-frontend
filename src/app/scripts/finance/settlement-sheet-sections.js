@@ -49,13 +49,14 @@ function renderPaymentSheetSummary() { const s = $('pcSheet'), j = patientBalanc
   const cr = (b.credit || 0) + (b.creditW || 0), wt = b.wait ? ' (با چک در جریان)' : '', box = (l, v, c = '') => `<div class="${c}"><span>${l}</span><b>${v < 0 ? '− ' : ''}${formatNumber(Math.abs(v))}</b></div>`;
   const D = fileCashDiscountParts(j, fromDoc(j.id, j.data || {})), heal = Number(b.healOpen) || 0 /* healing of an open surgery, not in the plan */, other = x.S - (D ? D.net : p.S) - heal, more = heal > 0 || Math.abs(other) > 1;
   /* the main figures are of the surgery part; the prosthesis part from the impression on, with its own figures (before it: «علی‌الحساب پارت پروتز») */
-  let h = `<div id="rcmTop" class="rcmtop"><div class="rcmsum" id="rcmSurg">${box(`${SURGERY_COST_LABEL} (${D && D.done ? SURGERY_WORK_DONE_LABEL : 'تعیین‌شده در مشاوره'})`, D ? D.gross : p.S)}
+  const agreed = hasAgreedCost(j);
+  let h = `<div id="rcmTop" class="rcmtop">${agreed ? '' : `<p class="note"><b>طرح این بیمار هنوز تأیید نهایی نشده و مبلغ قطعی ندارد.</b> پولی که ثبت کنید در پرونده می‌ماند و بعد از تأیید از هزینه کم می‌شود.</p>`}<div class="rcmsum" id="rcmSurg">${agreed ? '' : box('دریافتی' + wt, x.sGot) + '</div>'}${!agreed ? '' : `${box(`${SURGERY_COST_LABEL} (${D && D.done ? SURGERY_WORK_DONE_LABEL : 'تعیین‌شده در مشاوره'})`, D ? D.gross : p.S)}
     ${D ? box(cashDiscountLabel(D.pct), -D.disc) + box(SURGERY_PAYABLE_LABEL, D.net) : ''}${heal ? box('هزینه‌ی هیلینگ', heal) : ''}${Math.abs(other) > 1 ? box(OTHER_COST_CHANGES_LABEL, other) : ''}${more ? box('جمع پارت جراحی', x.S) : ''}
-    ${box((two ? 'دریافتی پارت جراحی' : 'دریافتی') + wt, x.sGot)}${cr ? box('بستانکار', cr, 'c') : box(two ? 'مانده‌ی پارت جراحی' : 'مانده', Math.max(0, x.sRest), x.sRest > 0 ? 'd' : '')}</div>
+    ${box((two ? 'دریافتی پارت جراحی' : 'دریافتی') + wt, x.sGot)}${cr ? box('بستانکار', cr, 'c') : box(two ? 'مانده‌ی پارت جراحی' : 'مانده', Math.max(0, x.sRest), x.sRest > 0 ? 'd' : '')}</div>`}
     ${two && x.due ? `<div class="rcmsum" id="rcmPros">${box('هزینه‌ی پارت پروتز', x.P)}${box('دریافتی پارت پروتز' + wt, x.pGot)}${box('مانده‌ی پارت پروتز', Math.max(0, x.pRest), x.pRest > 0 ? 'd' : '')}</div>` : ''}${b.creditW > 0 ? `<p class="note">بستانکاری بیمار${b.credit > 0 ? ":" : ""} ${waitingCreditText(b.credit, b.creditW)}.</p>` : ''}
     ${owedTodaySheetHtml(j.owe, x.due ? '' : 'pros')}${buildDepositNoticeHtml(j)}<div class="btns rcmjb">${(j.pays || []).some(q => q.st !== 'del') ? '<button type="button" class="btn sm" id="rcmReceipts">دیدن، اصلاح و باطل کردن دریافتی‌ها</button>' : ''}<button type="button" class="btn sm ghost" id="rcmJoin">پرداخت مشترک با پرونده‌ی دیگر (مثلاً همسر)</button></div>${(j.joint || []).length ? `<div class="pcxbox"><b>پرداخت مشترک</b>${j.joint.map(q => buildJointPaymentHtml(q, j.id)).join('')}</div>` : ''}`;
   h += buildSurgeryDifferenceHtml(j) + buildReimplantListHtml(j) + buildMoneyHistoryHtml(j) + '</div>';
-  const pt = $('pl11Pt'), note = $('pl11Note'); (note || pt || h3).insertAdjacentHTML('afterend', h); showSheetSurplus() }
+  const pt = $('pl11Pt'), note = $('pl11Note'); if (note) note.hidden = !agreed; (note || pt || h3).insertAdjacentHTML('afterend', h); showSheetSurplus() }
 
 /* owner, 2026-12-14: the deposit (بیعانه) paid at the consultation, said plainly at the top: amount, date, how */
 const isDepositPayment = p => /^dep-/.test(String(p.id || p.pid || '')) || /بیعانه/.test(String(p.note || ''));

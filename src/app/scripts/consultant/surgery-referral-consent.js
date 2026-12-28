@@ -107,10 +107,6 @@ async function answerReferralDeposit(say){const c=referralConsent,m=$('sgnMsg'),
 
 /* the referral itself after an outcome was recorded in the consultant's form */
 async function referToSurgeon(id,name){try{await api('toSurgery',{id});toast(`${name} به کارتابل جراحی فرستاده شد.`)}catch(e){toast(e.message,1)}pollQueue(true);if(!$('viewList').hidden)loadList()}
-/* the confirm and the deposit of the plan leave this device in the background: the payment question comes only after they arrived */
-async function waitForPlanInSendQueue(id,ms=60000){const end=Date.now()+ms;await new Promise(z=>setTimeout(z,600));
-  while(pendingSendJobs.some(o=>o.id===id&&(o.kind==='confirm'||o.kind==='dep'))){if(Date.now()>end)return false;await new Promise(z=>setTimeout(z,300))}return true}
-async function referAfterConfirm(id,name){if(await waitForPlanInSendQueue(id))return referToSurgeon(id,name);toast(`طرح ${name} هنوز به سرور نرسیده؛ بعد از رسیدن، از بایگانی «ارسال به جراحی» را بزنید.`,1)}
 /* «ثبت نتیجه و ارجاع به جراح»: the outcome is recorded as by the plain button, then the consent, with the question about a deposit that is not recorded (typed now or raised: already
    answered «گرفته شده»). Only a deposit lowered under what is recorded is corrected first, as at the ordinary confirm, and a refusal stops here with the form open.
    A closed cash day stops a deposit typed now that still has to be recorded */
