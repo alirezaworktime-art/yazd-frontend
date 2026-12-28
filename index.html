@@ -4090,7 +4090,7 @@ function sectionCardHTML(x){const s=getActiveSections()[x.id];
     ${priceHTML(x)}<div class="calc" id="calc_${x.id}"></div></section>`}
 const getDefaultSurgeon=()=>settings.surgeon||'دکتر علویکیا',listAssistantDoctors=()=>{const L=(settings.assts&&settings.assts.length?settings.assts:['دکتر صادقی','دکتر اکبرپور','دکتر باصری']);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
 /* names the manager lists under «نه جراحی، نه پروتز» (settings nonClin) are left out of the surgery, GBR and prosthesis doctor lists; a name already saved on a record (keep) stays */
-const isNonClinical=n=>{const k=normalizePersonName(n);return !!k&&(settings.nonClin||[]).some(x=>normalizePersonName(x)===k)};
+const isNonClinical=n=>{const k=personNameKey(n);return !!k&&(settings.nonClin||[]).some(x=>personNameKey(x)===k)};
 const clinicalNames=(L,keep)=>{const o=(L||[]).filter(n=>!isNonClinical(n));[].concat(keep||[]).forEach(v=>{if(v&&!o.includes(v))o.push(v)});return o};
 const SURG_ASSTS=keep=>clinicalNames(listAssistantDoctors(),keep);
 const SURGEON_ONLY_SECTIONS=['imp','ovd','aox','sub','pon'];
@@ -7943,6 +7943,8 @@ function buildOutgoingPaymentFormHtml(){const P=financeState.pay,C=financeState.
 function readOutgoingPaymentTarget(){const P=financeState.pay,T={doctor:'2103',vendor:'2101',salary:'2104',advance:'1107'};let acc=T[P.t]||($('py_acc')&&$('py_acc').value),party='',pname='';
   if($('py_party')){party=$('py_party').value;pname=$('py_party').selectedOptions[0].textContent}if(P.t==='vendor'){pname=$('py_vendor').value.trim();party='v:'+normalizePersonName(pname)}return {acc,party,pname}}
 const normalizePersonName=s=>String(s||'').replace(/دکتر|^د\.|د\./g,'').replace(/[\s‌.]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');
+/* is it the same person? («ئ» or «ی», hamza, a half space or two spaces: one name; the server's personNameKey). normalizePersonName stays the key of the vendors' accounts */
+const personNameKey=s=>normalizePersonName(String(s||'').replace(/[\u064b-\u065f\u0670\u0640\u0621\u200b-\u200f\u2060\ufeff\u00a0]/g,'').replace(/[ئىي]/g,'ی').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ةۀ]/g,'ه'));
 FINANCE_SECTION_RENDERERS.pay=async B=>{const p=financeState.per.pay||(financeState.per.pay=getFinancePeriodRange('m'));const [j,v]=await Promise.all([api('finJournal',p),api('finParties',{acc:'2101',all:1})]);financeState.vendors=v.rows.map(r=>r.pname).filter(Boolean);
   const D=j.docs.filter(d=>['pay','mpay','buy','exp','chqo','chqp','chqr'].includes(d.src)||(d.src==='man'&&d.lines.some(l=>/^[56]/.test(l.acc)))).map(d=>({no:d.no,day:d.day,desc:d.desc,src:JOURNAL_SOURCE_LABELS[d.src]||d.src,amount:d.lines.reduce((a,l)=>a+l.dr,0)*(d.src==='chqr'?-1:1)/* a reversed cheque takes its amount out of the sum */,by:d.by}));
   B.innerHTML=`<div class="fcols"><section class="card"><h3>پرداخت</h3>${buildOutgoingPaymentFormHtml()}</section><section class="card"><h3>خرید نسیه از تأمین‌کننده</h3>
@@ -15373,7 +15375,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (t.dataset.m14who !== undefined) { selectedPayeeId = selectedPayeeId === t.dataset.m14who ? '' : t.dataset.m14who; renderPayeeSettings(); return }
   if (t.id === 'm14Add') { const n = $('m14Name').value.trim(), k = $('m14Kind').value, K = STAFF_KIND_OPTIONS[k]; if (!n) { showPayeeSettingsMessage('نام را بنویسید.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'payee', x: { name: n, kind: K[3], ord: 200 } });
-      if (K[1]) { const ta = $(K[1]), L = (ta ? ta.value : '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.some(x => normalizePersonName(x) === normalizePersonName(n))) L.push(n); if (ta) ta.value = L.join('\n'); await api('settings', { settings: { [K[2]]: L } }); settings[K[2]] = L }
+      if (K[1]) { const ta = $(K[1]), L = (ta ? ta.value : '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.some(x => personNameKey(x) === personNameKey(n))) L.push(n); if (ta) ta.value = L.join('\n'); await api('settings', { settings: { [K[2]]: L } }); settings[K[2]] = L }
       payeeSettings = await api('m14Cat', {}); renderPayeeSettings(); showPayeeSettingsMessage(`«${n}» اضافه شد${K[1] ? ' (در فهرست تنظیمات و حسابداری)' : ' (در حسابداری)'}.`, 'ok') } catch (er) { showPayeeSettingsMessage(er.message, 'err') } finally { t.disabled = false } return }
   if (t.id === 'm14SvcAdd') { const n = $('m14SvcN').value.trim(); if (!n) { showPayeeSettingsMessage('نام خدمت را بنویسید.', 'err'); return } if ((payeeSettings.svc || []).some(s => normalizePersonName(s.name) === normalizePersonName(n))) { showPayeeSettingsMessage('این خدمت در جدول هست.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'svc', x: { name: n, cat: $('m14SvcC').value, price: parseNumber($('m14SvcP').value), rule: 'doctor', ord: 900, active: true } }); payeeSettings = await api('m14Cat', {}); renderPayeeSettings(); showPayeeSettingsMessage(`خدمت «${n}» اضافه شد.`, 'ok') } catch (er) { showPayeeSettingsMessage(er.message, 'err') } finally { t.disabled = false } return }
@@ -16719,7 +16721,7 @@ function tagSecondFixtures(){try{document.querySelectorAll('#sgImps [data-impedi
    clinic (the people the manager already defined) instead of being typed; «نام دیگر…» still allows typing. The role box follows the account. ---------- */
 
 let accountUsers=null,accountUsersRequested=false;
-const nrm_settingsPersonPicker=s=>{try{return normalizePersonName(s)}catch(e){return String(s||'').trim()}};
+const nrm_settingsPersonPicker=s=>{try{return personNameKey(s)}catch(e){return String(s||'').trim()}};
 const PAYEE_KIND_BY_ROLE={doctor:'doc',surgery:'asst',staff:'recep',consultant:'staff',accountant:'staff',inventory:'staff',lab:'staff',manager:'staff'};
 function accountNameCandidates(){const have=((typeof payeeSettings!=='undefined'&&payeeSettings&&payeeSettings.payees)||[]).map(p=>p.name),L=[];(accountUsers||[]).forEach(u=>{const n=String(u.name||'').trim();if(!n||u.active===0||u.active===false||u.lab)return;if(have.some(x=>nrm_settingsPersonPicker(x)===nrm_settingsPersonPicker(n))||L.some(x=>nrm_settingsPersonPicker(x.n)===nrm_settingsPersonPicker(n)))return;L.push({n,r:u.role})});return L}
 function fit_settingsPersonPicker(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const lab=i.closest('label');if(!lab||lab.querySelector('#m43fSel'))return;const L=accountNameCandidates();
@@ -19016,7 +19018,7 @@ function showClosedHealingsInFile() { document.querySelectorAll('#pfBody .clhcar
   if (!due.length && !days.length) return;
   tl.insertAdjacentHTML('beforebegin', `<div class="clhcard"><b>هیلینگ‌های بسته‌شده (روز آنکاوری)</b>${days.length ? `<ul>${days.map(d => { const T = K.filter(k => B[k].day === d), by = closedHealingDoctorsText(T, B); return `<li><span>${esc(formatJalaliDay(d))} — ${formatNumber(T.length)} هیلینگ: ${esc(toothTxt(T))}${by ? ' · ' + esc(by) : ''}</span>${can ? `<button type="button" class="btn sm ghost" data-clhday="${esc(d)}">اصلاح</button>` : ''}</li>` }).join('')}</ul>` : '<p class="note">هنوز هیلینگی ثبت نشده است.</p>'}${due.length ? `<p class="note">منتظر هیلینگ: ${esc(toothTxt(due))}</p>` : ''}${can && !days.includes(getTehranDayIso()) ? '<button type="button" class="btn sm ghost" data-clhday="">ثبت هیلینگ بسته‌شده</button>' : ''}</div>`) }
 /* who closed them: with two doctors on a day, each with his own teeth */
-const isSameDoctorName = (a, b) => normalizePersonName(a) === normalizePersonName(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
+const isSameDoctorName = (a, b) => personNameKey(a) === personNameKey(b), distinctDoctorNames = L => L.filter((n, i) => n && L.findIndex(x => isSameDoctorName(x, n)) === i); /* «د.» and «دکتر» are one doctor */
 const closedHealingDoctorsText = (T, B) => { const D = distinctDoctorNames(T.map(k => (B[k] || {}).by)); return D.length < 2 ? D.join('') : D.map(d => d + ' (' + toothTxt(T.filter(k => isSameDoctorName((B[k] || {}).by, d))) + ')').join(' · ') };
 let closedHealingsFile = null;
 /* the sheet of a day: today, a day already recorded or the day of a done uncovering visit */

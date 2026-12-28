@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (599 files, 3331.1 KB)
+## index.html ← `src/app/` (599 files, 3331.5 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 162.6 KB |
 | `app/scripts/core/` | 40 | 217.6 KB |
-| `app/scripts/finance/` | 68 | 545.1 KB |
+| `app/scripts/finance/` | 68 | 545.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -301,7 +301,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 258 | `app/scripts/finance/invoice-form.js` | 19.1 KB |
 | 259 | `app/scripts/finance/invoice-line-works.js` | 13.2 KB |
 | 260 | `app/scripts/finance/receipts-section.js` | 3.2 KB |
-| 261 | `app/scripts/finance/payments-and-money-forms.js` | 7.3 KB |
+| 261 | `app/scripts/finance/payments-and-money-forms.js` | 7.7 KB |
 | 262 | `app/scripts/finance/banks-and-issued-cheques.js` | 4.3 KB |
 | 263 | `app/scripts/finance/doctor-share-payments.js` | 2.4 KB |
 | 264 | `app/scripts/finance/payroll-section.js` | 5.1 KB |
@@ -585,7 +585,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 542 | `app/scripts/manager/implant-usage-report.js` | 2.0 KB |
 | 543 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 544 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.7 KB |
-| 545 | `app/scripts/finance/payment-mode-change.js` | 19.5 KB |
+| 545 | `app/scripts/finance/payment-mode-change.js` | 19.6 KB |
 | 546 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 547 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.9 KB |
 | 548 | `app/scripts/core/patient-file-close.js` | 3.6 KB |
