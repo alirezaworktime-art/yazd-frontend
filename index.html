@@ -5493,9 +5493,8 @@ function subtractSessionsFromPlan(planS,sessions){const R=restorePlanSections(se
       Object.keys(d.sel).forEach(k=>{if(d.sel[k])delete r.sel[k]});Object.keys(d.isel).forEach(k=>{if(d.isel[k])delete r.isel[k]});
       if(x.cnt)['U','L'].forEach(j=>{const n=parseNumber(r.jc[j]);if(n){const left=Math.max(0,n-parseNumber(d.jc[j])-teethSel(d,j));r.jc[j]=left?String(left):''}});
       if(x.both&&parseNumber(r.cnt)){const left=Math.max(0,parseNumber(r.cnt)-parseNumber(d.cnt)-Math.max(0,teethSel(d)-parseNumber(r.jc.U)-parseNumber(r.jc.L)));r.cnt=left?String(left):''}
-      Object.keys(d.icnt).forEach(k=>{if(parseNumber(r.icnt[k])){const left=Math.max(0,parseNumber(r.icnt[k])-parseNumber(d.icnt[k]));r.icnt[k]=left?String(left):''}});
+      Object.keys(d.icnt).forEach(k=>{if(parseNumber(r.icnt[k])&&!(k.startsWith('mx:')&&!countJawBases(d,k[3]))/* the special bases of a jaw that session did not do stay */){const left=Math.max(0,parseNumber(r.icnt[k])-parseNumber(d.icnt[k]));r.icnt[k]=left?String(left):''}});
       if((d.text||'').trim()||isSectionUsed({s:D},x))r.text=''/* the plan's note of a section goes with its work */});
-    if(done.length&&x.kind==='none')r.text='';
     (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
       if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&parseNumber(r.icnt[k]))r.isel[k]=true})})});
   if(long&&chipSel(R.aox))R.aox.isel['t:long']=true;/* the jaw still left of a «لانگ» All on X is «لانگ» too */
@@ -5820,7 +5819,7 @@ function surgSave(t){
     addSutureToReview()}
   addOtherServiceDetailsToReview()}
 /* the surgical works of the plan that no session has, this one included (all): said before every save, it does not stop the save (owner, 2026-12-28) */
-function listUnmarkedPlanWorks(all){const L=dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all.concat((getCorrectedSession()||{}).after||[]))),S=SURG_SECS().filter(x=>!x.pros&&isSectionUsed({s:L,brand:'ko',pay:{}},x));return S.map(x=>({t:x.t,d:describePlanSection(L,x)||'—'}))}
+function listUnmarkedPlanWorks(all){const L=dropFormerFileWork(getRemainingPlanSections(surgeryDay.plan,all.concat((getCorrectedSession()||{}).after||[])));L.imp.sp=[];/* a note beside the teeth, not a work of its own */const S=SURG_SECS().filter(x=>!x.pros&&isSectionUsed({s:L,brand:'ko',pay:{}},x));return S.map(x=>({t:x.t,d:describePlanSection(L,x)||'—'}))}
 /* the sections as they are recorded: the plan's type of an All on X that was not done today is not part of the session */
 function sessionSectionsToRecord(){const s=serializePlanSections(surgeryDay.s);if(!surgeryDay.arc&&!chipSel(surgeryDay.s.aox)){s.aox.isel=[];s.aox.icnt={}}return s}
 function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.className='msg err';
@@ -5855,7 +5854,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
     closedBasesReviewHtml(keys.map(x=>x.k))+surgeryCountsReviewHtml(ses)+
     `<h4 style="margin:6px 0 2px">پیگیری‌ها</h4><p class="note" style="margin:0">${fu.length||unc?fu.map(k=>FUN[k]).concat(unc?[document.querySelector(`[data-unc="${unc}"]`).textContent+': آنکاوری']:[]).join('، '):'بدون پیگیری'}</p>`+
     (!unc&&keys.some(({k})=>surgeryDay.imp[k].ht==='cover')?`<div class="banner" style="margin-top:6px"><span class="rvbad">ایمپلنت با کاور اسکرو ثبت شده ولی نوبت آنکاوری زده نشده.</span></div>`:'')+
-    (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این کارهای طرح هنوز علامت نخورده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر امروز انجام شده‌اند، برگردید و علامت بزنید؛ وگرنه برای جلسه‌ی بعد می‌ماند.</div>`:'');
+    (fin?`<p class="note" style="margin-top:8px"><b>این آخرین جلسه است؛ درمان جراحی بسته می‌شود.</b></p>`+(left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این موارد طرح هنوز انجام نشده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر عمداً انجام نمی‌شوند تأیید کنید؛ وگرنه «این آخرین جلسه است» را بردارید.</div>`:''):left.length?`<div class="banner" style="margin-top:6px"><span class="rvbad">این کارهای طرح هنوز علامت نخورده:</span><ul class="rvl">${left.map(l=>`<li>${esc(l.t)}: ${esc(l.d)}</li>`).join('')}</ul>اگر امروز انجام شده‌اند، برگردید و علامت بزنید${getCorrectedSession()?'':'؛ وگرنه برای جلسه‌ی بعد می‌ماند'}.</div>`:'');
   $('srOk').textContent=fin&&left.length?'با وجود موارد باقی‌مانده، ثبت و پایان جراحی':'تأیید و ثبت جلسه';
   $('srMsg').textContent='';$('sgRev').hidden=false}
 
@@ -15596,7 +15595,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.t
 const listInitialFailureTeeth=()=>{try{return Object.keys(surgeryDay.s.imp.sel||{}).filter(k=>surgeryDay.s.imp.sel[k]&&isTooth(k)&&(surgeryDay.imp[k]||{}).rs==='fail').sort()}catch(e){return []}};
 const getOtherServicesDraftKey=id=>getSurgeryStorageKey('implantSurgOth:',id);
 function keepSurgeryOtherTreatments(){try{if(!surgeryDay)return;const L=(surgeryDay.oth||[]).filter(o=>String(o.t||'').trim()||String(o.amt||'').trim());if(L.length)localStorage.setItem(getOtherServicesDraftKey(surgeryDay.id),JSON.stringify({d:toJalaliDate(new Date()).slash,oth:L}));else localStorage.removeItem(getOtherServicesDraftKey(surgeryDay.id))}catch(e){}}
-function initialFailureCardHtml(){const F=listInitialFailureTeeth(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return getJawBlockingTreatment('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!surgeryDay.s.imp.sel[k];
+function initialFailureCardHtml(){const F=listInitialFailureTeeth(),tb=(k,n)=>{const j=k[0],blk=(()=>{try{return getJawBlockingTreatment('imp',j)}catch(e){return ''}})(),on=F.includes(k),other=!on&&!!(surgeryDay.s.imp.sel[k]||((surgeryDay.plan||{}).imp||{sel:{}}).sel[k]);/* the implants of the plan, marked today or not */
     return `<button type="button" class="t${other?' pl':''}" data-m31t="${k}" aria-pressed="${on}"${blk&&!on?' disabled title="'+esc(blk)+'"':''}>${n}</button>`};
   const half=(q,rev)=>(rev?[7,6,5,4,3,2,1]:[1,2,3,4,5,6,7]).map(n=>tb(q+n,n)).join('');
   return `<section class="card m31c" id="m31Pf" data-kind="surg"><h2><span class="h2t">فیل اولیه</span><span class="sgdoc">ایمپلنتی که همین جلسه فیل شد</span></h2><p class="note">دندان را بزنید؛ پنجره‌ی برند و سایز مثل «پایه ایمپلنت» باز می‌شود و دلیل «فیل اولیه» انتخاب شده است. همان‌جا بگویید فیکسچر دوم کاشته شد یا برداشته شد.</p>

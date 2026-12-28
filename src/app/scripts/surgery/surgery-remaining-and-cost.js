@@ -4,9 +4,8 @@ function subtractSessionsFromPlan(planS,sessions){const R=restorePlanSections(se
       Object.keys(d.sel).forEach(k=>{if(d.sel[k])delete r.sel[k]});Object.keys(d.isel).forEach(k=>{if(d.isel[k])delete r.isel[k]});
       if(x.cnt)['U','L'].forEach(j=>{const n=parseNumber(r.jc[j]);if(n){const left=Math.max(0,n-parseNumber(d.jc[j])-teethSel(d,j));r.jc[j]=left?String(left):''}});
       if(x.both&&parseNumber(r.cnt)){const left=Math.max(0,parseNumber(r.cnt)-parseNumber(d.cnt)-Math.max(0,teethSel(d)-parseNumber(r.jc.U)-parseNumber(r.jc.L)));r.cnt=left?String(left):''}
-      Object.keys(d.icnt).forEach(k=>{if(parseNumber(r.icnt[k])){const left=Math.max(0,parseNumber(r.icnt[k])-parseNumber(d.icnt[k]));r.icnt[k]=left?String(left):''}});
+      Object.keys(d.icnt).forEach(k=>{if(parseNumber(r.icnt[k])&&!(k.startsWith('mx:')&&!countJawBases(d,k[3]))/* the special bases of a jaw that session did not do stay */){const left=Math.max(0,parseNumber(r.icnt[k])-parseNumber(d.icnt[k]));r.icnt[k]=left?String(left):''}});
       if((d.text||'').trim()||isSectionUsed({s:D},x))r.text=''/* the plan's note of a section goes with its work */});
-    if(done.length&&x.kind==='none')r.text='';
     (x.items||[]).forEach(it=>{Object.keys(r.isel).forEach(k=>{if(it.tn&&r.isel[k]&&k.startsWith(it.k+'n:'))r.isel[it.k+':'+k.split(':')[1].slice(0,2)]=true});
       if(it.qn)Object.keys(r.icnt).forEach(k=>{if(k.startsWith(it.k+':')&&parseNumber(r.icnt[k]))r.isel[k]=true})})});
   if(long&&chipSel(R.aox))R.aox.isel['t:long']=true;/* the jaw still left of a «لانگ» All on X is «لانگ» too */
