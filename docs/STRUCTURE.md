@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (601 files, 3343.0 KB)
+## index.html ← `src/app/` (601 files, 3343.4 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -22,7 +22,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.2 KB |
 | `app/scripts/surgery/` | 39 | 270.1 KB |
-| `app/scripts/ui/` | 28 | 158.4 KB |
+| `app/scripts/ui/` | 28 | 158.7 KB |
 | `app/styles/appointments/` | 3 | 17.9 KB |
 | `app/styles/archive/` | 12 | 22.1 KB |
 | `app/styles/consultant/` | 4 | 13.0 KB |
@@ -474,7 +474,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 431 | `app/scripts/archive/paper-file-suture-field.js` | 1.5 KB |
 | 432 | `app/scripts/ui/confirm-before-actions.js` | 5.9 KB |
 | 433 | `app/scripts/lab/lab-event-monitor.js` | 5.0 KB |
-| 434 | `app/scripts/ui/unusual-input-checks.js` | 6.5 KB |
+| 434 | `app/scripts/ui/unusual-input-checks.js` | 6.9 KB |
 | 435 | `app/scripts/appointments/booking-review.js` | 0.7 KB |
 | 436 | `app/scripts/archive/paper-file-stage-list.js` | 2.0 KB |
 | 437 | `app/scripts/archive/paper-file-discount.js` | 5.5 KB |
