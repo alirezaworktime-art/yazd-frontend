@@ -39,4 +39,4 @@ function calcCashAndCheques(r0){const r=fillBlankChequeCounts(r0),pv=getPlanView
   let o={S,P,cash:cS+cP-disc,cashS:cS-disc,cashP:cP,disc,chq:out};
   /* pct% of the whole plan: used only while the rule of the surgery part (below) is not loaded yet or fails */
   try { if (isPartialCashOption(r0)) { const C = calcPartialCashAmount(r0, o.S, o.P), all = o.S + o.P, cash = hasSurgerySessions(r0.id) ? all : C, cS = Math.min(o.S, cash); o = Object.assign({}, o, { cash, cashS: cS, cashP: cash - cS, disc: 0, chq: [] }) } } catch (e) { }
-  try{if(isPartialCashOption(r0)){const C=Math.min(o.S,calcAgreedSurgeryCash(r0,o.S));return Object.assign({},o,{cash:C,cashS:C,cashP:0,disc:0,chq:[]})}}catch(e){}return o}
+  try{if(isPartialCashOption(r0)){const C=Math.min(o.S,calcAgreedSurgeryCash(r0,o.S));if(hasOwnProsthesisTerms(r0))return Object.assign({},o,{cash:C+cP,cashS:C,cashP:cP,disc:0,chq:out.filter(x=>x.part==='p')});return Object.assign({},o,{cash:C,cashS:C,cashP:0,disc:0,chq:[]})}}catch(e){}return o}

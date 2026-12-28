@@ -8,10 +8,12 @@
 function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o3; if (!q || paymentSheet.dep) return; const after = !!paymentSheet.after && partStillOwed('s') !== null, X = paymentSheet.reg || { s: {}, p: {} }, pS = (paymentSheet.paidS || 0) + (X.s.live || 0), pP = (paymentSheet.paidP || 0) + (X.p.live || 0);
   /* after the surgery: what the parts cost with the work done, and what of it is due today */
   const rS = after ? partStillOwed('s') : Math.max(0, q.S - pS), rP = after ? partStillOwed('p') : Math.max(0, q.P - pP), due = surgeryDueTodayCap(), mS = after ? Math.min(rS, due === null ? rS : due) : Math.min(rS, Math.max(0, q.C - pS));
+  const cP = q.ownP ? partCashLeft('p') : rP;
   if (k === 's') { paymentSheet.cashS = rS; paymentSheet.cashP = 0; paymentSheet.cash = rS; paymentSheet.rcash = mS > 0 ? mS : rS }
+  else if (k === 'p' && q.ownP) { /* its cash and cheques stay as the part was chosen (selectPaymentPartBase) */ }
   else if (k === 'p') { paymentSheet.cashS = 0; paymentSheet.cashP = rP; paymentSheet.cash = rP; paymentSheet.rcash = rP }
-  else { paymentSheet.cashS = rS; paymentSheet.cashP = rP; paymentSheet.cash = rS + rP; paymentSheet.rcash = rS + rP }
-  { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(k === 's' ? paymentSheet.rcash : Math.max(0, paymentSheet.rcash - rP), cap) + (k === 'b' ? rP : 0) } /* only what is due today */
+  else { paymentSheet.cashS = rS; paymentSheet.cashP = cP; paymentSheet.cash = rS + cP; paymentSheet.rcash = rS + cP }
+  { const cap = surgeryDueTodayCap(); if (cap !== null && k !== 'p') paymentSheet.rcash = Math.min(k === 's' ? paymentSheet.rcash : Math.max(0, paymentSheet.rcash - cP), cap) + (k === 'b' ? cP : 0) } /* only what is due today */
   paymentSheet.m12 = null; const ci = $('pc_cash'); if (ci) ci.value = paymentSheet.rcash ? formatNumber(paymentSheet.rcash) : '۰'; try { renderPaymentSheet() } catch (e) { }
   const O3 = ((((paymentSheet._j || {}).owe || {}).later || []).find(x => x.k === 'o3') || {}).t || '', when = O3.includes(' — ') ? O3.split(' — ').pop() : 'تا روز آنکاوری/قالب‌گیری'; /* the day the server names (without an implant: after the surgery) */
   const next = (((paymentSheet._j || {}).owe || {}).later || []).filter(x => x.k === 'next').reduce((s, x) => s + (Number(x.a) || 0), 0); /* the work of the next surgery session has its own day */
@@ -19,7 +21,7 @@ function showSurgeryPartRemaining(k) { const q = paymentSheet && paymentSheet._o
 /* owner, 2026-12-28: the note of a plan with the agreed percent follows what is really typed in the sheet (cash of every card reader, cheques), never the percent of the plan: what is left = today + what is still needed + the rest with its day */
 function showAgreedRestNote() { const R = paymentSheet && paymentSheet._rest, n = $('pl11Note'); if (!R || !n || paymentSheet.dep) return; const { k, after, rS, rP, mS, next, when, old } = R;
   const cash = splitSheetCash().s, st = getChequeEditorState(), Q = ((st && st.L) || paymentSheet.chq || []).filter(x => x.part !== 'p' && Number(x.amount) > 0), chq = Q.reduce((s, x) => s + Number(x.amount), 0), left = rS - cash - chq, need = Math.max(0, Math.min(left, mS - cash - chq)), later = left - need,
-    rest = Math.min(later, rS - mS - next), nx = later - rest, waits = [nx > 0 ? `<b>${formatNumber(nx)}</b> تومان برای جلسه‌ی بعد جراحی` : '', rest > 0 ? `<b>${formatNumber(rest)}</b> تومان — ${when}` : ''].filter(Boolean).join(' و ') + ' (امروز گرفته نمی‌شود)؛ <b>تسویه نشده</b>';
+    rest = Math.min(later, rS - mS - next), nx = later - rest, waits = [nx > 0 ? `<b>${formatNumber(nx)}</b> تومان برای جلسه‌ی بعد جراحی` : '', rest > 0 ? `<b>${formatNumber(rest)}</b> تومان — ${when}` : ''].filter(Boolean).join(' و ') + (when.includes('پرداخت می‌شود') && !(nx > 0) ? '؛' : ' (امروز گرفته نمی‌شود)؛') + ' <b>تسویه نشده</b>';
   const today = [cash > 0 ? `نقد <b>${formatNumber(cash)}</b>` : '', Q.length ? `${formatNumber(Q.length)} چک <b>${formatNumber(chq)}</b>` : ''].filter(Boolean).join(' و ');
   const sP = rS <= 0 && old ? old : rS > 0 && later === rS ? `مانده‌ی پارت جراحی ${waits}` + (old ? ' + ' + old : '') : rS > 0 ? [`مانده‌ی پارت جراحی: <b>${formatNumber(rS)}</b> تومان`, today ? `ثبت امروز: ${today} تومان` : '', need > 0 ? `${after ? 'امروز' : 'پیش از جراحی'} ${today ? 'هنوز ' : ''}<b>${formatNumber(need)}</b> تومان لازم است` : '',
     later > 0 ? `بقیه ${waits}` : left <= 0 ? 'با ثبت این برگه تسویه می‌شود' : ''].filter(Boolean).join(' · ') + (old ? ' + ' + old : '') : 'پارت جراحی تسویه است' + (old ? ' + ' + old : '');

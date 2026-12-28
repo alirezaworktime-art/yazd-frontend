@@ -67,16 +67,20 @@ const roundCashDiscount=(r,v)=>r&&r.pay&&Number(r.pay.discExact)===1?Math.round(
 function splitPay(T,pct,n,r){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:roundPlanAmount(r,T*pct)),rest=T-c;n=Math.max(1,n||1);const u=rest>=1e5*n?1e5:1,base=Math.floor(rest/n/u)*u,am=Array.from({length:n},()=>base);let left=rest-base*n;const k=Math.min(n,Math.floor(left/u));for(let i=0;i<k;i++)am[i]+=u;left-=k*u;am[0]+=left;return {c,rest,n,per:am[0],last:am[n-1],am}}
 const getSurgeryCashPercent=r=>{const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=parseNumber(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
 /* the consultant's terms under «بدون تخفیف نقدی» of reception (pay.noDisc), while that choice is the one in use */
-const termsBeforeNoDiscount=p=>{const n=p&&p.noDisc;return n&&typeof n==='object'&&n.k&&String(p.disc)==='0'&&String(p.cash)===String(n.c)?n.k:null};
+const termsBeforeNoDiscount=p=>{const n=p&&p.noDisc;return n&&typeof n==='object'&&n.k&&String(p.disc)==='0'&&(n.m==='part'?String(p.opt)==='3'&&String(p.c3)==='70'&&!String(p.cash||''):String(p.cash)===String(n.c))?n.k:null};
+/* owner, 2026-12-28: reception's «۷۰٪ نقد، بقیه روز قالب‌گیری»: option 3 for the surgery part only, the consultant's terms kept in the same place (noDisc.m) */
+const isSeventyCashChosen=p=>!!termsBeforeNoDiscount(p)&&p.noDisc.m==='part';
 /* owner, 2026-12-27: «نقدی کامل» of reception is of the surgery part only; the prosthesis part keeps the consultant's terms (pay.m50o), also in a file switched while that
    choice still made both parts cash (mode cash, 100% and no cheques). Prosthesis terms written after the switch are the file's own */
-function consultantPayTerms(pay){const p=Object.assign({},pay),nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(nd)delete p.noDisc;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});delete p.m50o}return p}
+function consultantPayTerms(pay){const p=Object.assign({},pay),nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(nd)delete p.noDisc;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});if(nd&&k.c3!==undefined)p.c3=k.c3;delete p.m50o}return p}
 function prosthesisTerms(r){const p=(r&&r.pay)||{},nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(!k||typeof k!=='object')return r;const t=v=>String(v===undefined||v===null?'':v).trim(),n=v=>parseNumber(v)||1;
   return (p.mode==='cash'&&t(p.cp)==='100'&&n(p.n3)===1)||(t(p.cp)===t(k.cp)&&n(p.n3)===n(k.n3))?Object.assign({},r,{pay:consultantPayTerms(p)}):r}
+/* the surgery part is on option 3 by reception's choice and the prosthesis part is on other terms of the consultant (cash and cheques) */
+const hasOwnProsthesisTerms=r=>!!(r&&r.pay)&&isSeventyCashChosen(r.pay)&&!isPartialCashOption(prosthesisTerms(r));
 const getProsthesisChequeCount=r=>parseNumber(prosthesisTerms(r).pay.n3);/* 0 = not said: no cheque is made for it */
 const getProsthesisCashPercent=r0=>{const r=prosthesisTerms(r0);if(r!==r0&&isPartialCashOption(r))return 100;/* option 3: no cheque for the prosthesis part */const C=cashTot(r);if(C!==null){const S=getSurgeryPartTotal(r),P=getProsthesisPartTotal(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=parseNumber(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
 /* the cash of a plan; option 3 (isPartialCashOption): pct% of the surgery part, or of the whole plan only if that fails */
-function cashFor(r,S,P){try{if(isPartialCashOption(r))return calcAgreedSurgeryCash(r,S)}catch(e){}
+function cashFor(r,S,P){try{if(isPartialCashOption(r))return calcAgreedSurgeryCash(r,S)+(hasOwnProsthesisTerms(r)?splitPay(P,getProsthesisCashFractionOrAmount(r),1,r).c:0)}catch(e){}
   try { if (isPartialCashOption(r)) return calcPartialCashAmount(r, S, P) } catch (e) { }
   const c=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r).c+splitPay(P,getProsthesisCashFractionOrAmount(r),1,r).c;return discOn(r)?c-planCashDisc(r,S):c}
 /* the payment terms in words: an empty cheque count is one cheque (fillBlankChequeCounts); option 3 = pct% of the surgery part.
@@ -89,5 +93,5 @@ function buildPaymentTermsText(rIn,brand){const r=fillBlankChequeCounts(rIn),T=c
   if(T.pros){const n=getProsthesisChequeCount(r)||1,x=splitPay(T.pros,getProsthesisCashFractionOrAmount(r),n,r);out.pros=`${formatNumber(pp)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}}
   let o=out;
   try { if (isPartialCashOption(rIn)) { const T = calcPlanTotals(rIn), b = brand || getEffectiveBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(rIn, S, P); o = { surg: `${formatNumber(getPartialCashPercent(rIn))}٪ کل طرح نقد قبل از جراحی: ${formatNumber(C)}`, pros: `مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
-  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);return {surg:`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}
+  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);if(hasOwnProsthesisTerms(rIn))return {surg:S?`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد: ${formatNumber(C)} · مانده ${formatNumber(S-C)} بدون چک، روز قالب‌گیری`:'',pros:out.pros};return {surg:`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}
 function isSectionUsed(r,x){const s=r.s[x.id];return !!(getSectionQuantity(s,x)||teethSel(s)||(x.cnt&&(parseNumber(s.jc.U)||parseNumber(s.jc.L)))||s.text||(x.items&&x.items.some(it=>itemQty(s,it))))}

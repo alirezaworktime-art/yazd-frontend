@@ -4,7 +4,7 @@ const getPartialCashPercent = r => { const v = Number(toEnglishDigits(String((r 
 const calcPartialCashAmount = (r, S, P) => roundPlanAmount(r, (S + P) * getPartialCashPercent(r) / 100, 1e5);
 /* owner, 2026-11-27: option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part +
    prosthesis) has no cheque and is paid any time, any amount, until the impression day */
-const calcAgreedSurgeryCash=(r,S)=>roundPlanAmount(r,(Number(S)||0)*getPartialCashPercent(r)/100,1e5);
+const calcAgreedSurgeryCash=(r,S)=>r&&r.pay&&r.pay.noDisc&&isSeventyCashChosen(r.pay)?Math.round((Number(S)||0)*0.7)/* chosen by reception now: to the toman, in an earlier plan too */:roundPlanAmount(r,(Number(S)||0)*getPartialCashPercent(r)/100,1e5);
 const buildNoChequeBalanceText=(S,P,C)=>`مانده ${formatNumber(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
 
 /* ---------- جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
