@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (598 files, 3300.5 KB)
+## index.html ← `src/app/` (598 files, 3306.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,12 +13,12 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 162.6 KB |
 | `app/scripts/core/` | 40 | 217.6 KB |
-| `app/scripts/finance/` | 67 | 518.6 KB |
+| `app/scripts/finance/` | 67 | 524.6 KB |
 | `app/scripts/inventory/` | 20 | 150.6 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
 | `app/scripts/pdf/` | 15 | 81.7 KB |
-| `app/scripts/plan/` | 33 | 154.2 KB |
+| `app/scripts/plan/` | 33 | 154.6 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.3 KB |
 | `app/scripts/surgery/` | 39 | 267.5 KB |
@@ -206,7 +206,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 163 | `app/scripts/plan/plan-form-state.js` | 1.5 KB |
 | 164 | `app/scripts/plan/brands-and-treatment-sections.js` | 5.6 KB |
 | 165 | `app/scripts/plan/plan-healing-amount.js` | 3.9 KB |
-| 166 | `app/scripts/plan/plan-price-calculation.js` | 12.1 KB |
+| 166 | `app/scripts/plan/plan-price-calculation.js` | 12.4 KB |
 | 167 | `app/scripts/plan/jaw-and-tooth-locks.js` | 3.0 KB |
 | 168 | `app/scripts/plan/tooth-chart-html.js` | 10.0 KB |
 | 169 | `app/scripts/surgery/former-surgery-work.js` | 9.8 KB |
@@ -584,9 +584,9 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 541 | `app/scripts/manager/implant-usage-report.js` | 2.0 KB |
 | 542 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 543 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.5 KB |
-| 544 | `app/scripts/finance/payment-mode-change.js` | 7.9 KB |
+| 544 | `app/scripts/finance/payment-mode-change.js` | 13.5 KB |
 | 545 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
-| 546 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.2 KB |
+| 546 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.6 KB |
 | 547 | `app/scripts/core/patient-file-close.js` | 3.6 KB |
 | 548 | `app/scripts/appointments/follow-up-call-result.js` | 3.3 KB |
 | 549 | `app/scripts/core/patient-supplementary-details.js` | 12.5 KB |

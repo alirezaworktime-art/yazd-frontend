@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.2 — 2026-12-28 — without the consultant's cash discount at reception
+
+- «تعیین تکلیف مالی»: «بدون تخفیف نقدی» for a plan with the consultant's own cash discount, with the cash and the number of cheques typed at reception.
+
 ## 2.10.1 — 2026-12-28 — the five consultation outcomes, the settlement button on every reception card
 
 - «نتیجه‌ی مشاوره» has its five outcomes again, «سایر» (with a text) last. The sixth one, «پذیرفت؛ ارجاع به جراح», is gone; the referral itself stays where it was: reception's cards, the archive, the follow-ups.
