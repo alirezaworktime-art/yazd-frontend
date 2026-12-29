@@ -11,7 +11,7 @@ function syncBrandGroups(s){const L=(s&&Array.isArray(s.groups)?s.groups:[]).fil
 function noteBrandGroup(k){if(isOwnBrandGroup(k)&&!BRANDS.some(b=>b.k===k))BRANDS.push({k,n:k,own:1,off:1})}
 const isKnownBrandGroup=k=>isOwnBrandGroup(k)||BRANDS.some(b=>b.k===k);
 const getBrandGroupName=k=>{const b=BRANDS.find(x=>x.k===k);return b?b.n:k&&k!=='ref'?k:''};
-const compareBrandGroups=(a,b)=>{const i=k=>{const n=BRANDS.findIndex(x=>x.k===k);return n<0?99:n};return i(a)-i(b)};
+const compareBrandGroups=(a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b);
 /* today's tariff of an added group in the settings; 0 = not written yet */
 const getOwnGroupTariff=k=>parseNumber(((((settings&&settings.prices)||{}).imp||{}).bp||{})[k]);
 /* the groups offered for plan r: the five, and an added group that plan r has a price for (or that is the plan's own); without a plan, those with a tariff today that are not off */

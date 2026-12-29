@@ -80,7 +80,7 @@ function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
-  keepAddedGroupPrice(m,surgeryDay.imp[editedImplantTooth]);{const t=m.rs==='redo'?'':missingGroupTariffText(m);if(t){showImplantTariffMessage(t);return}}
+  keepAddedGroupPrice(m,surgeryDay.imp[editedImplantTooth]);{const t=m.rs==='redo'||(m.rs==='fail'&&Number(implantLoanAndFailure.rep)===1)?'':missingGroupTariffText(m);/* after a failure the second fixture is the one charged */if(t){showImplantTariffMessage(t);return}}
   if(c&&!isPlannedSpecialKind(plannedSpecialImplant(editedImplantTooth,editedImplantSection),c.b,c.sys))surgeryDay.lastCat=Number(ci);/* a planned special fixture is not the brand of the next teeth */
   surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 

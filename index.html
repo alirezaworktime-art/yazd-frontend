@@ -3746,7 +3746,7 @@ function syncBrandGroups(s){const L=(s&&Array.isArray(s.groups)?s.groups:[]).fil
 function noteBrandGroup(k){if(isOwnBrandGroup(k)&&!BRANDS.some(b=>b.k===k))BRANDS.push({k,n:k,own:1,off:1})}
 const isKnownBrandGroup=k=>isOwnBrandGroup(k)||BRANDS.some(b=>b.k===k);
 const getBrandGroupName=k=>{const b=BRANDS.find(x=>x.k===k);return b?b.n:k&&k!=='ref'?k:''};
-const compareBrandGroups=(a,b)=>{const i=k=>{const n=BRANDS.findIndex(x=>x.k===k);return n<0?99:n};return i(a)-i(b)};
+const compareBrandGroups=(a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b);
 /* today's tariff of an added group in the settings; 0 = not written yet */
 const getOwnGroupTariff=k=>parseNumber(((((settings&&settings.prices)||{}).imp||{}).bp||{})[k]);
 /* the groups offered for plan r: the five, and an added group that plan r has a price for (or that is the plan's own); without a plan, those with a tariff today that are not off */
@@ -5890,7 +5890,7 @@ function saveImplantOfTooth(){const ci=$('imp_cat').value,c=listCatalogSystems()
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(editedImplantSection==='aox'&&c&&!isBrandAllowedForAllOnX(c.g)){$('impMsg').className='msg err';$('impMsg').textContent=isKoreanAllOnXAllowed(surgeryDay.rec)?'برای All on X فقط برند ایتالیایی یا کره‌ای.':'برای All on X این بیمار فقط برند ایتالیایی (در طرح «کره‌ای هم مجاز» زده نشده).';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
-  keepAddedGroupPrice(m,surgeryDay.imp[editedImplantTooth]);{const t=m.rs==='redo'?'':missingGroupTariffText(m);if(t){showImplantTariffMessage(t);return}}
+  keepAddedGroupPrice(m,surgeryDay.imp[editedImplantTooth]);{const t=m.rs==='redo'||(m.rs==='fail'&&Number(implantLoanAndFailure.rep)===1)?'':missingGroupTariffText(m);/* after a failure the second fixture is the one charged */if(t){showImplantTariffMessage(t);return}}
   if(c&&!isPlannedSpecialKind(plannedSpecialImplant(editedImplantTooth,editedImplantSection),c.b,c.sys))surgeryDay.lastCat=Number(ci);/* a planned special fixture is not the brand of the next teeth */
   surgeryDay.imp[editedImplantTooth]=m;surgeryDay.s[editedImplantSection].sel[editedImplantTooth]=true;$('impSheet').hidden=true;if(editedImplantSection!=='imp')rerenderPlanSection(editedImplantSection);renderImps();refreshRelatedSections(editedImplantSection)}
 
@@ -14404,7 +14404,7 @@ function uploadPaperFileRadiographs(action, payload, opt, next) {
 
 /* cost table: one row per implant brand group, at that group's tariff */
 const buildPaperLineCostRows = l => { if (l.k !== 'imp') return [{ lab: getPaperLineLabel(l) + (l.k === 'sgd' ? ' (' + paperRadiographState.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: parseNumber(l.n), p: parseNumber(l.price), a: getLineAmountBeforeDiscount(l) }];
-  const G = groupTeethByBrandGroup(l), ks = Object.keys(G).sort(compareBrandGroups);
+  const G = groupTeethByBrandGroup(l), ks = Object.keys(G).sort((a, b) => !a - !b || compareBrandGroups(a, b));
   if (!ks.length) return [{ lab: getPaperLineLabel(l), n: 0, p: 0, a: 0 }];
   /* a «فیل اولیه» fixture is billed at the line's failed-fixture tariff (l.fp), as in calcImplantLineAmount: its own row, so every row matches what is charged */
   const fp = l.fp != null && l.fp !== '' ? parseNumber(l.fp) : null, failed = k => fp !== null && !!((l.imp || {})[k] || {}).f;
