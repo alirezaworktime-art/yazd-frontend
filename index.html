@@ -5119,7 +5119,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   else if(d.ibedit!==undefined&&C[d.ibedit])openImplantBrandsWindow({t:'brand',was:C[d.ibedit]});
   else if(d.iboff!==undefined&&C[d.iboff])switchImplantOffer({b:C[d.iboff].b,sys:C[d.iboff].sys||'',off:C[d.iboff].off?0:1},t);
   else if(d.ibgoff!==undefined){const g=(settings.groups||[]).find(x=>x.k===d.ibgoff);if(g)switchImplantOffer({k:g.k,off:g.off?0:1},t)}});
- document.addEventListener('input',e=>{if(e.target.id==='ib_p')e.target.value=fmtInput(e.target.value)});
+ document.addEventListener('input',e=>{const t=e.target;if(t.id==='ib_p')t.value=fmtInput(t.value);if(t.closest&&t.closest('#ibSheet')&&$('ibMsg'))$('ibMsg').textContent=''}); /* a corrected field takes its message away */
  document.addEventListener('change',e=>{if(e.target.id==='ib_g')showBrandGroupTariff()})});
 const QUEUE_POLL_MS=HAS_SERVER?3000:5000;
 let beepAudioContext=null;
