@@ -27,7 +27,7 @@ function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAnd
 /* a plan version kept aside (the file was changed meanwhile) is settled first: the sheet does not open */
 function hasStashedPlanDraft(snap){try{return !!(snap&&snap.id&&getStashedPlanDraft(snap.id))}catch(e){return false}}
 /* the account of a card transfer, the payee of the cheques; the consultant takes only a deposit */
-function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.payee='';
+function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.xnote='';paymentSheet.payee='';
   const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',buildTransferAccountHtml('pcacct',paymentSheet.via==='xfer',''));
   const pl=$('pcList');if(pl&&paymentSheet.chq&&paymentSheet.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${buildChequePayeeHtml('pc',paymentSheet)}</div>`);
   if(currentRole==='consultant'){setDepositOnlyMode(true);const c=$('fin1PcChq');if(c)c.hidden=true;

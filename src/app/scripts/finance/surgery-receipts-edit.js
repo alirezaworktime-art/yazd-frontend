@@ -13,7 +13,7 @@ function findReceiptEditor(t) { const E = getReceiptEdit(), b = E && t.closest('
 async function buildReceiptEditor(p, plan) { const R = { pid: p.id, n: '_r' + (++receiptEditorCount), v: [p.st || '', p.upd || '', Number(p.ed) || 0].join(':'), err: '', off: '', X: null };
   try { R.X = isJointShare(p) ? await readJointPaymentCorrection(p, plan) : buildPaymentCorrection(p, plan); R.from = signCorrection(R.X) } catch (e) { R.off = e.message } return R }
 /* the values of a correction that are sent; the same text = nothing changed */
-const signCorrection = X => JSON.stringify([X.kind, X.joint ? '' : X.part, parseAmountText(X.amount), parseJalaliDate(X.day || '') || X.day, X.kind === 'card' ? [X.via, X.via === 'xfer' ? X.acct : ''] : 0,
+const signCorrection = X => JSON.stringify([X.kind, X.joint ? '' : X.part, parseAmountText(X.amount), parseJalaliDate(X.day || '') || X.day, X.kind === 'card' ? [X.via].concat(X.via === 'xfer' ? [X.acct, String(X.xnote || '').trim()] : []) : 0,
   X.kind === 'chq' ? [parseJalaliDate(X.due || '') || X.due, toEnglishDigits(String(X.no || '')).trim(), X.bank, X.ctype, X.payee] : 0, String(X.note || '').trim(), X.joint ? X.joint.shares.map(x => x.to) : 0]);
 const isReceiptChanged = R => !!R.X && signCorrection(R.X) !== R.from;
 function readReceiptEditors() { const E = getReceiptEdit(); if (!E) return; E.rows.forEach(R => { if (R.X) readCorrectionFields(R.X, R.n) }); const e = $('srcReason'); if (e) E.reason = e.value }

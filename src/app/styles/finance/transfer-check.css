@@ -1,0 +1,18 @@
+/* the note and the state of a card-to-card receipt, the list «کارت‌به‌کارت‌ها» of the accounting (scripts/finance/transfer-check.js) */
+.fin1w .xfnote{display:flex;margin-top:8px}.fin1w .xfnote input{width:100%;min-width:0}
+.xfst{display:flex;flex-wrap:wrap;gap:0 8px;line-height:1.8}.xfst .xfsn{flex:1 1 100%;overflow-wrap:anywhere;color:var(--ink)}
+.xfsok{color:var(--ok);font-weight:700}.xfsno{color:var(--warn);font-weight:600}
+#xfrCard h3{margin:0}
+.xfrf{margin:4px 0 0;font-size:.86rem}.xfrf b{display:block;margin-bottom:6px}.xfrf .chips{display:flex;margin:0}#xfrMsg:empty{display:none}
+.xfrsum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;margin:10px 0 0;border-radius:10px;background:var(--sunk);font-variant-numeric:tabular-nums}
+.xfrrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px;margin:0;padding:10px 12px;border-bottom:1px solid var(--line)}
+.xfrrow:last-child{border-bottom:0}.xfrrow.on{background:var(--ok-soft)}
+.xfri{flex:1 1 320px;min-width:0}.xfrh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.xfra{font-variant-numeric:tabular-nums;white-space:nowrap}.xfra small,.xfrn small{font-weight:400;color:var(--muted)}.xfrn{font-weight:600;overflow-wrap:anywhere}
+.xfrrow .meta{overflow-wrap:anywhere;line-height:1.9}.xfrrow .xfrnote{color:var(--ink);font-weight:600}
+.xfrt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:0 0 190px}.xfrt small{color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.xfrtick{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.xfrtick i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid var(--muted);border-radius:5px;font-style:normal;line-height:1}
+.xfrtick[aria-checked="true"]{border-color:var(--ok);color:var(--ok)}.xfrtick[aria-checked="true"] i{border-color:var(--ok)}
+.xfrtick:hover{border-color:var(--lapis)}.xfrtick:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}.xfrtick:disabled{opacity:.6;cursor:default}
+@media (max-width:560px){.xfrrow{padding:10px 4px}.xfri,.xfrt{flex-basis:100%}.xfrt{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}}
