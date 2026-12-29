@@ -1736,6 +1736,9 @@
    "file": "app/scripts/finance/payment-mode-change.js"
   },
   {
+   "file": "app/scripts/finance/general-discount-box.js"
+  },
+  {
    "raw": "</script>\n<script>"
   },
   {

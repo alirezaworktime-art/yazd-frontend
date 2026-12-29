@@ -3821,8 +3821,8 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
      owner, 2026-12-21: a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (guideDiscountSwitch.off, surgActual) never take it */
   const T={surg,pros};if(typeof guideDiscountSwitch==='undefined'||guideDiscountSwitch.off)return T;try{const p=(r&&r.pay)||{};const sg=readSurgicalGuideCharge(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=readConsultantGuideDiscount(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
-    const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
-    T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
+    const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,g.s?S:S+P),dS=g.s?d:g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
+    T.gd={d,dS,dP,s:g.s,w:g.w,why:g.why,brand:bk};/* g.s: of the surgery part only (reception) */BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
 /* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms
@@ -4483,7 +4483,7 @@ function otherBrandsCashLine(r){const t=`برای سایر برندها هم پ�
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
   const T=calcPlanTotals(r);if(T.sgd)L.push(`گاید جراحی: ${SURGICAL_GUIDE_JAW_LABELS[T.sgd.j]} — ${formatNumber(T.sgd.n)} × ${formatNumber(T.sgd.a)} = ${formatNumber(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
-  if(T.gd)L.push(`تخفیف کلی: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
+  if(T.gd)L.push(`${generalDiscountLabel(T.gd)}: ${formatNumber(T.gd.d)} تومان از ${DISCOUNT_SHARE_LABELS[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`)}catch(e){}
   if(!L.length)return {h:0,draw(){}};return textBlock('شرایط پرداخت',L)}
 function signBlock(sig,fp){if(fp&&fp.img)return buildSignatureFingerprintBlock(sig,fp);return {h:150,draw(cx,top){const w=(PDF_COLUMNS.R-PDF_COLUMNS.L-30)/2;[['امضای بیمار',PDF_COLUMNS.R],['مهر و امضای کلینیک',PDF_COLUMNS.R-w-30]].forEach(([t,xr],i)=>{drawPdfBox(cx,xr-w,top+20,w,110,null,'#999',1.2);drawPdfText(cx,t,xr-14,top+42,{s:18,c:'#555'});if(!i&&sig){const ih=74,iw=Math.min(w-30,ih*sig.width/sig.height);cx.drawImage(sig,xr-w+14,top+50,iw,iw*sig.height/sig.width)}})}}}
 function consentSign(r,sig,meta,fp){const o=buildConsentSignatureBlock(r,sig,meta);return addGuardianSignLine(r,fp&&fp.img?addFingerprintToConsentSign(o,fp):o)}
@@ -5891,7 +5891,7 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
 /* the sheet on screen is still the one of S (the same patient and session number); the answer of a save may come when another patient is open */
 const isSurgerySheetOnScreen=S=>!!(surgeryDay&&S&&surgeryDay.id===S.id&&surgeryDay.prev.length===S.prev.length);
 /* the amounts of the recorded sessions of a patient (all), as surgSave takes them */
-function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryProsthesisShare(rec,surgActual.pr);return {actual:surgeryNetAfterCashDiscount(rec,a0),planned:planTotal(rec),prs,cq:(typeof discOn==='function'&&discOn(rec))?discPct(rec):0/* the cash discount % taken off; the server works out the money from the full plan */,hp:planHealingPrice(rec.s)/* the healing price counted with */}}
+function surgerySaveAmounts(rec,all){const a0=surgActual(rec,all),prs=surgeryProsthesisShare(rec,surgActual.pr);return {actual:surgeryNetAfterCashDiscount(rec,a0),planned:planTotal(rec),prs,gd:(calcPlanTotals(getPlanView(rec,1)).gd||{d:0}).d/* the general discount counted with */,cq:(typeof discOn==='function'&&discOn(rec))?discPct(rec):0/* the cash discount % taken off; the server works out the money from the full plan */,hp:planHealingPrice(rec.s)/* the healing price counted with */}}
 /* «تأیید و ثبت»: without internet the session stays on this device and is sent later */
 async function surgCommit(t){justQueuedSession=null;const S=surgeryDay,id=S&&S.id,keys=listSurgeryDraftKeys(id),nm=surgeryDay&&surgeryDay.rec&&surgeryDay.rec.h&&surgeryDay.rec.h.name||'';
   await sendSurgerySession(t);
@@ -7406,7 +7406,7 @@ const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع ب�
   surgDrop:'حذف جلسه‌ی تکراری جراحی (مدیر)',
   m1Rep:'گزارش مالی و پرونده‌ها',invCat:'تطبیق قلم انبار با فهرست جراحی',m14Save:'خدمات و پزشکان حسابداری',m14Cat:'خدمات و پزشکان حسابداری',arc6Meta:'پرونده‌ی جا مانده',
   m61:'ادامه‌ی درمان پروتز',hlReturn:'عودت هیلینگ',cl15ChqMark:'علامت چک ثبت‌نشده',depEdit:'اصلاح بیعانه',payEdit:'اصلاح پرداخت',creditMove:'انتقال بستانکاری',
-  m50PayMode:'روش پرداخت',rcmJoint:'تسویه‌ی مشترک',rcmRedo:'مبلغ کاشت مجدد',pl10Brand:'انتخاب برند',q7Plan:'انتخاب طرح در پذیرش',q9Allow:'ارجاع به جراحی بدون تسویه',
+  m50PayMode:'روش پرداخت',genDisc:'تخفیف پارت جراحی',rcmJoint:'تسویه‌ی مشترک',rcmRedo:'مبلغ کاشت مجدد',pl10Brand:'انتخاب برند',q7Plan:'انتخاب طرح در پذیرش',q9Allow:'ارجاع به جراحی بدون تسویه',
   m54Close:'بستن پرونده',m54Surg:'ثبت تکمیلی جراحی',fx7aLeft:'رفتن بیمار',fx7aName:'نام بیمار',td1Reshare:'بازسازی سهم پزشکان',sec6:'اصلاح سندهای پرداخت',
   fix5:'اصلاح تسویه‌ی تخفیف نقدی'};
 /* m1Rep carries several works: the row names the one that was done */
@@ -8601,6 +8601,7 @@ function openPostConfirm(snap){
   setDefaultFirstChequeDate();
   showCollectionSheetMoneyWords();
   try{mountPaymentModeChips(snap)}catch(e){console.error('m50b',e)}
+  try{mountGeneralDiscountBox(snap)}catch(e){console.error('general discount',e)}
   try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
   rememberAgreedPercentAmounts(snap);
   loadMoneyRequestsForSheet()}
@@ -13881,12 +13882,15 @@ function addAnesthesiaChoices(x, h) {
 /* GBR units per tooth of older sessions (s.icnt['gn:UR4']; default 1); the surgery day records only the session's totals (surgery/surgery-day-gbr-totals.js) */
 /* surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
 const listSurgeryDoctors = () => { const L = SURG_ASSTS(), s = getDefaultSurgeon(); if (s && !L.includes(s)) L.push(s); return L };
+/* the doctors marked per unit on this form ({ section: { unit: doctor } }); it starts with every mark of the recorded session or draft (surgeryDay.st), not only those of the card opened first:
+   a card that is never opened keeps its doctors */
+const getMarkedUnitDoctors = () => surgeryDay.pl9st = surgeryDay.pl9st || JSON.parse(JSON.stringify(surgeryDay.st || {}));
 /* keep the per-tooth doctors across a redraw of the card: once before the card is made, once after */
-function keepToothDoctorsBeforeRedraw(x) { try { if (surgeryDay) { surgeryDay.pl9st = surgeryDay.pl9st || {}; if (surgeryDay.st && surgeryDay.st[x.id] && !surgeryDay.pl9st[x.id]) surgeryDay.pl9st[x.id] = Object.assign({}, surgeryDay.st[x.id]) } } catch (e) { } }
+function keepToothDoctorsBeforeRedraw(x) { try { if (surgeryDay) { getMarkedUnitDoctors(); if (surgeryDay.st && surgeryDay.st[x.id] && !surgeryDay.pl9st[x.id]) surgeryDay.pl9st[x.id] = Object.assign({}, surgeryDay.st[x.id]) } } catch (e) { } }
 function restoreToothDoctorsAfterRedraw(x) { try { if (surgeryDay && surgeryDay.pl9st && surgeryDay.pl9st[x.id]) { surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[x.id] = surgeryDay.pl9st[x.id] } } catch (e) { } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !surgeryDay) return;
   if (t.dataset.pl9b) { e.stopImmediatePropagation(); const id = t.dataset.pl9b; surgeryDay.pl9b = surgeryDay.pl9b || {}; surgeryDay.pl9b[id] = surgeryDay.pl9b[id] === t.dataset.n ? '' : t.dataset.n; rerenderPlanSection(id); return }
-  const set = (id, k, B) => { const a1 = surgeryDay.sa[id] || surgeryDay.asst || ''; surgeryDay.pl9st = surgeryDay.pl9st || {}; const m = surgeryDay.pl9st[id] = surgeryDay.pl9st[id] || {}; if (B === a1) delete m[k]; else m[k] = B; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m };
+  const set = (id, k, B) => { const a1 = surgeryDay.sa[id] || surgeryDay.asst || ''; const M = getMarkedUnitDoctors(), m = M[id] = M[id] || {}; if (B === a1) delete m[k]; else m[k] = B; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m };
   if (t.dataset.pl9u) { e.stopImmediatePropagation(); const [id, k] = t.dataset.pl9u.split('|'), B = (surgeryDay.pl9b || {})[id]; if (!B) { toast('اول پزشک را از ردیف بالا بزنید.'); return } const a1 = surgeryDay.sa[id] || surgeryDay.asst || '', cur = ((surgeryDay.pl9st || {})[id] || {})[k] || a1; set(id, k, cur === B ? a1 : B); surgeryDay.dirty = true; rerenderPlanSection(id); return }
   if (t.dataset.pl9all) { e.stopImmediatePropagation(); const id = t.dataset.pl9all, B = (surgeryDay.pl9b || {})[id]; if (!B) return; listSectionUnits(surgeryDay.s[id]).forEach(k => set(id, k, B)); surgeryDay.dirty = true; rerenderPlanSection(id); return } }, true);});
 </script>
@@ -14487,7 +14491,8 @@ const DISCOUNT_SHARE_LABELS={c:'سهم کلینیک',d:'سهم پزشک',t:'کل
 var guideDiscountSwitch={off:false};
 const parseDecimalText=v=>{const n=Number(toEnglishDigits(String(v==null?'':v)).replace(/[^\d.]/g,''));return isFinite(n)?n:0};
 function readSurgicalGuideCharge(p){p=p||{};const j=SURGICAL_GUIDE_JAW_LABELS[p.sgdj]?p.sgdj:'';const a=Math.round(parseDecimalText(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
-function readConsultantGuideDiscount(p){p=p||{};const v=parseDecimalText(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:DISCOUNT_SHARE_LABELS[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
+const generalDiscountLabel=gd=>gd.s?'تخفیف پارت جراحی':'تخفیف کلی';/* s: given at reception, of the surgery part only */
+function readConsultantGuideDiscount(p){p=p||{};const v=parseDecimalText(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:DISCOUNT_SHARE_LABELS[p.gdw]?p.gdw:'c',s:Number(p.gds)===1,why:String(p.gdwhy||'').trim()}}
 function consultantGuideDiscountAmount(p,gross){const g=readConsultantGuideDiscount(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
 /* form block (consultant) */
 function consultantDiscountGuideHtml(){const p=(planForm&&planForm.pay)||{},sg=readSurgicalGuideCharge(p),g=readConsultantGuideDiscount(p),chip=(k,v,on,l)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
@@ -14499,20 +14504,20 @@ function consultantDiscountGuideHtml(){const p=(planForm&&planForm.pay)||{},sg=r
 function mountConsultantDiscountGuide(){const a=document.querySelector('#payCard p.note[data-pk1a]');if(!a||$('pk1Box'))return;a.insertAdjacentHTML('beforebegin',consultantDiscountGuideHtml())}
 function refreshConsultantDiscountGuide(){const b=$('pk1Box');if(!b||!planForm)return;const p=planForm.pay||{},keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pk1Box')?document.activeElement.id:'';
   b.outerHTML=consultantDiscountGuideHtml();if(keep){const i=$(keep);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
-  try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),c=$('pk1GdC');if(c){if(T.gd){const bn=(BRANDS.find(x=>x.k===T.gd.brand)||{}).n||'';c.innerHTML=`تخفیف کلی <b>${formatNumber(T.gd.d)}</b> تومان از ${esc(DISCOUNT_SHARE_LABELS[T.gd.w])}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${bn&&needBrand(planForm)?' · برند '+esc(bn):''}${T.gd.why?'':' — <b class="late">دلیل تخفیف را بنویسید</b>'}`}else c.textContent=''}}catch(e){}}
+  try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),c=$('pk1GdC');if(c){if(T.gd){const bn=(BRANDS.find(x=>x.k===T.gd.brand)||{}).n||'';c.innerHTML=`${generalDiscountLabel(T.gd)} <b>${formatNumber(T.gd.d)}</b> تومان از ${esc(DISCOUNT_SHARE_LABELS[T.gd.w])}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${formatNumber(T.gd.dS)} · پارت پروتز ${formatNumber(T.gd.dP)})`:''}${bn&&needBrand(planForm)?' · برند '+esc(bn):''}${T.gd.why?'':' — <b class="late">دلیل تخفیف را بنویسید</b>'}`}else c.textContent=''}}catch(e){}}
 /* totals card: two extra rows */
 function renderDiscountGuideTotalRows(){const el=$('t_all');if(!el||!planForm)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=formatNumber(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+formatNumber(T.gd.d)+' · '+DISCOUNT_SHARE_LABELS[T.gd.w]}catch(e){}}
 /* the discount and guide amounts are stored in the plan's payment terms */
-function storeDiscountGuideAmounts(){try{if(planForm&&planForm.pay){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});planForm.pay.gdAmt=T.gd?String(T.gd.d):'';planForm.pay.gdS=T.gd?String(T.gd.dS):'';planForm.pay.gdP=T.gd?String(T.gd.dP):'';planForm.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}}
+function storeDiscountGuideAmounts(){try{if(planForm&&planForm.pay){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});if(!readConsultantGuideDiscount(planForm.pay)){delete planForm.pay.gds;delete planForm.pay.gdpct}/* a new discount of the consultant is of the whole plan */planForm.pay.gdAmt=T.gd?String(T.gd.d):'';planForm.pay.gdS=T.gd?String(T.gd.dS):'';planForm.pay.gdP=T.gd?String(T.gd.dP):'';planForm.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}renderDiscountGuideTotalRows();refreshConsultantDiscountGuide()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!planForm||!planForm.pay)return;e.preventDefault();const p=planForm.pay;
   if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!parseDecimalText(p.sgda)){const d=getTariffPrice('arc_sgd');if(d)p.sgda=String(d)}}
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}
   markPlanChanged();recalcPlanForm();if(t.dataset.pk1j&&!parseDecimalText(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);});
 
 /* patient file summary (consultant / reception): one line */
-function showGuideAndDiscountLine(){try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+formatNumber(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+formatNumber(T.gd.d)+' تومان ('+esc(DISCOUNT_SHARE_LABELS[T.gd.w])+')':''}</div>`)}}catch(e){}}
+function showGuideAndDiscountLine(){try{const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:planForm.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+formatNumber(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?generalDiscountLabel(T.gd)+' '+formatNumber(T.gd.d)+' تومان ('+esc(DISCOUNT_SHARE_LABELS[T.gd.w])+')':''}</div>`)}}catch(e){}}
 /* thousands separators while typing (toman boxes) */
 __onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i||!planForm||!planForm.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(planForm.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);});
 </script>
@@ -15178,7 +15183,7 @@ const getDefaultUnitDoctor = id => getSurgerySheetSurgeon(); /* owner, 2026-12-1
 const getUnitDoctor = (id, k) => (((surgeryDay.pl9st || {})[id] || {})[k]) || getDefaultUnitDoctor(id);
 /* the doctor a tap on this card's chart marks: the card's «پزشک انجام‌دهنده» menu (surgeryDay.sa[id]); empty = the surgeon */
 const surgerySectionPen = id => ((surgeryDay && surgeryDay.sa) || {})[id] || getDefaultUnitDoctor(id);
-function setSurgerySectionDoctor(id, k, who) { const a1 = getDefaultUnitDoctor(id); surgeryDay.pl9st = surgeryDay.pl9st || {}; const m = surgeryDay.pl9st[id] = surgeryDay.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m }
+function setSurgerySectionDoctor(id, k, who) { const a1 = getDefaultUnitDoctor(id); const M = getMarkedUnitDoctors(), m = M[id] = M[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m }
 const isUnitSelected = (id, k) => { const s = surgeryDay && surgeryDay.s && surgeryDay.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
 /* the card's doctor menu: renderSurgerySectionAssistantSelect; the short legend «کدام پزشک کدام دندان» inside the card: renderSurgeryDoctorSplit */
 /* badge on every chosen tooth / area */
@@ -17298,6 +17303,43 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
     const o = await api('m50PayMode', { id, mode, total: n.total, parts: { S: n.S, P: n.P }, by: (($('rc_asst') || {}).value || ROLE_LBL[currentRole]), ...more }); toast(mode === 'cash' ? 'پارت جراحی: نقدی کامل با تخفیف.' : 'پارت جراحی: طبق طرح مشاور.'); if (o.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: o.warn, ok: 'متوجه شدم', cancel: 'بستن' });
     try { delete fetchedPlansById[id] } catch (x) { } const j = await api('get', { id }); openPostConfirm(fromDoc(id, j.data || {})); if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); pollQueue(true) }
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
+/* reception's discount on the surgery part: of the clinic's share, of the doctors' shares, or of both in proportion */
+/* ---------- owner, 2026-12-29: «تعیین تکلیف مالی» has «تخفیف کلینیک / تخفیف پزشک / تخفیف کل», before and after the surgery. It is the plan's general discount (pay.gdv / gdw / gdwhy)
+   as a toman amount of the surgery part only (pay.gds = 1); a percent typed here is worked out on the cost of the surgery part and shown again (pay.gdpct). The page works out the new amounts,
+   the server checks them and corrects the cost of the surgery done, the invoices and the doctors' shares (genDisc, finance/general-discount-at-reception.js) ---------- */
+const GENERAL_DISCOUNT_CHOICES = { c: 'تخفیف کلینیک', d: 'تخفیف پزشک', t: 'تخفیف کل' }, GENERAL_DISCOUNT_SOURCES = { c: 'از سهم کلینیک', d: 'از سهم پزشک', t: 'به نسبت، از سهم کلینیک و پزشک' };
+const recordedSurgerySessions = id => (((fetchedPlansById[id] || {}).surg || {}).sessions || []).filter(Boolean);
+/* the plan with another general discount (amt 0: none). Whether the plan has the cash discount does not change with it: a typed cash amount covers a surgery part only by its size (server: keepCashDiscountState) */
+function withGeneralDiscount(r, g) { const p = Object.assign({}, r.pay || {}, { gdm: 'a', gdv: g.amt ? String(g.amt) : '', gdw: g.amt ? g.w : '', gdwhy: g.amt ? g.why : '', gds: 1 }); let r2 = copyPlanWithPayment(r, p); const was = discOn(getPlanView(r, 1));
+  if (discOn(getPlanView(r2, 1)) !== was) r2 = copyPlanWithPayment(r, Object.assign(p, was ? { cs: '100', cash: '' } : { disc: '0' })); return r2 }
+/* the cost of the surgery part before this discount and the cash discount: of the work done once the surgery is over, else of the plan; the healing deposit gets no discount */
+function surgeryCostBeforeDiscounts(r) { const r0 = withGeneralDiscount(r, { amt: 0 }), T = calcPlanTotals(getPlanView(r0, 1)), plan = Math.max(0, (T.surg[getEffectiveBrand(r0)] || 0) - (Number(T.hl) || 0)), sg = (fetchedPlansById[r.id] || {}).surg || {}, L = recordedSurgerySessions(r.id);
+  if (!sg.finished || !L.length || !patientHasSurgery(r.id)) return plan; const a = surgActual(r0, L); return Math.min(plan, Math.max(0, a - (Number(surgActual.pr) || 0) - (Number(surgActual.hl) || 0))) }
+/* what the recorded cost of the surgery done becomes with the terms of r */
+const recordedSurgeryCost = (r, L) => surgeryNetAfterCashDiscount(r, surgActual(r, L));
+function mountGeneralDiscountBox(snap) { if (!['staff', 'consultant'].includes(currentRole) || !paymentSheet || !snap || !snap.pay || $('gdBox')) return; const at = $('m50Pm') || document.querySelector('#pcSheet h3'); if (!at) return;
+  if (snap._arc && !snap._fx4c) return; if (!isPlanCostAgreedForDiscount(snap)) return; const T = calcPlanTotals(getPlanView(snap, 1)), gd = T.gd; if (!((T.surg[getEffectiveBrand(snap)] || 0) + ((gd || {}).dS || 0) > 0)) return;
+  paymentSheet.gdr = snap; const pct = gd && gd.s ? Number(snap.pay.gdpct) || 0 : 0;
+  at.insertAdjacentHTML('afterend', `<div class="m50pm gdbox" id="gdBox"><span>تخفیف پارت جراحی</span><div class="chips"><button type="button" class="chip" data-gendisc="" aria-pressed="${!gd}">بدون تخفیف</button>${Object.keys(GENERAL_DISCOUNT_CHOICES).map(k => `<button type="button" class="chip" data-gendisc="${k}" aria-pressed="${!!gd && gd.w === k}">${GENERAL_DISCOUNT_CHOICES[k]}</button>`).join('')}</div><small id="gdBoxN">${gd ? `${formatNumber(gd.d)} تومان${pct ? ` (${formatNumber(pct)}٪)` : ''} ${GENERAL_DISCOUNT_SOURCES[gd.w]} کم شده است${gd.dP ? '، روی کل طرح (جراحی و پروتز)' : ''}${gd.why ? ' · دلیل: ' + esc(gd.why) : ''}` : 'تخفیف کلینیک از سهم کلینیک، تخفیف پزشک از سهم پزشک و تخفیف کل به نسبت از هر دو کم می‌شود.'}</small></div>`) }
+/* the plan has its brand and its amount (as the payment terms: server changeGeneralDiscount) */
+function isPlanCostAgreedForDiscount(r) { const j = fetchedPlansById[r.id]; if (j && j.status && !['confirmed', 'modified'].includes(j.status)) return false; return !(r.pay.blater && r.brand === 'ref') }
+async function askGeneralDiscount(r, w) { const gd = calcPlanTotals(getPlanView(r, 1)).gd, own = gd && gd.w === w ? gd : null, pct = own ? Number(r.pay.gdpct) || 0 : 0, S = surgeryCostBeforeDiscounts(r);
+  const a = await askDialog({ title: GENERAL_DISCOUNT_CHOICES[w], msg: `${SURGERY_COST_LABEL} پیش از تخفیف: ${formatNumber(S)} تومان. درصد یا مبلغ را بنویسید؛ ${GENERAL_DISCOUNT_SOURCES[w]} کم می‌شود.`,
+    fields: [{ k: 'pct', l: 'درصد', type: 'num', v: pct ? formatNumber(pct) : '' }, { k: 'amt', l: 'یا مبلغ (تومان)', type: 'num', v: own && !pct ? formatNumber(own.d) : '' }, { k: 'why', l: 'دلیل تخفیف', v: gd ? gd.why : '', req: 1, full: 1 }], ok: 'ادامه', cancel: 'انصراف' }); if (!a) return null;
+  const p = parseDecimalText(a.pct), m = Math.round(parseDecimalText(a.amt)); if (p && m) { toast('یا درصد را بنویسید یا مبلغ را.', 1); return null } if (!(p > 0) && !(m > 0)) { toast('درصد یا مبلغ تخفیف را بنویسید.', 1); return null } if (p > 100) { toast('درصد تخفیف باید بین ۱ تا ۱۰۰ باشد.', 1); return null }
+  const amt = p ? Math.round(S * p / 100) : m; if (amt >= S) { toast(`تخفیف باید از ${SURGERY_COST_LABEL} (${formatNumber(S)} تومان) کمتر باشد.`, 1); return null } return { amt, w, why: a.why.slice(0, 200), pct: p || 0 } }
+async function changeGeneralDiscount(t) { const s = paymentSheet, id = s.id, r = s.gdr, w = t.dataset.gendisc, gd = calcPlanTotals(getPlanView(r, 1)).gd; if (!w && !gd) return;
+  if (gd && gd.dP) return toast('مشاور روی کل این طرح (جراحی و پروتز) تخفیف داده است؛ این تخفیف در فرم مشاور عوض می‌شود.', 1);
+  if (!fetchedPlansById[id]) { try { const k = await api('get', { id }); if (paymentSheet !== s) return; fetchedPlansById[id] = k } catch (e) { return toast(e.message, 1) } }
+  const g = w ? await askGeneralDiscount(r, w) : { amt: 0, w: '', why: '', pct: 0 }; if (!g || paymentSheet !== s) return;
+  const r2 = withGeneralDiscount(r, g), T = calcPlanPartTotals(r2), was = calcPlanPartTotals(r), L = recordedSurgerySessions(id), operated = !!patientHasSurgery(id), x = operated ? recordedSurgeryCost(r2, L) - recordedSurgeryCost(r, L) : T.total - was.total, b = (fetchedPlansById[id] || {}).bal || {};
+  const credit = Math.max(0, -((Number(b.rest) || 0) - (Number(b.credit) || 0) + x)), dues = -x > 0 && credit > 0 && g.amt ? ` بیمار بیشتر از این پرداخت کرده است و ${formatNumber(credit)} تومان بستانکار می‌شود.` : '';
+  if (!await askDialog({ title: g.amt ? GENERAL_DISCOUNT_CHOICES[g.w] : 'برداشتن تخفیف', msg: g.amt ? `${formatNumber(g.amt)} تومان${g.pct ? ` (${formatNumber(g.pct)}٪)` : ''} ${GENERAL_DISCOUNT_SOURCES[g.w]} کم می‌شود؛ جمع طرح از ${formatNumber(was.total)} به ${formatNumber(T.total)} تومان.${dues}` : `تخفیف ${formatNumber(gd.d)} تومانی پارت جراحی برداشته می‌شود؛ جمع طرح از ${formatNumber(was.total)} به ${formatNumber(T.total)} تومان.`, ok: 'ثبت', cancel: 'انصراف' })) return;
+  t.disabled = true; try { const o = await api('genDisc', Object.assign({ id, amt: g.amt, w: g.w, why: g.why, pct: g.pct || undefined, gross: T.S, total: T.total, parts: { S: T.S, P: T.P }, by: (($('rc_asst') || {}).value || ROLE_LBL[currentRole]) }, operated ? { seen: L.length, surgD: x } : {}));
+    toast(g.amt ? 'تخفیف ثبت شد.' : 'تخفیف برداشته شد.'); if (o.warn) askDialog({ title: 'حسابداری را بررسی کنید', msg: o.warn, ok: 'متوجه شدم', cancel: 'بستن' });
+    delete fetchedPlansById[id]; const k = await api('get', { id }); openPostConfirm(fromDoc(id, k.data || {})); if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); pollQueue(true) }
+  catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-gendisc]'); if (!t || !paymentSheet || !paymentSheet.gdr) return; e.preventDefault(); e.stopImmediatePropagation(); if (!t.disabled) changeGeneralDiscount(t) }, true);});
 </script>
 <script>/* ---------- owner, 2026-11-18: paper files — a repeated file number or national id is announced while it is typed (a red box under the header
    and one alarm per value), not only at «ذخیره». The same is checked again at saving. ---------- */
