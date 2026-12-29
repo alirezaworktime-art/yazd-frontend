@@ -6,9 +6,9 @@ const implantBrandsForm={ver:'',edit:null,busy:false,error:''};
 const listSettingsImplantGroups=()=>BRANDS.filter(b=>!/^g\d/.test(b.k)).map(b=>({k:b.k,n:b.n})).concat((settings.groups||[]).map(g=>({k:g.k,n:g.n,off:g.off?1:0,own:1})));
 const getSettingsGroupName=k=>(listSettingsImplantGroups().find(g=>g.k===k)||{}).n||'';
 const getSettingsGroupTariff=k=>parseNumber((((settings.prices||{}).imp||{}).bp||{})[k]||'')||(k==='rt'?21000000:0);
-const formatSizeList=L=>(L||[]).map(toPersianDigits).join('، ');
+const formatSizeList=L=>(L||[]).map(x=>`<bdi dir="ltr">${esc(toPersianDigits(x))}</bdi>`).join('، ');
 const parseSizeList=v=>[...new Set(String(v||'').split(/[,،\s]+/).map(x=>toEnglishDigits(x).replace('٫','.').trim()).filter(Boolean))];
-function buildImplantBrandRowHtml(c,i){const ro=currentRole==='doctor';return `<li${c.off?' class="off"':''}><div><b><bdi>${esc(c.b)}</bdi>${c.sys?` <bdi>${esc(c.sys)}</bdi>`:''}</b>${c.off?'<span class="ibOff">پیشنهاد نمی‌شود</span>':''}<small>قطر ${formatSizeList(c.d)||'—'} · طول ${formatSizeList(c.l)||'—'}${(c.h||[]).length?' · کاور و هیلینگ '+formatSizeList(c.h):''}</small></div>
+function buildImplantBrandRowHtml(c,i){const ro=currentRole==='doctor';return `<li${c.off?' class="off"':''}><div><b><bdi dir="ltr">${esc([c.b,c.sys].filter(Boolean).join(' '))}</bdi></b>${c.off?'<span class="ibOff">پیشنهاد نمی‌شود</span>':''}<small>قطر ${formatSizeList(c.d)||'—'} · طول ${formatSizeList(c.l)||'—'}${(c.h||[]).length?' · کاور و هیلینگ '+formatSizeList(c.h):''}</small></div>
   ${ro?'':`<div class="ibActs"><button type="button" class="btn sm ghost" data-ibedit="${i}">ویرایش</button><button type="button" class="btn sm ghost" data-iboff="${i}">${c.off?'دوباره پیشنهاد شود':'پیشنهاد نشود'}</button></div>`}</li>`}
 function buildImplantGroupHtml(g){const L=(settings.catalog||[]).map((c,i)=>[c,i]).filter(([c])=>(c.g||'')===g.k),v=g.k?getSettingsGroupTariff(g.k):0,ro=currentRole==='doctor';
   return `<section class="ibG${g.off?' off':''}"><header><div><b>${esc(g.n)}</b>${g.off?'<span class="ibOff">پیشنهاد نمی‌شود</span>':''}${!g.k?'<span class="ibNo">گروه این برندها را تعیین کنید.</span>':v?`<span>${formatNumber(v)} تومان</span>`:'<span class="ibNo">تعرفه ندارد؛ در طرح درمان نمی‌آید</span>'}</div>
@@ -33,11 +33,11 @@ function openImplantBrandsWindow(edit){implantBrandsForm.edit=edit;const g=edit.
     <p class="note">همه‌ی برندهای این گروه با همین تعرفه حساب می‌شوند. طرح‌ها و جراحی‌های ثبت‌شده عوض نمی‌شوند.${g&&!g.own?'':' گروه بدون تعرفه در طرح درمان نمی‌آید.'}</p>`
    :`<h3>${edit.was?'ویرایش برند':'برند تازه'}</h3>
     <label class="f">گروه<select id="ib_g"><option value="">— انتخاب کنید —</option>${listSettingsImplantGroups().filter(x=>!x.off||x.k===c.g).map(x=>`<option value="${esc(x.k)}"${x.k===c.g?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label><p class="note" id="ib_gp"></p>
-    <label class="f">برند<input id="ib_b" maxlength="60" value="${esc(c.b||'')}" placeholder="Dentium"></label>
-    <label class="f">سیستم (اختیاری)<input id="ib_s" maxlength="60" value="${esc(c.sys||'')}" placeholder="SuperLine"></label>
-    <label class="f">قطرها<input id="ib_d" value="${esc((c.d||[]).join('، '))}" placeholder="3.6، 4.0، 4.5"></label>
-    <label class="f">طول‌ها<input id="ib_l" value="${esc((c.l||[]).join('، '))}" placeholder="8، 10، 12"></label>
-    <label class="f">سایزهای کاور و هیلینگ (اختیاری)<input id="ib_h" value="${esc((c.h||[]).join('، '))}" placeholder="4.5×3، 4.5×4"></label>
+    <label class="f">برند<input id="ib_b" dir="ltr" maxlength="60" value="${esc(c.b||'')}" placeholder="Dentium"></label>
+    <label class="f">سیستم (اختیاری)<input id="ib_s" dir="ltr" maxlength="60" value="${esc(c.sys||'')}" placeholder="SuperLine"></label>
+    <label class="f">قطرها<input id="ib_d" dir="ltr" value="${esc((c.d||[]).join('، '))}" placeholder="3.6، 4.0، 4.5"></label>
+    <label class="f">طول‌ها<input id="ib_l" dir="ltr" value="${esc((c.l||[]).join('، '))}" placeholder="8، 10، 12"></label>
+    <label class="f">سایزهای کاور و هیلینگ (اختیاری)<input id="ib_h" dir="ltr" value="${esc((c.h||[]).join('، '))}" placeholder="4.5×3، 4.5×4"></label>
     <p class="note">بین سایزها فاصله یا ویرگول بگذارید.</p>`);
   s.querySelector('.in').insertAdjacentHTML('beforeend','<div class="msg" id="ibMsg" role="alert"></div><div class="btns"><button type="button" class="btn" id="ibSave">ذخیره</button><button type="button" class="btn ghost" id="ibClose">بستن</button></div>');
   s.dataset.asks='1';s.hidden=false;showBrandGroupTariff();const f=s.querySelector('input:not([type=hidden])');if(f&&edit.t==='brand'&&!edit.was)f.focus()}
