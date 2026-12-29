@@ -22,7 +22,7 @@ function rerenderPlanSection(id){const el=document.querySelector(`[data-sec="${i
   applyImplantOnlyPlanForm()}
 
 document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=getActiveSections().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}rerenderPlanSection('cbct');markPlanChanged();return}
-  if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=getActiveSections().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;markPlanChanged()}return}});
+  if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=getActiveSections().imp.sp[Number(i.dataset.sp)];if(r){if(i.dataset.spf==='b'&&isOwnBrandGroup(i.value)){if(r.g!==i.value){r.g=i.value;r.b=getBrandGroupName(i.value)}}else{r[i.dataset.spf]=i.value;if(i.dataset.spf==='b')delete r.g}markPlanChanged()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=getActiveSections().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEnglishDigits(i.value);markPlanChanged()}e.stopPropagation()}},true);
 document.addEventListener('change',e=>{const i=e.target;if(i.tagName!=='SELECT')return;if(i.dataset.sp!==undefined)return;{const pk=i.closest('.pick');if(pk){pk.querySelector('.pv').textContent=parseNumber(i.value)?formatNumber(parseNumber(i.value)):'—';pk.classList.toggle('on',!!parseNumber(i.value))}}
   if(i.dataset.cnt){getActiveSections()[i.dataset.cnt].cnt=i.value}else if(i.dataset.jc){const sid=i.dataset.jc,j=i.dataset.j,sc=getActiveSections()[sid];sc.jc[j]=i.value;

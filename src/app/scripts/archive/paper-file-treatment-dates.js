@@ -8,7 +8,7 @@ function loadUncoverTariff(){if(ARC_UNC!==null)return Promise.resolve(ARC_UNC);r
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
    priced by the brand picked for each tooth (JD → Italian, Avita → Iranian, Straumann → Swiss, any other → Korean); no tariff lines
    under the tables. On save the works are grouped into one surgery session per date (and surgeon). ---------- */
-const guessBrandGroupFromName=b=>{b=String(b||'');return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':'ko'};
+const guessBrandGroupFromName=b=>{b=String(b||'');const c=findCatalogSystem(b);if(c&&isOwnBrandGroup(c.g))return c.g;/* a brand of an added group */return brandGroupByName(b)||'ko'};
 const PAPER_UNCOVER_SECTION='__unc';
 function getPaperSectionMeta(id){const A=surgeryDay.arc;A.meta=A.meta||{};if(!A.meta[id])A.meta[id]=Object.assign({dayJ:'',by:'',asst:''},A.last||{});return A.meta[id]}
 function buildPaperSectionHeadHtml(x){const m=getPaperSectionMeta(x.id),solo=SURGEON_ONLY_SECTIONS.includes(x.id);
@@ -36,7 +36,7 @@ document.addEventListener('change',handlePaperSectionInput);
 /* cost: each treatment by its tariff, each implant by its own brand's tariff, uncovering by the accounting service */
 function calcPaperSectionCost(id,c){const P=blankSections(),S=blankSections(),src=c.s[id],t=S[id];
   Object.assign(t,JSON.parse(JSON.stringify(src)),{price:P[id].price,bp:{...P[id].bp},ip:{...P[id].ip}});
-  if(FIXTURE_SECTIONS.includes(id)&&id==='imp'){let v=0;Object.keys(t.sel).filter(k=>t.sel[k]&&isTooth(k)).forEach(k=>{const g=guessBrandGroupFromName((c.imp[k]||{}).b);v+=parseNumber(P.imp.bp[g]||P.imp.bp.ko)});['U','L'].forEach(j=>v+=parseNumber(t.jc[j])*parseNumber(P.imp.bp.ko));return v}
+  if(FIXTURE_SECTIONS.includes(id)&&id==='imp'){let v=0;Object.keys(t.sel).filter(k=>t.sel[k]&&isTooth(k)).forEach(k=>{const g=guessBrandGroupFromName((c.imp[k]||{}).b);v+=isOwnBrandGroup(g)?getOwnGroupTariff(g):parseNumber(P.imp.bp[g]||P.imp.bp.ko)});['U','L'].forEach(j=>v+=parseNumber(t.jc[j])*parseNumber(P.imp.bp.ko));return v}
   const b=id==='aox'?'it':(()=>{const k=Object.keys(t.sel).find(k=>t.sel[k]&&isTooth(k)&&c.imp[k]&&c.imp[k].b);return k?guessBrandGroupFromName(c.imp[k].b):'ko'})();
   const T=calcPlanTotals({s:S,brand:b,pay:{}});return T.surg[b]+T.pros}
 function calcPaperCosts(){const A=surgeryDay&&surgeryDay.arc;if(!A)return {rows:[],tot:0};const c=A.ses[0],pv={s:c.s,brand:'ko',pay:{}},rows=[];

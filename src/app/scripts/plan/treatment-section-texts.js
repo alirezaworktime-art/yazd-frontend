@@ -1,14 +1,6 @@
 /* ---------- surgery day ---------- */
 const QUADRANT_NAMES={UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ'};
 const NUMBERED_QUADRANT_NAMES={q1:'بالا راست',q2:'بالا چپ',q3:'پایین چپ',q4:'پایین راست'};
-const BRAND_GROUP_BY_NAME={'ایرانی':'ir','کره‌ای':'ko','کره ای':'ko','کره اي':'ko','کره':'ko','ایتالیایی':'it','ایتالیا':'it','سوئیسی':'sw','سوییسی':'sw','سوئیس':'sw',ir:'ir',ko:'ko',it:'it',sw:'sw',root:'rt',Root:'rt',ROOT:'rt','روت':'rt','رووت':'rt',rt:'rt'};
-const BRAND_GROUP_NAMES={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
-function formatCatalogText(c){return (c||[]).map(x=>[BRAND_GROUP_NAMES[x.g]||'',x.b,x.sys,(x.d||[]).join(', '),(x.l||[]).join(', '),(x.h||[]).join(', ')].join(' | ').replace(/( \| )+$/,'')).join('\n')}
-function parseCatalogText(t){const list=[];const nums=v=>String(v||'').split(/[,،\s]+/).map(x=>toEnglishDigits(x).replace(/[^\d.×x*]/g,'')).filter(Boolean);let err='';
-  String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const f=l.split(/\s*[|｜]\s*/);const g=BRAND_GROUP_BY_NAME[(f[0]||'').trim()];
-    if(f.length<3){err=err||`سطر ${formatNumber(i+1)}: حداقل «گروه | برند | سیستم» لازم است.`;return}if(!g){err=err||`سطر ${formatNumber(i+1)}: گروه قیمتی باید ایرانی، کره‌ای، ایتالیایی، سوئیسی یا Root باشد.`;return}
-    list.push({g,b:f[1].trim(),sys:(f[2]||'').trim(),d:nums(f[3]),l:nums(f[4]),h:String(f[5]||'').split(/[,،]+/).map(x=>toEnglishDigits(x).trim()).filter(Boolean)})});
-  return err?{err}:{list}}
 const toothTxt=keys=>{const g={};keys.forEach(k=>{(g[k.slice(0,2)]=g[k.slice(0,2)]||[]).push(Number(k[2]))});return ['UR','UL','LR','LL'].filter(q=>g[q]).map(q=>QUADRANT_NAMES[q]+': '+g[q].sort((a,b)=>a-b).map(formatNumber).join('، ')).join(' · ')};
 /* one line per used section: what is in it (teeth, counts, options) — used for the plan summary, sessions and the surgery report. */
 function describePlanSection(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Object.keys(s.sel).filter(k=>s.sel[k]);

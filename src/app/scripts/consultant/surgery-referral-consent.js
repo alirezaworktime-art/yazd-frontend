@@ -18,7 +18,7 @@ async function takeReferralConsent(id,depositTaken){if(referralConsent&&$('sgnSh
   /* the sheet, its texts and the PDF read the open form: the stored plan stands in for it meanwhile */
   const prev={form:planForm,dirty:planFormDirty,no:currentPlanNumber};planForm=r;planFormDirty=false;currentPlanNumber=1;
   const p=r.pay||{},sid=uuid(),dep=n.deposit&&n.deposit.open&&{...readDepositState(n.deposit),sheet:sid,on:depositTaken?'1':'',day:formatJalaliDay(n.deposit.day),via:p.mt==='cash'?'cash':p.mt==='xfer'?'xfer':p.mt==='pos'?p.pos||'':'',acct:p.acct||''};
-  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,depositOnly:n.depositOnly,total:n.total,dep,brand:r.brand,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid,done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer','deponly');s.querySelector('h3').textContent='رضایت‌نامه و امضای بیمار';$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
+  return new Promise((res,rej)=>{referralConsent={need:n.need,settled:n.settled,depositOnly:n.depositOnly,total:n.total,dep,brand:r.brand,bn:r.bn,plans:[r.s].concat(r.sx||[]),alt:Object.assign({},r.alt),pick:0,pay:'',prev,sid,done:ok=>{const s=$('sgnSheet'),saved=referralConsent&&referralConsent.saved;referralConsent=null;s.hidden=true;s.classList.remove('refer','deponly');s.querySelector('h3').textContent='رضایت‌نامه و امضای بیمار';$('sgnNeed').hidden=true;$('sgnNeed').innerHTML='';$('sgnOk').textContent='ثبت امضا و ثبت نهایی';$('sgnSkip').hidden=false;
       planForm=prev.form;planFormDirty=prev.dirty;currentPlanNumber=prev.no;if(saved&&!ok)rej(new Error('طرح و امضا ثبت شد ولی ارجاع انجام نشد.'));else res(ok)}};
     try{if(!n.settled){takeHealingOutOfPlans();markPlanExactAmounts()}
       if(n.need.plan&&referralConsent.alt.mode!=='full')chooseReferralPlan(1);else if(n.need.plan)planForm.alt={mode:'none',text:''};
@@ -32,7 +32,7 @@ function showOnlyDepositQuestion(){const s=$('sgnSheet');referralConsent.deposit
 
 function chooseReferralPlan(n){const c=referralConsent;c.pick=n;planForm.s=c.plans[n-1];planForm.sx=[];planForm.s2=null;planForm.alt={mode:'none',text:''};
   /* the stored brand stays, unless this plan cannot get it: then it is asked */
-  const ok=k=>brandsFor(getPlanView(planForm,1)).some(b=>b.k===k);if(c.need.brand){if(!ok(planForm.brand))planForm.brand='ref'}else{c.askBrand=!ok(c.brand);planForm.brand=c.askBrand?'ref':c.brand}}
+  const ok=k=>brandsFor(getPlanView(planForm,1)).some(b=>b.k===k);if(c.need.brand){if(!ok(planForm.brand))setPlanBrand(planForm,'ref')}else{c.askBrand=!ok(c.brand);setPlanBrand(planForm,c.askBrand?'ref':c.brand);if(!c.askBrand&&c.bn)planForm.bn=c.bn}}
 /* the terms offered to a plan without any; the same fields as the payment card of the plan form */
 const REFERRAL_PAY_CHOICES={cash:{mode:'cash',opt:'1',cs:'100',cp:'100',n1:'',m2:'',n3:'',c3:'',cash:''},part:{mode:'inst',opt:'3',cs:'',cp:'',n1:'',m2:'',n3:'',c3:'',cash:''},chq:{mode:'inst',opt:'1',cs:'70',cp:'',n1:'3',m2:'',n3:'',c3:'',cash:''}};
 const isReferralBrandAsked=()=>(referralConsent.need.brand||referralConsent.askBrand)&&brandsFor(getPlanView(planForm,1)).length>1&&needBrand(planForm);
@@ -66,7 +66,7 @@ function buildReferralDepositHtml(d){if(d.closed)return `<div class="grp"><span>
 function updateReferralTotal(){const t=$('rfTotal');if(t){t.textContent=buildReferralTotalText();t.hidden=!t.textContent}}
 (function(){const el=$('sgnNeed');if(!el)return;
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!referralConsent||t.disabled)return;const d=t.dataset;$('sgnMsg').textContent='';
-    if(d.referplan)chooseReferralPlan(Number(d.referplan));else if(d.referbrand)planForm.brand=d.referbrand;else if(d.referpay){referralConsent.pay=d.referpay;Object.assign(planForm.pay,REFERRAL_PAY_CHOICES[d.referpay])}else if(d.referdep)referralConsent.dep.on=d.referdep;else if(d.refervia)referralConsent.dep.via=d.refervia;else if(d.referacct)referralConsent.dep.acct=d.referacct;else return;
+    if(d.referplan)chooseReferralPlan(Number(d.referplan));else if(d.referbrand)setPlanBrand(planForm,d.referbrand);else if(d.referpay){referralConsent.pay=d.referpay;Object.assign(planForm.pay,REFERRAL_PAY_CHOICES[d.referpay])}else if(d.referdep)referralConsent.dep.on=d.referdep;else if(d.refervia)referralConsent.dep.via=d.refervia;else if(d.referacct)referralConsent.dep.acct=d.referacct;else return;
     renderReferralChoices();const k=Object.keys(d)[0],b=el.querySelector(`[data-${k}="${CSS.escape(d[k])}"]`);if(b)b.focus({preventScroll:true})});
   const day=e=>{if(e.target.id==='rf_day'&&referralConsent&&referralConsent.dep)referralConsent.dep.day=e.target.value};el.addEventListener('change',day);
   el.addEventListener('input',e=>{day(e);const i=e.target,k={rf_cs:'cs',rf_n1:'n1',rf_gdwhy:'gdwhy'}[i.id];if(!k||!referralConsent)return;planForm.pay[k]=k==='gdwhy'?i.value:toEnglishDigits(i.value).replace(/[^\d]/g,'');if(k!=='gdwhy')i.value=toPersianDigits(planForm.pay[k]);updateReferralTotal()})})();

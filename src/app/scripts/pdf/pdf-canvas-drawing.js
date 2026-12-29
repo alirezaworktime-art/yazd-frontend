@@ -14,6 +14,11 @@ function drawPdfText(c,str,X,Y,o={}){setPdfFont(c,o);c.fillStyle=o.c||PDF_INK_CO
 function measurePdfTextWidth(c,str,o={}){setPdfFont(c,o);c.direction='rtl';return c.measureText(str).width}
 function wrapPdfText(c,str,maxW,o){const words=String(str).split(/\s+/).filter(Boolean),lines=[];let cur='';
   for(const w of words){const t=cur?cur+' '+w:w;if(measurePdfTextWidth(c,t,o)>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines.length?lines:['']}
+/* a text that fits its cell whole: on one line a little smaller than o.s, else on two lines (three only when it is very long). A left-to-right part (LRI … PDI) cut by a line end is closed there and opened again */
+function fitPdfCellText(c,str,maxW,o){const fits=(L,s)=>L.every(t=>measurePdfTextWidth(c,t,{...o,s})<=maxW);for(let s=o.s;s>=14;s--)if(fits([str],s))return {lines:[str],s};
+  let s=Math.min(16,o.s),lines=[];for(;;s--){lines=wrapPdfText(c,str,maxW,{...o,s});if(s<=7||(lines.length<=(s<9?3:2)&&fits(lines,s)))break}
+  let open=false;return {s,lines:lines.map(t=>{const from=open;open=t.lastIndexOf('\u2066')>t.lastIndexOf('\u2069')||(open&&!t.includes('\u2069'));return (from?'\u2066':'')+t+(open?'\u2069':'')})}}
+function drawPdfCellText(c,str,X,Y,maxW,o){const f=fitPdfCellText(c,str,maxW,o),n=f.lines.length,h=n>2?f.s+3:Math.round(f.s*1.45);f.lines.forEach((t,i)=>drawPdfText(c,t,X,Y+(i-(n-1)/2)*h,{...o,s:f.s}))}
 function drawPdfBox(c,x,y,w,h,fill,stroke,lw=1.5){if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.strokeRect(x,y,w,h)}}
 function drawPdfCheckbox(c,xR,yC,on){const s=20,x=xR-s,y=yC-s/2;if(on){drawPdfBox(c,x,y,s,s,PDF_INK_COLOR);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(x+4,y+10);c.lineTo(x+8,y+15);c.lineTo(x+16,y+5);c.stroke()}else drawPdfBox(c,x,y,s,s,null,'#999',1.5)}
 function drawPdfTooth(c,x,y,w,h,n,on){if(on){drawPdfBox(c,x,y,w,h,PDF_INK_COLOR);drawPdfText(c,formatNumber(n),x+w/2,y+h/2+1,{s:20,w:800,c:'#fff',a:'center'})}else{drawPdfBox(c,x,y,w,h,null,'#c4c4c4',1);drawPdfText(c,formatNumber(n),x+w/2,y+h/2+1,{s:18,c:'#a0a0a0',a:'center'})}}

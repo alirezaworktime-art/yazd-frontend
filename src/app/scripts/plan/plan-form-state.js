@@ -12,6 +12,6 @@ let planForm=null;   // the open plan form; filled at the start of core/start-ap
 let currentPlanNumber=1; // which plan is on screen (1 or 2)
 let archiveFiles=[];
 let planFormDirty=false;
-const getPlanView=(r,n)=>({s:n>=2?(((r.sx||[])[n-2])||r.s2||r.s):r.s,brand:r.brand,pay:r.pay});   // plan view used by calc + PDF
+const getPlanView=(r,n)=>({s:n>=2?(((r.sx||[])[n-2])||r.s2||r.s):r.s,brand:r.brand,bn:r.bn,pay:r.pay});   // plan view used by calc + PDF
 let surgeryDay=null; // surgery-day session being filled (sections + implants); null outside the surgery view
 const getActiveSections=()=>surgeryDay?surgeryDay.s:(currentPlanNumber>=2&&planForm.sx&&planForm.sx[currentPlanNumber-2]?planForm.sx[currentPlanNumber-2]:planForm.s);                              // sections of the plan on screen

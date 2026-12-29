@@ -17,18 +17,19 @@ function syncAllOnXOverdentureLines() { if (!paperFile) return; const S = paperF
     let c = S.lines.find(l => l.ax === p.id);
     if (only === 'p' || !p.teeth || !p.teeth.length) { if (c) S.lines = S.lines.filter(l => l !== c); continue }
     if (!c) { c = { id: buildCompanionImplantLineId(p), k: 'imp', ax: p.id, ri: 0, txt: '', b: '' }; S.lines.push(c) }
-    Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, fp: p.fp, n: p.teeth.length, price: 0 }); } }
+    Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, idg: p.idg, fp: p.fp, n: p.teeth.length, price: 0 }); } }
 /* opening: the companions stay out while «پایه ایمپلنت» sessions are joined, then they are folded into their parent */
 function companionImplantLines(j) { const a = j && j.data && j.data.arc;
   if (!(a && a.v6 && Array.isArray(a.lines))) return [];
   const P = a.lines.filter(l => ALL_ON_X_OVERDENTURE_KINDS[l.k]).map(l => buildCompanionImplantLineId(l));
-  return a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))) }
+  return a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+|xx|k\d{1,2})$/, ''))) }
 function foldCompanionImplants(S, j, comp) {
   try { const a = j && j.data && j.data.arc; S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => ALL_ON_X_OVERDENTURE_KINDS[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = buildCompanionImplantLineId(p);
-      for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid)) {
-        (c.teeth || []).forEach(t => { if (!p.teeth.includes(t)) p.teeth.push(t); const m = (c.imp || {})[t]; if (m && m.b) p.imp[t] = { b: m.b, d: m.d || '', l: m.l || '' } });
-        const gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(getCatalogBrandGroup))]; if (gs.length === 1) p.gp[gs[0]] = parseNumber(c.price); if (c.fp != null && c.fp !== '') p.fp = parseNumber(c.fp);
+      const C = comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+|xx|k\d{1,2})$/, '') === cid);
+      for (const c of C) { const kind = /-k\d{1,2}$/.test(c.id), gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(getCatalogBrandGroup))], g = !kind ? getStoredLineGroup(c, C) : gs.length === 1 ? gs[0] : '';/* -k1, -k2: the lines of All on X are by kind, not by group */
+        (c.teeth || []).forEach(t => { if (!p.teeth.includes(t)) p.teeth.push(t); const m = (c.imp || {})[t]; if (m && m.b) p.imp[t] = { b: m.b, d: m.d || '', l: m.l || '', ...(kind ? {} : { g }) } });
+        if (g) { p.gp[g] = parseNumber(c.price); if (String(c.id) === cid) p.idg = g } if (c.fp != null && c.fp !== '') p.fp = parseNumber(c.fp);
         (c.teeth || []).forEach(t => { const m = (c.imp || {})[t]; if (m && m.f && p.imp[t]) p.imp[t].f = 1 }); } }
   } catch (e) {} }
 
@@ -51,7 +52,7 @@ function showAllOnXOverdentureSession(h, l) { if (!l || !ALL_ON_X_OVERDENTURE_KI
   const o = getPaperFileTreatmentScope(), money = canSeePaperMoney(), G = groupTeethByBrandGroup(l), miss = o === 'p' ? [] : listTeethMissingImplantDetails(l), u = countAllOnXOverdentureUnits(l), uL = l.k === 'aox' ? 'پایه' : 'فک';
   h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, `<p class="note a6tn">${l.teeth.length ? 'پایه‌ها: ' + esc(toothTxt(l.teeth)) + ' · ' + formatNumber(l.teeth.length) + ' ایمپلنت' + (l.k === 'ovd' ? ' · ' + formatNumber(u) + ' فک' : '') : 'دندان‌های پایه را بزنید'}</p>`);
   const chips = l.teeth.length && o !== 'p' ? `<div class="arbl">${l.teeth.map(t => { const m = (l.imp || {})[t] || {}, ok = m.b && m.d && m.l; return `<button type="button" class="arbc${ok ? '' : ' bad'}" data-arbt="${t}" data-l="${l.id}"><b>${esc(toothTxt([t]))}</b> ${ok ? esc(m.b) + ' · ' + toPersianDigits(String(m.d)) + '×' + toPersianDigits(String(m.l)) : 'برند و سایز را بزنید'}</button>` }).join('')}</div>${miss.length ? '<p class="note arbm">برای ' + formatNumber(miss.length) + ' پایه برند و سایز ثبت نشده؛ روی آن بزنید.</p>' : ''}` : '';
-  const ip = money && o !== 'p' ? Object.keys(G).filter(Boolean).sort((a, b) => BRAND_GROUP_ORDER.indexOf(a) - BRAND_GROUP_ORDER.indexOf(b)).map(g => { const p = getImplantLineTariff(l, g), d = getDefaultImplantTariff(g); return `<label class="f">تعرفه‌ی ایمپلنت ${BRAND_GROUP_LABELS[g]} (هر عدد، تومان)<input data-arbgp="${g}" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(fmtInput(String(p)))}"><small class="a6def">${formatNumber(G[g].length)} عدد = <b data-arbga="${l.id}-${g}">${formatNumber(G[g].length * p)}</b>${p !== d ? ' · پیش‌فرض ' + formatNumber(d) + ' <button type="button" class="lnk" data-arbdef="' + g + '" data-l="' + l.id + '">برگرداندن</button>' : ''}</small></label>` }).join('') : '';
+  const ip = money && o !== 'p' ? Object.keys(G).filter(Boolean).sort(compareBrandGroups).map(g => { const p = getImplantLineTariff(l, g), d = getDefaultImplantTariff(g); return `<label class="f">تعرفه‌ی ایمپلنت ${esc(getBrandGroupName(g))} (هر عدد، تومان)<input data-arbgp="${g}" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(fmtInput(String(p)))}"><small class="a6def">${formatNumber(G[g].length)} عدد = <b data-arbga="${l.id}-${g}">${formatNumber(G[g].length * p)}</b>${p !== d ? ' · پیش‌فرض ' + formatNumber(d) + ' <button type="button" class="lnk" data-arbdef="' + g + '" data-l="' + l.id + '">برگرداندن</button>' : ''}</small></label>` }).join('') : '';
   if (o === 'i') h = h.replace(/<label class="f">تعرفه‌ی هر واحد \(تومان\)[\s\S]*?<\/b><\/div>/, '');
   else h = h.replace('تعرفه‌ی هر واحد (تومان)', 'تعرفه‌ی پروتز هر ' + uL + ' (تومان)').replace(/(<div class="a6amt"><span>)مبلغ(<\/span>)/, '$1پروتز (' + formatNumber(u) + ' ' + uL + ')$2');
   const tot = money ? `<div class="m2tot"><span>ایمپلنت‌ها <b data-m2ia="${l.id}">${formatNumber(calcCompanionImplantAmount(l))}</b></span><span>پروتز <b data-m2pa="${l.id}">${formatNumber(o === 'i' ? 0 : calcPaperLineAmount(l))}</b></span><span>مبلغ این جلسه <b data-m2ta="${l.id}">${formatNumber(calcCompanionImplantAmount(l) + (o === 'i' ? 0 : calcPaperLineAmount(l)))}</b></span></div>` : '';
