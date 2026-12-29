@@ -20,7 +20,8 @@ function renderImplantBrands(){const w=$('set_brands');if(!w)return;const G=list
 function takeImplantBrandsAnswer(j){if(!j||!j.settings)return;implantBrandsForm.ver=j.ver||'';applySettings(j.settings);renderImplantBrands();
   const bp=((settings.prices||{}).imp||{}).bp||{},boxes=[...document.querySelectorAll('#set_prices [data-tp="imp"][data-tb]')];
   if(listSettingsImplantGroups().some(g=>!boxes.some(i=>i.dataset.tb===g.k))){const w=boxes[0]&&boxes[0].closest('.brands');if(w)w.insertAdjacentHTML('beforeend',listSettingsImplantGroups().filter(g=>!boxes.some(i=>i.dataset.tb===g.k)).map(g=>buildGroupTariffFieldHtml(g,bp[g.k])).join(''))}
-  boxes.forEach(i=>{const v=fmtInput(bp[i.dataset.tb]||'');if(v!==i.defaultValue&&i.value===i.defaultValue)i.value=v;if(v)i.defaultValue=v;const own=/^g\d/.test(i.dataset.tb)&&i.closest('label');if(own&&own.firstChild.nodeType===3)own.firstChild.nodeValue=getSettingsGroupName(i.dataset.tb)})}
+  refreshGroupTariffBoxes(boxes);
+  boxes.forEach(i=>{const own=/^g\d/.test(i.dataset.tb)&&i.closest('label');if(own&&own.firstChild.nodeType===3)own.firstChild.nodeValue=getSettingsGroupName(i.dataset.tb)})}
 const buildGroupTariffFieldHtml=(g,v)=>`<label class="f">${esc(g.n)}<input class="price" inputmode="numeric" data-tp="imp" data-tb="${esc(g.k)}" value="${esc(fmtInput(v||(g.k==='rt'?'21000000':'')))}"></label>`;
 async function loadImplantBrands(){implantBrandsForm.error='';renderImplantBrands();if(currentRole!=='consultant'&&currentRole!=='manager')return;try{takeImplantBrandsAnswer(await api('implantBrands',{op:'list'}))}catch(e){implantBrandsForm.error=e.message;renderImplantBrands()}}
 /* one change. true = saved. A change made meanwhile by someone else: the fresh list is taken, the text stays */
@@ -45,7 +46,7 @@ function openImplantBrandsWindow(edit){implantBrandsForm.edit=edit;const g=edit.
 function showBrandGroupTariff(){const s=$('ib_g'),n=$('ib_gp');if(!s||!n)return;const v=s.value?getSettingsGroupTariff(s.value):0;n.className=s.value&&!v?'note ibNo':'note';n.textContent=!s.value?'تعرفه‌ی برند از گروهش می‌آید.':v?`تعرفه: ${formatNumber(v)} تومان`:'این گروه تعرفه ندارد؛ تا تعرفه‌اش را ننویسید در طرح درمان نمی‌آید.'}
 function hasUnsavedImplantBrandText(){const s=$('ibSheet');return !!s&&!s.hidden&&([...s.querySelectorAll('input')].some(i=>i.value!==i.defaultValue)||[...s.querySelectorAll('select')].some(x=>x.selectedIndex!==Math.max(0,[...x.options].findIndex(o=>o.defaultSelected))))}
 async function saveImplantBrandsWindow(){const E=implantBrandsForm.edit,b=$('ibSave'),m=$('ibMsg');if(!E||implantBrandsForm.busy)return false;const v=id=>($(id)||{value:''}).value.trim();
-  const x=E.t==='group'?{op:'saveGroup',k:E.k||'',n:v('ib_n'),price:String(parseNumber(v('ib_p'))||'')}:{op:'saveBrand',...(E.was?{was:{b:E.was.b,sys:E.was.sys||''}}:{}),x:{g:v('ib_g'),b:v('ib_b'),sys:v('ib_s'),d:parseSizeList(v('ib_d')),l:parseSizeList(v('ib_l')),h:parseSizeList(v('ib_h'))}};
+  const x=E.t==='group'?{op:'saveGroup',k:E.k||'',n:v('ib_n'),price:String(parseNumber(v('ib_p'))||'')}:{op:'saveBrand',...(E.was?{was:{b:E.was.b,sys:E.was.sys||''},i:E.i /* the row: a system may have several */}:{}),x:{g:v('ib_g'),b:v('ib_b'),sys:v('ib_s'),d:parseSizeList(v('ib_d')),l:parseSizeList(v('ib_l')),h:parseSizeList(v('ib_h'))}};
   implantBrandsForm.busy=true;b.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';const err=await sendImplantBrandsChange(x);implantBrandsForm.busy=false;b.disabled=false;
   if(err){m.className='msg err';m.textContent=err;return false}$('ibSheet').hidden=true;toast('ذخیره شد.');return true}
 async function closeImplantBrandsWindow(){if(implantBrandsForm.busy)return;if(hasUnsavedImplantBrandText()&&await askUnsavedDataAction({what:implantBrandsForm.edit.t==='group'?'گروه ایمپلنت':'برند ایمپلنت',who:'',save:saveImplantBrandsWindow})==='back')return;$('ibSheet').hidden=true}
@@ -56,8 +57,8 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.id==='ibClose'){closeImplantBrandsWindow();return}
   if(d.ibgroup!==undefined)openImplantBrandsWindow({t:'group',k:d.ibgroup});
   else if(d.ibnew!==undefined)openImplantBrandsWindow({t:'brand',g:d.ibnew});
-  else if(d.ibedit!==undefined&&C[d.ibedit])openImplantBrandsWindow({t:'brand',was:C[d.ibedit]});
-  else if(d.iboff!==undefined&&C[d.iboff])switchImplantOffer({b:C[d.iboff].b,sys:C[d.iboff].sys||'',off:C[d.iboff].off?0:1},t);
+  else if(d.ibedit!==undefined&&C[d.ibedit])openImplantBrandsWindow({t:'brand',was:C[d.ibedit],i:Number(d.ibedit)});
+  else if(d.iboff!==undefined&&C[d.iboff])switchImplantOffer({i:Number(d.iboff),b:C[d.iboff].b,sys:C[d.iboff].sys||'',off:C[d.iboff].off?0:1},t);
   else if(d.ibgoff!==undefined){const g=(settings.groups||[]).find(x=>x.k===d.ibgoff);if(g)switchImplantOffer({k:g.k,off:g.off?0:1},t)}});
  document.addEventListener('input',e=>{const t=e.target;if(t.id==='ib_p')t.value=fmtInput(t.value);if(t.closest&&t.closest('#ibSheet')&&$('ibMsg'))$('ibMsg').textContent=''}); /* a corrected field takes its message away */
  document.addEventListener('change',e=>{if(e.target.id==='ib_g')showBrandGroupTariff()})});

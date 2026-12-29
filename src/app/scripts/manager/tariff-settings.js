@@ -33,9 +33,16 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="sp_z"]')) {
   const h = ['z', 'n', 't'].map(k => `<div class="grp"><span>پایه ایمپلنت · ${SPECIAL_IMPLANT_TYPE_NAMES[k]} (موارد خاص) · هر واحد</span><input class="price" inputmode="numeric" data-tp="sp_${k}" value="${esc(fmtInput((P['sp_' + k] || {}).price || ''))}" placeholder="خالی = تعرفه‌ی All on X ${SPECIAL_IMPLANT_TYPE_NAMES[k]}"></div>`).join('');
   const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('m55a set', e) }}
-/* a group tariff nobody touched here is not sent: it may have been changed meanwhile in the form of groups. One shown but not stored yet is sent */
-const isGroupTariffChanged=i=>i.value!==i.defaultValue||!!i.value&&!((((settings.prices||{})[i.dataset.tp]||{}).bp||{})[i.dataset.tb]);
-const markGroupTariffsSaved=()=>document.querySelectorAll('#set_prices [data-tb]').forEach(i=>{i.defaultValue=i.value});
+/* a group tariff nobody touched here is not sent: it may have been changed or emptied meanwhile in the form of groups. Only the starting tariff of Root, shown but not stored yet, is sent */
+const getStoredGroupTariff=i=>(((settings.prices||{})[i.dataset.tp]||{}).bp||{})[i.dataset.tb]||'';
+const isRootTariffBox=i=>i.dataset.tp==='imp'&&i.dataset.tb==='rt';
+const isGroupTariffChanged=i=>i.value!==i.defaultValue||(isRootTariffBox(i)&&!!i.value&&!getStoredGroupTariff(i));
+/* the boxes nobody touched show the stored tariff, an emptied one too; a typed text stays */
+const refreshGroupTariffBoxes=boxes=>boxes.forEach(i=>{const v=fmtInput(getStoredGroupTariff(i)||(isRootTariffBox(i)?'21000000':''));if(i.value===i.defaultValue)i.value=v;i.defaultValue=v});
+const markGroupTariffsSaved=()=>{const L=[...document.querySelectorAll('#set_prices [data-tb]')];L.forEach(i=>{i.defaultValue=i.value});refreshGroupTariffBoxes(L)};
+/* an added group is left without a tariff only in its own window: a box emptied here gets its tariff back and the user is told. '' = none was emptied */
+function restoreEmptiedGroupTariffs(){const L=[...document.querySelectorAll('#set_prices [data-tb]')].filter(i=>/^g\d/.test(i.dataset.tb)&&i.value!==i.defaultValue&&!parseNumber(i.value)&&getStoredGroupTariff(i));L.forEach(i=>{i.value=i.defaultValue=fmtInput(getStoredGroupTariff(i))});
+  return L.length?`تعرفه‌ی ${L.map(i=>'«'+getSettingsGroupName(i.dataset.tb)+'»').join(' و ')} این‌جا خالی نمی‌شود و برگشت. برای خالی کردن، در «گروه و برند ایمپلنت» دکمه‌ی «نام و تعرفه» همان گروه را بزنید. هنوز چیزی ذخیره نشده است.`:''}
 function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [data-tp]').forEach(i=>{const id=i.dataset.tp;P[id]=P[id]||{price:'',bp:{}};
   if(i.dataset.tb&&!isGroupTariffChanged(i))return;if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(parseNumber(i.value)||'');else P[id].price=String(parseNumber(i.value)||'')});return P}
 
