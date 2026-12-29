@@ -6,7 +6,8 @@ const CHEQUE_PAYEES=['مجتبی سادات‌الحسینی','مریم بیرج
 const CHEQUE_TYPE_LABELS={sayad:'صیادی',digi:'دیجیتال',sonnati:'سنتی'},DEFAULT_CHEQUE_TYPE='sayad';
 const chequeTypeOptionsHtml=v=>Object.keys(CHEQUE_TYPE_LABELS).map(k=>`<option value="${k}"${v===k?' selected':''}>${CHEQUE_TYPE_LABELS[k]}</option>`).join('');
 const buildChoiceChipsHtml=(attr,L,sel)=>`<div class="chips">${L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`}).join('')}</div>`;
-function buildTransferAccountHtml(attr,show,sel){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${buildChoiceChipsHtml(attr,TRANSFER_ACCOUNTS,sel)}</div>`}
+/* note: what reception writes about the transfer, so that the accountant can find it in the account (owner, 2026-12-29); its input is read by finance/transfer-check.js */
+function buildTransferAccountHtml(attr,show,sel,note){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${buildChoiceChipsHtml(attr,TRANSFER_ACCOUNTS,sel)}<label class="f xfnote">توضیحات کارت‌به‌کارت<input data-xfnote="${attr}" maxlength="200" autocomplete="off" placeholder="مثلاً شماره پیگیری، نام واریزکننده، ساعت" value="${esc(note||'')}"></label></div>`}
 function buildChequePayeeHtml(pre,o){return `<div class="f fin1w"><span>در وجه *</span>${buildChoiceChipsHtml(pre+'pe',CHEQUE_PAYEES,o.payee)}</div>`}
 /* a form of one cheque: its kind and payee */
 function buildChequeTypeAndPayeeHtml(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${buildChoiceChipsHtml(pre+'ct',Object.entries(CHEQUE_TYPE_LABELS),o.ctype)}</div>${buildChequePayeeHtml(pre,o)}`}

@@ -386,6 +386,9 @@
    "file": "app/styles/finance/surgery-receipts-sheet.css"
   },
   {
+   "file": "app/styles/finance/transfer-check.css"
+  },
+  {
    "file": "app/styles/finance/debtor-creditor-badge.css"
   },
   {
@@ -1836,6 +1839,9 @@
   },
   {
    "file": "app/scripts/finance/surgery-receipts-sheet.js"
+  },
+  {
+   "file": "app/scripts/finance/transfer-check.js"
   },
   {
    "file": "app/scripts/finance/prosthesis-money-option.js"
