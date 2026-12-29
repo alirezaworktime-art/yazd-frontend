@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (607 files, 3399.2 KB)
+## index.html ← `src/app/` (607 files, 3399.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,9 +11,9 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.7 KB |
 | `app/scripts/archive/` | 37 | 245.9 KB |
-| `app/scripts/consultant/` | 25 | 162.7 KB |
+| `app/scripts/consultant/` | 25 | 163.1 KB |
 | `app/scripts/core/` | 40 | 217.8 KB |
-| `app/scripts/finance/` | 73 | 595.8 KB |
+| `app/scripts/finance/` | 73 | 596.0 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.3 KB |
@@ -508,7 +508,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 465 | `app/scripts/pdf/radiograph-pdf-import.js` | 3.3 KB |
 | 466 | `app/scripts/archive/paper-file-next-stage.js` | 2.7 KB |
 | 467 | `app/scripts/archive/paper-file-reimplant.js` | 3.5 KB |
-| 468 | `app/scripts/consultant/discount-and-guide-charge.js` | 8.0 KB |
+| 468 | `app/scripts/consultant/discount-and-guide-charge.js` | 8.4 KB |
 | 469 | `app/scripts/archive/paper-file-prosthesis-steps.js` | 9.1 KB |
 | 470 | `app/scripts/surgery/surgery-day-reimplant.js` | 3.0 KB |
 | 471 | `app/scripts/ui/new-version-notice.js` | 1.6 KB |
@@ -591,7 +591,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 548 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.7 KB |
 | 549 | `app/scripts/finance/instalment-terms-box.js` | 11.0 KB |
 | 550 | `app/scripts/finance/payment-mode-change.js` | 17.5 KB |
-| 551 | `app/scripts/finance/general-discount-box.js` | 8.6 KB |
+| 551 | `app/scripts/finance/general-discount-box.js` | 8.8 KB |
 | 552 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 553 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.8 KB |
 | 554 | `app/scripts/core/patient-file-close.js` | 3.6 KB |
