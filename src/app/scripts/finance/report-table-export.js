@@ -3,7 +3,8 @@
 const financeTables={};
 const JALALI_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const formatAccountingNumber=v=>{const n=Math.round(Number(v)||0);return n<0?'('+formatNumber(-n)+')':formatNumber(n)};
-function formatFinanceCellText(c,r){const v=c.v?c.v(r):r[c.k];if(c.t==='m')return v===''||v==null?'':formatAccountingNumber(v);if(c.t==='d')return v?formatJalaliDay(String(v).slice(0,10)):'';if(c.t==='n')return v===''||v==null?'':formatNumber(v);if(c.t==='p')return v===''||v==null?'':formatPercent(v);return v??''}
+/* a column of t 's' holds a service name: shown on screen and print as accounting shows it, stored as it is in Excel (shownServiceName) */
+function formatFinanceCellText(c,r){const v=c.v?c.v(r):r[c.k];if(c.t==='s')return shownServiceName(v);if(c.t==='m')return v===''||v==null?'':formatAccountingNumber(v);if(c.t==='d')return v?formatJalaliDay(String(v).slice(0,10)):'';if(c.t==='n')return v===''||v==null?'':formatNumber(v);if(c.t==='p')return v===''||v==null?'':formatPercent(v);return v??''}
 function getFinanceCellExportValue(c,r){const v=c.v?c.v(r):r[c.k];if(c.t==='m'||c.t==='n'||c.t==='p')return v===''||v==null?'':Number(v)||0;if(c.t==='d')return v?toEnglishDigits(formatJalaliDay(String(v).slice(0,10))):'';return c.x?c.x(r):String(v??'').replace(/<[^>]*>/g,'')}
 function buildAndStoreFinanceTable(id,title,cols,rows,o={}){financeTables[id]={title,cols,rows,sub:o.sub||'',sum:o.sum||[],land:o.land};const cap=o.cap||400,R=rows.slice(0,cap);
   const sums=(o.sum||[]).length?cols.map(c=>o.sum.includes(c.k)?rows.reduce((a,r)=>a+(Number(c.v?c.v(r):r[c.k])||0),0):null):null;
