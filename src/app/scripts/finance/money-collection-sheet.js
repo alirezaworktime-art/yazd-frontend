@@ -6,9 +6,10 @@ function openPostConfirm(snap){
     if(!hasStashedPlanDraft(snap))openCollectionSheet(snap);
     addAccountAndChequeFields();
     fillSheetFromPlanPayment(snap)}
-  setDefaultFirstChequeDate();
+  setDefaultFirstChequeDate(snap);
   showCollectionSheetMoneyWords();
   try{mountPaymentModeChips(snap)}catch(e){console.error('m50b',e)}
+  try{mountGeneralDiscountBox(snap)}catch(e){console.error('general discount',e)}
   try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
   rememberAgreedPercentAmounts(snap);
   loadMoneyRequestsForSheet()}
@@ -26,7 +27,7 @@ function openCollectionSheet(snap){if(!snap||!snap.id)return;const c=calcCashAnd
 /* a plan version kept aside (the file was changed meanwhile) is settled first: the sheet does not open */
 function hasStashedPlanDraft(snap){try{return !!(snap&&snap.id&&getStashedPlanDraft(snap.id))}catch(e){return false}}
 /* the account of a card transfer, the payee of the cheques; the consultant takes only a deposit */
-function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.payee='';
+function addAccountAndChequeFields(){try{if(paymentSheet){paymentSheet.acct='';paymentSheet.xnote='';paymentSheet.payee='';
   const pp=$('pcPos');if(pp&&!document.querySelector('[data-fin1w="pcacct"]'))pp.insertAdjacentHTML('afterend',buildTransferAccountHtml('pcacct',paymentSheet.via==='xfer',''));
   const pl=$('pcList');if(pl&&paymentSheet.chq&&paymentSheet.chq.length&&!$('fin1PcChq'))pl.insertAdjacentHTML('beforebegin',`<div id="fin1PcChq">${buildChequePayeeHtml('pc',paymentSheet)}</div>`);
   if(currentRole==='consultant'){setDepositOnlyMode(true);const c=$('fin1PcChq');if(c)c.hidden=true;
@@ -41,8 +42,14 @@ function sendPostConfirmElsewhere(snap) {
   if (currentRole === 'consultant' && Date.now() - remainderPaymentClickedAt > 20000) { if (snap && snap._dep1st) enqueueConsultationDeposit(snap); return true }
   if (snap && snap.brand === 'ref' && snap.pay && snap.pay.blater && (currentRole === 'staff' || currentRole === 'consultant')) { openPatientBrandSheet(snap); return true }
   return false }
-/* the first cheque is due a month from today; opened for the prosthesis part, that part is chosen */
-function setDefaultFirstChequeDate() { try { if (paymentSheet && !paymentSheet.first && paymentSheet._o.chq.length) { paymentSheet.first = formatJalaliDay(addJalaliMonths(getTehranDayIso(), 1)); const i = $('pc_first'); if (i) i.value = paymentSheet.first; renderPaymentSheet() }
+/* the first cheque is due a month from today; «نقد + یک چک» with a month: that many months after the surgery (done, else booked, else today), only for the surgery part k */
+function findFirstChequeDay(k) { const next = addJalaliMonths(getTehranDayIso(), 1), p = paymentSheet.oneCheque; if (!p || k !== 's') return formatJalaliDay(next); const j = fetchedPlansById[paymentSheet.id] || {}, days = ((j.surg || {}).sessions || []).filter(s => s && !s.arc && s.at).map(s => getTehranDay(s.at)).filter(Boolean).sort(), booked = (j.appts || []).filter(a => a.kind === 'surg' && a.st !== 'cancel' && a.day >= getTehranDayIso()).map(a => a.day).sort(), due = addJalaliMonths(days.pop() || booked[0] || getTehranDayIso(), p);
+  return formatJalaliDay(due > getTehranDayIso() ? due : next) }
+/* the file was read, or another part was chosen: the date the sheet itself proposed follows, a typed one stays */
+function updateFirstChequeDay(k) { if (!paymentSheet || !paymentSheet.firstAuto || paymentSheet.first !== paymentSheet.firstAuto) return; paymentSheet.first = paymentSheet.firstAuto = findFirstChequeDay(k); const i = $('pc_first'); if (i) i.value = paymentSheet.first }
+/* opened for the prosthesis part, that part is chosen */
+function setDefaultFirstChequeDate(snap) { try { const pay = (snap && snap.pay) || {}; if (paymentSheet) paymentSheet.oneCheque = String(pay.opt) === '2' ? parseNumber(pay.m2) : 0;
+  if (paymentSheet && !paymentSheet.first && paymentSheet._o.chq.length) { paymentSheet.first = paymentSheet.firstAuto = findFirstChequeDay(paymentSheet._o.need.s > 0 ? 's' : 'p'); const i = $('pc_first'); if (i) i.value = paymentSheet.first; renderPaymentSheet() }
   if (paymentSheet && Date.now() - prosthesisPaymentClickedAt < 4000) { prosthesisPaymentClickedAt = 0; paymentSheet.wantPros = 1 /* chosen once the file is read (loadRegisteredPaymentsIntoSheet) */ } } catch (e) { } }
 function showCollectionSheetMoneyWords(){try{setTimeout(()=>{showMoneyWordsHint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(showMoneyWordsHint)},60)}catch(e){}}
 /* the consultant's cost requests of this patient, for reception */

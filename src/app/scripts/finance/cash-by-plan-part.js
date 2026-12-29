@@ -5,7 +5,10 @@ const calcPartialCashAmount = (r, S, P) => roundPlanAmount(r, (S + P) * getParti
 /* owner, 2026-11-27: option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part +
    prosthesis) has no cheque and is paid any time, any amount, until the impression day */
 const calcAgreedSurgeryCash=(r,S)=>r&&r.pay&&r.pay.noDisc&&isSeventyCashChosen(r.pay)?Math.round((Number(S)||0)*0.7)/* chosen by reception now: to the toman, in an earlier plan too */:roundPlanAmount(r,(Number(S)||0)*getPartialCashPercent(r)/100,1e5);
-const buildNoChequeBalanceText=(S,P,C)=>`مانده ${formatNumber(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
+/* owner, 2026-12-29: the rest of the surgery part and the prosthesis part are never one amount: each is named with its own */
+const buildSurgeryRestText=(r,S,C)=>S-C>0?`${formatNumber(100-Math.round(getPartialCashPercent(r)))}٪ باقی‌مانده‌ی پارت جراحی: ${formatNumber(S-C)} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`:'';
+const buildSeventyCashText=(r,S,C)=>S>0?[`${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,buildSurgeryRestText(r,S,C)].filter(Boolean).join(' · '):'';
+const buildProsthesisAtImpressionText=P=>P>0?`${formatNumber(P)} بدون چک، جدا از پارت جراحی، روز قالب‌گیری پرداخت می‌شود`:'';
 
 /* ---------- جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
 /* option 3 has no typed cash (a confirmation stores none); an amount kept there by an earlier choice of the brand or plan is its % of the whole plan */

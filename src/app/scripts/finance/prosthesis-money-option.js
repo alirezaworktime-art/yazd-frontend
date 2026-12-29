@@ -29,7 +29,7 @@ function surgeryDifferenceTimelineText(j) { const n = v => (v > 0 ? '+' : '−')
 function switchProsthesisMoney(id) { const on = !openedProsthesisMoney.has(id), seen = s => { const e = $(s); return !!e && !e.hidden }; if (on) openedProsthesisMoney.add(id); else openedProsthesisMoney.delete(id);
   const file = currentPatientFile && currentPatientFile.id === id ? currentPatientFile : null;
   if (file && seen('pfSheet') && !file.sess) { if ($('py_amount')) readPaymentForm(); if ($('ic_total')) readInstallmentForm(); if (!on) { if (paymentFormState.part === 'p') paymentFormState.part = 's'; if (installmentCalculator.part === 'p') installmentCalculator.part = 's' } renderFile() }
-  if (surgeryReceipts && surgeryReceipts.id === id && surgeryReceipts.j && seen('srcSheet')) drawSurgeryReceipts(buildSurgeryReceiptsHtml(surgeryReceipts.j));
+  if (surgeryReceipts && surgeryReceipts.id === id && surgeryReceipts.j && seen('srcSheet')) redrawSurgeryReceipts();
   if (file && chequePlanState && seen('cqSheet')) renderChequePlan();
   if (finishedSurgery && finishedSurgery.rec.id === id && seen('sgDone')) redrawSettlementDifference();
   if (file && seen('m54ClSh')) renderOpenMoneyBeforeClose() }

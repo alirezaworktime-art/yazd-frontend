@@ -63,4 +63,4 @@ __onReady(()=>{window.addEventListener('click', e => { if (unsavedGuardState.by)
   if (!isSheetDirty(host)) return; e.preventDefault(); e.stopImmediatePropagation();
   askSaveDirtySheet(host, () => { if (btn) btn.click(); else { closeWindow(host) } }) }, true);});
 /* a closed tab or reload: the browser's own warning when something is unsaved */
-__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { saveSurgeryDraft() } catch (x) {} if ((paperFile && paperFile.dirty && isElementVisible('viewArc6')) || dirtyOpenSheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});
+__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { saveSurgeryDraft() } catch (x) {} if ((paperFile && paperFile.dirty && isElementVisible('viewArc6')) || dirtyOpenSheets().length || hasReceiptEdits()) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});

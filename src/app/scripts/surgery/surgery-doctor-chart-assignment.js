@@ -8,7 +8,7 @@ const getDefaultUnitDoctor = id => getSurgerySheetSurgeon(); /* owner, 2026-12-1
 const getUnitDoctor = (id, k) => (((surgeryDay.pl9st || {})[id] || {})[k]) || getDefaultUnitDoctor(id);
 /* the doctor a tap on this card's chart marks: the card's «پزشک انجام‌دهنده» menu (surgeryDay.sa[id]); empty = the surgeon */
 const surgerySectionPen = id => ((surgeryDay && surgeryDay.sa) || {})[id] || getDefaultUnitDoctor(id);
-function setSurgerySectionDoctor(id, k, who) { const a1 = getDefaultUnitDoctor(id); surgeryDay.pl9st = surgeryDay.pl9st || {}; const m = surgeryDay.pl9st[id] = surgeryDay.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m }
+function setSurgerySectionDoctor(id, k, who) { const a1 = getDefaultUnitDoctor(id); const M = getMarkedUnitDoctors(), m = M[id] = M[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; surgeryDay.st = surgeryDay.st || {}; surgeryDay.st[id] = m }
 const isUnitSelected = (id, k) => { const s = surgeryDay && surgeryDay.s && surgeryDay.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
 /* the card's doctor menu: renderSurgerySectionAssistantSelect; the short legend «کدام پزشک کدام دندان» inside the card: renderSurgeryDoctorSplit */
 /* badge on every chosen tooth / area */
