@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3424.0 KB)
+## index.html ← `src/app/` (609 files, 3424.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -18,7 +18,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 23 | 173.4 KB |
 | `app/scripts/pdf/` | 15 | 82.2 KB |
-| `app/scripts/plan/` | 33 | 161.1 KB |
+| `app/scripts/plan/` | 33 | 161.3 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.2 KB |
 | `app/scripts/surgery/` | 39 | 273.9 KB |
@@ -220,7 +220,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 177 | `app/scripts/surgery/section-doctor-select.js` | 4.9 KB |
 | 178 | `app/scripts/plan/plan-form-render.js` | 5.4 KB |
 | 179 | `app/scripts/plan/plan-form-amounts.js` | 9.5 KB |
-| 180 | `app/scripts/plan/plan-serialization.js` | 8.2 KB |
+| 180 | `app/scripts/plan/plan-serialization.js` | 8.3 KB |
 | 181 | `app/scripts/plan/local-plan-copy.js` | 2.4 KB |
 | 182 | `app/scripts/pdf/pdf-canvas-drawing.js` | 3.5 KB |
 | 183 | `app/scripts/pdf/plan-pdf-sections.js` | 12.0 KB |

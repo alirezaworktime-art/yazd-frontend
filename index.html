@@ -4390,7 +4390,7 @@ const BRAND_SEC=['imp','ovd'];
 /* a plan view needs a brand choice when more than one brand is offered for it (All on X: Italian only, or Italian / Korean with «کره‌ای هم مجاز») */
 const needBrand=r=>[getPlanView(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>getPlanView(r,i+2)):[]).some(p=>brandsFor(p).length>1&&(BRAND_SEC.some(id=>isSectionUsed(p,PLAN_SECTION_BY_ID[id]))||hasAllOnX(p)));
 /* a brand the plan no longer offers (e.g. «ایرانی» kept on an All on X plan) is never used: the cheapest offered brand instead */
-const getEffectiveBrand=r=>{const B=brandsFor(r);if(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand))return r.brand;const T0=calcPlanTotals(r);return B.reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,B[0].k)};
+const getEffectiveBrand=r=>{const B=brandsFor(r);if(r.brand&&r.brand!=='ref'&&B.some(b=>b.k===r.brand))return r.brand;const T0=calcPlanTotals(r);return B.filter(b=>!b.own).reduce((a,b)=>T0.surg[b.k]<T0.surg[a]?b.k:a,B[0].k)};/* only of the built-in groups, as on the server (plans/brand-chosen-later.js): a group added in the settings does not move a plan whose brand is not chosen */
 const planTotal=r=>{const T0=calcPlanTotals(getPlanView(r,1)),S=T0.surg[getEffectiveBrand(getPlanView(r,1))],g=S+T0.pros;let d=0;try{d=discAmt(r,cashDiscBase(getPlanView(r,1),S))}catch(e){}return g-d};
 /* the version the server returns travels with the form and its queue item */
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
