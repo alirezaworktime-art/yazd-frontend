@@ -1733,6 +1733,12 @@
    "raw": "</script>\n<script>"
   },
   {
+   "file": "app/scripts/finance/instalment-terms-box.js"
+  },
+  {
+   "raw": "</script>\n<script>"
+  },
+  {
    "file": "app/scripts/finance/payment-mode-change.js"
   },
   {

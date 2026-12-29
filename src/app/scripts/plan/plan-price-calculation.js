@@ -72,7 +72,7 @@ const termsBeforeNoDiscount=p=>{const n=p&&p.noDisc;return n&&typeof n==='object
 const isSeventyCashChosen=p=>!!termsBeforeNoDiscount(p)&&p.noDisc.m==='part';
 /* owner, 2026-12-27: «نقدی کامل» of reception is of the surgery part only; the prosthesis part keeps the consultant's terms (pay.m50o), also in a file switched while that
    choice still made both parts cash (mode cash, 100% and no cheques). Prosthesis terms written after the switch are the file's own */
-function consultantPayTerms(pay){const p=Object.assign({},pay),nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(nd)delete p.noDisc;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});if(nd&&k.c3!==undefined)p.c3=k.c3;delete p.m50o}return p}
+function consultantPayTerms(pay){const p=Object.assign({},pay),nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(nd)delete p.noDisc;if(k&&typeof k==='object'){CASH_DISCOUNT_PAY_FIELDS.forEach(x=>{if(k[x]!==undefined)p[x]=k[x];else delete p[x]});if(nd)['c3','m2'].forEach(x=>{if(k[x]!==undefined)p[x]=k[x]});delete p.m50o}return p}
 function prosthesisTerms(r){const p=(r&&r.pay)||{},nd=termsBeforeNoDiscount(p),k=nd||p.m50o;if(!k||typeof k!=='object')return r;const t=v=>String(v===undefined||v===null?'':v).trim(),n=v=>parseNumber(v)||1;
   return (p.mode==='cash'&&t(p.cp)==='100'&&n(p.n3)===1)||(t(p.cp)===t(k.cp)&&n(p.n3)===n(k.n3))?Object.assign({},r,{pay:consultantPayTerms(p)}):r}
 /* the surgery part is on option 3 by reception's choice and the prosthesis part is on other terms of the consultant (cash and cheques) */

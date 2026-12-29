@@ -1,4 +1,7 @@
 /* ---------- m50b ---------- */
 .m50pm{margin:8px 0 10px;padding:10px 12px;border:1.5px solid #b45309;border-radius:12px;background:#fffbeb}
 .m50pm>span{display:block;font-weight:800;margin-bottom:6px;color:#451a03} /* fa1 M: readable on the light box in the dark theme too */
-.m50pm small{display:block;margin-top:6px;color:#7c2d12;font-weight:600}
+.m50pm small,.instnote{display:block;margin:8px 0 0;color:#7c2d12;font-size:.8rem;font-weight:600;line-height:1.8;white-space:pre-line}.instnote.bad{color:#b91c1c}
+/* «اقساط» of the box: its own ways, fields and «ثبت» (light in the dark theme too) */
+.instbox{margin-top:8px;padding-top:8px;border-top:1px dashed #d6a35c}.instbox .fields{margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.instbox label.f{color:#7c2d12;justify-content:flex-end}.instbox .btns{margin-top:8px;align-items:center}.instbox .btns .instnote{margin:0;font-weight:500}.instnote[hidden]{display:none}
+@media (max-width:560px){.instbox .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
