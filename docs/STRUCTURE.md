@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3424.3 KB)
+## index.html ← `src/app/` (609 files, 3424.4 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -16,7 +16,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/finance/` | 73 | 596.7 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
-| `app/scripts/manager/` | 23 | 173.5 KB |
+| `app/scripts/manager/` | 23 | 173.6 KB |
 | `app/scripts/pdf/` | 15 | 82.2 KB |
 | `app/scripts/plan/` | 33 | 161.3 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
@@ -238,7 +238,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 195 | `app/scripts/core/background-send-queue.js` | 8.3 KB |
 | 196 | `app/scripts/archive/archive-list.js` | 5.9 KB |
 | 197 | `app/scripts/manager/tariff-settings.js` | 8.0 KB |
-| 198 | `app/scripts/manager/implant-brands-form.js` | 11.0 KB |
+| 198 | `app/scripts/manager/implant-brands-form.js` | 11.1 KB |
 | 199 | `app/scripts/core/live-queue-polling.js` | 6.4 KB |
 | 200 | `app/scripts/core/roles-and-home-page.js` | 4.4 KB |
 | 201 | `app/scripts/reception/reception-task-lists.js` | 15.1 KB |
