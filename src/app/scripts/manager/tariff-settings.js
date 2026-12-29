@@ -8,7 +8,7 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
     if(x.price==='items')return (x.base?`<div class="grp"><span>${x.t} · قیمت جراحی هر واحد</span>${inp(x.id,t.price||x.def)}</div>`:'')+x.items.map(it=>`<div class="grp"><span>${x.t===it.l?'':x.t+' · '}${it.l} · ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def)}</div>`).join('');
     const extra=(x.items||[]).map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price)}</div>`).join('');
     if(x.items)return `<div class="grp"><span>${x.t}${unitLbl(x)}</span>${inp(x.id,t.price)}</div>`+extra;
-    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
+    const inner=x.price==='brandUnit'?`<div class="brands">${x.id==='imp'?listSettingsImplantGroups().map(g=>buildGroupTariffFieldHtml(g,bp[g.k])).join(''):BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||'',b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
     return `<div class="grp"><span>${x.t}${unitLbl(x)}${x.pros?' (پروتز)':''}</span>${inner}</div>`}).join('')+'<p class="note">اوردنچر از تعرفه‌ی «پایه ایمپلنت» هر برند حساب می‌شود.</p>';
   /* no anaesthesia tariff box here */
   try { const i = document.querySelector('#set_prices [data-tp="anes"]'); const g = i && i.closest('.grp'); if (g) g.remove() } catch (e) { }
@@ -33,8 +33,11 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="sp_z"]')) {
   const h = ['z', 'n', 't'].map(k => `<div class="grp"><span>پایه ایمپلنت · ${SPECIAL_IMPLANT_TYPE_NAMES[k]} (موارد خاص) · هر واحد</span><input class="price" inputmode="numeric" data-tp="sp_${k}" value="${esc(fmtInput((P['sp_' + k] || {}).price || ''))}" placeholder="خالی = تعرفه‌ی All on X ${SPECIAL_IMPLANT_TYPE_NAMES[k]}"></div>`).join('');
   const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('m55a set', e) }}
+/* a group tariff nobody touched here is not sent: it may have been changed meanwhile in the form of groups. One shown but not stored yet is sent */
+const isGroupTariffChanged=i=>i.value!==i.defaultValue||!!i.value&&!((((settings.prices||{})[i.dataset.tp]||{}).bp||{})[i.dataset.tb]);
+const markGroupTariffsSaved=()=>document.querySelectorAll('#set_prices [data-tb]').forEach(i=>{i.defaultValue=i.value});
 function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [data-tp]').forEach(i=>{const id=i.dataset.tp;P[id]=P[id]||{price:'',bp:{}};
-  if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(parseNumber(i.value)||'');else P[id].price=String(parseNumber(i.value)||'')});return P}
+  if(i.dataset.tb&&!isGroupTariffChanged(i))return;if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(parseNumber(i.value)||'');else P[id].price=String(parseNumber(i.value)||'')});return P}
 
 const getDefaultProsthesisDoctor=()=>(settings.prosDoc||'د. مرتضی پور');
 

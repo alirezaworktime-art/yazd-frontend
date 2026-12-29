@@ -2267,6 +2267,24 @@ body.m41dock{padding-bottom:84px}
 .m43tw input,.m43tw select{min-height:40px;width:100%;min-width:6.5em}
 .m43tw tr.m43cat td{background:var(--sunk);font-weight:700}
 @media (max-width:640px){.m43tw table{font-size:.78rem}.m43tw th,.m43tw td{padding:5px 3px}.m43tw input,.m43tw select{min-width:4.6em;padding-inline:6px}.m43tw select{min-width:7.6em}.m43tw [data-m43h]{display:none}.m43tw th:nth-child(2),.m43tw td.num:nth-child(2){display:none}}
+/* ---------- settings: implant groups and brands ---------- */
+#set_brands{display:flex;flex-direction:column;gap:10px}
+.ibG{border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px}
+.ibG header,.ibG li{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.ibG header>div:first-child{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.ibG header b{font-size:1rem}
+.ibG header span{font-size:.86rem;color:var(--muted)}
+.ibG .ibNo,.ibNo.note{color:var(--bad)}
+.ibG .ibOff{font-size:.76rem;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-sm);padding:1px 8px;margin-inline-start:6px;white-space:nowrap}
+.ibG ul{list-style:none;margin:8px 0 0;padding:0}
+.ibG li{border-top:1px solid var(--line);padding:8px 0}
+.ibG li:last-child{padding-bottom:0}
+.ibG li>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.ibG li small{display:block;color:var(--muted);font-size:.8rem}
+.ibG li.off b,.ibG.off header b{color:var(--muted)}
+.ibG p.note{margin:6px 0 0}
+.ibActs{display:flex;gap:6px;flex-wrap:wrap}
+#ibSheet .in{max-width:480px}
 /* ---------- m43d (2026-11-17): temporary prosthesis by tooth / by jaw ---------- */
 .m43jw{grid-column:1/-1}
 .m43jw>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
@@ -3562,6 +3580,9 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <p class="note">این قیمت‌ها در هر فرم جدید خودکار پر می‌شوند. در خود فرم هم برای موارد خاص می‌شود عوضشان کرد. تغییر تعرفه روی فرم‌های قبلی اثری ندارد.</p>
     <div id="set_prices" class="list"></div>
     </div>
+    <h3 style="margin-top:6px">گروه و برند ایمپلنت</h3>
+    <p class="note">هر برند تعرفه‌ی گروه خودش را می‌گیرد. هر تغییر این بخش همان موقع ذخیره می‌شود و به طرح درمان، روز جراحی، انبار و حسابداری می‌رسد.</p>
+    <div id="set_brands"></div>
     <h3 class="ux6x" style="margin-top:6px">روز جراحی</h3>
     <label class="f">رمز ورود دستیار جراحی<input id="set_surgpw" type="password" autocomplete="new-password"></label>
     <p class="note" id="set_surgpwN"></p>
@@ -3584,8 +3605,6 @@ input.nt3lock{background:var(--line,#eef2f7);color:var(--ink,#14213d)}
     <div id="set_cons2"></div>
     <p class="note">به‌جای {name} نام بیمار و به‌جای {clinic} نام کلینیک نوشته می‌شود. این متن یک پیش‌نویس عمومی است؛ آن را با مشاور حقوقی یا نظام پزشکی بازبینی کنید.</p>
     <label class="f">متن بیهوشی (برگه‌ی جدا در PDF طرح درمان، وقتی بیهوشی عمومی یا سدیشن تیک خورده باشد)<textarea id="set_anes" rows="8"></textarea></label>
-    <label class="f">برندها و سایزهای ایمپلنت (هر سطر یک سیستم؛ برای روز جراحی و جدول انبار)<textarea id="set_cat" rows="6" class="ltr" style="direction:rtl" placeholder="کره‌ای | Dentium | SuperLine | 3.6, 4.0, 4.5, 5.0 | 8, 10, 12, 14 | 4.5×3, 4.5×4"></textarea></label>
-    <p class="note">ترتیب هر سطر: گروه قیمتی (ایرانی / کره‌ای / ایتالیایی / سوئیسی / Root) | برند | سیستم | قطرها | طول‌ها | سایزهای کاور و هیلینگ (اختیاری). عددها را با کاما جدا کنید.</p>
     <div class="msg" id="sMsg"></div>
     <div class="btns"><button class="btn" id="sSave" type="button">ذخیره تنظیمات</button><button class="btn ghost" id="sClose" type="button">بستن</button><button class="btn ghost" id="sOut" type="button">خروج از این لپ‌تاپ</button></div>
   </div>
@@ -4848,7 +4867,7 @@ async function callServerApi(action,payload={},opt={}){const prio=opt.prio||'use
   catch(e){if(e&&e.message==='aborted')throw new Error('aborted');throw new Error('اتصال به سرور برقرار نشد. اینترنت یا فیلترشکن را چک کنید.')}
   if(!j||typeof j!=='object')throw new Error('پاسخ سرور قابل خواندن نبود. آدرس سرور را چک کنید.');
   if(!j.ok){if(j.error==='auth'){try{const c=readSavedAuthHashes();delete c[currentRole||loginRole];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}signOut();throw new Error('رمز عبور اشتباه است.')}
-    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.unusualShares)err.unusualShares=j.unusualShares; /* a doctor share far from the share table waits for a «yes» (saveInvoice) */if(j.refused)err.refused=j.refused; /* which receipts were refused and why (surgery-receipts-edit.js) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
+    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.unusualShares)err.unusualShares=j.unusualShares; /* a doctor share far from the share table waits for a «yes» (saveInvoice) */if(j.refused)err.refused=j.refused; /* which receipts were refused and why (surgery-receipts-edit.js) */if(j.stale&&j.settings)err.fresh=j; /* the list was changed by someone else: the answer has it as it is now (implant-brands-form.js) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
     throw err}
   return j}
 /* ---------- email text ---------- */
@@ -5002,7 +5021,7 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
     if(x.price==='items')return (x.base?`<div class="grp"><span>${x.t} · قیمت جراحی هر واحد</span>${inp(x.id,t.price||x.def)}</div>`:'')+x.items.map(it=>`<div class="grp"><span>${x.t===it.l?'':x.t+' · '}${it.l} · ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}</span>${inp(it.pk,(P[it.pk]||{}).price||it.def)}</div>`).join('');
     const extra=(x.items||[]).map(it=>`<div class="grp"><span>${it.l}</span>${inp(it.pk,(P[it.pk]||{}).price)}</div>`).join('');
     if(x.items)return `<div class="grp"><span>${x.t}${unitLbl(x)}</span>${inp(x.id,t.price)}</div>`+extra;
-    const inner=x.price==='brandUnit'?`<div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||(x.id==='imp'&&b.k==='rt'?'21000000':''),b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
+    const inner=x.price==='brandUnit'?`<div class="brands">${x.id==='imp'?listSettingsImplantGroups().map(g=>buildGroupTariffFieldHtml(g,bp[g.k])).join(''):BRANDS.map(b=>`<label class="f">${b.n}${inp(x.id,bp[b.k]||'',b.k)}</label>`).join('')}</div>`:inp(x.pk||x.id,t.price||(x.pk&&x.def));
     return `<div class="grp"><span>${x.t}${unitLbl(x)}${x.pros?' (پروتز)':''}</span>${inner}</div>`}).join('')+'<p class="note">اوردنچر از تعرفه‌ی «پایه ایمپلنت» هر برند حساب می‌شود.</p>';
   /* no anaesthesia tariff box here */
   try { const i = document.querySelector('#set_prices [data-tp="anes"]'); const g = i && i.closest('.grp'); if (g) g.remove() } catch (e) { }
@@ -5027,14 +5046,80 @@ function renderPriceSettings(){const P=settings.prices||{};const inp=(k,v,b)=>`<
   try { const el = $('set_prices'), P = settings.prices || {}; if (el && !el.querySelector('[data-tp="sp_z"]')) {
   const h = ['z', 'n', 't'].map(k => `<div class="grp"><span>پایه ایمپلنت · ${SPECIAL_IMPLANT_TYPE_NAMES[k]} (موارد خاص) · هر واحد</span><input class="price" inputmode="numeric" data-tp="sp_${k}" value="${esc(fmtInput((P['sp_' + k] || {}).price || ''))}" placeholder="خالی = تعرفه‌ی All on X ${SPECIAL_IMPLANT_TYPE_NAMES[k]}"></div>`).join('');
   const n = el.querySelector('.note'); if (n) n.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h) } } catch (e) { console.error('m55a set', e) }}
+/* a group tariff nobody touched here is not sent: it may have been changed meanwhile in the form of groups. One shown but not stored yet is sent */
+const isGroupTariffChanged=i=>i.value!==i.defaultValue||!!i.value&&!((((settings.prices||{})[i.dataset.tp]||{}).bp||{})[i.dataset.tb]);
+const markGroupTariffsSaved=()=>document.querySelectorAll('#set_prices [data-tb]').forEach(i=>{i.defaultValue=i.value});
 function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [data-tp]').forEach(i=>{const id=i.dataset.tp;P[id]=P[id]||{price:'',bp:{}};
-  if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(parseNumber(i.value)||'');else P[id].price=String(parseNumber(i.value)||'')});return P}
+  if(i.dataset.tb&&!isGroupTariffChanged(i))return;if(i.dataset.tb)P[id].bp[i.dataset.tb]=String(parseNumber(i.value)||'');else P[id].price=String(parseNumber(i.value)||'')});return P}
 
 const getDefaultProsthesisDoctor=()=>(settings.prosDoc||'د. مرتضی پور');
 
 /* ---- tariffs: each level of a paper-file treatment has its own tariff (empty = the base tariff of that treatment) ---- */
 const PAPER_FILE_LEVEL_TARIFFS = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];
 const getLevelTariffKey = k => 'lv_' + k.replace(/[23]$/, d => d === '2' ? 'b' : 'c'); /* the server keeps price keys of letters only */
+/* ---------- settings: implant groups, brands and sizes (owner, 2026-12-29). Each group has one tariff (prices.imp.bp, the same value as in the tariffs above); a brand belongs to a
+   group and takes its tariff. The consultant and the manager change one thing at a time (server action implantBrands), apart from «ذخیره تنظیمات». ver: the list on the screen; a save
+   on an older one is refused and the fresh list is drawn, with what was typed kept in the window ---------- */
+const implantBrandsForm={ver:'',edit:null,busy:false,error:''};
+/* the five groups and the ones added in the settings, for the settings pages */
+const listSettingsImplantGroups=()=>BRANDS.filter(b=>!/^g\d/.test(b.k)).map(b=>({k:b.k,n:b.n})).concat((settings.groups||[]).map(g=>({k:g.k,n:g.n,off:g.off?1:0,own:1})));
+const getSettingsGroupName=k=>(listSettingsImplantGroups().find(g=>g.k===k)||{}).n||'';
+const getSettingsGroupTariff=k=>parseNumber((((settings.prices||{}).imp||{}).bp||{})[k]||'')||(k==='rt'?21000000:0);
+const formatSizeList=L=>(L||[]).map(toPersianDigits).join('، ');
+const parseSizeList=v=>[...new Set(String(v||'').split(/[,،\s]+/).map(x=>toEnglishDigits(x).replace('٫','.').trim()).filter(Boolean))];
+function buildImplantBrandRowHtml(c,i){const ro=currentRole==='doctor';return `<li${c.off?' class="off"':''}><div><b><bdi>${esc(c.b)}</bdi>${c.sys?` <bdi>${esc(c.sys)}</bdi>`:''}</b>${c.off?'<span class="ibOff">پیشنهاد نمی‌شود</span>':''}<small>قطر ${formatSizeList(c.d)||'—'} · طول ${formatSizeList(c.l)||'—'}${(c.h||[]).length?' · کاور و هیلینگ '+formatSizeList(c.h):''}</small></div>
+  ${ro?'':`<div class="ibActs"><button type="button" class="btn sm ghost" data-ibedit="${i}">ویرایش</button><button type="button" class="btn sm ghost" data-iboff="${i}">${c.off?'دوباره پیشنهاد شود':'پیشنهاد نشود'}</button></div>`}</li>`}
+function buildImplantGroupHtml(g){const L=(settings.catalog||[]).map((c,i)=>[c,i]).filter(([c])=>(c.g||'')===g.k),v=g.k?getSettingsGroupTariff(g.k):0,ro=currentRole==='doctor';
+  return `<section class="ibG${g.off?' off':''}"><header><div><b>${esc(g.n)}</b>${g.off?'<span class="ibOff">پیشنهاد نمی‌شود</span>':''}${!g.k?'<span class="ibNo">گروه این برندها را تعیین کنید.</span>':v?`<span>${formatNumber(v)} تومان</span>`:'<span class="ibNo">تعرفه ندارد؛ در طرح درمان نمی‌آید</span>'}</div>
+    ${ro||!g.k?'':`<div class="ibActs"><button type="button" class="btn sm ghost" data-ibgroup="${esc(g.k)}">${g.own?'نام و تعرفه':'تعرفه'}</button>${g.own?`<button type="button" class="btn sm ghost" data-ibgoff="${esc(g.k)}">${g.off?'دوباره پیشنهاد شود':'پیشنهاد نشود'}</button>`:''}<button type="button" class="btn sm" data-ibnew="${esc(g.k)}">+ برند</button></div>`}</header>
+    ${L.length?`<ul>${L.map(([c,i])=>buildImplantBrandRowHtml(c,i)).join('')}</ul>`:'<p class="note">هنوز برندی ندارد.</p>'}</section>`}
+function renderImplantBrands(){const w=$('set_brands');if(!w)return;const G=listSettingsImplantGroups(),none=(settings.catalog||[]).some(c=>!G.some(g=>g.k===c.g));
+  w.innerHTML=(none?buildImplantGroupHtml({k:'',n:'بدون گروه'}):'')+G.map(buildImplantGroupHtml).join('')+(currentRole==='doctor'?'':'<div class="btns"><button type="button" class="btn ghost" data-ibgroup="">+ گروه تازه</button></div>')+`<div class="msg${implantBrandsForm.error?' err':''}" id="ibListMsg" role="alert">${esc(implantBrandsForm.error)}</div>`}
+/* the settings the server answered with: the list, the tariff boxes above and the mark of the list */
+function takeImplantBrandsAnswer(j){if(!j||!j.settings)return;implantBrandsForm.ver=j.ver||'';applySettings(j.settings);renderImplantBrands();
+  const bp=((settings.prices||{}).imp||{}).bp||{},boxes=[...document.querySelectorAll('#set_prices [data-tp="imp"][data-tb]')];
+  if(listSettingsImplantGroups().some(g=>!boxes.some(i=>i.dataset.tb===g.k))){const w=boxes[0]&&boxes[0].closest('.brands');if(w)w.insertAdjacentHTML('beforeend',listSettingsImplantGroups().filter(g=>!boxes.some(i=>i.dataset.tb===g.k)).map(g=>buildGroupTariffFieldHtml(g,bp[g.k])).join(''))}
+  boxes.forEach(i=>{const v=fmtInput(bp[i.dataset.tb]||'');if(v!==i.defaultValue&&i.value===i.defaultValue)i.value=v;if(v)i.defaultValue=v;const own=/^g\d/.test(i.dataset.tb)&&i.closest('label');if(own&&own.firstChild.nodeType===3)own.firstChild.nodeValue=getSettingsGroupName(i.dataset.tb)})}
+const buildGroupTariffFieldHtml=(g,v)=>`<label class="f">${esc(g.n)}<input class="price" inputmode="numeric" data-tp="imp" data-tb="${esc(g.k)}" value="${esc(fmtInput(v||(g.k==='rt'?'21000000':'')))}"></label>`;
+async function loadImplantBrands(){implantBrandsForm.error='';renderImplantBrands();if(currentRole!=='consultant'&&currentRole!=='manager')return;try{takeImplantBrandsAnswer(await api('implantBrands',{op:'list'}))}catch(e){implantBrandsForm.error=e.message;renderImplantBrands()}}
+/* one change. true = saved. A change made meanwhile by someone else: the fresh list is taken, the text stays */
+async function sendImplantBrandsChange(x){try{takeImplantBrandsAnswer(await api('implantBrands',Object.assign({ver:implantBrandsForm.ver},x)));return ''}catch(e){if(e.fresh)takeImplantBrandsAnswer(e.fresh);return e.message}}
+/* the window of one group or one brand */
+function openImplantBrandsWindow(edit){implantBrandsForm.edit=edit;const g=edit.k?listSettingsImplantGroups().find(x=>x.k===edit.k):null,c=edit.was||{g:edit.g||'',d:[],l:[],h:[]};
+  const s=createSheet('ibSheet',edit.t==='group'?`<h3>${g?'گروه «'+esc(g.n)+'»':'گروه تازه'}</h3>
+    ${g&&!g.own?'':`<label class="f">نام گروه<input id="ib_n" maxlength="30" value="${esc(g?g.n:'')}" placeholder="مثلاً ژاپنی"></label>`}
+    <label class="f">تعرفه‌ی هر ایمپلنت (تومان)<input id="ib_p" class="price" inputmode="numeric" value="${g&&getSettingsGroupTariff(g.k)?esc(fmtInput(getSettingsGroupTariff(g.k))):''}"></label>
+    <p class="note">همه‌ی برندهای این گروه با همین تعرفه حساب می‌شوند. طرح‌ها و جراحی‌های ثبت‌شده عوض نمی‌شوند.${g&&!g.own?'':' گروه بدون تعرفه در طرح درمان نمی‌آید.'}</p>`
+   :`<h3>${edit.was?'ویرایش برند':'برند تازه'}</h3>
+    <label class="f">گروه<select id="ib_g"><option value="">— انتخاب کنید —</option>${listSettingsImplantGroups().filter(x=>!x.off||x.k===c.g).map(x=>`<option value="${esc(x.k)}"${x.k===c.g?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label><p class="note" id="ib_gp"></p>
+    <label class="f">برند<input id="ib_b" maxlength="60" value="${esc(c.b||'')}" placeholder="Dentium"></label>
+    <label class="f">سیستم (اختیاری)<input id="ib_s" maxlength="60" value="${esc(c.sys||'')}" placeholder="SuperLine"></label>
+    <label class="f">قطرها<input id="ib_d" value="${esc((c.d||[]).join('، '))}" placeholder="3.6، 4.0، 4.5"></label>
+    <label class="f">طول‌ها<input id="ib_l" value="${esc((c.l||[]).join('، '))}" placeholder="8، 10، 12"></label>
+    <label class="f">سایزهای کاور و هیلینگ (اختیاری)<input id="ib_h" value="${esc((c.h||[]).join('، '))}" placeholder="4.5×3، 4.5×4"></label>
+    <p class="note">بین سایزها فاصله یا ویرگول بگذارید.</p>`);
+  s.querySelector('.in').insertAdjacentHTML('beforeend','<div class="msg" id="ibMsg" role="alert"></div><div class="btns"><button type="button" class="btn" id="ibSave">ذخیره</button><button type="button" class="btn ghost" id="ibClose">بستن</button></div>');
+  s.dataset.asks='1';s.hidden=false;showBrandGroupTariff();const f=s.querySelector('input:not([type=hidden])');if(f&&edit.t==='brand'&&!edit.was)f.focus()}
+/* under the group of a brand: the tariff it takes */
+function showBrandGroupTariff(){const s=$('ib_g'),n=$('ib_gp');if(!s||!n)return;const v=s.value?getSettingsGroupTariff(s.value):0;n.className=s.value&&!v?'note ibNo':'note';n.textContent=!s.value?'تعرفه‌ی برند از گروهش می‌آید.':v?`تعرفه: ${formatNumber(v)} تومان`:'این گروه تعرفه ندارد؛ تا تعرفه‌اش را ننویسید در طرح درمان نمی‌آید.'}
+function hasUnsavedImplantBrandText(){const s=$('ibSheet');return !!s&&!s.hidden&&([...s.querySelectorAll('input')].some(i=>i.value!==i.defaultValue)||[...s.querySelectorAll('select')].some(x=>x.selectedIndex!==Math.max(0,[...x.options].findIndex(o=>o.defaultSelected))))}
+async function saveImplantBrandsWindow(){const E=implantBrandsForm.edit,b=$('ibSave'),m=$('ibMsg');if(!E||implantBrandsForm.busy)return false;const v=id=>($(id)||{value:''}).value.trim();
+  const x=E.t==='group'?{op:'saveGroup',k:E.k||'',n:v('ib_n'),price:String(parseNumber(v('ib_p'))||'')}:{op:'saveBrand',...(E.was?{was:{b:E.was.b,sys:E.was.sys||''}}:{}),x:{g:v('ib_g'),b:v('ib_b'),sys:v('ib_s'),d:parseSizeList(v('ib_d')),l:parseSizeList(v('ib_l')),h:parseSizeList(v('ib_h'))}};
+  implantBrandsForm.busy=true;b.disabled=true;m.className='msg';m.textContent='در حال ذخیره…';const err=await sendImplantBrandsChange(x);implantBrandsForm.busy=false;b.disabled=false;
+  if(err){m.className='msg err';m.textContent=err;return false}$('ibSheet').hidden=true;toast('ذخیره شد.');return true}
+async function closeImplantBrandsWindow(){if(implantBrandsForm.busy)return;if(hasUnsavedImplantBrandText()&&await askUnsavedDataAction({what:implantBrandsForm.edit.t==='group'?'گروه ایمپلنت':'برند ایمپلنت',who:'',save:saveImplantBrandsWindow})==='back')return;$('ibSheet').hidden=true}
+async function switchImplantOffer(x,btn){if(implantBrandsForm.busy)return;implantBrandsForm.busy=true;btn.disabled=true;const err=await sendImplantBrandsChange(Object.assign({op:'off'},x));implantBrandsForm.busy=false;implantBrandsForm.error=err;renderImplantBrands();if(!err)toast('ذخیره شد.')}
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset,C=settings.catalog||[];
+  if(t.id==='tabSet'){loadImplantBrands();return}
+  if(t.id==='ibSave'){saveImplantBrandsWindow();return}
+  if(t.id==='ibClose'){closeImplantBrandsWindow();return}
+  if(d.ibgroup!==undefined)openImplantBrandsWindow({t:'group',k:d.ibgroup});
+  else if(d.ibnew!==undefined)openImplantBrandsWindow({t:'brand',g:d.ibnew});
+  else if(d.ibedit!==undefined&&C[d.ibedit])openImplantBrandsWindow({t:'brand',was:C[d.ibedit]});
+  else if(d.iboff!==undefined&&C[d.iboff])switchImplantOffer({b:C[d.iboff].b,sys:C[d.iboff].sys||'',off:C[d.iboff].off?0:1},t);
+  else if(d.ibgoff!==undefined){const g=(settings.groups||[]).find(x=>x.k===d.ibgoff);if(g)switchImplantOffer({k:g.k,off:g.off?0:1},t)}});
+ document.addEventListener('input',e=>{if(e.target.id==='ib_p')e.target.value=fmtInput(e.target.value)});
+ document.addEventListener('change',e=>{if(e.target.id==='ib_g')showBrandGroupTariff()})});
 const QUEUE_POLL_MS=HAS_SERVER?3000:5000;
 let beepAudioContext=null;
 function playBeep(){try{beepAudioContext=beepAudioContext||new (window.AudioContext||window.webkitAudioContext)();const t=beepAudioContext.currentTime;[0,0.18].forEach((d,i)=>{const o=beepAudioContext.createOscillator(),g=beepAudioContext.createGain();o.type='sine';o.frequency.value=i?1046:784;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.25,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.16);o.connect(g).connect(beepAudioContext.destination);o.start(t+d);o.stop(t+d+0.17)})}catch(e){}}
@@ -5364,14 +5449,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='tabList'){if(planFormDirty&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن به بایگانی دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}
     delete t.dataset.armed;showView('list');loadList();return}
   if(t.id==='tabNew'){openForm(blankForm());return}
-  if(t.id==='tabSet'){$('set_recep').value=(settings.recep||[]).join('\n');try{$('set_hol').value=(settings.holidays||[]).map(d=>formatJalaliDay(d+'T12:00:00Z')).join('\n')}catch(e){}$('setPriceW').hidden=currentRole==='doctor';$('set_invpw').value='';$('set_invpwN').textContent=settings.invPwSet?'رمز انباردار تعیین شده است. برای عوض کردنش رمز تازه را بنویسید؛ خالی بماند عوض نمی‌شود.':'هنوز رمزی برای انباردار تعیین نشده. یک رمز (حداقل ۴ حرف، متفاوت با رمزهای دیگر) بنویسید و ذخیره کنید.';$('set_surgpw').value='';$('set_surgpwN').textContent=settings.surgPwSet?'رمز دستیار جراحی تعیین شده است. برای عوض کردنش رمز تازه را بنویسید؛ خالی بماند عوض نمی‌شود.':'هنوز رمزی برای دستیار جراحی تعیین نشده. یک رمز (حداقل ۴ حرف، متفاوت با رمزهای دیگر) بنویسید و ذخیره کنید.';$('set_cat').value=formatCatalogText(settings.catalog||[]);$('set_to').value=settings.recipient||'';$('set_clinic').value=settings.clinic||'';$('set_doctor').value=settings.doctor||'';$('set_phone').value=settings.phone||'';renderPriceSettings();$('sMsg').textContent='';$('sSheet').hidden=false;return}
+  if(t.id==='tabSet'){$('set_recep').value=(settings.recep||[]).join('\n');try{$('set_hol').value=(settings.holidays||[]).map(d=>formatJalaliDay(d+'T12:00:00Z')).join('\n')}catch(e){}$('setPriceW').hidden=currentRole==='doctor';$('set_invpw').value='';$('set_invpwN').textContent=settings.invPwSet?'رمز انباردار تعیین شده است. برای عوض کردنش رمز تازه را بنویسید؛ خالی بماند عوض نمی‌شود.':'هنوز رمزی برای انباردار تعیین نشده. یک رمز (حداقل ۴ حرف، متفاوت با رمزهای دیگر) بنویسید و ذخیره کنید.';$('set_surgpw').value='';$('set_surgpwN').textContent=settings.surgPwSet?'رمز دستیار جراحی تعیین شده است. برای عوض کردنش رمز تازه را بنویسید؛ خالی بماند عوض نمی‌شود.':'هنوز رمزی برای دستیار جراحی تعیین نشده. یک رمز (حداقل ۴ حرف، متفاوت با رمزهای دیگر) بنویسید و ذخیره کنید.';$('set_to').value=settings.recipient||'';$('set_clinic').value=settings.clinic||'';$('set_doctor').value=settings.doctor||'';$('set_phone').value=settings.phone||'';renderPriceSettings();$('sMsg').textContent='';$('sSheet').hidden=false;return}
   if(t.id==='sClose'){$('sSheet').hidden=true;return}
   if(t.id==='sOut'){$('sSheet').hidden=true;signOut();return}
   if(t.id==='sSave'){const to=$('set_to').value.trim(),m=$('sMsg');
     if(to&&!validEmail(to)){m.className='msg err';m.textContent='ایمیل گیرنده درست نیست.';return}
     const s={recipient:to,clinic:$('set_clinic').value.trim(),doctor:$('set_doctor').value.trim(),phone:$('set_phone').value.trim(),prices:readPriceSettings(),recep:$('set_recep').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30),holidays:$('set_hol').value.split(/\n+/).map(x=>parseJalaliDate(x.trim())).filter(Boolean).slice(0,60)};
-    const cat=parseCatalogText($('set_cat').value);if(cat.err){m.className='msg err';m.textContent=cat.err;return}const s2=Object.assign({},s,{catalog:cat.list});s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();if($('set_anes')){const a=$('set_anes').value.trim();s2.anesText=a===DEFAULT_ANES_TEXT.trim()?'':a}const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
-    t.disabled=true;try{const j=await api('settings',{settings:HAS_SERVER?s2:s});applySettings(j.settings||s);$('set_surgpw').value='';$('set_invpw').value='';$('set_labpw').value='';$('set_mgrpw').value='';if(FIRESTORE_ENABLED||HAS_SERVER)api('gasSettings',{settings:s},{prio:'bg'}).catch(()=>{});m.className='msg ok';m.textContent='ذخیره شد. روی هر دو لپ‌تاپ اعمال می‌شود.'}
+    const s2=Object.assign({},s);s2.docs=$('set_docs').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.surgeon=$('set_surgeon').value.trim();{const o={};document.querySelectorAll('[data-cons2]').forEach(t=>{o[t.dataset.cons2]=t.value.trim()});s2.cons2=o}s2.prosDoc=($('set_prosdoc')||{value:''}).value.trim();s2.assts=$('set_assts').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,20);if($('set_nonclin'))s2.nonClin=$('set_nonclin').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);s2.cap=$('set_cap').value.trim();s2.consent=$('set_consent').value.trim()===DEFAULT_CONSENT.trim()?'':$('set_consent').value.trim();if($('set_anes')){const a=$('set_anes').value.trim();s2.anesText=a===DEFAULT_ANES_TEXT.trim()?'':a}const lpw=$('set_labpw').value;if(lpw)s2.labPw=lpw;const mpw=$('set_mgrpw').value;if(mpw)s2.mgrPw=mpw;
+    t.disabled=true;try{const j=await api('settings',{settings:HAS_SERVER?s2:s});applySettings(j.settings||s);markGroupTariffsSaved();$('set_surgpw').value='';$('set_invpw').value='';$('set_labpw').value='';$('set_mgrpw').value='';if(FIRESTORE_ENABLED||HAS_SERVER)api('gasSettings',{settings:Object.assign({},s,{prices:settings.prices||s.prices})},{prio:'bg'}).catch(()=>{});m.className='msg ok';m.textContent='ذخیره شد. روی هر دو لپ‌تاپ اعمال می‌شود.'}
     catch(err){m.className='msg err';m.textContent='ذخیره نشد: '+err.message}finally{t.disabled=false}return}
   if(t.id==='saveBtn'){
     t.disabled=true;try{if(planForm.status==='new')planForm.status='draft';await saveRecord(planForm);t.textContent='ذخیره شد';setTimeout(()=>t.textContent='ذخیره پیش‌نویس',1600)}catch(err){alertMsg('ذخیره نشد: '+err.message)}finally{t.disabled=false}return}
@@ -5513,14 +5598,7 @@ document.addEventListener('change',e=>{const i=e.target;if(i.tagName!=='SELECT')
 /* ---------- surgery day ---------- */
 const QUADRANT_NAMES={UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ'};
 const NUMBERED_QUADRANT_NAMES={q1:'بالا راست',q2:'بالا چپ',q3:'پایین چپ',q4:'پایین راست'};
-const BRAND_GROUP_BY_NAME={'ایرانی':'ir','کره‌ای':'ko','کره ای':'ko','کره اي':'ko','کره':'ko','ایتالیایی':'it','ایتالیا':'it','سوئیسی':'sw','سوییسی':'sw','سوئیس':'sw',ir:'ir',ko:'ko',it:'it',sw:'sw',root:'rt',Root:'rt',ROOT:'rt','روت':'rt','رووت':'rt',rt:'rt'};
 const BRAND_GROUP_NAMES={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
-function formatCatalogText(c){return (c||[]).map(x=>[BRAND_GROUP_NAMES[x.g]||'',x.b,x.sys,(x.d||[]).join(', '),(x.l||[]).join(', '),(x.h||[]).join(', ')].join(' | ').replace(/( \| )+$/,'')).join('\n')}
-function parseCatalogText(t){const list=[];const nums=v=>String(v||'').split(/[,،\s]+/).map(x=>toEnglishDigits(x).replace(/[^\d.×x*]/g,'')).filter(Boolean);let err='';
-  String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const f=l.split(/\s*[|｜]\s*/);const g=BRAND_GROUP_BY_NAME[(f[0]||'').trim()];
-    if(f.length<3){err=err||`سطر ${formatNumber(i+1)}: حداقل «گروه | برند | سیستم» لازم است.`;return}if(!g){err=err||`سطر ${formatNumber(i+1)}: گروه قیمتی باید ایرانی، کره‌ای، ایتالیایی، سوئیسی یا Root باشد.`;return}
-    list.push({g,b:f[1].trim(),sys:(f[2]||'').trim(),d:nums(f[3]),l:nums(f[4]),h:String(f[5]||'').split(/[,،]+/).map(x=>toEnglishDigits(x).trim()).filter(Boolean)})});
-  return err?{err}:{list}}
 const toothTxt=keys=>{const g={};keys.forEach(k=>{(g[k.slice(0,2)]=g[k.slice(0,2)]||[]).push(Number(k[2]))});return ['UR','UL','LR','LL'].filter(q=>g[q]).map(q=>QUADRANT_NAMES[q]+': '+g[q].sort((a,b)=>a-b).map(formatNumber).join('، ')).join(' · ')};
 /* one line per used section: what is in it (teeth, counts, options) — used for the plan summary, sessions and the surgery report. */
 function describePlanSection(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Object.keys(s.sel).filter(k=>s.sel[k]);
@@ -7417,7 +7495,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='imgIn'&&t.
 const ACTION_LABELS={prosSess:'جلسه‌ی پروتز',prosRef:'ارجاع به پزشک پروتز',labStart:'شروع کار لابراتوار',labStep:'مرحله‌ی لابراتوار',labFile:'فایل لابراتوار',labDefs:'تعریف‌های لابراتوار',save:'ذخیره‌ی طرح',toConsult:'ارسال به مشاور',
   confirm:'تأیید طرح',confirmForReferral:'امضا برای ارجاع به جراح',queueAdd:'پذیرش بیمار',queueUpdate:'ویرایش پذیرش',queueReopen:'ارسال به پزشک',queueDelete:'حذف از صف',queueOpen:'باز کردن از صف',toSurgery:'ارسال به جراحی',surgSave:'ثبت جلسه‌ی جراحی',
   settleDone:'تسویه‌ی اختلاف جراحی',payAdd:'ثبت پرداخت',paySet:'تغییر یا حذف پرداخت',prosSet:'مرحله‌ی پروتز',prosMap:'پایه و پونتیک',labNew:'سفارش لابراتوار',labSet:'تغییر سفارش لابراتوار',apptSave:'ثبت یا جابه‌جایی نوبت',
-  apptSet:'وضعیت نوبت',taskDone:'کار پیگیری',undecided:'ثبت تصمیم‌نگرفته',undecidedSet:'نتیجه‌ی پیگیری طرح',patLink:'لینک بیمار',setFile:'فایل PDF طرح',setPhoto:'عکس بیمار',settings:'تغییر تنظیمات',invMove:'ورود یا خروج انبار',
+  implantBrands:'گروه و برند ایمپلنت',apptSet:'وضعیت نوبت',taskDone:'کار پیگیری',undecided:'ثبت تصمیم‌نگرفته',undecidedSet:'نتیجه‌ی پیگیری طرح',patLink:'لینک بیمار',setFile:'فایل PDF طرح',setPhoto:'عکس بیمار',settings:'تغییر تنظیمات',invMove:'ورود یا خروج انبار',
   invItem:'قلم انبار',fileAdd:'افزودن عکس یا مدرک',fileDel:'حذف عکس یا مدرک',userSave:'حساب کاربری',intakeNew:'ساخت فرم آنلاین',intakeDel:'حذف فرم آنلاین',rxSave:'قالب نسخه',rxGive:'دستور و نسخه‌ی بیمار',
   wbSnooze:'پیگیری بازگشت بیمار',attMark:'ورود و خروج',attIps:'اینترنت کلینیک',expAdd:'ثبت هزینه',expDel:'حذف هزینه',cashClose:'بستن صندوق',cin:'ورود امانی',cset:'تسویه با تأمین‌کننده',consign:'امانی',loan:'امانت',
   loanret:'برگشت امانت',assets:'دارایی‌ها',assetSave:'ثبت دارایی',assetLog:'سابقه‌ی دارایی',assetEvent:'رویداد دارایی',kits:'کیت‌ها',kitSave:'ثبت کیت',kitOut:'خروج کیت',kitIn:'برگشت کیت',kitlog:'سابقه‌ی کیت',genNew:'ساخت داده',
@@ -7973,11 +8051,14 @@ const getRecordedUnitAmounts=(l,i,tar,fee)=>{const v=financeState.inv,w=l&&l.wk?
 const countUnbilledWorkUnits=(k,skip)=>{const v=financeState.inv,w=findInvoiceWork(k);if(!w)return 0;const o=(v.wkHeld||[]).filter(z=>z.wk===k&&z.inv!==v.id).reduce((a,z)=>a+(Number(z.qty)||0),0),m=v.lines.reduce((a,l,i)=>a+(i!==skip&&l.wk===k?Number(l.qty)||0:0),0)+(v.fr||[]).filter(z=>z.wk===k).reduce((a,z)=>a+(Number(z.qty)||0),0);return Math.max(0,(Number(w.qty)||0)-o-m)};
 function buildInvoiceWorkSelectHtml(l,i){const v=financeState.inv;if(!v||!v.wkOn)return '';const cur=l.wk?findInvoiceWork(l.wk):null,gone=!!l.wk&&!cur,f=cur?countUnbilledWorkUnits(l.wk,i):0,over=cur&&(Number(l.qty)||0)>f;
   return `<label class="fiwk${gone||over?' bad':''}"><span>کار</span><select data-fil="wk" data-i="${i}" aria-label="کار انجام‌شده‌ی این ردیف"><option value="">بدون کار (خدمت اضافه)</option>${gone?`<option value="${esc(l.wk)}" selected>دیگر نیست · ${esc(toPersianDigitsExceptToothCodes(shownServiceName(l.wkn||l.wk)))}</option>`:''}${(v.works||[]).map(w=>{const g=countUnbilledWorkUnits(w.wk,i);return `<option value="${esc(w.wk)}"${w.wk===l.wk?' selected':''}${w.wk!==l.wk&&g<=0?' disabled':''}>آزاد ${formatNumber(g)} · ${esc(toPersianDigitsExceptToothCodes(shownServiceName(w.wkn||w.name||'')))}</option>`}).join('')}</select></label>${gone?'<small class="fiwkm">این کار دیگر در کارهای ثبت‌شده‌ی این روز نیست؛ کار درست را انتخاب کنید یا «بدون کار».</small>':''}${over?`<small class="fiwkm">تعداد این ردیف بیشتر از آزادِ این کار (${formatNumber(f)}) است.</small>`:''}`}
+const isAddedGroupService=l=>{const n=((financeState.cat.svc||[]).find(s=>s.id===l.svc)||{}).name;return /^brand-g\d/.test(l.svc||'')||(settings.groups||[]).some(g=>n&&n===(g.svc||'هزینه جراحی '+g.n))};
 function buildInvoiceWorkWarningsHtml(){const v=financeState.inv;if(!v||!v.wkOn)return '';const W=(v.xl&&v.xl.warn?[v.xl.warn]:[])/* works of the day that a hand invoice may hold: the accountant checks it */.concat(v.wkw||[]),fg=(v.fr||[]).filter(z=>!findInvoiceWork(z.wk));fg.forEach(z=>W.push('«'+(z.wkn||z.wk)+'» (رایگان) دیگر در کارهای ثبت‌شده‌ی این روز نیست'));
   /* a work of the day without a service row is on no invoice — always named here */
   /* this form's line still bills an earlier service of a work (the work's service / brand changed in the session) */
   (v.wkSvcW||[]).forEach(z=>{if(v.id&&z.inv===v.id&&!W.includes(z.t))W.push(z.t)});
   (v.wkMiss||[]).forEach(m=>{const t='«'+(m.wkn||m.wk)+'»';if(!W.some(x=>String(x).includes(t)))W.push(t+': خدمتِ این کار در فهرست خدمات پیدا نشد؛ روی هیچ صورتحسابی نیامد — خدمت را در فهرست خدمات درست کنید یا کار را دستی ثبت کنید')});
+  /* the surgery of a group added in the settings: its share is 0 until the manager writes it. Said to those who see the shares */
+  if(!usesLimitedInvoiceForm())[...new Set(v.lines.filter(l=>l.payee&&!l.fee0&&isAddedGroupService(l)&&!getPayeeShareAmount(l.svc,getSharePayeeId(l))).map(l=>shownServiceName(l.name||l.wkn||((financeState.cat.svc||[]).find(s=>s.id===l.svc)||{}).name||'')))].forEach(n=>W.push('سهم پزشک تعیین نشده: «'+n+'»؛ مدیر آن را در «تعرفه و سهم پزشکان» بنویسد'));
   return (W.length?`<div class="msg err fiwkw" role="alert"><b>هشدار حسابداری:</b><ul>${W.map(t=>`<li>${esc(toPersianDigitsExceptToothCodes(shownServiceName(t)))}</li>`).join('')}</ul></div>`:'')+'<p class="note">هر ردیف به یکی از کارهای ثبت‌شده‌ی این روز وصل است (ستون «کار»)؛ ردیفی که به کاری وصل نیست خدمت اضافه است و کاری را از صورتحساب خودکار برنمی‌دارد.</p>'}
 function buildFreeWorksBoxHtml(){const v=financeState.inv;if(!v||!(v.fr||[]).length)return '';
   return `<div class="fifr"><b>کارهای رایگان (عمداً بدون هزینه):</b><div class="fifrl">${v.fr.map((z,j)=>`<span class="fifrc">${esc(toPersianDigitsExceptToothCodes(shownServiceName(z.wkn||z.wk)))} × ${formatNumber(Number(z.qty)||0)}<button type="button" class="btn sm ghost" data-fifr="${j}" aria-label="برداشتن علامت رایگان">✕</button></span>`).join('')}</div><small class="note">کار رایگان در صورتحساب خودکار هم حساب نمی‌شود؛ با برداشتن علامت، به صورتحساب خودکار برمی‌گردد.</small></div>`}
@@ -11288,7 +11369,7 @@ FINANCE_SECTION_RENDERERS.xpats=async B=>{const p=financeState.per.xpats||(finan
   const cols=[{k:'day',l:'تاریخ',t:'d'},{k:'name',l:'نام بیمار'},FILE_NUMBER_COLUMN,{k:'nid',l:'کد ملی'},{k:'doc',l:'نام پزشک'},{k:'svc',l:'نام خدمت'},{k:'qty',l:'تعداد',t:'n'},{k:'bill',l:'صورت حساب بیمار',t:'m'},{k:'phone',l:'موبایل'}];
   B.innerHTML=`${buildFinancePeriodPickerHtml('xpats')}<p class="note">همان ردیف‌های محاسبات، از نگاه بیمار: «صورت حساب بیمار» = تعداد × تعرفه‌ی بیمار.</p><section class="card">${buildAndStoreFinanceTable('xpT','محاسبات بیماران',cols,j.rows,{sum:['qty','bill'],sub:describeFinancePeriod('xpats'),land:1,cap:600})}</section>`};
 FINANCE_SECTION_RENDERERS.xbank=async B=>{const j=await api('finXlSheet',{kind:'bank'});B.innerHTML=`<p class="note">بانک بیماران = پرونده‌های سایت. شماره پرونده را پذیرش بعد از جراحی می‌دهد (سایت ادامه‌ی شماره‌های اکسل را پیشنهاد می‌کند).</p><section class="card">${buildAndStoreFinanceTable('xbT','بانک · بیماران ایمپلنت',[{k:'name',l:'نام بیماران ایمپلنت'},FILE_NUMBER_COLUMN,{k:'nid',l:'کد ملی'},{k:'graphy',l:'گرافی'},{k:'phone',l:'شماره تماس'},{k:'since',l:'پذیرش',t:'d'}],j.rows,{cap:600,act:r=>`<button type="button" class="btn sm ghost" data-xfopen="${esc(r.plan)}" data-xfday="${getTehranDayIso()}">فرم امروز</button>`})}</section>`};
-FINANCE_SECTION_RENDERERS.xinfo=async B=>{const j=await api('finXlSheet',{kind:'info'});const rows=(j.catalog||[]).map(c=>({b:[c.b,c.sys].filter(Boolean).join(' '),g:BRAND_GROUP_NAMES[c.g]||c.g||'',d:(c.d||c.ds||[]).join?(c.d||c.ds||[]).join('، '):String(c.d||''),l:(c.l||c.ls||[]).join?(c.l||c.ls||[]).join('، '):String(c.l||''),n:((c.d||c.ds||[]).length||0)*((c.l||c.ls||[]).length||0)}));
+FINANCE_SECTION_RENDERERS.xinfo=async B=>{const j=await api('finXlSheet',{kind:'info'});const rows=(j.catalog||[]).map(c=>({b:[c.b,c.sys].filter(Boolean).join(' '),g:getSettingsGroupName(c.g)||c.g||'',d:(c.d||c.ds||[]).join?(c.d||c.ds||[]).join('، '):String(c.d||''),l:(c.l||c.ls||[]).join?(c.l||c.ls||[]).join('، '):String(c.l||''),n:((c.d||c.ds||[]).length||0)*((c.l||c.ls||[]).length||0)}));
   B.innerHTML=`<p class="note">برند → سایزهای فیکسچر (قطر × طول) از کاتالوگ سایت؛ ویرایش در «تنظیمات ← کاتالوگ».</p><section class="card">${buildAndStoreFinanceTable('xiT','اطلاعات ايمپلنت',[{k:'b',l:'برند فیکسچر'},{k:'g',l:'گروه'},{k:'d',l:'قطرها (mm)'},{k:'l',l:'طول‌ها (mm)'},{k:'n',l:'تعداد سایز',t:'n'}],rows,{})}</section>`};
 /* day works («کار امروز») — reception, consultant, surgeon, accountant */
 async function openTodayWorkSheet(plan,name){await loadFinanceCatalog();const C=financeState.cat,SV=C.svc.filter(x=>x.active).sort((a,b)=>(a.ord||0)-(b.ord||0)),PY=C.payees.filter(isOfferedPayee),own=currentUserName?C.payees.find(p=>p.active&&p.name===currentUserName):null,me=own?own.one||own.id:'';const j=await api('finXlWork',{plan,op:'list'});
@@ -16727,6 +16808,8 @@ function rowShare(s,payee){const r=rule(s.id,payee),def=payee==='*'?null:rule(s.
     <td><input data-m43v inputmode="decimal" class="ltr" value="${r?(r.mode==='p'?String(r.val):formatNumber(r.val)):''}" aria-label="مقدار سهم ${esc(shownServiceName(s.name))}"></td><td class="num"><b data-m43o>${out}</b>${hint?'<span data-m43h><br>'+hint+'</span>':''}</td></tr>`}
 /* the share of the uncovery day (each healing closed, server UNCOVERY_DAY_SHARE_SERVICE) is paid by its row here: a doctor without one gets nothing for that day */
 function noUncoveryShareWarning(){const s=svcs().find(x=>x.name===doctorShareTariff.d.uncSvc),L=s?docs().filter(p=>!rule(s.id,p.id)&&!rule(s.id,'*')&&!feeOf(s.id,p.id)):[];return L.length?`<div class="banner" id="m43Unc"><b>سهم «${esc(shownServiceName(s.name))}» تعیین نشده:</b> ${esc(L.map(p=>p.name).join('، '))}. تا سهم این ردیف را ننویسید، برای هیلینگ‌هایی که روز آنکاوری می‌بندند سهمی حساب نمی‌شود.</div>`:''}
+/* the surgery of a group added in the settings has no share until the manager writes it: its invoices are made with a share of 0 */
+function noGroupShareWarning(){const L=(doctorShareTariff.d.newGroupSvc||[]).map(n=>svcs().find(s=>s.name===n)).filter(Boolean).map(s=>[s,docs().filter(p=>!rule(s.id,p.id)&&!rule(s.id,'*')&&!feeOf(s.id,p.id))]).filter(x=>x[1].length);return L.length?`<div class="banner" id="m43NewG"><b>سهم پزشک تعیین نشده:</b> ${L.map(([s,P])=>esc(shownServiceName(s.name))+(P.length===docs().length?'':' ('+esc(P.map(p=>p.name).join('، '))+')')).join('، ')}. تا سهم را ننویسید، سهم پزشک این جراحی‌ها صفر حساب می‌شود.</div>`:''}
 function draw(){const b=$('m43Body');if(!b)return;if(!doctorShareTariff.d){b.innerHTML='<h3>تعرفه و سهم پزشکان</h3><p class="note">در حال خواندن…</p>';return}
   const D=docs();if(doctorShareTariff.who&&!D.some(p=>p.id===doctorShareTariff.who))doctorShareTariff.who='';if(!doctorShareTariff.who&&D.length)doctorShareTariff.who=D[0].id;const G=grp();let body='';
   if(doctorShareTariff.tab==='price')body=`<p class="note">تعرفه‌ای که از بیمار گرفته می‌شود. ردیف‌هایی که «از تنظیمات» دارند از تعرفه‌های فرم طرح درمان (کاشی «تنظیمات») می‌آیند و همان‌جا عوض می‌شوند؛ جراحی ایمپلنت برای هر برند ردیف خودش را دارد.</p>
@@ -16736,7 +16819,7 @@ function draw(){const b=$('m43Body');if(!b)return;if(!doctorShareTariff.d){b.inn
         :`<p class="note">اختیاری: اگر سهم یک خدمت برای همه‌ی پزشکان یکی است، اینجا یک بار بنویسید؛ عدد خودِ هر پزشک (بخش «سهم هر پزشک») بر این مقدم است. «مبلغ» = تومان برای هر واحد؛ «درصد» = درصدی از تعرفه‌ی بیمارِ همان خدمت (با عوض شدن تعرفه، سهم هم عوض می‌شود). ردیف بدون قاعده، مبلغ قبلی هر پزشک را نگه می‌دارد.</p>`)+
       (payee?`<div class="m43tw"><table><thead><tr><th>خدمت</th><th>تعرفه‌ی بیمار</th><th>نوع سهم</th><th>مقدار</th><th>سهم هر واحد (تومان)</th></tr></thead><tbody>${G.map(([t,L])=>`<tr class="m43cat"><td colspan="5">${esc(t)}</td></tr>`+L.map(s=>rowShare(s,payee)).join('')).join('')}</tbody></table></div>`:'<div class="empty">یک پزشک را انتخاب کنید.</div>')}
   const wk=Number(doctorShareTariff.d.weekLeft)||0;
-  b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${noUncoveryShareWarning()}${doctorShareTariff.tab==='price'?'':'<p class="note">پوینتیک، هیلینگ و آنکاوری روز جراحی درآمد کلینیک است و سهم پزشک ندارد.</p>'}${body}<div class="msg" id="m43Msg" role="alert"></div>
+  b.innerHTML=`<h3>تعرفه و سهم پزشکان</h3>${tabs()}${noUncoveryShareWarning()}${noGroupShareWarning()}${doctorShareTariff.tab==='price'?'':'<p class="note">پوینتیک، هیلینگ و آنکاوری روز جراحی درآمد کلینیک است و سهم پزشک ندارد.</p>'}${body}<div class="msg" id="m43Msg" role="alert"></div>
     <p class="note" id="m43Wk">${wk?`هفته‌ی اول راه‌اندازی (${formatNumber(wk)} روز مانده): هر تغییر روی صورتحساب‌های خودکار امروز هم اعمال می‌شود (${formatNumber(doctorShareTariff.d.autoInv||0)} صورتحساب).`:'تغییرها فقط روی کارهای تازه اثر می‌کند؛ مبلغ‌های ثبت‌شده‌ی روزهای قبل ثابت می‌ماند. برای اعمال روی صورتحساب‌های خودکار امروز دکمه‌ی زیر را بزنید.'}</p>
     <div class="btns"><button type="button" class="btn" id="m43Save">ذخیره</button>${wk?'':'<button type="button" class="btn ghost" id="m43Apply">اعمال روی صورتحساب‌های خودکار امروز</button>'}<button type="button" class="btn ghost" id="m43Close">بستن</button></div>`}
 const msg=(t,k)=>{const m=$('m43Msg');if(m){m.className='msg '+(k||'');m.textContent=t}};

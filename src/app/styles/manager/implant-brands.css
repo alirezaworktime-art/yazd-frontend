@@ -1,0 +1,18 @@
+/* ---------- settings: implant groups and brands ---------- */
+#set_brands{display:flex;flex-direction:column;gap:10px}
+.ibG{border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);padding:10px 12px}
+.ibG header,.ibG li{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.ibG header>div:first-child{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.ibG header b{font-size:1rem}
+.ibG header span{font-size:.86rem;color:var(--muted)}
+.ibG .ibNo,.ibNo.note{color:var(--bad)}
+.ibG .ibOff{font-size:.76rem;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-sm);padding:1px 8px;margin-inline-start:6px;white-space:nowrap}
+.ibG ul{list-style:none;margin:8px 0 0;padding:0}
+.ibG li{border-top:1px solid var(--line);padding:8px 0}
+.ibG li:last-child{padding-bottom:0}
+.ibG li>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.ibG li small{display:block;color:var(--muted);font-size:.8rem}
+.ibG li.off b,.ibG.off header b{color:var(--muted)}
+.ibG p.note{margin:6px 0 0}
+.ibActs{display:flex;gap:6px;flex-wrap:wrap}
+#ibSheet .in{max-width:480px}
