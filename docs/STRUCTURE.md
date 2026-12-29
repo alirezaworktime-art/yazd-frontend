@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3424.4 KB)
+## index.html ← `src/app/` (609 files, 3425.8 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -12,11 +12,11 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/appointments/` | 10 | 53.7 KB |
 | `app/scripts/archive/` | 37 | 246.3 KB |
 | `app/scripts/consultant/` | 25 | 163.2 KB |
-| `app/scripts/core/` | 40 | 217.9 KB |
+| `app/scripts/core/` | 40 | 218.0 KB |
 | `app/scripts/finance/` | 73 | 596.7 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
-| `app/scripts/manager/` | 23 | 173.6 KB |
+| `app/scripts/manager/` | 23 | 174.9 KB |
 | `app/scripts/pdf/` | 15 | 82.2 KB |
 | `app/scripts/plan/` | 33 | 161.3 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
@@ -237,7 +237,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 194 | `app/scripts/ui/messages-and-sheets.js` | 4.2 KB |
 | 195 | `app/scripts/core/background-send-queue.js` | 8.3 KB |
 | 196 | `app/scripts/archive/archive-list.js` | 5.9 KB |
-| 197 | `app/scripts/manager/tariff-settings.js` | 8.0 KB |
+| 197 | `app/scripts/manager/tariff-settings.js` | 9.3 KB |
 | 198 | `app/scripts/manager/implant-brands-form.js` | 11.1 KB |
 | 199 | `app/scripts/core/live-queue-polling.js` | 6.4 KB |
 | 200 | `app/scripts/core/roles-and-home-page.js` | 4.4 KB |
@@ -247,7 +247,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 204 | `app/scripts/core/view-navigation.js` | 2.9 KB |
 | 205 | `app/scripts/consultant/patient-photo-upload.js` | 1.8 KB |
 | 206 | `app/scripts/core/sign-in-and-out.js` | 5.1 KB |
-| 207 | `app/scripts/core/main-click-events.js` | 14.5 KB |
+| 207 | `app/scripts/core/main-click-events.js` | 14.6 KB |
 | 208 | `app/scripts/plan/tooth-drag-selection.js` | 1.7 KB |
 | 209 | `app/scripts/plan/medical-history-form.js` | 6.5 KB |
 | 210 | `app/scripts/plan/total-count-picker.js` | 1.9 KB |
