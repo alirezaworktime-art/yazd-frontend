@@ -21,6 +21,8 @@ function reviewSurgerySession(){if(!surgeryDay)return;const m=$('sgMsg');m.class
   const keys=listSessionFixtures(),sel=keys.map(o=>o.k);
   const miss=sel.filter(k=>!(surgeryDay.imp[k]&&surgeryDay.imp[k].b&&surgeryDay.imp[k].d&&surgeryDay.imp[k].l));
   if(miss.length){m.textContent='برند و سایز ایمپلنتِ این دندان‌ها ثبت نشده: '+toothTxt(miss);return}
+  if(!surgeryDay.arc){const L=sel.map(k=>surgeryDay.imp[k]),t=L.filter(m=>m.rs!=='redo').map(missingGroupTariffText).find(Boolean);if(t){m.textContent=t;return}/* a draft kept from before the tariff went */
+    L.forEach(m=>keepAddedGroupPrice(m,Object.assign({},m)))}
   /* tooth counts: plan «total count» and All on X / overdenture fixtures must match the teeth picked */
   const bad=[];PLAN_SECTIONS.forEach(x=>{const st=surgeryDay.s[x.id];['U','L'].forEach(j=>{const want=getRequiredToothCount(x.id,j),got=countPickedUnits(x.id,st,j),jl=j==='U'?'فک بالا':'فک پایین';
     if(x.sgt&&want!==got)bad.push(`${x.t} ${jl}: ${formatNumber(want)} پایه، ولی ${formatNumber(got)} دندان زده شده`)})});

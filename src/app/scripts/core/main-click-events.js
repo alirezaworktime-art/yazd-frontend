@@ -54,7 +54,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
     s.sel[k]=on;t.setAttribute('aria-pressed',on);
     if(surgeryDay&&PLAN_SECTION_BY_ID[t.dataset.sid].sgt&&!isTooth(k)){const j=t.dataset.g==='0'?'U':'L';if(!hasJawChip(s,j))Object.keys(s.sel).forEach(o=>{if(isTooth(o)&&o[0]===j){delete s.sel[o];delete surgeryDay.imp[o]}});rerenderPlanSection(t.dataset.sid);renderImps()}
     markPlanChanged();recalcPlanForm();refreshRelatedSections(t.dataset.sid);return}
-  if(t.dataset.aok!==undefined){const sx=getActiveSections().aox;if(t.dataset.aok)sx.isel['ko:ok']=true;else{delete sx.isel['ko:ok'];if(planForm&&planForm.brand==='ko')planForm.brand='ref'}rerenderPlanSection('aox');markPlanChanged();recalcPlanForm();return}/* «کره‌ای هم مجاز» */
+  if(t.dataset.aok!==undefined){const sx=getActiveSections().aox;if(t.dataset.aok)sx.isel['ko:ok']=true;else{delete sx.isel['ko:ok'];if(planForm&&planForm.brand==='ko')setPlanBrand(planForm,'ref')}rerenderPlanSection('aox');markPlanChanged();recalcPlanForm();return}/* «کره‌ای هم مجاز» */
   if(t.dataset.aot!==undefined){setAoxLong(getActiveSections(),!!t.dataset.aot);rerenderPlanSection('aox');markPlanChanged();recalcPlanForm();return}
   if(t.dataset.cmode!==undefined){const sx=getActiveSections().cbct;if(t.dataset.cmode){sx.isel['m:ct']=true;['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=true)}else if(sx.isel['m:ct']){delete sx.isel['m:ct'];['q1','q2','q3','q4'].forEach(q=>sx.sel[q]=false)}rerenderPlanSection('cbct');markPlanChanged();recalcPlanForm();return}
   if(t.hasAttribute('data-spadd')){const sx=getActiveSections().imp;sx.sp=sx.sp||[];sx.sp.push({k:'',b:'',d:'',l:''});rerenderPlanSection('imp');markPlanChanged();const r=document.querySelectorAll('[data-sec="imp"] .sp-row');if(r.length)r[r.length-1].querySelector('select').focus();return}
@@ -73,6 +73,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='altDel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='حذف این طرح'}},4000);return}
     if(planForm.alt.mode==='full'&&planForm.sx&&planForm.sx.length>1){planForm.sx.splice(currentPlanNumber-2,1);planForm.s2=planForm.sx[0];currentPlanNumber=1;markPlanChanged();renderForm();return}
     planForm.alt={mode:'none',text:''};planForm.s2=null;planForm.sx=[];currentPlanNumber=1;markPlanChanged();renderForm();return}
-  if(t.dataset.brand){planForm.brand=t.dataset.brand;markPlanChanged();recalcPlanForm();return}
+  if(t.dataset.brand){setPlanBrand(planForm,t.dataset.brand);markPlanChanged();recalcPlanForm();return}
   if(t.dataset.opt){planForm.pay.opt=t.dataset.opt;markPlanChanged();recalcPlanForm();return}
 });

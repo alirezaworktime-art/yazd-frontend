@@ -20,7 +20,7 @@ function showViewSections(v){try{if(v!=='surg')saveSurgeryDraft()}catch(e){}try{
 /* open a plan in the form; the consultant's unsaved plan of before is kept first */
 function openForm(r){
   try{if(currentRole==='consultant'&&planForm&&planForm.id&&planFormDirty)savePlanDraft()}catch(e){}
-  try{preparePlanFormDefaults(r)}catch(e){}
+  try{preparePlanFormDefaults(r);refreshAddedGroupPrices(r)}catch(e){}
   unselectedTreatmentsShown=false;planFormFoldState.all=false;planForm=r;currentPlanNumber=1;planFormDirty=false;confirmFlowState.undo=null;
   formerFileOfPlan.key='';/* the former files are read again on every opening */
   renderForm();showView('form');loadPhoto();

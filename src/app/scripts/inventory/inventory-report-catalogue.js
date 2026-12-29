@@ -1,7 +1,7 @@
 /* ---------- inventory: receipts with supplier / invoice / price / date, returns, waste, stock count, purchase orders, reports ---------- */
 const STOCK_MOVE_LABELS={in:'ورود (خرید)',out:'خروج',adj:'اصلاح / شمارش',use:'مصرف در جراحی',ret:'برگشت به تأمین‌کننده',waste:'ضایعات'};
 const STOCK_GROUP_LABELS={fix:'فیکسچر (ایمپلنت)',hc:'هیلینگ و کاور',mem:'ممبران و تگ',graft:'پیوند استخوان',sut:'نخ بخیه',oth:'سایر مواد'};
-const STOCK_BRAND_GROUP_LABELS={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی','?':'برند نامشخص','':'—',rt:'Root'};
+const getStockBrandGroupLabel=k=>k==='?'?'برند نامشخص':getBrandGroupName(k)||'—';
 const PURCHASE_ORDER_STATUS_LABELS={open:'باز',partial:'دریافت ناقص',received:'دریافت کامل',cancel:'لغو شده'};
 const stockReportState={rep:'stock',per:null,f:{},fs:{},p:{},res:null,busy:false,cnt:{},cntQ:'',cntK:'',po:null,recv:null,mode:'',pick:false};
 const canReadStockReports=()=>['inventory','manager','accountant'].includes(currentRole);

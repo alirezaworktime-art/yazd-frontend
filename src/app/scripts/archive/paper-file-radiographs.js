@@ -28,11 +28,11 @@ function uploadPaperFileRadiographs(action, payload, opt, next) {
 
 /* cost table: one row per implant brand group, at that group's tariff */
 const buildPaperLineCostRows = l => { if (l.k !== 'imp') return [{ lab: getPaperLineLabel(l) + (l.k === 'sgd' ? ' (' + paperRadiographState.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: parseNumber(l.n), p: parseNumber(l.price), a: getLineAmountBeforeDiscount(l) }];
-  const G = groupTeethByBrandGroup(l), ks = Object.keys(G).sort((a, b) => (BRAND_GROUP_ORDER.indexOf(a) + 1 || 99) - (BRAND_GROUP_ORDER.indexOf(b) + 1 || 99));
+  const G = groupTeethByBrandGroup(l), ks = Object.keys(G).sort(compareBrandGroups);
   if (!ks.length) return [{ lab: getPaperLineLabel(l), n: 0, p: 0, a: 0 }];
   /* a «فیل اولیه» fixture is billed at the line's failed-fixture tariff (l.fp), as in calcImplantLineAmount: its own row, so every row matches what is charged */
   const fp = l.fp != null && l.fp !== '' ? parseNumber(l.fp) : null, failed = k => fp !== null && !!((l.imp || {})[k] || {}).f;
-  return ks.flatMap(g => { const all = G[g], br = [...new Set(all.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? getImplantLineTariff(l, g) : 0, head = getPaperLineLabel(l) + ' — ' + (g ? (BRAND_GROUP_LABELS[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ';
+  return ks.flatMap(g => { const all = G[g], br = [...new Set(all.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? getImplantLineTariff(l, g) : 0, head = getPaperLineLabel(l) + ' — ' + (g ? getBrandGroupName(g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ';
     const t = all.filter(k => !failed(k)), tf = all.filter(failed), out = [];
     if (t.length) out.push({ lab: head + toothTxt(t), n: t.length, p, a: t.length * p });
     if (tf.length) out.push({ lab: head + toothTxt(tf) + ' (فیل اولیه)', n: tf.length, p: fp, a: tf.length * fp });

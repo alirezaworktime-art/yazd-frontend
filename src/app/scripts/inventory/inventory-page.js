@@ -9,7 +9,7 @@ const buildImplantSystemKey=(b,s)=>String(b||'').trim().toLowerCase()+'|'+String
 /* settings catalog merged by brand + system (a system may span several rows, e.g. JD Plus Ø6 has an extra 6 mm length); dl = lengths of each diameter */
 let CATM_SRC=null,catalogSystemsCache=[];
 function listCatalogSystems(){const c=settings.catalog||[];if(c===CATM_SRC)return catalogSystemsCache;const m=new Map(),srt=a=>a.sort((x,y)=>parseFloat(x)-parseFloat(y)||String(x).localeCompare(y)),put=(a,v)=>{if(!a.includes(v))a.push(v)};
-  c.forEach(x=>{const k=buildImplantSystemKey(x.b,x.sys);let o=m.get(k);if(!o){o={g:x.g,b:x.b,sys:x.sys,d:[],l:[],h:[],dl:{}};m.set(k,o)}
+  c.forEach(x=>{const k=buildImplantSystemKey(x.b,x.sys);let o=m.get(k);if(!o){o={g:x.g,b:x.b,sys:x.sys,d:[],l:[],h:[],dl:{},off:1};m.set(k,o)}if(!x.off)o.off=0;/* off: every row of it is turned off */
     (x.d||[]).forEach(d=>{put(o.d,d);const L=o.dl[d]=o.dl[d]||[];(x.l||[]).forEach(l=>put(L,l))});(x.l||[]).forEach(l=>put(o.l,l));(x.h||[]).forEach(h=>put(o.h,h))});
   catalogSystemsCache=[...m.values()].map(o=>{srt(o.d);srt(o.l);Object.values(o.dl).forEach(srt);return o});CATM_SRC=c;return catalogSystemsCache}
 const listLengthsForDiameter=(c,d)=>c?((d&&c.dl[d])||c.l):null;

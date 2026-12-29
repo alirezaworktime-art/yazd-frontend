@@ -25,7 +25,7 @@ const getSavedAllOnXToothTariff = (p, t, ty) => { const s = p && p.tp && p.tp[t]
 const groupAllOnXTeethByTariff = (l, p) => { const o = {}; (l.teeth || []).forEach(t => { const ty = getAllOnXImplantKind(((l.imp || {})[t] || {}).b), pr = getSavedAllOnXToothTariff(p, t, ty), k = ty + '|' + pr; (o[k] = o[k] || { ty, pr, T: [] }).T.push(t) }); return Object.values(o) };
 /* reopening: the saved tariff of every All on X base */
 function readSavedAllOnXTariffs(S, j) { try { const a = j && j.data && j.data.arc; if (a && a.v6 && Array.isArray(a.lines)) S.lines.filter(l => l.k === 'aox').forEach(p => { const cid = buildCompanionImplantLineId(p), tp = {};
-  a.lines.filter(l => l.k === 'imp' && String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid).forEach(c => (c.teeth || []).forEach(t => { const m = (c.imp || {})[t] || {}; tp[t] = { ty: getAllOnXImplantKind(m.b), pr: parseNumber(c.price) } }));
+  a.lines.filter(l => l.k === 'imp' && String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+|xx|k\d{1,2})$/, '') === cid).forEach(c => (c.teeth || []).forEach(t => { const m = (c.imp || {})[t] || {}; tp[t] = { ty: getAllOnXImplantKind(m.b), pr: parseNumber(c.price) } }));
   if (Object.keys(tp).length) p.tp = tp }) } catch (e) { } }
 
 /* save: one line per kind + tariff */

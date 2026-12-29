@@ -31,13 +31,13 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
 
 /* All on X → only Italian or Korean: these brand groups are disabled */
 const isAllOnXSelected = S => { try { const s = S && S.aox; return !!(s && (getSectionQuantity(s, PLAN_SECTION_BY_ID.aox) || chipSel(s))) } catch (e) { return false } };
-const BRANDS_OFF_FOR_ALL_ON_X = ['ir', 'sw', 'rt'];
+const listBrandsOffForAllOnX = () => BRANDS.map(b => b.k).filter(k => !ALL_ON_X_BRANDS.includes(k));
 /* the title of a brand not allowed for All on X (here for the same reason) */
 const ALL_ON_X_BRAND_NOTICE = 'برای All on X فقط برند ایتالیایی یا کره‌ای';
 const setAllOnXBrandTitles = root => { try { (root || document).querySelectorAll('.m11off').forEach(b => { if (b.title) b.title = ALL_ON_X_BRAND_NOTICE }) } catch (e) { } };
 /* setAllOnXBrandTitles runs after every call, also after an early exit */
 function updateConsultantBrandTotals() { br: { if (!['consultant', 'staff'].includes(currentRole) || surgeryDay || !planForm) break br; const bt = $('brandTotals'); if (!bt) break br; const on = isAllOnXSelected(getActiveSections());
-  BRANDS_OFF_FOR_ALL_ON_X.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
+  listBrandsOffForAllOnX().forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
   try { setAllOnXBrandTitles($('brandTotals')) } catch (e) { } }
 /* after a calculation: brand buttons, hidden sections, and the uncovering line under the implant sections */
 function refreshConsultantTotalsAndSections() { try { updateConsultantBrandTotals(); updateConsultantSectionVisibility(false);

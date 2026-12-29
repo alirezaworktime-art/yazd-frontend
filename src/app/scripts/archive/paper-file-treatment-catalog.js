@@ -39,7 +39,7 @@ const SURGEON_ONLY_TREATMENTS={imp:1,aox:1,ovd:1,sub:1,reimp:1};
 const PAPER_PAYMENT_METHODS={cash:'نقد',xfer:'کارت به کارت',pos:'کارتخوان',chq:'چک'};
 const SUTURE_LABELS={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'};
 const getTariffPrice=k=>{const P=(settings&&settings.prices)||{};return parseNumber((P[k]||{}).price)};
-const getImplantTariffByBrand=b=>{const P=((settings&&settings.prices)||{}).imp||{},g=b?guessBrandGroupFromName(b):'ko';return parseNumber((P.bp||{})[g]||(P.bp||{}).ko)};
+const getImplantTariffByBrand=b=>{const P=((settings&&settings.prices)||{}).imp||{},g=b?guessBrandGroupFromName(b):'ko';return parseNumber(isOwnBrandGroup(g)?(P.bp||{})[g]:(P.bp||{})[g]||(P.bp||{}).ko)};
 let paperFile=null,paperFileDoctorsCache=null,pendingPaymentDay='',paymentDayText='';
 const createLocalId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const getDayOfTimestamp=at=>at?getTehranDayIso(new Date(at)):'';/* a text date */

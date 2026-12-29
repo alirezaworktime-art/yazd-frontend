@@ -1,12 +1,15 @@
 /* ---------- serialization (db stores selections as arrays) ---------- */
+const copySpecialRow=r=>Object.assign({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''},isOwnBrandGroup(r.g)?{g:r.g}:{});/* g: the added price group picked for it */
 const onKeys=m=>Object.keys(m||{}).filter(k=>m[k]);
-function serializePlanSections(S){const s={};PLAN_SECTIONS.forEach(x=>{const v=S[x.id];s[x.id]={lock:1,lock2:1,sp:(v.sp||[]).filter(r=>r&&(r.k||r.b||r.d||r.l)).map(r=>({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''})),sel:onKeys(v.sel),text:v.text,price:v.price,bp:{...v.bp},cnt:v.cnt,jc:{...v.jc},ip:{...v.ip},isel:onKeys(v.isel),icnt:{...v.icnt}}});
+/* an added group without a price is not written: a plan that does not use it is stored exactly as before */
+const copyBrandPrices=bp=>Object.fromEntries(Object.entries(bp||{}).filter(([k,v])=>!isOwnBrandGroup(k)||parseNumber(v)));
+function serializePlanSections(S){const s={};PLAN_SECTIONS.forEach(x=>{const v=S[x.id];s[x.id]={lock:1,lock2:1,sp:(v.sp||[]).filter(r=>r&&(r.k||r.b||r.d||r.l)).map(copySpecialRow),sel:onKeys(v.sel),text:v.text,price:v.price,bp:copyBrandPrices(v.bp),cnt:v.cnt,jc:{...v.jc},ip:{...v.ip},isel:onKeys(v.isel),icnt:{...v.icnt}}});
   try{const g=S&&getGbrTotals(S.gbr);if(g&&s.gbr&&clampGbrUnits(g.n)+clampGbrUnits(g.s)>0)s.gbr.gt=copyGbrTotals(g)}catch(e){}/* the GBR totals of a surgery session */
   return s}
 const toSelectionKeys=a=>Array.isArray(a)?a:(a&&typeof a==='object'?onKeys(a):[]);
 function storedSelections(d){const S=blankSections();PLAN_SECTIONS.forEach(x=>{let v=(d||{})[x.id];if(!v||typeof v!=='object')return;v=Object.assign({},v,{sel:toSelectionKeys(v.sel),isel:toSelectionKeys(v.isel)});const t=S[x.id];
-  (v.sel||[]).forEach(k=>t.sel[k]=true);t.text=v.text||'';t.price=v.price||(x.base&&!v.lock?t.price:'');Object.assign(t.bp,v.bp||{});t.cnt=v.cnt||'';Object.assign(t.jc,v.jc||{});
-  Object.assign(t.ip,v.ip||{});(v.isel||[]).forEach(k=>t.isel[k]=true);Object.assign(t.icnt,v.icnt||{});t.sp=Array.isArray(v.sp)?v.sp.map(r=>({k:r.k||'',b:r.b||'',d:r.d||'',l:r.l||''})):[];
+  (v.sel||[]).forEach(k=>t.sel[k]=true);t.text=v.text||'';t.price=v.price||(x.base&&!v.lock?t.price:'');Object.keys(v.bp||{}).forEach(noteBrandGroup);BRANDS.forEach(b=>{if(b.own)t.bp[b.k]=''});/* an added group has only the price stored with the plan */Object.assign(t.bp,v.bp||{});t.cnt=v.cnt||'';Object.assign(t.jc,v.jc||{});
+  Object.assign(t.ip,v.ip||{});(v.isel||[]).forEach(k=>t.isel[k]=true);Object.assign(t.icnt,v.icnt||{});t.sp=Array.isArray(v.sp)?v.sp.map(copySpecialRow):[];
   if(x.id==='vip'&&!v.lock2){const qs=new Set();(v.sel||[]).forEach(k=>{if(isTooth(k))qs.add(k.slice(0,2))});['U','L'].forEach(j=>{if(parseNumber((v.jc||{})[j]))[j+'R',j+'L'].forEach(q=>qs.add(q))});
     if(qs.size){if(parseNumber((v.icnt||{}).cgf))qs.forEach(q=>t.isel['cgf:'+q]=true);if(parseNumber((v.icnt||{}).mem))qs.forEach(q=>t.isel['mem:'+q]=true)}
     t.sel={};t.jc={U:'',L:''};t.icnt={}}
@@ -34,6 +37,7 @@ function restorePlanSections(d){const S=storedSelections(d);
 /* the plan as stored: price quote, the version (_v), the surgery difference (sgDiff) and the archived plans «طرح‌های دیگر» (alts) */
 function toDoc(r){const o={h:{...r.h},med:normalizeMedicalHistory(r.med),s:serializePlanSections(r.s),s2:r.alt.mode==='full'&&r.sx&&r.sx[0]?serializePlanSections(r.sx[0]):null,sx:r.alt.mode==='full'&&r.sx?r.sx.map(serializePlanSections):[],alt:{...r.alt},brand:r.brand,pay:{...r.pay},status:r.status==='new'?'draft':r.status};
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});
+  if(r.bn&&r.bn.b&&r.brand&&r.brand!=='ref')o.bn={b:r.bn.b,sys:r.bn.sys||''};
   if(r&&r.quote)o.quote=r.quote;
   if(r&&typeof r._v==='string')o._v=r._v;if(r&&r._sgd)o.sgDiff=r._sgd;
   try{if(r&&r.alts&&r.alts.plans)o.alts=Object.assign({},r.alts,{plans:r.alts.plans.map(p=>({no:p.no,s:serializePlanSections(p.s)}))})}catch(e){}
@@ -45,7 +49,7 @@ function fromDoc(id,d){const r=readPlanRecord(id,d);
   markOpenPlanSpecialBrandPricing(r);
   markOpenPlanTemporaryProsthesisPricing(r);
   return r}
-function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=normalizeMedicalHistory(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
+function readPlanRecord(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=normalizeMedicalHistory(d.med);r.brand=d.brand||(d.s?'ko':'ref');noteBrandGroup(r.brand);{const b=readPlanExactBrand(d,r.brand);if(b)r.bn=b}Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
   r.s=restorePlanSections(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(restorePlanSections):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   if(d&&d.quote)r.quote=d.quote;

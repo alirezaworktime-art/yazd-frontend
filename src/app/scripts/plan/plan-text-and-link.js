@@ -1,6 +1,6 @@
 /* ---------- email text ---------- */
 function brandLines(r,label){const T0=calcPlanTotals(r),out=[label];
-  brandsFor(getPlanView(r,1)).forEach(b=>out.push(`  ${b.n}${b.k===r.brand?' (انتخاب بیمار)':''}: جمع ${formatNumber(T0.surg[b.k]+T0.pros)} تومان · پیش‌پرداخت نقد ${formatNumber(cashFor(r,T0.surg[b.k],T0.pros))}`));return out}
+  brandsFor(getPlanView(r,1)).forEach(b=>out.push(`  ${b.n}${b.k===r.brand?' (انتخاب بیمار'+(exactBrandText(r)?': '+exactBrandText(r):'')+')':''}: جمع ${formatNumber(T0.surg[b.k]+T0.pros)} تومان · پیش‌پرداخت نقد ${formatNumber(cashFor(r,T0.surg[b.k],T0.pros))}`));return out}
 function summaryText(r){const out=[];
   out.push(`طرح درمان ایمپلنت بیمار: ${r.h.name||'—'}`);if(r.h.nid)out.push('کد ملی: '+r.h.nid);out.push('تاریخ تأیید: '+(r.jalali||''));
   if(r.h.doc)out.push('پزشک: '+r.h.doc);if(r.h.asst)out.push('دستیار: '+r.h.asst);out.push('');
@@ -12,7 +12,7 @@ const mailFor=r=>({subject:`طرح درمان ایمپلنت - ${r.h.name} - ${r
 
 /* ---------- patient link ---------- */
 let patientLink=null;
-function snapFor(r){const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'';let pt={};try{pt=buildPaymentTermsText(pv,b)}catch(e){}
+function snapFor(r){const pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),bn=needBrand(r)?[getBrandGroupName(b),b===r.brand?exactBrandText(r):''].filter(Boolean).join(' · '):'';let pt={};try{pt=buildPaymentTermsText(pv,b)}catch(e){}
   return {lines:listPlanSectionLines(r.s).map(l=>({t:l.t,d:l.d})),total:T.surg[b]+T.pros,surg:T.surg[b],pros:T.pros,brand:bn,pay:pt,doc:r.h.doc||''}}
 const linkUrl=tok=>(SERVER_URL||(location.origin+'/'))+'p#'+tok;
 async function openLink(renew){if(!currentPatientFile)return;const m=$('plMsg');$('plSheet').hidden=false;m.className='msg';m.textContent='در حال ساخت لینک…';$('pl_url').value='';

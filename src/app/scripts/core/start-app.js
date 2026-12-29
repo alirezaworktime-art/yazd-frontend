@@ -1,6 +1,6 @@
 /* ---------- boot ---------- */
 planForm=blankForm();
-try{const s=JSON.parse(localStorage.getItem('implantPlanSettings')||'null');if(s)settings={...DEFAULT_SET,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('implantPlanSettings')||'null');if(s)settings={...DEFAULT_SET,...s};syncBrandGroups(settings)}catch(e){}
 try{$('lgClinic').textContent=settings.clinic||''}catch(e){}
 renderForm();
 if((apiConnection.url||IN_GAS||FIRESTORE_ENABLED)&&apiConnection.pw&&apiConnection.role&&(!FIRESTORE_ENABLED||apiConnection.t)){currentRole=apiConnection.role;applyRole();openHomePage();startPoll();processOutbox();
