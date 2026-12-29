@@ -3862,9 +3862,7 @@ function buildPaymentTermsText(rIn,brand){const r=fillBlankChequeCounts(rIn),T=c
   else if(S){if(p.opt==='1'){const n=parseNumber(p.n1),x=splitPay(S,getSurgeryCashFractionOrAmount(r),n,r);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}
     else{const m=parseNumber(p.m2),x=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r);out.surg=`${formatNumber(ps)}٪ نقد: ${formatNumber(x.c)}`+(x.rest?` · مانده در یک فقره چک ${formatNumber(x.rest)}`:'')+(m?` برای ${formatNumber(m)} ماه بعد از تاریخ جراحی`:'')}}
   if(T.pros){const n=getProsthesisChequeCount(r)||1,x=splitPay(T.pros,getProsthesisCashFractionOrAmount(r),n,r);out.pros=`${formatNumber(pp)}٪ نقد: ${formatNumber(x.c)}`+(n&&x.rest?` · مانده در ${formatNumber(n)} فقره چک به فواصل یک‌ماهه، ${chk(x)}`:x.rest?` · مانده: ${formatNumber(x.rest)}`:'')}}
-  let o=out;
-  try { if (isPartialCashOption(rIn)) { const T = calcPlanTotals(rIn), b = brand || getEffectiveBrand(rIn), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(rIn, S, P); o = { surg: `${formatNumber(getPartialCashPercent(rIn))}٪ کل طرح نقد قبل از جراحی: ${formatNumber(C)}`, pros: `مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { }
-  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);if(hasOwnProsthesisTerms(rIn))return {surg:S?`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد: ${formatNumber(C)} · مانده ${formatNumber(S-C)} بدون چک، روز قالب‌گیری`:'',pros:out.pros};return {surg:`${formatNumber(getPartialCashPercent(rIn))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,pros:buildNoChequeBalanceText(S,P,C)}}}catch(e){}return o}
+  try{if(isPartialCashOption(rIn)){const T=calcPlanTotals(rIn),b=brand||getEffectiveBrand(rIn),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(rIn,S);return {surg:buildSeventyCashText(rIn,S,C),pros:hasOwnProsthesisTerms(rIn)?out.pros:buildProsthesisAtImpressionText(P)}}}catch(e){}return out}
 function isSectionUsed(r,x){const s=r.s[x.id];return !!(getSectionQuantity(s,x)||teethSel(s)||(x.cnt&&(parseNumber(s.jc.U)||parseNumber(s.jc.L)))||s.text||(x.items&&x.items.some(it=>itemQty(s,it))))}
 const isJawCountLocked=(x,j)=>!!x.cnt&&!!parseNumber(getActiveSections()[x.id].jc[j]);
 const EXCLUSIVE_JAW_SECTIONS=['imp','aox','ovd'],FIXTURE_SECTIONS=EXCLUSIVE_JAW_SECTIONS;
@@ -4478,7 +4476,7 @@ function totalsBlock(r, title) { let b; try { b = partTotalsTables(r, title) } c
 
 /* the cash share of the other brands; with an agreed percent (payment option 3) it is that percent of the surgery part, without cheques */
 function otherBrandsCashLine(r){const t=`برای سایر برندها هم پیش‌پرداخت: ${formatNumber(getSurgeryCashPercent(r))}٪ پارت جراحی + ${formatNumber(getProsthesisCashPercent(r))}٪ پارت پروتز (ستون پرداخت نقدی).`;
-  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه بدون چک تا روز قالب‌گیری.`:t}catch(e){return t}}
+  try{return isPartialCashOption(r)?`برای سایر برندها هم: ${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی (ستون پرداخت نقدی)؛ بقیه‌ی پارت جراحی بدون چک تا روز قالب‌گیری. پارت پروتز جدا، روز قالب‌گیری.`:t}catch(e){return t}}
 /* «شرایط پرداخت»: only what the tables above it do not show */
 function buildPaymentTermsPdfBlock(r){const L=[];try{if(needBrand(r))L.push(otherBrandsCashLine(r));{const d=buildChequeDatesText(r);if(d)L.push(d)}
   {const D=needBrand(r)&&r.brand==='ref'?null:surgeryCashDiscountParts(r);if(D)L.push(`${cashDiscountLabel(D.pct)}: ${formatNumber(D.disc)} تومان از ${SURGERY_COST_LABEL} (${formatNumber(D.gross)})؛ ${SURGERY_PAYABLE_LABEL}: ${formatNumber(D.net)} تومان`)}
@@ -6867,7 +6865,7 @@ function buildReferralTotalText(){const c=referralConsent;
   let t='جمع طرح: '+formatNumber(planTotal(planForm))+' تومان';if(c.need.pay&&!c.pay)return t;
   try{const m=calcCashAndCheques(planForm);t+=(m.disc?' (با '+formatNumber(m.disc)+' تخفیف نقدی)':'')+'\nنقد: '+formatNumber(m.cash)+[['s','جراحی'],['p','پروتز']].map(([k,l])=>{const L=m.chq.filter(x=>x.part===k);return L.length?'\n'+formatNumber(L.length)+' چک '+l+': '+formatNumber(L.reduce((s,x)=>s+x.amount,0)):''}).join('');
     /* the rest of a part paid in cash, as on the plan PDF (pdfChequeCellText) */
-    const rest=planTotal(planForm)-m.cash;if(isPartialCashOption(planForm)&&rest>0)t+='\nمانده تا روز قالب‌گیری، بدون چک: '+formatNumber(rest)}catch(e){}return t}
+    if(isPartialCashOption(planForm))[['باقی‌مانده‌ی پارت جراحی تا روز قالب‌گیری، بدون چک: ',m.S-m.cashS],['پارت پروتز، روز قالب‌گیری: ',m.P-m.cashP-m.chq.reduce((s,x)=>s+x.amount,0)]].forEach(([l,v])=>{if(v>0)t+='\n'+l+formatNumber(v)})}catch(e){}return t}
 function renderReferralChoices(){const c=referralConsent,el=$('sgnNeed'),p=planForm.pay||{},on=v=>`aria-pressed="${v?'true':'false'}"`;let h='';if(!c||!el)return;
   if(c.need.plan)h+=`<div class="grp"><span>کدام طرح؟</span><div class="rfch">${(c.alt.mode==='full'?c.plans:c.plans.slice(0,1)).map((s,i)=>{const v=Object.assign({},planForm,{s,sx:[],s2:null,alt:{mode:'none',text:''}});return `<button type="button" class="tot" data-referplan="${i+1}" ${on(c.pick===i+1)}><b>طرح ${formatNumber(i+1)}</b><small>${v.brand==='ref'&&needBrand(v)?'از ':''}${formatNumber(planTotal(v))} تومان</small></button>`}).join('')}</div>${c.alt.text?`<p class="note">توضیح پزشک: ${esc(c.alt.text)}</p>`:''}</div>`;
   if((!c.need.plan||c.pick)&&isReferralBrandAsked())h+=`<div class="grp"><span>برند ایمپلنت</span><div class="rfch">${brandsFor(getPlanView(planForm,1)).map(b=>`<button type="button" class="tot" data-referbrand="${b.k}" ${on(planForm.brand===b.k)}><b>${esc(b.n)}</b><small>${formatNumber(planTotal(Object.assign({},planForm,{brand:b.k})))} تومان</small></button>`).join('')}</div></div>`;
@@ -8955,7 +8953,10 @@ const calcPartialCashAmount = (r, S, P) => roundPlanAmount(r, (S + P) * getParti
 /* owner, 2026-11-27: option 3 = the agreed % (default 70) of the SURGERY part as cash before surgery; the rest (rest of the surgery part +
    prosthesis) has no cheque and is paid any time, any amount, until the impression day */
 const calcAgreedSurgeryCash=(r,S)=>r&&r.pay&&r.pay.noDisc&&isSeventyCashChosen(r.pay)?Math.round((Number(S)||0)*0.7)/* chosen by reception now: to the toman, in an earlier plan too */:roundPlanAmount(r,(Number(S)||0)*getPartialCashPercent(r)/100,1e5);
-const buildNoChequeBalanceText=(S,P,C)=>`مانده ${formatNumber(Math.max(0,S+P-C))} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`;
+/* owner, 2026-12-29: the rest of the surgery part and the prosthesis part are never one amount: each is named with its own */
+const buildSurgeryRestText=(r,S,C)=>S-C>0?`${formatNumber(100-Math.round(getPartialCashPercent(r)))}٪ باقی‌مانده‌ی پارت جراحی: ${formatNumber(S-C)} بدون چک، هر زمان و هر مبلغ تا روز قالب‌گیری`:'';
+const buildSeventyCashText=(r,S,C)=>S>0?[`${formatNumber(getPartialCashPercent(r))}٪ پارت جراحی نقد قبل از جراحی: ${formatNumber(C)}`,buildSurgeryRestText(r,S,C)].filter(Boolean).join(' · '):'';
+const buildProsthesisAtImpressionText=P=>P>0?`${formatNumber(P)} بدون چک، جدا از پارت جراحی، روز قالب‌گیری پرداخت می‌شود`:'';
 
 /* ---------- جمع نقد دریافتی + تاریخ اولین چک در فرم مشاور؛ استرداد به بیمار از راه حسابداری ---------- */
 /* option 3 has no typed cash (a confirmation stores none); an amount kept there by an earlier choice of the brand or plan is its % of the whole plan */
@@ -13997,14 +13998,14 @@ function openPatientBrandSheet(snap) { const pv = getPlanView(snap, 1), T = calc
 /* ---------- owner 2026-11-05: duplicate alarm by national id only; All on X lower jaw = Plus only; Enter moves on in the consultant form;
    «بیمار بعداً برند را انتخاب می‌کند»; first cheque date and the cash with reception; opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری»; deposit only
    (no «نقد درمان»); POS / account names; deposit saved with the final confirmation (no sheet); referral locked until settled ---------- */
-/* opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری» — % of the whole plan before surgery, the rest cash at the impression, no cheque */
+/* opt 3 «۷۰٪ نقد، بقیه روز قالب‌گیری» — % of the surgery part before surgery, its rest until the impression, no cheque; the prosthesis part is separate */
 let fetchedPlansById = {};
 function rememberFetchedPlan(action, payload, opt, next) { const p = next(action, payload, opt); if (action === 'get' && payload && payload.id) Promise.resolve(p).then(j => { try { if (j && j.data) fetchedPlansById[payload.id] = j } catch (e) { } }).catch(() => { }); return p }
 
 const hasSurgerySessions = id => { const j = fetchedPlansById[id]; return !!(j && j.surg && (j.surg.sessions || []).length) };
 /* the payment card: opt 3 chip + %, first cheque date hidden (reception), deposit only, POS / account list */
 __onReady(()=>{(function () { const po = $('payOpt'); if (po && !po.querySelector('[data-opt="3"]')) po.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-opt="3">۷۰٪ نقد، بقیه روز قالب‌گیری (بدون چک)</button>');
-  const cs = $('p_cs'), fl = cs && cs.closest('.fields'); if (fl && !$('p_c3')) fl.insertAdjacentHTML('afterend', '<div class="fields" id="pl10C3"><label class="f">درصد نقد قبل از جراحی (از کل طرح)<input id="p_c3" class="price" inputmode="numeric" placeholder="۷۰"></label></div><p class="note" id="pl10C3N"></p>');
+  const cs = $('p_cs'), fl = cs && cs.closest('.fields'); if (fl && !$('p_c3')) fl.insertAdjacentHTML('afterend', '<div class="fields" id="pl10C3"><label class="f">درصد نقد قبل از جراحی (از پارت جراحی)<input id="p_c3" class="price" inputmode="numeric" placeholder="۷۰"></label></div><p class="note" id="pl10C3N"></p>');
   const mt = $('pl9Mt'); if (mt && !$('pl10Via')) mt.closest('.grp').insertAdjacentHTML('afterend', '<div id="pl10Via"></div>');
   const ri = $('pl9_rcv'), lb = ri && ri.closest('label'); if (lb && lb.firstChild && lb.firstChild.nodeType === 3) lb.firstChild.textContent = 'مبلغ بیعانه (تومان)' })();});
 function renderDepositMethodFields() { const el = $('pl10Via'); if (!el || !planForm || !planForm.pay) return; const p = planForm.pay; let h = '';
@@ -14017,13 +14018,13 @@ function updatePlanPaymentOptionsUI() { if ($('pl9Pm') && planForm && planForm.p
   const L = id => { const x = $(id); return x && x.closest('label') }; setElementHidden(L('p_chq1'), true);
   const c3 = $('pl10C3'), c3n = $('pl10C3N'); if (c3) c3.hidden = cash || !o3; if (c3n) c3n.hidden = cash || !o3;
   if (!cash && o3) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => setElementHidden(x, true)); const ps = $('paySurg'), pg = ps && ps.nextElementSibling; if (pg && pg.classList.contains('grp')) pg.hidden = true; setElementHidden($('p_cp') && $('p_cp').closest('.fields'), true); setElementHidden(L('p_cash'), true);
-    const ci = $('p_c3'); if (ci && document.activeElement !== ci) ci.value = p.c3 || ''; try { const T = calcPlanTotals({ s: getActiveSections(), brand: planForm.brand, pay: p }), b = getEffectiveBrand(planForm), S = T.surg[b] || 0, P = T.pros || 0, C = calcPartialCashAmount(planForm, S, P); if (c3n) c3n.textContent = `${formatNumber(getPartialCashPercent(planForm))}٪ کل طرح (${formatNumber(S + P)}) = ${formatNumber(C)} نقد قبل از جراحی · مانده ${formatNumber(Math.max(0, S + P - C))} نقد روز قالب‌گیری` } catch (e) { } }
+    const ci = $('p_c3'); if (ci && document.activeElement !== ci) ci.value = p.c3 || ''; }
   else if (!cash) { [L('p_cs'), L('p_n1'), L('p_m2')].forEach(x => setElementHidden(x, false)) }
+  [$('paySurg'), $('payPros')].forEach(x => setElementHidden(x, !cash && o3)); /* option 3: its own note says both parts */
   const rk = $('pl9Rk'); if (rk) rk.hidden = true; if (parseNumber(p.rcv) > 0 && p.rk !== 'dep') { p.rk = 'dep'; try { updatePlanPaymentModeUI() } catch (e) { } }
   renderDepositMethodFields(); addPlanBrandButton() }
-  /* the % of the surgery part (calcAgreedSurgeryCash / buildNoChequeBalanceText) */
-  try{const p=planForm&&planForm.pay;if(p&&String(p.opt)==='3'){const ci=$('p_c3'),lb=ci&&ci.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='درصد نقد قبل از جراحی (از پارت جراحی)';
-  const n=$('pl10C3N');if(n&&!n.hidden){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),b=getEffectiveBrand(planForm),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(planForm,S);n.textContent=`${formatNumber(getPartialCashPercent(planForm))}٪ پارت جراحی (${formatNumber(S)}) = ${formatNumber(C)} نقد قبل از جراحی · `+buildNoChequeBalanceText(S,P,C)}}}catch(e){} }
+  /* the % of the surgery part and its rest; the prosthesis part on its own line (owner, 2026-12-29) */
+  try{const p=planForm&&planForm.pay;if(p&&String(p.opt)==='3'){  const n=$('pl10C3N');if(n&&!n.hidden){const T=calcPlanTotals({s:getActiveSections(),brand:planForm.brand,pay:p}),b=getEffectiveBrand(planForm),S=T.surg[b]||0,P=T.pros||0,C=calcAgreedSurgeryCash(planForm,S);n.innerHTML=[S>0?`${formatNumber(getPartialCashPercent(planForm))}٪ پارت جراحی (${formatNumber(S)}) = <b>${formatNumber(C)}</b> نقد قبل از جراحی`:'',buildSurgeryRestText(planForm,S,C),P>0?'پارت پروتز: '+buildProsthesisAtImpressionText(P):''].filter(Boolean).join('<br>')}}}catch(e){} }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl10pos],[data-pl10acct]'); if (!t || !planForm || !planForm.pay) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.dataset.pl10pos !== undefined) planForm.pay.pos = pickCardReader(t, 'pl10pos'); else planForm.pay.acct = pickChoiceChip(t, 'pl10acct'); markPlanChanged() }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#payOpt [data-opt]'); if (!t || !planForm || !planForm.pay) return; if (t.dataset.opt === '3') { planForm.pay.n1 = ''; planForm.pay.n3 = ''; planForm.pay.cash = '' } else if (String(planForm.pay.opt) === '3') planForm.pay.cash = '' }, true);
 /* the consultant's «نتیجه‌ی مشاوره»: the method of the deposit must be complete; the deposit is saved without the collection sheet */
@@ -14867,7 +14868,7 @@ function openPlanChoiceWhenPlanMissing(action,payload,opt,next){const p=next(act
 /* ---------- owner, 2026-11-10: patient PDF — (a) surgery table: brand · surgery part · cash · cheques; (b) prosthesis table: prosthesis part · cash · cheques
    (the prosthesis part is the same for every brand); (c) «مهر و امضای کلینیک» instead of the doctor's; (d) one-month validity note; (e) receipts from the patient (deposit, cash, cheques). ---------- */
 /* the cheque and cash cells; option 3: pct% of the surgery part, no cheques */
-function pdfChequeCellText(r,S,frac,n,opt,isP){const own=isP&&hasOwnProsthesisTerms(r);try{if(isPartialCashOption(r)&&!own)return S?'بدون چک — مانده تا روز قالب‌گیری':'—'}catch(e){}try{if(!S)return '—';if(!isP&&discOn(r))return '—';if(String(opt)==='3'&&!own)return 'بدون چک — مانده روز قالب‌گیری';const x=splitPay(S,frac,n||1,r);if(!x.rest)return '—';const g=[];x.am.forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.map(([v,k])=>k>1?`${formatNumber(k)} چک هر کدام ${formatNumber(v)}`:`یک چک ${formatNumber(v)}`).join(' و ')}catch(e){return ''}}
+function pdfChequeCellText(r,S,frac,n,opt,isP){const own=isP&&hasOwnProsthesisTerms(r);try{if(isPartialCashOption(r)&&!own)return !S?'—':isP?'بدون چک — روز قالب‌گیری':`بدون چک — مانده ${formatNumber(S-calcAgreedSurgeryCash(r,S))} تا روز قالب‌گیری`}catch(e){}try{if(!S)return '—';if(!isP&&discOn(r))return '—';if(String(opt)==='3'&&!own)return 'بدون چک — مانده روز قالب‌گیری';const x=splitPay(S,frac,n||1,r);if(!x.rest)return '—';const g=[];x.am.forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l[1]++;else g.push([v,1])});return g.map(([v,k])=>k>1?`${formatNumber(k)} چک هر کدام ${formatNumber(v)}`:`یک چک ${formatNumber(v)}`).join(' و ')}catch(e){return ''}}
 function pdfCashAmount(r,S,P,which){try{if(isPartialCashOption(r)&&!(which!=='s'&&hasOwnProsthesisTerms(r)))return which==='s'?calcAgreedSurgeryCash(r,S):0}catch(e){}try{if(which==='s'){if(!S)return 0;const c=splitPay(S,getSurgeryCashFractionOrAmount(r),1,r).c;return discOn(r)?S-planCashDisc(r,S):c}if(!P)return 0;const c=splitPay(P,getProsthesisCashFractionOrAmount(r),1,r).c;return c}catch(e){return 0}}
 function pdfTableBlock(title,heads,rows,colsW,bold){const rh=44,h=44+rh*(rows.length+1)+12;return {h,draw(cx,top){drawPdfText(cx,title,PDF_COLUMNS.R,top+20,{s:22,w:800});const y0=top+44,cols=[PDF_COLUMNS.R];colsW.forEach(w=>cols.push(cols[cols.length-1]-w));cols.push(PDF_COLUMNS.L);
   drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,'#e6e6e6');heads.forEach((t,i)=>drawPdfText(cx,t,cols[i]-14,y0+rh/2,{s:18,w:800}));

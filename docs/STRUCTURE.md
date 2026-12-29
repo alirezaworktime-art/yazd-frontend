@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (601 files, 3346.5 KB)
+## index.html ← `src/app/` (601 files, 3346.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -11,14 +11,14 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/markup/` | 26 | 78.5 KB |
 | `app/scripts/appointments/` | 10 | 53.7 KB |
 | `app/scripts/archive/` | 37 | 245.9 KB |
-| `app/scripts/consultant/` | 25 | 162.6 KB |
+| `app/scripts/consultant/` | 25 | 162.4 KB |
 | `app/scripts/core/` | 40 | 217.7 KB |
-| `app/scripts/finance/` | 68 | 547.8 KB |
+| `app/scripts/finance/` | 68 | 548.3 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
-| `app/scripts/pdf/` | 15 | 81.8 KB |
-| `app/scripts/plan/` | 33 | 155.5 KB |
+| `app/scripts/pdf/` | 15 | 81.9 KB |
+| `app/scripts/plan/` | 33 | 154.8 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
 | `app/scripts/reception/` | 27 | 131.2 KB |
 | `app/scripts/surgery/` | 39 | 270.1 KB |
@@ -207,7 +207,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 164 | `app/scripts/plan/plan-form-state.js` | 1.5 KB |
 | 165 | `app/scripts/plan/brands-and-treatment-sections.js` | 5.6 KB |
 | 166 | `app/scripts/plan/plan-healing-amount.js` | 3.9 KB |
-| 167 | `app/scripts/plan/plan-price-calculation.js` | 13.4 KB |
+| 167 | `app/scripts/plan/plan-price-calculation.js` | 12.6 KB |
 | 168 | `app/scripts/plan/jaw-and-tooth-locks.js` | 3.0 KB |
 | 169 | `app/scripts/plan/tooth-chart-html.js` | 10.0 KB |
 | 170 | `app/scripts/surgery/former-surgery-work.js` | 9.8 KB |
@@ -223,7 +223,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 180 | `app/scripts/pdf/pdf-canvas-drawing.js` | 3.5 KB |
 | 181 | `app/scripts/pdf/plan-pdf-sections.js` | 12.0 KB |
 | 182 | `app/scripts/pdf/pdf-header-and-text.js` | 3.7 KB |
-| 183 | `app/scripts/pdf/plan-pdf-totals.js` | 5.2 KB |
+| 183 | `app/scripts/pdf/plan-pdf-totals.js` | 5.3 KB |
 | 184 | `app/scripts/pdf/pdf-signature-blocks.js` | 3.4 KB |
 | 185 | `app/scripts/core/file-download.js` | 1.8 KB |
 | 186 | `app/scripts/pdf/plan-pdf-build.js` | 7.3 KB |
@@ -279,7 +279,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 236 | `app/scripts/consultant/signature-full-page-pad.js` | 12.1 KB |
 | 237 | `app/scripts/consultant/fingerprint-capture.js` | 11.3 KB |
 | 238 | `app/scripts/consultant/signature-sheet-layout.js` | 1.9 KB |
-| 239 | `app/scripts/consultant/surgery-referral-consent.js` | 21.0 KB |
+| 239 | `app/scripts/consultant/surgery-referral-consent.js` | 21.2 KB |
 | 240 | `app/scripts/ui/voice-to-text.js` | 18.8 KB |
 | 241 | `app/scripts/ui/browser-back-navigation.js` | 3.0 KB |
 | 242 | `app/scripts/consultant/patient-short-card.js` | 2.0 KB |
@@ -328,7 +328,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 285 | `app/scripts/pdf/full-patient-file-pdf.js` | 5.4 KB |
 | 286 | `app/scripts/manager/manager-work-board.js` | 3.8 KB |
 | 287 | `app/scripts/pdf/patient-file-pdf-blocks.js` | 18.5 KB |
-| 288 | `app/scripts/finance/cash-by-plan-part.js` | 5.4 KB |
+| 288 | `app/scripts/finance/cash-by-plan-part.js` | 6.0 KB |
 | 289 | `app/scripts/reception/undoable-task-actions.js` | 2.9 KB |
 | 290 | `app/scripts/finance/refund-payout.js` | 2.5 KB |
 | 291 | `app/scripts/appointments/past-appointments-follow-up.js` | 4.2 KB |
@@ -486,7 +486,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 443 | `app/scripts/consultant/consultant-form-keys.js` | 1.1 KB |
 | 444 | `app/scripts/finance/cheque-number-fields.js` | 2.9 KB |
 | 445 | `app/scripts/consultant/plan-brand-later.js` | 4.6 KB |
-| 446 | `app/scripts/consultant/plan-payment-options.js` | 8.5 KB |
+| 446 | `app/scripts/consultant/plan-payment-options.js` | 8.1 KB |
 | 447 | `app/scripts/finance/incomplete-payment-warning.js` | 4.6 KB |
 | 448 | `app/scripts/reception/treatment-scope-buttons.js` | 3.9 KB |
 | 449 | `app/scripts/finance/payment-part-selection.js` | 8.9 KB |
@@ -523,7 +523,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 480 | `app/scripts/consultant/choice-left-to-reception.js` | 2.2 KB |
 | 481 | `app/scripts/finance/cheque-payee-other-name.js` | 2.8 KB |
 | 482 | `app/scripts/reception/plan-choice-sheet.js` | 5.8 KB |
-| 483 | `app/scripts/pdf/patient-money-tables.js` | 4.5 KB |
+| 483 | `app/scripts/pdf/patient-money-tables.js` | 4.6 KB |
 | 484 | `app/scripts/archive/paper-file-all-on-x.js` | 10.9 KB |
 | 485 | `app/scripts/finance/finance-overview-page.js` | 21.3 KB |
 | 486 | `app/scripts/archive/paper-file-initial-failures.js` | 3.7 KB |
