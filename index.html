@@ -2793,7 +2793,7 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .pcxsh .fields{align-items:end}
 .pcxsh .note{margin:4px 0;line-height:1.8}
 .pcxsh .f{overflow-wrap:anywhere}
-#pcxSum.pcxoff{color:var(--warn);font-weight:600}
+.pcxsh .pcxoff{color:var(--warn);font-weight:600}
 .pcxt th,.pcxt td:nth-child(-n+3){white-space:nowrap}
 @media (max-width:600px){.pcxt thead{display:none}.pcxt,.pcxt tbody,.pcxt tr,.pcxt td{display:block;width:100%}.pcxt tr{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:4px 8px;margin:6px 0}.pcxt td{border:0;padding:3px 0;white-space:normal;display:flex;gap:8px}.pcxt td::before{content:attr(data-l);flex:0 0 64px;color:var(--muted,#6b7280);font-size:12px}}
 /* the account row of the discharge card is one button over the whole row; the settlement button stays above it */
@@ -2819,6 +2819,15 @@ body.dark .rcmdep,[data-theme="dark"] .rcmdep{background:#12302a;border-color:#2
 .srcr{align-items:flex-start}.srcr .srci{flex:1 1 220px;min-width:0}.srcr .meta{overflow-wrap:anywhere;line-height:1.8}
 .srck{font-weight:600}.srcj{display:inline-block;padding:0 8px;border:1px solid var(--line2);border-radius:10px;font-size:.76rem;color:var(--muted)}
 .srcr .acts{align-items:center}
+/* the edit mode: a block of fields for each receipt, the money that follows the typing over the buttons */
+.srced{border:1px solid var(--line2);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.srced.chg{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.srced.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}.srced{scroll-margin-top:12px}
+.srcedh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 10px;flex-wrap:wrap}.srcedh .srci{flex:1 1 200px;min-width:0}.srcedh .amt{font-weight:800;font-variant-numeric:tabular-nums}.srcedh .meta{line-height:1.8;overflow-wrap:anywhere}.srcedh .acts{align-items:center}
+.srcchg{display:inline-block;padding:0 8px;border-radius:10px;font-size:.76rem;font-weight:700;color:var(--accent);background:var(--accent-soft)}.srcchg[hidden]{display:none}
+.srced .fin1w,.srced .pcxbox{margin:0}.srced .fields{align-items:end}.srced .msg,.srcwhy .note{margin:0}
+.srcwhy{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.srclive,#srcMsg{flex:1 1 100%;min-width:0}.srclive .srcl{padding:3px 0;font-size:.86rem}.srclive .srcl+.srcl{border-top:0}.srclive s{font-weight:400;color:var(--muted)}#srcMsg{min-height:0}
 @media (max-width:560px){.srcr .srci,.srcr .acts{flex-basis:100%}}
 /* td2 (owner, 2026-12-17): the patient file header balance, the option-3 rest in «تعیین تکلیف مالی», the cash discount row of an invoice */
 .td2ow{display:inline-block;max-width:100%;padding:1px 10px;border-radius:12px;font-size:13px;line-height:1.8;white-space:normal;font-variant-numeric:tabular-nums}
@@ -4820,7 +4829,7 @@ async function callServerApi(action,payload={},opt={}){const prio=opt.prio||'use
   catch(e){if(e&&e.message==='aborted')throw new Error('aborted');throw new Error('اتصال به سرور برقرار نشد. اینترنت یا فیلترشکن را چک کنید.')}
   if(!j||typeof j!=='object')throw new Error('پاسخ سرور قابل خواندن نبود. آدرس سرور را چک کنید.');
   if(!j.ok){if(j.error==='auth'){try{const c=readSavedAuthHashes();delete c[currentRole||loginRole];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}signOut();throw new Error('رمز عبور اشتباه است.')}
-    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.unusualShares)err.unusualShares=j.unusualShares; /* a doctor share far from the share table waits for a «yes» (saveInvoice) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
+    const err=new Error(j.error||'خطای سرور');if(j.consent)err.consent=1; /* the referral waits for the consent (askConsentBeforeReferral) */if(j.healingLeft)err.message=HEALING_LEFT_PLAN_MESSAGE; /* a queued plan is refused with the text older pages know */if(j.unusualShares)err.unusualShares=j.unusualShares; /* a doctor share far from the share table waits for a «yes» (saveInvoice) */if(j.refused)err.refused=j.refused; /* which receipts were refused and why (surgery-receipts-edit.js) */if(j.deposit)err.deposit=j.deposit; /* the question about the deposit has to be answered (again): its state now */
     throw err}
   return j}
 /* ---------- email text ---------- */
@@ -15113,7 +15122,7 @@ __onReady(()=>{window.addEventListener('click', e => { if (unsavedGuardState.by)
   if (!isSheetDirty(host)) return; e.preventDefault(); e.stopImmediatePropagation();
   askSaveDirtySheet(host, () => { if (btn) btn.click(); else { closeWindow(host) } }) }, true);});
 /* a closed tab or reload: the browser's own warning when something is unsaved */
-__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { saveSurgeryDraft() } catch (x) {} if ((paperFile && paperFile.dirty && isElementVisible('viewArc6')) || dirtyOpenSheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});
+__onReady(()=>{window.addEventListener('beforeunload', e => { try { saveArchiveFormDraft(); try { saveSurgeryDraft() } catch (x) {} if ((paperFile && paperFile.dirty && isElementVisible('viewArc6')) || dirtyOpenSheets().length || hasReceiptEdits()) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });});
 /* ---------- «مالی ← سهم پزشکان» — the detail per doctor: pick a doctor (or tap a row of «جمع سهم هر پزشک») → his services table, a per-service summary, Excel / print; «اکسل همه به تفکیک پزشک» (one sheet each) and «چاپ همه» (one page each) ---------- */
 const filterShareRowsOfDoctor = (d, n) => d.docs.rows.filter(r => (r.doc || '—') === n);
 const groupSharesByService = rows => { const o = {}; rows.forEach(r => { const k = r.svc || '—', x = o[k] || (o[k] = { svc: k, qty: 0, amt: 0, fee: 0 }); x.qty += Number(r.qty) || 0; x.amt += Number(r.amt) || 0; x.fee += Number(r.fee) || 0 }); return Object.values(o).sort((a, b) => b.fee - a.fee) };
@@ -18138,7 +18147,8 @@ function buildJointPaymentHtml(x, me) { const first = x.a === me, other = first 
 const canManageJointPayments = () => ['staff', 'consultant', 'manager'].includes(currentRole);
 function refreshAfterPaymentChange(id) { try { delete fetchedPlansById[id] } catch (x) { } if (currentPatientFile && currentPatientFile.id === id && !$('pfSheet').hidden) refreshFile(); try { if (paymentSheet && paymentSheet.id === id) reopenPaymentSheet(id) } catch (x) { } refreshReceiptsThenQueue(id) }
 
-/* 1 the correction sheet */
+/* 1 the correction sheet. Its fields are also the row editor of the receipts sheet (finance/surgery-receipts-edit.js): the same builder, reading, checks and presses for both, so a field
+   added here is there too. n: the end of the field ids, '' in this sheet */
 let paymentCorrection = null;
 /* the file whose payments are on the page: the receipts of the surgery (discharge list) when that sheet is open, else the patient file */
 const getPaymentsFile = () => getOpenSurgeryReceipts() || currentPatientFile;
@@ -18146,27 +18156,44 @@ function openPaymentCorrection(pid) { const file = getPaymentsFile(), p = ((file
   paymentCorrection = buildPaymentCorrection(p, file.id);
   ensurePos().then(() => renderPaymentCorrectionSheet()).catch(() => renderPaymentCorrectionSheet()) }
 function buildPaymentCorrection(p, plan) { return { pid: p.id, plan, kind: p.kind, part: p.part || '', amount: String(p.amount || ''), day: formatJalaliDay(getTehranDay(p.at)), due: p.due ? formatJalaliDay(p.due) : '', no: p.no || '', bank: p.bank || '', ctype: p.ctype || '', payee: p.payee || '', via: p.kind === 'card' ? (p.meth === 'xfer' ? 'xfer' : (p.pos || '')) : p.kind === 'cash' ? 'cash' : '', acct: p.acct || '', note: extractTypedPaymentNote(p.note), reason: '', was: p } }
-function readPaymentCorrectionForm() { if (!paymentCorrection) return; [['amount', 'pcx_amount'], ['day', 'pcx_day'], ['due', 'pcx_due'], ['no', 'pcx_no'], ['note', 'pcx_note'], ['reason', 'pcx_reason']].forEach(([k, id]) => { const e = $(id); if (e) paymentCorrection[k] = e.value }); const b = $('pcx_bank'); if (b) paymentCorrection.bank = b.value }
-function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was, file = getPaymentsFile(), noPros = !!file && X.part !== 'p' && w.part !== 'p' && isProsthesisMoneyHidden(file.j);
-  const s = createSheet('pcxSheet', `<h3>${X.joint ? 'اصلاح پرداخت مشترک دو پرونده' : 'اصلاح پرداخت'}</h3><p class="note">پرداخت فعلی${X.joint ? ' (کل)' : ''}: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
-    <div class="seg" role="group" aria-label="نوع پرداخت">${Object.keys(CORRECTION_KIND_LABELS).map(k => `<button type="button" data-pcxk="${k}" aria-pressed="${X.kind === k}">${CORRECTION_KIND_LABELS[k]}</button>`).join('')}</div>
+function readPaymentCorrectionForm() { if (!paymentCorrection) return; readCorrectionFields(paymentCorrection, ''); const e = $('pcx_reason'); if (e) paymentCorrection.reason = e.value }
+function readCorrectionFields(X, n) { ['amount', 'day', 'due', 'no', 'note', 'bank'].forEach(k => { const e = $('pcx_' + k + n); if (e) X[k] = e.value }) }
+/* noPros: the prosthesis part is not offered; more: what stands beside the note */
+function buildCorrectionFieldsHtml(X, n, noPros, more = '') {
+  return `<div class="seg" role="group" aria-label="نوع پرداخت">${Object.keys(CORRECTION_KIND_LABELS).map(k => `<button type="button" data-pcxk="${k}" aria-pressed="${X.kind === k}">${CORRECTION_KIND_LABELS[k]}</button>`).join('')}</div>
     ${X.kind === 'card' ? `<div class="f"><span>کدام کارتخوان؟</span>${buildCardReaderChipsHtml('pcxpos', X.via, {})}</div>` + buildTransferAccountHtml('pcxacct', X.via === 'xfer', X.acct) : ''}
     ${X.joint ? '' : `<div class="seg" role="group" aria-label="بابت">${[['s', 'پارت جراحی'], ['p', 'پارت پروتز'], ['', 'سایر']].filter(x => !noPros || x[0] !== 'p').map(([v, l]) => `<button type="button" data-pcxp="${v}" aria-pressed="${X.part === v}">${l}</button>`).join('')}</div>`}
-    <div class="fields"><label class="f">${X.joint ? 'کل مبلغ (تومان)' : 'مبلغ (تومان)'}<input id="pcx_amount" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>${X.joint ? buildJointSharesHtml(X) : ''}
-    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک${buildBankSelectHtml('id="pcx_bank"', X.bank)}</label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
-    <div class="fields"><label class="f full">توضیح<input id="pcx_note" value="${esc(X.note)}"></label><label class="f full">دلیل اصلاح *<input id="pcx_reason" value="${esc(X.reason)}" placeholder="مثلاً مبلغ اشتباه تایپ شده بود"></label></div>
+    <div class="fields"><label class="f">${X.joint ? 'کل مبلغ (تومان)' : 'مبلغ (تومان)'}<input id="pcx_amount${n}" class="price" inputmode="numeric" value="${esc(fmtInput(String(parseAmountText(X.amount))))}"></label><label class="f">تاریخ پرداخت<input id="pcx_day${n}" data-jd="1" autocomplete="off" value="${esc(X.day)}"></label></div>${X.joint ? buildJointSharesHtml(X, n) : ''}
+    ${X.kind === 'chq' ? `<div class="fields"><label class="f">سررسید چک<input id="pcx_due${n}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵" value="${esc(X.due)}"></label><label class="f">شماره چک<input id="pcx_no${n}" inputmode="numeric" value="${esc(X.no)}"></label><label class="f">بانک${buildBankSelectHtml(`id="pcx_bank${n}"`, X.bank)}</label></div>${buildChequeTypeAndPayeeHtml('pcx', X)}` : ''}
+    <div class="fields"><label class="f full">توضیح<input id="pcx_note${n}" value="${esc(X.note)}"></label>${more}</div>` }
+/* what is sent of a correction after the checks of the page: { day, pay, joint } or { error } */
+function checkCorrectionFields(X) {
+  const day = parseJalaliDate(X.day || ''); if (!day) return { error: 'تاریخ پرداخت را درست بنویسید (مثلاً ' + formatJalaliDay(getTehranDayIso()) + ').' };
+  const pay = { kind: X.kind, part: X.part, amount: parseAmountText(X.amount), note: String(X.note || '').trim() };
+  if (!pay.amount) return { error: 'مبلغ را بنویسید.' };
+  if (X.joint) { const e = getJointSharesError(X); if (e) return { error: e } }
+  if (X.kind === 'card') { if (!X.via || X.via === 'cash') return { error: 'کارتخوان یا کارت‌به‌کارت را انتخاب کنید.' }; if (X.via === 'xfer') { if (!X.acct) return { error: 'حساب مقصد کارت‌به‌کارت را انتخاب کنید.' }; pay.acct = X.acct; pay.pos = '' } else pay.pos = X.via }
+  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return { error: 'سررسید چک را درست بنویسید.' }; pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; if (!pay.bank && (X.was.kind !== 'chq' || X.was.bank)) return { error: 'بانک چک را انتخاب کنید یا نامش را بنویسید.' }; pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
+  return { day, pay, ...(X.joint ? { joint: { v: X.joint.v, shares: X.joint.shares.map(x => ({ plan: x.plan, amount: x.to })) } } : {}) } }
+/* a press on a button of the fields; redraw: draws them again after another method. false: not a button of the fields */
+function pressCorrectionField(t, X, n, redraw) { const d = t.dataset;
+  if (d.pcxk) { readCorrectionFields(X, n); X.kind = d.pcxk; if (X.kind !== 'card') X.via = X.kind === 'cash' ? 'cash' : ''; else if (X.via === 'cash') X.via = ''; if (d.pcxk === 'chq' && X.was.kind !== 'chq' && !X.ctype) X.ctype = DEFAULT_CHEQUE_TYPE; redraw(); return true }
+  if (d.pcxp !== undefined) { X.part = d.pcxp; t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); return true }
+  if (d.pcxpos !== undefined) { X.via = pickCardReader(t, 'pcxpos'); const w = t.closest('.f').parentNode.querySelector('[data-fin1w="pcxacct"]'); if (w) w.hidden = X.via !== 'xfer'; return true }
+  if (d.pcxacct !== undefined) { X.acct = pickChoiceChip(t, 'pcxacct'); return true }
+  if (d.pcxct !== undefined) { X.ctype = pickChoiceChip(t, 'pcxct'); return true }
+  if (d.pcxpe !== undefined) { X.payee = pickChoiceChip(t, 'pcxpe'); return true }
+  return false }
+function renderPaymentCorrectionSheet() { if (!paymentCorrection) return; const X = paymentCorrection, w = X.was, file = getPaymentsFile(), noPros = !!file && X.part !== 'p' && w.part !== 'p' && isProsthesisMoneyHidden(file.j);
+  const s = createSheet('pcxSheet', `<h3>${X.joint ? 'اصلاح پرداخت مشترک دو پرونده' : 'اصلاح پرداخت'}</h3><p class="note">پرداخت فعلی${X.joint ? ' (کل)' : ''}: ${formatUnsignedAmount(w.amount)} تومان · ${esc(PAYMENT_KIND_NAMES[w.kind] || w.kind)} · ${esc(formatJalaliDate(w.at))}. نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند.</p>
+    ${buildCorrectionFieldsHtml(X, '', noPros, `<label class="f full">دلیل اصلاح *<input id="pcx_reason" value="${esc(X.reason)}" placeholder="مثلاً مبلغ اشتباه تایپ شده بود"></label>`)}
     <div class="msg" id="pcxMsg"></div><div class="btns"><button class="btn" type="button" id="pcxSave">ثبت اصلاح</button><button class="btn ghost" type="button" id="pcxClose">بستن</button></div>`);
-  s.hidden = false; if (X.joint) updateJointSharesSum() }
+  s.hidden = false; if (X.joint) updateJointSharesSum(X, '') }
 async function savePaymentCorrection(btn) { readPaymentCorrectionForm(); const X = paymentCorrection, m = $('pcxMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
   if (String(X.reason || '').trim().length < 3) return bad('دلیل اصلاح را بنویسید.');
-  const day = parseJalaliDate(X.day || ''); if (!day) return bad('تاریخ پرداخت را درست بنویسید (مثلاً ' + formatJalaliDay(getTehranDayIso()) + ').');
-  const pay = { kind: X.kind, part: X.part, amount: parseAmountText(X.amount), note: String(X.note || '').trim() };
-  if (!pay.amount) return bad('مبلغ را بنویسید.');
-  if (X.joint) { const e = getJointSharesError(X); if (e) return bad(e) }
-  if (X.kind === 'card') { if (!X.via || X.via === 'cash') return bad('کارتخوان یا کارت‌به‌کارت را انتخاب کنید.'); if (X.via === 'xfer') { if (!X.acct) return bad('حساب مقصد کارت‌به‌کارت را انتخاب کنید.'); pay.acct = X.acct; pay.pos = '' } else pay.pos = X.via }
-  if (X.kind === 'chq') { pay.due = parseJalaliDate(X.due || ''); if (!pay.due) return bad('سررسید چک را درست بنویسید.'); pay.no = toEnglishDigits(String(X.no || '')).trim(); pay.bank = X.bank; if (!pay.bank && (X.was.kind !== 'chq' || X.was.bank)) return bad('بانک چک را انتخاب کنید یا نامش را بنویسید.'); pay.ctype = X.ctype; pay.payee = X.payee === '*' ? '' : X.payee }
+  const c = checkCorrectionFields(X); if (c.error) return bad(c.error);
   btn.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
-  try { const r = await api('payEdit', { pid: X.pid, day, pay, ...(X.joint ? { joint: { v: X.joint.v, shares: X.joint.shares.map(x => ({ plan: x.plan, amount: x.to })) } } : {}), reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; if (X.joint) X.joint.shares.forEach(x => { try { delete fetchedPlansById[x.plan] } catch (e) { } }); paymentCorrection = null; refreshAfterPaymentChange(id) }
+  try { const r = await api('payEdit', { pid: X.pid, ...c, reason: X.reason.trim(), by: getCurrentUserLabel(), sendId: uuid() }); toast(r.same ? 'چیزی عوض نشده بود.' : 'اصلاح پرداخت ثبت شد.'); $('pcxSheet').hidden = true; const id = X.plan; if (X.joint) X.joint.shares.forEach(x => { try { delete fetchedPlansById[x.plan] } catch (e) { } }); paymentCorrection = null; refreshAfterPaymentChange(id) }
   catch (err) { bad(err.message); btn.disabled = false } }
 __onReady(() => {
   document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -18174,12 +18201,8 @@ __onReady(() => {
     if (paymentCorrection && t.closest('#pcxSheet')) {
       if (t.id === 'pcxClose') { $('pcxSheet').hidden = true; paymentCorrection = null; return }
       if (t.id === 'pcxSave') { await savePaymentCorrection(t); return }
-      if (d.pcxk) { readPaymentCorrectionForm(); paymentCorrection.kind = d.pcxk; if (paymentCorrection.kind !== 'card') paymentCorrection.via = paymentCorrection.kind === 'cash' ? 'cash' : ''; else if (paymentCorrection.via === 'cash') paymentCorrection.via = ''; if (d.pcxk === 'chq' && paymentCorrection.was.kind !== 'chq' && !paymentCorrection.ctype) paymentCorrection.ctype = DEFAULT_CHEQUE_TYPE; renderPaymentCorrectionSheet(); return }
-      if (d.pcxp !== undefined) { readPaymentCorrectionForm(); paymentCorrection.part = d.pcxp; t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); return }
-      if (d.pcxpos !== undefined) { paymentCorrection.via = pickCardReader(t, 'pcxpos'); const w = document.querySelector('[data-fin1w="pcxacct"]'); if (w) w.hidden = paymentCorrection.via !== 'xfer'; return }
-      if (d.pcxacct !== undefined) { paymentCorrection.acct = pickChoiceChip(t, 'pcxacct'); return }
-      if (d.pcxct !== undefined) { paymentCorrection.ctype = pickChoiceChip(t, 'pcxct'); return }
-      if (d.pcxpe !== undefined) { paymentCorrection.payee = pickChoiceChip(t, 'pcxpe'); return } }
+      if (d.pcxk) readPaymentCorrectionForm();
+      if (pressCorrectionField(t, paymentCorrection, '', renderPaymentCorrectionSheet)) return }
     if (d.pcxmv) { openCreditTransferSheet(d.pcxmv); return }
     if (creditTransfer && t.closest('#pmvSheet')) {
       if (t.id === 'pmvClose') { $('pmvSheet').hidden = true; creditTransfer = null; return }
@@ -18195,52 +18218,59 @@ __onReady(() => {
 /* ---------- «اصلاح» of a joint payment (owner, 2026-12-27) ----------
    One cheque or payment of two files is one paper: its share in either file opens the whole payment in the correction sheet (finance/payment-corrections.js), read
    again from the server. The cheque fields, method, day and note belong to both files; the whole amount and the share of each file can be changed, and the
-   shares must add up to the whole. A typed share leaves the rest of the whole amount to the other file. The server writes both files or nothing. */
+   shares must add up to the whole. In the receipts sheet the same fields stand in the row of the share (finance/surgery-receipts-edit.js; n: the end of their ids). A typed share leaves the rest of the whole amount to the other file. The server writes both files or nothing. */
+async function readJointPaymentCorrection(p, plan) { const r = await api('payEdit', { op: 'joint', pid: p.id });
+  return Object.assign(buildPaymentCorrection(Object.assign({}, r.pay, { note: '' }), plan), { pid: p.id, note: r.pay.note || '', joint: { v: r.v, shares: r.shares.map(x => Object.assign({ to: x.amount }, x)) } }) }
 async function openJointPaymentCorrection(p, plan) {
-  try { const [r] = await Promise.all([api('payEdit', { op: 'joint', pid: p.id }), ensurePos().catch(() => { })]);
-    paymentCorrection = Object.assign(buildPaymentCorrection(Object.assign({}, r.pay, { note: '' }), plan), { pid: p.id, note: r.pay.note || '', joint: { v: r.v, shares: r.shares.map(x => Object.assign({ to: x.amount }, x)) } });
+  try { const [X] = await Promise.all([readJointPaymentCorrection(p, plan), ensurePos().catch(() => { })]); paymentCorrection = X;
     renderPaymentCorrectionSheet() }
   catch (err) { alertMsg(err.message) } }
 const describeJointFile = x => `${x.name || 'بیمار'}${x.file ? ` (پرونده ${toPersianDigits(x.file)})` : ''}`;
-function buildJointSharesHtml(X) { const S = X.joint.shares;
-  return `<div class="pcxbox pcxsh"><b>سهم هر پرونده از کل مبلغ</b><div class="fields">${S.map((x, i) => `<label class="f">سهم ${esc(describeJointFile(x))}<input id="pcx_share${i}" data-pcxshare="${i}" class="price" inputmode="numeric" value="${esc(fmtInput(String(x.to)) || '0')}"></label>`).join('')}</div>
-    <p class="note" id="pcxSum" role="status"></p>${S.filter(x => x.moved < 0).map(x => `<p class="note">${formatToman(-x.moved)} از سهم «${esc(x.name || '')}» بعداً با «تقسیم دوباره» به پرونده‌ی دیگر رفته و همان‌جا می‌ماند؛ سهم‌ها را پیش از آن جابه‌جایی بنویسید.</p>`).join('')}
+function buildJointSharesHtml(X, n) { const S = X.joint.shares;
+  return `<div class="pcxbox pcxsh"><b>سهم هر پرونده از کل مبلغ</b><div class="fields">${S.map((x, i) => `<label class="f">سهم ${esc(describeJointFile(x))}<input id="pcx_share${i}${n}" data-pcxshare="${i}" class="price" inputmode="numeric" value="${esc(fmtInput(String(x.to)) || '0')}"></label>`).join('')}</div>
+    <p class="note" id="pcxSum${n}" role="status"></p>${S.filter(x => x.moved < 0).map(x => `<p class="note">${formatToman(-x.moved)} از سهم «${esc(x.name || '')}» بعداً با «تقسیم دوباره» به پرونده‌ی دیگر رفته و همان‌جا می‌ماند؛ سهم‌ها را پیش از آن جابه‌جایی بنویسید.</p>`).join('')}
     <p class="note">نوع، مشخصات چک، تاریخ و توضیح در هر دو پرونده با هم عوض می‌شوند. سهم صفر یعنی این پرداخت در آن پرونده باطل می‌شود.</p></div>` }
 const sumJointShares = X => X.joint.shares.reduce((s, x) => s + x.to, 0);
 function getJointSharesError(X) { const total = parseAmountText(X.amount), sum = sumJointShares(X); return sum === total ? '' : `جمع سهم‌ها ${formatToman(sum)} است و با کل مبلغ (${formatToman(total)}) یکی نیست؛ سهم‌ها را درست کنید.` }
-function updateJointSharesSum() { const X = paymentCorrection, e = $('pcxSum'), t = $('pcx_amount'); if (!X || !X.joint || !e || !t) return; const d = parseAmountText(t.value) - sumJointShares(X);
+function updateJointSharesSum(X, n) { const e = $('pcxSum' + n), t = $('pcx_amount' + n); if (!X || !X.joint || !e || !t) return; const d = parseAmountText(t.value) - sumJointShares(X);
   e.className = 'note' + (d ? ' pcxoff' : ''); e.textContent = d ? `جمع سهم‌ها ${formatToman(Math.abs(d))} ${d > 0 ? 'کمتر' : 'بیشتر'} از کل مبلغ است.` : 'جمع سهم‌ها با کل مبلغ برابر است.' }
 __onReady(() => {
-  document.addEventListener('input', e => { const X = paymentCorrection, t = e.target; if (!X || !X.joint || !t || !t.closest || !t.closest('#pcxSheet')) return;
+  document.addEventListener('input', e => { const t = e.target; if (!t || !t.closest) return; const R = findReceiptEditor(t), X = R ? R.X : t.closest('#pcxSheet') ? paymentCorrection : null, n = R ? R.n : ''; if (!X || !X.joint) return;
     if (t.dataset.pcxshare !== undefined) { const S = X.joint.shares, i = Number(t.dataset.pcxshare); S[i].to = parseAmountText(t.value);
-      if (S.length === 2) { const o = 1 - i, rest = parseAmountText($('pcx_amount').value) - S[i].to; if (rest >= 0) { S[o].to = rest; $('pcx_share' + o).value = fmtInput(String(rest)) || '0' } } }
-    updateJointSharesSum() });
+      if (S.length === 2) { const o = 1 - i, rest = parseAmountText($('pcx_amount' + n).value) - S[i].to; if (rest >= 0) { S[o].to = rest; $('pcx_share' + o + n).value = fmtInput(String(rest)) || '0' } } }
+    updateJointSharesSum(X, n) });
 });
 /* ---------- the receipts of the surgery, from the account row of the discharge card (owner, 2026-12-26) ----------
    What the surgery part costs, what was received for it, and every receipt of the file: how (cash, card reader, card-to-card, cheque …), when, who took it, for what.
-   «اصلاح» and «باطل» are those of the patient file (finance/payment-corrections.js, the same rules of the server); after a change the sheet and the card are read again. */
-let surgeryReceipts = null; /* { id, name, j } */
+   The rows have no button: one «اصلاح» beside «بستن» opens all of them at once (finance/surgery-receipts-edit.js; owner, 2026-12-29); after a change the sheet and the card are read again. */
+let surgeryReceipts = null; /* { id, name, j, edit } */
 const getOpenSurgeryReceipts = () => { const s = $('srcSheet'); return surgeryReceipts && surgeryReceipts.j && s && !s.hidden ? surgeryReceipts : null };
 async function openSurgeryReceipts(id, name) {
   surgeryReceipts = { id, name, j: null }; drawSurgeryReceipts('<p class="note">در حال خواندن دریافتی‌ها…</p>'); $('srcSheet').hidden = false; try { $('srcClose').focus({ preventScroll: true }) } catch (e) { }
   await loadSurgeryReceipts() }
 async function loadSurgeryReceipts() { const X = surgeryReceipts; if (!X) return;
-  try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; X.j = j; drawSurgeryReceipts(buildSurgeryReceiptsHtml(j)) }
-  catch (e) { if (surgeryReceipts !== X) return; X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
+  try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; if (X.edit) { const E = await openReceiptEditors(X, j); if (!E) return; if (X.edit) X.edit = E } X.j = j; redrawSurgeryReceipts() }
+  catch (e) { if (surgeryReceipts !== X) return; if (X.edit) { toast(e.message, true); return } /* what is typed stays */ X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
 /* after a correction, a void or a new receipt of this file */
 function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); return X && (!id || id === X.id) ? loadSurgeryReceipts() : null }
 /* the queue is asked last: the reads of the open sheets go first and would abort it (core/server-request-queue.js) */
 async function refreshReceiptsThenQueue(id) { await refreshSurgeryReceipts(id); return pollQueueAfterChange() }
 function closeSurgeryReceipts() { const s = $('srcSheet'), id = surgeryReceipts && surgeryReceipts.id; if (s) s.hidden = true; surgeryReceipts = null;
   const b = id && document.querySelector(`#sdList [data-sdacc="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }) }
+/* drawn from what was read last; the fields of the edit mode are read first */
+function redrawSurgeryReceipts() { readReceiptEditors(); drawSurgeryReceipts(surgeryReceipts.edit ? buildReceiptEditHtml(surgeryReceipts.j) : buildSurgeryReceiptsHtml(surgeryReceipts.j)); showReceiptEdits() }
 /* drawn again in place: where the reader is, and the lists that are open, stay */
 function drawSurgeryReceipts(inner) { const old = $('srcSheet'), at = old && old.firstElementChild ? old.firstElementChild.scrollTop : 0, open = old ? [...old.querySelectorAll('details')].map(d => d.open) : [], hadFocus = !!old && old.contains(document.activeElement), X = surgeryReceipts, owes = X.j && X.j.owe && Number(X.j.owe.d) > 0;
-  const s = createSheet('srcSheet', `<h3 id="srcT">دریافتی‌های بیمار${X.name ? ` — ${esc(X.name)}` : ''}</h3><div id="srcBody">${inner}</div><div class="btns">${owes ? `<button class="btn" type="button" data-srcpay="${esc(X.id)}">تعیین تکلیف مالی</button>` : ''}<button class="btn ghost" type="button" id="srcClose">بستن</button></div>`);
+  const s = createSheet('srcSheet', `<h3 id="srcT">دریافتی‌های بیمار${X.name ? ` — ${esc(X.name)}` : ''}</h3><div id="srcBody">${inner}</div><div class="btns">${X.edit ? buildReceiptEditFooterHtml() : `${owes ? `<button class="btn" type="button" data-srcpay="${esc(X.id)}">تعیین تکلیف مالی</button>` : ''}${X.j && canEditReceipts(X.j) ? '<button class="btn ghost" type="button" id="srcEdit">اصلاح</button>' : ''}<button class="btn ghost" type="button" id="srcClose">بستن</button>`}</div>`);
   s.dataset.asks = '1' /* Escape and a click outside press «بستن» */; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'srcT');
-  s.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true }); s.firstElementChild.scrollTop = at; if (hadFocus) try { $('srcClose').focus({ preventScroll: true }) } catch (e) { } }
+  s.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true }); s.firstElementChild.scrollTop = at; if (hadFocus) try { ($('srcClose') || $('srcEditClose')).focus({ preventScroll: true }) } catch (e) { } }
 const buildAmountLineHtml = (label, amount, cls = '') => `<div class="srcl${cls ? ' ' + cls : ''}"><span>${label}</span><b>${amount < 0 ? '−' : ''}${formatNumber(Math.abs(amount))} <small>تومان</small></b></div>`;
 /* two accounts, each with its receipts and its sum; for reception the prosthesis one is behind «علی‌الحساب پارت پروتز» until the impression, for the other roles it is always there */
-function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), all = (j.pays || []).filter(p => p.st !== 'del'), td = getTehranDayIso(), closed = isProsthesisMoneyHidden(j), apart = !closed && !!getProsthesisMoneyState(j), P = closed || apart ? all.filter(p => !isProsthesisPay(p)) : all, Q = apart ? all.filter(isProsthesisPay) : [], x = (j.bal || {}).split;
+function splitReceiptsByPart(j) { const all = (j.pays || []).filter(p => p.st !== 'del'), closed = isProsthesisMoneyHidden(j), apart = !closed && !!getProsthesisMoneyState(j); return { closed, apart, P: closed || apart ? all.filter(p => !isProsthesisPay(p)) : all, Q: apart ? all.filter(isProsthesisPay) : [] } }
+/* the edit mode: the same receipts as blocks of fields, and the reason */
+function buildReceiptEditHtml(j) { const { closed, apart, P, Q } = splitReceiptsByPart(j);
+  return `<h4 class="srch">اصلاح دریافتی‌ها${closed || apart ? 'ی پارت جراحی' : ''} (${formatNumber(P.length)})</h4>${P.map(p => buildReceiptEditorHtml(p, j)).join('')}${Q.length ? `<h4 class="srch">اصلاح دریافتی‌های پارت پروتز (${formatNumber(Q.length)})</h4>${Q.map(p => buildReceiptEditorHtml(p, j)).join('')}` : ''}${buildReceiptReasonHtml()}` }
+function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), td = getTehranDayIso(), { closed, apart, P, Q } = splitReceiptsByPart(j), x = (j.bal || {}).split;
   return `<div class="kv srcowe">${patientBalanceSummaryHtml(j, true)}</div>${buildSurgeryPartAccountHtml(j, r)}
     <h4 class="srch">دریافتی‌ها${closed || apart ? 'ی پارت جراحی' : ''} (${formatNumber(P.length)})</h4>${P.length ? P.map(p => buildReceiptRowHtml(p, td)).join('') : '<div class="empty">هنوز پرداختی ثبت نشده.</div>'}
     ${buildReceiptTotalsHtml(j, P, closed || apart)}${buildProsthesisMoneyOptionHtml(j)}${apart ? `<section class="prosbox" id="srcPros" aria-label="پارت پروتز"><div class="srcbox">${buildAmountLineHtml('هزینه‌ی پارت پروتز', x.P)}${buildAmountLineHtml('دریافتی پارت پروتز', x.pGot)}${buildAmountLineHtml('مانده‌ی پارت پروتز', Math.max(0, x.pRest), 'sum')}</div><h4 class="srch">دریافتی‌های پارت پروتز (${formatNumber(Q.length)})</h4>${Q.map(p => buildReceiptRowHtml(p, td)).join('')}</section>` : ''}${buildPaymentCorrectionsHtml(j, r)}` }
@@ -18255,12 +18285,14 @@ function buildSurgeryPartAccountHtml(j, r) { const b = j.bal || {}, sg = j.surg 
 /* one receipt with everything that was recorded about it */
 const describeReceiptMethod = p => p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' : p.pos ? 'کارتخوان ' + (getCardReaderName(p.pos) || '؟') : PAYMENT_KIND_NAMES.card) : getPaymentKindLabel(p);
 const isJointShare = p => p.kind !== 'tr' && (!!p.grp || /^jt-/.test(String(p.id)));
-function buildReceiptRowHtml(p, td) { const chq = p.kind === 'chq', tr = p.kind === 'tr', late = chq && p.st === 'wait' && p.due && p.due < td, S = PAYMENT_STATUS_PILLS[p.st] || ['', p.st], who = formatPerformerWithRecorder(p.by, p.wrec);
-  const st = tr ? ['', getTransferStatusLabel(p)] : chq && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : S;
+const isLateCheque = (p, td) => p.kind === 'chq' && p.st === 'wait' && !!p.due && p.due < td;
+function buildReceiptStatusHtml(p, td) { const st = p.kind === 'tr' ? ['', getTransferStatusLabel(p)] : p.kind === 'chq' && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : PAYMENT_STATUS_PILLS[p.st] || ['', p.st]; return `<span class="pill ${st[0]}">${esc(st[1])}${isLateCheque(p, td) ? ' (گذشته)' : ''}</span>` }
+/* act, why: only in the edit mode, for a receipt that has no fields there: its button and the reason */
+function buildReceiptRowHtml(p, td, act = '', why = '') { const chq = p.kind === 'chq', tr = p.kind === 'tr', late = isLateCheque(p, td), who = formatPerformerWithRecorder(p.by, p.wrec);
   return `<div class="prow srcr" data-srcrow="${esc(p.id)}"><div class="srci"><span class="amt">${tr ? formatUnsignedAmount(p.amount) : formatNumber(p.amount)}</span> <span class="srck">${esc(describeReceiptMethod(p))}</span>${isJointShare(p) ? ' <span class="srcj">سهم پرداخت مشترک</span>' : ''}${buildCorrectedMarkHtml(p)}
     ${chq ? `<div class="meta">${[p.no ? 'شماره ' + esc(toPersianDigits(p.no)) : 'بدون شماره', p.bank ? 'بانک ' + esc(String(p.bank).replace(/^بانک\s+/, '')) : '', p.due ? `سررسید <span class="${late ? 'late' : ''}">${esc(formatJalaliDay(p.due))}</span>` : ''].filter(Boolean).join(' · ')}</div>` : ''}
-    <div class="meta">بابت ${tr ? (/^cm-/.test(String(p.grp || '')) ? 'بستانکاری' : 'تقسیم دوباره‌ی پرداخت مشترک') : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}</div>
-    <div class="acts"><span class="pill ${st[0]}">${esc(st[1])}${late ? ' (گذشته)' : ''}</span>${buildCorrectPaymentButtonHtml(p)}${canCorrectPayments() && !tr ? `<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>` : ''}</div></div>` }
+    <div class="meta">بابت ${tr ? (/^cm-/.test(String(p.grp || '')) ? 'بستانکاری' : 'تقسیم دوباره‌ی پرداخت مشترک') : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}${why ? `<div class="msg err">${esc(why)}</div>` : ''}</div>
+    <div class="acts">${buildReceiptStatusHtml(p, td)}${act}</div></div>` }
 /* the received money by kind: its sum is «دریافت‌شده» of the file; cheques not cashed yet are apart */
 const RECEIPT_KIND_TOTALS = [['cash', 'نقد'], ['card', 'کارت / واریز'], ['chq', 'چک وصول‌شده'], ['tr', 'انتقال بین دو پرونده'], ['arc', PAYMENT_KIND_NAMES.arc]];
 function sumReceiptsByKind(j, P) { const sum = f => P.filter(f).reduce((s, p) => s + (Number(p.amount) || 0), 0), L = RECEIPT_KIND_TOTALS.map(([k, l]) => [k, l, sum(p => p.kind === k && p.st === 'ok')]).filter(x => x[2]);
@@ -18274,6 +18306,81 @@ __onReady(() => {
     if (t.id === 'srcClose') { closeSurgeryReceipts(); return }
     if (t.dataset.srcagain) { loadSurgeryReceipts(); return }
     if (t.dataset.srcpay) { const id = t.dataset.srcpay; closeSurgeryReceipts(); reopenPaymentSheet(id) } });
+});
+/* ---------- «اصلاح» of the receipts sheet (owner, 2026-12-29): one button under the list opens every receipt for correction at once ----------
+   Each receipt that may be corrected is a block with the fields of the correction sheet (finance/payment-corrections.js; a share of a joint payment has the whole payment and both
+   shares), «باطل» beside it, one reason for all. «ثبت همه» sends only the changed ones in one request (payEdit, op 'many'): the server checks every one and writes all or nothing; a
+   refused one shows its reason in its block. «باطل» is recorded at once, as before, and what is typed in the other blocks stays.
+   surgeryReceipts.edit = { rows: [{ pid, n: the end of its field ids, X: the correction, v: the row as it was read, from: its first signature, err, off: why it cannot be opened }], reason, busy, sent } */
+let receiptEditorCount = 0;
+const getReceiptEdit = () => { const X = getOpenSurgeryReceipts(); return X ? X.edit || null : null };
+const isReceiptCorrectable = p => ['cash', 'card', 'chq'].includes(p.kind) && p.st !== 'del';
+/* «اصلاح» is there when a receipt can be corrected, or voided (a payment of a paper file) */
+const canEditReceipts = j => canCorrectPayments() && (j.pays || []).some(p => p.st !== 'del' && p.kind !== 'tr' && !(isProsthesisPay(p) && isProsthesisMoneyHidden(j)));
+/* the editor a field or button of the sheet belongs to */
+function findReceiptEditor(t) { const E = getReceiptEdit(), b = E && t.closest('#srcSheet [data-srced]'); return b ? E.rows.find(R => R.pid === b.dataset.srced) || null : null }
+async function buildReceiptEditor(p, plan) { const R = { pid: p.id, n: '_r' + (++receiptEditorCount), v: [p.st || '', p.upd || '', Number(p.ed) || 0].join(':'), err: '', off: '', X: null };
+  try { R.X = isJointShare(p) ? await readJointPaymentCorrection(p, plan) : buildPaymentCorrection(p, plan); R.from = signCorrection(R.X) } catch (e) { R.off = e.message } return R }
+/* the values of a correction that are sent; the same text = nothing changed */
+const signCorrection = X => JSON.stringify([X.kind, X.joint ? '' : X.part, parseAmountText(X.amount), parseJalaliDate(X.day || '') || X.day, X.kind === 'card' ? [X.via, X.via === 'xfer' ? X.acct : ''] : 0,
+  X.kind === 'chq' ? [parseJalaliDate(X.due || '') || X.due, toEnglishDigits(String(X.no || '')).trim(), X.bank, X.ctype, X.payee] : 0, String(X.note || '').trim(), X.joint ? X.joint.shares.map(x => x.to) : 0]);
+const isReceiptChanged = R => !!R.X && signCorrection(R.X) !== R.from;
+function readReceiptEditors() { const E = getReceiptEdit(); if (!E) return; E.rows.forEach(R => { if (R.X) readCorrectionFields(R.X, R.n) }); const e = $('srcReason'); if (e) E.reason = e.value }
+const hasReceiptEdits = () => { const E = getReceiptEdit(); if (!E) return false; readReceiptEditors(); return E.rows.some(isReceiptChanged) };
+/* the blocks of the receipts that are on the sheet; a block with typed changes stays as it is when the list is read again (a receipt was voided) */
+async function openReceiptEditors(X, j) { const seen = (j.pays || []).filter(p => isReceiptCorrectable(p) && !(isProsthesisPay(p) && isProsthesisMoneyHidden(j))), fresh = await Promise.all(seen.map(p => buildReceiptEditor(p, X.id)));
+  if (surgeryReceipts !== X) return null; readReceiptEditors(); const was = X.edit ? X.edit.rows : [];
+  return { reason: '', busy: false, sent: null, ...X.edit, rows: fresh.map(R => { const o = was.find(x => x.pid === R.pid); return o && isReceiptChanged(o) ? o : R }) } }
+async function startReceiptEdit(btn) { const X = getOpenSurgeryReceipts(); if (!X) return; btn.disabled = true; let j, E;
+  try { j = await api('get', { id: X.id }, { timeout: 12000 }); /* the sheet may have been open for long */ E = await openReceiptEditors(X, j) } catch (e) { btn.disabled = false; alertMsg(e.message); return }
+  if (!E || getOpenSurgeryReceipts() !== X) return; X.j = j; X.edit = E; redrawSurgeryReceipts();
+  $('srcSheet').firstElementChild.scrollTop = 0; try { $('srcEditClose').focus({ preventScroll: true }) } catch (e) { } }
+function leaveReceiptEdit() { const X = getOpenSurgeryReceipts(); if (!X) return; X.edit = null; redrawSurgeryReceipts(); $('srcSheet').firstElementChild.scrollTop = 0; try { ($('srcEdit') || $('srcClose')).focus({ preventScroll: true }) } catch (e) { } }
+/* «انصراف», Escape and a click outside: with changes the question of the other forms */
+async function closeReceiptEdit() { const E = getReceiptEdit(); if (!E || E.busy) return; if (!hasReceiptEdits()) return leaveReceiptEdit();
+  const a = await askUnsavedDataAction({ what: 'اصلاح دریافتی‌ها', who: surgeryReceipts.name || '', save: saveReceiptEdits }); if (a === 'drop') leaveReceiptEdit() }
+
+/* one receipt in the edit mode */
+function buildReceiptEditorHtml(p, j) { const R = surgeryReceipts.edit.rows.find(x => x.pid === p.id), voidB = `<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>`;
+  if (!R || !R.X) return buildReceiptRowHtml(p, getTehranDayIso(), p.kind === 'tr' ? '' : voidB, R && R.off); const X = R.X, who = formatPerformerWithRecorder(p.by, p.wrec);
+  return `<section class="srced" data-srced="${esc(p.id)}" aria-label="${esc(describeReceiptMethod(p) + '، ' + formatToman(p.amount))}"><div class="srcedh"><div class="srci"><span class="amt">${formatNumber(p.amount)}</span> <span class="srck">${esc(describeReceiptMethod(p))}</span>${isJointShare(p) ? ' <span class="srcj">سهم پرداخت مشترک</span>' : ''} <span class="srcchg" hidden>تغییر کرده</span>
+    <div class="meta">${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div></div><div class="acts">${buildReceiptStatusHtml(p, getTehranDayIso())}${voidB}</div></div><div class="msg err" role="alert" data-srcerr hidden></div>
+    ${buildCorrectionFieldsHtml(X, R.n, X.part !== 'p' && X.was.part !== 'p' && isProsthesisMoneyHidden(j))}</section>` }
+const buildReceiptReasonHtml = () => `<div class="srcwhy"><label class="f">دلیل اصلاح (برای همه‌ی ردیف‌های تغییرکرده) *<input id="srcReason" autocomplete="off" value="${esc(surgeryReceipts.edit.reason)}" placeholder="مثلاً مبلغ اشتباه تایپ شده بود"></label><p class="note">نسخه‌ی قبلی، نام شما، زمان و دلیل در سابقه‌ی پرونده می‌ماند. «باطل» همان لحظه ثبت می‌شود.</p></div>`;
+const buildReceiptEditFooterHtml = () => `<div class="srclive" id="srcLive" role="status"></div><div class="msg err" id="srcMsg" role="alert" hidden></div><button class="btn" type="button" id="srcSave">ثبت همه</button><button class="btn ghost" type="button" id="srcEditClose">انصراف</button>`;
+/* the money of the surgery part with what is typed now: a bounced cheque counts for nothing, a cheque in hand counts; prosthesis money pays the surgery only above its own cost (receivedForSurgeryPart of the server) */
+function countReceiptEdits(j, E) { const b = j.bal || {}, A = (b.part || {}).acc, D = { s: 0, p: 0 }, live = st => st === 'ok' || st === 'wait', of = part => part === 'p' ? 'p' : 's';
+  E.rows.forEach(R => { const p = R.X && (j.pays || []).find(x => x.id === R.pid); if (!p || !isReceiptChanged(R)) return; const X = R.X, mine = X.joint && X.joint.shares.find(x => x.plan === j.id), st = X.kind === p.kind ? p.st : X.kind === 'chq' ? 'wait' : 'ok';
+    if (live(p.st)) D[of(p.part)] -= Number(p.amount) || 0; if (live(st)) D[of(X.joint ? p.part : X.part)] += X.joint ? (mine ? mine.to : 0) : parseAmountText(X.amount) });
+  if (!A) { const all = (Number(b.paid) || 0) + (Number(b.wait) || 0); return { was: all, now: all + D.s + D.p } }
+  const P = b.split ? Number(b.split.P) || 0 : 0, pros = (j.pays || []).filter(p => p.part === 'p' && live(p.st)).reduce((s, p) => s + (Number(p.amount) || 0), 0), over = v => b.split ? Math.max(0, v - P) : v;
+  const now = A.got + D.s + over(pros + D.p) - over(pros); return { was: A.got, now, restWas: A.cost - A.got, rest: A.cost - now } }
+function showReceiptEdits() { const X = getOpenSurgeryReceipts(), E = X && X.edit, box = $('srcLive'); if (!E || !box) return; readReceiptEditors();
+  E.rows.forEach(R => { const s = document.querySelector(`#srcSheet [data-srced="${CSS.escape(R.pid)}"]`); if (!s) return; const on = isReceiptChanged(R); s.classList.toggle('chg', on); s.classList.toggle('bad', !!R.err); s.querySelector('.srcchg').hidden = !on; const e = s.querySelector('[data-srcerr]'); e.hidden = !R.err; e.textContent = R.err });
+  const C = countReceiptEdits(X.j, E), n = v => formatNumber(Math.abs(v)), line = (l, a, z) => `<div class="srcl"><span>${l}</span><b>${a === z ? '' : `<s>${n(a)}</s> ← `}${n(z)} <small>تومان</small></b></div>`;
+  box.innerHTML = line(C.rest === undefined ? 'جمع دریافتی' : 'دریافتی پارت جراحی', C.was, C.now) + (C.rest === undefined ? '' : line(C.rest < 0 ? 'دریافت بیشتر از هزینه‌ی جراحی' : 'مانده‌ی پارت جراحی', C.rest < 0 ? Math.min(0, C.restWas) : Math.max(0, C.restWas), C.rest)) }
+/* the message under the blocks; false: nothing was saved */
+function refuseReceiptEdits(text, R) { const m = $('srcMsg'); if (m) { m.hidden = !text; m.textContent = text } showReceiptEdits();
+  const e = R ? document.querySelector(`#srcSheet [data-srced="${CSS.escape(R.pid)}"]`) : null; if (e) e.scrollIntoView({ block: 'start' }); return false }
+/* typing answers the message and the refusal of its own block */
+function clearReceiptRefusal(t) { const m = $('srcMsg'), R = findReceiptEditor(t); if (m) m.hidden = true; if (R) R.err = '' }
+async function saveReceiptEdits() { const X = getOpenSurgeryReceipts(), E = X && X.edit; if (!E || E.busy) return false; readReceiptEditors(); E.rows.forEach(R => { R.err = '' });
+  const L = E.rows.filter(isReceiptChanged); if (!L.length) return refuseReceiptEdits('چیزی عوض نشده است.');
+  const rows = L.map(R => { const c = checkCorrectionFields(R.X); if (c.error) R.err = c.error; return { pid: R.pid, v: R.v, ...c } }), bad = L.filter(R => R.err);
+  if (bad.length) return refuseReceiptEdits('چیزی ثبت نشد؛ ردیف‌های قرمز را درست کنید.', bad[0]);
+  const reason = String(E.reason || '').trim(); if (reason.length < 3) { refuseReceiptEdits('دلیل اصلاح را بنویسید.'); const e = $('srcReason'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); return false }
+  /* the same changes sent again keep their id, so an answer that was lost is not recorded twice */
+  const body = JSON.stringify([rows, reason]); if (!E.sent || E.sent.body !== body) E.sent = { body, id: uuid() };
+  const lock = on => { E.busy = on; if (surgeryReceipts !== X || !$('srcSave')) return; $('srcBody').inert = on; $('srcSave').disabled = $('srcEditClose').disabled = on; $('srcSave').textContent = on ? 'در حال ثبت…' : 'ثبت همه' }; lock(true); refuseReceiptEdits('');
+  try { const r = await api('payEdit', { op: 'many', id: X.id, rows, reason, by: getCurrentUserLabel(), sendId: E.sent.id }); toast(r.same ? 'چیزی عوض نشده بود.' : r.n > 1 ? `اصلاح ${formatNumber(r.n)} دریافتی ثبت شد.` : 'اصلاح دریافتی ثبت شد.');
+    L.forEach(R => { if (R.X.joint) R.X.joint.shares.forEach(x => { try { delete fetchedPlansById[x.plan] } catch (e) { } }) }); lock(false); X.edit = null; if (getOpenSurgeryReceipts() === X) leaveReceiptEdit(); refreshAfterPaymentChange(X.id); return true }
+  catch (err) { lock(false); const F = err.refused || []; E.rows.forEach(R => { const f = F.find(x => x.pid === R.pid); if (f) R.err = f.error }); return refuseReceiptEdits(F.length ? 'هیچ اصلاحی ثبت نشد؛ ردیف‌های قرمز را درست کنید.' : err.message, E.rows.find(R => R.err)) } }
+__onReady(() => {
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#srcSheet button'); if (!t) return;
+    if (t.id === 'srcEdit') { startReceiptEdit(t); return } if (t.id === 'srcSave') { saveReceiptEdits(); return } if (t.id === 'srcEditClose') { closeReceiptEdit(); return }
+    const R = findReceiptEditor(t); if (!R || !R.X || surgeryReceipts.edit.busy) return; const k = t.dataset.pcxk;
+    if (pressCorrectionField(t, R.X, R.n, () => { redrawSurgeryReceipts(); const b = document.querySelector(`#srcSheet [data-srced="${CSS.escape(R.pid)}"] [data-pcxk="${k}"]`); if (b) b.focus({ preventScroll: true }) })) { clearReceiptRefusal(t); showReceiptEdits() } });
+  for (const ev of ['input', 'change']) document.addEventListener(ev, e => { if (getReceiptEdit() && e.target.closest && e.target.closest('#srcSheet') && !surgeryReceipts.edit.busy) { if (ev === 'input') clearReceiptRefusal(e.target); showReceiptEdits() } });
 });
 /* ---------- owner, 2026-12-27: after the consultation reception sees the surgery money only; the money of the prosthesis part is behind «علی‌الحساب پارت پروتز» until the impression ----------
    One answer for every place that shows money to reception (file header, payments, receipts, cheques, difference, prints), and one button. Only the display: what is sent to the server is the same. */
@@ -18306,7 +18413,7 @@ function surgeryDifferenceTimelineText(j) { const n = v => (v > 0 ? '+' : '−')
 function switchProsthesisMoney(id) { const on = !openedProsthesisMoney.has(id), seen = s => { const e = $(s); return !!e && !e.hidden }; if (on) openedProsthesisMoney.add(id); else openedProsthesisMoney.delete(id);
   const file = currentPatientFile && currentPatientFile.id === id ? currentPatientFile : null;
   if (file && seen('pfSheet') && !file.sess) { if ($('py_amount')) readPaymentForm(); if ($('ic_total')) readInstallmentForm(); if (!on) { if (paymentFormState.part === 'p') paymentFormState.part = 's'; if (installmentCalculator.part === 'p') installmentCalculator.part = 's' } renderFile() }
-  if (surgeryReceipts && surgeryReceipts.id === id && surgeryReceipts.j && seen('srcSheet')) drawSurgeryReceipts(buildSurgeryReceiptsHtml(surgeryReceipts.j));
+  if (surgeryReceipts && surgeryReceipts.id === id && surgeryReceipts.j && seen('srcSheet')) redrawSurgeryReceipts();
   if (file && chequePlanState && seen('cqSheet')) renderChequePlan();
   if (finishedSurgery && finishedSurgery.rec.id === id && seen('sgDone')) redrawSettlementDifference();
   if (file && seen('m54ClSh')) renderOpenMoneyBeforeClose() }

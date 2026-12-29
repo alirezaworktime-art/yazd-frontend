@@ -1838,6 +1838,9 @@
    "file": "app/scripts/finance/surgery-receipts-sheet.js"
   },
   {
+   "file": "app/scripts/finance/surgery-receipts-edit.js"
+  },
+  {
    "file": "app/scripts/finance/prosthesis-money-option.js"
   },
   {
