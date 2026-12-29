@@ -17,7 +17,7 @@ function syncAllOnXOverdentureLines() { if (!paperFile) return; const S = paperF
     let c = S.lines.find(l => l.ax === p.id);
     if (only === 'p' || !p.teeth || !p.teeth.length) { if (c) S.lines = S.lines.filter(l => l !== c); continue }
     if (!c) { c = { id: buildCompanionImplantLineId(p), k: 'imp', ax: p.id, ri: 0, txt: '', b: '' }; S.lines.push(c) }
-    Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, fp: p.fp, n: p.teeth.length, price: 0 }); } }
+    Object.assign(c, { day: p.day, dayJ: p.dayJ, doc: p.doc, sut: p.sut, teeth: p.teeth, imp: p.imp, gp: p.gp, idg: p.idg, fp: p.fp, n: p.teeth.length, price: 0 }); } }
 /* opening: the companions stay out while «پایه ایمپلنت» sessions are joined, then they are folded into their parent */
 function companionImplantLines(j) { const a = j && j.data && j.data.arc;
   if (!(a && a.v6 && Array.isArray(a.lines))) return [];
@@ -26,9 +26,10 @@ function companionImplantLines(j) { const a = j && j.data && j.data.arc;
 function foldCompanionImplants(S, j, comp) {
   try { const a = j && j.data && j.data.arc; S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => ALL_ON_X_OVERDENTURE_KINDS[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = buildCompanionImplantLineId(p);
-      for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+|xx|k\d{1,2})$/, '') === cid)) {
-        (c.teeth || []).forEach(t => { if (!p.teeth.includes(t)) p.teeth.push(t); const m = (c.imp || {})[t]; if (m && m.b) p.imp[t] = { b: m.b, d: m.d || '', l: m.l || '' } });
-        const gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(getCatalogBrandGroup))]; if (gs.length === 1) p.gp[gs[0]] = parseNumber(c.price); if (c.fp != null && c.fp !== '') p.fp = parseNumber(c.fp);
+      const C = comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+|xx|k\d{1,2})$/, '') === cid);
+      for (const c of C) { const kind = /-k\d{1,2}$/.test(c.id), gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(getCatalogBrandGroup))], g = !kind ? getStoredLineGroup(c, C) : gs.length === 1 ? gs[0] : '';/* -k1, -k2: the lines of All on X are by kind, not by group */
+        (c.teeth || []).forEach(t => { if (!p.teeth.includes(t)) p.teeth.push(t); const m = (c.imp || {})[t]; if (m && m.b) p.imp[t] = { b: m.b, d: m.d || '', l: m.l || '', ...(kind ? {} : { g }) } });
+        if (g) { p.gp[g] = parseNumber(c.price); if (String(c.id) === cid) p.idg = g } if (c.fp != null && c.fp !== '') p.fp = parseNumber(c.fp);
         (c.teeth || []).forEach(t => { const m = (c.imp || {})[t]; if (m && m.f && p.imp[t]) p.imp[t].f = 1 }); } }
   } catch (e) {} }
 

@@ -3,7 +3,7 @@ function brandTotalsTable(r,title){const T0=calcPlanTotals(r),eb=getEffectiveBra
   return {h,draw(cx,top){drawPdfText(cx,title||'جمع کل درمان به تفکیک برند ایمپلنت',PDF_COLUMNS.R,top+20,{s:23,w:800});const y0=top+44,cols=[PDF_COLUMNS.R,PDF_COLUMNS.R-250,PDF_COLUMNS.R-470,PDF_COLUMNS.R-690,PDF_COLUMNS.R-900,PDF_COLUMNS.L];
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,'#e6e6e6');['برند ایمپلنت','پارت جراحی','پارت پروتز','جمع کل','پیش‌پرداخت نقد'].forEach((t,i)=>drawPdfText(cx,t,cols[i]-14,y0+rh/2,{s:18,w:800}));
     rows.forEach((x,i)=>{const y=y0+rh*(i+1),on=x.b.k===r.brand;if(on)drawPdfBox(cx,PDF_COLUMNS.L,y,PDF_COLUMNS.R-PDF_COLUMNS.L,rh,PDF_FAINT_COLOR);
-      drawPdfText(cx,x.b.n+(on?chosenBrandMark(r):''),cols[0]-14,y+rh/2,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>drawPdfText(cx,formatNumber(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
+      drawPdfCellText(cx,x.b.n+(on?chosenBrandMark(r):''),cols[0]-14,y+rh/2,cols[0]-cols[1]-24,{s:19,w:on?800:500});[x.s,x.p,x.t,x.c].forEach((v,j)=>drawPdfText(cx,formatNumber(v),cols[j+1]-14,y+rh/2,{s:j===2?21:19,w:j===2||on?800:400}))});
     drawPdfBox(cx,PDF_COLUMNS.L,y0,PDF_COLUMNS.R-PDF_COLUMNS.L,rh*(rows.length+1),null,PDF_RULE_COLOR,1.2);cols.slice(1,5).forEach(xx=>{cx.fillStyle='#bbb';cx.fillRect(xx,y0,1,rh*(rows.length+1))})}}}
 /* beside the chosen group: the exact brand, when one was chosen */
 const chosenBrandMark=r=>'  (انتخاب بیمار'+(exactBrandText(r)?': \u2066'+exactBrandText(r)+'\u2069':'')+')';

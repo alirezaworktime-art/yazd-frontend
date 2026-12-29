@@ -5,7 +5,9 @@ const STOCK_KIND_LABELS={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور'
 const canEditInventory=()=>currentRole==='inventory';
 const formatStockNoteHtml=t=>esc(t||'').replace(/دندان (UR|UL|LR|LL)(\d)/g,(m,q,n)=>'دندان '+toothTxt([q+n]));
 const normalizeSizeKey=v=>{const t=toEnglishDigits(v).trim().replace(/[\/٫,]/g,'.');const f=parseFloat(t);return isFinite(f)&&/^[\d.]+$/.test(t)?String(f):t.toLowerCase().replace(/[×*]/g,'x').replace(/\s/g,'')};
-const buildImplantSystemKey=(b,s)=>String(b||'').trim().toLowerCase()+'|'+String(s||'').trim().toLowerCase();
+/* one brand however it was typed: letter case, repeated spaces and Persian digits do not count (the server's normalizeText) */
+const normalizeBrandText=v=>toEnglishDigits(String(v||'')).trim().replace(/\s+/g,' ').toLowerCase();
+const buildImplantSystemKey=(b,s)=>normalizeBrandText(b)+'|'+normalizeBrandText(s);
 /* settings catalog merged by brand + system (a system may span several rows, e.g. JD Plus Ø6 has an extra 6 mm length); dl = lengths of each diameter */
 let CATM_SRC=null,catalogSystemsCache=[];
 function listCatalogSystems(){const c=settings.catalog||[];if(c===CATM_SRC)return catalogSystemsCache;const m=new Map(),srt=a=>a.sort((x,y)=>parseFloat(x)-parseFloat(y)||String(x).localeCompare(y)),put=(a,v)=>{if(!a.includes(v))a.push(v)};

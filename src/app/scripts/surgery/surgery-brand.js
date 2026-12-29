@@ -16,10 +16,16 @@ function settingsBrandGroupPrice(g) { const P = ((settings && settings.prices) |
 /* a fixture of an added group (owner, 2026-12-29): the plan's price of that group, else the price recorded with the fixture (m.gp), else today's tariff; no rule by name and never
    another group's price. The invoice follows the same order (server finance/service-doctor-and-price.js) */
 const addedGroupFixturePrice = (P, m) => parseNumber(((P || {}).bp || {})[m.g]) || parseNumber(m.gp) || settingsBrandGroupPrice(m.g);
-/* the plan has no price for the added group of the fixture: today's tariff is recorded with the fixture, so a later tariff does not move the session. old = the fixture it corrects */
-function keepAddedGroupPrice(m, old) { delete m.gp; if (!isOwnBrandGroup(m.g) || parseNumber((surgeryDay.rec.s.imp.bp || {})[m.g])) return; const p = (old && old.g === m.g && parseNumber(old.gp)) || settingsBrandGroupPrice(m.g); if (p) m.gp = p }
+/* the plan has no price for the added group of the fixture on tooth k: today's tariff is recorded with the fixture, so a later tariff does not move the session. old = the fixture it replaces on the form */
+function keepAddedGroupPrice(k, m, old) { delete m.gp; if (!isOwnBrandGroup(m.g) || parseNumber((surgeryDay.rec.s.imp.bp || {})[m.g])) return; const p = recordedGroupPrice(k, m.g) || (old && old.g === m.g && parseNumber(old.gp)) || settingsBrandGroupPrice(m.g); if (p) m.gp = p }
+/* correcting a session: what was recorded on tooth k comes first, also after another brand was picked in between or the tooth was taken off and put back */
+const getRecordedFixture = k => ((getCorrectedSession() || {}).old || {}).imp?.[k] || null;
+const recordedGroupPrice = (k, g) => { const r = getRecordedFixture(k); return r && r.g === g ? parseNumber(r.gp) : 0 };
+/* the group recorded with the same brand on tooth k (second: of the second fixture), whatever the brand's group is now; undefined = not recorded there */
+function recordedBrandGroup(k, b, sys, second) { const r = getRecordedFixture(k), f = second ? r && r.f2 : r; if (!f || !f.b || buildImplantSystemKey(f.b, f.sys) !== buildImplantSystemKey(b, sys)) return undefined;
+  return (second ? f.g : r.f2 && r.g1 !== undefined ? r.g1 : r.g) || '' }
 /* the group has no tariff anywhere: the fixture is not recorded, so it is never charged nothing or another group's price */
-const missingGroupTariffText = m => m && isOwnBrandGroup(m.g) && !addedGroupFixturePrice(surgeryDay.rec.s.imp, m) ? `گروه «${getBrandGroupName(m.g)}» تعرفه ندارد. اول مشاور یا مدیر تعرفه‌ی آن را در تنظیمات بنویسد.` : '';
+const missingGroupTariffText = (m, k) => m && isOwnBrandGroup(m.g) && !recordedGroupPrice(k, m.g) && !addedGroupFixturePrice(surgeryDay.rec.s.imp, m) ? `گروه «${getBrandGroupName(m.g)}» تعرفه ندارد. اول مشاور یا مدیر تعرفه‌ی آن را در تنظیمات بنویسد.` : '';
 function surgeryToothImplantPrice(P, m, b, planTy) {
   if (m && isOwnBrandGroup(m.g)) return addedGroupFixturePrice(P, m);
   if (isOwnBrandGroup(planTy)) { const v = m && m.b ? 0 : parseNumber((P.bp || {})[planTy]); if (v) return v; planTy = '' } /* no fixture yet: as the plan counted it */
@@ -30,7 +36,9 @@ function surgeryToothImplantPrice(P, m, b, planTy) {
 /* the plan's special implant of a tooth on the open surgery sheet («موارد خاص» of the plan): { ty, name, d, l } or null; ty is empty for a brand typed in an older plan */
 function plannedSpecialImplant(k, sid) { try { if (!surgeryDay || surgeryDay.arc || (sid || 'imp') !== 'imp') return null; const r = (surgeryDay.rec.s.imp.sp || []).find(x => x && x.k === k && x.b); if (!r) return null; const g = getSpecialRowGroup(r), ty = getSpecialRowType(r), t = SPECIAL_IMPLANT_TYPES.find(x => x[1] === ty), n = v => toEnglishDigits(String(v == null ? '' : v)).trim();
   return { ty, g: isOwnBrandGroup(g) ? g : '', name: t ? t[0] : String(r.b).trim(), d: n(r.d), l: n(r.l) } } catch (e) { return null } }
-const getCatalogRowGroup = (b, sys) => (listCatalogSystems().find(c => c.b === b && (c.sys || '') === (sys || '')) || {}).g || '';
+const getCatalogRowGroup = (b, sys) => (listCatalogSystems().find(c => buildImplantSystemKey(c.b, c.sys) === buildImplantSystemKey(b, sys)) || {}).g || '';
+/* a brand typed by hand: the added group it belongs to by the catalogue or by the name of the group, else '' (its price goes by its name) */
+function typedAddedGroup(b, sys) { const g = getCatalogRowGroup(b, sys) || (findCatalogRowByName(b, listCatalogSystems()) || {}).g || (BRANDS.find(x => x.own && normalizeBrandText(x.n) === normalizeBrandText(b)) || {}).k; return isOwnBrandGroup(g) ? g : '' }
 /* the fixture (brand b, system sys) is of the planned kind */
 const isPlannedSpecialKind = (p, b, sys) => { const nm = [b, sys].filter(Boolean).join(' '); return !!p && !!nm && (p.g ? getCatalogRowGroup(b, sys || '') === p.g : p.ty ? detectSpecialImplantType(nm) === p.ty : nm.toLowerCase().includes(p.name.toLowerCase())) };
 /* the plan's special implant of a tooth, and whether the brand chosen for it is that kind (implant window, list of the session, review) */

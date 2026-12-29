@@ -8,7 +8,7 @@ function loadUncoverTariff(){if(ARC_UNC!==null)return Promise.resolve(ARC_UNC);r
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
    priced by the brand picked for each tooth (JD → Italian, Avita → Iranian, Straumann → Swiss, any other → Korean); no tariff lines
    under the tables. On save the works are grouped into one surgery session per date (and surgeon). ---------- */
-const guessBrandGroupFromName=b=>{b=String(b||'');const c=findCatalogSystem(b);if(c&&isOwnBrandGroup(c.g))return c.g;/* a brand of an added group */return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':'ko'};
+const guessBrandGroupFromName=b=>{b=String(b||'');const c=findCatalogSystem(b);if(c&&isOwnBrandGroup(c.g))return c.g;/* a brand of an added group */return brandGroupByName(b)||'ko'};
 const PAPER_UNCOVER_SECTION='__unc';
 function getPaperSectionMeta(id){const A=surgeryDay.arc;A.meta=A.meta||{};if(!A.meta[id])A.meta[id]=Object.assign({dayJ:'',by:'',asst:''},A.last||{});return A.meta[id]}
 function buildPaperSectionHeadHtml(x){const m=getPaperSectionMeta(x.id),solo=SURGEON_ONLY_SECTIONS.includes(x.id);

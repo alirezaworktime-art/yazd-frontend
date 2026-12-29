@@ -3,11 +3,15 @@
    Only a special row on a tooth that is selected in the implant row and whose brand is known counts. The split is shown as «count × tariff» in the
    form and in the PDF. Plans that are already finally approved keep the price they were approved with. ---------- */
 
-const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';const own=BRANDS.find(x=>x.own&&x.n===b);if(own)return own.k;try{const C=settings.catalog||[];const c=C.find(c=>((c.b||'')+(c.sys?' '+c.sys:'')).trim()===b)||C.find(c=>c.b===b)||C.find(c=>c.b&&b.toLowerCase().startsWith(String(c.b).toLowerCase()+' '));if(c&&c.g)return c.g}catch(e){}
-  return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':''};
-/* a special row: an added group picked from the list keeps its key (r.g), so another name later does not move its price */
+const brandGroupByName=b=>/root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':'';
+/* the catalogue row of a name written in one piece: brand and system, else the brand alone, else a name that starts with the brand */
+const findCatalogRowByName=(b,C)=>{b=normalizeBrandText(b);return b?C.find(c=>normalizeBrandText([c.b,c.sys].filter(Boolean).join(' '))===b)||C.find(c=>normalizeBrandText(c.b)===b)||C.find(c=>c.b&&b.startsWith(normalizeBrandText(c.b)+' ')):undefined};
+/* the built-in group of a special row, from its name: the kinds of the list, the known names, then the catalogue. Never an added group: a group or a brand added or moved later must not move an agreed plan */
+const implantBrandGroup=b=>{b=String(b||'').trim();if(!b)return '';const t=SPECIAL_IMPLANT_TYPES.find(x=>x[0]===b);if(t)return SPECIAL_IMPLANT_TYPE_NAMES[t[1]]?'':t[1];
+  return brandGroupByName(b)||(findCatalogRowByName(b,((settings&&settings.catalog)||[]).filter(c=>c&&c.g&&!isOwnBrandGroup(c.g)))||{}).g||''};
+/* a special row belongs to an added group only by the key stored when it was picked from the list (r.g) */
 const getSpecialRowGroup=r=>isOwnBrandGroup(r&&r.g)?r.g:implantBrandGroup(r&&r.b);
-const getSpecialRowType=r=>isOwnBrandGroup(getSpecialRowGroup(r))?'':detectSpecialImplantType(r&&r.b);
+const getSpecialRowType=r=>isOwnBrandGroup(r&&r.g)?'':detectSpecialImplantType(r&&r.b);
 /* {n, by:{group:count}, sum} for the special rows that change the price */
 function brandGroupImplantMix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=getSpecialRowGroup(r);if(!g||!parseNumber(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=parseNumber(s.bp[g])})}catch(e){}return o}
 /* which plans use this rule: every form that is not finally approved yet; an approved plan keeps the price it was approved with

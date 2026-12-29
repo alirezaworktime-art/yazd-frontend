@@ -4,7 +4,7 @@ function convertOldPaperLines(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=
   (sg.sessions||[]).filter(x=>x&&x.arc).forEach(x=>{const day=String(x.at||'').slice(0,10),S=restorePlanSections(x.s||{});
     PLAN_SECTIONS.forEach(sec=>{const pv={s:S,brand:'ko',pay:{}};if(!isSectionUsed(pv,sec))return;const v=S[sec.id],doc=SURGEON_ONLY_SECTIONS.includes(sec.id)?(x.by||''):((x.sa||{})[sec.id]||x.asst||x.by||'');
       const teeth=Object.keys(v.sel).filter(k=>v.sel[k]&&isTooth(k)),jc=parseNumber(v.jc.U)+parseNumber(v.jc.L);
-      if(sec.id==='imp'){const G={};teeth.forEach(t=>{const m=(x.imp||{})[t]||{},g=m.b?guessBrandGroupFromName(m.b):(m.g||'ko');(G[g]=G[g]||{t:[],b:m.b||''}).t.push(t)});
+      if(sec.id==='imp'){const G={};teeth.forEach(t=>{const m=(x.imp||{})[t]||{},g=isOwnBrandGroup(m.g)?m.g:m.b?brandGroupByName(m.b)||'ko':(m.g||'ko');/* as recorded, not where the brand is today */(G[g]=G[g]||{t:[],b:m.b||''}).t.push(t)});
         Object.keys(G).forEach(g=>{const pr=parseNumber(v.bp[g])||getImplantTariffByBrand(G[g].b);L.push({id:createLocalId('l'),k:'imp',day,doc,teeth:G[g].t,n:G[g].t.length,price:pr,b:G[g].b,imp:Object.fromEntries(G[g].t.map(t=>{const m=(x.imp||{})[t]||{};return [t,{d:m.d||'',l:m.l||''}]}))})});
         if(jc)L.push({id:createLocalId('l'),k:'imp',day,doc,teeth:[],n:jc,price:parseNumber(v.bp.ko)||getImplantTariffByBrand(''),b:''});return}
       if(sec.id==='sin'){Object.keys(v.isel).filter(k=>v.isel[k]).forEach(k=>{const o=k[0]==='o';L.push({id:createLocalId('l'),k:o?'sino1':'sinc1',day,doc,teeth:[],n:1,price:parseNumber(v.ip[o?'o':'c'])||getTariffPrice(o?'sin_o':'sin_c')})});return}

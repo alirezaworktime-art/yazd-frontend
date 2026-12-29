@@ -4,20 +4,28 @@
    unchanged: one tariff per line); on opening, those lines are joined again into one session. */
 var implantPickerState={p:null,last:null};
 const getCatalogSystemLabel=c=>c.sys?c.b+' '+c.sys:c.b;
-const findCatalogSystem=b=>{b=String(b||'').trim().toLowerCase();if(!b)return null;return (listCatalogSystems()||[]).find(c=>getCatalogSystemLabel(c).toLowerCase()===b)||(listCatalogSystems()||[]).find(c=>String(c.b).toLowerCase()===b)||null};
+const findCatalogSystem=b=>{b=normalizeBrandText(b);if(!b)return null;return (listCatalogSystems()||[]).find(c=>normalizeBrandText(getCatalogSystemLabel(c))===b)||(listCatalogSystems()||[]).find(c=>normalizeBrandText(c.b)===b)||null};
 const getCatalogBrandGroup=b=>{const c=findCatalogSystem(b);return c&&isKnownBrandGroup(c.g)?c.g:guessBrandGroupFromName(b)};
 const getDefaultImplantTariff=g=>{const P=((settings&&settings.prices)||{}).imp||{},bp=P.bp||{};return parseNumber(isOwnBrandGroup(g)?bp[g]:bp[g]||bp.ko)};/* an added group without a tariff has none, never the Korean one */
 const getImplantLineTariff=(l,g)=>+l.ri>0?(l.gp&&l.gp[g]!=null&&l.gp[g]!==''?parseNumber(l.gp[g]):0):l.gp&&l.gp[g]!=null&&l.gp[g]!==''?parseNumber(l.gp[g]):getDefaultImplantTariff(g);
-const groupTeethByBrandGroup=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]||{};const g=m.b?getCatalogBrandGroup(m.b):'';(o[g]=o[g]||[]).push(t)});return o};
+/* m.g: the group a tooth was picked or stored with; a brand moved to another group later does not take it along */
+const groupTeethByBrandGroup=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]||{};const g=m.b?(isKnownBrandGroup(m.g)?m.g:getCatalogBrandGroup(m.b)):'';(o[g]=o[g]||[]).push(t)});return o};
 const calcImplantLineAmount=l=>{if(typeof overdentureImplantsAmount==='function'){const v=overdentureImplantsAmount(l);if(v!=null)return v}if(!l||l.k!=='imp')return parseNumber(l&&l.n)*parseNumber(l&&l.price);let s=0;const G=groupTeethByBrandGroup(l),fp=l.fp!=null&&l.fp!==''?parseNumber(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?getImplantLineTariff(l,g):0)),0);return s};/* «فیل اولیه» tariff */
 const listTeethMissingImplantDetails=l=>(l.teeth||[]).filter(t=>{const m=(l.imp||{})[t]||{};return !m.b||!m.d||!m.l});
+/* a stored line has one tariff, so all its teeth stay in one group: the group of its id, else (the first line of a session has none) the group stored with a tooth or the one of its brand today,
+   unless a sibling line of the session (S) has that group at another tariff: two stored tariffs are never made one */
+const STORED_LINE_GROUP=/-(ir|ko|it|sw|rt|g\d+)$/;
+function getStoredLineGroup(l,S){const own=(String(l.id).match(STORED_LINE_GROUP)||[])[1];if(own)return own;const M=(l.teeth||[]).map(t=>(l.imp||{})[t]).filter(m=>m&&m.b);if(!M.length)return '';
+  const taken=S.filter(x=>x!==l&&parseNumber(x.price)!==parseNumber(l.price)).map(x=>(String(x.id).match(STORED_LINE_GROUP)||[])[1]),free=g=>g&&!taken.includes(g);
+  return [(M.find(m=>isKnownBrandGroup(m.g))||{}).g,getCatalogBrandGroup(M[0].b),brandGroupByName(M[0].b)||'ko',...BRANDS.map(b=>b.k)].find(free)||getCatalogBrandGroup(M[0].b)}
 /* opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
 function joinImplantSessions(S){try{const out=[],by={};
+  const baseId=l=>String(l.id).replace(STORED_LINE_GROUP,''),keyOf=l=>baseId(l)+'|'+[l.day,l.doc,l.sut||'',+l.ri||0].join('|');
   S.lines.forEach(l=>{if(l.k!=='imp'){out.push(l);return}l.imp=l.imp||{};(l.teeth||[]).forEach(t=>{const m=l.imp[t]=l.imp[t]||{};if(!m.b&&l.b)m.b=l.b});
-    const key=String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+)$/,'')+'|'+[l.day,l.doc,l.sut||'',+l.ri||0].join('|'),G=groupTeethByBrandGroup(l),gs=Object.keys(G).filter(Boolean);
-    let base=by[key];if(!base){base=Object.assign({},l,{id:String(l.id).replace(/-(ir|ko|it|sw|rt|g\d+)$/,''),teeth:[],imp:{},gp:{}});by[key]=base;out.push(base)}
+    const key=keyOf(l),g=getStoredLineGroup(l,S.lines.filter(x=>x.k==='imp'&&keyOf(x)===key));if(g)l.teeth.forEach(t=>{if(l.imp[t].b)l.imp[t].g=g});
+    let base=by[key];if(!base){base=Object.assign({},l,{id:baseId(l),teeth:[],imp:{},gp:{}});by[key]=base;out.push(base)}
     (l.teeth||[]).forEach(t=>{if(!base.teeth.includes(t)){base.teeth.push(t);base.imp[t]=l.imp[t]}});
-    if(gs.length===1)base.gp[gs[0]]=parseNumber(l.price);base.n=base.teeth.length});
+    if(g){base.gp[g]=parseNumber(l.price);if(String(l.id)===base.id)base.idg=g}base.n=base.teeth.length});
   S.lines=out}catch(e){}}
 
 /* the implant session: per-tooth brand/size chips and one tariff box per brand group */
@@ -31,8 +39,10 @@ function showImplantBrandsAndTariffs(h,l){if(l.k!=='imp')return h;try{
   h=h.replace('<div class="a6sut">',`${chips}${miss.length&&l.teeth.length?'<p class="note arbm">برای '+formatNumber(miss.length)+' دندان برند و سایز ثبت نشده؛ روی آن بزنید.</p>':''}${pr}<div class="a6sut">`);
   h=h.replace('دندان‌ها را بزنید','روی هر دندان بزنید و برند و سایزش را انتخاب کنید')}catch(e){}return h}
 
+/* the group of the brand picked for a tooth; the brand it already had (orig) keeps its group */
+const getPickedBrandGroup=(b,orig)=>orig&&isKnownBrandGroup(orig.g)&&normalizeBrandText(orig.b)===normalizeBrandText(b)?orig.g:getCatalogBrandGroup(b);
 /* the line under the chosen brand: its group and today's tariff */
-function pickedBrandNote(b){if(!b)return 'برند را انتخاب کنید.';const g=getCatalogBrandGroup(b),p=getDefaultImplantTariff(g);return 'برند: <b>'+esc(b)+'</b> · گروه '+esc(getBrandGroupName(g))+(p||!isOwnBrandGroup(g)?' · تعرفه '+formatNumber(p)+' تومان':' · تعرفه ندارد')}
+function pickedBrandNote(b,orig){if(!b)return 'برند را انتخاب کنید.';const g=getPickedBrandGroup(b,orig),p=getDefaultImplantTariff(g);return 'برند: <b>'+esc(b)+'</b> · گروه '+esc(getBrandGroupName(g))+(p||!isOwnBrandGroup(g)?' · تعرفه '+formatNumber(p)+' تومان':' · تعرفه ندارد')}
 /* the small window */
 /* the small window of one tooth: brand, size, initial failure and the second fixture after a failed one */
 function openImplantPicker(l,t){const m=(l.imp||{})[t]||{},last=implantPickerState.last||{};const b=m.b||last.b||'';const c=findCatalogSystem(b);
@@ -48,7 +58,7 @@ function renderImplantPicker(){const P=implantPickerState.p;if(!P)return;const C
   const dRow=`<div class="arbg"><span>قطر</span><div class="chips">${ds.map(d=>chip(P.d===d,`data-arbd="${esc(d)}"`,toPersianDigits(String(d)))).join('')}<input class="arbi" data-arbdi="1" inputmode="decimal" placeholder="سایر" value="${esc(ds.includes(P.d)?'':P.d)}" aria-label="قطر دیگر"></div></div>`;
   const lRow=`<div class="arbg"><span>طول</span><div class="chips">${ls.map(x=>chip(P.len===x,`data-arbl="${esc(x)}"`,toPersianDigits(String(x)))).join('')}<input class="arbi" data-arbli="1" inputmode="decimal" placeholder="سایر" value="${esc(ls.includes(P.len)?'':P.len)}" aria-label="طول دیگر"></div></div>`;
   const s=createSheet('arbSh',`<h3>دندان ${esc(toothTxt([P.t]))} — برند و سایز ایمپلنت</h3>${br}<div class="arbg"><span>برند دیگر</span><div class="chips"><input class="arbi w" data-arbbi="1" placeholder="نام برند" value="${esc(P.ob)}"></div></div>
-    ${dRow}${lRow}<p class="note">${pickedBrandNote(P.b)}</p><div class="msg" id="arbMsg" role="alert"></div>
+    ${dRow}${lRow}<p class="note">${pickedBrandNote(P.b,P.orig)}</p><div class="msg" id="arbMsg" role="alert"></div>
     <div class="btns"><button type="button" class="btn" id="arbOk">ثبت</button>${P.had?'<button type="button" class="btn ghost danger" id="arbDel">برداشتن این دندان</button>':''}<button type="button" class="btn ghost" id="arbNo">انصراف</button></div>`);
   s.hidden=false;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');
   try { const s = $('arbSh'), P = implantPickerState.p; if (s && P && !s.querySelector('[data-m3f]')) { const m = s.querySelector('#arbMsg');
@@ -74,10 +84,10 @@ __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.cl
   if(t.id==='arbDel'){l.teeth=l.teeth.filter(x=>x!==P.t);if(l.imp)delete l.imp[P.t];l.n=l.teeth.length;paperFile.dirty=true;closeImplantPicker();rerenderPaperKeepingScroll();return}
   if(t.id==='arbOk'){const m=$('arbMsg'),bad=x=>{m.className='msg err';m.textContent=x};const dd=toEnglishDigits(String(P.d||'')).trim(),ll=toEnglishDigits(String(P.len||'')).trim();
     if(!P.b)return bad('برند را انتخاب کنید.');if(!/^\d+(\.\d+)?$/.test(dd))return bad('قطر را انتخاب کنید یا درست بنویسید (مثل ۴.۵).');if(!/^\d+(\.\d+)?$/.test(ll))return bad('طول را انتخاب کنید یا درست بنویسید (مثل ۱۰).');
-    l.imp=l.imp||{};l.imp[P.t]={b:P.b,d:dd,l:ll};if(!l.teeth.includes(P.t))l.teeth.push(P.t);l.n=l.teeth.length;implantPickerState.last={b:P.b};paperFile.dirty=true;closeImplantPicker();rerenderPaperKeepingScroll();return}},true);
+    l.imp=l.imp||{};l.imp[P.t]={b:P.b,d:dd,l:ll,g:getPickedBrandGroup(P.b,P.orig)};if(!l.teeth.includes(P.t))l.teeth.push(P.t);l.n=l.teeth.length;implantPickerState.last={b:P.b};paperFile.dirty=true;closeImplantPicker();rerenderPaperKeepingScroll();return}},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!paperFile)return;const d=i.dataset,P=implantPickerState.p;
   if(d.arbgp){const l=findPaperLine(d.l);if(!l)return;if(e.type==='input')i.value=fmtInput(i.value);l.gp=l.gp||{};l.gp[d.arbgp]=parseNumber(i.value);paperFile.dirty=true;const G=groupTeethByBrandGroup(l);const x=document.querySelector(`[data-arbga="${l.id}-${d.arbgp}"]`);if(x)x.textContent=formatNumber((G[d.arbgp]||[]).length*parseNumber(i.value));const a=document.querySelector(`[data-arbamt="${l.id}"]`);if(a)a.textContent=formatNumber(calcImplantLineAmount(l));try{updatePaperMoneyTotals()}catch(x){}return}
-  if(!P)return;if(d.arbbi){P.ob=i.value.trim();P.b=P.ob;P.c=findCatalogSystem(P.b);const n=$('arbSh').querySelector('.note');if(n)n.innerHTML=pickedBrandNote(P.b);$('arbSh').querySelectorAll('[data-arbb]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
+  if(!P)return;if(d.arbbi){P.ob=i.value.trim();P.b=P.ob;P.c=findCatalogSystem(P.b);const n=$('arbSh').querySelector('.note');if(n)n.innerHTML=pickedBrandNote(P.b,P.orig);$('arbSh').querySelectorAll('[data-arbb]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
   if(d.arbdi){P.d=toEnglishDigits(i.value.trim());$('arbSh').querySelectorAll('[data-arbd]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
   if(d.arbli){P.len=toEnglishDigits(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&implantPickerState.p){closeImplantPicker()}});});
@@ -88,8 +98,8 @@ function implantBrandsChosen(){try{for(const l of (paperFile&&paperFile.lines||[
 
 function splitPaperFileImplantsByBrand(action,payload){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&paperFile){const out=[];
   for(const x of payload.arc.lines||[]){const l=x.k==='imp'&&paperFile.lines.find(y=>y.id===x.id);if(!l){out.push(x);continue}
-    const G=groupTeethByBrandGroup(l),gs=Object.keys(G).sort(compareBrandGroups);
-    gs.forEach((g,i)=>{const T=G[g];out.push(Object.assign({},x,{id:i===0?x.id:(String(x.id).slice(0,36)+'-'+(g||'xx')),teeth:T,n:T.length,price:g?getImplantLineTariff(l,g):0,imp:Object.fromEntries(T.map(t=>{const m=(l.imp||{})[t]||{};return [t,Object.assign({b:m.b||'',d:m.d||'',l:m.l||''},m.f?{f:1}:{})]}))}))})}
+    const G=groupTeethByBrandGroup(l),gs=Object.keys(G).sort(compareBrandGroups),first=gs.includes(l.idg)?l.idg:gs[0];/* the line that had the plain id keeps it, so the server finds what it has recorded for it */
+    gs.forEach(g=>{const T=G[g];out.push(Object.assign({},x,{id:g===first?x.id:(String(x.id).slice(0,36)+'-'+(g||'xx')),teeth:T,n:T.length,price:g?getImplantLineTariff(l,g):0,imp:Object.fromEntries(T.map(t=>{const m=(l.imp||{})[t]||{};return [t,Object.assign({b:m.b||'',d:m.d||'',l:m.l||''},isOwnBrandGroup(g)?{g}:{},m.f?{f:1}:{})]}))}))})}
   payload.arc.lines=out}}catch(e){}}
 
 /* the brands of the session and its initial failures; r = the text (empty without brands) */

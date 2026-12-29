@@ -28,7 +28,8 @@ function refreshAddedGroupPrices(r){if(!r||isAgreedPlanForm(r))return false;let 
 function listGroupBrands(k){const L=[];((settings&&settings.catalog)||[]).forEach(c=>{if(c&&c.g===k&&c.b&&!c.off&&!L.some(x=>x.b===c.b&&x.sys===(c.sys||'')))L.push({b:c.b,sys:c.sys||''})});return L}
 /* r.bn = the exact brand the patient chose inside the group of r.brand (optional; the amounts depend only on the group). Another group clears it */
 function setPlanBrand(r,k){if(r.brand!==k)delete r.bn;r.brand=k}
-const readPlanExactBrand=(d,k)=>{const b=d&&d.bn;if(!b||typeof b!=='object'||!b.b||!k||k==='ref')return null;const n={b:String(b.b),sys:String(b.sys||'')},c=((settings&&settings.catalog)||[]).find(c=>c&&c.b===n.b&&(c.sys||'')===n.sys);return c&&c.g&&c.g!==k?null:n};
+/* in an open plan a brand that is now in another group is dropped; an agreed plan keeps the brand it was agreed with */
+const readPlanExactBrand=(d,k)=>{const b=d&&d.bn;if(!b||typeof b!=='object'||!b.b||!k||k==='ref')return null;const n={b:String(b.b),sys:String(b.sys||'')};if(d.status==='confirmed'||d.status==='modified'||d.ctot!=null)return n;const c=((settings&&settings.catalog)||[]).find(c=>c&&buildImplantSystemKey(c.b,c.sys)===buildImplantSystemKey(n.b,n.sys));return c&&c.g&&c.g!==k?null:n};
 const exactBrandText=r=>r&&r.bn&&r.bn.b?[r.bn.b,r.bn.sys].filter(Boolean).join(' '):'';
 /* the brand of plan r in words: its group, and the exact brand when one was chosen */
 const planBrandText=r=>[getBrandGroupName(r.brand),exactBrandText(r)].filter(Boolean).join(' · ');
