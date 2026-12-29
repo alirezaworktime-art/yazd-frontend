@@ -21,4 +21,13 @@
 .srcr{align-items:flex-start}.srcr .srci{flex:1 1 220px;min-width:0}.srcr .meta{overflow-wrap:anywhere;line-height:1.8}
 .srck{font-weight:600}.srcj{display:inline-block;padding:0 8px;border:1px solid var(--line2);border-radius:10px;font-size:.76rem;color:var(--muted)}
 .srcr .acts{align-items:center}
+/* the edit mode: a block of fields for each receipt, the money that follows the typing over the buttons */
+.srced{border:1px solid var(--line2);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.srced.chg{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.srced.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}.srced{scroll-margin-top:12px}
+.srcedh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 10px;flex-wrap:wrap}.srcedh .srci{flex:1 1 200px;min-width:0}.srcedh .amt{font-weight:800;font-variant-numeric:tabular-nums}.srcedh .meta{line-height:1.8;overflow-wrap:anywhere}.srcedh .acts{align-items:center}
+.srcchg{display:inline-block;padding:0 8px;border-radius:10px;font-size:.76rem;font-weight:700;color:var(--accent);background:var(--accent-soft)}.srcchg[hidden]{display:none}
+.srced .fin1w,.srced .pcxbox{margin:0}.srced .fields{align-items:end}.srced .msg,.srcwhy .note{margin:0}
+.srcwhy{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.srclive,#srcMsg{flex:1 1 100%;min-width:0}.srclive .srcl{padding:3px 0;font-size:.86rem}.srclive .srcl+.srcl{border-top:0}.srclive s{font-weight:400;color:var(--muted)}#srcMsg{min-height:0}
 @media (max-width:560px){.srcr .srci,.srcr .acts{flex-basis:100%}}

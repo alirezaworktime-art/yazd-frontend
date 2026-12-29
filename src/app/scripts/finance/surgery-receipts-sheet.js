@@ -1,28 +1,34 @@
 /* ---------- the receipts of the surgery, from the account row of the discharge card (owner, 2026-12-26) ----------
    What the surgery part costs, what was received for it, and every receipt of the file: how (cash, card reader, card-to-card, cheque …), when, who took it, for what.
-   «اصلاح» and «باطل» are those of the patient file (finance/payment-corrections.js, the same rules of the server); after a change the sheet and the card are read again. */
-let surgeryReceipts = null; /* { id, name, j } */
+   The rows have no button: one «اصلاح» beside «بستن» opens all of them at once (finance/surgery-receipts-edit.js; owner, 2026-12-29); after a change the sheet and the card are read again. */
+let surgeryReceipts = null; /* { id, name, j, edit } */
 const getOpenSurgeryReceipts = () => { const s = $('srcSheet'); return surgeryReceipts && surgeryReceipts.j && s && !s.hidden ? surgeryReceipts : null };
 async function openSurgeryReceipts(id, name) {
   surgeryReceipts = { id, name, j: null }; drawSurgeryReceipts('<p class="note">در حال خواندن دریافتی‌ها…</p>'); $('srcSheet').hidden = false; try { $('srcClose').focus({ preventScroll: true }) } catch (e) { }
   await loadSurgeryReceipts() }
 async function loadSurgeryReceipts() { const X = surgeryReceipts; if (!X) return;
-  try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; X.j = j; drawSurgeryReceipts(buildSurgeryReceiptsHtml(j)) }
-  catch (e) { if (surgeryReceipts !== X) return; X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
+  try { const [j] = await Promise.all([api('get', { id: X.id }, { timeout: 12000 }), ensurePos().catch(() => { })]); if (surgeryReceipts !== X) return; if (X.edit) { const E = await openReceiptEditors(X, j); if (!E) return; if (X.edit) X.edit = E } X.j = j; redrawSurgeryReceipts() }
+  catch (e) { if (surgeryReceipts !== X) return; if (X.edit) { toast(e.message, true); return } /* what is typed stays */ X.j = null; drawSurgeryReceipts(`<div class="msg err" role="alert">${esc(e.message)}</div><div class="btns"><button class="btn sm" type="button" data-srcagain="1">دوباره</button></div>`) } }
 /* after a correction, a void or a new receipt of this file */
 function refreshSurgeryReceipts(id) { const X = getOpenSurgeryReceipts(); return X && (!id || id === X.id) ? loadSurgeryReceipts() : null }
 /* the queue is asked last: the reads of the open sheets go first and would abort it (core/server-request-queue.js) */
 async function refreshReceiptsThenQueue(id) { await refreshSurgeryReceipts(id); return pollQueueAfterChange() }
 function closeSurgeryReceipts() { const s = $('srcSheet'), id = surgeryReceipts && surgeryReceipts.id; if (s) s.hidden = true; surgeryReceipts = null;
   const b = id && document.querySelector(`#sdList [data-sdacc="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }) }
+/* drawn from what was read last; the fields of the edit mode are read first */
+function redrawSurgeryReceipts() { readReceiptEditors(); drawSurgeryReceipts(surgeryReceipts.edit ? buildReceiptEditHtml(surgeryReceipts.j) : buildSurgeryReceiptsHtml(surgeryReceipts.j)); showReceiptEdits() }
 /* drawn again in place: where the reader is, and the lists that are open, stay */
 function drawSurgeryReceipts(inner) { const old = $('srcSheet'), at = old && old.firstElementChild ? old.firstElementChild.scrollTop : 0, open = old ? [...old.querySelectorAll('details')].map(d => d.open) : [], hadFocus = !!old && old.contains(document.activeElement), X = surgeryReceipts, owes = X.j && X.j.owe && Number(X.j.owe.d) > 0;
-  const s = createSheet('srcSheet', `<h3 id="srcT">دریافتی‌های بیمار${X.name ? ` — ${esc(X.name)}` : ''}</h3><div id="srcBody">${inner}</div><div class="btns">${owes ? `<button class="btn" type="button" data-srcpay="${esc(X.id)}">تعیین تکلیف مالی</button>` : ''}<button class="btn ghost" type="button" id="srcClose">بستن</button></div>`);
+  const s = createSheet('srcSheet', `<h3 id="srcT">دریافتی‌های بیمار${X.name ? ` — ${esc(X.name)}` : ''}</h3><div id="srcBody">${inner}</div><div class="btns">${X.edit ? buildReceiptEditFooterHtml() : `${owes ? `<button class="btn" type="button" data-srcpay="${esc(X.id)}">تعیین تکلیف مالی</button>` : ''}${X.j && canEditReceipts(X.j) ? '<button class="btn ghost" type="button" id="srcEdit">اصلاح</button>' : ''}<button class="btn ghost" type="button" id="srcClose">بستن</button>`}</div>`);
   s.dataset.asks = '1' /* Escape and a click outside press «بستن» */; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'srcT');
-  s.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true }); s.firstElementChild.scrollTop = at; if (hadFocus) try { $('srcClose').focus({ preventScroll: true }) } catch (e) { } }
+  s.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true }); s.firstElementChild.scrollTop = at; if (hadFocus) try { ($('srcClose') || $('srcEditClose')).focus({ preventScroll: true }) } catch (e) { } }
 const buildAmountLineHtml = (label, amount, cls = '') => `<div class="srcl${cls ? ' ' + cls : ''}"><span>${label}</span><b>${amount < 0 ? '−' : ''}${formatNumber(Math.abs(amount))} <small>تومان</small></b></div>`;
 /* two accounts, each with its receipts and its sum; for reception the prosthesis one is behind «علی‌الحساب پارت پروتز» until the impression, for the other roles it is always there */
-function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), all = (j.pays || []).filter(p => p.st !== 'del'), td = getTehranDayIso(), closed = isProsthesisMoneyHidden(j), apart = !closed && !!getProsthesisMoneyState(j), P = closed || apart ? all.filter(p => !isProsthesisPay(p)) : all, Q = apart ? all.filter(isProsthesisPay) : [], x = (j.bal || {}).split;
+function splitReceiptsByPart(j) { const all = (j.pays || []).filter(p => p.st !== 'del'), closed = isProsthesisMoneyHidden(j), apart = !closed && !!getProsthesisMoneyState(j); return { closed, apart, P: closed || apart ? all.filter(p => !isProsthesisPay(p)) : all, Q: apart ? all.filter(isProsthesisPay) : [] } }
+/* the edit mode: the same receipts as blocks of fields, and the reason */
+function buildReceiptEditHtml(j) { const { closed, apart, P, Q } = splitReceiptsByPart(j);
+  return `<h4 class="srch">اصلاح دریافتی‌ها${closed || apart ? 'ی پارت جراحی' : ''} (${formatNumber(P.length)})</h4>${P.map(p => buildReceiptEditorHtml(p, j)).join('')}${Q.length ? `<h4 class="srch">اصلاح دریافتی‌های پارت پروتز (${formatNumber(Q.length)})</h4>${Q.map(p => buildReceiptEditorHtml(p, j)).join('')}` : ''}${buildReceiptReasonHtml()}` }
+function buildSurgeryReceiptsHtml(j) { const r = fromDoc(j.id, j.data || {}), td = getTehranDayIso(), { closed, apart, P, Q } = splitReceiptsByPart(j), x = (j.bal || {}).split;
   return `<div class="kv srcowe">${patientBalanceSummaryHtml(j, true)}</div>${buildSurgeryPartAccountHtml(j, r)}
     <h4 class="srch">دریافتی‌ها${closed || apart ? 'ی پارت جراحی' : ''} (${formatNumber(P.length)})</h4>${P.length ? P.map(p => buildReceiptRowHtml(p, td)).join('') : '<div class="empty">هنوز پرداختی ثبت نشده.</div>'}
     ${buildReceiptTotalsHtml(j, P, closed || apart)}${buildProsthesisMoneyOptionHtml(j)}${apart ? `<section class="prosbox" id="srcPros" aria-label="پارت پروتز"><div class="srcbox">${buildAmountLineHtml('هزینه‌ی پارت پروتز', x.P)}${buildAmountLineHtml('دریافتی پارت پروتز', x.pGot)}${buildAmountLineHtml('مانده‌ی پارت پروتز', Math.max(0, x.pRest), 'sum')}</div><h4 class="srch">دریافتی‌های پارت پروتز (${formatNumber(Q.length)})</h4>${Q.map(p => buildReceiptRowHtml(p, td)).join('')}</section>` : ''}${buildPaymentCorrectionsHtml(j, r)}` }
@@ -37,12 +43,14 @@ function buildSurgeryPartAccountHtml(j, r) { const b = j.bal || {}, sg = j.surg 
 /* one receipt with everything that was recorded about it */
 const describeReceiptMethod = p => p.kind === 'card' ? (p.meth === 'xfer' ? 'کارت‌به‌کارت' : p.pos ? 'کارتخوان ' + (getCardReaderName(p.pos) || '؟') : PAYMENT_KIND_NAMES.card) : getPaymentKindLabel(p);
 const isJointShare = p => p.kind !== 'tr' && (!!p.grp || /^jt-/.test(String(p.id)));
-function buildReceiptRowHtml(p, td) { const chq = p.kind === 'chq', tr = p.kind === 'tr', late = chq && p.st === 'wait' && p.due && p.due < td, S = PAYMENT_STATUS_PILLS[p.st] || ['', p.st], who = formatPerformerWithRecorder(p.by, p.wrec);
-  const st = tr ? ['', getTransferStatusLabel(p)] : chq && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : S;
+const isLateCheque = (p, td) => p.kind === 'chq' && p.st === 'wait' && !!p.due && p.due < td;
+function buildReceiptStatusHtml(p, td) { const st = p.kind === 'tr' ? ['', getTransferStatusLabel(p)] : p.kind === 'chq' && p.st === 'ok' ? ['done', 'وصول شد' + (p.cday ? ' ' + formatJalaliDay(p.cday) : '')] : PAYMENT_STATUS_PILLS[p.st] || ['', p.st]; return `<span class="pill ${st[0]}">${esc(st[1])}${isLateCheque(p, td) ? ' (گذشته)' : ''}</span>` }
+/* act, why: only in the edit mode, for a receipt that has no fields there: its button and the reason */
+function buildReceiptRowHtml(p, td, act = '', why = '') { const chq = p.kind === 'chq', tr = p.kind === 'tr', late = isLateCheque(p, td), who = formatPerformerWithRecorder(p.by, p.wrec);
   return `<div class="prow srcr" data-srcrow="${esc(p.id)}"><div class="srci"><span class="amt">${tr ? formatUnsignedAmount(p.amount) : formatNumber(p.amount)}</span> <span class="srck">${esc(describeReceiptMethod(p))}</span>${isJointShare(p) ? ' <span class="srcj">سهم پرداخت مشترک</span>' : ''}${buildCorrectedMarkHtml(p)}
     ${chq ? `<div class="meta">${[p.no ? 'شماره ' + esc(toPersianDigits(p.no)) : 'بدون شماره', p.bank ? 'بانک ' + esc(String(p.bank).replace(/^بانک\s+/, '')) : '', p.due ? `سررسید <span class="${late ? 'late' : ''}">${esc(formatJalaliDay(p.due))}</span>` : ''].filter(Boolean).join(' · ')}</div>` : ''}
-    <div class="meta">بابت ${tr ? (/^cm-/.test(String(p.grp || '')) ? 'بستانکاری' : 'تقسیم دوباره‌ی پرداخت مشترک') : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}</div>
-    <div class="acts"><span class="pill ${st[0]}">${esc(st[1])}${late ? ' (گذشته)' : ''}</span>${buildCorrectPaymentButtonHtml(p)}${canCorrectPayments() && !tr ? `<button class="btn sm ghost danger" type="button" data-pyst="del" data-pid="${esc(p.id)}">باطل</button>` : ''}</div></div>` }
+    <div class="meta">بابت ${tr ? (/^cm-/.test(String(p.grp || '')) ? 'بستانکاری' : 'تقسیم دوباره‌ی پرداخت مشترک') : p.part === 's' ? 'پارت جراحی' : p.part === 'p' ? 'پارت پروتز' : 'سایر'} · ${esc(formatJalaliDateTime(p.at))}${who ? ' · ' + esc(who) : ''}</div>${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}${why ? `<div class="msg err">${esc(why)}</div>` : ''}</div>
+    <div class="acts">${buildReceiptStatusHtml(p, td)}${act}</div></div>` }
 /* the received money by kind: its sum is «دریافت‌شده» of the file; cheques not cashed yet are apart */
 const RECEIPT_KIND_TOTALS = [['cash', 'نقد'], ['card', 'کارت / واریز'], ['chq', 'چک وصول‌شده'], ['tr', 'انتقال بین دو پرونده'], ['arc', PAYMENT_KIND_NAMES.arc]];
 function sumReceiptsByKind(j, P) { const sum = f => P.filter(f).reduce((s, p) => s + (Number(p.amount) || 0), 0), L = RECEIPT_KIND_TOTALS.map(([k, l]) => [k, l, sum(p => p.kind === k && p.st === 'ok')]).filter(x => x[2]);
