@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3424.2 KB)
+## index.html ← `src/app/` (609 files, 3424.3 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -16,7 +16,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/finance/` | 73 | 596.7 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
-| `app/scripts/manager/` | 23 | 173.4 KB |
+| `app/scripts/manager/` | 23 | 173.5 KB |
 | `app/scripts/pdf/` | 15 | 82.2 KB |
 | `app/scripts/plan/` | 33 | 161.3 KB |
 | `app/scripts/prosthesis/` | 16 | 120.1 KB |
@@ -30,7 +30,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/styles/finance/` | 15 | 32.8 KB |
 | `app/styles/inventory/` | 2 | 2.1 KB |
 | `app/styles/lab/` | 17 | 43.6 KB |
-| `app/styles/manager/` | 7 | 15.5 KB |
+| `app/styles/manager/` | 7 | 15.6 KB |
 | `app/styles/plan/` | 12 | 10.7 KB |
 | `app/styles/prosthesis/` | 5 | 1.8 KB |
 | `app/styles/reception/` | 9 | 13.6 KB |
@@ -135,7 +135,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 92 | `app/styles/surgery/surgery-day-box.css` | 0.2 KB |
 | 93 | `app/styles/plan/special-implant-priced-rows.css` | 0.2 KB |
 | 94 | `app/styles/manager/tariffs-and-doctor-shares.css` | 0.8 KB |
-| 95 | `app/styles/manager/implant-brands.css` | 1.1 KB |
+| 95 | `app/styles/manager/implant-brands.css` | 1.2 KB |
 | 96 | `app/styles/prosthesis/temporary-prosthesis-jaw.css` | 0.3 KB |
 | 97 | `app/styles/inventory/second-fixture-row.css` | 0.4 KB |
 | 98 | `app/styles/inventory/stock-issue-form.css` | 1.8 KB |
@@ -238,7 +238,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 195 | `app/scripts/core/background-send-queue.js` | 8.3 KB |
 | 196 | `app/scripts/archive/archive-list.js` | 5.9 KB |
 | 197 | `app/scripts/manager/tariff-settings.js` | 8.0 KB |
-| 198 | `app/scripts/manager/implant-brands-form.js` | 10.9 KB |
+| 198 | `app/scripts/manager/implant-brands-form.js` | 11.0 KB |
 | 199 | `app/scripts/core/live-queue-polling.js` | 6.4 KB |
 | 200 | `app/scripts/core/roles-and-home-page.js` | 4.4 KB |
 | 201 | `app/scripts/reception/reception-task-lists.js` | 15.1 KB |

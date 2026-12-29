@@ -16,3 +16,4 @@
 .ibG p.note{margin:6px 0 0}
 .ibActs{display:flex;gap:6px;flex-wrap:wrap}
 #ibSheet .in{max-width:480px}
+#ibSheet input[dir="ltr"]{text-align:right}
