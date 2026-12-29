@@ -1,5 +1,37 @@
 /* ---------- model ---------- */
+/* the implant price groups: the five built-in ones, then the groups the clinic adds in the settings (owner, 2026-12-29: own:1, keys g1, g2 …; off:1 = no longer offered,
+   still named and priced where it was used). One array for the whole page, refreshed in place by syncBrandGroups when the settings arrive */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
+const BUILT_IN_BRAND_GROUPS=BRANDS.slice();
+const isOwnBrandGroup=k=>/^g\d+$/.test(String(k||''));
+function syncBrandGroups(s){const L=(s&&Array.isArray(s.groups)?s.groups:[]).filter(g=>g&&isOwnBrandGroup(g.k)).map(g=>Object.assign({k:g.k,n:String(g.n||g.k),own:1},g.off?{off:1}:{}));
+  const kept=BRANDS.filter(b=>b.own&&!L.some(g=>g.k===b.k)).map(b=>Object.assign({},b,{off:1}));/* used on this page but not in the settings it has now */
+  BRANDS.splice(0,BRANDS.length,...BUILT_IN_BRAND_GROUPS,...L,...kept)}
+/* a group key in a stored plan or session that these settings do not know yet: it gets its own place under its key, never another group's price */
+function noteBrandGroup(k){if(isOwnBrandGroup(k)&&!BRANDS.some(b=>b.k===k))BRANDS.push({k,n:k,own:1,off:1})}
+const isKnownBrandGroup=k=>isOwnBrandGroup(k)||BRANDS.some(b=>b.k===k);
+const getBrandGroupName=k=>{const b=BRANDS.find(x=>x.k===k);return b?b.n:k&&k!=='ref'?k:''};
+const compareBrandGroups=(a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b);
+/* today's tariff of an added group in the settings; 0 = not written yet */
+const getOwnGroupTariff=k=>parseNumber(((((settings&&settings.prices)||{}).imp||{}).bp||{})[k]);
+/* the groups offered for plan r: the five, and an added group that plan r has a price for (or that is the plan's own); without a plan, those with a tariff today that are not off */
+function listOfferedBrandGroups(r){const bp=r&&r.s&&r.s.imp&&r.s.imp.bp;return BRANDS.filter(b=>!b.own||!!(r&&r.brand===b.k)||(bp?parseNumber(bp[b.k])>0:!b.off&&getOwnGroupTariff(b.k)>0))}
+/* the price boxes of the plan form: also an added group with a tariff today that this plan has no price for */
+const listPricedBrandGroups=r=>{const L=listOfferedBrandGroups(r);return BRANDS.filter(b=>L.includes(b)||(b.own&&!b.off&&getOwnGroupTariff(b.k)>0))};
+/* an open plan (not agreed, no surgery yet) follows the settings when it is opened in the form: a group added since gets its tariff, one turned off goes unless the plan uses it. An agreed plan keeps only the prices it was agreed with */
+const isAgreedPlanForm=r=>!!(r&&(r.status==='confirmed'||r.status==='modified'||r.paperOnly||((r.surg||{}).sessions||[]).length));
+function refreshAddedGroupPrices(r){if(!r||isAgreedPlanForm(r))return false;let moved=false;
+  [r.s].concat(r.sx||[]).forEach(S=>{if(!S||!S.imp)return;const bp=S.imp.bp;BRANDS.filter(b=>b.own).forEach(b=>{const now=parseNumber(bp[b.k]);
+    if(b.off){if(now&&r.brand!==b.k&&!(S.imp.sp||[]).some(x=>getSpecialRowGroup(x)===b.k)){bp[b.k]='';moved=true}}
+    else if(!now&&getOwnGroupTariff(b.k)){bp[b.k]=fmtInput(getOwnGroupTariff(b.k));moved=true}})});return moved}
+/* the exact brands of a group in the catalogue (brand and system), those turned off left out */
+function listGroupBrands(k){const L=[];((settings&&settings.catalog)||[]).forEach(c=>{if(c&&c.g===k&&c.b&&!c.off&&!L.some(x=>x.b===c.b&&x.sys===(c.sys||'')))L.push({b:c.b,sys:c.sys||''})});return L}
+/* r.bn = the exact brand the patient chose inside the group of r.brand (optional; the amounts depend only on the group). Another group clears it */
+function setPlanBrand(r,k){if(r.brand!==k)delete r.bn;r.brand=k}
+const readPlanExactBrand=(d,k)=>{const b=d&&d.bn;if(!b||typeof b!=='object'||!b.b||!k||k==='ref')return null;const n={b:String(b.b),sys:String(b.sys||'')},c=((settings&&settings.catalog)||[]).find(c=>c&&c.b===n.b&&(c.sys||'')===n.sys);return c&&c.g&&c.g!==k?null:n};
+const exactBrandText=r=>r&&r.bn&&r.bn.b?[r.bn.b,r.bn.sys].filter(Boolean).join(' '):'';
+/* the brand of plan r in words: its group, and the exact brand when one was chosen */
+const planBrandText=r=>[getBrandGroupName(r.brand),exactBrandText(r)].filter(Boolean).join(' · ');
 /* owner, 2026-12-14: a plan with All on X may only be Italian or Korean; brandsFor(r) = the brands offered / compared for plan r */
 const getSurgerySheetSurgeon=()=>{try{return ((document.getElementById('sg_by')||{}).value||'').trim()||getDefaultSurgeon()}catch(e){return ''}};/* nobody named = the default surgeon *//* the surgeon of the surgery-day sheet */
 const ALL_ON_X_BRANDS=['it','ko'];
@@ -7,7 +39,7 @@ const hasAllOnX=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&PLAN_SECTION_BY_ID.
 /* owner, 2026-12-17: All on X is Italian only, unless the doctor ticks «کره‌ای هم مجاز» in the plan's All on X card (s.aox.isel['ko:ok']);
    then Italian and Korean are both offered and priced. An older plan that already chose Korean keeps Korean. */
 const isKoreanAllOnXAllowed=r=>{try{const s=r&&r.s&&r.s.aox;return !!(s&&s.isel&&s.isel['ko:ok'])||!!(r&&r.brand==='ko')}catch(e){return false}};
-const brandsFor=r=>hasAllOnX(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&isKoreanAllOnXAllowed(r))):BRANDS;
+const brandsFor=r=>hasAllOnX(r)?BRANDS.filter(b=>b.k==='it'||(b.k==='ko'&&isKoreanAllOnXAllowed(r))):listOfferedBrandGroups(r);
 const buildBrandAmounts=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none

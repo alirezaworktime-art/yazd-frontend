@@ -3,7 +3,6 @@
    «plan not chosen yet» and «brand not chosen yet» sheets). (2) surgery sheet and patient file — the implant brand of the patient is written at the
    top of the plan summary (with the special teeth of other brands), so the surgeon sees it. ---------- */
 
-const getReferralBrandGroupName=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:(g||'')};
 /* ---- direct referral ---- */
 function addBtns(){if(currentRole!=='staff'||typeof receptionTasks==='undefined')return;const put=(anchor,plan,name)=>{const acts=anchor.closest('.acts')||anchor.parentElement;if(!acts||acts.querySelector('[data-m46]'))return;
     anchor.insertAdjacentHTML('beforebegin',`<button class="btn sm main" type="button" data-tosurg="${esc(plan)}" data-m46="1" data-m46n="${esc(name||'')}">ارجاع مستقیم به جراحی</button>`)};

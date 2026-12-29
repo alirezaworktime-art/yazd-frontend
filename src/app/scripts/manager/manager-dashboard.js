@@ -31,7 +31,7 @@ function renderDash(){const D=dashboardState.data;if(!D)return;const from=getDas
   const fun=[['پذیرش',created.length],['طرح پزشک',created.filter(p=>p.st!=='queued').length],['تأیید بیمار',created.filter(p=>p.st==='confirmed'||p.st==='modified').length],['جراحی',created.filter(p=>p.sn>0).length],['تحویل پروتز',created.filter(p=>p.ps==='done').length]];
   h+=`<section class="card funnel"><h2>مسیر بیماران پذیرش‌شده</h2>${hb2(fun,v=>formatNumber(v))}</section>`;
   const grp=(arr,key,lbl)=>{const g={};arr.forEach(p=>{const k=key(p)||'';g[k]=g[k]||[0,0];g[k][0]+=p.t;g[k][1]++});return Object.keys(g).map(k=>[lbl(k),g[k][0],formatNumber(g[k][1])+' طرح']).sort((a,b)=>b[1]-a[1])};
-  h+=`<section class="card"><h2>ارزش تأییدشده به تفکیک برند</h2>${hb2(grp(appr,p=>p.b,k=>(BRANDS.find(b=>b.k===k)||{}).n||'بدون برند / ارجاع'),v=>formatNumber(v))}</section>`;
+  h+=`<section class="card"><h2>ارزش تأییدشده به تفکیک برند</h2>${hb2(grp(appr,p=>p.b,k=>isKnownBrandGroup(k)?getBrandGroupName(k):'بدون برند / ارجاع'),v=>formatNumber(v))}</section>`;
   h+=`<section class="card"><h2>به تفکیک پزشک</h2>${hb2(grp(appr,p=>p.doc,k=>k||'نامشخص'),v=>formatNumber(v))}</section>`;
   const cnt=(arr,key,lbl)=>{const g={};arr.forEach(p=>{const k=key(p)||'';g[k]=(g[k]||0)+1});return Object.keys(g).map(k=>[lbl(k),g[k]]).sort((a,b)=>b[1]-a[1]).slice(0,10)};
   h+=`<section class="card"><h2>بیماران به تفکیک معرف</h2>${hb2(cnt(created,p=>p.ref,k=>k||'نامشخص'),v=>formatNumber(v)+' بیمار')}</section>`;

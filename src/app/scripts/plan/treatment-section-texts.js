@@ -1,7 +1,6 @@
 /* ---------- surgery day ---------- */
 const QUADRANT_NAMES={UR:'بالا راست',UL:'بالا چپ',LR:'پایین راست',LL:'پایین چپ'};
 const NUMBERED_QUADRANT_NAMES={q1:'بالا راست',q2:'بالا چپ',q3:'پایین چپ',q4:'پایین راست'};
-const BRAND_GROUP_NAMES={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
 const toothTxt=keys=>{const g={};keys.forEach(k=>{(g[k.slice(0,2)]=g[k.slice(0,2)]||[]).push(Number(k[2]))});return ['UR','UL','LR','LL'].filter(q=>g[q]).map(q=>QUADRANT_NAMES[q]+': '+g[q].sort((a,b)=>a-b).map(formatNumber).join('، ')).join(' · ')};
 /* one line per used section: what is in it (teeth, counts, options) — used for the plan summary, sessions and the surgery report. */
 function describePlanSection(S,x){const s=S[x.id];if(!s)return '';const p=[];const on=Object.keys(s.sel).filter(k=>s.sel[k]);

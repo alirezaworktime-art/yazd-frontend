@@ -11,7 +11,7 @@ const buildFollowUpMessage=(kind,name)=>{const c=settings.clinic||'کلینیک'
   fol:`${n}، سلام. از ${c} تماس می‌گیریم. خواستیم بپرسیم درباره‌ی طرح درمانتان تصمیم گرفته‌اید؟ اگر سؤالی درباره‌ی درمان یا شرایط پرداخت دارید خوشحال می‌شویم کمک کنیم.`}[kind]||`${n}، سلام. از ${c} تماس می‌گیریم.`};
 
 /* ---------- consultant: plain-language summary for the patient ---------- */
-function patientSummary(){const r=planForm,pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'',lines=listPlanSectionLines(r.s);const pt=buildPaymentTermsText(pv,b);
+function patientSummary(){const r=planForm,pv=getPlanView(r,1),T=calcPlanTotals(pv),b=getEffectiveBrand(r),bn=needBrand(r)?[getBrandGroupName(b),b===r.brand?exactBrandText(r):''].filter(Boolean).join(' · '):'',lines=listPlanSectionLines(r.s);const pt=buildPaymentTermsText(pv,b);
   const L=[`${r.h.name?r.h.name+' عزیز':'بیمار عزیز'}، سلام. خلاصه‌ی طرح درمان شما در ${settings.clinic||'کلینیک'}:`];
   lines.forEach(l=>L.push('• '+l.t+': '+l.d));
   L.push(`جمع کل${bn?' (برند '+bn+')':''}: ${formatNumber(T.surg[b]+T.pros)} تومان`+(T.pros?` (جراحی ${formatNumber(T.surg[b])} + پروتز ${formatNumber(T.pros)})`:''));

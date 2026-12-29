@@ -12,7 +12,6 @@ const REPORT_BREAKDOWN_OPTIONS={g:[['doc','پزشک'],['ref','معرف'],['city'
   fg:[['b','برند'],['sys','سیستم'],['size','قطر و طول'],['doc','پزشک'],['sup','تأمین‌کننده']],ag:[['kind','نوع نوبت'],['doc','پزشک'],['wd','روز هفته'],['mon','ماه']],
   cd:[20,10,15,25,30,40,45,60,90].map(n=>[String(n),'بیش از '+formatNumber(n)+' روز'])};/* the first choice (20 days) is the default */
 const REPORT_OPTION_LABELS={g:'تفکیک',ig:'تفکیک',fg:'تفکیک',ag:'تفکیک',cd:'از اولین قالب‌گیری'};
-const REPORT_BRAND_LABELS={ir:'ایرانی',ko:'کره‌ای',it:'ایتالیایی',sw:'سوئیسی',rt:'Root'};
 const WEEKDAY_NAMES=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 const REPORT_PAYMENT_LABELS={cash:'نقد',card:'کارت',chq:'چک',arc:'قبلی'};
 let reportTableIds=[];
@@ -38,7 +37,7 @@ function buildReportFiltersHtml(d){const f=managementReport.f,p=managementReport
     <span class="chips">${DATE_RANGE_PRESETS.map(([k,l])=>`<button type="button" class="chip" data-mrpre="${k}" aria-pressed="${managementReport.pk===k}">${l}</button>`).join('')}<button type="button" class="chip" data-mrpre="c" aria-pressed="${managementReport.pk==='c'}">دلخواه از / تا</button></span></div>`)}
   const S=[];
   if(d.f.includes('doc'))S.push(`<label class="f">پزشک<input id="mrf_doc" list="mrdlDoc" value="${esc(f.doc||'')}" placeholder="همه"></label>`);
-  if(d.f.includes('brand'))S.push(`<label class="f">برند طرح<select id="mrf_brand">${buildSelectOptionsHtml(Object.entries(REPORT_BRAND_LABELS),f.brand)}</select></label>`);
+  if(d.f.includes('brand'))S.push(`<label class="f">برند طرح<select id="mrf_brand">${buildSelectOptionsHtml(BRANDS.map(b=>[b.k,b.n]),f.brand)}</select></label>`);
   d.p.forEach(k=>{const L=REPORT_BREAKDOWN_OPTIONS[k];S.push(`<label class="f">${REPORT_OPTION_LABELS[k]}<select id="mrp_${k}">${L.map(([v,l])=>`<option value="${v}"${(p[k]||L[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></label>`)});
   return H.join('')+(S.length?`<div class="fields i2flt">${S.join('')}</div>`:'')+`<datalist id="mrdlDoc">${(managementReport.docs||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<div class="btns i2go"><button class="btn" type="button" id="mrGo">نمایش گزارش</button><span class="i2x"><button type="button" class="btn ghost sm" data-mrx="x">⬇ اکسل</button><button type="button" class="btn ghost sm" data-mrx="pdf">📄 PDF</button><button type="button" class="btn ghost sm" data-mrx="p">🖨 چاپ</button></span></div>`}
@@ -49,7 +48,7 @@ function readReportFilterBoxes(){const d=REPORT_DEFINITIONS[managementReport.rep
   d.p.forEach(k=>{const v=g('mrp_'+k);if(v!==undefined)managementReport.p[k]=v});
   if($('mrTo')&&$('mrFrom')){const t=parseJalaliDate($('mrTo').value),fr=parseJalaliDate($('mrFrom').value);if(!t||!fr)return 'تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).';if(fr>t)return 'تاریخ «از» بعد از «تا» است.';managementReport.per={from:fr,to:t}}return ''}
 
-function describeReportFilters(){const d=REPORT_DEFINITIONS[managementReport.rep],f=managementReport.f,L=[];if(d.f.includes('doc')&&f.doc)L.push('پزشک: '+f.doc);if(d.f.includes('brand')&&f.brand)L.push('برند طرح: '+REPORT_BRAND_LABELS[f.brand]);
+function describeReportFilters(){const d=REPORT_DEFINITIONS[managementReport.rep],f=managementReport.f,L=[];if(d.f.includes('doc')&&f.doc)L.push('پزشک: '+f.doc);if(d.f.includes('brand')&&f.brand)L.push('برند طرح: '+getBrandGroupName(f.brand));
   d.p.forEach(k=>{const v=managementReport.p[k]||REPORT_BREAKDOWN_OPTIONS[k][0][0],x=REPORT_BREAKDOWN_OPTIONS[k].find(z=>z[0]===v);if(x)L.push('تفکیک: '+x[1])});return L.join(' · ')||'بدون فیلتر'}
 function describeReportRange(j){const d=REPORT_DEFINITIONS[managementReport.rep];if(d.rg==='none')return 'وضعیت امروز '+formatJalaliDay(getTehranDayIso());if(d.rg==='m')return 'ماه '+formatJalaliMonthLabel(managementReport.mo||getCurrentJalaliMonthKey());return 'از '+formatJalaliDay(j?j.from:managementReport.per.from)+' تا '+formatJalaliDay(j?j.to:managementReport.per.to)}
 

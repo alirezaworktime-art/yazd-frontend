@@ -6,7 +6,7 @@ function calcProposedPlanTotals(r){if(!(r&&r.pay&&r.pay.plater&&r.alt&&r.alt.mod
   return [r.s].concat(r.sx).map(s=>planBrandAmounts(r,s,bs))}
 function planBrandAmounts(r,s,bs){const t={},r2=Object.assign({},r,{s,sx:[],s2:null,alt:{mode:'none',text:''}});bs.forEach(k=>{t[k]=planTotal(Object.assign({},r2,{brand:k}))});let p=0;try{p=calcPlanTotals(getPlanView(r2,1)).pros>0?1:0}catch(e){}return {t,p}}
 /* the plan chosen, its brand still open: its amounts per brand, for a change of the treatment type */
-function openBrandAmounts(r){return r&&r.brand==='ref'&&r.pay&&r.pay.blater&&!r.pay.plater?planBrandAmounts(r,r.s,BRANDS.map(b=>b.k)):undefined}
+function openBrandAmounts(r){return r&&r.brand==='ref'&&r.pay&&r.pay.blater&&!r.pay.plater?planBrandAmounts(r,r.s,listOfferedBrandGroups(r).map(b=>b.k)):undefined}
 /* (owner, 2026-12-01: «the amount must follow the final treatment plan»): an older plan has no stored amounts
    (data.q7t); reception's page computes them from the stored plans with the same calcProposedPlanTotals, under the consultant's terms (pay.m50o while «نقدی کامل»),
    and sends them with the choice — the server takes them only for such a row */

@@ -50,7 +50,7 @@ function renderPatientFileBody(){if(!currentPatientFile)return;const {id,j}=curr
     <span>وضعیت</span><span>${statusPill(Object.assign({},j,{name:h.name}))}</span>${typeof patientBalanceSummaryHtml==='function'?patientBalanceSummaryHtml(j,currentPatientFile&&currentPatientFile.tab==='pay'):''}${typeof patientFileSettleButtonHtml==='function'?patientFileSettleButtonHtml(id,j):''}</div></div>${receptionNoteHtml(j)}`;
   const ms=summarizeMedicalHistory(r.med);
   const tl=[];tl.push({d:j.createdAt,t:'پذیرش',s:h.asst?'توسط '+h.asst:''});
-  if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?agreedPlanAmountText(j):'')+(r.brand&&r.brand!=='ref'?' · برند '+(BRANDS.find(b=>b.k===r.brand)||{}).n:''),j:j.jalali});
+  if(j.jalali)tl.push({d:j.doneAt||j.updatedAt,t:'تأیید طرح درمان',s:(price?agreedPlanAmountText(j):'')+(r.brand&&r.brand!=='ref'?' · برند '+planBrandText(r):''),j:j.jalali});
   /* owner 2026-12-08: every surgery work of a session on its own line (each implant tooth, each «سایر درمان»), repeats in later sessions as their own entries */
   ses.forEach((ss,i)=>tl.push({ses:i+1,d:ss.at,t:`جلسه‌ی ${formatNumber(ss.n||0)} جراحی`,L:listSurgerySessionTimelineLines(ss)}));
   if(sg.finished)tl.push({d:sg.finishedAt,t:'پایان درمان جراحی',s:price&&sg.diff?surgeryDifferenceTimelineText(j):''});
