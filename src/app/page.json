@@ -290,6 +290,9 @@
    "file": "app/styles/manager/tariffs-and-doctor-shares.css"
   },
   {
+   "file": "app/styles/manager/implant-brands.css"
+  },
+  {
    "file": "app/styles/prosthesis/temporary-prosthesis-jaw.css"
   },
   {
@@ -597,6 +600,9 @@
   },
   {
    "file": "app/scripts/manager/tariff-settings.js"
+  },
+  {
+   "file": "app/scripts/manager/implant-brands-form.js"
   },
   {
    "file": "app/scripts/core/live-queue-polling.js"
