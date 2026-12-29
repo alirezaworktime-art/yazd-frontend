@@ -776,6 +776,9 @@
    "file": "app/scripts/finance/finance-panel.js"
   },
   {
+   "file": "app/scripts/finance/shown-service-names.js"
+  },
+  {
    "file": "app/scripts/finance/report-table-export.js"
   },
   {
