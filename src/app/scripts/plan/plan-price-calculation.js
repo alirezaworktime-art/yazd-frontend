@@ -50,8 +50,8 @@ function calcPlanTotals(r){const surg=buildBrandAmounts();let pros=0;
      owner, 2026-12-21: a plan with «هزینه هیلینگ» ticked has it in the surgery part (planHealingInTotal); the sessions' own amounts (guideDiscountSwitch.off, surgActual) never take it */
   const T={surg,pros};if(typeof guideDiscountSwitch==='undefined'||guideDiscountSwitch.off)return T;try{const p=(r&&r.pay)||{};const sg=readSurgicalGuideCharge(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
   const g=readConsultantGuideDiscount(p);if(g){let bk=r.brand&&r.brand!=='ref'&&T.surg[r.brand]!==undefined&&brandsFor(r).some(b=>b.k===r.brand)?r.brand:brandsFor(r).reduce((a,b)=>T.surg[b.k]<T.surg[a]?b.k:a,brandsFor(r)[0].k);
-    const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
-    T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
+    const S=T.surg[bk]||0,P=T.pros||0,d=consultantGuideDiscountAmount(p,g.s?S:S+P),dS=g.s?d:g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
+    T.gd={d,dS,dP,s:g.s,w:g.w,why:g.why,brand:bk};/* g.s: of the surgery part only (reception) */BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}
   /* the healing deposit after the discount: it is refundable, so the plan, the surgery day and the refund all carry it undiscounted */
   try{const hl=planHealingInTotal(r);if(hl){BRANDS.forEach(b=>{T.surg[b.k]+=hl});T.hl=hl}}catch(e){}return T}
 /* owner, 2026-12-24: amounts are exact, to the toman. A plan agreed before keeps the amounts it was agreed with: the mark is in the plan's own terms

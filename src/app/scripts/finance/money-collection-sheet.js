@@ -9,6 +9,7 @@ function openPostConfirm(snap){
   setDefaultFirstChequeDate(snap);
   showCollectionSheetMoneyWords();
   try{mountPaymentModeChips(snap)}catch(e){console.error('m50b',e)}
+  try{mountGeneralDiscountBox(snap)}catch(e){console.error('general discount',e)}
   try{if(paymentSheet&&snap&&paymentSheet.id===snap.id)paymentSheet.m52r=snap}catch(e){}
   rememberAgreedPercentAmounts(snap);
   loadMoneyRequestsForSheet()}
