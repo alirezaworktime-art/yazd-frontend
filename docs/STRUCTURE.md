@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (602 files, 3355.9 KB)
+## index.html ← `src/app/` (602 files, 3356.0 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 245.9 KB |
 | `app/scripts/consultant/` | 25 | 162.9 KB |
 | `app/scripts/core/` | 40 | 217.7 KB |
-| `app/scripts/finance/` | 69 | 556.3 KB |
+| `app/scripts/finance/` | 69 | 556.4 KB |
 | `app/scripts/inventory/` | 21 | 160.2 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 22 | 161.0 KB |
@@ -588,7 +588,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 545 | `app/scripts/reception/other-doctor-visits.js` | 3.6 KB |
 | 546 | `app/scripts/finance/surgery-difference-payment-form.js` | 9.7 KB |
 | 547 | `app/scripts/finance/payment-mode-change.js` | 20.0 KB |
-| 548 | `app/scripts/finance/general-discount-box.js` | 8.5 KB |
+| 548 | `app/scripts/finance/general-discount-box.js` | 8.6 KB |
 | 549 | `app/scripts/archive/duplicate-file-number-alert.js` | 3.8 KB |
 | 550 | `app/scripts/finance/surgery-part-settlement-sheet.js` | 5.9 KB |
 | 551 | `app/scripts/core/patient-file-close.js` | 3.6 KB |
