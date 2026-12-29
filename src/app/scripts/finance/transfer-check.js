@@ -3,7 +3,7 @@
    2 the note and its state («به حساب نشست» / «هنوز بررسی نشده») on the payments of the file and on the receipts at the discharge
    3 the list «کارت‌به‌کارت‌ها» of the accounting («دریافت‌ها و چک‌ها») with the tick of the accountant and the manager; it changes no amount and stops nothing ---------- */
 /* the open form behind each note field; an added amount that was sent already keeps what was sent */
-const TRANSFER_NOTE_FORMS = { pyacct: () => paymentFormState, pcacct: () => paymentSheet, m50acct: () => surgeryDifferenceSettlement, stacct: () => settlementState, pcxacct: () => paymentCorrection,
+const TRANSFER_NOTE_FORMS = { pyacct: () => paymentFormState, pcacct: () => paymentSheet, m50acct: () => surgeryDifferenceSettlement, stacct: () => settlementState,
   rjacct: t => jointPayment && jointCashMethod(jointPayment.rows[+t.closest('[data-rji]').dataset.rji]),
   xcacct: t => { const form = EXTRA_CASH_FORMS[t.closest('#pcMore,#m50More').id.slice(0, -4)].form(), x = ((form && form.more) || []).find(y => y.n === Number(t.closest('[data-xcrow]').dataset.xcrow)); return x && !x.sent ? x : null } };
 /* the account a card-to-card receipt went to, '' = another kind of receipt (the same rule as the server's) */
