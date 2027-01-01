@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3431.5 KB)
+## index.html ← `src/app/` (609 files, 3432.0 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 248.0 KB |
 | `app/scripts/consultant/` | 25 | 163.2 KB |
 | `app/scripts/core/` | 40 | 218.0 KB |
-| `app/scripts/finance/` | 73 | 596.7 KB |
+| `app/scripts/finance/` | 73 | 597.2 KB |
 | `app/scripts/inventory/` | 21 | 160.4 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 23 | 174.9 KB |
@@ -345,7 +345,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 302 | `app/scripts/ui/first-run-hints.js` | 2.0 KB |
 | 303 | `app/scripts/prosthesis/prosthesis-file-tab.js` | 13.4 KB |
 | 304 | `app/scripts/finance/card-reader-selection.js` | 4.3 KB |
-| 305 | `app/scripts/finance/registered-payments-deduction.js` | 10.0 KB |
+| 305 | `app/scripts/finance/registered-payments-deduction.js` | 10.5 KB |
 | 306 | `app/scripts/surgery/surgery-finished-sheet.js` | 6.0 KB |
 | 307 | `app/scripts/manager/manager-password-change.js` | 0.7 KB |
 | 308 | `app/scripts/core/patient-history-tab.js` | 4.9 KB |

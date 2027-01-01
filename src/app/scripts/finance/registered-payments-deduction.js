@@ -6,20 +6,24 @@ function paperCoursePaid(j,P){const d=(j&&j.data)||{},a=d.arc;if(!a||!d.fx4c||a.
    joint part is neither received nor registered. need = the part's price by the plan */
 function registeredByPart(j){const q=paymentSheet._o3,need=q?{s:q.S,p:q.P}:paymentSheet._o.need,X={s:{paid:0,live:0,bnc:0,chq:0,n:0},p:{paid:0,live:0,bnc:0,chq:0,n:0}},P=(j.pays||[]).filter(p=>p.st!=='del'),pc=paperCoursePaid(j,P);
   P.forEach(p=>{const x=X[p.part==='p'?'p':'s'],a=Number(p.amount)||0;if(p.kind==='chq')x.chq=1;if(p.st==='bounce')x.bnc+=a;else if(p.kind==='chq'){x.live+=a;x.n++}else x.paid+=a});X.s.paid-=pc.s;X.p.paid-=pc.p;
+  /* money given back that a bounced cheque left unpaid (bal.short): the parts are counted as if it were there, and at the end it is asked for with the surgery part */
+  const short=Number((j.bal||{}).short)||0;X.s.paid+=short;
   /* a refund of a cost taken off the account (healing given back, surgery cheaper than the plan, a waived amount; less what the surgery cost more than the plan) was never part of what the plan asks for: only the rest comes
      off what was received, first off the part paid too much, then off the prosthesis part (the surgery part is paid first). The cash discount after surgery is taken off the plan by the sheet itself */
   const b=j.bal||{},d5=Number((((j.surg||{}).m52d)||{}).amt)||0;let left=Math.max(0,(j.refunds||[]).filter(r=>r.st==='paid').reduce((a,r)=>a+(Number(r.amount)||0),0)-Math.max(0,(Number(b.waived)||0)-d5-(Number(b.diff)||0)+(Number(b.hlBack)||0)));
   const off=(x,m)=>{const v=Math.min(left,Math.max(0,x.paid),Math.max(0,m));x.paid-=v;left-=v};off(X.s,X.s.paid+X.s.live-(need.s-d5));off(X.p,X.p.paid+X.p.live-need.p);off(X.p,left);off(X.s,left);
   /* as the server splits it: what paid the rest of an old paper course is not of the plan; surgery money above the whole surgery part is of the prosthesis part */
   const take=v=>{const a=Math.min(v,Math.max(0,X.s.paid)),l=Math.min(v-a,X.s.live);X.s.paid-=a;X.s.live-=l;return [a,l]};take(Number(b.paperAhead)||0);
-  const [a,l]=take(Math.max(0,Number((b.split||{}).over)||0));X.p.paid+=a;X.p.live+=l;X.over={paid:a,live:l};return X}
+  const [a,l]=take(Math.max(0,Number((b.split||{}).over)||0));X.p.paid+=a;X.p.live+=l;X.over={paid:a,live:l};X.s.paid-=short;return X}
 /* a bounced cheque of a part whose plan cheques are not offered again: what of it is still owed (nothing once it was replaced by cash or another cheque) */
 function bouncedChequeOwed(k){const x=paymentSheet&&paymentSheet.reg&&paymentSheet.reg[k],o=paymentSheet&&paymentSheet._o;if(!x||!o||!x.chq||!(x.bnc>0))return 0;const cash=k==='p'?o.cashP:o.cashS,b=(paymentSheet._j||{}).bal;
   return Math.max(0,Math.min(x.bnc,Math.max(0,o.need[k]-x.paid-x.live)-Math.max(0,cash-x.paid),b?Math.max(0,Number(b.rest)||0):Infinity))}
 /* the cash still to be received for a part */
 const partCashLeft=k=>Math.max(0,((k==='p'?paymentSheet._o.cashP:paymentSheet._o.cashS)||0)-((k==='p'?paymentSheet.paidP:paymentSheet.paidS)||0))+bouncedChequeOwed(k);
 /* owner, 2026-12-24: what is still owed of a part, with the work done in the surgery (server bal.part) less what is registered for it (c.ahead: money registered for the surgery part that paid the prosthesis part, before the surgery cost more); null when the server did not say */
-function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0),ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
+function partStillOwed(k){const b=((paymentSheet&&paymentSheet._j)||{}).bal,c=b&&b.part,X=paymentSheet&&paymentSheet.reg;if(!c||!X||b.hold||b.lost)return null;const rest=Math.max(0,Number(b.rest)||0);
+  if(Number(b.short)>0&&b.split){const o=Math.min(rest,Math.max(0,b.split.sRest));return k==='p'?Math.min(rest-o,Math.max(0,b.split.pRest)):o} /* money given back and not covered any more: what the server says is owed */
+  const ahead=Number(c.ahead)||0,left=(cost,x)=>Math.max(0,cost-x.paid-x.live),s=Math.min(rest,left(c.S+(Number(b.othOpen)||0)+ahead,X.s));
   return k==='p'?Math.min(rest-s,left(c.P-ahead,X.p)):s}
 async function loadRegisteredPaymentsIntoSheet(){
   const q=paymentSheet,id=q&&q.id,open=()=>paymentSheet===q;if(!q)return;
