@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3433.2 KB)
+## index.html ← `src/app/` (609 files, 3433.5 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -14,7 +14,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/consultant/` | 25 | 163.2 KB |
 | `app/scripts/core/` | 40 | 218.0 KB |
 | `app/scripts/finance/` | 73 | 596.8 KB |
-| `app/scripts/inventory/` | 21 | 160.4 KB |
+| `app/scripts/inventory/` | 21 | 160.7 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 23 | 174.9 KB |
 | `app/scripts/pdf/` | 15 | 83.4 KB |
@@ -404,7 +404,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 361 | `app/scripts/finance/excel-tariff-tables.js` | 4.1 KB |
 | 362 | `app/scripts/inventory/brand-chart-and-consumables.js` | 4.3 KB |
 | 363 | `app/scripts/inventory/kits-assets-loans-events.js` | 8.3 KB |
-| 364 | `app/scripts/inventory/consigned-loaned-items.js` | 3.5 KB |
+| 364 | `app/scripts/inventory/consigned-loaned-items.js` | 3.7 KB |
 | 365 | `app/scripts/inventory/fixed-assets.js` | 5.2 KB |
 | 366 | `app/scripts/inventory/instrument-kits.js` | 5.3 KB |
 | 367 | `app/scripts/lab/lab-side-menu.js` | 9.5 KB |
