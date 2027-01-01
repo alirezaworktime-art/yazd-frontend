@@ -20,7 +20,8 @@ const addedGroupFixturePrice = (P, m) => parseNumber(((P || {}).bp || {})[m.g]) 
 function keepAddedGroupPrice(k, m, old) { delete m.gp; if (!isOwnBrandGroup(m.g) || parseNumber((surgeryDay.rec.s.imp.bp || {})[m.g])) return; const p = recordedGroupPrice(k, m.g) || (old && old.g === m.g && parseNumber(old.gp)) || settingsBrandGroupPrice(m.g); if (p) m.gp = p }
 /* correcting a session: what was recorded on tooth k comes first, also after another brand was picked in between or the tooth was taken off and put back */
 const getRecordedFixture = k => ((getCorrectedSession() || {}).old || {}).imp?.[k] || null;
-const recordedGroupPrice = (k, g) => { const r = getRecordedFixture(k); return r && r.g === g ? parseNumber(r.gp) : 0 };
+/* also a fixture taken off, or given another group, by an earlier correction (gpWas, kept by the server) */
+const recordedGroupPrice = (k, g) => { const r = getRecordedFixture(k), was = ((getCorrectedSession() || {}).old || {}).gpWas; return (r && r.g === g && parseNumber(r.gp)) || parseNumber(((was || {})[k] || {})[g]) };
 /* the group recorded with the same brand on tooth k (second: of the second fixture), whatever the brand's group is now; undefined = not recorded there */
 function recordedBrandGroup(k, b, sys, second) { const r = getRecordedFixture(k), f = second ? r && r.f2 : r; if (!f || !f.b || buildImplantSystemKey(f.b, f.sys) !== buildImplantSystemKey(b, sys)) return undefined;
   return (second ? f.g : r.f2 && r.g1 !== undefined ? r.g1 : r.g) || '' }
@@ -33,6 +34,13 @@ function surgeryToothImplantPrice(P, m, b, planTy) {
   if (ty === 'z' || ty === 'n' || ty === 't') { const v = parseNumber(ip['sp' + ty]) || parseNumber(typeof getDefaultSpecialImplantTariff === 'function' ? getDefaultSpecialImplantTariff(ty) : 0); if (v) return v }
   let g = (ty === 'rt' || ty === 'sw') ? ty : m && m.g ? m.g : b; if (!BRANDS.some(x => x.k === g)) g = b;
   return parseNumber((P.bp || {})[g]) || settingsBrandGroupPrice(g) || parseNumber((P.bp || {})[b]) }
+/* the bases of an overdenture placed with another group than the plan's (b): what their fixtures cost more or less than the plan's group, which the section is counted with. Only in a session with
+   ovp (owner, 2026-12-29: «برند کاشته‌شده»): sent by this page with a new session, a session recorded before keeps its cost, corrected too. A re-implanted base stays as it was. The invoice
+   follows the same rule (server surgery/overdenture-fixture-price.js) */
+const overdentureByFixture = () => { const e = surgeryDay && getCorrectedSession(); return !surgeryDay.arc && (!e || !!Number(e.old.ovp)) };
+function overdentureFixtureDifference(P, ss, S, b) { if (!Number(ss.ovp)) return 0; const im = ss.imp || {};
+  return Object.keys(S.ovd.sel).filter(k => S.ovd.sel[k] && isTooth(k)).reduce((t, k) => { const m = im[k]; if (!m || !m.b || m.rs === 'redo' || ((m.g || b) === b && (isOwnBrandGroup(b) || !detectSpecialImplantType(m.b + ' ' + (m.sys || ''))))) return t;
+    return t + surgeryToothImplantPrice(P.imp, m, b, '') - parseNumber((P.imp.bp || {})[b]) }, 0) }
 /* the plan's special implant of a tooth on the open surgery sheet («موارد خاص» of the plan): { ty, name, d, l } or null; ty is empty for a brand typed in an older plan */
 function plannedSpecialImplant(k, sid) { try { if (!surgeryDay || surgeryDay.arc || (sid || 'imp') !== 'imp') return null; const r = (surgeryDay.rec.s.imp.sp || []).find(x => x && x.k === k && x.b); if (!r) return null; const g = getSpecialRowGroup(r), ty = getSpecialRowType(r), t = SPECIAL_IMPLANT_TYPES.find(x => x[1] === ty), n = v => toEnglishDigits(String(v == null ? '' : v)).trim();
   return { ty, g: isOwnBrandGroup(g) ? g : '', name: t ? t[0] : String(r.b).trim(), d: n(r.d), l: n(r.l) } } catch (e) { return null } }
