@@ -3,7 +3,7 @@
 Every page is built from `src/<page>/page.json`: an ordered list of fixed text (the tags), source files and images.
 The order is the order the browser runs the code, and it matters: a later file may extend a function of an earlier one.
 
-## index.html ← `src/app/` (609 files, 3432.0 KB)
+## index.html ← `src/app/` (609 files, 3432.2 KB)
 
 | folder | files | size |
 |---|---|---|
@@ -13,7 +13,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | `app/scripts/archive/` | 37 | 248.0 KB |
 | `app/scripts/consultant/` | 25 | 163.2 KB |
 | `app/scripts/core/` | 40 | 218.0 KB |
-| `app/scripts/finance/` | 73 | 597.2 KB |
+| `app/scripts/finance/` | 73 | 597.4 KB |
 | `app/scripts/inventory/` | 21 | 160.4 KB |
 | `app/scripts/lab/` | 63 | 447.1 KB |
 | `app/scripts/manager/` | 23 | 174.9 KB |
@@ -326,7 +326,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 283 | `app/scripts/ui/home-tile-definitions.js` | 11.1 KB |
 | 284 | `app/scripts/reception/surgery-discharge-list.js` | 5.4 KB |
 | 285 | `app/scripts/surgery/surgery-today-appointments.js` | 6.2 KB |
-| 286 | `app/scripts/finance/money-collection-sheet.js` | 19.2 KB |
+| 286 | `app/scripts/finance/money-collection-sheet.js` | 19.3 KB |
 | 287 | `app/scripts/ui/my-work-queue.js` | 17.8 KB |
 | 288 | `app/scripts/finance/cash-discount-rules.js` | 6.8 KB |
 | 289 | `app/scripts/pdf/full-patient-file-pdf.js` | 5.4 KB |
@@ -450,7 +450,7 @@ The order is the order the browser runs the code, and it matters: a later file m
 | 407 | `app/scripts/archive/paper-file-treatment-dates.js` | 11.8 KB |
 | 408 | `app/scripts/manager/manager-dashboard.js` | 12.1 KB |
 | 409 | `app/scripts/finance/transfer-account-cheque-kind.js` | 6.6 KB |
-| 410 | `app/scripts/finance/several-card-readers.js` | 6.1 KB |
+| 410 | `app/scripts/finance/several-card-readers.js` | 6.2 KB |
 | 411 | `app/scripts/surgery/surgery-day-pick-bar.js` | 1.2 KB |
 | 412 | `app/scripts/ui/app-bar-title.js` | 1.9 KB |
 | 413 | `app/scripts/archive/paper-file-treatment-catalog.js` | 8.2 KB |
